@@ -377,7 +377,7 @@ class Color {
                 return Color.parseIndex(index, index > 2 ** 24 ? 3 : 4)
             }
         } else if (typeof args[0] === 'string') {
-            let match = null
+            let match: RegExpMatchArray | null
 
             if (typeof colorsNammed[args[0].toLowerCase() as ColorName] === 'string') {
                 return Color.parseHex(colorsNammed[args[0].toLowerCase() as ColorName])

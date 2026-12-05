@@ -15,7 +15,7 @@ export interface FocusedDate {
 
 export type DateSelector = (day: Date) => boolean
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 // Partial interface that `Datepicker` is supposed to satisfy.
 //
 // Defined separately to avoid circular dependencies.
@@ -35,7 +35,7 @@ export type IDatepicker = ComponentPublicInstance<
         'week-number-click': (_week: number, _year: number) => boolean
     } // E(mits)
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export type DateFormatter = (date: Date | Date[], vm: IDatepicker) => string
 export type DateParser = (date: string, vm: IDatepicker) => Date | null

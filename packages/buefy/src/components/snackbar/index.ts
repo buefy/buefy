@@ -18,7 +18,7 @@ export type SnackbarOpenParams = Omit<SnackbarProps, 'message'> & {
 //
 // ESLint does not like `{}` as a type but allowed here to make them look
 // similar to Vue's definition.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type SnackbarProgrammaticInstance = ComponentPublicInstance<
     {}, // P
     {}, // B
@@ -26,7 +26,7 @@ type SnackbarProgrammaticInstance = ComponentPublicInstance<
     {}, // C
     { close: () => void } // M
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 class SnackbarProgrammatic {
     app: App | undefined // may be undefined in the testing environment

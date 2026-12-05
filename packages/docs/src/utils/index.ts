@@ -25,7 +25,6 @@ export function preformat(text?: string): string | undefined {
 export function shallowFields<T >(
     fields: { [K in keyof T]: T[K] }
 ): { [K in keyof T]: ShallowRef<T[K]> } {
-    // eslint-disable-next-line no-use-before-define
     const shallow = {} as { [K in keyof T]: ShallowRef<T[K]> }
     for (const key in fields) {
         shallow[key] = shallowRef(fields[key])

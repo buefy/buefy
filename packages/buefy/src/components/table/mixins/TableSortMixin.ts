@@ -129,7 +129,7 @@ export default defineComponent({
             fn: CustomSortFunction | undefined,
             isAsc: boolean
         ) {
-            let sorted = []
+            let sorted: typeof array
             // Sorting without mutating original data
             if (fn && typeof fn === 'function') {
                 sorted = [...array].sort((a, b) => fn(a, b, isAsc))

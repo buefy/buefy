@@ -47,10 +47,10 @@ export interface TableColumnProps {
     headerSelectable?: boolean
     headerClass?: string
     cellClass?: string
-    /* eslint-disable @typescript-eslint/no-explicit-any, no-use-before-define */
+    /* eslint-disable @typescript-eslint/no-explicit-any */
     thAttrs?: (column: ITableColumn) => Record<string, any> | null
     tdAttrs?: (row: TableRow, column: ITableColumn) => Record<string, any> | null
-    /* eslint-enable @typescript-eslint/no-explicit-any, no-use-before-define */
+    /* eslint-enable @typescript-eslint/no-explicit-any */
 }
 
 // Interface of a table column.
