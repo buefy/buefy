@@ -67,7 +67,7 @@ export default defineComponent({
                 creditCard: { creditCard: true },
                 numeral: {
                     numeral: true,
-                    numeralThousandsGroupStyle: "thousand",
+                    numeralThousandsGroupStyle: "thousand" as const,
                     prefix: "$ ",
                 },
                 custom: {

@@ -137,7 +137,7 @@ describe('BImage', () => {
 
     it('manage ratio as expected', async () => {
         const src = 'my-image-source.webp'
-        let ratio = null
+        let ratio: string
         const wrapper = shallowMount(BImage, {
             props: {
                 src
