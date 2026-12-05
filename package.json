@@ -14,7 +14,7 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.22"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "overrides": {
     "baseline-browser-mapping": "^2.11.0",
@@ -91,7 +91,10 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{js,mjs,ts,vue}": "eslint --fix",
-    "*": "prettier --write --ignore-unknown"
+    "*.{js,mjs,ts,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "!(*.js|*.mjs|*.ts|*.vue)": "prettier --write --ignore-unknown"
   }
 }

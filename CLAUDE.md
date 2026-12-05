@@ -11,7 +11,7 @@ Buefy is a Vue 3 UI component library built on [Bulma CSS](https://bulma.io/docu
 
 ## Commands
 
-All library commands run from `packages/buefy/`. All docs commands run from `packages/docs/`. From the repo root, use workspaces instead: `npm -w buefy run <script>` / `npm -w docs run <script>`. Node >= 22.22.
+All library commands run from `packages/buefy/`. All docs commands run from `packages/docs/`. From the repo root, use workspaces instead: `npm -w buefy run <script>` / `npm -w docs run <script>`. Node `^22.22.2 || ^24.15.0 || >=26.0.0` (see root `engines`).
 
 ### Required order before committing
 

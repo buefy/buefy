@@ -4,7 +4,7 @@
 
 ### Fixes
 
-- Fix `BTable` row selection and arrow-key navigation, and `BAutocomplete` keyboard hover tracking, failing to match the same row object when one side is a Vue reactive proxy and the other is the raw object (now compared with `toRaw`).
+- Fix `BTable` re-emitting `select` when the already-selected row is clicked, and arrow-key navigation in paginated tables jumping to the first row, when `selected` is the raw row object while the table holds reactive proxies; `BAutocomplete` keyboard hover tracking had the same identity issue. Rows are now compared with `toRaw`.
 
 ### Chores & Dependency Updates (docs)
 
@@ -16,7 +16,7 @@
 - Resolve open Dependabot security alerts by raising npm `overrides` for `cross-spawn`, `shell-quote`, `fast-uri`, `follow-redirects` and `js-yaml`, adding overrides for `source-map-js`, `browserslist`, `baseline-browser-mapping`, `terser`, `serialize-javascript`, `brace-expansion` and `ws`, and scoping `minimatch` `^11` / `glob` `^14` to `@microsoft/api-extractor`, `js-beautify` and `rimraf`. `vue` stays pinned at `3.4.13` for every workspace.
 - Migrate linting to ESLint 10 flat config (`eslint.config.mjs`) with `@vue/eslint-config-typescript`, `eslint-plugin-vue` 10 and `@vitest/eslint-plugin`, replacing `eslint-config-standard`. Add a Prettier config for formatting; stale `eslint-disable` comments are now reported as errors.
 - Upgrade TypeScript to 6.0, `vue-tsc` to 3, `@vue/tsconfig` to 0.9, `@vue/test-utils` to 2.6, `vitest` to `^4.1.12` and `@microsoft/api-extractor` to `^7.60.2`. The generated `buefy.d.ts` is restructured by vue-tsc 3, but the exported names and component prop types are unchanged.
-- Require Node.js `>=22.22` (Node 20 reached end-of-life in April 2026) and drop Node 20 from the CI matrix.
+- Require Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` to match the locked tooling (Node 20 reached end-of-life in April 2026) and drop Node 20 from the CI matrix.
 - Regenerate `package-lock.json`.
 
 ## [3.1.0](https://github.com/buefy/buefy/compare/v3.0.11...v3.1.0)
