@@ -18,7 +18,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "run-p build:type-check build-only && copyfiles --flat netlify.toml dist/",
+    "build": "run-p build:type-check build-only && node -e \"require('node:fs').copyFileSync('netlify.toml', 'dist/netlify.toml')\"",
     "build-only": "vite build",
     "build:type-check": "vue-tsc --noEmit",
     "type-check": "vue-tsc --noEmit -p tsconfig.types.json",
@@ -42,7 +42,6 @@
     "axios": "^1.20.0",
     "cleave.js": "1.6.0",
     "clipboard": "^2.0.11",
-    "copyfiles": "^2.4.1",
     "highlight.js": "^11.9.0",
     "lodash": "^4.17.21",
     "npm-run-all2": "^9.1.0",

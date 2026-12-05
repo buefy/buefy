@@ -383,7 +383,7 @@ class Color {
                 return Color.parseHex(colorsNammed[args[0].toLowerCase() as ColorName])
             } else if ((match = args[0].match(/^(#|&h|0x)?(([a-f0-9]{3,4}){1,2})$/i)) !== null) {
                 return Color.parseHex(match[2])
-            } else if ((match = args[0].match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*(\d*\.?\d+))?\s*\)$/i)) !== null) {
+            } else if ((match = args[0].match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*(\d+(?:\.\d+)?|\.\d+))?\s*\)$/i)) !== null) {
                 const channels = [
                     match[1],
                     match[2],
