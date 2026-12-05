@@ -84,7 +84,7 @@ BSkeleton.props = {
     size: String
 }
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 // `defineComponent(BSkeleton)` did not work.
 // forcefully casting as `DefineComponent` is the only way I came up with to
 // type a functional component
@@ -94,5 +94,5 @@ export default BSkeleton as unknown as DefineComponent<
     {}, // D(ata)
     {} // C(omputed). default `ComputedOptions` did not work
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 </script>

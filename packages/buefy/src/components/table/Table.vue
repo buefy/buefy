@@ -438,7 +438,7 @@
 </template>
 
 <script lang="ts">
-import { camelize, defineComponent, toHandlerKey } from 'vue'
+import { camelize, defineComponent, toHandlerKey, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import type { VueClassAttribute } from '../../utils/config'
@@ -769,7 +769,7 @@ export default defineComponent({
             if (this.customRowKey) {
                 return row[this.customRowKey] === selected[this.customRowKey]
             }
-            return row === selected
+            return toRaw(row) === toRaw(selected)
         },
 
         /*
@@ -780,7 +780,7 @@ export default defineComponent({
             this.$emit('click', row)
 
             this._selectedRow = row // row must be clicked before dragging by touch
-            if (this.selected === row) return
+            if (this.selected && toRaw(this.selected) === toRaw(row)) return
             if (!this.isRowSelectable(row)) return
 
             // Emit new and old row
@@ -822,7 +822,8 @@ export default defineComponent({
         pressedArrow(pos: number) {
             if (!this.visibleData.length) return
 
-            let index = this.visibleData.indexOf(this.selected) + pos
+            const selected = this.selected && toRaw(this.selected)
+            let index = this.visibleData.findIndex((row) => toRaw(row) === selected) + pos
 
             // Prevent from going up from first and down from last
             index = index < 0

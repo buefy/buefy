@@ -24,7 +24,7 @@ export type NotificationOpenParams =
 //
 // ESLint does not like `{}` as a type but allowed here to make them look
 // similar to Vue's definition.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type NotificationProgrammaticInstance = ComponentPublicInstance<
     {}, // P
     {}, // B

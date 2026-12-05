@@ -98,11 +98,7 @@ describe('BTabItem', () => {
     })
 
     it('doesn\'t mount when it has no parent', () => {
-        try {
-            mount(BTabItem)
-        } catch (error) {
-            expect((error as Error).message).toEqual(expect.stringMatching(/You should wrap/))
-        }
+        expect(() => mount(BTabItem)).toThrow(/You should wrap/)
     })
 
     it('doesn\'t render when parent has destroyOnHide', async () => {

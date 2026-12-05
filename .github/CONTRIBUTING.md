@@ -61,7 +61,7 @@ And here is one about the FLIP technique (which `<transition-group>` uses intern
 
 ## Buefy Javascript styleguide
 
-- Follow the [ESLint](https://eslint.vuejs.org) rules: `npm run lint`
+- Follow the [ESLint](https://eslint.org) rules configured in `eslint.config.mjs`: `npm run lint`
 - Add comments if method is too complex and/or whenever you judge necessary.
 
 ## Buefy Sass styleguide
@@ -119,9 +119,9 @@ Sass example:
 
 # Development Setup
 
-You need [Node.js](https://nodejs.org/) **version >= 20**.
+You need [Node.js](https://nodejs.org/) **version 22.22.2+, 24.15.0+ or 26+** (`^22.22.2 || ^24.15.0 || >=26.0.0`, see `engines` in the root `package.json`).
 
-Node 18 is intentionally excluded because current build-tool engine and security requirements are aligned to Node 20+.
+Node 20 and older are not supported: Node 20 reached end-of-life in April 2026, and the current build tooling (ESLint 10, npm-run-all2 9) requires Node 22.22.2+ or 24.15.0+ (Node 25 is not supported).
 
 After cloning the repo, run:
 

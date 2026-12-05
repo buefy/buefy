@@ -3,7 +3,7 @@
 exports[`BColorpicker > render correctly 1`] = `
 "<div class="colorpicker control">
   <div class="dropdown dropdown-menu-animation is-mobile-modal">
-    <div tabindex="0" class="dropdown-trigger" aria-haspopup="true"><button class="button" style="background-color: rgb(255, 255, 255); background-size: 100% 100%, 16px 16px, 16px 16px; color: rgb(255, 255, 255); text-shadow: 0 0 2px #000000AA;" type="button">
+    <div tabindex="0" class="dropdown-trigger" aria-haspopup="true"><button class="button" style="background-color: rgb(255, 255, 255); background-image: linear-gradient( 45deg, #000000 50%, #000000 50% ), linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7), linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7); background-size: 100% 100%, 16px 16px, 16px 16px; color: rgb(255, 255, 255); text-shadow: 0 0 2px #000000AA;" type="button">
         <!--v-if--><span><span class="color-name">#00000000</span></span>
         <!--v-if-->
       </button></div>
@@ -34,7 +34,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" size="is-small" aria-label="Red"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" aria-label="Red"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>
@@ -45,7 +45,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" size="is-small" aria-label="Green"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" aria-label="Green"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>
@@ -56,7 +56,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" size="is-small" aria-label="Blue"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" modelmodifiers="[object Object]" aria-label="Blue"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>

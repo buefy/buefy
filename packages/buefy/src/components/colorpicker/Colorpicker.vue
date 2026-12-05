@@ -124,7 +124,7 @@ type BDropdownInstance = InstanceType<typeof BDropdown>
 // Gives a separate definition to avoid circular dependencies.
 // TODO: we have to learn about which properties are to be exposed to the
 // implementors of custom `ColorFormatter`, and `ColorParser`.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 export type IColorpicker = Omit<DefineComponent<
     {}, // P(rops)
     {}, // B (raw bindings)
@@ -132,7 +132,7 @@ export type IColorpicker = Omit<DefineComponent<
     {}, // C(omputed)
     {} // M(ethods)
 >, '$emit'> // default E(mits) type parameter would causes a `$emit` discrepancy
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export type ColorFormatter = (color: Color, vm?: IColorpicker) => string
 export type ColorParser = (color: string | Rgb, vm?: IColorpicker) => Color
@@ -315,7 +315,7 @@ export default defineComponent({
         parseColor(color: string | Rgb | Color) {
             try {
                 return this.colorParser(color)
-            } catch (e) {
+            } catch {
                 return new Color()
             }
         },
