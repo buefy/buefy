@@ -23,8 +23,9 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - **DO NOT** bump package versions or edit `CHANGELOG.md`, maintainers do that when releasing
 - Include **screenshots** or animated GIFs in your pull request whenever needed (if visual changes)
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
-- Make sure the library builds (`npm run build` in `packages/buefy`), as the unit tests depend on the compiled artifacts
-- Make sure all the unit tests pass by running `npm test` both in the library and documentation
+- Make sure the library builds (`npm run build` in `packages/buefy`)
+- Make sure lint and the unit tests pass by running `npm test` in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
+- Make sure types check by running `npm run type-check` both in the library and documentation
 - Make sure your code style is consistent by running `npm run lint:fix` both in the library and documentation
 - **DO NOT** commit the `lib` and `dist` folder, use it only for testing on your end
 - If adding new feature:

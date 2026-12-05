@@ -40,7 +40,7 @@
     "url": "https://github.com/buefy/buefy/issues"
   },
   "scripts": {
-    "test": "npm run lint && npm run unit:update",
+    "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
     "unit:update": "vitest -u --run",
     "lint": "eslint src --ext .js,.ts,.vue",
