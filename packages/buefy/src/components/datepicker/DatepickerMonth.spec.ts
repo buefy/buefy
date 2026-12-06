@@ -26,64 +26,76 @@ const events = [
     newDate(2019, thisMonth, 6),
     {
         date: newDate(2019, thisMonth, 6),
-        type: 'is-info'
+        type: 'is-info',
     },
     {
         date: newDate(2019, thisMonth, 8),
-        type: 'is-danger'
+        type: 'is-danger',
     },
     {
         date: newDate(2019, thisMonth, 10),
-        type: 'is-success'
+        type: 'is-success',
     },
     {
         date: newDate(2019, thisMonth, 10),
-        type: 'is-link'
+        type: 'is-link',
     },
     newDate(2019, thisMonth, 12),
     {
         date: newDate(2019, thisMonth, 12),
-        type: 'is-warning'
+        type: 'is-warning',
     },
     {
         date: newDate(2019, thisMonth, 16),
-        type: 'is-danger'
+        type: 'is-danger',
     },
     newDate(2019, thisMonth, 20),
     {
         date: newDate(2019, thisMonth, 29),
-        type: 'is-success'
+        type: 'is-success',
     },
     {
         date: newDate(2019, thisMonth, 29),
-        type: 'is-warning'
+        type: 'is-warning',
     },
     {
         date: newDate(2019, thisMonth, 29),
-        type: 'is-info'
-    }
+        type: 'is-info',
+    },
 ]
 
 const focusedDate = newDate(2019, thisMonth, 11)
 
 describe('BDatepickerMonth', () => {
     beforeEach(() => {
-        setOptions(Object.assign(config, {
-            defaultMonthNames: [
-                'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                'August', 'September', 'October', 'November', 'December'
-            ]
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultMonthNames: [
+                    'January',
+                    'February',
+                    'March',
+                    'April',
+                    'May',
+                    'June',
+                    'July',
+                    'August',
+                    'September',
+                    'October',
+                    'November',
+                    'December',
+                ],
+            }),
+        )
 
         wrapper = shallowMount(BDatepickerMonth, {
             props: {
                 monthNames: config.defaultMonthNames,
                 focused: {
                     month: focusedDate.getMonth(),
-                    year: focusedDate.getFullYear()
+                    year: focusedDate.getFullYear(),
                 },
-                dateCreator
-            }
+                dateCreator,
+            },
         })
     })
 
@@ -100,7 +112,7 @@ describe('BDatepickerMonth', () => {
 
     it('manage events accordingly', async () => {
         await wrapper.setProps({
-            events
+            events,
         })
         expect(wrapper.vm.hasEvents).toBeTruthy()
         expect(wrapper.vm.eventsInThisYear.length).toBe(events.length - 1)
@@ -115,7 +127,7 @@ describe('BDatepickerMonth', () => {
 
     it('emit input when updateSelectedDate is called with range props false', async () => {
         await wrapper.setProps({
-            range: false
+            range: false,
         })
         wrapper.vm.selectableDate = vi.fn(() => true)
         wrapper.vm.updateSelectedDate(new Date(5))
@@ -126,33 +138,33 @@ describe('BDatepickerMonth', () => {
         const day = newDate(2019, 7, 7)
 
         await wrapper.setProps({
-            minDate: newDate(2019, 7, 17)
+            minDate: newDate(2019, 7, 17),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
-            maxDate: newDate(2019, 7, 1)
+            maxDate: newDate(2019, 7, 1),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
             maxDate: null,
-            selectableDates: [newDate(2019, 5, 1), newDate(2019, 5, 2)]
+            selectableDates: [newDate(2019, 5, 1), newDate(2019, 5, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
         await wrapper.setProps({
             selectableDates: [
                 newDate(focusedDate.getFullYear(), focusedDate.getMonth(), 1),
                 newDate(focusedDate.getFullYear(), focusedDate.getMonth(), 2),
-                day
-            ]
+                day,
+            ],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
 
         await wrapper.setProps({
-            selectableDates: (d) => d.getMonth() === 7
+            selectableDates: (d) => d.getMonth() === 7,
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
         expect(wrapper.vm.selectableDate(new Date(2019, 6, 7))).toBeFalsy()
@@ -162,16 +174,16 @@ describe('BDatepickerMonth', () => {
             minDate: null,
             maxDate: null,
             selectableDates: null,
-            unselectableDates: [newDate(2019, 5, 1), newDate(2019, 5, 2)]
+            unselectableDates: [newDate(2019, 5, 1), newDate(2019, 5, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
         await wrapper.setProps({
-            unselectableDates: [day]
+            unselectableDates: [day],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
-            unselectableDates: (d) => d.getMonth() === 7
+            unselectableDates: (d) => d.getMonth() === 7,
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
         expect(wrapper.vm.selectableDate(new Date(2019, 6, 7))).toBeTruthy()
@@ -179,7 +191,7 @@ describe('BDatepickerMonth', () => {
 
         await wrapper.setProps({
             selectableDates: (d) => d.getMonth() === 7,
-            unselectableDates: () => true
+            unselectableDates: () => true,
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
 
@@ -188,7 +200,7 @@ describe('BDatepickerMonth', () => {
             maxDate: null,
             selectableDates: null,
             unselectableDates: null,
-            unselectableDaysOfWeek: [0, 1]
+            unselectableDaysOfWeek: [0, 1],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
     })
@@ -259,9 +271,9 @@ describe('BDatepickerMonth', () => {
                 range: true,
                 focused: {
                     month: newDate(2020, 1, 1).getMonth(),
-                    year: newDate(2020, 1, 1).getFullYear()
+                    year: newDate(2020, 1, 1).getFullYear(),
                 },
-                modelValue: [newDate(2020, 1, 1), newDate(2020, 5, 1)]
+                modelValue: [newDate(2020, 1, 1), newDate(2020, 5, 1)],
             })
         })
 
@@ -270,39 +282,55 @@ describe('BDatepickerMonth', () => {
         })
 
         it('should have is-first-selected class for the first date selected within the range', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected')[0].classes()).toContain('is-first-selected')
+            expect(wrapper.findAll('section > div > div > .is-selected')[0].classes()).toContain(
+                'is-first-selected',
+            )
         })
 
         it('should have is-within-selected class for the dates selected within the range', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected.is-within-selected').length).toBe(3)
+            expect(
+                wrapper.findAll('section > div > div > .is-selected.is-within-selected').length,
+            ).toBe(3)
         })
 
         it('should have is-last-selected class for the last date selected within the range', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected')[4].classes()).toContain('is-last-selected')
+            expect(wrapper.findAll('section > div > div > .is-selected')[4].classes()).toContain(
+                'is-last-selected',
+            )
         })
 
         describe('hoverd class with range props', () => {
             beforeEach(() => {
                 wrapper.setData({
                     selectedBeginDate: newDate(2020, 3, 1),
-                    hoveredEndDate: newDate(2020, 6, 1)
+                    hoveredEndDate: newDate(2020, 6, 1),
                 })
             })
 
             it('should have is-within-hovered-range class for all range of dates hovered', () => {
-                expect(wrapper.findAll('section > div > div > .is-within-hovered-range').length).toBe(4)
+                expect(
+                    wrapper.findAll('section > div > div > .is-within-hovered-range').length,
+                ).toBe(4)
             })
 
             it('should have is-first-hovered class for the first date hovered within the range', () => {
-                expect(wrapper.findAll('section > div > div > .is-first-hovered')[0].classes()).toContain('is-first-hovered')
+                expect(
+                    wrapper.findAll('section > div > div > .is-first-hovered')[0].classes(),
+                ).toContain('is-first-hovered')
             })
 
             it('should have is-within-hovered class for the dates hovered within the range', () => {
-                expect(wrapper.findAll('section > div > div > .is-within-hovered-range.is-within-hovered').length).toBe(2)
+                expect(
+                    wrapper.findAll(
+                        'section > div > div > .is-within-hovered-range.is-within-hovered',
+                    ).length,
+                ).toBe(2)
             })
 
             it('should have is-last-hovered class for the last date hovered within the range', () => {
-                expect(wrapper.findAll('section > div > div > .is-within-hovered-range')[3].classes()).toContain('is-last-hovered')
+                expect(
+                    wrapper.findAll('section > div > div > .is-within-hovered-range')[3].classes(),
+                ).toContain('is-last-hovered')
             })
         })
     })
@@ -318,10 +346,10 @@ describe('BDatepickerMonth', () => {
                     monthNames: config.defaultMonthNames,
                     focused: {
                         month: focusedDate.getMonth(),
-                        year: focusedDate.getFullYear()
+                        year: focusedDate.getFullYear(),
                     },
-                    dateCreator
-                }
+                    dateCreator,
+                },
             })
             const refName = `month-${nextMonth}`
             if (Array.isArray(wrapper.vm.$refs[refName])) {
@@ -336,8 +364,8 @@ describe('BDatepickerMonth', () => {
             await wrapper.setProps({
                 focused: {
                     month: nextMonth,
-                    year: focusedDate.getFullYear()
-                }
+                    year: focusedDate.getFullYear(),
+                },
             })
             await wrapper.vm.$nextTick()
             expect(cellToFocus.focus).toHaveBeenCalled()

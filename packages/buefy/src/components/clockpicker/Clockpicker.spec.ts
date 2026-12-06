@@ -9,13 +9,13 @@ describe('BClockpicker', () => {
     beforeEach(() => {
         wrapper = shallowMount(BClockpicker, {
             props: {
-                locale: 'en-US'
+                locale: 'en-US',
             },
             global: {
                 stubs: {
-                    'b-dropdown': false
-                }
-            }
+                    'b-dropdown': false,
+                },
+            },
         })
     })
 
@@ -42,14 +42,14 @@ describe('BClockpicker', () => {
         await wrapper.setProps({ hourFormat: '12' })
         await wrapper.setData({
             meridienSelected: wrapper.vm.AM,
-            hoursSelected: 5
+            hoursSelected: 5,
         })
         expect(wrapper.vm.hoursDisplay).toBe(5)
         await wrapper.setData({ hoursSelected: 10 })
         expect(wrapper.vm.hoursDisplay).toBe(10)
         await wrapper.setData({
             meridienSelected: wrapper.vm.PM,
-            hoursSelected: 12
+            hoursSelected: 12,
         })
         expect(wrapper.vm.hoursDisplay).toBe(12)
         await wrapper.setData({ hoursSelected: 15 })
@@ -110,7 +110,7 @@ describe('BClockpicker', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should bind class, style, and id to the root div if compatFallthrough is true (default)', async () => {
@@ -118,9 +118,9 @@ describe('BClockpicker', () => {
                 attrs,
                 global: {
                     stubs: {
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.b-clockpicker')
@@ -138,13 +138,13 @@ describe('BClockpicker', () => {
             const wrapper = shallowMount(BClockpicker, {
                 attrs,
                 props: {
-                    compatFallthrough: false
+                    compatFallthrough: false,
                 },
                 global: {
                     stubs: {
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.b-clockpicker')

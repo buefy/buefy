@@ -7,12 +7,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Radio)
         registerComponent(Vue, RadioButton)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Radio as BRadio,
-    RadioButton as BRadioButton
-}
+export { Radio as BRadio, RadioButton as BRadioButton }

@@ -5,18 +5,16 @@
             auto-close
             type="is-danger"
             v-model="isActive"
-            aria-close-label="Close notification"
-        >
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce id
-            fermentum quam. Proin sagittis, nibh id hendrerit imperdiet, elit
-            sapien laoreet elit
+            aria-close-label="Close notification">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce id fermentum quam. Proin
+            sagittis, nibh id hendrerit imperdiet, elit sapien laoreet elit
         </b-notification>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BNotification } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BNotification } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -26,7 +24,7 @@ export default defineComponent({
     data() {
         return {
             isActive: false,
-        };
+        }
     },
-});
+})
 </script>

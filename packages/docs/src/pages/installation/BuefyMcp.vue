@@ -1,16 +1,20 @@
 <template>
     <div class="content">
         <p>
-            <a href="https://github.com/buefy/buefy-mcp" target="_blank" rel="noopener noreferrer">buefy-mcp</a>
+            <a href="https://github.com/buefy/buefy-mcp" target="_blank" rel="noopener noreferrer"
+                >buefy-mcp</a
+            >
             is a lightweight local
-            <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer">Model Context Protocol (MCP)</a>
-            server that exposes the full Buefy 3 component documentation to any MCP-compatible
-            AI client — Claude Code, Claude Desktop, Cursor, Cline, Windsurf, and others.
+            <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer"
+                >Model Context Protocol (MCP)</a
+            >
+            server that exposes the full Buefy 3 component documentation to any MCP-compatible AI
+            client — Claude Code, Claude Desktop, Cursor, Cline, Windsurf, and others.
         </p>
         <p>
             Instead of relying on training-data snapshots, the agent queries the MCP server for
-            live, accurate prop tables, event names, slot names, and usage examples at
-            generation time.
+            live, accurate prop tables, event names, slot names, and usage examples at generation
+            time.
         </p>
 
         <h2>Available tools</h2>
@@ -41,17 +45,23 @@
             </tbody>
         </table>
 
-        <hr>
+        <hr />
 
         <h2>Setup</h2>
 
         <h3>1. Clone and install</h3>
-        <CodeView code="git clone https://github.com/buefy/buefy-mcp.git
+        <CodeView
+            code="git clone https://github.com/buefy/buefy-mcp.git
 cd buefy-mcp
-npm install" lang="bash" expanded />
+npm install"
+            lang="bash"
+            expanded />
 
         <h3>2. Configure your MCP client</h3>
-        <p>Add the server to your client's MCP configuration. Replace <code>/absolute/path/to/buefy-mcp</code> with the actual path on your machine.</p>
+        <p>
+            Add the server to your client's MCP configuration. Replace
+            <code>/absolute/path/to/buefy-mcp</code> with the actual path on your machine.
+        </p>
 
         <b-tabs type="is-boxed">
             <b-tab-item label="Claude Code">
@@ -70,16 +80,16 @@ npm install" lang="bash" expanded />
             </b-tab-item>
         </b-tabs>
 
-        <hr>
+        <hr />
 
         <h2>Keeping docs up to date</h2>
         <p>
-            The server ships with a bundled snapshot of the Buefy docs. To re-download the
-            latest from the <code>dev</code> branch:
+            The server ships with a bundled snapshot of the Buefy docs. To re-download the latest
+            from the <code>dev</code> branch:
         </p>
         <CodeView code="npm run update-data" lang="bash" expanded />
 
-        <hr>
+        <hr />
 
         <h2>Testing</h2>
         <p>You can verify the server works before connecting a client:</p>
@@ -87,7 +97,7 @@ npm install" lang="bash" expanded />
         <p>Or launch the interactive MCP inspector:</p>
         <CodeView code="npx @modelcontextprotocol/inspector node index.js" lang="bash" expanded />
 
-        <hr>
+        <hr />
 
         <h2>Related</h2>
         <ul>
@@ -96,7 +106,10 @@ npm install" lang="bash" expanded />
                 — Use <code>SKILL.md</code> as a lightweight alternative that requires no server
             </li>
             <li>
-                <a href="https://github.com/buefy/buefy-mcp" target="_blank" rel="noopener noreferrer">
+                <a
+                    href="https://github.com/buefy/buefy-mcp"
+                    target="_blank"
+                    rel="noopener noreferrer">
                     buefy-mcp on GitHub
                 </a>
             </li>
@@ -119,43 +132,55 @@ export default defineComponent({
     components: {
         BTabs,
         BTabItem,
-        CodeView
+        CodeView,
     },
     data() {
         return {
-            claudeCodeConfig: JSON.stringify({
-                mcpServers: {
-                    buefy: {
-                        command: 'node',
-                        args: ['/absolute/path/to/buefy-mcp/index.js'],
-                        type: 'stdio'
-                    }
-                }
-            }, null, 2),
-            claudeDesktopConfig: JSON.stringify({
-                mcpServers: {
-                    buefy: {
-                        command: 'node',
-                        args: ['/absolute/path/to/buefy-mcp/index.js']
-                    }
-                }
-            }, null, 2),
-            npxConfig: JSON.stringify({
-                mcpServers: {
-                    buefy: {
-                        command: 'npx',
-                        args: ['-y', 'buefy-mcp']
-                    }
-                }
-            }, null, 2),
+            claudeCodeConfig: JSON.stringify(
+                {
+                    mcpServers: {
+                        buefy: {
+                            command: 'node',
+                            args: ['/absolute/path/to/buefy-mcp/index.js'],
+                            type: 'stdio',
+                        },
+                    },
+                },
+                null,
+                2,
+            ),
+            claudeDesktopConfig: JSON.stringify(
+                {
+                    mcpServers: {
+                        buefy: {
+                            command: 'node',
+                            args: ['/absolute/path/to/buefy-mcp/index.js'],
+                        },
+                    },
+                },
+                null,
+                2,
+            ),
+            npxConfig: JSON.stringify(
+                {
+                    mcpServers: {
+                        buefy: {
+                            command: 'npx',
+                            args: ['-y', 'buefy-mcp'],
+                        },
+                    },
+                },
+                null,
+                2,
+            ),
             testingCommands: [
                 '# List available tools',
                 `echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node index.js`,
                 '',
                 '# Get BButton documentation',
-                `echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"buefy_get_component","arguments":{"component_name":"BButton"}}}' | node index.js`
-            ].join('\n')
+                `echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"buefy_get_component","arguments":{"component_name":"BButton"}}}' | node index.js`,
+            ].join('\n'),
         }
-    }
+    },
 })
 </script>

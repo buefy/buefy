@@ -27,5 +27,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BTaginput } from "buefy";
+import { BField, BTaginput } from 'buefy'
 </script>

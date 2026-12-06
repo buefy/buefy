@@ -21,5 +21,5 @@
 </template>
 
 <script setup lang="ts">
-import { BButton } from "buefy";
+import { BButton } from 'buefy'
 </script>

@@ -21,8 +21,7 @@
         <div class="block">
             <b-icon icon="account" size="is-large" type="is-success"> </b-icon>
             <b-icon icon="home" size="is-large" type="is-info"> </b-icon>
-            <b-icon icon="view-dashboard" size="is-large" type="is-primary">
-            </b-icon>
+            <b-icon icon="view-dashboard" size="is-large" type="is-primary"> </b-icon>
         </div>
 
         <div class="buttons">
@@ -33,5 +32,5 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BIcon } from "buefy";
+import { BButton, BIcon } from 'buefy'
 </script>

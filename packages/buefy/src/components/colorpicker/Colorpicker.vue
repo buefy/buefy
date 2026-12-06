@@ -1,8 +1,5 @@
 <template>
-    <div
-        class="colorpicker control"
-        :class="[size, {'is-expanded': expanded}]"
-    >
+    <div class="colorpicker control" :class="[size, { 'is-expanded': expanded }]">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -15,15 +12,10 @@
             :aria-role="ariaRole"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
-            @active-change="onActiveChange"
-        >
+            @active-change="onActiveChange">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
-                    <b-button
-                        :style="triggerStyle"
-                        :expanded="expanded"
-                        :disabled="disabled"
-                    >
+                    <b-button :style="triggerStyle" :expanded="expanded" :disabled="disabled">
                         <span class="color-name">{{ colorFormatter(computedValue) }}</span>
                     </b-button>
                 </slot>
@@ -33,8 +25,7 @@
                 :disabled="disabled"
                 :focusable="focusable"
                 custom
-                :class="{'dropdown-horizontal-colorpicker': horizontalColorPicker}"
-            >
+                :class="{ 'dropdown-horizontal-colorpicker': horizontalColorPicker }">
                 <div>
                     <header class="colorpicker-header">
                         <template v-if="$slots.header !== undefined && $slots.header.length">
@@ -45,13 +36,11 @@
                         <b-colorpicker-h-s-l-representation-square
                             v-if="representation === 'square'"
                             :value="computedValue"
-                            @input="updateColor"
-                        />
+                            @input="updateColor" />
                         <b-colorpicker-h-s-l-representation-triangle
                             v-else
                             :value="computedValue"
-                            @input="updateColor"
-                        />
+                            @input="updateColor" />
                     </div>
                 </div>
                 <footer class="colorpicker-footer">
@@ -59,8 +48,7 @@
                         v-if="alpha"
                         :value="computedValue.alpha"
                         @input="updateAlpha"
-                        :color="computedValue"
-                    />
+                        :color="computedValue" />
                     <slot name="footer" :color="computedValue">
                         <b-field class="colorpicker-fields" grouped>
                             <b-field horizontal label="R">
@@ -69,8 +57,7 @@
                                     v-model.number="computedValue.red"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Red"
-                                />
+                                    aria-label="Red" />
                             </b-field>
                             <b-field horizontal label="G">
                                 <b-input
@@ -78,8 +65,7 @@
                                     v-model.number="computedValue.green"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Green"
-                                />
+                                    aria-label="Green" />
                             </b-field>
                             <b-field horizontal label="B">
                                 <b-input
@@ -87,8 +73,7 @@
                                     v-model.number="computedValue.blue"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Blue"
-                                />
+                                    aria-label="Blue" />
                             </b-field>
                         </b-field>
                     </slot>
@@ -125,13 +110,16 @@ type BDropdownInstance = InstanceType<typeof BDropdown>
 // TODO: we have to learn about which properties are to be exposed to the
 // implementors of custom `ColorFormatter`, and `ColorParser`.
 /* eslint-disable @typescript-eslint/no-empty-object-type */
-export type IColorpicker = Omit<DefineComponent<
-    {}, // P(rops)
-    {}, // B (raw bindings)
-    {}, // D(ata)
-    {}, // C(omputed)
-    {} // M(ethods)
->, '$emit'> // default E(mits) type parameter would causes a `$emit` discrepancy
+export type IColorpicker = Omit<
+    DefineComponent<
+        {}, // P(rops)
+        {}, // B (raw bindings)
+        {}, // D(ata)
+        {}, // C(omputed)
+        {} // M(ethods)
+    >,
+    '$emit'
+> // default E(mits) type parameter would causes a `$emit` discrepancy
 /* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export type ColorFormatter = (color: Color, vm?: IColorpicker) => string
@@ -159,44 +147,44 @@ export default defineComponent({
         BField,
         BButton,
         BDropdown,
-        BDropdownItem
+        BDropdownItem,
     },
     mixins: [FormElementMixin],
     inheritAttrs: false,
     provide() {
         return {
-            $colorpicker: this
+            $colorpicker: this,
         }
     },
     props: {
         modelValue: {
             type: [String, Object] as PropType<string | Rgb>,
             validator(value: string | Rgb) {
-                return typeof value === 'string' ||
-                    (
-                        typeof value === 'object' &&
+                return (
+                    typeof value === 'string' ||
+                    (typeof value === 'object' &&
                         typeof value.red === 'number' &&
                         typeof value.green === 'number' &&
-                        typeof value.blue === 'number'
-                    )
-            }
+                        typeof value.blue === 'number')
+                )
+            },
         },
         mobileNative: {
             type: Boolean,
-            default: false
+            default: false,
         },
         representation: {
             type: String,
             default: 'triangle',
             value(value: string) {
                 return ['triangle', 'square'].some((r) => r === value)
-            }
+            },
         },
         inline: Boolean,
         disabled: Boolean,
         horizontalColorPicker: {
             type: Boolean,
-            default: false
+            default: false,
         },
         colorFormatter: {
             type: Function as PropType<ColorFormatter>,
@@ -206,7 +194,7 @@ export default defineComponent({
                 } else {
                     return defaultColorFormatter(color, vm)
                 }
-            }
+            },
         },
         colorParser: {
             type: Function as PropType<ColorParser>,
@@ -216,39 +204,39 @@ export default defineComponent({
                 } else {
                     return defaultColorParser(color, vm)
                 }
-            }
+            },
         },
         alpha: {
             type: Boolean,
-            default: false
+            default: false,
         },
         expanded: Boolean,
         position: String,
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileModal
+            default: () => config.defaultDatepickerMobileModal,
         },
         focusable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         trapFocus: {
             type: Boolean,
-            default: () => config.defaultTrapFocus
+            default: () => config.defaultTrapFocus,
         },
         openOnFocus: Boolean,
         closeOnClick: Boolean,
-        appendToBody: Boolean
+        appendToBody: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'active-change': (_active: boolean) => true,
-        'update:modelValue': (_value: Color) => true
+        'update:modelValue': (_value: Color) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            color: this.parseColor(this.modelValue)
+            color: this.parseColor(this.modelValue),
         }
     },
     computed: {
@@ -258,7 +246,7 @@ export default defineComponent({
             },
             get() {
                 return this.color
-            }
+            },
         },
         background() {
             if (this.alpha) {
@@ -278,7 +266,7 @@ export default defineComponent({
         },
         triggerStyle() {
             const { red, green, blue } = this.computedValue
-            const light = (red * 0.299 + green * 0.587 + blue * 0.114) > 186
+            const light = red * 0.299 + green * 0.587 + blue * 0.114 > 186
 
             return {
                 backgroundColor: '#ffffff',
@@ -290,7 +278,7 @@ export default defineComponent({
                 backgroundSize: '100% 100%, 16px 16px, 16px 16px',
                 backgroundPosition: '0 0, 8px 8px, 0 0',
                 color: light ? '#000000' : '#FFFFFF',
-                textShadow: `0 0 2px ${light ? '#FFFFFFAA' : '#000000AA'}`
+                textShadow: `0 0 2px ${light ? '#FFFFFFAA' : '#000000AA'}`,
             }
         },
 
@@ -304,12 +292,12 @@ export default defineComponent({
             } else {
                 return undefined
             }
-        }
+        },
     },
     watch: {
         modelValue(value) {
             this.computedValue = new Color(value)
-        }
+        },
     },
     methods: {
         parseColor(color: string | Rgb | Color) {
@@ -334,7 +322,8 @@ export default defineComponent({
         /*
          * Format color into string
          */
-        formatValue(value: Color) { // FIXME: unused?
+        formatValue(value: Color) {
+            // FIXME: unused?
             return value ? this.colorFormatter(value, this) : null
         },
 
@@ -343,13 +332,14 @@ export default defineComponent({
          */
         togglePicker(active: boolean) {
             if (this.$refs.dropdown) {
-                const isActive = typeof active === 'boolean'
-                    ? active
-                    : !(this.$refs.dropdown as BDropdownInstance).isActive
+                const isActive =
+                    typeof active === 'boolean'
+                        ? active
+                        : !(this.$refs.dropdown as BDropdownInstance).isActive
                 if (isActive) {
-                    (this.$refs.dropdown as BDropdownInstance).isActive = isActive
+                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
                 } else if (this.closeOnClick) {
-                    (this.$refs.dropdown as BDropdownInstance).isActive = isActive
+                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
                 }
             }
         },
@@ -410,7 +400,7 @@ export default defineComponent({
              * Emit 'active-change' when on dropdown active state change
              */
             this.$emit('active-change', value)
-        }
-    }
+        },
+    },
 })
 </script>

@@ -1,29 +1,23 @@
 <template>
     <section>
         <b-field>
-            <b-radio v-model="radio" size="is-small" native-value="small">
-                Small
-            </b-radio>
+            <b-radio v-model="radio" size="is-small" native-value="small"> Small </b-radio>
         </b-field>
         <b-field>
             <b-radio v-model="radio" native-value="default"> Default </b-radio>
         </b-field>
         <b-field>
-            <b-radio v-model="radio" size="is-medium" native-value="medium">
-                Medium
-            </b-radio>
+            <b-radio v-model="radio" size="is-medium" native-value="medium"> Medium </b-radio>
         </b-field>
         <b-field>
-            <b-radio v-model="radio" size="is-large" native-value="large">
-                Large
-            </b-radio>
+            <b-radio v-model="radio" size="is-large" native-value="large"> Large </b-radio>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BRadio } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BRadio } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -32,8 +26,8 @@ export default defineComponent({
     },
     data() {
         return {
-            radio: "default",
-        };
+            radio: 'default',
+        }
     },
-});
+})
 </script>

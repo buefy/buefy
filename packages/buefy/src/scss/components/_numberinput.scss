@@ -14,15 +14,15 @@
             }
         }
     }
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
         -webkit-appearance: none;
     }
-    input[type=number] {
-        -moz-appearance:textfield;
+    input[type="number"] {
+        -moz-appearance: textfield;
         appearance: textfield;
     }
-    input[type=number] {
+    input[type="number"] {
         text-align: center;
     }
     .button {

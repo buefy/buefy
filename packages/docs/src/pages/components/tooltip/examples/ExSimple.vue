@@ -37,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BTooltip } from "buefy";
+import { BButton, BTooltip } from 'buefy'
 </script>
 
 <style lang="scss" scoped>

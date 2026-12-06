@@ -3,14 +3,17 @@
         <label
             class="b-checkbox checkbox button"
             ref="label"
-            :class="[checked ? type : null, size, {
-                'is-disabled': disabled,
-                'is-focused': isFocused
-            }]"
+            :class="[
+                checked ? type : null,
+                size,
+                {
+                    'is-disabled': disabled,
+                    'is-focused': isFocused,
+                },
+            ]"
             :disabled="disabledOrUndefined"
             @click="focus"
-            @keydown.prevent.enter="($refs.label as HTMLElement).click()"
-        >
+            @keydown.prevent.enter="($refs.label as HTMLElement).click()">
             <slot />
             <input
                 v-model="computedValue"
@@ -22,8 +25,7 @@
                 :name="name"
                 :value="nativeValue"
                 @focus="isFocused = true"
-                @blur="isFocused = false"
-            >
+                @blur="isFocused = false" />
         </label>
     </div>
 </template>
@@ -38,13 +40,13 @@ export default defineComponent({
     props: {
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
-        expanded: Boolean
+        expanded: Boolean,
     },
     data() {
         return {
-            isFocused: false
+            isFocused: false,
         }
     },
     computed: {
@@ -53,7 +55,7 @@ export default defineComponent({
                 return this.newValue.indexOf(this.nativeValue) >= 0
             }
             return this.newValue === this.nativeValue
-        }
-    }
+        },
+    },
 })
 </script>

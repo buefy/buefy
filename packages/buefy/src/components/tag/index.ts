@@ -8,12 +8,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Tag)
         registerComponent(Vue, Taglist)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Tag as BTag,
-    Taglist as BTaglist
-}
+export { Tag as BTag, Taglist as BTaglist }

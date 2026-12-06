@@ -8,11 +8,12 @@ import type { TabbedChild } from '@utils/TabbedTypes'
 
 const WrapperComp = defineComponent({
     components: {
-        BTabs, BTabItem
+        BTabs,
+        BTabItem,
     },
     data() {
         return {
-            show1: true
+            show1: true,
         }
     },
     template: `
@@ -20,7 +21,7 @@ const WrapperComp = defineComponent({
             <BTabItem v-if="show1" ref="firstItem" value="tab1"/>
             <BTabItem ref="testItem" value="tab2"/>
             <BTabItem value="tab3" :visible="false"/>
-        </BTabs>`
+        </BTabs>`,
 })
 
 let wrapper: VueWrapper<InstanceType<typeof BTabItem>>
@@ -97,11 +98,11 @@ describe('BTabItem', () => {
         expect(wrapper.vm.isActive).toBe(false)
     })
 
-    it('doesn\'t mount when it has no parent', () => {
+    it("doesn't mount when it has no parent", () => {
         expect(() => mount(BTabItem)).toThrow(/You should wrap/)
     })
 
-    it('doesn\'t render when parent has destroyOnHide', async () => {
+    it("doesn't render when parent has destroyOnHide", async () => {
         // The mock parent must be reactive so that setting activeItem in
         // _registerItem (now called in mounted()) invalidates the isActive
         // computed and triggers a DOM re-render before we assert on html().
@@ -110,18 +111,18 @@ describe('BTabItem', () => {
                 this.activeItem = item as TabbedChild | null
             },
             activeItem: null as TabbedChild | null,
-            destroyOnHide: true
+            destroyOnHide: true,
         })
 
         wrapper = mount(BTabItem, {
             props: {
-                value: 'tab1'
+                value: 'tab1',
             },
             global: {
                 provide: {
-                    btab: mockParent
-                }
-            }
+                    btab: mockParent,
+                },
+            },
         })
 
         // isActive re-evaluates lazily after _registerItem runs in mounted()
@@ -148,16 +149,17 @@ describe('BTabItem', () => {
                 // directly mounted. uses indirect v-model instead
                 value: {
                     type: Number,
-                    default: 0
+                    default: 0,
                 },
                 item2: {
                     type: Boolean,
-                    default: true
-                }
+                    default: true,
+                },
             },
             components: {
-                BTabs, BTabItem
-            }
+                BTabs,
+                BTabItem,
+            },
         })
 
         expect(wrapper.findComponent({ ref: 'item2' })).toBeTruthy()
@@ -186,10 +188,10 @@ describe('BTabItem', () => {
                 props: {
                     show1: {
                         type: Boolean,
-                        default: true
-                    }
+                        default: true,
+                    },
                 },
-                components: { BTabs, BTabItem }
+                components: { BTabs, BTabItem },
             })
 
             const firstItem = wrapper.findComponent({ ref: 'firstItem' })

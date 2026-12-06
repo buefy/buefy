@@ -7,11 +7,11 @@
 @use "bulma/sass/utilities/controls" as controls;
 
 $switch-width-number: 2.75 !default;
-$switch-width: calc(#{cv.getVar('switch-width-number')} * 1em) !default;
+$switch-width: calc(#{cv.getVar("switch-width-number")} * 1em) !default;
 $switch-padding: 0.2em !default;
-$switch-background-color: cv.getVar('grey') !default;
+$switch-background-color: cv.getVar("grey") !default;
 $switch-colors: shared.$form-colors !default;
-$switch-shadow: cv.getVar('input-shadow') !default;
+$switch-shadow: cv.getVar("input-shadow") !default;
 
 $input-h: #{cv.getVar("scheme-h")} !default;
 $input-s: #{cv.getVar("scheme-s")} !default;
@@ -20,214 +20,225 @@ $input-border-l: cv.getVar("border-l") !default;
 $input-border-l-delta: 0% !default;
 
 .#{iv.$class-prefix}switch {
-  
-  @include cv.register-vars((
+    @include cv.register-vars(
+        (
+            "input-h": #{$input-h},
+            "input-s": #{$input-s},
+            "input-l": #{$input-l},
+            "input-border-l": #{$input-border-l},
+            "input-border-l-delta": #{$input-border-l-delta},
 
-    "input-h": #{$input-h},
-    "input-s": #{$input-s},
-    "input-l": #{$input-l},
-    "input-border-l": #{$input-border-l},
-    "input-border-l-delta": #{$input-border-l-delta},
+            "switch-width-number": #{$switch-width-number},
+            "switch-width": #{$switch-width},
+            "switch-padding": #{$switch-padding},
+            "switch-background-color": #{$switch-background-color},
+            "switch-shadow": #{$switch-shadow},
+            "switch-active-background-color": #{cv.getVar("primary")},
+        )
+    );
 
-    "switch-width-number": #{$switch-width-number},
-    "switch-width": #{$switch-width},
-    "switch-padding": #{$switch-padding},
-    "switch-background-color": #{$switch-background-color},
-    "switch-shadow": #{$switch-shadow},
-    "switch-active-background-color": #{cv.getVar('primary')}
+    .#{iv.$class-prefix}check {
+        @each $name, $pair in $switch-colors {
+            $color: list.nth($pair, 1);
 
-  ));
-  
-  .#{iv.$class-prefix}check {
-    @each $name, $pair in $switch-colors {
-      $color: list.nth($pair, 1);
-      
-      &.#{iv.$class-prefix}is-#{$name}-passive {
-        @include cv.register-vars((
-        "switch-background-color": #{cv.getVar($name)},
-        "switch-shadow": #{cv.getVar($name)},
-        ));
-      }
-    };
-  }
-  
-  input[type=checkbox]:checked + .check {
-    @each $name, $pair in $switch-colors {
-      $color: list.nth($pair, 1);
-      &.#{iv.$class-prefix}is-#{$name} {
-        @include cv.register-vars((
-        "switch-active-background-color": #{cv.getVar($name)},
-        ));
-      }
+            &.#{iv.$class-prefix}is-#{$name}-passive {
+                @include cv.register-vars(
+                    (
+                        "switch-background-color": #{cv.getVar($name)},
+                        "switch-shadow": #{cv.getVar($name)},
+                    )
+                );
+            }
+        }
     }
-  }
-  
+
+    input[type="checkbox"]:checked + .check {
+        @each $name, $pair in $switch-colors {
+            $color: list.nth($pair, 1);
+            &.#{iv.$class-prefix}is-#{$name} {
+                @include cv.register-vars(
+                    (
+                        "switch-active-background-color": #{cv.getVar($name)},
+                    )
+                );
+            }
+        }
+    }
 }
 
 .#{iv.$class-prefix}switch {
-  @include mixins.unselectable;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-  margin-inline-end: 0.5em;
-  & + .switch:last-child {
-    margin-inline-end: 0;
-  }
-  input[type=checkbox] {
-    position: absolute;
-    inset-inline-start: 0;
-    opacity: 0;
-    outline: none;
-    z-index: -1;
-    + .check {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-      width: cv.getVar('switch-width');
-      height: calc(#{cv.getVar('switch-width')} * 0.5 + #{cv.getVar('switch-padding')});
-      padding: cv.getVar('switch-padding');
-      background: cv.getVar('switch-background-color');
-      border-radius: cv.getVar('radius');
-      transition: background cv.getVar('speed-slow') cv.getVar('easing'), box-shadow cv.getVar('speed-slow') cv.getVar('easing');
+    @include mixins.unselectable;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    margin-inline-end: 0.5em;
+    & + .switch:last-child {
+        margin-inline-end: 0;
+    }
+    input[type="checkbox"] {
+        position: absolute;
+        inset-inline-start: 0;
+        opacity: 0;
+        outline: none;
+        z-index: -1;
+        + .check {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            width: cv.getVar("switch-width");
+            height: calc(#{cv.getVar("switch-width")} * 0.5 + #{cv.getVar("switch-padding")});
+            padding: cv.getVar("switch-padding");
+            background: cv.getVar("switch-background-color");
+            border-radius: cv.getVar("radius");
+            transition:
+                background cv.getVar("speed-slow") cv.getVar("easing"),
+                box-shadow cv.getVar("speed-slow") cv.getVar("easing");
 
-      &:before {
-        content: "";
-        display: block;
-        border-radius: cv.getVar('radius');
-        width: calc((#{cv.getVar('switch-width')} - #{cv.getVar('switch-padding')} * 2) * 0.5);
-        height: calc((#{cv.getVar('switch-width')} - #{cv.getVar('switch-padding')} * 2) * 0.5);
-        background: cv.getVar('background');
-        box-shadow: 0 3px 1px 0 rgba(0, 0, 0, 0.05), 0 2px 2px 0 rgba(0, 0, 0, 0.1), 0 3px 3px 0 rgba(0, 0, 0, 0.05);
-        transition: transform cv.getVar('speed-slow') cv.getVar('easing');
-        will-change: transform;
-        transform-origin: left;
-      }
-      &.is-elastic:before {
-        transform: scaleX(1.5);
-        border-radius: cv.getVar('radius');
-      }
-    }
-    &:checked + .check {
-      background: cv.getVar('switch-active-background-color');
+            &:before {
+                content: "";
+                display: block;
+                border-radius: cv.getVar("radius");
+                width: calc(
+                    (#{cv.getVar("switch-width")} - #{cv.getVar("switch-padding")} * 2) * 0.5
+                );
+                height: calc(
+                    (#{cv.getVar("switch-width")} - #{cv.getVar("switch-padding")} * 2) * 0.5
+                );
+                background: cv.getVar("background");
+                box-shadow:
+                    0 3px 1px 0 rgba(0, 0, 0, 0.05),
+                    0 2px 2px 0 rgba(0, 0, 0, 0.1),
+                    0 3px 3px 0 rgba(0, 0, 0, 0.05);
+                transition: transform cv.getVar("speed-slow") cv.getVar("easing");
+                will-change: transform;
+                transform-origin: left;
+            }
+            &.is-elastic:before {
+                transform: scaleX(1.5);
+                border-radius: cv.getVar("radius");
+            }
+        }
+        &:checked + .check {
+            background: cv.getVar("switch-active-background-color");
 
-      &:before {
-        transform: translate3d(100%, 0, 0);
-      }
-      &.is-elastic:before {
-        // Might be a little offset if base font is not 16px
-        transform: translate3d(50%, 0, 0) scaleX(1.5);
-      }
-    }
-    &:focus, &:active {
-      outline: none;
-      + .check {
-        box-shadow: 0 0 0.5em cv.getRgbaVar('switch-background-color', 0.8);
-      }
-      &:checked + .check {
-        box-shadow: 0 0 0.5em cv.getRgbaVar('switch-background-color', 0.8);
-      }
-    }
-  }
-  
-  &.has-left-label {
-    flex-direction: row-reverse;
-    .control-label {
-      padding-inline-end: cv.getVar('control-padding-horizontal');
-    }
-  }
-  
-  &:not(.has-left-label) {
-    .control-label {
-      padding-inline-start: cv.getVar('control-padding-horizontal');
-    }
-  }
-  
-  &:hover {
-    input[type=checkbox] + .check {
-      box-shadow: 0 0 0.5em cv.getRgbaVar('switch-background-color', 0.8);
-    }
-    input[type=checkbox]:checked + .check {
-      box-shadow: 0 0 0.5em cv.getRgbaVar('switch-background-color', 0.8);
-    }
-  }
-  &.is-rounded {
-    input[type=checkbox] {
-      + .check {
-        border-radius: cv.getVar('radius-rounded');
-        &:before {
-          border-radius: cv.getVar('radius-rounded');
+            &:before {
+                transform: translate3d(100%, 0, 0);
+            }
+            &.is-elastic:before {
+                // Might be a little offset if base font is not 16px
+                transform: translate3d(50%, 0, 0) scaleX(1.5);
+            }
         }
-      }
-      &.is-elastic:before {
-        transform: scaleX(1.5);
-        border-radius: cv.getVar('radius-rounded');
-      }
-    }
-  }
-  &.is-outlined {
-    input[type=checkbox] {
-      + .check {
-        background: transparent;
-        border: .1rem solid cv.getVar('switch-background-color');
-        &:before {
-          background: cv.getVar('grey-light');
+        &:focus,
+        &:active {
+            outline: none;
+            + .check {
+                box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+            }
+            &:checked + .check {
+                box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+            }
         }
-      }
-      &:checked + .check {
-        border-color: cv.getVar('switch-active-background-color');
-        &:before {
-          background: cv.getVar('switch-active-background-color');
-        }
-      }
     }
+
+    &.has-left-label {
+        flex-direction: row-reverse;
+        .control-label {
+            padding-inline-end: cv.getVar("control-padding-horizontal");
+        }
+    }
+
+    &:not(.has-left-label) {
+        .control-label {
+            padding-inline-start: cv.getVar("control-padding-horizontal");
+        }
+    }
+
     &:hover {
-      input[type=checkbox] + .check {
-        background: transparent;
-        border-color: rgba(cv.getVar('grey-light'), 0.9);
-      }
-      input[type=checkbox]:checked + .check {
-        background: transparent;
-        border-color: cv.getVar('switch-active-background-color');
-      }
+        input[type="checkbox"] + .check {
+            box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+        }
+        input[type="checkbox"]:checked + .check {
+            box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+        }
     }
-  }
-  // Sizes
-  &.is-small {
-    @include controls.control-small;
-  }
-  &.is-medium{
-    @include controls.control-medium;
-  }
-  &.is-large {
-    @include controls.control-large;
-  }
-  &[disabled] {
-    opacity: 0.5;
-    cursor: not-allowed;
-    color: cv.getVar('input-disabled-color');
-  }
+    &.is-rounded {
+        input[type="checkbox"] {
+            + .check {
+                border-radius: cv.getVar("radius-rounded");
+                &:before {
+                    border-radius: cv.getVar("radius-rounded");
+                }
+            }
+            &.is-elastic:before {
+                transform: scaleX(1.5);
+                border-radius: cv.getVar("radius-rounded");
+            }
+        }
+    }
+    &.is-outlined {
+        input[type="checkbox"] {
+            + .check {
+                background: transparent;
+                border: 0.1rem solid cv.getVar("switch-background-color");
+                &:before {
+                    background: cv.getVar("grey-light");
+                }
+            }
+            &:checked + .check {
+                border-color: cv.getVar("switch-active-background-color");
+                &:before {
+                    background: cv.getVar("switch-active-background-color");
+                }
+            }
+        }
+        &:hover {
+            input[type="checkbox"] + .check {
+                background: transparent;
+                border-color: rgba(cv.getVar("grey-light"), 0.9);
+            }
+            input[type="checkbox"]:checked + .check {
+                background: transparent;
+                border-color: cv.getVar("switch-active-background-color");
+            }
+        }
+    }
+    // Sizes
+    &.is-small {
+        @include controls.control-small;
+    }
+    &.is-medium {
+        @include controls.control-medium;
+    }
+    &.is-large {
+        @include controls.control-large;
+    }
+    &[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        color: cv.getVar("input-disabled-color");
+    }
 }
 
 // RTL support for switch toggle animation
 // In RTL, the transform direction and origin need to be flipped
 [dir="rtl"] .#{iv.$class-prefix}switch {
-  input[type=checkbox] {
-    + .check {
-      &:before {
-        transform-origin: right;
-      }
+    input[type="checkbox"] {
+        + .check {
+            &:before {
+                transform-origin: right;
+            }
+        }
+        &:checked + .check {
+            &:before {
+                // In RTL, move left (negative direction) by the same amount
+                transform: translate3d(-100%, 0, 0);
+            }
+            &.is-elastic:before {
+                // Might be a little offset if base font is not 16px
+                transform: translate3d(-50%, 0, 0) scaleX(1.5);
+            }
+        }
     }
-    &:checked + .check {
-      &:before {
-        // In RTL, move left (negative direction) by the same amount
-        transform: translate3d(-100%, 0, 0);
-      }
-      &.is-elastic:before {
-        // Might be a little offset if base font is not 16px
-        transform: translate3d(-50%, 0, 0) scaleX(1.5);
-      }
-    }
-  }
 }
-

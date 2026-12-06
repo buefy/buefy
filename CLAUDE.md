@@ -18,7 +18,7 @@ All library commands run from `packages/buefy/`. All docs commands run from `pac
 Tests and type-check run against `src/` and don't need `dist/`. Still run the build, because it catches failures in the rollup, Sass and declaration-file steps that the other checks miss:
 
 1. `npm run build` (from `packages/buefy/`)
-2. `npm run lint:fix && npm run lint`
+2. `npm run lint:fix && npm run lint` (`lint:fix` also formats `src/` with Prettier; CI checks the whole repo with `npm run test:prettier` from the root)
 3. `npm run type-check` (CI runs it for both packages, so a failure here fails the PR)
 4. `npm run unit`
 
@@ -41,8 +41,10 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 
 ## PR rules
 
-- PRs target `main`. Merging doesn't publish anything. Releases are cut separately by maintainers.
-- Don't bump versions in any `package.json` or edit `CHANGELOG.md`. Maintainers do that when releasing.
+- PRs target `main` and are squash-merged. Merging doesn't publish anything. Releases are cut separately by maintainers.
+- Contributors: don't bump versions in any `package.json` and don't edit `CHANGELOG.md`. Maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
+- Don't change the `vue` version. It's pinned to exactly `3.4.13` as the lowest Vue version Buefy is built against. Don't use APIs that only exist in Vue 3.5+ (e.g. `useId()`, `useTemplateRef()`) in library code.
+- Formatting is Prettier's job (`prettier.config.mjs`). Don't hand-format or reformat unrelated files. `npm run lint:fix` applies it. A stale `eslint-disable` comment is a lint error.
 
 Architecture, component conventions, and testing conventions for the library live in [packages/buefy/CLAUDE.md](packages/buefy/CLAUDE.md). Docs app structure lives in [packages/docs/CLAUDE.md](packages/docs/CLAUDE.md).
 
@@ -64,5 +66,6 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 - Footer: `Fixes #4251` or `Related to #1234`
 
 Examples:
+
 - `fix(checkbox): generate checkmark SVG with concrete colors (#4251)`
 - `feat(dialog): add promise-based API for async workflows`

@@ -11,7 +11,7 @@ $badge-z-index: 2 !default;
     @include cv.register-vars(
         (
             "badge-dot-size": #{$badge-dot-size},
-            "badge-z-index": #{$badge-z-index}
+            "badge-z-index": #{$badge-z-index},
         )
     );
 

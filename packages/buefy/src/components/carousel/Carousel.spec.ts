@@ -17,9 +17,9 @@ const mockCarouselItems = defineComponent({
     computed: {
         isActive() {
             return this.parent.activeChild === this.index
-        }
+        },
     },
-    template: '<div></div>'
+    template: '<div></div>',
 })
 
 describe('BCarousel', () => {
@@ -27,17 +27,14 @@ describe('BCarousel', () => {
         wrapper = shallowMount(BCarousel, {
             props: {
                 autoplay: false,
-                repeat: false
+                repeat: false,
             },
             slots: {
-                default: [
-                    '<b-carousel-item/>',
-                    '<b-carousel-item/>'
-                ]
+                default: ['<b-carousel-item/>', '<b-carousel-item/>'],
             },
             global: {
-                stubs: { 'b-carousel-item': mockCarouselItems }
-            }
+                stubs: { 'b-carousel-item': mockCarouselItems },
+            },
         })
     })
 
@@ -97,16 +94,16 @@ describe('BCarousel', () => {
             indicatorCustom,
             indicatorInside,
             indicatorCustomSize,
-            indicatorPosition
+            indicatorPosition,
         })
         expect(wrapper.vm.indicatorClasses).toEqual([
             {
                 'has-background': indicatorBackground,
                 'has-custom': indicatorCustom,
-                'is-inside': indicatorInside
+                'is-inside': indicatorInside,
             },
             indicatorCustom && indicatorCustomSize,
-            indicatorInside && indicatorPosition
+            indicatorInside && indicatorPosition,
         ])
     })
 
@@ -215,12 +212,14 @@ describe('BCarousel', () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const event: any = {
             target: {
-                draggable: true
+                draggable: true,
             },
             touches: true,
-            changedTouches: [{
-                pageX: 50
-            }]
+            changedTouches: [
+                {
+                    pageX: 50,
+                },
+            ],
         } // predents to be a TouchEvent
 
         // Dragging enough to go to next slide
@@ -252,10 +251,10 @@ describe('BCarousel', () => {
         const event: any = {
             target: {
                 draggable: true,
-                click: vi.fn()
+                click: vi.fn(),
             },
             pageX: 50,
-            preventDefault: vi.fn()
+            preventDefault: vi.fn(),
         } // pretends to be a MouseEvent
 
         // Dragging enough to go to next slide
@@ -314,7 +313,7 @@ describe('BCarousel', () => {
             template: `
                 <BCarousel :autoplay="false">
                     <BCarouselItem v-for="s in slides" :key="s" :value="s" />
-                </BCarousel>`
+                </BCarousel>`,
         })
 
         const root = mount(WrapperComp)
@@ -324,6 +323,10 @@ describe('BCarousel', () => {
 
         await root.setData({ slides: ['slide0', 'slide1', 'slide2'] })
 
-        expect(carouselVm.sortedItems.map((i) => i.uniqueValue)).toEqual(['slide0', 'slide1', 'slide2'])
+        expect(carouselVm.sortedItems.map((i) => i.uniqueValue)).toEqual([
+            'slide0',
+            'slide1',
+            'slide2',
+        ])
     })
 })

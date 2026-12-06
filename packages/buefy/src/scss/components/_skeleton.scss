@@ -3,18 +3,21 @@
 @use "bulma/sass/base/skeleton" as skeleton;
 @use "bulma/sass/utilities/functions" as functions;
 
-
-$skeleton-gradient: linear-gradient(90deg, cv.getVar('border') 25%, cv.getVar('border-active') 50%, cv.getVar('border') 75%) !default;
+$skeleton-gradient: linear-gradient(
+    90deg,
+    cv.getVar("border") 25%,
+    cv.getVar("border-active") 50%,
+    cv.getVar("border") 75%
+) !default;
 $skeleton-duration: 1.5s !default;
-$skeleton-margin-top: .5rem !default;
+$skeleton-margin-top: 0.5rem !default;
 
 .#{iv.$class-prefix}b-skeleton {
-
     @include cv.register-vars(
         (
             "skeleton-gradient": #{$skeleton-gradient},
             "skeleton-duration": #{$skeleton-duration},
-            "skeleton-margin-top": #{$skeleton-margin-top}
+            "skeleton-margin-top": #{$skeleton-margin-top},
         )
     );
 }
@@ -26,7 +29,6 @@ $skeleton-margin-top: .5rem !default;
 }
 
 .#{iv.$class-prefix}b-skeleton {
-
     // @include skeleton;
 
     display: inline-flex;

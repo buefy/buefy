@@ -3,10 +3,9 @@
     <div class="datepicker-row">
         <a
             class="datepicker-cell is-week-number"
-            :class="{'is-clickable': weekNumberClickable }"
+            :class="{ 'is-clickable': weekNumberClickable }"
             v-if="showWeekNumber"
-            @click.prevent="clickWeekNumber(getWeekNumber(week[6]))"
-        >
+            @click.prevent="clickWeekNumber(getWeekNumber(week[6]))">
             <span>{{ getWeekNumber(week[6]).week }}</span>
         </a>
         <template v-for="(weekDay, index) in week" :key="index">
@@ -21,31 +20,26 @@
                 @click.prevent="emitChosenDate(weekDay)"
                 @mouseenter="setRangeHoverEndDate(weekDay)"
                 @keydown="manageKeydown($event, weekDay)"
-                :tabindex="day === weekDay.getDate() && month === weekDay.getMonth() ? undefined : -1"
-            >
+                :tabindex="
+                    day === weekDay.getDate() && month === weekDay.getMonth() ? undefined : -1
+                ">
                 <span>{{ weekDay.getDate() }}</span>
                 <div class="events" v-if="eventsDateMatch(weekDay)">
                     <div
                         class="event"
                         :class="event.type"
                         v-for="(event, evIdx) in eventsDateMatch(weekDay) as DatepickerEvent[]"
-                        :key="evIdx"
-                    />
+                        :key="evIdx" />
                 </div>
             </a>
-            <div
-                v-else
-                :class="classObject(weekDay)"
-                class="datepicker-cell"
-            >
+            <div v-else :class="classObject(weekDay)" class="datepicker-cell">
                 <span>{{ weekDay.getDate() }}</span>
                 <div class="events" v-if="eventsDateMatch(weekDay)">
                     <div
                         class="event"
                         :class="event.type"
                         v-for="(event, evIdx) in eventsDateMatch(weekDay) as DatepickerEvent[]"
-                        :key="evIdx"
-                    />
+                        :key="evIdx" />
                 </div>
             </div>
         </template>
@@ -67,23 +61,23 @@ interface WeekNumber {
 export default defineComponent({
     name: 'BDatepickerTableRow',
     inject: {
-        $datepicker: { name: '$datepicker', default: false }
+        $datepicker: { name: '$datepicker', default: false },
     },
     props: {
         selectedDate: {
-            type: [Date, Array<Date>]
+            type: [Date, Array<Date>],
         },
         hoveredDateRange: Array<Date>,
         day: {
-            type: Number
+            type: Number,
         },
         week: {
             type: Array<Date>,
-            required: true
+            required: true,
         },
         month: {
             type: Number,
-            required: true
+            required: true,
         },
         minDate: [Date, null] as PropType<Date | null>,
         maxDate: [Date, null] as PropType<Date | null>,
@@ -101,13 +95,13 @@ export default defineComponent({
         range: Boolean,
         multiple: Boolean,
         rulesForFirstWeek: Number,
-        firstDayOfWeek: [Number, null] as PropType<number | null>
+        firstDayOfWeek: [Number, null] as PropType<number | null>,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'change-focus': (_day: Date) => true,
         rangeHoverEndDate: (_day: Date) => true,
-        select: (_day: Date) => true
+        select: (_day: Date) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     watch: {
@@ -126,7 +120,7 @@ export default defineComponent({
                     cell.focus()
                 }
             }) // $nextTick needed when month is changed
-        }
+        },
     },
     methods: {
         firstWeekOffset(year: number, dow: number, doy: number) {
@@ -173,7 +167,11 @@ export default defineComponent({
         },
         clickWeekNumber(weekData: WeekNumber) {
             if (this.weekNumberClickable) {
-                (this.$datepicker as IDatepicker).$emit('week-number-click', weekData.week, weekData.year)
+                ;(this.$datepicker as IDatepicker).$emit(
+                    'week-number-click',
+                    weekData.week,
+                    weekData.year,
+                )
             }
         },
         /*
@@ -205,9 +203,11 @@ export default defineComponent({
                 } else {
                     for (let i = 0; i < this.selectableDates.length; i++) {
                         const enabledDate = this.selectableDates[i]
-                        if (day.getDate() === enabledDate.getDate() &&
+                        if (
+                            day.getDate() === enabledDate.getDate() &&
                             day.getFullYear() === enabledDate.getFullYear() &&
-                            day.getMonth() === enabledDate.getMonth()) {
+                            day.getMonth() === enabledDate.getMonth()
+                        ) {
                             return true
                         } else {
                             validity.push(false)
@@ -225,7 +225,7 @@ export default defineComponent({
                         validity.push(
                             day.getDate() !== disabledDate.getDate() ||
                                 day.getFullYear() !== disabledDate.getFullYear() ||
-                                day.getMonth() !== disabledDate.getMonth()
+                                day.getMonth() !== disabledDate.getMonth(),
                         )
                     }
                 }
@@ -242,8 +242,8 @@ export default defineComponent({
         },
 
         /*
-        * Emit select event with chosen date as payload
-        */
+         * Emit select event with chosen date as payload
+         */
         emitChosenDate(day: Date) {
             if (this.disabled) return
 
@@ -272,13 +272,13 @@ export default defineComponent({
         },
 
         /*
-        * Build classObject for cell using validations
-        */
+         * Build classObject for cell using validations
+         */
         classObject(day: Date) {
             function dateMatch(
                 dateOne: Date,
                 dateTwo: Date | Date[] | undefined,
-                multiple?: boolean
+                multiple?: boolean,
             ) {
                 // if either date is null or undefined, return false
                 // if using multiple flag, return false
@@ -287,23 +287,28 @@ export default defineComponent({
                 }
 
                 if (Array.isArray(dateTwo)) {
-                    return dateTwo.some((date) => (
-                        dateOne.getDate() === date.getDate() &&
-                        dateOne.getFullYear() === date.getFullYear() &&
-                        dateOne.getMonth() === date.getMonth()
-                    ))
+                    return dateTwo.some(
+                        (date) =>
+                            dateOne.getDate() === date.getDate() &&
+                            dateOne.getFullYear() === date.getFullYear() &&
+                            dateOne.getMonth() === date.getMonth(),
+                    )
                 }
-                return (dateOne.getDate() === dateTwo.getDate() &&
+                return (
+                    dateOne.getDate() === dateTwo.getDate() &&
                     dateOne.getFullYear() === dateTwo.getFullYear() &&
-                    dateOne.getMonth() === dateTwo.getMonth())
+                    dateOne.getMonth() === dateTwo.getMonth()
+                )
             }
 
             function dateWithin(
                 dateOne: Date,
                 dates: Date | Date[] | undefined,
-                multiple?: boolean
+                multiple?: boolean,
             ) {
-                if (!Array.isArray(dates) || multiple || !dates[0] || !dates[1]) { return false }
+                if (!Array.isArray(dates) || multiple || !dates[0] || !dates[1]) {
+                    return false
+                }
 
                 // compare by day only, ignoring time, so a range boundary
                 // with a non-zero time doesn't also count as "within"
@@ -315,34 +320,33 @@ export default defineComponent({
             }
 
             return {
-                'is-selected': dateMatch(day, this.selectedDate) || dateWithin(day, this.selectedDate, this.multiple),
-                'is-first-selected':
-                    dateMatch(
-                        day,
-                        Array.isArray(this.selectedDate) ? this.selectedDate[0] : undefined,
-                        this.multiple
-                    ),
-                'is-within-selected':
+                'is-selected':
+                    dateMatch(day, this.selectedDate) ||
                     dateWithin(day, this.selectedDate, this.multiple),
-                'is-last-selected':
-                    dateMatch(
-                        day,
-                        Array.isArray(this.selectedDate) ? this.selectedDate[1] : undefined,
-                        this.multiple
-                    ),
+                'is-first-selected': dateMatch(
+                    day,
+                    Array.isArray(this.selectedDate) ? this.selectedDate[0] : undefined,
+                    this.multiple,
+                ),
+                'is-within-selected': dateWithin(day, this.selectedDate, this.multiple),
+                'is-last-selected': dateMatch(
+                    day,
+                    Array.isArray(this.selectedDate) ? this.selectedDate[1] : undefined,
+                    this.multiple,
+                ),
                 'is-within-hovered-range':
-                    this.hoveredDateRange && this.hoveredDateRange.length === 2 &&
+                    this.hoveredDateRange &&
+                    this.hoveredDateRange.length === 2 &&
                     (dateMatch(day, this.hoveredDateRange) ||
                         dateWithin(day, this.hoveredDateRange)),
                 'is-first-hovered': dateMatch(
                     day,
-                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[0] : undefined
+                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[0] : undefined,
                 ),
-                'is-within-hovered':
-                    dateWithin(day, this.hoveredDateRange),
+                'is-within-hovered': dateWithin(day, this.hoveredDateRange),
                 'is-last-hovered': dateMatch(
                     day,
-                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined
+                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined,
                 ),
                 'is-today': dateMatch(day, this.dateCreator!()),
                 'is-selectable': this.selectableDate(day) && !this.disabled,
@@ -350,7 +354,7 @@ export default defineComponent({
                 'is-invisible': !this.nearbyMonthDays && day.getMonth() !== this.month,
                 'is-nearby': this.nearbySelectableMonthDays && day.getMonth() !== this.month,
                 'has-event': this.eventsDateMatch(day),
-                [this.indicators!]: this.eventsDateMatch(day)
+                [this.indicators!]: this.eventsDateMatch(day),
             }
         },
         setRangeHoverEndDate(day: Date) {
@@ -416,7 +420,7 @@ export default defineComponent({
             }
             this.setRangeHoverEndDate(nextDay)
             this.$emit('change-focus', nextDay)
-        }
-    }
+        },
+    },
 })
 </script>

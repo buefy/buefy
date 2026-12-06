@@ -5,8 +5,7 @@
             class="customizer-toggle"
             :class="{ 'is-active': isOpen }"
             title="Customize theme"
-            @click="isOpen = !isOpen"
-        >
+            @click="isOpen = !isOpen">
             <b-icon icon="palette" />
         </button>
 
@@ -16,45 +15,40 @@
                     v-if="isOpen"
                     class="customizer-panel"
                     role="dialog"
-                    aria-label="Theme customizer"
-                >
+                    aria-label="Theme customizer">
                     <div class="customizer-header">
                         <span class="customizer-title">Customize</span>
                         <button
                             class="customizer-close"
                             aria-label="Close customizer"
-                            @click="isOpen = false"
-                        >
+                            @click="isOpen = false">
                             <b-icon icon="close" />
                         </button>
                     </div>
 
                     <div class="customizer-body">
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">
-                                Colors
-                            </h4>
+                            <h4 class="customizer-section-title">Colors</h4>
                             <div
                                 v-for="(label, key) in colorLabels"
                                 :key="key"
-                                class="customizer-color-row"
-                            >
+                                class="customizer-color-row">
                                 <label>{{ label }}</label>
                                 <input
                                     type="color"
                                     :value="values[key as ColorKey]"
-                                    @input="(e) => updateColor(
-                                        key as ColorKey,
-                                        (e.target as HTMLInputElement).value
-                                    )"
-                                >
+                                    @input="
+                                        (e) =>
+                                            updateColor(
+                                                key as ColorKey,
+                                                (e.target as HTMLInputElement).value,
+                                            )
+                                    " />
                             </div>
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">
-                                Shape
-                            </h4>
+                            <h4 class="customizer-section-title">Shape</h4>
                             <div class="customizer-row">
                                 <label>Border radius</label>
                                 <span class="customizer-value">{{ values.radius }}px</span>
@@ -65,14 +59,11 @@
                                 class="customizer-slider"
                                 min="0"
                                 max="20"
-                                step="1"
-                            >
+                                step="1" />
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">
-                                Typography
-                            </h4>
+                            <h4 class="customizer-section-title">Typography</h4>
                             <div class="customizer-row">
                                 <label>Base font size</label>
                                 <span class="customizer-value">
@@ -85,14 +76,11 @@
                                 class="customizer-slider"
                                 min="0.75"
                                 max="1.25"
-                                step="0.05"
-                            >
+                                step="0.05" />
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">
-                                Animations
-                            </h4>
+                            <h4 class="customizer-section-title">Animations</h4>
                             <div class="customizer-row">
                                 <label>Speed slow</label>
                                 <span class="customizer-value">{{ values.speedSlow }}ms</span>
@@ -103,8 +91,7 @@
                                 class="customizer-slider"
                                 min="0"
                                 max="500"
-                                step="10"
-                            >
+                                step="10" />
                             <div class="customizer-row">
                                 <label>Speed slower</label>
                                 <span class="customizer-value">{{ values.speedSlower }}ms</span>
@@ -115,39 +102,28 @@
                                 class="customizer-slider"
                                 min="0"
                                 max="500"
-                                step="10"
-                            >
+                                step="10" />
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">
-                                Component Variables
-                            </h4>
-                            <select
-                                v-model="selectedComponent"
-                                class="customizer-select"
-                            >
-                                <option value="">
-                                    Select a component…
-                                </option>
+                            <h4 class="customizer-section-title">Component Variables</h4>
+                            <select v-model="selectedComponent" class="customizer-select">
+                                <option value="">Select a component…</option>
                                 <option
                                     v-for="name in availableComponents"
                                     :key="name"
-                                    :value="name"
-                                >
+                                    :value="name">
                                     {{ formatComponentName(name) }}
                                 </option>
                             </select>
 
                             <div
                                 v-if="selectedComponent && componentVarList.length"
-                                class="customizer-var-list"
-                            >
+                                class="customizer-var-list">
                                 <div
                                     v-for="entry in componentVarList"
                                     :key="extractVarName(entry.css)"
-                                    class="customizer-var-entry"
-                                >
+                                    class="customizer-var-entry">
                                     <div class="customizer-var-meta">
                                         <code class="customizer-var-name">
                                             {{ stripBulmaPrefix(extractVarName(entry.css)) }}
@@ -160,30 +136,31 @@
                                         type="text"
                                         class="customizer-var-input"
                                         :placeholder="extractDefault(entry.default)"
-                                        :value="getCompVarValue(
-                                            selectedComponent,
-                                            extractVarName(entry.css)
-                                        )"
-                                        @change="(e) => setCompVar(
-                                            selectedComponent,
-                                            extractVarName(entry.css),
-                                            (e.target as HTMLInputElement).value
-                                        )"
-                                    >
+                                        :value="
+                                            getCompVarValue(
+                                                selectedComponent,
+                                                extractVarName(entry.css),
+                                            )
+                                        "
+                                        @change="
+                                            (e) =>
+                                                setCompVar(
+                                                    selectedComponent,
+                                                    extractVarName(entry.css),
+                                                    (e.target as HTMLInputElement).value,
+                                                )
+                                        " />
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="customizer-footer">
-                        <button class="button is-light" @click="reset">
-                            Reset
-                        </button>
+                        <button class="button is-light" @click="reset">Reset</button>
                         <button
                             class="button"
                             :class="copied ? 'is-success' : 'is-primary'"
-                            @click="copyCss"
-                        >
+                            @click="copyCss">
                             {{ copied ? 'Copied!' : 'Copy CSS' }}
                         </button>
                     </div>
@@ -191,11 +168,7 @@
             </Transition>
 
             <Transition name="customizer-backdrop-fade">
-                <div
-                    v-if="isOpen"
-                    class="customizer-backdrop"
-                    @click="isOpen = false"
-                />
+                <div v-if="isOpen" class="customizer-backdrop" @click="isOpen = false" />
             </Transition>
         </Teleport>
     </div>
@@ -233,7 +206,7 @@ const COLOR_LABELS: Record<ColorKey, string> = {
     info: 'Info',
     success: 'Success',
     warning: 'Warning',
-    danger: 'Danger'
+    danger: 'Danger',
 }
 
 const COLOR_KEYS = Object.keys(COLOR_LABELS) as ColorKey[]
@@ -248,7 +221,7 @@ const DEFAULTS: CustomizerValues = {
     radius: 4,
     sizeNormal: 1,
     speedSlow: 150,
-    speedSlower: 250
+    speedSlower: 250,
 }
 
 const STORAGE_KEY = 'buefy-customizer'
@@ -292,13 +265,13 @@ const COMPONENT_SELECTORS: Record<string, string> = {
     timepicker: '.timepicker',
     toast: '.notices',
     tooltip: '.b-tooltip',
-    upload: '.upload'
+    upload: '.upload',
 }
 
 // Load all docs variable files at build time via Vite glob import.
 const varModules = import.meta.glob<{ default: VarEntry[] }>(
     '../pages/components/*/variables/*.ts',
-    { eager: true }
+    { eager: true },
 )
 
 // Build map of { componentName → VarEntry[] } for components with at least one CSS var.
@@ -323,9 +296,15 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
         const d = max - min
         s = lf > 0.5 ? d / (2 - max - min) : d / (max + min)
         switch (max) {
-            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break
-            case g: h = ((b - r) / d + 2) / 6; break
-            case b: h = ((r - g) / d + 4) / 6; break
+            case r:
+                h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+                break
+            case g:
+                h = ((b - r) / d + 2) / 6
+                break
+            case b:
+                h = ((r - g) / d + 4) / 6
+                break
         }
     }
     return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(lf * 100) }
@@ -346,7 +325,7 @@ export default defineComponent({
             colorLabels: COLOR_LABELS,
             values: { ...DEFAULTS } as CustomizerValues,
             selectedComponent: '',
-            componentVarOverrides: {} as Record<string, Record<string, string>>
+            componentVarOverrides: {} as Record<string, Record<string, string>>,
         }
     },
     computed: {
@@ -355,7 +334,7 @@ export default defineComponent({
         },
         componentVarList(): VarEntry[] {
             return COMPONENT_VAR_MAP[this.selectedComponent] || []
-        }
+        },
     },
     watch: {
         values: {
@@ -363,11 +342,11 @@ export default defineComponent({
                 this.applyGlobalVars(vals)
                 this.saveToStorage()
             },
-            deep: true
+            deep: true,
         },
         $route(to: { path: string }) {
             this.syncComponentFromRoute(to.path)
-        }
+        },
     },
     methods: {
         updateColor(key: ColorKey, hex: string) {
@@ -446,7 +425,9 @@ export default defineComponent({
         // Appended to <head> so it comes after Buefy's compiled CSS; same-specificity
         // rules win by source order, no !important needed.
         updateStyleTag() {
-            let styleEl = document.getElementById('buefy-customizer-styles') as HTMLStyleElement | null
+            let styleEl = document.getElementById(
+                'buefy-customizer-styles',
+            ) as HTMLStyleElement | null
             const css = this.buildStyleContent()
             if (!css) {
                 styleEl?.remove()
@@ -495,10 +476,14 @@ export default defineComponent({
                     rootLines.push(`  --bulma-${colorKey}-l: ${l}%;`)
                 }
             }
-            if (vals.radius !== DEFAULTS.radius) rootLines.push(`  --bulma-radius: ${vals.radius}px;`)
-            if (vals.sizeNormal !== DEFAULTS.sizeNormal) rootLines.push(`  --bulma-size-normal: ${vals.sizeNormal}rem;`)
-            if (vals.speedSlow !== DEFAULTS.speedSlow) rootLines.push(`  --bulma-speed-slow: ${vals.speedSlow}ms;`)
-            if (vals.speedSlower !== DEFAULTS.speedSlower) rootLines.push(`  --bulma-speed-slower: ${vals.speedSlower}ms;`)
+            if (vals.radius !== DEFAULTS.radius)
+                rootLines.push(`  --bulma-radius: ${vals.radius}px;`)
+            if (vals.sizeNormal !== DEFAULTS.sizeNormal)
+                rootLines.push(`  --bulma-size-normal: ${vals.sizeNormal}rem;`)
+            if (vals.speedSlow !== DEFAULTS.speedSlow)
+                rootLines.push(`  --bulma-speed-slow: ${vals.speedSlow}ms;`)
+            if (vals.speedSlower !== DEFAULTS.speedSlower)
+                rootLines.push(`  --bulma-speed-slower: ${vals.speedSlower}ms;`)
 
             const parts: string[] = []
             if (rootLines.length) parts.push(`:root {\n${rootLines.join('\n')}\n}`)
@@ -508,15 +493,20 @@ export default defineComponent({
 
             navigator.clipboard.writeText(parts.join('\n\n')).then(() => {
                 this.copied = true
-                setTimeout(() => { this.copied = false }, 2000)
+                setTimeout(() => {
+                    this.copied = false
+                }, 2000)
             })
         },
 
         saveToStorage() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                values: this.values,
-                componentVarOverrides: this.componentVarOverrides
-            }))
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({
+                    values: this.values,
+                    componentVarOverrides: this.componentVarOverrides,
+                }),
+            )
         },
 
         extractVarName(html: string | undefined): string {
@@ -543,10 +533,8 @@ export default defineComponent({
 
         formatComponentName(name: string): string {
             const label = name.charAt(0).toUpperCase() + name.slice(1)
-            return Object.keys(this.componentVarOverrides[name] || {}).length
-                ? `${label} ●`
-                : label
-        }
+            return Object.keys(this.componentVarOverrides[name] || {}).length ? `${label} ●` : label
+        },
     },
     mounted() {
         const footer = document.querySelector('footer.footer')
@@ -582,6 +570,6 @@ export default defineComponent({
         this.footerObserver?.disconnect()
         const el = document.getElementById('buefy-customizer-styles')
         if (el) el.remove()
-    }
+    },
 })
 </script>

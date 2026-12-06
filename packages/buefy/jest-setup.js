@@ -5,5 +5,5 @@ window.crypto = window.crypto || {
         for (let i = 0; i < buf.length; i++) {
             buf[i] = Math.floor(Math.random() * 256)
         }
-    }
+    },
 }

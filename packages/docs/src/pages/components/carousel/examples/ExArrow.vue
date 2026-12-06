@@ -6,22 +6,15 @@
                     <b-switch v-model="arrow"><strong>Arrow</strong></b-switch>
                 </div>
                 <div class="control">
-                    <b-switch v-model="arrowBoth" :disabled="!arrow"
-                        >Both</b-switch
-                    >
+                    <b-switch v-model="arrowBoth" :disabled="!arrow">Both</b-switch>
                 </div>
                 <div class="control">
-                    <b-switch v-model="arrowHover" :disabled="!arrow"
-                        >Hover</b-switch
-                    >
+                    <b-switch v-model="arrowHover" :disabled="!arrow">Hover</b-switch>
                 </div>
             </b-field>
             <b-field grouped group-multiline>
                 <b-field label="Icon Pack">
-                    <b-input
-                        v-model="iconPack"
-                        placeholder="e.g. mdi, fa or other"
-                    />
+                    <b-input v-model="iconPack" placeholder="e.g. mdi, fa or other" />
                 </b-field>
                 <b-field label="Icon Size">
                     <b-select v-model="iconSize">
@@ -47,8 +40,7 @@
             :icon-pack="iconPack"
             :icon-prev="iconPrev"
             :icon-next="iconNext"
-            :icon-size="iconSize"
-        >
+            :icon-size="iconSize">
             <b-carousel-item v-for="(carousel, i) in carousels" :key="i">
                 <section :class="`hero is-medium is-${carousel.color}`">
                     <div class="hero-body has-text-centered">
@@ -61,15 +53,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import {
-    BCarousel,
-    BCarouselItem,
-    BField,
-    BInput,
-    BSelect,
-    BSwitch,
-} from "buefy";
+import { defineComponent } from 'vue'
+import { BCarousel, BCarouselItem, BField, BInput, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -85,17 +70,17 @@ export default defineComponent({
             arrow: true,
             arrowBoth: false,
             arrowHover: false,
-            iconPack: "mdi",
-            iconPrev: "arrow-left",
-            iconNext: "arrow-right",
-            iconSize: "",
+            iconPack: 'mdi',
+            iconPrev: 'arrow-left',
+            iconNext: 'arrow-right',
+            iconSize: '',
             carousels: [
-                { title: "Slide 1", color: "info" },
-                { title: "Slide 2", color: "success" },
-                { title: "Slide 3", color: "warning" },
-                { title: "Slide 4", color: "danger" },
+                { title: 'Slide 1', color: 'info' },
+                { title: 'Slide 2', color: 'success' },
+                { title: 'Slide 3', color: 'warning' },
+                { title: 'Slide 4', color: 'danger' },
             ],
-        };
+        }
     },
-});
+})
 </script>

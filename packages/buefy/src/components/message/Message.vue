@@ -1,10 +1,6 @@
 <template>
     <transition name="fade">
-        <article
-            v-show="isActive"
-            class="message"
-            :class="[type, size]"
-        >
+        <article v-show="isActive" class="message" :class="[type, size]">
             <header v-if="$slots.header || title" class="message-header">
                 <div v-if="$slots.header">
                     <slot name="header" />
@@ -17,8 +13,7 @@
                     type="button"
                     class="delete"
                     @click="close"
-                    :aria-label="ariaCloseLabel"
-                />
+                    :aria-label="ariaCloseLabel" />
             </header>
             <section class="message-body" v-if="$slots.default">
                 <div class="media">
@@ -28,8 +23,7 @@
                             :pack="iconPack"
                             :class="type"
                             both
-                            :size="newIconSize"
-                        />
+                            :size="newIconSize" />
                     </div>
                     <div class="media-content">
                         <slot />
@@ -42,8 +36,7 @@
                 :value="remainingTime - 1"
                 :max="duration / 1000 - 1"
                 :type="type"
-                :rounded="false"
-            />
+                :rounded="false" />
         </article>
     </transition>
 </template>
@@ -59,12 +52,12 @@ const Message = defineComponent({
     name: 'BMessage',
     components: {
         BIcon,
-        BProgress
+        BProgress,
     },
     mixins: [MessageMixin],
     props: {
-        ariaCloseLabel: String
-    }
+        ariaCloseLabel: String,
+    },
 })
 
 export type MessageProps = ExtractComponentProps<typeof Message>

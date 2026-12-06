@@ -15,7 +15,7 @@ const babelConfig = {
     babelHelpers: 'runtime',
     babelrc: false,
     presets: [['@babel/preset-env', { modules: false }]],
-    plugins: ['@babel/plugin-transform-runtime']
+    plugins: ['@babel/plugin-transform-runtime'],
 }
 
 const bannerTxt = `/*! Buefy v${pack.version} | MIT License | github.com/buefy/buefy */`
@@ -25,18 +25,16 @@ const componentsFolder = 'components/'
 
 const components = fs
     .readdirSync(baseFolder + componentsFolder)
-    .filter((f) =>
-        fs.statSync(path.join(baseFolder + componentsFolder, f)).isDirectory()
-    )
+    .filter((f) => fs.statSync(path.join(baseFolder + componentsFolder, f)).isDirectory())
 
 const entries = {
     index: './src/index.ts',
     helpers: './src/utils/helpers.ts',
     config: './src/utils/ConfigComponent.ts',
     ...components.reduce((obj, name) => {
-        obj[name] = (baseFolder + componentsFolder + name + `/index.ts`)
+        obj[name] = baseFolder + componentsFolder + name + `/index.ts`
         return obj
-    }, {})
+    }, {}),
 }
 
 const capitalize = (s) => {
@@ -48,15 +46,15 @@ const vuePluginConfig = {
     template: {
         isProduction: true,
         compilerOptions: {
-            whitespace: 'condense'
-        }
-    }
+            whitespace: 'condense',
+        },
+    },
 }
 
 const esbuildConfig = {
     sourceMap: false,
     minify: false,
-    target: 'es2015'
+    target: 'es2015',
 }
 
 export default () => {
@@ -72,18 +70,18 @@ export default () => {
                     banner: bannerTxt,
                     exports: 'named',
                     globals: {
-                        vue: 'Vue'
-                    }
+                        vue: 'Vue',
+                    },
                 },
                 plugins: [
                     node({
-                        extensions: ['.vue', '.js']
+                        extensions: ['.vue', '.js'],
                     }),
                     esbuild(esbuildConfig),
                     vue(vuePluginConfig),
-                    cjs()
-                ]
-            }
+                    cjs(),
+                ],
+            },
         ]
     }
 
@@ -93,16 +91,16 @@ export default () => {
             external: ['vue'],
             output: {
                 format: 'esm',
-                dir: 'dist/esm'
+                dir: 'dist/esm',
             },
             plugins: [
                 node({
-                    extensions: ['.vue', '.js']
+                    extensions: ['.vue', '.js'],
                 }),
                 esbuild(esbuildConfig),
                 vue(vuePluginConfig),
-                cjs()
-            ]
+                cjs(),
+            ],
         },
         {
             input: entries,
@@ -110,16 +108,16 @@ export default () => {
             output: {
                 format: 'cjs',
                 dir: 'dist/cjs',
-                exports: 'named'
+                exports: 'named',
             },
             plugins: [
                 node({
-                    extensions: ['.vue', '.js']
+                    extensions: ['.vue', '.js'],
                 }),
                 esbuild(esbuildConfig),
                 vue(vuePluginConfig),
-                cjs()
-            ]
+                cjs(),
+            ],
         },
         {
             input: 'src/index.ts',
@@ -131,17 +129,17 @@ export default () => {
                 exports: 'named',
                 banner: bannerTxt,
                 globals: {
-                    vue: 'Vue'
-                }
+                    vue: 'Vue',
+                },
             },
             plugins: [
                 node({
-                    extensions: ['.vue', '.js']
+                    extensions: ['.vue', '.js'],
                 }),
                 esbuild(esbuildConfig),
                 vue(vuePluginConfig),
-                cjs()
-            ]
+                cjs(),
+            ],
         },
         {
             input: 'src/index.ts',
@@ -149,30 +147,32 @@ export default () => {
             output: {
                 format: 'esm',
                 file: 'dist/buefy.esm.js',
-                banner: bannerTxt
+                banner: bannerTxt,
             },
             plugins: [
                 node({
-                    extensions: ['.vue', '.js']
+                    extensions: ['.vue', '.js'],
                 }),
                 esbuild(esbuildConfig),
                 vue(vuePluginConfig),
-                cjs()
-            ]
+                cjs(),
+            ],
         },
         // individual components
-        ...components.map((f) => mapComponent(f)).reduce((r, a) => r.concat(a), [])
+        ...components.map((f) => mapComponent(f)).reduce((r, a) => r.concat(a), []),
     ]
 
     if (process.env.MINIFY === 'true') {
         config = config.filter((c) => !!c.output.file)
         config.forEach((c) => {
             c.output.file = c.output.file.replace(/\.js/g, '.min.js')
-            c.plugins.push(terser({
-                format: {
-                    comments: '/^!/'
-                }
-            }))
+            c.plugins.push(
+                terser({
+                    format: {
+                        comments: '/^!/',
+                    },
+                }),
+            )
         })
     }
     return config

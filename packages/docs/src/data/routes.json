@@ -16,10 +16,7 @@
         "path": "/documentation",
         "githubPath": "pages/Documentation.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation"
-        ]
+        "breadcrumb": ["/", "documentation"]
     },
     "documentation/start": {
         "title": "Start",
@@ -27,11 +24,7 @@
         "path": "/documentation/start",
         "githubPath": "pages/installation/Start.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/start"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/start"]
     },
     "documentation/sass": {
         "title": "With Sass",
@@ -39,11 +32,7 @@
         "path": "/documentation/sass",
         "githubPath": "pages/installation/Sass.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/sass"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/sass"]
     },
     "documentation/css-variables": {
         "title": "CSS Variables",
@@ -51,11 +40,7 @@
         "path": "/documentation/css-variables",
         "githubPath": "pages/installation/CssVariables.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/css-variables"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/css-variables"],
         "isNew": true
     },
     "documentation/theme-switching": {
@@ -64,11 +49,7 @@
         "path": "/documentation/theme-switching",
         "githubPath": "pages/installation/ThemeSwitching.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/theme-switching"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/theme-switching"],
         "isNew": true
     },
     "documentation/typography": {
@@ -77,11 +58,7 @@
         "path": "/documentation/typography",
         "githubPath": "pages/installation/Typography.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/typography"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/typography"],
         "isNew": true
     },
     "documentation/ai-skill": {
@@ -90,11 +67,7 @@
         "path": "/documentation/ai-skill",
         "githubPath": "pages/installation/AiSkill.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/ai-skill"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/ai-skill"],
         "isNew": true
     },
     "documentation/buefy-mcp": {
@@ -103,11 +76,7 @@
         "path": "/documentation/buefy-mcp",
         "githubPath": "pages/installation/BuefyMcp.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/buefy-mcp"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/buefy-mcp"],
         "isNew": true
     },
     "documentation/constructor-options": {
@@ -116,11 +85,7 @@
         "path": "/documentation/constructor-options",
         "githubPath": "pages/installation/ConstructorOptions.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/constructor-options"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/constructor-options"]
     },
     "documentation/layout": {
         "title": "Layout & elements",
@@ -128,11 +93,7 @@
         "path": "/documentation/layout",
         "githubPath": "pages/Layout.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/layout"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/layout"]
     },
     "documentation/collapse": {
         "title": "Collapse",
@@ -140,11 +101,7 @@
         "path": "/documentation/collapse",
         "githubPath": "pages/components/collapse/Collapse.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/collapse"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/collapse"]
     },
     "documentation/dialog": {
         "title": "Dialog",
@@ -152,11 +109,7 @@
         "path": "/documentation/dialog",
         "githubPath": "pages/components/dialog/Dialog.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/dialog"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/dialog"],
         "isUpdated": false
     },
     "documentation/dropdown": {
@@ -165,11 +118,7 @@
         "path": "/documentation/dropdown",
         "githubPath": "pages/components/dropdown/Dropdown.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/dropdown"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/dropdown"]
     },
     "documentation/icon": {
         "title": "Icon",
@@ -177,11 +126,7 @@
         "path": "/documentation/icon",
         "githubPath": "pages/components/icon/Icon.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/icon"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/icon"]
     },
     "documentation/tooltip": {
         "title": "Tooltip",
@@ -189,11 +134,7 @@
         "path": "/documentation/tooltip",
         "githubPath": "pages/components/tooltip/Tooltip.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/tooltip"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/tooltip"],
         "isUpdated": false
     },
     "documentation/modal": {
@@ -202,11 +143,7 @@
         "path": "/documentation/modal",
         "githubPath": "pages/components/modal/Modal.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/modal"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/modal"]
     },
     "documentation/navbar": {
         "title": "Navbar",
@@ -214,11 +151,7 @@
         "path": "/documentation/navbar",
         "githubPath": "pages/components/navbar/Navbar.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/navbar"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/navbar"],
         "isUpdated": false
     },
     "documentation/tabs": {
@@ -227,11 +160,7 @@
         "path": "/documentation/tabs",
         "githubPath": "pages/components/tabs/Tabs.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/tabs"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/tabs"],
         "isUpdated": false
     },
     "documentation/tag": {
@@ -240,11 +169,7 @@
         "path": "/documentation/tag",
         "githubPath": "pages/components/tag/Tag.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/tag"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/tag"]
     },
     "documentation/badge": {
         "title": "Badge",
@@ -252,11 +177,7 @@
         "path": "/documentation/badge",
         "githubPath": "pages/components/badge/Badge.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/badge"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/badge"],
         "isNew": true
     },
     "documentation/tree": {
@@ -265,11 +186,7 @@
         "path": "/documentation/tree",
         "githubPath": "pages/components/tree/Tree.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/tree"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/tree"],
         "isNew": true
     },
     "documentation/toast": {
@@ -278,11 +195,7 @@
         "path": "/documentation/toast",
         "githubPath": "pages/components/toast/Toast.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/toast"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/toast"]
     },
     "documentation/snackbar": {
         "title": "Snackbar",
@@ -290,11 +203,7 @@
         "path": "/documentation/snackbar",
         "githubPath": "pages/components/snackbar/Snackbar.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/snackbar"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/snackbar"]
     },
     "documentation/notification": {
         "title": "Notification",
@@ -302,11 +211,7 @@
         "path": "/documentation/notification",
         "githubPath": "pages/components/notification/Notification.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/notification"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/notification"]
     },
     "documentation/message": {
         "title": "Message",
@@ -314,11 +219,7 @@
         "path": "/documentation/message",
         "githubPath": "pages/components/message/Message.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/message"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/message"]
     },
     "documentation/loading": {
         "title": "Loading",
@@ -326,11 +227,7 @@
         "path": "/documentation/loading",
         "githubPath": "pages/components/loading/Loading.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/loading"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/loading"]
     },
     "documentation/field": {
         "title": "Field",
@@ -338,11 +235,7 @@
         "path": "/documentation/field",
         "githubPath": "pages/components/field/Field.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/field"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/field"],
         "isUpdated": false
     },
     "documentation/input": {
@@ -351,11 +244,7 @@
         "path": "/documentation/input",
         "githubPath": "pages/components/input/Input.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/input"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/input"]
     },
     "documentation/select": {
         "title": "Select",
@@ -363,11 +252,7 @@
         "path": "/documentation/select",
         "githubPath": "pages/components/select/Select.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/select"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/select"]
     },
     "documentation/autocomplete": {
         "title": "Autocomplete",
@@ -375,11 +260,7 @@
         "path": "/documentation/autocomplete",
         "githubPath": "pages/components/autocomplete/Autocomplete.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/autocomplete"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/autocomplete"],
         "isUpdated": false
     },
     "documentation/checkbox": {
@@ -388,11 +269,7 @@
         "path": "/documentation/checkbox",
         "githubPath": "pages/components/checkbox/Checkbox.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/checkbox"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/checkbox"]
     },
     "documentation/radio": {
         "title": "Radio",
@@ -400,11 +277,7 @@
         "path": "/documentation/radio",
         "githubPath": "pages/components/radio/Radio.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/radio"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/radio"]
     },
     "documentation/switch": {
         "title": "Switch",
@@ -412,11 +285,7 @@
         "path": "/documentation/switch",
         "githubPath": "pages/components/switch/Switch.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/switch"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/switch"]
     },
     "documentation/datepicker": {
         "title": "Datepicker",
@@ -424,11 +293,7 @@
         "path": "/documentation/datepicker",
         "githubPath": "pages/components/datepicker/Datepicker.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/datepicker"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/datepicker"],
         "isUpdated": false
     },
     "documentation/timepicker": {
@@ -437,11 +302,7 @@
         "path": "/documentation/timepicker",
         "githubPath": "pages/components/timepicker/Timepicker.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/timepicker"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/timepicker"]
     },
     "documentation/clockpicker": {
         "title": "Clockpicker",
@@ -449,11 +310,7 @@
         "path": "/documentation/clockpicker",
         "githubPath": "pages/components/clockpicker/Clockpicker.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/clockpicker"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/clockpicker"]
     },
     "documentation/datetimepicker": {
         "title": "Datetimepicker",
@@ -461,11 +318,7 @@
         "path": "/documentation/datetimepicker",
         "githubPath": "pages/components/datetimepicker/Datetimepicker.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/datetimepicker"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/datetimepicker"]
     },
     "documentation/taginput": {
         "title": "Taginput",
@@ -473,11 +326,7 @@
         "path": "/documentation/taginput",
         "githubPath": "pages/components/taginput/Taginput.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/taginput"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/taginput"]
     },
     "documentation/upload": {
         "title": "Upload",
@@ -485,11 +334,7 @@
         "path": "/documentation/upload",
         "githubPath": "pages/components/upload/Upload.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/upload"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/upload"]
     },
     "documentation/table": {
         "title": "Table",
@@ -497,11 +342,7 @@
         "path": "/documentation/table",
         "githubPath": "pages/components/table/Table.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/table"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/table"],
         "isUpdated": false,
         "isRefactored": true
     },
@@ -511,11 +352,7 @@
         "path": "/documentation/pagination",
         "githubPath": "pages/components/pagination/Pagination.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/pagination"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/pagination"]
     },
     "documentation/breadcrumb": {
         "title": "Breadcrumb",
@@ -523,11 +360,7 @@
         "path": "/documentation/breadcrumb",
         "githubPath": "pages/components/breadcrumb/Breadcrumb.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/breadcrumb"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/breadcrumb"]
     },
     "documentation/button": {
         "title": "Button",
@@ -535,11 +368,7 @@
         "path": "/documentation/button",
         "githubPath": "pages/components/button/Button.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/button"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/button"]
     },
     "documentation/numberinput": {
         "title": "Numberinput",
@@ -547,11 +376,7 @@
         "path": "/documentation/numberinput",
         "githubPath": "pages/components/numberinput/Numberinput.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/numberinput"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/numberinput"],
         "isUpdated": false
     },
     "documentation/steps": {
@@ -560,11 +385,7 @@
         "path": "/documentation/steps",
         "githubPath": "pages/components/steps/Steps.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/steps"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/steps"],
         "isUpdated": false
     },
     "documentation/menu": {
@@ -573,11 +394,7 @@
         "path": "/documentation/menu",
         "githubPath": "pages/components/menu/Menu.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/menu"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/menu"]
     },
     "documentation/slider": {
         "title": "Slider",
@@ -585,11 +402,7 @@
         "path": "/documentation/slider",
         "githubPath": "pages/components/slider/Slider.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/slider"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/slider"]
     },
     "documentation/progress": {
         "title": "Progress",
@@ -597,11 +410,7 @@
         "path": "/documentation/progress",
         "githubPath": "pages/components/progress/Progress.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/progress"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/progress"],
         "isUpdated": false
     },
     "documentation/carousel": {
@@ -610,11 +419,7 @@
         "path": "/documentation/carousel",
         "githubPath": "pages/components/carousel/Carousel.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/carousel"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/carousel"],
         "isUpdated": false
     },
     "documentation/rate": {
@@ -623,11 +428,7 @@
         "path": "/documentation/rate",
         "githubPath": "pages/components/rate/Rate.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/rate"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/rate"]
     },
     "documentation/sidebar": {
         "title": "Sidebar",
@@ -635,11 +436,7 @@
         "path": "/documentation/sidebar",
         "githubPath": "pages/components/sidebar/Sidebar.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/sidebar"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/sidebar"]
     },
     "documentation/skeleton": {
         "title": "Skeleton",
@@ -647,11 +444,7 @@
         "path": "/documentation/skeleton",
         "githubPath": "pages/components/skeleton/Skeleton.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/skeleton"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/skeleton"]
     },
     "documentation/image": {
         "title": "Image",
@@ -659,11 +452,7 @@
         "path": "/documentation/image",
         "githubPath": "pages/components/image/Image.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/image"
-        ]
+        "breadcrumb": ["/", "documentation", "documentation/image"]
     },
     "documentation/colorpicker": {
         "title": "Colorpicker",
@@ -671,11 +460,7 @@
         "path": "/documentation/colorpicker",
         "githubPath": "pages/components/colorpicker/Colorpicker.vue",
         "menu": "documentation",
-        "breadcrumb": [
-            "/",
-            "documentation",
-            "documentation/colorpicker"
-        ],
+        "breadcrumb": ["/", "documentation", "documentation/colorpicker"],
         "isNew": false
     },
     "extensions": {
@@ -684,10 +469,7 @@
         "path": "/extensions",
         "githubPath": "pages/Extensions.vue",
         "menu": "extensions",
-        "breadcrumb": [
-            "/",
-            "extensions"
-        ]
+        "breadcrumb": ["/", "extensions"]
     },
     "extensions/cleavejs": {
         "title": "Cleavejs",
@@ -695,11 +477,7 @@
         "path": "/extensions/cleavejs",
         "githubPath": "pages/extensions/cleavejs/Cleavejs.vue",
         "menu": "extensions",
-        "breadcrumb": [
-            "/",
-            "extensions",
-            "extensions/cleavejs"
-        ]
+        "breadcrumb": ["/", "extensions", "extensions/cleavejs"]
     },
     "extensions/sortablejs": {
         "title": "Sortablejs",
@@ -707,11 +485,7 @@
         "path": "/extensions/sortablejs",
         "githubPath": "pages/extensions/sortablejs/Sortablejs.vue",
         "menu": "extensions",
-        "breadcrumb": [
-            "/",
-            "extensions",
-            "extensions/sortablejs"
-        ]
+        "breadcrumb": ["/", "extensions", "extensions/sortablejs"]
     },
     "extensions/veevalidate": {
         "title": "VeeValidate",
@@ -719,11 +493,7 @@
         "path": "/extensions/veevalidate",
         "githubPath": "pages/extensions/veevalidate/VeeValidate.vue",
         "menu": "extensions",
-        "breadcrumb": [
-            "/",
-            "extensions",
-            "extensions/veevalidate"
-        ]
+        "breadcrumb": ["/", "extensions", "extensions/veevalidate"]
     },
     "extensions/vuebreakpointmixin": {
         "title": "Vue Breakpoint Mixin",
@@ -731,11 +501,7 @@
         "path": "/extensions/vuebreakpointmixin",
         "githubPath": "pages/extensions/vuebreakpointmixin/VueBreakpointMixin.vue",
         "menu": "extensions",
-        "breadcrumb": [
-            "/",
-            "extensions",
-            "extensions/vuebreakpointmixin"
-        ],
+        "breadcrumb": ["/", "extensions", "extensions/vuebreakpointmixin"],
         "isNew": true
     },
     "expo": {
@@ -744,10 +510,7 @@
         "path": "/expo",
         "githubPath": "pages/Expo.vue",
         "menu": "expo",
-        "breadcrumb": [
-            "/",
-            "expo"
-        ],
+        "breadcrumb": ["/", "expo"],
         "hideSidebar": true
     },
     "changelog": {
@@ -755,10 +518,7 @@
         "subtitle": "Release history, version notes, and upgrade guides",
         "path": "/changelog",
         "githubPath": "pages/Changelog.vue",
-        "breadcrumb": [
-            "/",
-            "changelog"
-        ],
+        "breadcrumb": ["/", "changelog"],
         "hideSidebar": true
     },
     "privacy": {
@@ -766,10 +526,7 @@
         "subtitle": "How buefy.org handles your data",
         "path": "/privacy",
         "githubPath": "pages/Privacy.vue",
-        "breadcrumb": [
-            "/",
-            "privacy"
-        ],
+        "breadcrumb": ["/", "privacy"],
         "hideSidebar": true
     },
     "enterprise": {
@@ -777,10 +534,7 @@
         "subtitle": "Enterprise support, licensing, and consulting for Buefy",
         "path": "/enterprise",
         "githubPath": "pages/Enterprise.vue",
-        "breadcrumb": [
-            "/",
-            "enterprise"
-        ],
+        "breadcrumb": ["/", "enterprise"],
         "hideSidebar": true
     },
     "contribute": {
@@ -788,10 +542,7 @@
         "subtitle": "Help shape Buefy — every contribution matters",
         "path": "/contribute",
         "githubPath": "pages/Contribute.vue",
-        "breadcrumb": [
-            "/",
-            "contribute"
-        ],
+        "breadcrumb": ["/", "contribute"],
         "hideSidebar": true
     },
     "sponsors": {
@@ -799,10 +550,7 @@
         "subtitle": "Organizations and individuals supporting Buefy",
         "path": "/sponsors",
         "githubPath": "pages/Sponsors.vue",
-        "breadcrumb": [
-            "/",
-            "sponsors"
-        ],
+        "breadcrumb": ["/", "sponsors"],
         "hideSidebar": true
     },
     "support": {
@@ -810,10 +558,7 @@
         "subtitle": "Help resources, community channels, and support options",
         "path": "/support",
         "githubPath": "pages/Support.vue",
-        "breadcrumb": [
-            "/",
-            "support"
-        ],
+        "breadcrumb": ["/", "support"],
         "hideSidebar": true
     }
 }

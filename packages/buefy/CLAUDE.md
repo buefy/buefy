@@ -30,36 +30,38 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 - Use `defineComponent()` with Options API (not Composition API).
 - Import shared behavior from mixins in `src/utils/` (e.g., `CheckRadioMixin`, `FormElementMixin`).
 - Export with the `B` prefix: `export { Button as BButton }`.
+- Only use Vue APIs available in `3.4.13` (the pinned minimum). No `useId()`, `useTemplateRef()` or other 3.5+ APIs.
+- When matching objects users pass in (rows, options, selections), compare with `toRaw()` on both sides, not `===` or `indexOf`. Props can arrive as raw objects while copies in component state are reactive proxies (see `BTable` `isRowSelected` / `pressedArrow`).
 
 Plugin registration pattern (`index.ts`):
 
 ```typescript
-import type { App } from "vue";
-import Button from "./Button.vue";
-import { registerComponent } from "../../utils/plugins";
+import type { App } from 'vue'
+import Button from './Button.vue'
+import { registerComponent } from '../../utils/plugins'
 
 const Plugin = {
     install(Vue: App) {
-        registerComponent(Vue, Button);
+        registerComponent(Vue, Button)
     },
-};
+}
 
-export default Plugin;
-export { Button as BButton };
+export default Plugin
+export { Button as BButton }
 ```
 
 ## Shared utilities (`src/utils/`)
 
-| File | Purpose |
-|------|---------|
-| `CheckRadioMixin.ts` | Shared checkbox/radio behavior |
-| `FormElementMixin.ts` | Shared form input behavior |
-| `MessageMixin.ts` / `NoticeMixin.ts` | Alert/notification base |
-| `TabbedMixin.ts` / `TabbedChildMixin.ts` | Tab container behavior |
-| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection |
-| `config.ts` | Global Buefy configuration |
-| `helpers.ts`, `color.ts`, `icons.ts` | Utilities |
-| `ssr.ts` | SSR guards |
+| File                                               | Purpose                        |
+| -------------------------------------------------- | ------------------------------ |
+| `CheckRadioMixin.ts`                               | Shared checkbox/radio behavior |
+| `FormElementMixin.ts`                              | Shared form input behavior     |
+| `MessageMixin.ts` / `NoticeMixin.ts`               | Alert/notification base        |
+| `TabbedMixin.ts` / `TabbedChildMixin.ts`           | Tab container behavior         |
+| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection         |
+| `config.ts`                                        | Global Buefy configuration     |
+| `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                      |
+| `ssr.ts`                                           | SSR guards                     |
 
 ## SCSS conventions
 
@@ -70,6 +72,8 @@ export { Button as BButton };
 ## Testing conventions
 
 - Use `shallowMount` for component isolation.
-- Include snapshot tests for rendered HTML.
-- For bug fixes, add a regression test that fails before the fix and passes after.
+- Include snapshot tests for rendered HTML. `npm run unit` never updates snapshots. Run `npm run unit:update` only when the change is intended, and review the diff.
+- For bug fixes, add a regression test that fails before the fix and passes after. Check that by temporarily reverting the fix.
+- `@vue/test-utils` 2.6 keeps mount props `shallowReactive`, so objects passed through `props`/`setProps` stay raw. Keep this in mind when testing identity-sensitive behavior.
+- Put assertions inside `it(...)` blocks, not `beforeEach`. `@vitest/eslint-plugin` reports standalone `expect`s.
 - Mixin tests are colocated alongside the mixin file in `src/utils/`.

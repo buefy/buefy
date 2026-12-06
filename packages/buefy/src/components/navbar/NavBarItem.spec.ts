@@ -9,16 +9,16 @@ let wrapper: VueWrapper<InstanceType<typeof BNavbarItem>>
 const stubBNavBar = defineComponent({
     data() {
         return {
-            _isNavBar: true
+            _isNavBar: true,
         }
     },
     methods: {
-        closeMenu: vi.fn()
+        closeMenu: vi.fn(),
     },
     template: `
         <div>
             <slot />
-        </div>`
+        </div>`,
 })
 
 describe('BNavbarItem', () => {
@@ -54,11 +54,11 @@ describe('BNavbarItem', () => {
 
         const emitWrap = shallowMount(BNavbarItem, {
             props: {
-                onTest_event: testStub
+                onTest_event: testStub,
             },
             slots: {
-                default: '<div class="test_inner"/>'
-            }
+                default: '<div class="test_inner"/>',
+            },
         })
 
         const inner = emitWrap.find('div.test_inner')
@@ -71,8 +71,8 @@ describe('BNavbarItem', () => {
     it('close on escape', () => {
         wrapper = mount(stubBNavBar, {
             slots: {
-                default: BNavbarItem
-            }
+                default: BNavbarItem,
+            },
         }).findComponent(BNavbarItem)
         stubBNavBar.methods!.closeMenu.mockClear()
         const event = new KeyboardEvent('keyup', { key: 'Escape' })
@@ -85,14 +85,14 @@ describe('BNavbarItem', () => {
     it('manage click as expected', () => {
         wrapper = mount(stubBNavBar, {
             slots: {
-                default: BNavbarItem
-            }
+                default: BNavbarItem,
+            },
         }).findComponent(BNavbarItem)
         stubBNavBar.methods!.closeMenu.mockClear()
         const event = new MouseEvent('click')
         wrapper.vm.handleClickEvent({
             ...event,
-            target: { localName: 'a' }
+            target: { localName: 'a' },
         })
         expect(stubBNavBar.methods!.closeMenu).toHaveBeenCalledTimes(1)
         stubBNavBar.methods!.closeMenu.mockClear()

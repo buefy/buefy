@@ -11,7 +11,7 @@ describe('BTimepicker', () => {
             props: {
                 // fixes the locale, and hour format to avoid flaky tests
                 locale: 'en-US',
-                hourFormat: '24'
+                hourFormat: '24',
             },
             global: {
                 stubs: {
@@ -23,9 +23,9 @@ describe('BTimepicker', () => {
                     'b-dropdown': false,
                     'b-dropdown-item': false,
                     'b-field': false,
-                    'b-select': false
-                }
-            }
+                    'b-select': false,
+                },
+            },
         })
     })
 
@@ -47,7 +47,7 @@ describe('BTimepicker', () => {
     it('disables hour if no selectable minutes available', async () => {
         await wrapper.setProps({
             minTime: new Date(2019, 8, 22, 11, 55),
-            incrementMinutes: 10
+            incrementMinutes: 10,
         })
         expect(wrapper.find('option[value="11"]').attributes().disabled).toBe('')
         expect(wrapper.find('option[value="12"]').attributes().disabled).toBeUndefined()
@@ -57,7 +57,7 @@ describe('BTimepicker', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should bind class, style, and id to the root div if compatFallthrough is true (default)', async () => {
@@ -65,9 +65,9 @@ describe('BTimepicker', () => {
                 attrs,
                 global: {
                     stubs: {
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.timepicker')
@@ -85,13 +85,13 @@ describe('BTimepicker', () => {
             const wrapper = shallowMount(BTimepicker, {
                 attrs,
                 props: {
-                    compatFallthrough: false
+                    compatFallthrough: false,
                 },
                 global: {
                     stubs: {
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.timepicker')

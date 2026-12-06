@@ -9,18 +9,15 @@ let wrapper: VueWrapper<InstanceType<typeof BToast>>
 describe('BToast', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
     beforeEach(() => {
-        wrapper = shallowMount(
-            BToast,
-            {
-                global: {
-                    stubs: {
-                        // intentionally stubs transition
-                        // to avoid flaky snapshots
-                        transition: true
-                    }
-                }
-            }
-        )
+        wrapper = shallowMount(BToast, {
+            global: {
+                stubs: {
+                    // intentionally stubs transition
+                    // to avoid flaky snapshots
+                    transition: true,
+                },
+            },
+        })
     })
 
     it('is called', () => {
@@ -48,7 +45,7 @@ describe('BToast', () => {
             const params = {
                 message: 'message',
                 duration: 1000,
-                onClose: vi.fn()
+                onClose: vi.fn(),
             }
             new ToastProgrammatic().open(params)
             vi.advanceTimersByTime(500)
@@ -62,7 +59,7 @@ describe('BToast', () => {
             const params = {
                 message: 'message',
                 indefinite: true,
-                onClose: vi.fn()
+                onClose: vi.fn(),
             }
             const toast = new ToastProgrammatic().open(params)
             vi.advanceTimersByTime(10000)

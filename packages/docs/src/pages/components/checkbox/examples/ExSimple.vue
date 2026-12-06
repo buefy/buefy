@@ -9,11 +9,7 @@
             </b-checkbox>
         </b-field>
         <b-field>
-            <b-checkbox
-                v-model="checkboxCustom"
-                true-value="Yes"
-                false-value="No"
-            >
+            <b-checkbox v-model="checkboxCustom" true-value="Yes" false-value="No">
                 {{ checkboxCustom }}
             </b-checkbox>
         </b-field>
@@ -27,8 +23,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCheckbox, BField } from "buefy";
+import { defineComponent } from 'vue'
+import { BCheckbox, BField } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -38,8 +34,8 @@ export default defineComponent({
     data() {
         return {
             checkbox: false,
-            checkboxCustom: "Yes",
-        };
+            checkboxCustom: 'Yes',
+        }
     },
-});
+})
 </script>

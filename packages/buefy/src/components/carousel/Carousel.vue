@@ -1,17 +1,15 @@
 <template>
     <div
         class="carousel"
-        :class="{'is-overlay': overlay}"
+        :class="{ 'is-overlay': overlay }"
         @mouseenter="checkPause"
-        @mouseleave="startTimer"
-    >
+        @mouseleave="startTimer">
         <progress
             v-if="progress"
             class="progress"
             :class="progressType"
             :value="activeChild"
-            :max="childItems.length - 1"
-        >
+            :max="childItems.length - 1">
             {{ childItems.length - 1 }}
         </progress>
         <div
@@ -19,14 +17,9 @@
             @mousedown="dragStart"
             @mouseup="dragEnd"
             @touchstart.stop="dragStart"
-            @touchend.stop="dragEnd"
-        >
+            @touchend.stop="dragEnd">
             <slot />
-            <div
-                v-if="arrow"
-                class="carousel-arrow"
-                :class="{'is-hovered': arrowHover}"
-            >
+            <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': arrowHover }">
                 <b-icon
                     v-show="hasPrev"
                     class="has-icons-left"
@@ -34,8 +27,7 @@
                     :pack="iconPack"
                     :icon="iconPrev"
                     :size="iconSize"
-                    both
-                />
+                    both />
                 <b-icon
                     v-show="hasNext"
                     class="has-icons-right"
@@ -43,45 +35,26 @@
                     :pack="iconPack"
                     :icon="iconNext"
                     :size="iconSize"
-                    both
-                />
+                    both />
             </div>
         </div>
-        <div
-            v-if="autoplay && pauseHover && pauseInfo && isPause"
-            class="carousel-pause"
-        >
-            <span
-                class="tag"
-                :class="pauseInfoType"
-            >
+        <div v-if="autoplay && pauseHover && pauseInfo && isPause" class="carousel-pause">
+            <span class="tag" :class="pauseInfoType">
                 {{ pauseText }}
             </span>
         </div>
         <template v-if="withCarouselList && !indicator">
-            <slot
-                :active="activeChild"
-                :switch="changeActive"
-                name="list"
-            />
+            <slot :active="activeChild" :switch="changeActive" name="list" />
         </template>
-        <div
-            v-if="indicator"
-            class="carousel-indicator"
-            :class="indicatorClasses"
-        >
+        <div v-if="indicator" class="carousel-indicator" :class="indicatorClasses">
             <a
                 v-for="(item, index) in sortedItems"
                 class="indicator-item"
-                :class="{'is-active': item.isActive}"
+                :class="{ 'is-active': item.isActive }"
                 @mouseover="modeChange('hover', index)"
                 @click="modeChange('click', index)"
-                :key="item.uniqueValue"
-            >
-                <slot
-                    :i="index"
-                    name="indicators"
-                >
+                :key="item.uniqueValue">
+                <slot :i="index" name="indicators">
                     <span class="indicator-style" :class="indicatorStyle" />
                 </slot>
             </a>
@@ -105,59 +78,59 @@ import { mod, bound } from '../../utils/helpers'
 import type { ICarouselItem } from './types'
 
 export const INDICATOR_MODES = ['hover', 'click'] as const
-export type IndicatorMode = typeof INDICATOR_MODES[number]
+export type IndicatorMode = (typeof INDICATOR_MODES)[number]
 
 export default defineComponent({
     name: 'BCarousel',
     components: {
-        BIcon
+        BIcon,
     },
     mixins: [ProviderParentMixin<typeof Sorted, ICarouselItem>('carousel', Sorted)],
     props: {
         modelValue: {
             type: Number,
-            default: 0
+            default: 0,
         },
         animated: {
             type: String,
-            default: 'slide'
+            default: 'slide',
         },
         interval: Number,
         hasDrag: {
             type: Boolean,
-            default: true
+            default: true,
         },
         autoplay: {
             type: Boolean,
-            default: true
+            default: true,
         },
         pauseHover: {
             type: Boolean,
-            default: true
+            default: true,
         },
         pauseInfo: {
             type: Boolean,
-            default: true
+            default: true,
         },
         pauseInfoType: {
             type: String,
-            default: 'is-white'
+            default: 'is-white',
         },
         pauseText: {
             type: String,
-            default: 'Pause'
+            default: 'Pause',
         },
         arrow: {
             type: Boolean,
-            default: true
+            default: true,
         },
         arrowHover: {
             type: Boolean,
-            default: true
+            default: true,
         },
         repeat: {
             type: Boolean,
-            default: true
+            default: true,
         },
         iconPack: String,
         iconSize: String,
@@ -165,53 +138,53 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultIconPrev
-            }
+            },
         },
         iconNext: {
             type: String,
             default: () => {
                 return config.defaultIconNext
-            }
+            },
         },
         indicator: {
             type: Boolean,
-            default: true
+            default: true,
         },
         indicatorBackground: Boolean,
         indicatorCustom: Boolean,
         indicatorCustomSize: {
             type: String,
-            default: 'is-small'
+            default: 'is-small',
         },
         indicatorInside: {
             type: Boolean,
-            default: true
+            default: true,
         },
         indicatorMode: {
             type: String as PropType<IndicatorMode>,
-            default: 'click'
+            default: 'click',
         },
         indicatorPosition: {
             type: String,
-            default: 'is-bottom'
+            default: 'is-bottom',
         },
         indicatorStyle: {
             type: String,
-            default: 'is-dots'
+            default: 'is-dots',
         },
         overlay: Boolean,
         progress: Boolean,
         progressType: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
-        withCarouselList: Boolean
+        withCarouselList: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         change: (_index: number) => true,
         click: () => true,
-        'update:modelValue': (_value: number) => true
+        'update:modelValue': (_value: number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -220,7 +193,7 @@ export default defineComponent({
             activeChild: this.modelValue || 0,
             isPause: false,
             dragX: false as number | false,
-            timer: undefined as ReturnType<typeof setInterval> | undefined
+            timer: undefined as ReturnType<typeof setInterval> | undefined,
         }
     },
     computed: {
@@ -229,10 +202,10 @@ export default defineComponent({
                 {
                     'has-background': this.indicatorBackground,
                     'has-custom': this.indicatorCustom,
-                    'is-inside': this.indicatorInside
+                    'is-inside': this.indicatorInside,
                 },
                 this.indicatorCustom && this.indicatorCustomSize,
-                this.indicatorInside && this.indicatorPosition
+                this.indicatorInside && this.indicatorPosition,
             ]
         },
 
@@ -247,7 +220,7 @@ export default defineComponent({
         activeChildIndex() {
             const item = this.sortedItems[this.activeChild]
             return item != null ? item.index : undefined
-        }
+        },
     },
     watch: {
         /*
@@ -274,8 +247,10 @@ export default defineComponent({
          *  Since the timer can get paused at the end, if repeat is changed we need to restart it
          */
         repeat(status) {
-            if (status) { this.startTimer() }
-        }
+            if (status) {
+                this.startTimer()
+            }
+        },
     },
 
     methods: {
@@ -288,7 +263,7 @@ export default defineComponent({
                 } else {
                     this.next()
                 }
-            }, (this.interval || config.defaultCarouselInterval))
+            }, this.interval || config.defaultCarouselInterval)
         },
         pauseTimer() {
             this.isPause = true
@@ -313,7 +288,7 @@ export default defineComponent({
         changeActive(newIndex: number, direction: number = 0) {
             if (this.activeChild === newIndex || isNaN(newIndex)) return
 
-            direction = direction || (newIndex - this.activeChild)
+            direction = direction || newIndex - this.activeChild
 
             newIndex = this.repeat
                 ? mod(newIndex, this.childItems.length)
@@ -343,8 +318,7 @@ export default defineComponent({
         },
         // handle drag event
         dragStart(event: MouseEvent | TouchEvent) {
-            if (!this.hasDrag ||
-                !(event.target as HTMLElement).draggable) return
+            if (!this.hasDrag || !(event.target as HTMLElement).draggable) return
             const touches = (event as TouchEvent).touches
             this.dragX = touches
                 ? (event as TouchEvent).changedTouches[0].pageX
@@ -369,7 +343,7 @@ export default defineComponent({
                     this.prev()
                 }
             } else {
-                (event.target as HTMLElement).click()
+                ;(event.target as HTMLElement).click()
                 this.sortedItems[this.activeChild].$emit('click')
                 this.$emit('click')
             }
@@ -377,13 +351,13 @@ export default defineComponent({
                 this.startTimer()
             }
             this.dragX = false
-        }
+        },
     },
     mounted() {
         this.startTimer()
     },
     beforeUnmount() {
         this.pauseTimer()
-    }
+    },
 })
 </script>

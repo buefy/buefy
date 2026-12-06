@@ -7,13 +7,13 @@
             </span>
 
             <h1 class="hero-headline home-hero">
-                Lightweight UI Components<br>
+                Lightweight UI Components<br />
                 for <span class="headline-accent">Vue 3</span>
             </h1>
 
             <p class="hero-sub home-hero">
-                40+ accessible, responsive components based on Bulma.
-                Drop into any Buefy Vue 3 project in minutes.
+                40+ accessible, responsive components based on Bulma. Drop into any Buefy Vue 3
+                project in minutes.
             </p>
 
             <div class="hero-ctas home-hero">
@@ -39,15 +39,13 @@
                     frameborder="0"
                     scrolling="0"
                     width="160px"
-                    height="30px"
-                />
+                    height="30px" />
                 <iframe
                     src="https://ghbtns.com/github-btn.html?user=buefy&repo=buefy&type=fork&count=false&size=large"
                     frameborder="0"
                     scrolling="0"
                     width="80px"
-                    height="30px"
-                />
+                    height="30px" />
             </div>
 
             <small class="home-hero">v{{ version }}</small>
@@ -63,21 +61,23 @@ export default defineComponent({
     props: {
         version: {
             type: String,
-            required: true
-        }
+            required: true,
+        },
     },
     data() {
         return {
-            copied: false
+            copied: false,
         }
     },
     methods: {
         copyInstall() {
             navigator.clipboard.writeText('npm install buefy').then(() => {
                 this.copied = true
-                setTimeout(() => { this.copied = false }, 2000)
+                setTimeout(() => {
+                    this.copied = false
+                }, 2000)
             })
-        }
+        },
     },
     mounted() {
         this.$nextTick(() => {
@@ -88,7 +88,7 @@ export default defineComponent({
                 }, index * 100)
             })
         })
-    }
+    },
 })
 </script>
 

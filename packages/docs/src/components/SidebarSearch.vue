@@ -5,29 +5,17 @@
             class="sidebar-search-button"
             :aria-keyshortcuts="isMacOS ? 'Meta+K' : 'Control+K'"
             :tabindex="0"
-            @click="open"
-        >
+            @click="open">
             <span class="sidebar-menu-text">
-                <b-icon
-                    icon="magnify"
-                    aria-hidden="true"
-                    style="vertical-align: middle"
-                />
+                <b-icon icon="magnify" aria-hidden="true" style="vertical-align: middle" />
                 Search
             </span>
-            <b-tag
-                type="is-primary is-light is-hidden-touch"
-                aria-hidden="true"
-            >
-                {{ isMacOS ? "⌘" : "Ctrl" }} K
+            <b-tag type="is-primary is-light is-hidden-touch" aria-hidden="true">
+                {{ isMacOS ? '⌘' : 'Ctrl' }} K
             </b-tag>
         </div>
 
-        <b-modal
-            v-model="isActive"
-            @after-enter="focus"
-            :width="560"
-        >
+        <b-modal v-model="isActive" @after-enter="focus" :width="560">
             <article class="panel is-primary">
                 <div class="panel-block">
                     <p class="control has-icons-left">
@@ -37,11 +25,7 @@
                             placeholder="Search docs"
                             aria-label="Search in the documentation"
                             aria-controls="sidebarSearchResults"
-                            :aria-invalid="
-                                isTermEmpty || sortedResults.length > 0
-                                    ? null
-                                    : 'true'
-                            "
+                            :aria-invalid="isTermEmpty || sortedResults.length > 0 ? null : 'true'"
                             :aria-errormessage="
                                 isTermEmpty || sortedResults.length > 0
                                     ? null
@@ -49,8 +33,7 @@
                             "
                             @update:model-value="search"
                             maxlength="32"
-                            :has-counter="false"
-                        />
+                            :has-counter="false" />
                         <span class="icon is-left">
                             <i class="fas fa-search" aria-hidden="true" />
                         </span>
@@ -63,17 +46,10 @@
                     class="panel-block sidebar-search-results"
                     role="region"
                     aria-labelledby="Search results"
-                    aria-live="polite"
-                >
+                    aria-live="polite">
                     <template v-if="sortedResults.length > 0">
-                        <template
-                            v-for="section in sortedResults"
-                            :key="section.category"
-                        >
-                            <div
-                                role="group"
-                                :aria-label="`Results in ${section.category}`"
-                            >
+                        <template v-for="section in sortedResults" :key="section.category">
+                            <div role="group" :aria-label="`Results in ${section.category}`">
                                 <h4 class="has-text-primary">
                                     {{ section.category }}
                                 </h4>
@@ -84,19 +60,15 @@
                                     :key="result.path"
                                     class="notification"
                                     :class="{
-                                        'is-active':
-                                            result.index === selectedIndex,
+                                        'is-active': result.index === selectedIndex,
                                     }"
                                     @mouseenter="select(result.index)"
                                     @click="navigateTo"
                                     role="option"
-                                    :aria-selected="
-                                        result.index === selectedIndex
-                                    "
+                                    :aria-selected="result.index === selectedIndex"
                                     :aria-setsize="results.length"
                                     :aria-posinset="result.index + 1"
-                                    tabindex="-1"
-                                >
+                                    tabindex="-1">
                                     <!-- eslint-disable-next-line vue/no-v-html -->
                                     <p v-html="highlightTerm(result.title)" class="is-size-6" />
                                     <p class="is-size-7">
@@ -110,37 +82,25 @@
                     <p
                         v-else
                         id="sidebarSearchNoresult"
-                        class="is-size-4 has-text-dark sidebar-search-noresult"
-                    >
-                        No results for “<strong class="has-text-primary">{{
-                            term
-                        }}</strong>„
+                        class="is-size-4 has-text-dark sidebar-search-noresult">
+                        No results for “<strong class="has-text-primary">{{ term }}</strong
+                        >„
                     </p>
                 </div>
 
-                <ul
-                    class="panel-block sidebar-search-shortcuts is-hidden-touch"
-                >
+                <ul class="panel-block sidebar-search-shortcuts is-hidden-touch">
                     <li aria-keyshortcuts="Enter">
-                        <b-tag type="is-primary is-light">
-                            Enter
-                        </b-tag>
+                        <b-tag type="is-primary is-light"> Enter </b-tag>
                         &nbsp;to select
                     </li>
                     <li aria-keyshortcuts="ArrowUp ArrowDown">
-                        <b-tag type="is-primary is-light">
-                            ↓
-                        </b-tag>
+                        <b-tag type="is-primary is-light"> ↓ </b-tag>
                         &nbsp;
-                        <b-tag type="is-primary is-light">
-                            ↑
-                        </b-tag>
+                        <b-tag type="is-primary is-light"> ↑ </b-tag>
                         &nbsp;to navigate
                     </li>
                     <li aria-keyshortcuts="Escape">
-                        <b-tag type="is-primary is-light">
-                            Esc
-                        </b-tag>
+                        <b-tag type="is-primary is-light"> Esc </b-tag>
                         &nbsp; to close
                     </li>
                 </ul>
@@ -159,23 +119,23 @@ import type { PageTree } from '@/data/menu'
 
 import { BIcon, BInput, BModal, BTag } from 'buefy'
 
-type BInputInstance = InstanceType<typeof BInput>;
+type BInputInstance = InstanceType<typeof BInput>
 
 interface SearchResult {
-    title: string;
-    subtitle: string;
-    path: string;
-    score?: number;
+    title: string
+    subtitle: string
+    path: string
+    score?: number
 }
 
 interface IndexedSearchResult extends SearchResult {
-    index: number;
+    index: number
 }
 
 interface SearchResultsSection<R extends SearchResult = SearchResult> {
-    category: string;
-    results: R[];
-    score: number;
+    category: string
+    results: R[]
+    score: number
 }
 
 export default defineComponent({
@@ -183,7 +143,7 @@ export default defineComponent({
         BIcon,
         BInput,
         BModal,
-        BTag
+        BTag,
     },
     data() {
         const categories = new Set<string>()
@@ -207,14 +167,12 @@ export default defineComponent({
             categoryByPage,
             results: [] as SearchResult[],
             selectedIndex: 0,
-            term: ''
+            term: '',
         }
     },
     computed: {
         docRoutes() {
-            return Object.values(routes).filter(
-                (route) => route.menu === 'documentation'
-            )
+            return Object.values(routes).filter((route) => route.menu === 'documentation')
         },
         isTermEmpty() {
             return /^\s*$/.test(this.term)
@@ -224,21 +182,12 @@ export default defineComponent({
             let index = 0
 
             this.results.forEach((result) => {
-                const category =
-                    this.categoryByPage[result.path.replace(/^\//, '')] ||
-                    'Others'
+                const category = this.categoryByPage[result.path.replace(/^\//, '')] || 'Others'
                 const score =
-                    this.term.trim().toLowerCase() !==
-                    result.title.trim().toLowerCase()
-                        ? new RegExp('^' + this.term.trim(), 'i').test(
-                            result.title
-                        ) === false
-                            ? RegExp('\\s+' + this.term.trim(), 'i').test(
-                                result.title
-                            ) === false
-                                ? RegExp(this.term.trim(), 'i').test(
-                                    result.title
-                                ) === false
+                    this.term.trim().toLowerCase() !== result.title.trim().toLowerCase()
+                        ? new RegExp('^' + this.term.trim(), 'i').test(result.title) === false
+                            ? RegExp('\\s+' + this.term.trim(), 'i').test(result.title) === false
+                                ? RegExp(this.term.trim(), 'i').test(result.title) === false
                                     ? 0
                                     : 2
                                 : 3
@@ -249,7 +198,7 @@ export default defineComponent({
                     resultsByCategory[category] = {
                         category,
                         results: [],
-                        score
+                        score,
                     }
                 } else {
                     if (score > resultsByCategory[category].score) {
@@ -258,24 +207,22 @@ export default defineComponent({
                 }
                 resultsByCategory[category].results.push({
                     ...result,
-                    score
+                    score,
                 })
             })
 
             const sorted = Object.values(resultsByCategory).sort((a, b) =>
-                String(b.score).localeCompare(String(a.score))
+                String(b.score).localeCompare(String(a.score)),
             )
             return sorted.map((category) => {
                 return {
                     ...category,
                     results: category.results
-                        .sort((a, b) =>
-                            String(b.score).localeCompare(String(a.score))
-                        )
-                        .map((result) => ({ ...result, index: index++ }))
+                        .sort((a, b) => String(b.score).localeCompare(String(a.score)))
+                        .map((result) => ({ ...result, index: index++ })),
                 }
             })
-        }
+        },
     },
     methods: {
         open() {
@@ -287,33 +234,25 @@ export default defineComponent({
             this.results = []
         },
         focus() {
-            (this.$refs.searchbar as BInputInstance).focus()
+            ;(this.$refs.searchbar as BInputInstance).focus()
         },
         select(index: number) {
-            this.selectedIndex = Math.max(
-                0,
-                Math.min(index, this.results.length - 1)
-            )
+            this.selectedIndex = Math.max(0, Math.min(index, this.results.length - 1))
         },
         search(term: string | number | undefined) {
             this.selectedIndex = 0
             this.term = term as string
             this.results = this.docRoutes.filter((route) => {
-                const regexp = new RegExp(
-                    this.term.replace(/\s+/g, '.*\\s+'),
-                    'i'
-                )
+                const regexp = new RegExp(this.term.replace(/\s+/g, '.*\\s+'), 'i')
                 return regexp.test(route.title) || regexp.test(route.subtitle)
             })
         },
         scrollToSelection() {
             if (this.$refs[`result_${this.selectedIndex}`]) {
-                (
-                    this.$refs[`result_${this.selectedIndex}`] as HTMLElement[]
-                )[0].scrollIntoView({
+                ;(this.$refs[`result_${this.selectedIndex}`] as HTMLElement[])[0].scrollIntoView({
                     behavior: 'auto',
                     block: 'center',
-                    inline: 'nearest'
+                    inline: 'nearest',
                 })
             }
         },
@@ -326,7 +265,7 @@ export default defineComponent({
                         return true
                     }
                     return false
-                })
+                }),
             )
         },
         shortcutHandler(event: KeyboardEvent) {
@@ -344,10 +283,7 @@ export default defineComponent({
                     break
                 case 'ArrowUp':
                     if (this.isActive) {
-                        this.selectedIndex = Math.max(
-                            0,
-                            this.selectedIndex - 1
-                        )
+                        this.selectedIndex = Math.max(0, this.selectedIndex - 1)
                         this.scrollToSelection()
                     }
                     break
@@ -355,7 +291,7 @@ export default defineComponent({
                     if (this.isActive) {
                         this.selectedIndex = Math.min(
                             this.results.length - 1,
-                            this.selectedIndex + 1
+                            this.selectedIndex + 1,
                         )
                         this.scrollToSelection()
                     }
@@ -368,10 +304,7 @@ export default defineComponent({
                     break
                 case 'PageDown':
                     if (this.isActive) {
-                        this.selectedIndex = Math.max(
-                            0,
-                            this.results.length - 1
-                        )
+                        this.selectedIndex = Math.max(0, this.results.length - 1)
                         this.scrollToSelection()
                     }
                     break
@@ -386,19 +319,19 @@ export default defineComponent({
             const words = this.term.split(/\s+/)
             return str.replace(
                 new RegExp(`(${words.join('|')})`, 'ig'),
-                '<em class="has-text-primary">$1</em>'
+                '<em class="has-text-primary">$1</em>',
             )
         },
         stripTags(str: string) {
             return stripHtmlTags(str)
-        }
+        },
     },
     mounted() {
         window.addEventListener('keydown', this.shortcutHandler)
     },
     beforeUnmount() {
         window.removeEventListener('keydown', this.shortcutHandler)
-    }
+    },
 })
 </script>
 

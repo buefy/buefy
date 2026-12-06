@@ -2,17 +2,10 @@
     <section>
         <b-field grouped group-multiline>
             <b-field label="Max">
-                <b-numberinput
-                    v-model="maxs"
-                    min="1"
-                    controls-position="compact"
-                ></b-numberinput>
+                <b-numberinput v-model="maxs" min="1" controls-position="compact"></b-numberinput>
             </b-field>
             <b-field label="Icon Pack">
-                <b-input
-                    v-model="packs"
-                    placeholder="e.g. mdi, fa or other"
-                ></b-input>
+                <b-input v-model="packs" placeholder="e.g. mdi, fa or other"></b-input>
             </b-field>
             <b-field label="Icon">
                 <b-input v-model="icons"></b-input>
@@ -26,16 +19,14 @@
                         min="0"
                         :max="maxs"
                         :step="isDisabled ? '.1' : '1'"
-                        controls-position="compact"
-                    >
+                        controls-position="compact">
                     </b-numberinput>
                 </b-field>
                 <b-field label="Custom Text">
                     <b-input
                         v-model="custom"
                         placeholder="e.g. Points or Total reviews"
-                        :disabled="text"
-                    >
+                        :disabled="text">
                     </b-input>
                 </b-field>
                 <b-field label="Size">
@@ -77,17 +68,14 @@
                 <b-switch v-model="text" :disabled="score">Show Text</b-switch>
             </div>
             <div class="control">
-                <b-switch v-model="isDisabled"
-                    >Read Only (Support Decimal)</b-switch
-                >
+                <b-switch v-model="isDisabled">Read Only (Support Decimal)</b-switch>
             </div>
             <div class="control">
                 <b-switch v-model="isSpaced">Spaced</b-switch>
             </div>
         </b-field>
         <b-field label="Texts Template">
-            <b-taginput v-model="texts" :maxtags="maxs" :disabled="score">
-            </b-taginput>
+            <b-taginput v-model="texts" :maxtags="maxs" :disabled="score"> </b-taginput>
         </b-field>
         <hr />
         <b-rate
@@ -103,22 +91,13 @@
             :texts="texts"
             :rtl="isRtl"
             :spaced="isSpaced"
-            :disabled="isDisabled"
-        >
+            :disabled="isDisabled">
         </b-rate>
     </section>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
-import {
-    BField,
-    BInput,
-    BNumberinput,
-    BRate,
-    BSelect,
-    BSwitch,
-    BTaginput,
-} from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BInput, BNumberinput, BRate, BSelect, BSwitch, BTaginput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -134,18 +113,18 @@ export default defineComponent({
         return {
             rate: 4.6,
             maxs: 5,
-            sizes: "",
-            packs: "mdi",
-            icons: "star",
+            sizes: '',
+            packs: 'mdi',
+            icons: 'star',
             score: false,
-            custom: "",
+            custom: '',
             text: false,
-            texts: ["Very bad", "Bad", "Good", "Very good", "Awesome"],
+            texts: ['Very bad', 'Bad', 'Good', 'Very good', 'Awesome'],
             isRtl: false,
             isSpaced: false,
             isDisabled: true,
             locale: undefined, // Browser locale
-        };
+        }
     },
-});
+})
 </script>

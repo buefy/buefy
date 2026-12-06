@@ -9,11 +9,11 @@ import type { ITableColumn } from '@components/table/types'
 // helpers under test (via `translateTouchAsDragEvent`) construct real ones.
 if (typeof DataTransfer === 'undefined') {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (globalThis as any).DataTransfer = class DataTransfer {}
+    ;(globalThis as any).DataTransfer = class DataTransfer {}
 }
 if (typeof DragEvent === 'undefined') {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (globalThis as any).DragEvent = class DragEvent extends Event {
+    ;(globalThis as any).DragEvent = class DragEvent extends Event {
         dataTransfer: unknown
         screenX: number
         screenY: number
@@ -46,7 +46,7 @@ function makeTouch(overrides: Partial<Touch> = {}) {
         screenY: 0,
         clientX: 0,
         clientY: 0,
-        ...overrides
+        ...overrides,
     } as Touch
 }
 
@@ -58,7 +58,7 @@ const HostComponent = defineComponent({
     data() {
         return { _selectedRow: null as unknown }
     },
-    template: '<div><div ref="draggedCell" /></div>'
+    template: '<div><div ref="draggedCell" /></div>',
 })
 
 describe('TableDragMixin', () => {
@@ -67,7 +67,7 @@ describe('TableDragMixin', () => {
     beforeEach(() => {
         wrapper = mount(HostComponent, {
             props: { draggable: true, draggableColumn: true },
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
@@ -110,9 +110,7 @@ describe('TableDragMixin', () => {
 
     it('handleTouchStart only arms row-dragging for the tapped row', async () => {
         const row = { id: 1 }
-        wrapper.vm.handleTouchStart(
-            { preventDefault: vi.fn() } as unknown as TouchEvent, row
-        )
+        wrapper.vm.handleTouchStart({ preventDefault: vi.fn() } as unknown as TouchEvent, row)
         expect(wrapper.vm.mayBeTouchDragging).toBe(false) // row was never "tapped"
 
         await wrapper.setData({ _selectedRow: row })
@@ -121,9 +119,7 @@ describe('TableDragMixin', () => {
         // against the row it's passed (mirrors how `row` and `_selectedRow`
         // are always read from the same reactive source in production).
         const storedRow = wrapper.vm.$data._selectedRow
-        wrapper.vm.handleTouchStart(
-            { preventDefault: vi.fn() } as unknown as TouchEvent, storedRow
-        )
+        wrapper.vm.handleTouchStart({ preventDefault: vi.fn() } as unknown as TouchEvent, storedRow)
         expect(wrapper.vm.mayBeTouchDragging).toBe(true)
     })
 
@@ -153,7 +149,7 @@ describe('TableDragMixin', () => {
             wrapper.vm.handleTouchMove({
                 target: eventTarget,
                 touches: [makeTouch()],
-                changedTouches: [makeTouch()]
+                changedTouches: [makeTouch()],
             } as unknown as TouchEvent)
 
             expect(dropTargetListener).toHaveBeenCalled()
@@ -170,7 +166,7 @@ describe('TableDragMixin', () => {
             wrapper.vm.handleTouchEnd({
                 target: dropTarget,
                 touches: [makeTouch()],
-                changedTouches: [makeTouch()]
+                changedTouches: [makeTouch()],
             } as unknown as TouchEvent)
 
             expect(dropTargetListener).toHaveBeenCalled()
@@ -187,7 +183,7 @@ describe('TableDragMixin', () => {
             wrapper.vm.handleColumnTouchEnd({
                 target: dropTarget,
                 touches: [makeTouch()],
-                changedTouches: [makeTouch()]
+                changedTouches: [makeTouch()],
             } as unknown as TouchEvent)
 
             expect(dropTargetListener).toHaveBeenCalled()
@@ -198,7 +194,7 @@ describe('TableDragMixin', () => {
     describe('_draggedCellEl lifecycle', () => {
         it('creates _draggedCellEl once draggable becomes true, and removes it on unmount', async () => {
             const freshWrapper = mount(HostComponent, {
-                props: { draggable: false, draggableColumn: false }
+                props: { draggable: false, draggableColumn: false },
             })
             expect(freshWrapper.vm.$data._draggedCellEl).toBeUndefined()
 

@@ -1,29 +1,20 @@
 <template>
     <div class="b-sidebar">
-        <div
-            class="sidebar-background"
-            v-if="overlay && isOpen"
-        />
-        <transition
-            :name="transitionName"
-            @before-enter="beforeEnter"
-            @after-enter="afterEnter"
-        >
+        <div class="sidebar-background" v-if="overlay && isOpen" />
+        <transition :name="transitionName" @before-enter="beforeEnter" @after-enter="afterEnter">
             <div
                 v-show="isOpen"
                 ref="sidebarContent"
                 class="sidebar-content navbar"
                 :class="rootClasses"
                 @mouseenter="onHover"
-                @mouseleave="onHoverLeave"
-            >
+                @mouseleave="onHoverLeave">
                 <button
                     type="button"
                     v-if="fullwidth"
                     @click="clickedCloseButton"
                     class="modal-close is-large sidebar-close"
-                    aria-label="Close"
-                />
+                    aria-label="Close" />
                 <slot />
             </div>
         </transition>
@@ -39,13 +30,13 @@ import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 
 export const SIDEBAR_POSITIONS = ['fixed', 'absolute', 'static'] as const
-export type SidebarPosition = typeof SIDEBAR_POSITIONS[number]
+export type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number]
 
 export const SCROLL_BEHAVIORS = ['clip', 'keep'] as const
 export type ScrollBehavior = ModalScrollOption
 
 export const CANCEL_METHODS = ['escape', 'outside']
-export type CancelMethod = typeof CANCEL_METHODS[number]
+export type CancelMethod = (typeof CANCEL_METHODS)[number]
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CancelHandler = (method: CancelMethod, ...args: any[]) => void
@@ -61,45 +52,43 @@ export default defineComponent({
             default: 'fixed',
             validator: (value: SidebarPosition) => {
                 return SIDEBAR_POSITIONS.indexOf(value) >= 0
-            }
+            },
         },
         fullheight: Boolean,
         fullwidth: Boolean,
         right: Boolean,
         mobile: {
-            type: String
+            type: String,
         },
         reduce: Boolean,
         expandOnHover: Boolean,
         expandOnHoverFixed: Boolean,
         delay: {
             type: [Number, null] as PropType<number | null>,
-            default: () => config.defaultSidebarDelay
+            default: () => config.defaultSidebarDelay,
         },
         canCancel: {
             type: [Array<CancelMethod>, Boolean],
-            default: () => ['escape', 'outside'] as CancelMethod[]
+            default: () => ['escape', 'outside'] as CancelMethod[],
         },
         onCancel: {
             type: Function as PropType<CancelHandler>,
-            default: () => {}
+            default: () => {},
         },
         scroll: {
             type: String as PropType<ScrollBehavior>,
             default: () => {
-                return config.defaultModalScroll
-                    ? config.defaultModalScroll
-                    : 'clip'
+                return config.defaultModalScroll ? config.defaultModalScroll : 'clip'
             },
             validator: (value: ScrollBehavior) => {
                 return SCROLL_BEHAVIORS.indexOf(value) >= 0
-            }
-        }
+            },
+        },
     },
     emits: {
         close: () => true,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (_value: boolean) => true
+        'update:modelValue': (_value: boolean) => true,
     },
     data() {
         return {
@@ -109,26 +98,30 @@ export default defineComponent({
             animating: true,
             savedScrollTop: null as number | null,
             hasLeaved: false,
-            timer: undefined as ReturnType<typeof setTimeout> | undefined
+            timer: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
         rootClasses() {
-            return [this.type, {
-                'is-fixed': this.isFixed,
-                'is-static': this.isStatic,
-                'is-absolute': this.isAbsolute,
-                'is-fullheight': this.fullheight,
-                'is-fullwidth': this.fullwidth,
-                'is-right': this.right,
-                'is-mini': this.reduce && !this.isDelayOver,
-                'is-mini-expand': this.expandOnHover || this.isDelayOver,
-                'is-mini-expand-fixed': (this.expandOnHover && this.expandOnHoverFixed) || this.isDelayOver,
-                'is-mini-delayed': this.delay !== null,
-                'is-mini-mobile': this.mobile === 'reduce',
-                'is-hidden-mobile': this.mobile === 'hide',
-                'is-fullwidth-mobile': this.mobile === 'fullwidth'
-            }]
+            return [
+                this.type,
+                {
+                    'is-fixed': this.isFixed,
+                    'is-static': this.isStatic,
+                    'is-absolute': this.isAbsolute,
+                    'is-fullheight': this.fullheight,
+                    'is-fullwidth': this.fullwidth,
+                    'is-right': this.right,
+                    'is-mini': this.reduce && !this.isDelayOver,
+                    'is-mini-expand': this.expandOnHover || this.isDelayOver,
+                    'is-mini-expand-fixed':
+                        (this.expandOnHover && this.expandOnHoverFixed) || this.isDelayOver,
+                    'is-mini-delayed': this.delay !== null,
+                    'is-mini-mobile': this.mobile === 'reduce',
+                    'is-hidden-mobile': this.mobile === 'hide',
+                    'is-fullwidth-mobile': this.mobile === 'fullwidth',
+                },
+            ]
         },
         cancelOptions() {
             return typeof this.canCancel === 'boolean'
@@ -145,7 +138,7 @@ export default defineComponent({
         },
         isAbsolute() {
             return this.position === 'absolute'
-        }
+        },
     },
     watch: {
         modelValue: {
@@ -157,13 +150,13 @@ export default defineComponent({
                 const open = this.right ? !value : value
                 this.transitionName = !open ? 'slide-prev' : 'slide-next'
             },
-            immediate: true
-        }
+            immediate: true,
+        },
     },
     methods: {
         /*
-        * Keypress event that is bound to the document.
-        */
+         * Keypress event that is bound to the document.
+         */
         keyPress({ key }: { key?: KeyboardEvent['key'] }) {
             if (this.isFixed) {
                 if (this.isOpen && (key === 'Escape' || key === 'Esc')) this.cancel('escape')
@@ -171,8 +164,8 @@ export default defineComponent({
         },
 
         /*
-        * Close the Sidebar if canCancel and call the onCancel prop (function).
-        */
+         * Close the Sidebar if canCancel and call the onCancel prop (function).
+         */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         cancel(method: CancelMethod, ...args: any[]) {
             if (this.cancelOptions.indexOf(method) < 0) return
@@ -183,8 +176,8 @@ export default defineComponent({
         },
 
         /*
-        * Call the onCancel prop (function) and emit events
-        */
+         * Call the onCancel prop (function) and emit events
+         */
         close() {
             this.isOpen = false
             this.$emit('close')
@@ -195,7 +188,9 @@ export default defineComponent({
          * Close fixed sidebar if clicked outside.
          */
         clickedOutside(event: MouseEvent) {
-            if (!this.isFixed || !this.isOpen || this.animating) { return }
+            if (!this.isFixed || !this.isOpen || this.animating) {
+                return
+            }
 
             if (!event.composedPath().includes(this.$refs.sidebarContent as HTMLElement)) {
                 this.cancel('outside')
@@ -203,15 +198,15 @@ export default defineComponent({
         },
 
         /*
-        * Transition before-enter hook
-        */
+         * Transition before-enter hook
+         */
         beforeEnter() {
             this.animating = true
         },
 
         /*
-        * Transition after-leave hook
-        */
+         * Transition after-leave hook
+         */
         afterEnter() {
             this.animating = false
         },
@@ -274,7 +269,7 @@ export default defineComponent({
                     this.cancel('outside')
                 }
             }
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -311,6 +306,6 @@ export default defineComponent({
             removeElement(this.$el)
         }
         clearTimeout(this.timer)
-    }
+    },
 })
 </script>

@@ -13,7 +13,7 @@ export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>
         { tag: 'meta[property="og:description"]', value: description },
         { tag: 'meta[name="twitter:description"]', value: description },
         { tag: 'link[rel="canonical"]', attr: 'href', value: url },
-        { tag: 'meta[property="og:url"]', value: url }
+        { tag: 'meta[property="og:url"]', value: url },
     ]
 
     window.document.documentElement.scrollTop = 0
@@ -21,8 +21,7 @@ export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>
 
     updates.forEach((item) => {
         if (!item.value) return
-        document.querySelector(item.tag)!
-            .setAttribute(item.attr || 'content', item.value)
+        document.querySelector(item.tag)!.setAttribute(item.attr || 'content', item.value)
     })
 
     vueApp.config.globalProperties.$eventHub.emit('navigate', to.meta)

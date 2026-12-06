@@ -23,5 +23,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BSlider } from "buefy";
+import { BField, BSlider } from 'buefy'
 </script>

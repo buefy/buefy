@@ -5,27 +5,21 @@
             :viewBox="resolvedAliasSvg.viewBox || '0 0 24 24'"
             xmlns="http://www.w3.org/2000/svg"
             :class="customClass"
-            aria-hidden="true"
-        >
+            aria-hidden="true">
             <path fill="currentColor" :d="resolvedAliasSvg.path" />
         </svg>
         <component
             v-else-if="isComponentAlias"
             :is="resolvedAliasComponent.component"
             :icon="resolvedAliasComponent.icon"
-            :class="customClass"
-        />
-        <i
-            v-else-if="!useIconComponent"
-            :class="[newPack, newIcon, newCustomSize, customClass]"
-        />
+            :class="customClass" />
+        <i v-else-if="!useIconComponent" :class="[newPack, newIcon, newCustomSize, customClass]" />
         <component
             v-else
             :is="useIconComponent"
             :icon="[newPack, newIcon]"
             :size="newCustomSize"
-            :class="[customClass]"
-        />
+            :class="[customClass]" />
     </span>
 </template>
 
@@ -45,14 +39,14 @@ export default defineComponent({
         icon: {
             type: String,
             required: false,
-            default: undefined
+            default: undefined,
         },
         /** Key into IconAliases (e.g. "chevronLeft"). Takes precedence over icon/pack. */
         alias: String,
         size: String,
         customSize: String,
         customClass: String,
-        both: Boolean // This is used internally to show both MDI and FA icon
+        both: Boolean, // This is used internally to show both MDI and FA icon
     },
     computed: {
         resolvedAlias() {
@@ -83,10 +77,10 @@ export default defineComponent({
             return ''
         },
         /*
-        * Internal icon name based on the pack.
-        * If pack is 'fa', gets the equivalent FA icon name of the MDI,
-        * internal icons are always MDI.
-        */
+         * Internal icon name based on the pack.
+         * If pack is 'fa', gets the equivalent FA icon name of the MDI,
+         * internal icons are always MDI.
+         */
         newIcon() {
             return `${this.iconPrefix}${this.getEquivalentIconOf(this.icon ?? '')}`
         },
@@ -127,12 +121,12 @@ export default defineComponent({
         },
         useIconComponent() {
             return this.component || config.defaultIconComponent
-        }
+        },
     },
     methods: {
         /*
-        * Equivalent icon name of the MDI.
-        */
+         * Equivalent icon name of the MDI.
+         */
         getEquivalentIconOf(value: string) {
             // Only transform the class if the both prop is set to true
             if (!this.both) {
@@ -143,13 +137,15 @@ export default defineComponent({
                 return value
             }
             const maybeInternal = this.iconConfig as Partial<InternalIconPack>
-            if (maybeInternal &&
+            if (
+                maybeInternal &&
                 maybeInternal.internalIcons &&
-                maybeInternal.internalIcons[value]) {
+                maybeInternal.internalIcons[value]
+            ) {
                 return maybeInternal.internalIcons[value]
             }
             return value
-        }
-    }
+        },
+    },
 })
 </script>

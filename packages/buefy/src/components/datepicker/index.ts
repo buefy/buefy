@@ -7,11 +7,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Datepicker)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Datepicker as BDatepicker
-}
+export { Datepicker as BDatepicker }

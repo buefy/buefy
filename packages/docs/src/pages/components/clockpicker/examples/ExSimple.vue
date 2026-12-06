@@ -8,16 +8,15 @@
                 rounded
                 placeholder="Click to select..."
                 icon="clock"
-                :hour-format="format"
-            >
+                :hour-format="format">
             </b-clockpicker>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BClockpicker, BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BClockpicker, BField, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -28,12 +27,12 @@ export default defineComponent({
     data() {
         return {
             isAmPm: false,
-        };
+        }
     },
     computed: {
         format() {
-            return this.isAmPm ? "12" : "24";
+            return this.isAmPm ? '12' : '24'
         },
     },
-});
+})
 </script>

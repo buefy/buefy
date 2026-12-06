@@ -37,13 +37,9 @@
         @active-change="onActiveChange"
         @icon-right-click="$emit('icon-right-click')"
         @change-month="$emit('change-month', $event)"
-        @change-year="$emit('change-year', $event)"
-    >
+        @change-year="$emit('change-year', $event)">
         <nav class="level is-mobile">
-            <div
-                class="level-item has-text-centered"
-                v-if="$slots.left !== undefined"
-            >
+            <div class="level-item has-text-centered" v-if="$slots.left !== undefined">
                 <slot name="left" />
             </div>
             <div class="level-item has-text-centered">
@@ -59,13 +55,9 @@
                     :disabled="timepickerDisabled || undefined"
                     :focusable="focusable"
                     :mobile-native="isMobileNative"
-                    :locale="locale"
-                />
+                    :locale="locale" />
             </div>
-            <div
-                class="level-item has-text-centered"
-                v-if="$slots.right !== undefined"
-            >
+            <div class="level-item has-text-centered" v-if="$slots.right !== undefined">
                 <slot name="right" />
             </div>
         </nav>
@@ -90,8 +82,7 @@
         :use-html5-validation="useHtml5Validation"
         @change="onChangeNativePicker"
         @focus="onFocus"
-        @blur="onBlur"
-    />
+        @blur="onBlur" />
 </template>
 
 <script lang="ts">
@@ -119,7 +110,7 @@ export default defineComponent({
     components: {
         BDatepicker,
         BInput,
-        BTimepicker
+        BTimepicker,
     },
     mixins: [FormElementMixin],
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -128,11 +119,11 @@ export default defineComponent({
     inheritAttrs: false,
     props: {
         modelValue: {
-            type: [Date, null] as PropType<Date | null>
+            type: [Date, null] as PropType<Date | null>,
         },
         editable: {
             type: Boolean,
-            default: false
+            default: false,
         },
         placeholder: String,
         horizontalTimePicker: Boolean,
@@ -145,11 +136,11 @@ export default defineComponent({
                 } else {
                     return 0
                 }
-            }
+            },
         },
         rulesForFirstWeek: {
             type: Number,
-            default: () => 4
+            default: () => 4,
         },
         icon: String,
         iconRight: String,
@@ -160,19 +151,19 @@ export default defineComponent({
         position: String,
         mobileNative: {
             type: Boolean,
-            default: true
+            default: true,
         },
         minDatetime: Date,
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: config.defaultDatepickerNearbyMonthDays
+            default: config.defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
-            type: Function as PropType<DatetimeFormatter>
+            type: Function as PropType<DatetimeFormatter>,
         },
         datetimeParser: {
-            type: Function as PropType<DatetimeParser>
+            type: Function as PropType<DatetimeParser>,
         },
         datetimeCreator: {
             type: Function as PropType<DatetimeCreator>,
@@ -182,19 +173,19 @@ export default defineComponent({
                 } else {
                     return date
                 }
-            }
+            },
         },
         datepicker: Object,
         timepicker: Object,
         tzOffset: {
             type: Number,
-            default: 0
+            default: 0,
         },
         focusable: {
             type: Boolean,
-            default: true
+            default: true,
         },
-        appendToBody: Boolean
+        appendToBody: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -202,12 +193,12 @@ export default defineComponent({
         'change-month': (_month: number) => true,
         'change-year': (_year: number) => true,
         'icon-right-click': () => true,
-        'update:modelValue': (_value: Date | null | undefined) => true
+        'update:modelValue': (_value: Date | null | undefined) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            newValue: this.adjustValue(this.modelValue)
+            newValue: this.adjustValue(this.modelValue),
         }
     },
     computed: {
@@ -220,15 +211,20 @@ export default defineComponent({
                     let val = new Date(value.getTime())
                     if (this.newValue) {
                         // restore time part
-                        if ((value.getDate() !== this.newValue.getDate() ||
-                            value.getMonth() !== this.newValue.getMonth() ||
-                            value.getFullYear() !== this.newValue.getFullYear()) &&
+                        if (
+                            (value.getDate() !== this.newValue.getDate() ||
+                                value.getMonth() !== this.newValue.getMonth() ||
+                                value.getFullYear() !== this.newValue.getFullYear()) &&
                             value.getHours() === 0 &&
                             value.getMinutes() === 0 &&
-                            value.getSeconds() === 0) {
-                            val.setHours(this.newValue.getHours(),
+                            value.getSeconds() === 0
+                        ) {
+                            val.setHours(
+                                this.newValue.getHours(),
                                 this.newValue.getMinutes(),
-                                this.newValue.getSeconds(), 0)
+                                this.newValue.getSeconds(),
+                                0,
+                            )
                         }
                     } else {
                         val = this.datetimeCreator(value)
@@ -245,7 +241,7 @@ export default defineComponent({
                 }
                 const adjustedValue = this.adjustValue(this.newValue, true) // reverse adjust
                 this.$emit('update:modelValue', adjustedValue)
-            }
+            },
         },
         localeOptions() {
             return new Intl.DateTimeFormat(this.locale, {
@@ -254,7 +250,7 @@ export default defineComponent({
                 day: 'numeric',
                 hour: 'numeric',
                 minute: 'numeric',
-                second: this.enableSeconds() ? 'numeric' : undefined
+                second: this.enableSeconds() ? 'numeric' : undefined,
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
@@ -265,7 +261,7 @@ export default defineComponent({
                 hour: this.localeOptions.hour || 'numeric',
                 minute: this.localeOptions.minute || 'numeric',
                 second: this.enableSeconds() ? this.localeOptions.second || 'numeric' : undefined,
-                hourCycle: !this.isHourFormat24() ? 'h12' : 'h23'
+                hourCycle: !this.isHourFormat24() ? 'h12' : 'h23',
             })
         },
         isMobileNative() {
@@ -279,52 +275,72 @@ export default defineComponent({
                 return this.datepicker ? this.adjustValue(this.datepicker.minDate) : null
             }
             const adjMinDatetime = this.adjustValue(this.minDatetime)!
-            return new Date(adjMinDatetime.getFullYear(),
+            return new Date(
+                adjMinDatetime.getFullYear(),
                 adjMinDatetime.getMonth(),
-                adjMinDatetime.getDate(), 0, 0, 0, 0)
+                adjMinDatetime.getDate(),
+                0,
+                0,
+                0,
+                0,
+            )
         },
         maxDate() {
             if (!this.maxDatetime) {
                 return this.datepicker ? this.adjustValue(this.datepicker.maxDate) : null
             }
             const adjMaxDatetime = this.adjustValue(this.maxDatetime)!
-            return new Date(adjMaxDatetime.getFullYear(),
+            return new Date(
+                adjMaxDatetime.getFullYear(),
                 adjMaxDatetime.getMonth(),
-                adjMaxDatetime.getDate(), 0, 0, 0, 0)
+                adjMaxDatetime.getDate(),
+                0,
+                0,
+                0,
+                0,
+            )
         },
         minTime() {
-            if (!this.minDatetime || (this.newValue === null || typeof this.newValue === 'undefined')) {
+            if (
+                !this.minDatetime ||
+                this.newValue === null ||
+                typeof this.newValue === 'undefined'
+            ) {
                 return this.timepicker ? this.adjustValue(this.timepicker.minTime) : null
             }
             const adjMinDatetime = this.adjustValue(this.minDatetime)!
-            if (adjMinDatetime.getFullYear() === this.newValue.getFullYear() &&
+            if (
+                adjMinDatetime.getFullYear() === this.newValue.getFullYear() &&
                 adjMinDatetime.getMonth() === this.newValue.getMonth() &&
-                adjMinDatetime.getDate() === this.newValue.getDate()) {
+                adjMinDatetime.getDate() === this.newValue.getDate()
+            ) {
                 return adjMinDatetime
             }
             return undefined
         },
         maxTime() {
-            if (!this.maxDatetime || (this.newValue === null || typeof this.newValue === 'undefined')) {
+            if (
+                !this.maxDatetime ||
+                this.newValue === null ||
+                typeof this.newValue === 'undefined'
+            ) {
                 return this.timepicker ? this.adjustValue(this.timepicker.maxTime) : null
             }
             const adjMaxDatetime = this.adjustValue(this.maxDatetime)!
-            if (adjMaxDatetime.getFullYear() === this.newValue.getFullYear() &&
+            if (
+                adjMaxDatetime.getFullYear() === this.newValue.getFullYear() &&
                 adjMaxDatetime.getMonth() === this.newValue.getMonth() &&
-                adjMaxDatetime.getDate() === this.newValue.getDate()) {
+                adjMaxDatetime.getDate() === this.newValue.getDate()
+            ) {
                 return adjMaxDatetime
             }
             return undefined
         },
         datepickerSize() {
-            return this.datepicker && this.datepicker.size
-                ? this.datepicker.size
-                : this.size
+            return this.datepicker && this.datepicker.size ? this.datepicker.size : this.size
         },
         timepickerSize() {
-            return this.timepicker && this.timepicker.size
-                ? this.timepicker.size
-                : this.size
+            return this.timepicker && this.timepicker.size ? this.timepicker.size : this.size
         },
         timepickerDisabled() {
             return this.timepicker && this.timepicker.disabled
@@ -336,7 +352,7 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         modelValue() {
@@ -344,7 +360,7 @@ export default defineComponent({
         },
         tzOffset() {
             this.newValue = this.adjustValue(this.modelValue)
-        }
+        },
     },
     methods: {
         enableSeconds() {
@@ -380,17 +396,19 @@ export default defineComponent({
                         dayPeriods.push((this.$refs.timepicker as BTimepickerInstance).pmString)
                     }
                     const parts = this.dtf.formatToParts(new Date())
-                    const formatRegex = parts.map((part, idx) => {
-                        if (part.type === 'literal') {
-                            if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
-                                return '[^\\d]+'
+                    const formatRegex = parts
+                        .map((part, idx) => {
+                            if (part.type === 'literal') {
+                                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
+                                    return '[^\\d]+'
+                                }
+                                return part.value.replace(/ /g, '\\s?')
+                            } else if (part.type === 'dayPeriod') {
+                                return `((?!=<${part.type}>)(${dayPeriods.join('|')})?)`
                             }
-                            return part.value.replace(/ /g, '\\s?')
-                        } else if (part.type === 'dayPeriod') {
-                            return `((?!=<${part.type}>)(${dayPeriods.join('|')})?)`
-                        }
-                        return `((?!=<${part.type}>)\\d+)`
-                    }).join('')
+                            return `((?!=<${part.type}>)\\d+)`
+                        })
+                        .join('')
                     const datetimeGroups = matchWithGroups(formatRegex, date)
 
                     // We do a simple validation for the group.
@@ -415,7 +433,8 @@ export default defineComponent({
                             +datetimeGroups.day,
                             +datetimeGroups.hour,
                             +datetimeGroups.minute,
-                            +(datetimeGroups.second || 0))
+                            +(datetimeGroups.second || 0),
+                        )
                         return d
                     }
                 }
@@ -436,8 +455,8 @@ export default defineComponent({
             }
         },
         /*
-        * Parse date from string
-        */
+         * Parse date from string
+         */
         onChangeNativePicker(event: { target: { value: string } }) {
             const date = event.target.value
             const s = date ? date.split(/\D/) : []
@@ -469,26 +488,33 @@ export default defineComponent({
                 const hours = date.getHours()
                 const minutes = date.getMinutes()
                 const seconds = date.getSeconds()
-                return year + '-' +
-                    ((month < 10 ? '0' : '') + month) + '-' +
-                    ((day < 10 ? '0' : '') + day) + 'T' +
-                    ((hours < 10 ? '0' : '') + hours) + ':' +
-                    ((minutes < 10 ? '0' : '') + minutes) + ':' +
+                return (
+                    year +
+                    '-' +
+                    ((month < 10 ? '0' : '') + month) +
+                    '-' +
+                    ((day < 10 ? '0' : '') + day) +
+                    'T' +
+                    ((hours < 10 ? '0' : '') + hours) +
+                    ':' +
+                    ((minutes < 10 ? '0' : '') + minutes) +
+                    ':' +
                     ((seconds < 10 ? '0' : '') + seconds)
+                )
             }
             return ''
         },
         toggle() {
-            (this.$refs.datepicker as BDatepickerInstance).toggle()
-        }
+            ;(this.$refs.datepicker as BDatepickerInstance).toggle()
+        },
     },
     mounted() {
         if (!this.isMobile || this.inline) {
             // $refs attached, it's time to refresh datepicker (input)
             if (this.newValue) {
-                (this.$refs.datepicker as BDatepickerInstance).$forceUpdate()
+                ;(this.$refs.datepicker as BDatepickerInstance).$forceUpdate()
             }
         }
-    }
+    },
 })
 </script>

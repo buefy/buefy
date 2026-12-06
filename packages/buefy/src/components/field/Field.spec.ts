@@ -11,7 +11,7 @@ type BFieldInstance = InstanceType<typeof BField>
 const components = {
     'b-field': BField,
     'b-field-body': BFieldBody,
-    'b-input': BInput
+    'b-input': BInput,
 }
 
 describe('BField', () => {
@@ -31,8 +31,8 @@ describe('BField', () => {
             props: { horizontal: true },
             slots: { default: [BInput] },
             global: {
-                components
-            }
+                components,
+            },
         })
 
         expect(wrapper.vm.$data).toEqual(expect.objectContaining({ fieldLabelSize: 'is-normal' }))
@@ -43,8 +43,8 @@ describe('BField', () => {
         const wrapper = mount(BField, {
             slots: { default: [BInput] },
             global: {
-                components
-            }
+                components,
+            },
         })
         await wrapper.setProps({ type })
         expect(wrapper.find('.input').classes()).toContain(type)
@@ -59,18 +59,22 @@ describe('BField', () => {
 
     describe('Passing a message prop', () => {
         // `slot` may be a template string
-        const generateMountOptions = (
-            { message, slot }: { message: FieldMessageProp, slot?: string }
-        ) => {
+        const generateMountOptions = ({
+            message,
+            slot,
+        }: {
+            message: FieldMessageProp
+            slot?: string
+        }) => {
             return {
                 props: { message },
                 slots: {
                     default: [BInput, '<button class="button">Button</button>'],
-                    ...(slot ? { message: slot } : {})
+                    ...(slot ? { message: slot } : {}),
                 },
                 global: {
-                    components
-                }
+                    components,
+                },
             }
         }
 
@@ -95,7 +99,7 @@ describe('BField', () => {
                 'Some string message 2',
                 'Some string message 3',
                 'Some string message 4',
-                'Some string message 5'
+                'Some string message 5',
             ]
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
@@ -108,11 +112,13 @@ describe('BField', () => {
                 message2: 'Some string message 2',
                 message3: 'Some string message 3',
                 message4: 'Some string message 4',
-                message5: 'Some string message 5'
+                message5: 'Some string message 5',
             }
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('p.help').html().split('<br>').length).toEqual(Object.keys(message).length)
+            expect(wrapper.find('p.help').html().split('<br>').length).toEqual(
+                Object.keys(message).length,
+            )
         })
 
         it(`given an array of string with an object as one of the elements as message, it grabs the
@@ -121,10 +127,10 @@ describe('BField', () => {
                 'Some string message 1',
                 {
                     message2: 'Some string message 2',
-                    message3: 'Some string message 3'
+                    message3: 'Some string message 3',
                 },
                 'Some string message 4',
-                'Some string message 5'
+                'Some string message 5',
             ]
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
@@ -143,14 +149,14 @@ describe('BField', () => {
     describe('managing groups', () => {
         const mountOptions = {
             props: {
-                grouped: true
+                grouped: true,
             },
             slots: {
-                default: [BInput, '<button class="button">Button</button>']
+                default: [BInput, '<button class="button">Button</button>'],
             },
             global: {
-                components
-            }
+                components,
+            },
         }
 
         it('groups the children together in an inner field', () => {
@@ -165,8 +171,8 @@ describe('BField', () => {
                 ...mountOptions,
                 props: {
                     ...props,
-                    position: 'is-centered'
-                }
+                    position: 'is-centered',
+                },
             })
             const innerField = wrapper.find('.field-body').find('.field')
             expect(innerField.classes()).toContain('is-grouped')
@@ -179,8 +185,8 @@ describe('BField', () => {
                 ...mountOptions,
                 props: {
                     ...props,
-                    groupMultiline: true
-                }
+                    groupMultiline: true,
+                },
             })
             const innerField = wrapper.find('.field-body').find('.field')
             expect(innerField.classes()).toContain('is-grouped-multiline')
@@ -192,8 +198,8 @@ describe('BField', () => {
                 ...mountOptions,
                 props: {
                     ...props,
-                    label: 'Some label'
-                }
+                    label: 'Some label',
+                },
             })
             expect(wrapper.find('.field').find('label').isVisible()).toBe(true)
         })
@@ -227,18 +233,20 @@ describe('BField', () => {
     })
 
     describe('Passing true for horizontal prop', () => {
-        const generateMountOptions = (props?: ComponentMountingOptions<BFieldInstance>['props']) => {
+        const generateMountOptions = (
+            props?: ComponentMountingOptions<BFieldInstance>['props'],
+        ) => {
             return {
                 props: {
                     horizontal: true,
-                    ...props
+                    ...props,
                 },
                 slots: {
-                    default: BField
+                    default: BField,
                 },
                 global: {
-                    components
-                }
+                    components,
+                },
             }
         }
 
@@ -276,9 +284,9 @@ describe('BField', () => {
             const wrapper = mount(
                 {
                     components: { BField, BInput },
-                    template: '<b-field><b-input v-for="i in 2" :key="i" /></b-field>'
+                    template: '<b-field><b-input v-for="i in 2" :key="i" /></b-field>',
                 },
-                { global: { components } }
+                { global: { components } },
             )
             expect(wrapper.findComponent(BField).vm.hasAddons()).toBe(true)
             expect(wrapper.find('.field-body').find('.field').classes()).toContain('has-addons')
@@ -292,14 +300,14 @@ describe('BField', () => {
             wrapper = mount(BField, {
                 props: {
                     grouped: true,
-                    horizontal: true
+                    horizontal: true,
                 },
                 slots: {
-                    default: [BInput, BInput]
+                    default: [BInput, BInput],
                 },
                 global: {
-                    components
-                }
+                    components,
+                },
             })
         })
 
@@ -318,7 +326,7 @@ describe('BField', () => {
             beforeEach(async () => {
                 await wrapper.setData({
                     newType: 'is-danger',
-                    newMessage: 'error message'
+                    newMessage: 'error message',
                 })
                 const body = wrapper.findComponent(BFieldBody)
                 childFields = body.findAllComponents(BField)

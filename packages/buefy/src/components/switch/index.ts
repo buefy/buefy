@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Switch)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Switch as BSwitch
-}
+export { Switch as BSwitch }

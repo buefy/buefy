@@ -3,7 +3,7 @@
 
 .docs-navbar.navbar {
     &.is-transparent {
-        box-shadow: cv.getVar('shadow');
+        box-shadow: cv.getVar("shadow");
     }
 
     &.is-scrolled {
@@ -61,7 +61,7 @@
         }
         .is-subitem {
             text-transform: uppercase;
-            color: cv.getVar('grey');
+            color: cv.getVar("grey");
             &:not(:first-child) {
                 margin-top: 1rem;
             }

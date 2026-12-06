@@ -11,8 +11,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BTaginput } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BTaginput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -21,8 +21,8 @@ export default defineComponent({
     },
     data() {
         return {
-            tags: ["Auckland", "Wellington", "Napier"],
-        };
+            tags: ['Auckland', 'Wellington', 'Napier'],
+        }
     },
-});
+})
 </script>

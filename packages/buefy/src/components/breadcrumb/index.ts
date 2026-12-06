@@ -8,12 +8,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Breadcrumb)
         registerComponent(Vue, BreadcrumbItem)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Breadcrumb as BBreadcrumb,
-    BreadcrumbItem as BBreadcrumbItem
-}
+export { Breadcrumb as BBreadcrumb, BreadcrumbItem as BBreadcrumbItem }
