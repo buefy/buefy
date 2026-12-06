@@ -20,13 +20,16 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 
 - **Submit your PR against the `main` branch**
 - Merging a PR does **not** publish to npm. Maintainers cut releases separately (see [Releasing](#releasing-maintainers))
-- **DO NOT** bump package versions or edit `CHANGELOG.md`, maintainers do that when releasing
+- **DO NOT** bump package versions or edit `CHANGELOG.md`. Maintainers handle both (see [Releasing](#releasing-maintainers)). Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release
+- **DO NOT** change the `vue` version. It is pinned to exactly `3.4.13` on purpose, as the lowest Vue version Buefy is built against. Library code must not use APIs that only exist in Vue 3.5+ (for example `useId()` or `useTemplateRef()`)
 - Include **screenshots** or animated GIFs in your pull request whenever needed (if visual changes)
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
 - Make sure the library builds (`npm run build` in `packages/buefy`)
-- Make sure lint and the unit tests pass by running `npm test` in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
+- Make sure lint and the unit tests pass by running `npm test` (lint, then unit tests) in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
+- For bug fixes, add a regression test that fails without the fix and passes with it
 - Make sure types check by running `npm run type-check` both in the library and documentation
 - Make sure your code is linted and formatted by running `npm run lint:fix` both in the library and documentation (ESLint fixes, then Prettier). CI also checks formatting for the whole repo with `npm run test:prettier` from the root
+- If your change is visible to users (props, events, slots, defaults, CSS variables, behavior), update the documentation in `packages/docs` too
 - **DO NOT** commit the `lib` and `dist` folder, use it only for testing on your end
 - If adding new feature:
     - Provide convincing reason to add this feature. Ideally you should open a suggestion issue first and have it greenlighted before working on it
@@ -61,7 +64,9 @@ And here is one about the FLIP technique (which `<transition-group>` uses intern
 
 ## Buefy Javascript styleguide
 
-- Follow the [ESLint](https://eslint.org) rules configured in `eslint.config.mjs`: `npm run lint`
+- Code quality is checked by [ESLint](https://eslint.org) (`eslint.config.mjs`) and formatting is handled by [Prettier](https://prettier.io) (`prettier.config.mjs`: single quotes, no semicolons, trailing commas, 100-character lines, 4-space indentation). Don't format by hand. Run `npm run lint:fix`.
+- Keep `eslint-disable` comments as narrow as possible. A disable comment that no longer suppresses anything is reported as an error, so remove it.
+- Components use `defineComponent()` with the Options API, and share behavior through the mixins in `packages/buefy/src/utils/`.
 - Add comments if method is too complex and/or whenever you judge necessary.
 
 ## Buefy Sass styleguide
@@ -70,10 +75,9 @@ And here is one about the FLIP technique (which `<transition-group>` uses intern
 - **Use .scss extension**
 - **Use kebab-case**
 - Use only **classes**
-- Use only **double quotes** `"`
+- Use only **double quotes** `"` (Prettier enforces this for `.scss` files)
 - Use only **rem** or **em** for `padding`, `margin` and `font-size`
-- **No trailing space**
-- End files with a **new line**
+- **No trailing space** and end files with a **new line** (both handled by Prettier)
 - Order the CSS rule by:
     - direct styles
     - nested tags
@@ -129,6 +133,15 @@ After cloning the repo, run:
 npm install
 ```
 
+The repository uses LF line endings (enforced by `.gitattributes`). If your editor saves files with CRLF, the Prettier check fails, so configure it to keep LF.
+
+From the repository root you can lint and format everything at once:
+
+```bash
+npm run lint       # ESLint fixes + Prettier formatting for the whole repo
+npm run test:lint  # check only (ESLint + Prettier), as CI does
+```
+
 ## Buefy core library
 
 The core source files of Buefy are in the [`packages/buefy`](../packages/buefy/) folder.
@@ -146,8 +159,10 @@ npm run type-check
 ### Running unit tests
 
 ```bash
-npm test
+npm run unit
 ```
+
+`npm test` runs lint first, then the unit tests. Snapshots are never updated automatically. If a snapshot change is intended, run `npm run unit:update` and review the changed `__snapshots__` files.
 
 ### Checking the code style and formatting
 
@@ -236,7 +251,7 @@ Publishing to npm happens automatically via the `Publish buefy to NPM` GitHub Ac
 To cut a release:
 
 1. Bump the `version` field in the root `package.json`, `packages/buefy/package.json`, and `packages/docs/package.json` to the same value.
-2. Add a new entry to [`CHANGELOG.md`](../CHANGELOG.md) summarizing the changes.
+2. Finalize the entry for this version in [`CHANGELOG.md`](../CHANGELOG.md). Maintainers may already have added it in earlier PRs. Make sure the heading and compare link match the new version, and that it covers everything merged since the last release.
 3. Merge these changes into `main`.
 4. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
 

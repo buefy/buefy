@@ -41,8 +41,10 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 
 ## PR rules
 
-- PRs target `main`. Merging doesn't publish anything. Releases are cut separately by maintainers.
-- Don't bump versions in any `package.json` or edit `CHANGELOG.md`. Maintainers do that when releasing.
+- PRs target `main` and are squash-merged. Merging doesn't publish anything. Releases are cut separately by maintainers.
+- Contributors: don't bump versions in any `package.json` and don't edit `CHANGELOG.md`. Maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
+- Don't change the `vue` version. It's pinned to exactly `3.4.13` as the lowest Vue version Buefy is built against. Don't use APIs that only exist in Vue 3.5+ (e.g. `useId()`, `useTemplateRef()`) in library code.
+- Formatting is Prettier's job (`prettier.config.mjs`). Don't hand-format or reformat unrelated files. `npm run lint:fix` applies it. A stale `eslint-disable` comment is a lint error.
 
 Architecture, component conventions, and testing conventions for the library live in [packages/buefy/CLAUDE.md](packages/buefy/CLAUDE.md). Docs app structure lives in [packages/docs/CLAUDE.md](packages/docs/CLAUDE.md).
 
