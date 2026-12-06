@@ -23,7 +23,7 @@
     "build:type-check": "vue-tsc --noEmit",
     "type-check": "vue-tsc --noEmit -p tsconfig.types.json",
     "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "lint:fix": "eslint src --fix && prettier --write src",
     "preview": "vite preview"
   },
   "dependencies": {

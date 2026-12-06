@@ -18,7 +18,7 @@ All library commands run from `packages/buefy/`. All docs commands run from `pac
 Tests and type-check run against `src/` and don't need `dist/`. Still run the build, because it catches failures in the rollup, Sass and declaration-file steps that the other checks miss:
 
 1. `npm run build` (from `packages/buefy/`)
-2. `npm run lint:fix && npm run lint`
+2. `npm run lint:fix && npm run lint` (`lint:fix` also formats `src/` with Prettier; CI checks the whole repo with `npm run test:prettier` from the root)
 3. `npm run type-check` (CI runs it for both packages, so a failure here fails the PR)
 4. `npm run unit`
 
@@ -64,5 +64,6 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 - Footer: `Fixes #4251` or `Related to #1234`
 
 Examples:
+
 - `fix(checkbox): generate checkmark SVG with concrete colors (#4251)`
 - `feat(dialog): add promise-based API for async workflows`

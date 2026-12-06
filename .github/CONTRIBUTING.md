@@ -26,7 +26,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - Make sure the library builds (`npm run build` in `packages/buefy`)
 - Make sure lint and the unit tests pass by running `npm test` in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
 - Make sure types check by running `npm run type-check` both in the library and documentation
-- Make sure your code style is consistent by running `npm run lint:fix` both in the library and documentation
+- Make sure your code is linted and formatted by running `npm run lint:fix` both in the library and documentation (ESLint fixes, then Prettier). CI also checks formatting for the whole repo with `npm run test:prettier` from the root
 - **DO NOT** commit the `lib` and `dist` folder, use it only for testing on your end
 - If adding new feature:
     - Provide convincing reason to add this feature. Ideally you should open a suggestion issue first and have it greenlighted before working on it
@@ -155,7 +155,7 @@ npm test
 npm run lint
 ```
 
-You can apply the automatic fixes by running:
+You can apply the automatic ESLint fixes and Prettier formatting by running:
 
 ```bash
 npm run lint:fix
@@ -197,7 +197,7 @@ npm run type-check
 npm run lint
 ```
 
-You can apply the automatic fixes by running:
+You can apply the automatic ESLint fixes and Prettier formatting by running:
 
 ```bash
 npm run lint:fix
