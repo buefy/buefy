@@ -37,16 +37,14 @@
             :hoverable="isHoverable"
             :loading="isLoading"
             :focusable="isFocusable"
-            :mobile-cards="hasMobileCards"
-        >
+            :mobile-cards="hasMobileCards">
             <b-table-column
                 field="id"
                 label="ID"
                 width="40"
                 :td-attrs="columnTdAttrs"
                 numeric
-                v-slot="props"
-            >
+                v-slot="props">
                 {{ props.row.id }}
             </b-table-column>
 
@@ -54,8 +52,7 @@
                 field="first_name"
                 label="First Name"
                 :td-attrs="columnTdAttrs"
-                v-slot="props"
-            >
+                v-slot="props">
                 {{ props.row.first_name }}
             </b-table-column>
 
@@ -63,8 +60,7 @@
                 field="last_name"
                 label="Last Name"
                 :td-attrs="columnTdAttrs"
-                v-slot="props"
-            >
+                v-slot="props">
                 {{ props.row.last_name }}
             </b-table-column>
 
@@ -74,24 +70,18 @@
                 :th-attrs="dateThAttrs"
                 :td-attrs="columnTdAttrs"
                 centered
-                v-slot="props"
-            >
+                v-slot="props">
                 <span class="tag is-success">
                     {{ new Date(props.row.date).toLocaleDateString() }}
                 </span>
             </b-table-column>
 
-            <b-table-column
-                label="Gender"
-                :td-attrs="columnTdAttrs"
-                v-slot="props"
-            >
+            <b-table-column label="Gender" :td-attrs="columnTdAttrs" v-slot="props">
                 <span>
                     <b-icon
                         v-if="props.row.id !== 'Total'"
                         pack="fas"
-                        :icon="props.row.gender === 'Male' ? 'mars' : 'venus'"
-                    >
+                        :icon="props.row.gender === 'Male' ? 'mars' : 'venus'">
                     </b-icon>
                     {{ props.row.gender }}
                 </span>
@@ -105,9 +95,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BIcon, BSwitch, BTable, BTableColumn } from "buefy";
-import type { ITableColumn, TableRow } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BIcon, BSwitch, BTable, BTableColumn } from 'buefy'
+import type { ITableColumn, TableRow } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -121,41 +111,41 @@ export default defineComponent({
         const data = [
             {
                 id: 1,
-                first_name: "Jesse",
-                last_name: "Simmons",
-                date: "2016/10/15 13:43:27",
-                gender: "Male",
+                first_name: 'Jesse',
+                last_name: 'Simmons',
+                date: '2016/10/15 13:43:27',
+                gender: 'Male',
             },
             {
                 id: 2,
-                first_name: "John",
-                last_name: "Jacobs",
-                date: "2016/12/15 06:00:53",
-                gender: "Male",
+                first_name: 'John',
+                last_name: 'Jacobs',
+                date: '2016/12/15 06:00:53',
+                gender: 'Male',
             },
             {
                 id: 3,
-                first_name: "Tina",
-                last_name: "Gilbert",
-                date: "2016/04/26 06:26:28",
-                gender: "Female",
+                first_name: 'Tina',
+                last_name: 'Gilbert',
+                date: '2016/04/26 06:26:28',
+                gender: 'Female',
             },
             {
                 id: 4,
-                first_name: "Clarence",
-                last_name: "Flores",
-                date: "2016/04/10 10:28:46",
-                gender: "Male",
+                first_name: 'Clarence',
+                last_name: 'Flores',
+                date: '2016/04/10 10:28:46',
+                gender: 'Male',
             },
             {
                 id: 5,
-                first_name: "Anne",
-                last_name: "Lee",
-                date: "2016/12/06 14:38:38",
-                gender: "Female",
+                first_name: 'Anne',
+                last_name: 'Lee',
+                date: '2016/12/06 14:38:38',
+                gender: 'Female',
             },
-            { id: "Total", gender: "2 Females, 3 Males" },
-        ];
+            { id: 'Total', gender: '2 Females, 3 Males' },
+        ]
 
         return {
             data,
@@ -167,39 +157,39 @@ export default defineComponent({
             isFocusable: false,
             isLoading: false,
             hasMobileCards: true,
-        };
+        }
     },
     methods: {
         dateThAttrs(column: ITableColumn) {
-            return column.label === "Date"
+            return column.label === 'Date'
                 ? {
                       title: 'This title is sponsored by "th-attrs" prop',
-                      class: "has-text-success",
+                      class: 'has-text-success',
                   }
-                : null;
+                : null
         },
         columnTdAttrs(row: TableRow, column: ITableColumn) {
-            if (row.id === "Total") {
-                if (column.label === "ID") {
+            if (row.id === 'Total') {
+                if (column.label === 'ID') {
                     return {
                         colspan: 4,
-                        class: "has-text-weight-bold",
+                        class: 'has-text-weight-bold',
                         style: {
-                            "text-align": "left !important",
+                            'text-align': 'left !important',
                         },
-                    };
-                } else if (column.label === "Gender") {
+                    }
+                } else if (column.label === 'Gender') {
                     return {
-                        class: "has-text-weight-semibold",
-                    };
+                        class: 'has-text-weight-semibold',
+                    }
                 } else {
                     return {
-                        style: { display: "none" },
-                    };
+                        style: { display: 'none' },
+                    }
                 }
             }
-            return null;
+            return null
         },
     },
-});
+})
 </script>

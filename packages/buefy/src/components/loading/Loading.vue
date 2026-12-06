@@ -4,8 +4,7 @@
             class="loading-overlay is-active"
             :class="{ 'is-full-page': displayInFullPage }"
             v-show="isActive"
-            v-if="isActive"
-        >
+            v-if="isActive">
             <div class="loading-background" @click="cancel" />
             <slot>
                 <div class="loading-icon" />
@@ -29,33 +28,33 @@ const Loading = defineComponent({
         container: [Object, Function, HTMLElement] as PropType<HTMLElement>,
         isFullPage: {
             type: Boolean,
-            default: true
+            default: true,
         },
         animation: {
             type: String,
-            default: 'fade'
+            default: 'fade',
         },
         canCancel: {
             type: Boolean,
-            default: false
+            default: false,
         },
         onCancel: {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             type: Function as PropType<(...args: any[]) => void>,
-            default: () => {}
-        }
+            default: () => {},
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         close: () => true,
         'update:is-full-page': (_flag: boolean) => true,
-        'update:modelValue': (_flag: boolean) => true
+        'update:modelValue': (_flag: boolean) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             isActive: this.modelValue || false,
-            displayInFullPage: this.isFullPage
+            displayInFullPage: this.isFullPage,
         }
     },
     watch: {
@@ -64,20 +63,20 @@ const Loading = defineComponent({
         },
         isFullPage(value) {
             this.displayInFullPage = value
-        }
+        },
     },
     methods: {
         /*
-        * Close the Modal if canCancel.
-        */
+         * Close the Modal if canCancel.
+         */
         cancel() {
             if (!this.canCancel || !this.isActive) return
 
             this.close()
         },
         /*
-        * Emit events, and destroy modal if it's programmatic.
-        */
+         * Emit events, and destroy modal if it's programmatic.
+         */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         close(...args: any[]) {
             this.onCancel.apply(null, args)
@@ -95,11 +94,11 @@ const Loading = defineComponent({
             }
         },
         /*
-        * Keypress event that is bound to the document.
-        */
+         * Keypress event that is bound to the document.
+         */
         keyPress({ key }: KeyboardEvent) {
             if (key === 'Escape' || key === 'Esc') this.cancel()
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -126,7 +125,7 @@ const Loading = defineComponent({
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
         }
-    }
+    },
 })
 
 export type LoadingProps = ExtractComponentProps<typeof Loading>

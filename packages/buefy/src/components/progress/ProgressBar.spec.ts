@@ -10,23 +10,23 @@ const BProgress = {
     template: '<div><slot /></div>',
     provide() {
         return {
-            [PROGRESS_INJECTION_KEY]: this
+            [PROGRESS_INJECTION_KEY]: this,
         }
     },
     data() {
         return { max: 100 }
-    }
+    },
 }
 
 describe('BProgressBar', () => {
     beforeEach(() => {
         wrapper = mount(BProgress, {
             slots: {
-                default: '<BProgressBar :value="20" />'
+                default: '<BProgressBar :value="20" />',
             },
             global: {
-                components: { BProgressBar }
-            }
+                components: { BProgressBar },
+            },
         }).findComponent(BProgressBar)
     })
 

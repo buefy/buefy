@@ -1,41 +1,41 @@
 // Local font faces — must come first so the fonts are declared before use
-@use "_fonts";
+@use '_fonts';
 
 // Docs variables - MUST come before Buefy to configure Bulma
-@forward "_variables";
+@forward '_variables';
 
 // Buefy
-@use "buefy/src/scss/buefy";
+@use 'buefy/src/scss/buefy';
 
 // Design tokens (CSS custom properties)
-@use "_tokens";
+@use '_tokens';
 
 // Docs elements / components
-@use "_apiview";
-@use "_codeview";
-@use "_example";
-@use "_expo";
-@use "_generic";
-@use "_navbar";
-@use "_header";
-@use "_footer";
-@use "_home";
-@use "_sidebar";
-@use "_templates";
-@use "_customizer";
+@use '_apiview';
+@use '_codeview';
+@use '_example';
+@use '_expo';
+@use '_generic';
+@use '_navbar';
+@use '_header';
+@use '_footer';
+@use '_home';
+@use '_sidebar';
+@use '_templates';
+@use '_customizer';
 
 // Highlight.js
-@use "highlight.js/styles/base16/atelier-cave-light.css" as *;
+@use 'highlight.js/styles/base16/atelier-cave-light.css' as *;
 
 // MDI
-@use "@mdi/font/scss/materialdesignicons" as * with (
-  $mdi-font-path: "@mdi/font/fonts"
+@use '@mdi/font/scss/materialdesignicons' as * with (
+    $mdi-font-path: '@mdi/font/fonts'
 );
 
 // FontAwesome 5
-@use "@fortawesome/fontawesome-free/scss/fontawesome" as * with (
-  $fa-font-path: "/webfonts"
+@use '@fortawesome/fontawesome-free/scss/fontawesome' as * with (
+    $fa-font-path: '/webfonts'
 );
-@use "@fortawesome/fontawesome-free/scss/regular" as *;
-@use "@fortawesome/fontawesome-free/scss/solid" as *;
-@use "@fortawesome/fontawesome-free/scss/brands" as *;
+@use '@fortawesome/fontawesome-free/scss/regular' as *;
+@use '@fortawesome/fontawesome-free/scss/solid' as *;
+@use '@fortawesome/fontawesome-free/scss/brands' as *;

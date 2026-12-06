@@ -26,7 +26,7 @@ describe('BProgress', () => {
     describe('Passing a value prop', () => {
         it('remove value attribute to the <progress> element', async () => {
             const wrapper = shallowMount(BProgress, {
-                props: { value: undefined }
+                props: { value: undefined },
             })
 
             await wrapper.vm.$nextTick()
@@ -39,10 +39,12 @@ describe('BProgress', () => {
                 const wrapper = shallowMount(BProgress, {
                     props: {
                         value,
-                        showValue: true
-                    }
+                        showValue: true,
+                    },
                 })
-                expect(wrapper.find('.progress-wrapper').find('p.progress-value').text()).toEqual(`${value}`)
+                expect(wrapper.find('.progress-wrapper').find('p.progress-value').text()).toEqual(
+                    `${value}`,
+                )
             })
 
             it('display the value as percent when passing "percent" for the format prop', async () => {
@@ -55,12 +57,12 @@ describe('BProgress', () => {
                         max,
                         format,
                         showValue: true,
-                        locale: 'en-US'
-                    }
+                        locale: 'en-US',
+                    },
                 })
 
                 await wrapper.vm.$nextTick()
-                expect(wrapper.find('.progress').text()).toEqual(`${value * max / 100}%`)
+                expect(wrapper.find('.progress').text()).toEqual(`${(value * max) / 100}%`)
             })
 
             it('display the trailing zeroes when setting the keepTrailingZeroes prop', () => {
@@ -70,8 +72,8 @@ describe('BProgress', () => {
                     props: {
                         value,
                         keepTrailingZeroes,
-                        showValue: true
-                    }
+                        showValue: true,
+                    },
                 })
 
                 expect(wrapper.find('.progress').text()).toEqual(`${value}.00`)

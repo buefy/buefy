@@ -3,10 +3,7 @@
         <b-field custom-class="is-medium" horizontal>
             <template #label>
                 With tooltip
-                <b-tooltip
-                    type="is-dark"
-                    label="Help text here for explanation"
-                >
+                <b-tooltip type="is-dark" label="Help text here for explanation">
                     <b-icon size="is-small" icon="help-circle-outline"></b-icon>
                 </b-tooltip>
             </template>
@@ -24,5 +21,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BIcon, BInput, BTooltip } from "buefy";
+import { BField, BIcon, BInput, BTooltip } from 'buefy'
 </script>

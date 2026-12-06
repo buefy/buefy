@@ -15,8 +15,18 @@ const newDate = (y: number, m: number, d: number) => {
 }
 
 const defaultMonthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
 ]
 const defaultDayNames = ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'S']
 const defaultFirstDayOfWeek = 0
@@ -24,24 +34,26 @@ const defaultFirstDayOfWeek = 0
 const defaultProps = () => ({
     dayNames: config.defaultDayNames,
     monthNames: config.defaultMonthNames,
-    focusedDate: newDate(2018, 7, 15)
+    focusedDate: newDate(2018, 7, 15),
 })
 
 describe('BDatepicker', () => {
     describe('with invalid value from config config', () => {
         beforeEach(() => {
-            setOptions(Object.assign(config, {
-                defaultMonthNames: 'A string!',
-                defaultDayNames: 'A string!',
-                defaultFirstDayOfWeek: 'A string!'
-            }))
+            setOptions(
+                Object.assign(config, {
+                    defaultMonthNames: 'A string!',
+                    defaultDayNames: 'A string!',
+                    defaultFirstDayOfWeek: 'A string!',
+                }),
+            )
 
             wrapper = shallowMount(BDatepicker, {
                 global: {
                     stubs: {
-                        transition: true
-                    }
-                }
+                        transition: true,
+                    },
+                },
             })
         })
 
@@ -61,21 +73,23 @@ describe('BDatepicker', () => {
     })
 
     beforeEach(() => {
-        setOptions(Object.assign(config, {
-            defaultMonthNames,
-            defaultDayNames,
-            defaultFirstDayOfWeek
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultMonthNames,
+                defaultDayNames,
+                defaultFirstDayOfWeek,
+            }),
+        )
 
         wrapper = shallowMount(BDatepicker, {
             props: {
-                ...defaultProps()
+                ...defaultProps(),
             },
             global: {
                 stubs: {
-                    transition: true
-                }
-            }
+                    transition: true,
+                },
+            },
         })
 
         wrapper.vm.updateInternalState = vi.fn(() => wrapper.vm.updateInternalState)
@@ -90,7 +104,7 @@ describe('BDatepicker', () => {
     it('render correctly', () => {
         wrapper = shallowMount(BDatepicker, {
             props: {
-                ...defaultProps()
+                ...defaultProps(),
             },
             global: {
                 stubs: {
@@ -100,9 +114,9 @@ describe('BDatepicker', () => {
                     bDropdown: false,
                     bDropdownItem: false,
                     bField: false,
-                    bSelect: false
-                }
-            }
+                    bSelect: false,
+                },
+            },
         })
         wrapper.setProps({ dateCreator: () => newDate(2024, 8, 21) })
         expect(wrapper.html()).toMatchSnapshot()
@@ -140,7 +154,7 @@ describe('BDatepicker', () => {
     it('react accordingly when changing v-model', async () => {
         const date = new Date()
         await wrapper.setProps({
-            modelValue: date
+            modelValue: date,
         })
         expect(wrapper.vm.updateInternalState).toHaveBeenCalledWith(date)
         expect(wrapper.vm.togglePicker).toHaveBeenCalled()
@@ -149,12 +163,12 @@ describe('BDatepicker', () => {
     it('set focusedDateData when changing focused date', async () => {
         const date = newDate(2019, 8, 26)
         await wrapper.setProps({
-            focusedDate: date
+            focusedDate: date,
         })
         expect(wrapper.vm.focusedDateData).toEqual({
             day: date.getDate(),
             month: date.getMonth(),
-            year: date.getFullYear()
+            year: date.getFullYear(),
         })
     })
 
@@ -168,14 +182,14 @@ describe('BDatepicker', () => {
     it('react accordingly when calling prev', async () => {
         let date = newDate(2019, 8, 26)
         await wrapper.setProps({
-            focusedDate: date
+            focusedDate: date,
         })
         wrapper.vm.prev()
         expect(wrapper.vm.focusedDateData.month).toBe(7)
 
         date = newDate(2019, 0, 26)
         await wrapper.setProps({
-            focusedDate: date
+            focusedDate: date,
         })
         wrapper.vm.prev()
         expect(wrapper.vm.focusedDateData.year).toBe(2018)
@@ -184,7 +198,7 @@ describe('BDatepicker', () => {
         date = newDate(2021, 1, 1)
         await wrapper.setProps({
             focusedDate: date,
-            type: 'month'
+            type: 'month',
         })
         wrapper.vm.prev()
         expect(wrapper.vm.focusedDateData.year).toBe(2020)
@@ -193,7 +207,7 @@ describe('BDatepicker', () => {
         await wrapper.setProps({
             focusedDate: date,
             type: 'month',
-            disabled: true
+            disabled: true,
         })
         wrapper.vm.prev()
         expect(wrapper.vm.focusedDateData.year).toBe(2021)
@@ -202,14 +216,14 @@ describe('BDatepicker', () => {
     it('react accordingly when calling next', async () => {
         let date = newDate(2019, 8, 26)
         await wrapper.setProps({
-            focusedDate: date
+            focusedDate: date,
         })
         wrapper.vm.next()
         expect(wrapper.vm.focusedDateData.month).toBe(9)
 
         date = newDate(2019, 11, 26)
         await wrapper.setProps({
-            focusedDate: date
+            focusedDate: date,
         })
         wrapper.vm.next()
         expect(wrapper.vm.focusedDateData.year).toBe(2020)
@@ -218,7 +232,7 @@ describe('BDatepicker', () => {
         date = newDate(2021, 1, 1)
         await wrapper.setProps({
             focusedDate: date,
-            type: 'month'
+            type: 'month',
         })
         wrapper.vm.next()
         expect(wrapper.vm.focusedDateData.year).toBe(2022)
@@ -227,7 +241,7 @@ describe('BDatepicker', () => {
         await wrapper.setProps({
             focusedDate: date,
             type: 'month',
-            disabled: true
+            disabled: true,
         })
         wrapper.vm.next()
         expect(wrapper.vm.focusedDateData.year).toBe(2021)
@@ -237,36 +251,40 @@ describe('BDatepicker', () => {
         await wrapper.setProps({
             focusedDate: newDate(2021, 10, 16),
             minDate: newDate(2021, 10, 15),
-            maxDate: null
+            maxDate: null,
         })
-        expect(wrapper.vm.listOfMonths.filter((month) => !month.disabled).map((month) => month.name)).toEqual(['November', 'December'])
+        expect(
+            wrapper.vm.listOfMonths.filter((month) => !month.disabled).map((month) => month.name),
+        ).toEqual(['November', 'December'])
 
         await wrapper.setProps({
             focusedDate: newDate(2021, 2, 1),
             minDate: null,
-            maxDate: newDate(2021, 2, 15)
+            maxDate: newDate(2021, 2, 15),
         })
-        expect(wrapper.vm.listOfMonths.filter((month) => !month.disabled).map((month) => month.name)).toEqual(['January', 'February', 'March'])
+        expect(
+            wrapper.vm.listOfMonths.filter((month) => !month.disabled).map((month) => month.name),
+        ).toEqual(['January', 'February', 'March'])
     })
 
     it('handles accordingly the list of years', async () => {
         await wrapper.setProps({
             minDate: newDate(2017, 1, 1),
-            maxDate: null
+            maxDate: null,
         })
         const y = [2017]
         for (let i = 1; i <= 11; i++) y.push(y[i - 1] + 1)
         expect(wrapper.vm.listOfYears).toEqual(y.reverse())
 
         await wrapper.setProps({
-            maxDate: newDate(2020, 1, 1)
+            maxDate: newDate(2020, 1, 1),
         })
         expect(wrapper.vm.listOfYears.sort()).toEqual([2020, 2019, 2018, 2017].sort())
     })
 
     it('handles accordingly focus', async () => {
         await wrapper.setProps({
-            openOnFocus: false
+            openOnFocus: false,
         })
         wrapper.vm.onFocus = vi.fn()
         wrapper.vm.togglePicker = vi.fn()
@@ -276,7 +294,7 @@ describe('BDatepicker', () => {
         expect(wrapper.vm.togglePicker).toHaveBeenCalledTimes(0)
 
         await wrapper.setProps({
-            openOnFocus: true
+            openOnFocus: true,
         })
         wrapper.vm.handleOnFocus()
         expect(wrapper.vm.onFocus).toHaveBeenCalled()
@@ -287,7 +305,7 @@ describe('BDatepicker', () => {
         beforeEach(() => {
             // uses en-US locale to make outputs predictable
             wrapper.setProps({
-                locale: 'en-US'
+                locale: 'en-US',
             })
         })
 
@@ -299,7 +317,7 @@ describe('BDatepicker', () => {
 
         it('should format based on 2-digit numeric locale date with type === month', async () => {
             await wrapper.setProps({
-                type: 'month'
+                type: 'month',
             })
             const dateToFormat = new Date(2019, 3, 15)
             const formattedDate = wrapper.vm.dateFormatter(dateToFormat, wrapper.vm)
@@ -307,10 +325,7 @@ describe('BDatepicker', () => {
         })
 
         it('should format a range of dates passed via array', () => {
-            const dateToFormat = [
-                new Date(2019, 3, 1),
-                new Date(2019, 3, 3)
-            ]
+            const dateToFormat = [new Date(2019, 3, 1), new Date(2019, 3, 3)]
             const formattedDate = wrapper.vm.dateFormatter(dateToFormat, wrapper.vm)
             expect(formattedDate).toEqual('4/1/2019 - 4/3/2019')
         })
@@ -319,7 +334,7 @@ describe('BDatepicker', () => {
             beforeEach(() => {
                 wrapper.setProps({
                     inline: true,
-                    multiple: true
+                    multiple: true,
                 })
                 wrapper.vm.updateInternalState = vi.fn(() => wrapper.vm.updateInternalState)
                 wrapper.vm.togglePicker = vi.fn(() => wrapper.vm.togglePicker)
@@ -329,7 +344,7 @@ describe('BDatepicker', () => {
                 const dateToFormat = [
                     new Date(2019, 3, 1),
                     new Date(2019, 3, 13),
-                    new Date(2019, 3, 3)
+                    new Date(2019, 3, 3),
                 ]
                 const formattedDate = wrapper.vm.dateFormatter(dateToFormat, wrapper.vm)
                 expect(formattedDate).toEqual('4/1/2019, 4/13/2019, 4/3/2019')
@@ -346,7 +361,7 @@ describe('BDatepicker', () => {
             it('react accordingly when changing v-model', async () => {
                 const date = new Date()
                 await wrapper.setProps({
-                    modelValue: date
+                    modelValue: date,
                 })
                 expect(wrapper.vm.updateInternalState).toHaveBeenCalledWith(date)
                 expect(wrapper.vm.togglePicker).toHaveBeenCalledTimes(0)
@@ -359,7 +374,7 @@ describe('BDatepicker', () => {
             const mockDateFormatter = vi.fn()
             await wrapper.setProps({
                 dateFormatter: mockDateFormatter,
-                closeOnClick: false
+                closeOnClick: false,
             })
             const date = new Date()
             wrapper.vm.formatValue(date)
@@ -369,7 +384,7 @@ describe('BDatepicker', () => {
         it('should not call dateFormatter when value is undefined or NaN', async () => {
             const mockDateFormatter = vi.fn()
             await wrapper.setProps({
-                dateFormatter: mockDateFormatter
+                dateFormatter: mockDateFormatter,
             })
             wrapper.vm.formatValue(undefined)
             expect(mockDateFormatter.mock.calls.length).toEqual(0)
@@ -380,7 +395,7 @@ describe('BDatepicker', () => {
         it('should not call dateFormatter when value is an array with undefined or NaN elements', async () => {
             const mockDateFormatter = vi.fn()
             await wrapper.setProps({
-                dateFormatter: mockDateFormatter
+                dateFormatter: mockDateFormatter,
             })
             wrapper.vm.formatValue([new Date(), undefined] as unknown as Date[])
             expect(mockDateFormatter.mock.calls.length).toEqual(0)
@@ -397,15 +412,15 @@ describe('BDatepicker', () => {
                         transition: true,
                         // tests depend on slots under BDropdown
                         bDropdown: false,
-                        bDropdownItem: false
-                    }
+                        bDropdownItem: false,
+                    },
                 },
                 slots: {
-                    default: ['<div>Custom footer</div>']
+                    default: ['<div>Custom footer</div>'],
                 },
                 props: {
-                    horizontalTimePicker: true
-                }
+                    horizontalTimePicker: true,
+                },
             })
         })
 
@@ -429,7 +444,7 @@ describe('BDatepicker', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root div element, if compatFallthrough is true (default)', () => {
@@ -438,9 +453,9 @@ describe('BDatepicker', () => {
                 global: {
                     stubs: {
                         // b-dropdown must be rendered to access ref=input
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.datepicker')
@@ -458,14 +473,14 @@ describe('BDatepicker', () => {
             const wrapper = shallowMount(BDatepicker, {
                 attrs,
                 props: {
-                    compatFallthrough: false
+                    compatFallthrough: false,
                 },
                 global: {
                     stubs: {
                         // b-dropdown must be rendered to access ref=input
-                        'b-dropdown': false
-                    }
-                }
+                        'b-dropdown': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.datepicker')

@@ -5,8 +5,7 @@
         </b-field>
 
         <b-field>
-            <b-input placeholder="Number" type="number" min="10" max="20">
-            </b-input>
+            <b-input placeholder="Number" type="number" min="10" max="20"> </b-input>
         </b-field>
 
         <b-field>
@@ -15,8 +14,7 @@
                 type="text"
                 required
                 validation-message="Only lowercase is allowed"
-                pattern="[a-z]*"
-            >
+                pattern="[a-z]*">
             </b-input>
         </b-field>
 
@@ -29,13 +27,12 @@
                 type="textarea"
                 minlength="10"
                 maxlength="100"
-                placeholder="Maxlength automatically counts characters"
-            >
+                placeholder="Maxlength automatically counts characters">
             </b-input>
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BField, BInput } from "buefy";
+import { BField, BInput } from 'buefy'
 </script>

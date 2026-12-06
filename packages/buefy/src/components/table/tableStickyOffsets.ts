@@ -47,7 +47,7 @@ export interface StickyOffsetOptions {
  */
 export function computeStickyOffsets(
     columns: readonly ITableColumn[],
-    options: StickyOffsetOptions = {}
+    options: StickyOffsetOptions = {},
 ): number[] {
     let cumulative = options.hasStickyCheckboxLeft ? STICKY_CHECKBOX_WIDTH_PX : 0
     return columns.map((column) => {

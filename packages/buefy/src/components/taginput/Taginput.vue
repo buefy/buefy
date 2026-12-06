@@ -1,15 +1,10 @@
 <template>
-    <div
-        class="taginput control"
-        :class="rootClasses"
-        v-bind="rootAttrs"
-    >
+    <div class="taginput control" :class="rootClasses" v-bind="rootAttrs">
         <div
             class="taginput-container input"
             :class="[statusType, size, containerClasses]"
             :disabled="disabledOrUndefined"
-            @click="hasInput && focus()"
-        >
+            @click="hasInput && focus()">
             <slot name="selected" :tags="tags">
                 <b-tag
                     v-for="(tag, index) in tags"
@@ -25,8 +20,7 @@
                     :closable="closable"
                     :aria-close-label="ariaCloseLabel"
                     :title="ellipsis && getNormalizedTagText(tag)"
-                    @close="removeTag(index, $event as Event)"
-                >
+                    @close="removeTag(index, $event as Event)">
                     <slot name="tag" :tag="tag">
                         {{ getNormalizedTagText(tag) }}
                     </slot>
@@ -64,33 +58,17 @@
                 @compositionstart="isComposing = true"
                 @compositionend="isComposing = false"
                 @select="onSelect"
-                @infinite-scroll="emitInfiniteScroll"
-            >
-                <template
-                    v-if="hasHeaderSlot"
-                    #header
-                >
+                @infinite-scroll="emitInfiniteScroll">
+                <template v-if="hasHeaderSlot" #header>
                     <slot name="header" />
                 </template>
-                <template
-                    v-if="hasDefaultSlot"
-                    #default="props"
-                >
-                    <slot
-                        :option="props.option"
-                        :index="props.index"
-                    />
+                <template v-if="hasDefaultSlot" #default="props">
+                    <slot :option="props.option" :index="props.index" />
                 </template>
-                <template
-                    v-if="hasEmptySlot"
-                    #empty
-                >
+                <template v-if="hasEmptySlot" #empty>
                     <slot name="empty" />
                 </template>
-                <template
-                    v-if="hasFooterSlot"
-                    #footer
-                >
+                <template v-if="hasFooterSlot" #footer>
                     <slot name="footer" />
                 </template>
             </b-autocomplete>
@@ -100,9 +78,7 @@
             <template v-if="maxlength && valueLength > 0">
                 {{ valueLength }} / {{ maxlength }}
             </template>
-            <template v-else-if="maxtags">
-                {{ tagsLength }} / {{ maxtags }}
-            </template>
+            <template v-else-if="maxtags"> {{ tagsLength }} / {{ maxtags }} </template>
         </small>
     </div>
 </template>
@@ -136,32 +112,32 @@ export default defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BAutocomplete,
-        BTag
+        BTag,
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement | HTMLTextAreaElement>()],
     props: {
         modelValue: {
             type: Array as PropType<T[]>,
-            default: () => []
+            default: () => [],
         },
         data: {
             type: Array as PropType<U[]>,
-            default: () => []
+            default: () => [],
         },
         type: String,
         closeType: String,
         attached: {
             type: Boolean,
-            default: false
+            default: false,
         },
         maxtags: Number,
         hasCounter: {
             type: Boolean,
-            default: () => config.defaultTaginputHasCounter
+            default: () => config.defaultTaginputHasCounter,
         },
         field: {
             type: String,
-            default: 'value'
+            default: 'value',
         },
         autocomplete: Boolean,
         groupField: String,
@@ -170,46 +146,46 @@ export default defineComponent({
         openOnFocus: Boolean,
         keepOpen: {
             type: Boolean,
-            default: true
+            default: true,
         },
         keepFirst: Boolean,
         disabled: Boolean,
         ellipsis: Boolean,
         closable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         ariaCloseLabel: String,
         confirmKeys: {
             type: Array as PropType<string[]>,
-            default: () => [',', 'Tab', 'Enter']
+            default: () => [',', 'Tab', 'Enter'],
         },
         removeOnKeys: {
             type: Array as PropType<string[]>,
-            default: () => ['Backspace']
+            default: () => ['Backspace'],
         },
         allowNew: Boolean,
         onPasteSeparators: {
             type: Array as PropType<string[]>,
-            default: () => [',']
+            default: () => [','],
         },
         beforeAdding: {
             type: Function as PropType<(tag: U) => boolean>,
-            default: () => true
+            default: () => true,
         },
         allowDuplicates: {
             type: Boolean,
-            default: false
+            default: false,
         },
         checkInfiniteScroll: {
             type: Boolean,
-            default: false
+            default: false,
         },
         createTag: {
             type: Function as PropType<(tag: U) => T>,
-            default: (tag: U) => tag
+            default: (tag: U) => tag,
         },
-        appendToBody: Boolean
+        appendToBody: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -217,32 +193,30 @@ export default defineComponent({
         'infinite-scroll': () => true,
         remove: (tag: T) => true,
         typing: (value: number | string | undefined) => true,
-        'update:modelValue': (tags: T[]) => true
+        'update:modelValue': (tags: T[]) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            tags: Array.isArray(this.modelValue)
-                ? this.modelValue.slice(0)
-                : (this.modelValue || []),
+            tags: Array.isArray(this.modelValue) ? this.modelValue.slice(0) : this.modelValue || [],
             newTag: '',
             isComposing: false,
             _elementRef: 'autocomplete',
             _isTaginput: true,
-            requestID: null as ReturnType<typeof requestAnimationFrame> | null
+            requestID: null as ReturnType<typeof requestAnimationFrame> | null,
         }
     },
     computed: {
         rootClasses() {
             return {
-                'is-expanded': this.expanded
+                'is-expanded': this.expanded,
             }
         },
 
         containerClasses() {
             return {
                 'is-focused': this.isFocused,
-                'is-focusable': this.hasInput
+                'is-focusable': this.hasInput,
             }
         },
 
@@ -285,9 +259,14 @@ export default defineComponent({
             const sep = this.onPasteSeparators
 
             return sep.length
-                ? new RegExp(sep.map((s: string) => {
-                    return s ? s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : null
-                }).join('|'), 'g')
+                ? new RegExp(
+                      sep
+                          .map((s: string) => {
+                              return s ? s.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') : null
+                          })
+                          .join('|'),
+                      'g',
+                  )
                 : null
         },
 
@@ -295,19 +274,19 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it.
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         /*
          * When v-model is changed set internal value.
          */
         modelValue(value) {
-            this.tags = Array.isArray(value) ? value.slice(0) : (value || [])
+            this.tags = Array.isArray(value) ? value.slice(0) : value || []
         },
 
         hasInput() {
             if (!this.hasInput) this.onBlur()
-        }
+        },
     },
     methods: {
         addTag(tag?: U) {
@@ -318,7 +297,8 @@ export default defineComponent({
                     const reg = this.separatorsAsRegExp
                     // TODO: won't work if `tagToAdd` is not a string
                     if (reg && tagToAdd.match(reg)) {
-                        tagToAdd.split(reg)
+                        tagToAdd
+                            .split(reg)
                             .map((t: string) => t.trim())
                             .filter((t: string) => t.length !== 0)
                             .map(this.addTag)
@@ -375,7 +355,7 @@ export default defineComponent({
             this.$emit('remove', tag)
             if (event) event.stopPropagation()
             if (this.openOnFocus && this.$refs.autocomplete) {
-                (this.$refs.autocomplete as BAutocompleteInstance).focus()
+                ;(this.$refs.autocomplete as BAutocompleteInstance).focus()
             }
             return tag
         },
@@ -408,11 +388,11 @@ export default defineComponent({
 
         emitInfiniteScroll() {
             this.$emit('infinite-scroll')
-        }
+        },
     },
 
     beforeUnmount() {
         cancelAnimationFrame(this.requestID!)
-    }
+    },
 })
 </script>

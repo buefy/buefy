@@ -2,26 +2,53 @@
     <div>
         <Example :component="ExSimple" :code="ExSimpleCode">
             <p>
-                It appears as a modal for tablets and smartphones, more precisely when the screen is narrower than <code>$dropdown-mobile-breakpoint</code>.
-                However, dropdowns with <code>"hover"</code> trigger won't change its behavior to avoid any malfunction with hover.
-                <code>"hover"</code> trigger works like <code>"click"</code> trigger on touch devices where hover events do not make sense.
-                <code>"hover"</code> trigger precedes <code>"click"</code> trigger.
+                It appears as a modal for tablets and smartphones, more precisely when the screen is
+                narrower than <code>$dropdown-mobile-breakpoint</code>. However, dropdowns with
+                <code>"hover"</code> trigger won't change its behavior to avoid any malfunction with
+                hover. <code>"hover"</code> trigger works like <code>"click"</code> trigger on touch
+                devices where hover events do not make sense. <code>"hover"</code> trigger precedes
+                <code>"click"</code> trigger.
             </p>
         </Example>
 
-        <Example :component="ExContentPosition" :code="ExContentPositionCode" title="Content and position" paddingless>
-            <p>Add the <code>custom</code> prop to the item to add <strong>any type of content</strong>.</p>
-            <p>Add the <code>:focusable="false"</code> prop to the <code>dropdown-item</code> if you dont want it to be focusable.</p>
+        <Example
+            :component="ExContentPosition"
+            :code="ExContentPositionCode"
+            title="Content and position"
+            paddingless>
+            <p>
+                Add the <code>custom</code> prop to the item to add
+                <strong>any type of content</strong>.
+            </p>
+            <p>
+                Add the <code>:focusable="false"</code> prop to the <code>dropdown-item</code> if
+                you dont want it to be focusable.
+            </p>
         </Example>
 
-        <Example :component="ExHasLinkDisabled" :code="ExHasLinkDisabledCode" title="Links within" paddingless>
-            <p>Add the <code>has-link</code> prop to add a anchor tag / router-link, or <code>disabled</code> to disable an item.</p>
+        <Example
+            :component="ExHasLinkDisabled"
+            :code="ExHasLinkDisabledCode"
+            title="Links within"
+            paddingless>
+            <p>
+                Add the <code>has-link</code> prop to add a anchor tag / router-link, or
+                <code>disabled</code> to disable an item.
+            </p>
         </Example>
 
-        <Example :component="ExCustomize" :code="ExCustomizeCode" title="Customizing with v-model"/>
+        <Example
+            :component="ExCustomize"
+            :code="ExCustomizeCode"
+            title="Customizing with v-model" />
 
         <Example :component="ExListbox" :code="ExListboxCode" title="As a select replacement">
-            <p>Use <code>aria-role="listbox"</code> on the dropdown and <code>aria-role="option"</code> on its items to expose the dropdown as a listbox, the appropriate semantics when replacing a native <code>select</code>. Selected items are exposed via <code>aria-selected</code>.</p>
+            <p>
+                Use <code>aria-role="listbox"</code> on the dropdown and
+                <code>aria-role="option"</code> on its items to expose the dropdown as a listbox,
+                the appropriate semantics when replacing a native <code>select</code>. Selected
+                items are exposed via <code>aria-selected</code>.
+            </p>
         </Example>
 
         <Example :component="ExCustomizeMultiple" :code="ExCustomizeMultipleCode" title="Multiple">
@@ -32,79 +59,85 @@
             <p>Add the <code>multiple</code> prop to select one or more item.</p>
         </Example>
 
-        <Example :component="ExCustomizeScrollable" :code="ExCustomizeScrollableCode" title="Scrollable">
+        <Example
+            :component="ExCustomizeScrollable"
+            :code="ExCustomizeScrollableCode"
+            title="Scrollable">
             <div class="tags has-addons">
                 <span class="tag is-success">Since</span>
                 <span class="tag is-info">0.8.18</span>
             </div>
             <p>Add the <code>scrollable</code> prop to make the list scrollable.</p>
-            <p>When the <code>scrollable</code> prop is set to <code>true</code>, use the <code>max-height</code> prop to define the max height of the list.</p>
+            <p>
+                When the <code>scrollable</code> prop is set to <code>true</code>, use the
+                <code>max-height</code> prop to define the max height of the list.
+            </p>
         </Example>
 
-        <ApiView :data="api"/>
-        <VariablesView :data="variables"/>
+        <ApiView :data="api" />
+        <VariablesView :data="variables" />
     </div>
 </template>
 
 <script lang="ts">
-    import { defineComponent } from 'vue'
+import { defineComponent } from 'vue'
 
-    import { shallowFields } from '@/utils'
-    import ApiView from '@/components/ApiView.vue'
-    import Example from '@/components/Example.vue'
-    import VariablesView from '@/components/VariablesView.vue'
+import { shallowFields } from '@/utils'
+import ApiView from '@/components/ApiView.vue'
+import Example from '@/components/Example.vue'
+import VariablesView from '@/components/VariablesView.vue'
 
-    import api from './api/dropdown'
-    import variables from './variables/dropdown'
+import api from './api/dropdown'
+import variables from './variables/dropdown'
 
-    import ExSimple from './examples/ExSimple.vue'
-    import ExSimpleCode from './examples/ExSimple.vue?raw'
+import ExSimple from './examples/ExSimple.vue'
+import ExSimpleCode from './examples/ExSimple.vue?raw'
 
-    import ExContentPosition from './examples/ExContentPosition.vue'
-    import ExContentPositionCode from './examples/ExContentPosition.vue?raw'
+import ExContentPosition from './examples/ExContentPosition.vue'
+import ExContentPositionCode from './examples/ExContentPosition.vue?raw'
 
-    import ExHasLinkDisabled from './examples/ExHasLinkDisabled.vue'
-    import ExHasLinkDisabledCode from './examples/ExHasLinkDisabled.vue?raw'
+import ExHasLinkDisabled from './examples/ExHasLinkDisabled.vue'
+import ExHasLinkDisabledCode from './examples/ExHasLinkDisabled.vue?raw'
 
-    import ExCustomize from './examples/ExCustomize.vue'
-    import ExCustomizeCode from './examples/ExCustomize.vue?raw'
+import ExCustomize from './examples/ExCustomize.vue'
+import ExCustomizeCode from './examples/ExCustomize.vue?raw'
 
-    import ExListbox from './examples/ExListbox.vue'
-    import ExListboxCode from './examples/ExListbox.vue?raw'
+import ExListbox from './examples/ExListbox.vue'
+import ExListboxCode from './examples/ExListbox.vue?raw'
 
-    import ExCustomizeMultiple from './examples/ExCustomizeMultiple.vue'
-    import ExCustomizeMultipleCode from './examples/ExCustomizeMultiple.vue?raw'
+import ExCustomizeMultiple from './examples/ExCustomizeMultiple.vue'
+import ExCustomizeMultipleCode from './examples/ExCustomizeMultiple.vue?raw'
 
-    import ExCustomizeScrollable from './examples/ExCustomizeScrollable.vue'
-    import ExCustomizeScrollableCode from './examples/ExCustomizeScrollable.vue?raw'
+import ExCustomizeScrollable from './examples/ExCustomizeScrollable.vue'
+import ExCustomizeScrollableCode from './examples/ExCustomizeScrollable.vue?raw'
 
-    export default defineComponent({
-        components: {
-            ApiView,
-            Example,
-            VariablesView
-        },
-        data() {
-            return {
-                api,
-                variables,
-                ...shallowFields({
-                    ExSimple,
-                    ExContentPosition,
-                    ExHasLinkDisabled,
-                    ExCustomize,
-                    ExListbox,
-                    ExCustomizeMultiple,
-                    ExCustomizeScrollable
-                }),
-                ExSimpleCode,
-                ExContentPositionCode,
-                ExHasLinkDisabledCode,
-                ExCustomizeCode,
-                ExListboxCode,
-                ExCustomizeMultipleCode,
-                ExCustomizeScrollableCode
-            }
+export default defineComponent({
+    components: {
+        ApiView,
+        Example,
+        VariablesView,
+    },
+    data() {
+        return {
+            api,
+            variables,
+            ...shallowFields({
+                ExSimple,
+                ExContentPosition,
+                ExHasLinkDisabled,
+                ExCustomize,
+                ExListbox,
+                ExCustomizeMultiple,
+                ExCustomizeScrollable,
+            }),
+            ExSimpleCode,
+            ExContentPositionCode,
+            ExHasLinkDisabledCode,
+            ExCustomizeCode,
+            ExListboxCode,
+            ExCustomizeMultipleCode,
+            ExCustomizeScrollableCode,
         }
-    })
+    },
+})
 </script>

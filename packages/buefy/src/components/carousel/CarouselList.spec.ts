@@ -7,44 +7,44 @@ let wrapper: VueWrapper<InstanceType<typeof BCarouselList>>
 const data = [
     {
         title: 'Slide 1',
-        image: 'https://picsum.photos/id/0/1230/500'
+        image: 'https://picsum.photos/id/0/1230/500',
     },
     {
         title: 'Slide 2',
-        image: 'https://picsum.photos/id/1/1230/500'
+        image: 'https://picsum.photos/id/1/1230/500',
     },
     {
         title: 'Slide 3',
-        image: 'https://picsum.photos/id/2/1230/500'
+        image: 'https://picsum.photos/id/2/1230/500',
     },
     {
         title: 'Slide 4',
-        image: 'https://picsum.photos/id/3/1230/500'
+        image: 'https://picsum.photos/id/3/1230/500',
     },
     {
         title: 'Slide 5',
-        image: 'https://picsum.photos/id/4/1230/500'
+        image: 'https://picsum.photos/id/4/1230/500',
     },
     {
         title: 'Slide 6',
-        image: 'https://picsum.photos/id/5/1230/500'
+        image: 'https://picsum.photos/id/5/1230/500',
     },
     {
         title: 'Slide 7',
-        image: 'https://picsum.photos/id/6/1230/500'
+        image: 'https://picsum.photos/id/6/1230/500',
     },
     {
         title: 'Slide 8',
-        image: 'https://picsum.photos/id/7/1230/500'
-    }
+        image: 'https://picsum.photos/id/7/1230/500',
+    },
 ]
 
 describe('BCarouselList', () => {
     beforeEach(() => {
         wrapper = shallowMount(BCarouselList, {
             props: {
-                data
-            }
+                data,
+            },
         })
     })
 
@@ -65,13 +65,13 @@ describe('BCarouselList', () => {
                 768: {
                     hasGrayscale: false,
                     itemsToShow: 6,
-                    itemsToList: 2
+                    itemsToList: 2,
                 },
                 960: {
                     hasGrayscale: true,
-                    itemsToShow: 8
-                }
-            }
+                    itemsToShow: 8,
+                },
+            },
         })
 
         expect(wrapper.vm.settings.itemsToShow).toBe(8)
@@ -95,10 +95,10 @@ describe('BCarouselList', () => {
         expect(wrapper.vm.settings.itemsToList).toBe(1)
     })
 
-    it('doesn\'t show empty slots', async () => {
+    it("doesn't show empty slots", async () => {
         await wrapper.setProps({
             itemsToShow: 4,
-            modelValue: 8
+            modelValue: 8,
         })
 
         expect(wrapper.vm.scrollIndex).toBe(4)
@@ -110,7 +110,7 @@ describe('BCarouselList', () => {
             itemsToShow: 4,
             itemsToList: 1,
             repeat: true,
-            modelValue: 0
+            modelValue: 0,
         })
 
         expect(wrapper.vm.scrollIndex).toBe(0)
@@ -144,11 +144,11 @@ describe('BCarouselList', () => {
 
     it('drags correctly', async () => {
         wrapper.vm.$el.getBoundingClientRect = vi.fn(() => ({
-            width: 400
+            width: 400,
         }))
         await wrapper.setData({ windowWidth: 400 })
         await wrapper.setProps({
-            itemsToShow: 4
+            itemsToShow: 4,
         })
         await wrapper.setData({ delta: 0 })
         expect(wrapper.vm.itemWidth).toBe(100)
@@ -163,7 +163,7 @@ describe('BCarouselList', () => {
         expect(wrapper.vm.translation).toBe(-400)
 
         await wrapper.setProps({
-            modelValue: 4
+            modelValue: 4,
         })
         expect(wrapper.vm.translation).toBe(-400)
         await wrapper.setData({ delta: -300 })

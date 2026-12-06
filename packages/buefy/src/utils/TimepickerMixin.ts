@@ -49,16 +49,20 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
             const formatRegex = vm.dtf
-                .formatToParts(d).map((part) => {
+                .formatToParts(d)
+                .map((part) => {
                     if (part.type === 'literal') {
                         return part.value.replace(/ /g, '\\s?')
                     } else if (part.type === 'dayPeriod') {
                         return `((?!=<${part.type}>)(${vm.amString}|${vm.pmString}|${AM}|${PM}|${AM.toLowerCase()}|${PM.toLowerCase()})?)`
                     }
                     return `((?!=<${part.type}>)\\d+)`
-                }).join('')
-            const timeGroups: Record<string, string | number | null> =
-                matchWithGroups(formatRegex, timeString)
+                })
+                .join('')
+            const timeGroups: Record<string, string | number | null> = matchWithGroups(
+                formatRegex,
+                timeString,
+            )
 
             // We do a simple validation for the group.
             // If it is not valid, it will fallback to Date.parse below
@@ -74,11 +78,10 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
                 timeGroups.minute < 59
             ) {
                 const dayPeriod = timeGroups.dayPeriod
-                if (dayPeriod &&
-                    (
-                        (dayPeriod as string).toLowerCase() === vm.pmString.toLowerCase() ||
-                        (dayPeriod as string).toLowerCase() === PM.toLowerCase()
-                    ) &&
+                if (
+                    dayPeriod &&
+                    ((dayPeriod as string).toLowerCase() === vm.pmString.toLowerCase() ||
+                        (dayPeriod as string).toLowerCase() === PM.toLowerCase()) &&
                     timeGroups.hour < 12
                 ) {
                     timeGroups.hour += 12
@@ -95,15 +98,21 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         if (vm.hourFormat === HOUR_FORMAT_12) {
             const dateString12 = timeString.split(' ')
             timeString = dateString12[0]
-            am = (dateString12[1] === vm.amString || dateString12[1] === AM)
+            am = dateString12[1] === vm.amString || dateString12[1] === AM
         }
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)
         const minutes = parseInt(time[1], 10)
         const seconds = vm.enableSeconds ? parseInt(time[2], 10) : 0
-        if (isNaN(hours) || hours < 0 || hours > 23 ||
+        if (
+            isNaN(hours) ||
+            hours < 0 ||
+            hours > 23 ||
             (vm.hourFormat === HOUR_FORMAT_12 && (hours < 1 || hours > 12)) ||
-            isNaN(minutes) || minutes < 0 || minutes > 59) {
+            isNaN(minutes) ||
+            minutes < 0 ||
+            minutes > 59
+        ) {
             return null
         }
         d.setSeconds(seconds)
@@ -135,19 +144,19 @@ export default defineComponent({
             type: String as PropType<HourFormat>,
             validator: (value) => {
                 return value === HOUR_FORMAT_24 || value === HOUR_FORMAT_12
-            }
+            },
         },
         incrementHours: {
             type: Number,
-            default: 1
+            default: 1,
         },
         incrementMinutes: {
             type: Number,
-            default: 1
+            default: 1,
         },
         incrementSeconds: {
             type: Number,
-            default: 1
+            default: 1,
         },
         timeFormatter: {
             type: Function as PropType<TimeFormatter>,
@@ -157,7 +166,7 @@ export default defineComponent({
                 } else {
                     return defaultTimeFormatter(date, vm)
                 }
-            }
+            },
         },
         timeParser: {
             type: Function as PropType<TimeParser>,
@@ -167,15 +176,15 @@ export default defineComponent({
                 } else {
                     return defaultTimeParser(date, vm)
                 }
-            }
+            },
         },
         mobileNative: {
             type: Boolean,
-            default: () => config.defaultTimepickerMobileNative
+            default: () => config.defaultTimepickerMobileNative,
         },
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultTimepickerMobileModal
+            default: () => config.defaultTimepickerMobileModal,
         },
         timeCreator: {
             type: Function as PropType<TimeCreator>,
@@ -185,7 +194,7 @@ export default defineComponent({
                 } else {
                     return new Date()
                 }
-            }
+            },
         },
         position: String,
         unselectableTimes: Array<Date>,
@@ -195,21 +204,21 @@ export default defineComponent({
         defaultSeconds: Number,
         focusable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         tzOffset: {
             type: Number,
-            default: 0
+            default: 0,
         },
         appendToBody: Boolean,
         resetOnMeridianChange: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (_value: Date | null) => true
+        'update:modelValue': (_value: Date | null) => true,
     },
     data() {
         return {
@@ -222,7 +231,7 @@ export default defineComponent({
             AM,
             PM,
             HOUR_FORMAT_24,
-            HOUR_FORMAT_12
+            HOUR_FORMAT_12,
         }
     },
     computed: {
@@ -233,7 +242,7 @@ export default defineComponent({
             set(value: Date | null) {
                 this.dateSelected = value
                 this.$emit('update:modelValue', this.dateSelected)
-            }
+            },
         },
         localeOptions() {
             // FIXME: resolvedOptions does not return DateTimeFormatOptions but
@@ -242,7 +251,7 @@ export default defineComponent({
             return new Intl.DateTimeFormat(this.locale, {
                 hour: 'numeric',
                 minute: 'numeric',
-                second: this.enableSeconds ? 'numeric' : undefined
+                second: this.enableSeconds ? 'numeric' : undefined,
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
@@ -251,7 +260,7 @@ export default defineComponent({
                 minute: this.localeOptions.minute || 'numeric',
                 second: this.enableSeconds ? this.localeOptions.second || 'numeric' : undefined,
                 // Fixes 12 hour display github.com/buefy/buefy/issues/3418
-                hourCycle: !this.isHourFormat24 ? 'h12' : 'h23'
+                hourCycle: !this.isHourFormat24 ? 'h12' : 'h23',
             })
         },
         newHourFormat() {
@@ -269,7 +278,7 @@ export default defineComponent({
             if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                 const d = this.sampleTime
                 const parts = this.dtf.formatToParts(d)
-                const literal = parts.find((part, idx) => (idx > 0 && parts[idx - 1].type === 'hour'))
+                const literal = parts.find((part, idx) => idx > 0 && parts[idx - 1].type === 'hour')
                 if (literal) {
                     return literal.value
                 }
@@ -280,7 +289,9 @@ export default defineComponent({
             if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                 const d = this.sampleTime
                 const parts = this.dtf.formatToParts(d)
-                const literal = parts.find((part, idx) => (idx > 0 && parts[idx - 1].type === 'minute'))
+                const literal = parts.find(
+                    (part, idx) => idx > 0 && parts[idx - 1].type === 'minute',
+                )
                 if (literal) {
                     return literal.value
                 }
@@ -291,7 +302,9 @@ export default defineComponent({
             if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                 const d = this.sampleTime
                 const parts = this.dtf.formatToParts(d)
-                const literal = parts.find((part, idx) => (idx > 0 && parts[idx - 1].type === 'second'))
+                const literal = parts.find(
+                    (part, idx) => idx > 0 && parts[idx - 1].type === 'second',
+                )
                 if (literal) {
                     return literal.value
                 }
@@ -302,7 +315,9 @@ export default defineComponent({
             if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                 const d = this.sampleTime
                 d.setHours(10)
-                const dayPeriod = this.dtf.formatToParts(d).find((part) => part.type === 'dayPeriod')
+                const dayPeriod = this.dtf
+                    .formatToParts(d)
+                    .find((part) => part.type === 'dayPeriod')
                 if (dayPeriod) {
                     return dayPeriod.value
                 }
@@ -313,7 +328,9 @@ export default defineComponent({
             if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                 const d = this.sampleTime
                 d.setHours(20)
-                const dayPeriod = this.dtf.formatToParts(d).find((part) => part.type === 'dayPeriod')
+                const dayPeriod = this.dtf
+                    .formatToParts(d)
+                    .find((part) => part.type === 'dayPeriod')
                 if (dayPeriod) {
                     return dayPeriod.value
                 }
@@ -321,14 +338,15 @@ export default defineComponent({
             return PM
         },
         hours() {
-            if (!this.incrementHours || this.incrementHours < 1) throw new Error('Hour increment cannot be null or less than 1.')
+            if (!this.incrementHours || this.incrementHours < 1)
+                throw new Error('Hour increment cannot be null or less than 1.')
             const hours = []
             const numberOfHours = this.isHourFormat24 ? 24 : 12
             for (let i = 0; i < numberOfHours; i += this.incrementHours) {
                 let value = i
                 let label = value
                 if (!this.isHourFormat24) {
-                    value = (i + 1)
+                    value = i + 1
                     label = value
                     if (this.meridienSelected === this.amString) {
                         if (value === 12) {
@@ -342,31 +360,33 @@ export default defineComponent({
                 }
                 hours.push({
                     label: this.formatNumber(label),
-                    value
+                    value,
                 })
             }
             return hours
         },
 
         minutes() {
-            if (!this.incrementMinutes || this.incrementMinutes < 1) throw new Error('Minute increment cannot be null or less than 1.')
+            if (!this.incrementMinutes || this.incrementMinutes < 1)
+                throw new Error('Minute increment cannot be null or less than 1.')
             const minutes = []
             for (let i = 0; i < 60; i += this.incrementMinutes) {
                 minutes.push({
                     label: this.formatNumber(i, true),
-                    value: i
+                    value: i,
                 })
             }
             return minutes
         },
 
         seconds() {
-            if (!this.incrementSeconds || this.incrementSeconds < 1) throw new Error('Second increment cannot be null or less than 1.')
+            if (!this.incrementSeconds || this.incrementSeconds < 1)
+                throw new Error('Second increment cannot be null or less than 1.')
             const seconds = []
             for (let i = 0; i < 60; i += this.incrementSeconds) {
                 seconds.push({
                     label: this.formatNumber(i, true),
-                    value: i
+                    value: i,
                 })
             }
             return seconds
@@ -386,7 +406,7 @@ export default defineComponent({
 
         disabledOrUndefined() {
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         hourFormat() {
@@ -410,8 +430,8 @@ export default defineComponent({
                 this.updateInternalState(value)
                 !this.isValid && (this.$refs.input as BInputInstance).checkHtml5Validity()
             },
-            immediate: true
-        }
+            immediate: true,
+        },
     },
     methods: {
         onMeridienChange(value: string) {
@@ -431,7 +451,8 @@ export default defineComponent({
                 this.hoursSelected,
                 this.minutesSelected,
                 this.enableSeconds ? this.secondsSelected : 0,
-                value)
+                value,
+            )
         },
 
         onHoursChange(value: number | string) {
@@ -445,7 +466,7 @@ export default defineComponent({
                 parseInt(`${value}`, 10),
                 this.minutesSelected,
                 this.enableSeconds ? this.secondsSelected : 0,
-                this.meridienSelected
+                this.meridienSelected,
             )
         },
 
@@ -457,7 +478,7 @@ export default defineComponent({
                 this.hoursSelected,
                 parseInt(`${value}`, 10),
                 this.enableSeconds ? this.secondsSelected : 0,
-                this.meridienSelected
+                this.meridienSelected,
             )
         },
 
@@ -466,7 +487,7 @@ export default defineComponent({
                 this.hoursSelected,
                 this.minutesSelected,
                 parseInt(`${value}`, 10),
-                this.meridienSelected
+                this.meridienSelected,
             )
         },
 
@@ -474,10 +495,13 @@ export default defineComponent({
             hours: number | null,
             minutes: number | null,
             seconds: number | null,
-            meridiens: string | null
+            meridiens: string | null,
         ) {
-            if (hours != null && minutes != null &&
-                ((!this.isHourFormat24 && meridiens !== null) || this.isHourFormat24)) {
+            if (
+                hours != null &&
+                minutes != null &&
+                ((!this.isHourFormat24 && meridiens !== null) || this.isHourFormat24)
+            ) {
                 let time: Date
                 if (this.computedValue && !isNaN(this.computedValue.valueOf())) {
                     time = new Date(this.computedValue)
@@ -527,12 +551,16 @@ export default defineComponent({
                 if (!disabled) {
                     const unselectable = this.unselectableTimes.filter((time) => {
                         if (this.enableSeconds && this.secondsSelected !== null) {
-                            return time.getHours() === hour &&
+                            return (
+                                time.getHours() === hour &&
                                 time.getMinutes() === this.minutesSelected &&
                                 time.getSeconds() === this.secondsSelected
+                            )
                         } else if (this.minutesSelected !== null) {
-                            return time.getHours() === hour &&
+                            return (
+                                time.getHours() === hour &&
                                 time.getMinutes() === this.minutesSelected
+                            )
                         }
                         return false
                     })
@@ -540,10 +568,14 @@ export default defineComponent({
                         disabled = true
                     } else {
                         disabled = this.minutes.every((minute) => {
-                            return this.unselectableTimes!.filter((time) => {
-                                return time.getHours() === hour &&
-                                    time.getMinutes() === minute.value
-                            }).length > 0
+                            return (
+                                this.unselectableTimes!.filter((time) => {
+                                    return (
+                                        time.getHours() === hour &&
+                                        time.getMinutes() === minute.value
+                                    )
+                                }).length > 0
+                            )
                         })
                     }
                 }
@@ -581,12 +613,16 @@ export default defineComponent({
                     if (!disabled) {
                         const unselectable = this.unselectableTimes.filter((time) => {
                             if (this.enableSeconds && this.secondsSelected !== null) {
-                                return time.getHours() === this.hoursSelected &&
+                                return (
+                                    time.getHours() === this.hoursSelected &&
                                     time.getMinutes() === minute &&
                                     time.getSeconds() === this.secondsSelected
+                                )
                             } else {
-                                return time.getHours() === this.hoursSelected &&
+                                return (
+                                    time.getHours() === this.hoursSelected &&
                                     time.getMinutes() === minute
+                                )
                             }
                         })
                         disabled = unselectable.length > 0
@@ -606,7 +642,8 @@ export default defineComponent({
                         const minHours = this.minTime.getHours()
                         const minMinutes = this.minTime.getMinutes()
                         const minSeconds = this.minTime.getSeconds()
-                        disabled = this.hoursSelected === minHours &&
+                        disabled =
+                            this.hoursSelected === minHours &&
                             this.minutesSelected === minMinutes &&
                             second < minSeconds
                     }
@@ -615,7 +652,8 @@ export default defineComponent({
                             const maxHours = this.maxTime.getHours()
                             const maxMinutes = this.maxTime.getMinutes()
                             const maxSeconds = this.maxTime.getSeconds()
-                            disabled = this.hoursSelected === maxHours &&
+                            disabled =
+                                this.hoursSelected === maxHours &&
                                 this.minutesSelected === maxMinutes &&
                                 second > maxSeconds
                         }
@@ -624,9 +662,11 @@ export default defineComponent({
                 if (this.unselectableTimes) {
                     if (!disabled) {
                         const unselectable = this.unselectableTimes.filter((time) => {
-                            return time.getHours() === this.hoursSelected &&
+                            return (
+                                time.getHours() === this.hoursSelected &&
                                 time.getMinutes() === this.minutesSelected &&
                                 time.getSeconds() === second
+                            )
                         })
                         disabled = unselectable.length > 0
                     }
@@ -645,8 +685,8 @@ export default defineComponent({
                 this.computedValue = date
             } else {
                 // Force refresh input value when not valid date
-                this.computedValue = null;
-                (this.$refs.input as BInputInstance).newValue = this.computedValue
+                this.computedValue = null
+                ;(this.$refs.input as BInputInstance).newValue = this.computedValue
             }
         },
 
@@ -655,9 +695,10 @@ export default defineComponent({
          */
         toggle(active: boolean) {
             if (this.$refs.dropdown) {
-                (this.$refs.dropdown as BDropdownInstance).isActive = typeof active === 'boolean'
-                    ? active
-                    : !(this.$refs.dropdown as BDropdownInstance).isActive
+                ;(this.$refs.dropdown as BDropdownInstance).isActive =
+                    typeof active === 'boolean'
+                        ? active
+                        : !(this.$refs.dropdown as BDropdownInstance).isActive
             }
         },
 
@@ -687,9 +728,13 @@ export default defineComponent({
                 const hours = date.getHours()
                 const minutes = date.getMinutes()
                 const seconds = date.getSeconds()
-                return this.formatNumber(hours, true) + ':' +
-                    this.formatNumber(minutes, true) + ':' +
+                return (
+                    this.formatNumber(hours, true) +
+                    ':' +
+                    this.formatNumber(minutes, true) +
+                    ':' +
                     this.formatNumber(seconds, true)
+                )
             }
             return ''
         },
@@ -718,9 +763,7 @@ export default defineComponent({
         },
 
         formatNumber(value: number, prependZero?: boolean) {
-            return this.isHourFormat24 || prependZero
-                ? this.pad(value)
-                : `${value}`
+            return this.isHourFormat24 || prependZero ? this.pad(value) : `${value}`
         },
 
         pad(value: number) {
@@ -741,7 +784,11 @@ export default defineComponent({
          * Keypress event that is bound to the document.
          */
         keyPress({ key }: { key: KeyboardEvent['key'] }) {
-            if (this.$refs.dropdown && (this.$refs.dropdown as BDropdownInstance).isActive && (key === 'Escape' || key === 'Esc')) {
+            if (
+                this.$refs.dropdown &&
+                (this.$refs.dropdown as BDropdownInstance).isActive &&
+                (key === 'Escape' || key === 'Esc')
+            ) {
                 this.toggle(false)
             }
         },
@@ -752,7 +799,7 @@ export default defineComponent({
             if (!value) {
                 this.onBlur()
             }
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -763,5 +810,5 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
         }
-    }
+    },
 })

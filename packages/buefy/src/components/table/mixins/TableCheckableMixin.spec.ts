@@ -15,23 +15,23 @@ const HostComponent = defineComponent({
     props: {
         visibleData: {
             type: Array,
-            default: () => []
-        }
+            default: () => [],
+        },
     },
-    template: '<div></div>'
+    template: '<div></div>',
 })
 
 describe('TableCheckableMixin', () => {
     const data = [
         { id: 1, name: 'Jesse' },
         { id: 2, name: 'John' },
-        { id: 3, name: 'Tina' }
+        { id: 3, name: 'Tina' },
     ]
     let wrapper: VueWrapper<InstanceType<typeof HostComponent>>
 
     beforeEach(() => {
         wrapper = shallowMount(HostComponent, {
-            props: { visibleData: data }
+            props: { visibleData: data },
         })
     })
 
@@ -62,7 +62,7 @@ describe('TableCheckableMixin', () => {
 
     it('respects isRowCheckable when checking all', async () => {
         await wrapper.setProps({
-            isRowCheckable: (row: { id: number }) => row.id !== 2
+            isRowCheckable: (row: { id: number }) => row.id !== 2,
         })
         wrapper.vm.checkAll()
         expect(wrapper.vm.newCheckedRows).toEqual([data[0], data[2]])

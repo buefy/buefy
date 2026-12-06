@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 .sidebar-bg {
     position: absolute;
@@ -97,7 +97,9 @@
                 border-radius: 0.5rem;
                 color: cv.getVar('text');
                 text-decoration: none;
-                transition: background-color 0.15s ease, color 0.15s ease;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
                 &:hover {
                     background: cv.getVar('primary-soft');
                     color: cv.getVar('primary');

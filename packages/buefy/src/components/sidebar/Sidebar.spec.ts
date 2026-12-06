@@ -9,8 +9,8 @@ describe('BSidebar', () => {
     beforeEach(() => {
         wrapper = shallowMount(BSidebar, {
             slots: {
-                default: '<div class="content"></div>'
-            }
+                default: '<div class="content"></div>',
+            },
         })
     })
 
@@ -84,9 +84,9 @@ describe('BSidebar', () => {
             component.appendChild = vi.fn()
             wrapper = shallowMount(BSidebar, {
                 props: {
-                    container: component
+                    container: component,
                 },
-                attachTo: document.body
+                attachTo: document.body,
             })
         })
 

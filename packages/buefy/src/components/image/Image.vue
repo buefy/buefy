@@ -1,9 +1,5 @@
 <template>
-    <figure
-        class="b-image-wrapper"
-        :class="figureClasses"
-        :style="figureStyles"
-    >
+    <figure class="b-image-wrapper" :class="figureClasses" :style="figureStyles">
         <figcaption v-if="isCaptionFirst">
             <slot name="caption" />
         </figcaption>
@@ -18,20 +14,15 @@
                 :sizes="computedSizes"
                 :loading="computedNativeLazy"
                 @load="onLoad"
-                @error="onError"
-            >
+                @error="onError" />
         </transition>
         <transition name="fade">
-            <slot
-                v-if="isPlaceholderDisplayed"
-                name="placeholder"
-            >
+            <slot v-if="isPlaceholderDisplayed" name="placeholder">
                 <img
                     :src="computedPlaceholder"
                     :alt="alt"
                     :class="imgClasses"
-                    class="placeholder"
-                >
+                    class="placeholder" />
             </slot>
         </transition>
         <figcaption v-if="isCaptionLast">
@@ -66,10 +57,10 @@ const BULMA_KNOWN_RATIO = [
     '3by5',
     '9by16',
     '1by2',
-    '1by3'
+    '1by3',
 ] as const
 
-type BulmaKnownRatio = typeof BULMA_KNOWN_RATIO[number]
+type BulmaKnownRatio = (typeof BULMA_KNOWN_RATIO)[number]
 
 function isBulmaKnownRatio(value: unknown): value is BulmaKnownRatio {
     return BULMA_KNOWN_RATIO.indexOf(value as BulmaKnownRatio) !== -1
@@ -79,7 +70,7 @@ function isBulmaKnownRatio(value: unknown): value is BulmaKnownRatio {
 export type SrcsetFormatter = (
     src: string,
     size: number,
-    vm: { formatSrcset: (src: string, size: number) => string }
+    vm: { formatSrcset: (src: string, size: number) => string },
 ) => string
 
 export default defineComponent({
@@ -92,25 +83,25 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultImageWebpFallback
-            }
+            },
         },
         lazy: {
             type: Boolean,
             default: () => {
                 return config.defaultImageLazy
-            }
+            },
         },
         responsive: {
             type: Boolean,
             default: () => {
                 return config.defaultImageResponsive
-            }
+            },
         },
         ratio: {
             type: String,
             default: () => {
                 return config.defaultImageRatio
-            }
+            },
         },
         placeholder: String,
         srcset: String,
@@ -123,22 +114,22 @@ export default defineComponent({
                 } else {
                     return vm.formatSrcset(src, size)
                 }
-            }) as SrcsetFormatter
+            }) as SrcsetFormatter,
         },
         rounded: {
             type: Boolean,
-            default: false
+            default: false,
         },
         captionFirst: {
             type: Boolean,
-            default: false
+            default: false,
         },
-        customClass: String
+        customClass: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         load: (event: Event, src?: string) => true,
-        error: (event: Event, src?: string) => true
+        error: (event: Event, src?: string) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -147,10 +138,10 @@ export default defineComponent({
             webpSupportVerified: false,
             webpSupported: false,
             useNativeLazy: false,
-            observer: null as (IntersectionObserver | null),
+            observer: null as IntersectionObserver | null,
             inViewPort: false,
             loaded: false,
-            failed: false
+            failed: false,
         }
     },
     computed: {
@@ -171,7 +162,7 @@ export default defineComponent({
             if (this.hasRatio && !isBulmaKnownRatio(this.ratio)) {
                 const ratioValues = this.ratioPattern.exec(this.ratio)!
                 return {
-                    paddingTop: `${(+ratioValues[2] / +ratioValues[1]) * 100}%`
+                    paddingTop: `${(+ratioValues[2] / +ratioValues[1]) * 100}%`,
                 }
             }
             return undefined
@@ -180,9 +171,7 @@ export default defineComponent({
             return {
                 'is-rounded': this.rounded,
                 'has-ratio': this.hasRatio,
-                ...(
-                    this.customClass ? { [this.customClass]: !!this.customClass } : {}
-                )
+                ...(this.customClass ? { [this.customClass]: !!this.customClass } : {}),
             }
         },
         srcExt() {
@@ -235,7 +224,12 @@ export default defineComponent({
             return false
         },
         computedPlaceholder() {
-            if (!this.webpSupported && this.isPlaceholderWepb && this.webpFallback && this.webpFallback.startsWith('.')) {
+            if (
+                !this.webpSupported &&
+                this.isPlaceholderWepb &&
+                this.webpFallback &&
+                this.webpFallback.startsWith('.')
+            ) {
                 return this.placeholder!.replace(/\.webp/gi, `${this.webpFallback}`)
             }
             return this.placeholder
@@ -243,27 +237,32 @@ export default defineComponent({
         isPlaceholderDisplayed() {
             return (
                 !this.loaded &&
-                (
-                    this.$slots.placeholder || (
-                        this.placeholder &&
-                        (this.webpSupportVerified || !this.isPlaceholderWepb)
-                    )
-                )
+                (this.$slots.placeholder ||
+                    (this.placeholder && (this.webpSupportVerified || !this.isPlaceholderWepb)))
             )
         },
         computedSrcset() {
             if (this.srcset) {
-                if (!this.webpSupported && this.isWepb && this.webpFallback && this.webpFallback.startsWith('.')) {
+                if (
+                    !this.webpSupported &&
+                    this.isWepb &&
+                    this.webpFallback &&
+                    this.webpFallback.startsWith('.')
+                ) {
                     return this.srcset.replace(/\.webp/gi, `${this.webpFallback}`)
                 }
                 return this.srcset
             }
             if (
-                this.srcsetSizes && Array.isArray(this.srcsetSizes) && this.srcsetSizes.length > 0
+                this.srcsetSizes &&
+                Array.isArray(this.srcsetSizes) &&
+                this.srcsetSizes.length > 0
             ) {
-                return this.srcsetSizes.map((size) => {
-                    return `${this.srcsetFormatter(this.computedSrc!, size, this)} ${size}w`
-                }).join(',')
+                return this.srcsetSizes
+                    .map((size) => {
+                        return `${this.srcsetFormatter(this.computedSrc!, size, this)} ${size}w`
+                    })
+                    .join(',')
             }
             return undefined
         },
@@ -278,7 +277,7 @@ export default defineComponent({
         },
         isCaptionLast() {
             return this.$slots.caption && !this.captionFirst
-        }
+        },
     },
     methods: {
         getExt(filename?: string, clean = true) {
@@ -309,7 +308,7 @@ export default defineComponent({
         emitSrc(event: Event, emit: (src?: string) => void) {
             const target = event.target! as HTMLImageElement
             emit(target.currentSrc || target.src || this.computedSrc)
-        }
+        },
     },
     created() {
         if (this.isWepb) {
@@ -322,8 +321,12 @@ export default defineComponent({
             // We use native lazy loading if supported
             // We try to use Intersection Observer if native lazy loading is not supported
             // We use the lazy attribute anyway if we cannot detect support (SSR for example).
-            const nativeLazySupported = typeof window !== 'undefined' && 'HTMLImageElement' in window && 'loading' in HTMLImageElement.prototype
-            const intersectionObserverSupported = typeof window !== 'undefined' && 'IntersectionObserver' in window
+            const nativeLazySupported =
+                typeof window !== 'undefined' &&
+                'HTMLImageElement' in window &&
+                'loading' in HTMLImageElement.prototype
+            const intersectionObserverSupported =
+                typeof window !== 'undefined' && 'IntersectionObserver' in window
             if (!nativeLazySupported && intersectionObserverSupported) {
                 this.observer = new IntersectionObserver((events) => {
                     const { target, isIntersecting } = events[0]
@@ -353,6 +356,6 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             window.removeEventListener('resize', this.setWidth)
         }
-    }
+    },
 })
 </script>

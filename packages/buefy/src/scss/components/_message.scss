@@ -1,4 +1,4 @@
-@use "bulma/sass/utilities/initial-variables" as iv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
 
 .#{iv.$class-prefix}message,
 .#{iv.$class-prefix}notification {
@@ -8,11 +8,11 @@
     }
     .auto-close-progress {
         progress {
-            border-top-left-radius: 0!important;
-            border-top-right-radius: 0!important;
-            border-bottom-left-radius: 0!important;
-            border-bottom-right-radius: 0!important;
-            height: 10px!important;
+            border-top-left-radius: 0 !important;
+            border-top-right-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            height: 10px !important;
         }
     }
 }

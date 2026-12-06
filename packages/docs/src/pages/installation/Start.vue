@@ -7,14 +7,10 @@
 
         <b-message type="is-warning" size="is-medium">
             For all installation methods, you need
-            <strong
-                ><a href="https://vuejs.org" target="_blank">Vue.js</a> version
-                3.4+</strong
-            >.
+            <strong><a href="https://vuejs.org" target="_blank">Vue.js</a> version 3.4+</strong>.
         </b-message>
 
         <b-tabs v-model="activeTab" type="is-boxed">
-
             <!-- ── Tab 1: NPM ───────────────────────────────────────────── -->
             <b-tab-item label="NPM" icon="npm">
                 <p class="subtitle is-spaced">
@@ -40,7 +36,10 @@
                         The full bundle is optimized and small:
                         <ul>
                             <li><strong>script</strong> — <strong>48 KB</strong> min+gzip</li>
-                            <li><strong>style</strong> — <strong>39 KB</strong> min+gzip (Bulma included)</li>
+                            <li>
+                                <strong>style</strong> — <strong>39 KB</strong> min+gzip (Bulma
+                                included)
+                            </li>
                         </ul>
                     </div>
                 </b-message>
@@ -61,12 +60,17 @@
                 </p>
 
                 <p class="has-text-weight-semibold mb-2">Register as Vue plugins (main.ts)</p>
-                <CodeView :code="preformat(importingComponentsAsVuePlugins)" lang="javascript" expanded />
+                <CodeView
+                    :code="preformat(importingComponentsAsVuePlugins)"
+                    lang="javascript"
+                    expanded />
 
                 <p class="has-text-weight-semibold mb-2 mt-4">Or import directly inside a SFC</p>
                 <div class="is-flex is-align-items-center is-justify-content-space-between mb-2">
                     <span class="has-text-grey is-size-7">App.vue</span>
-                    <StackBlitzEdit :code="stackblitzIndividualExample" title="Buefy — Individual Components" />
+                    <StackBlitzEdit
+                        :code="stackblitzIndividualExample"
+                        title="Buefy — Individual Components" />
                 </div>
                 <CodeView :code="preformat(importingIndividualComponents)" lang="html" expanded />
 
@@ -90,7 +94,9 @@
                     <ul>
                         <li>
                             CSS:
-                            <a href="https://unpkg.com/buefy/dist/css/buefy.min.css" target="_blank">
+                            <a
+                                href="https://unpkg.com/buefy/dist/css/buefy.min.css"
+                                target="_blank">
                                 https://unpkg.com/buefy/dist/css/buefy.min.css
                             </a>
                         </li>
@@ -102,7 +108,9 @@
                         </li>
                         <li>
                             JS (individual component example):
-                            <a href="https://unpkg.com/buefy/dist/components/collapse" target="_blank">
+                            <a
+                                href="https://unpkg.com/buefy/dist/components/collapse"
+                                target="_blank">
                                 https://unpkg.com/buefy/dist/components/&lt;name&gt;
                             </a>
                         </li>
@@ -119,8 +127,8 @@
 
                 <b-message type="is-warning" class="mt-4">
                     <strong>Note:</strong> CDN usage bypasses the Vue compiler, so
-                    <code>&lt;script setup&gt;</code> and SFC syntax are not available.
-                    Use the Options API with <code>createApp()</code> as shown above.
+                    <code>&lt;script setup&gt;</code> and SFC syntax are not available. Use the
+                    Options API with <code>createApp()</code> as shown above.
                 </b-message>
             </b-tab-item>
 
@@ -148,8 +156,8 @@
                         <li>
                             Go to
                             <a href="https://github.com/settings/tokens/new" target="_blank">
-                                GitHub → Settings → Developer settings → Personal access tokens
-                            </a>.
+                                GitHub → Settings → Developer settings → Personal access tokens </a
+                            >.
                         </li>
                         <li>Create a token with the <strong>read:packages</strong> scope.</li>
                         <li>Copy the generated token.</li>
@@ -161,14 +169,14 @@
                     Step 2 — Configure npm for the <code>@buefy</code> scope
                 </p>
                 <p class="content">
-                    Add the following to your project's <code>.npmrc</code> file
-                    (or <code>~/.npmrc</code> for a user-level config), replacing
+                    Add the following to your project's <code>.npmrc</code> file (or
+                    <code>~/.npmrc</code> for a user-level config), replacing
                     <code>YOUR_GITHUB_PAT</code> with the token you generated:
                 </p>
                 <CodeView :code="preformat(githubPackagesNpmrc)" lang="ini" expanded />
                 <b-message type="is-info">
-                    Never commit your PAT to source control. Use an environment variable
-                    like <code>${'$'}{GITHUB_TOKEN}</code> in CI, or add <code>.npmrc</code> to
+                    Never commit your PAT to source control. Use an environment variable like
+                    <code>${'$'}{GITHUB_TOKEN}</code> in CI, or add <code>.npmrc</code> to
                     <code>.gitignore</code>.
                 </b-message>
 
@@ -184,7 +192,6 @@
                 </p>
                 <CodeView :code="preformat(githubPackagesUsage)" lang="javascript" expanded />
             </b-tab-item>
-
         </b-tabs>
 
         <hr />
@@ -194,20 +201,16 @@
             <router-link :to="`#${slugifyTitle('Framework tutorials')}`">#</router-link>
             Framework tutorials
         </p>
-        <p class="subtitle">
-            Step-by-step guides for getting started with popular frameworks
-        </p>
+        <p class="subtitle">Step-by-step guides for getting started with popular frameworks</p>
 
         <b-tabs v-model="frameworkTab" type="is-toggle">
-
             <!-- Vite + Vue 3 ─────────────────────────────────────────────── -->
             <b-tab-item label="Vite + Vue 3" icon="lightning-bolt">
                 <div class="is-flex is-justify-content-flex-end mb-5">
                     <b-button
                         type="is-primary"
                         icon-right="open-in-new"
-                        @click="openViteStackBlitz"
-                    >
+                        @click="openViteStackBlitz">
                         Try on StackBlitz
                     </b-button>
                 </div>
@@ -264,8 +267,7 @@
                     <b-button
                         type="is-primary"
                         icon-right="open-in-new"
-                        @click="openNuxtStackBlitz"
-                    >
+                        @click="openNuxtStackBlitz">
                         Try on StackBlitz
                     </b-button>
                 </div>
@@ -332,7 +334,6 @@
                     </div>
                 </div>
             </b-tab-item>
-
         </b-tabs>
 
         <hr />
@@ -350,10 +351,15 @@
         <CodeView title="Font Awesome 6" :code="fontAwesome6" expanded />
         <div class="content">
             <blockquote>
-                <p>Buefy does not bundle any icon pack — import it however you prefer (NPM, CDN, etc.).</p>
+                <p>
+                    Buefy does not bundle any icon pack — import it however you prefer (NPM, CDN,
+                    etc.).
+                </p>
                 <p>
                     If you use Font Awesome 6, update your
-                    <router-link to="/documentation/constructor-options">constructor options</router-link>
+                    <router-link to="/documentation/constructor-options"
+                        >constructor options</router-link
+                    >
                     to set <code>defaultIconPack: 'fas'</code>.
                 </p>
             </blockquote>
@@ -394,8 +400,8 @@
                             Customization
                         </p>
                         <p class="content">
-                            Customize colors, sizes, and more with Sass variables or
-                            CSS custom properties.
+                            Customize colors, sizes, and more with Sass variables or CSS custom
+                            properties.
                         </p>
                     </div>
                     <footer class="card-footer">
@@ -416,12 +422,13 @@
                             Global options
                         </p>
                         <p class="content">
-                            Configure default icon packs, sizes, and other global
-                            Buefy settings.
+                            Configure default icon packs, sizes, and other global Buefy settings.
                         </p>
                     </div>
                     <footer class="card-footer">
-                        <router-link to="/documentation/constructor-options" class="card-footer-item">
+                        <router-link
+                            to="/documentation/constructor-options"
+                            class="card-footer-item">
                             Constructor options
                         </router-link>
                     </footer>
@@ -432,15 +439,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent } from 'vue'
 
-import { BButton, BIcon, BMessage, BTabs, BTabItem } from "buefy";
-import sdk from "@stackblitz/sdk";
+import { BButton, BIcon, BMessage, BTabs, BTabItem } from 'buefy'
+import sdk from '@stackblitz/sdk'
 
-import CodeView from "@/components/CodeView.vue";
-import StackBlitzEdit from "@/components/StackBlitzEdit.vue";
-import { preformat } from "@/utils";
-import { createCustomNuxtProject, createCustomVueProject } from "@/utils/stackBlitz";
+import CodeView from '@/components/CodeView.vue'
+import StackBlitzEdit from '@/components/StackBlitzEdit.vue'
+import { preformat } from '@/utils'
+import { createCustomNuxtProject, createCustomVueProject } from '@/utils/stackBlitz'
 
 import {
     fontAwesome6,
@@ -461,7 +468,7 @@ import {
     viteCreateProject,
     viteInstallDeps,
     viteMainTs,
-} from "./usage/start";
+} from './usage/start'
 
 export default defineComponent({
     components: {
@@ -495,28 +502,28 @@ export default defineComponent({
             nuxtInstallDeps,
             nuxtPluginTs,
             nuxtConfigTs,
-        };
+        }
     },
     methods: {
         preformat,
         openViteStackBlitz() {
-            const project = createCustomVueProject(stackblitzNpmExample, "Buefy — Vite + Vue 3")
-            sdk.openProject(project, { openFile: "src/App.vue", newWindow: true })
+            const project = createCustomVueProject(stackblitzNpmExample, 'Buefy — Vite + Vue 3')
+            sdk.openProject(project, { openFile: 'src/App.vue', newWindow: true })
         },
         openNuxtStackBlitz() {
-            const project = createCustomNuxtProject("Buefy — Nuxt 3")
-            sdk.openProject(project, { openFile: "app.vue", newWindow: true })
+            const project = createCustomNuxtProject('Buefy — Nuxt 3')
+            sdk.openProject(project, { openFile: 'app.vue', newWindow: true })
         },
         slugifyTitle(title: string) {
-            if (!title) return "";
+            if (!title) return ''
             return title
                 .toLowerCase()
-                .replace(/\s+/g, "-")
-                .replace(/[^\w-]+/g, "")
-                .replace(/--+/g, "-")
-                .replace(/^-+/, "")
-                .replace(/-+$/, "");
+                .replace(/\s+/g, '-')
+                .replace(/[^\w-]+/g, '')
+                .replace(/--+/g, '-')
+                .replace(/^-+/, '')
+                .replace(/-+$/, '')
         },
     },
-});
+})
 </script>

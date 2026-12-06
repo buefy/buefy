@@ -7,23 +7,24 @@
                     :key="childItem.uniqueValue"
                     v-show="childItem.visible"
                     class="step-item"
-                    :class="[childItem.type || type, childItem.headerClass, {
-                        'is-active': childItem.isActive,
-                        'is-previous': activeItem.index > childItem.index
-                    }]"
-                >
+                    :class="[
+                        childItem.type || type,
+                        childItem.headerClass,
+                        {
+                            'is-active': childItem.isActive,
+                            'is-previous': activeItem.index > childItem.index,
+                        },
+                    ]">
                     <a
                         class="step-link"
-                        :class="{'is-clickable': isItemClickable(childItem)}"
-                        @click="isItemClickable(childItem) && childClick(childItem)"
-                    >
+                        :class="{ 'is-clickable': isItemClickable(childItem) }"
+                        @click="isItemClickable(childItem) && childClick(childItem)">
                         <div class="step-marker">
                             <b-icon
                                 v-if="childItem.icon"
                                 :icon="childItem.icon"
                                 :pack="childItem.iconPack"
-                                :size="size"
-                            />
+                                :size="size" />
                             <span v-else-if="childItem.step">{{ childItem.step }}</span>
                         </div>
                         <div class="step-details">
@@ -33,42 +34,26 @@
                 </li>
             </ul>
         </nav>
-        <section class="step-content" :class="{'is-transitioning': isTransitioning}">
+        <section class="step-content" :class="{ 'is-transitioning': isTransitioning }">
             <slot />
         </section>
-        <slot
-            name="navigation"
-            :previous="navigationProps.previous"
-            :next="navigationProps.next"
-        >
+        <slot name="navigation" :previous="navigationProps.previous" :next="navigationProps.next">
             <nav v-if="hasNavigation" class="step-navigation">
                 <a
                     role="button"
                     class="pagination-previous"
                     :disabled="navigationProps.previous.disabled || undefined"
                     @click.prevent="navigationProps.previous.action"
-                    :aria-label="ariaPreviousLabel"
-                >
-                    <b-icon
-                        :icon="iconPrev"
-                        :pack="iconPack"
-                        both
-                        aria-hidden="true"
-                    />
+                    :aria-label="ariaPreviousLabel">
+                    <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
                 </a>
                 <a
                     role="button"
                     class="pagination-next"
                     :disabled="navigationProps.next.disabled || undefined"
                     @click.prevent="navigationProps.next.action"
-                    :aria-label="ariaNextLabel"
-                >
-                    <b-icon
-                        :icon="iconNext"
-                        :pack="iconPack"
-                        both
-                        aria-hidden="true"
-                    />
+                    :aria-label="ariaNextLabel">
+                    <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
                 </a>
             </nav>
         </slot>
@@ -93,15 +78,15 @@ export interface IStepItem extends TabbedChild {
 }
 
 export const LABEL_POSITIONS = ['bottom', 'right', 'left'] as const
-export type LabelPosition = typeof LABEL_POSITIONS[number]
+export type LabelPosition = (typeof LABEL_POSITIONS)[number]
 
 export const MOBILE_MODES = ['minimalist', 'compact'] as const
-export type MobileMode = typeof MOBILE_MODES[number]
+export type MobileMode = (typeof MOBILE_MODES)[number]
 
 export default defineComponent({
     name: 'BSteps',
     components: {
-        BIcon
+        BIcon,
     },
     mixins: [TabbedMixin<IStepItem>('step')],
     props: {
@@ -111,52 +96,53 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultIconPrev
-            }
+            },
         },
         iconNext: {
             type: String,
             default: () => {
                 return config.defaultIconNext
-            }
+            },
         },
         hasNavigation: {
             type: Boolean,
-            default: true
+            default: true,
         },
         labelPosition: {
             type: String as PropType<LabelPosition>,
             validator(value: LabelPosition) {
                 return LABEL_POSITIONS.indexOf(value) > -1
             },
-            default: 'bottom'
+            default: 'bottom',
         },
         rounded: {
             type: Boolean,
-            default: true
+            default: true,
         },
         mobileMode: {
             type: String as PropType<MobileMode>,
             validator(value: MobileMode) {
                 return MOBILE_MODES.indexOf(value) > -1
             },
-            default: 'minimalist'
+            default: 'minimalist',
         },
         ariaNextLabel: String,
-        ariaPreviousLabel: String
+        ariaPreviousLabel: String,
     },
     computed: {
         // Override mixin implementation to always have a value
         activeItem() {
-            return this.childItems.filter((i) => i.uniqueValue === this.activeId)[0] ||
-                this.items[0]
+            return (
+                this.childItems.filter((i) => i.uniqueValue === this.activeId)[0] || this.items[0]
+            )
         },
         wrapperClasses() {
             return [
                 this.size,
                 {
                     'is-vertical': this.vertical,
-                    [this.position!]: this.position && this.vertical
-                }
+                    [this.position!]: this.position && this.vertical,
+                },
             ]
         },
         mainClasses() {
@@ -167,8 +153,8 @@ export default defineComponent({
                     'has-label-left': this.labelPosition === 'left',
                     'is-animated': this.animated,
                     'is-rounded': this.rounded,
-                    [`mobile-${this.mobileMode}`]: this.mobileMode !== null
-                }
+                    [`mobile-${this.mobileMode}`]: this.mobileMode !== null,
+                },
             ]
         },
 
@@ -199,10 +185,12 @@ export default defineComponent({
         },
 
         /*
-        * Retrieves the next visible item index
-        */
+         * Retrieves the next visible item index
+         */
         prevItemIdx() {
-            if (!this.activeItem) { return null }
+            if (!this.activeItem) {
+                return null
+            }
             const idx = this.activeItem.index
             return this.getPrevItemIdx(idx)
         },
@@ -211,7 +199,9 @@ export default defineComponent({
          * Retrieves the previous visible item
          */
         prevItem() {
-            if (!this.activeItem) { return null }
+            if (!this.activeItem) {
+                return null
+            }
 
             let prevItem = null
             if (this.prevItemIdx !== null) {
@@ -231,14 +221,14 @@ export default defineComponent({
             return {
                 previous: {
                     disabled: !this.hasPrev,
-                    action: this.prev
+                    action: this.prev,
                 },
                 next: {
                     disabled: !this.hasNext,
-                    action: this.next
-                }
+                    action: this.next,
+                },
             }
-        }
+        },
     },
     methods: {
         /*
@@ -267,7 +257,7 @@ export default defineComponent({
             if (this.hasNext) {
                 this.activeId = this.nextItem!.uniqueValue
             }
-        }
-    }
+        },
+    },
 })
 </script>

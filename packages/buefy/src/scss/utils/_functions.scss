@@ -1,28 +1,28 @@
 @use 'sass:math';
-@use "sass:string";
+@use 'sass:string';
 
 // Helper function to replace characters in a string
 @function str-replace($string, $search, $replace: '') {
     $index: string.index($string, $search);
-    @return if($index,
+    @return if(
+        $index,
         string.slice($string, 1, $index - 1) + $replace +
-        str-replace(string.slice($string, $index +
-        string.length($search)), $search, $replace),
-        $string);
+            str-replace(string.slice($string, $index + string.length($search)), $search, $replace),
+        $string
+    );
 }
 
 // Encode svg function by http://codepen.io/jakob-e/pen/doMoML
-@function svg-encode($svg){
-      
+@function svg-encode($svg) {
     // Chunk up string in order to avoid "stack level too deep" error
-    $encoded:'';
+    $encoded: '';
     $slice: 2000;
     $index: 0;
     $loops: math.ceil(math.div(string.length($svg), $slice));
     @for $i from 1 through $loops {
         $chunk: string.slice($svg, $index, $index + $slice - 1);
         // Encode
-        $chunk: str-replace($chunk, '"', '\'');
+        $chunk: str-replace($chunk, '"', "'");
         $chunk: str-replace($chunk, '%', '%25');
         $chunk: str-replace($chunk, '#', '%23');
         $chunk: str-replace($chunk, '{', '%7B');
@@ -33,7 +33,7 @@
         $encoded: #{$encoded}#{$chunk};
         $index: $index + $slice;
     }
-    @return "data:image/svg+xml,#{$encoded}";
+    @return 'data:image/svg+xml,#{$encoded}';
 }
 
 @function checkmark($color) {
@@ -41,7 +41,7 @@
     $content: '<path style="fill:#{$color}" d="M 0.04038059,0.6267767 0.14644661,0.52071068 0.42928932,0.80355339 0.3232233,0.90961941 z M 0.21715729,0.80355339 0.85355339,0.16715729 0.95961941,0.2732233 0.3232233,0.90961941 z"></path>';
     $end: '</svg>';
 
-    @return svg-encode("#{$start}#{$content}#{$end}");
+    @return svg-encode('#{$start}#{$content}#{$end}');
 }
 
 @function indeterminate($color) {
@@ -49,5 +49,5 @@
     $content: '<rect style="fill:#{$color}" width="0.7" height="0.2" x=".15" y=".4"></rect>';
     $end: '</svg>';
 
-    @return svg-encode("#{$start}#{$content}#{$end}");
+    @return svg-encode('#{$start}#{$content}#{$end}');
 }

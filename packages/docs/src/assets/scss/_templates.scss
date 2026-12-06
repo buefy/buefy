@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 .documentation {
     position: relative;
@@ -44,7 +44,9 @@
             color: cv.getVar('text');
             text-decoration: none;
             max-width: 48%;
-            transition: border-color 0.15s, color 0.15s;
+            transition:
+                border-color 0.15s,
+                color 0.15s;
             &:hover {
                 border-color: cv.getVar('link');
                 color: cv.getVar('link');

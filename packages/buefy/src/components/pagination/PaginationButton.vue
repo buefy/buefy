@@ -9,8 +9,7 @@
         v-bind="$attrs"
         @click.prevent="page.click"
         :aria-label="page['aria-label']"
-        :aria-current="page.isCurrent || undefined"
-    >
+        :aria-current="page.isCurrent || undefined">
         <slot>{{ page.number }}</slot>
     </component>
 </template>
@@ -29,19 +28,22 @@ export default defineComponent({
     props: {
         page: {
             type: Object as PropType<PaginationPage>,
-            required: true
+            required: true,
         },
         tag: {
             type: [String, Object],
             default: 'a',
             validator: (value) => {
-                return typeof value === 'object' || config.defaultLinkTags.indexOf(value as string) >= 0
-            }
+                return (
+                    typeof value === 'object' ||
+                    config.defaultLinkTags.indexOf(value as string) >= 0
+                )
+            },
         },
         disabled: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     computed: {
         href() {
@@ -56,7 +58,7 @@ export default defineComponent({
         },
         disabledOrUndefined() {
             return this.isDisabled || undefined
-        }
-    }
+        },
+    },
 })
 </script>

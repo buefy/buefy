@@ -13,14 +13,14 @@ const defaultProps = {
         input: () => {},
         disabled: false,
         class: '',
-        'aria-label': ''
-    }
+        'aria-label': '',
+    },
 }
 
 describe('BPagination', () => {
     beforeEach(() => {
         wrapper = shallowMount(BPaginationButton, {
-            props: defaultProps
+            props: defaultProps,
         })
     })
 

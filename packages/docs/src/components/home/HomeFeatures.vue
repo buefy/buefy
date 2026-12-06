@@ -2,11 +2,7 @@
     <section class="features-section">
         <div class="container">
             <div class="features-grid">
-                <div
-                    v-for="feature in features"
-                    :key="feature.title"
-                    class="feature-card features"
-                >
+                <div v-for="feature in features" :key="feature.title" class="feature-card features">
                     <div class="card-icon">
                         <b-icon :icon="feature.icon" />
                     </div>
@@ -28,19 +24,22 @@ export default defineComponent({
     components: { BIcon },
     data() {
         return {
-            features
+            features,
         }
     },
     mounted() {
         this.$nextTick(() => {
             const featuresElements = document.querySelectorAll('.features')
             featuresElements.forEach((el, index) => {
-                setTimeout(() => {
-                    el.classList.add('reveal-animation')
-                }, 500 + index * 200)
+                setTimeout(
+                    () => {
+                        el.classList.add('reveal-animation')
+                    },
+                    500 + index * 200,
+                )
             })
         })
-    }
+    },
 })
 </script>
 

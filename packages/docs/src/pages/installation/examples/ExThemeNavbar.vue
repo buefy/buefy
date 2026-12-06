@@ -6,18 +6,15 @@
             </template>
             <template #end>
                 <b-navbar-item tag="div">
-                    <b-switch
-                        v-model="isDark"
-                        @update:model-value="onToggle"
-                    >
-                        Dark
-                    </b-switch>
+                    <b-switch v-model="isDark" @update:model-value="onToggle"> Dark </b-switch>
                 </b-navbar-item>
             </template>
         </b-navbar>
         <div class="section">
             <div class="container">
-                <p>Current theme: <strong>{{ isDark ? 'dark' : 'light' }}</strong></p>
+                <p>
+                    Current theme: <strong>{{ isDark ? 'dark' : 'light' }}</strong>
+                </p>
             </div>
         </div>
     </section>
@@ -33,7 +30,7 @@ export default defineComponent({
         const stored = localStorage.getItem('theme')
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         return {
-            isDark: stored === 'dark' || (!stored && prefersDark)
+            isDark: stored === 'dark' || (!stored && prefersDark),
         }
     },
     methods: {
@@ -41,7 +38,7 @@ export default defineComponent({
             const theme = isDark ? 'dark' : 'light'
             localStorage.setItem('theme', theme)
             document.documentElement.setAttribute('data-theme', theme)
-        }
-    }
+        },
+    },
 })
 </script>

@@ -5,11 +5,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Upload)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Upload as BUpload
-}
+export { Upload as BUpload }

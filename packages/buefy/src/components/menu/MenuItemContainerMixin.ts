@@ -6,18 +6,18 @@ export type IMenuItem = ComponentPublicInstance<
     {}, // P(rops)
     {}, // B (raw bindings)
     {
-        _isMenu?: boolean,
-        menuItems: IMenuItem[],
-        newExpanded: boolean,
+        _isMenu?: boolean
+        menuItems: IMenuItem[]
+        newExpanded: boolean
         newActive: boolean
     },
     {}, // C(omputed)
     {
-        appendMenuItem: (item: IMenuItem) => void,
+        appendMenuItem: (item: IMenuItem) => void
         removeMenuItem: (item: IMenuItem) => void
     }, // M(ethods)
     {
-        'update:modelValue': (_isActive: boolean) => boolean,
+        'update:modelValue': (_isActive: boolean) => boolean
         'update:expanded': (_isExpanded: boolean) => boolean
     } // E(mits)
 > & {
@@ -25,23 +25,26 @@ export type IMenuItem = ComponentPublicInstance<
     parent?: unknown
 }
 
-export type MenuItemContainer = Omit<ComponentPublicInstance<
-    {}, // P(rops)
-    {}, // B (raw bindings)
-    {
-        _isMenu?: boolean,
-        menuItems: IMenuItem[]
-    }, // D(ata)
-    {}, // C(omputed)
-    {
-        appendMenuItem: (item: IMenuItem) => void,
-        removeMenuItem: (item: IMenuItem) => void
-    }, // M(ethods)
-    {} // E(mits). note that this ends up with the following $emit signature:
-       //   $emit(event: string, ...args: any[])
-       // we have to omit $emit to make IMenuItem a subtype of MenuItemContainer
-       // this may not be intuitive, but here contravariance comes into play
->, '$emit'> & {
+export type MenuItemContainer = Omit<
+    ComponentPublicInstance<
+        {}, // P(rops)
+        {}, // B (raw bindings)
+        {
+            _isMenu?: boolean
+            menuItems: IMenuItem[]
+        }, // D(ata)
+        {}, // C(omputed)
+        {
+            appendMenuItem: (item: IMenuItem) => void
+            removeMenuItem: (item: IMenuItem) => void
+        }, // M(ethods)
+        {} // E(mits). note that this ends up with the following $emit signature:
+        //   $emit(event: string, ...args: any[])
+        // we have to omit $emit to make IMenuItem a subtype of MenuItemContainer
+        // this may not be intuitive, but here contravariance comes into play
+    >,
+    '$emit'
+> & {
     // injected field
     parent?: unknown
 }
@@ -50,12 +53,12 @@ export type MenuItemContainer = Omit<ComponentPublicInstance<
 export default defineComponent({
     provide() {
         return {
-            BMenuItemContainer: this
+            BMenuItemContainer: this,
         }
     },
     data() {
         return {
-            menuItems: [] as IMenuItem[]
+            menuItems: [] as IMenuItem[],
         }
     },
     methods: {
@@ -67,6 +70,6 @@ export default defineComponent({
             if (index !== -1) {
                 this.menuItems.splice(index, 1)
             }
-        }
-    }
+        },
+    },
 })

@@ -1,15 +1,17 @@
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 $icon-svg-width: 100% !default;
 $icon-svg-height: 100% !default;
 
 .#{iv.$class-prefix}icon {
-    @include cv.register-vars((
-        "icon-svg-width": #{$icon-svg-width},
-        "icon-svg-height": #{$icon-svg-height},
-    ))
+    @include cv.register-vars(
+        (
+            'icon-svg-width': #{$icon-svg-width},
+            'icon-svg-height': #{$icon-svg-height},
+        )
+    );
 }
 
 .#{iv.$class-prefix}icon {

@@ -3,9 +3,7 @@
         <div class="example-component">
             <b-field grouped group-multiline>
                 <div class="control">
-                    <b-switch v-model="progress"
-                        ><strong>Progress</strong></b-switch
-                    >
+                    <b-switch v-model="progress"><strong>Progress</strong></b-switch>
                 </div>
                 <b-field label="Type" label-position="on-border">
                     <b-select v-model="progressType" :disabled="!progress">
@@ -35,8 +33,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCarousel, BCarouselItem, BField, BSelect, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BCarousel, BCarouselItem, BField, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -49,14 +47,14 @@ export default defineComponent({
     data() {
         return {
             progress: true,
-            progressType: "is-primary",
+            progressType: 'is-primary',
             carousels: [
-                { title: "Slide 1", color: "grey" },
-                { title: "Slide 2", color: "dark" },
-                { title: "Slide 3", color: "primary" },
-                { title: "Slide 4", color: "info" },
+                { title: 'Slide 1', color: 'grey' },
+                { title: 'Slide 2', color: 'dark' },
+                { title: 'Slide 3', color: 'primary' },
+                { title: 'Slide 4', color: 'info' },
             ],
-        };
+        }
     },
-});
+})
 </script>

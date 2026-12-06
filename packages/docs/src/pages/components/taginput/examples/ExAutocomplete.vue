@@ -14,8 +14,7 @@
                 field="user.first_name"
                 icon="label"
                 placeholder="Add a tag"
-                @typing="getFilteredTags"
-            >
+                @typing="getFilteredTags">
             </b-taginput>
         </b-field>
         <pre style="max-height: 400px"><b>Tags:</b>{{ tags }}</pre>
@@ -23,9 +22,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import data from "@/data/sample.json";
-import { BField, BSwitch, BTaginput } from "buefy";
+import { defineComponent } from 'vue'
+import data from '@/data/sample.json'
+import { BField, BSwitch, BTaginput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -40,12 +39,12 @@ export default defineComponent({
             tags: [],
             allowNew: false,
             openOnFocus: false,
-        };
+        }
     },
     methods: {
         getFilteredTags(text: number | string | undefined) {
             if (text == null) {
-                return;
+                return
             }
             this.filteredTags = data.filter((option) => {
                 return (
@@ -53,9 +52,9 @@ export default defineComponent({
                         .toString()
                         .toLowerCase()
                         .indexOf(text.toString().toLowerCase()) >= 0
-                );
-            });
+                )
+            })
         },
     },
-});
+})
 </script>

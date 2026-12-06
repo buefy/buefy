@@ -11,7 +11,7 @@ describe('BSteps', () => {
     beforeEach(() => {
         wrapper = mount(BSteps, {
             props: {
-                modelValue: 1
+                modelValue: 1,
             },
             slots: {
                 // values must be specified to make the snapshot reproducible
@@ -20,11 +20,11 @@ describe('BSteps', () => {
                     <BStepItem value="14"></BStepItem>
                     <BStepItem value="16" :visible="false"></BStepItem>
                     <BStepItem value="18" :clickable="false"></BStepItem>
-                `
+                `,
             },
             global: {
-                components: { BStepItem }
-            }
+                components: { BStepItem },
+            },
         })
     })
 
@@ -63,9 +63,7 @@ describe('BSteps', () => {
 
         // Simulate v-model
         let emitted = wrapper.emitted<[number]>()['update:modelValue']
-        await wrapper.setProps(
-            { modelValue: emitted[emitted.length - 1][0] }
-        )
+        await wrapper.setProps({ modelValue: emitted[emitted.length - 1][0] })
 
         emitted = wrapper.emitted<[number]>()['update:modelValue']
 
@@ -81,9 +79,7 @@ describe('BSteps', () => {
 
         // Simulate v-model
         emitted = wrapper.emitted<[number]>()['update:modelValue']
-        await wrapper.setProps(
-            { modelValue: emitted[emitted.length - 1][0] }
-        )
+        await wrapper.setProps({ modelValue: emitted[emitted.length - 1][0] })
 
         emitted = wrapper.emitted<[number]>()['update:modelValue']
         expect(emitted.length).toBe(1) // To still be
@@ -95,9 +91,7 @@ describe('BSteps', () => {
 
         // Simulate v-model
         emitted = wrapper.emitted<[number]>()['update:modelValue']
-        await wrapper.setProps(
-            { modelValue: emitted[emitted.length - 1][0] }
-        )
+        await wrapper.setProps({ modelValue: emitted[emitted.length - 1][0] })
 
         emitted = wrapper.emitted<[number]>()['update:modelValue']
         expect(emitted.length).toBe(2)
@@ -133,7 +127,7 @@ describe('BSteps', () => {
             template: `
                 <BSteps>
                     <BStepItem v-for="s in steps" :key="s" :value="s" />
-                </BSteps>`
+                </BSteps>`,
         })
 
         const root = mount(WrapperComp)

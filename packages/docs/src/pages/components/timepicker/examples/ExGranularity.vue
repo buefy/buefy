@@ -4,14 +4,13 @@
             placeholder="Click to select"
             icon="clock"
             :incrementMinutes="minutesGranularity"
-            :incrementHours="hoursGranularity"
-        >
+            :incrementHours="hoursGranularity">
         </b-timepicker>
     </b-field>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BTimepicker } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BTimepicker } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -22,8 +21,8 @@ export default defineComponent({
         return {
             minutesGranularity: 15,
             hoursGranularity: 2,
-        };
+        }
     },
-});
+})
 </script>
 >

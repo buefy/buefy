@@ -5,14 +5,12 @@
         :title="isLight ? 'Switch to dark mode' : 'Switch to light mode'"
         :aria-label="isLight ? 'Switch to dark mode' : 'Switch to light mode'"
         type="button"
-        @click="toggle"
-    >
+        @click="toggle">
         <span class="toggle-track">
             <span class="toggle-thumb">
                 <b-icon
                     :icon="isLight ? 'white-balance-sunny' : 'moon-waning-crescent'"
-                    size="is-small"
-                />
+                    size="is-small" />
             </span>
         </span>
     </button>
@@ -27,14 +25,14 @@ export default defineComponent({
     components: { BIcon },
     data() {
         return {
-            isLight: useTheme().isLight
+            isLight: useTheme().isLight,
         }
     },
     methods: {
         toggle() {
             useTheme().toggleTheme()
-        }
-    }
+        },
+    },
 })
 </script>
 
@@ -87,13 +85,15 @@ export default defineComponent({
     border-radius: 50%;
     background: #fff;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s ease, background 0.2s ease;
-    color: #7957D5;
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+    color: #7957d5;
     flex-shrink: 0;
 
     .theme-toggle-btn.is-dark & {
         transform: translateX(24px);
-        background: #7957D5;
+        background: #7957d5;
         color: #fff;
     }
 }

@@ -17,7 +17,7 @@ export default defineComponent({
     name: 'Buefy',
     data() {
         return {
-            clipboard: null as Clipboard | null
+            clipboard: null as Clipboard | null,
         }
     },
     methods: {
@@ -26,7 +26,7 @@ export default defineComponent({
             this.clipboard && this.clipboard.destroy()
 
             this.clipboard = new Clipboard('.copy-code', {
-                target: (trigger) => trigger.parentElement!.parentElement!.querySelector('code')!
+                target: (trigger) => trigger.parentElement!.parentElement!.querySelector('code')!,
             })
 
             this.clipboard.on('success', () => {
@@ -36,10 +36,10 @@ export default defineComponent({
             this.clipboard.on('error', () => {
                 this.$buefy.toast.open({
                     message: 'Error while copying to clipboard :(',
-                    type: 'is-danger'
+                    type: 'is-danger',
                 })
             })
-        }
+        },
     },
     created() {
         // TODO: use vue3-progressbar?
@@ -66,10 +66,10 @@ export default defineComponent({
     },
     beforeRouteUpdate() {
         this.setupClipboardControls()
-    }
+    },
 })
 </script>
 
 <style lang="scss">
-    @use "./assets/scss/main.scss";
+@use './assets/scss/main.scss';
 </style>

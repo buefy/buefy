@@ -10,7 +10,7 @@ const DUMMY_COLUMN = {
     tdAttrs: () => ({}),
     getRootClasses: () => [],
     getRootStyle: () => undefined,
-    $slots: {}
+    $slots: {},
 } as const
 
 describe('BTableMobileSort', () => {

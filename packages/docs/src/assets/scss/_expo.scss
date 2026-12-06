@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 .expo {
     // --- Header strip ---
@@ -89,7 +89,7 @@
             transform: translateY(-3px);
         }
 
-        [data-theme="dark"] & {
+        [data-theme='dark'] & {
             background: var(--color-bg-raised);
         }
     }
@@ -104,7 +104,7 @@
         position: relative;
         aspect-ratio: 16 / 9;
         overflow: hidden;
-        background: linear-gradient(135deg, var(--color-bg-invert-card), #3D2D60);
+        background: linear-gradient(135deg, var(--color-bg-invert-card), #3d2d60);
     }
 
     .card-thumb {

@@ -32,6 +32,7 @@ See [#defe37960d284e6de81d3e273e1a18c33b12e2a5](https://github.com/buefy/buefy/c
 ## `v-model` binding changed
 
 Default `v-model` prop and event are changed,
+
 - prop: `value` &rightarrow; `modelValue`
 - event: `input` &rightarrow; `update:modelValue`
 
@@ -61,6 +62,7 @@ On Vue 3, setting a boolean attribute to `false` does not remove it, but `null` 
 This caused some components look disabled even if the flag is set `false`.
 I introduced computed values that become `true` or `undefined`, and associated them to boolean attributes instead.
 Here are related commits,
+
 - `Switch` ([#1a878a9f7b9851e610329d1f82208d8103505cb2](https://github.com/buefy/buefy/commit/1a878a9f7b9851e610329d1f82208d8103505cb2))
 - `Checkbox` ([#c8aad46a709e7f99bc061ba28f2e650c0be223ca](https://github.com/buefy/buefy/commit/c8aad46a709e7f99bc061ba28f2e650c0be223ca))
 - `Pagination` ([#403997b623792d530585bb24d7285c68881db505](https://github.com/buefy/buefy/commit/403997b623792d530585bb24d7285c68881db505))
@@ -82,6 +84,7 @@ On Vue 3, a [`render`](https://vuejs.org/api/options-rendering.html#render) func
 The second argument `props` of the global `h` API has been simplified; e.g., `staticClass` is merged to `class`, `on` is removed.
 
 See also,
+
 - [Section "on{EventName} binding"](#oneventname-binding)
 - [Vue's migration guide](https://v3-migration.vuejs.org/breaking-changes/render-function-api.html).
 - [`h` API on Vue 3](https://vuejs.org/api/render-function.html#h)
@@ -137,6 +140,7 @@ See also [Vue's API reference](https://vuejs.org/api/render-function.html#withdi
 ## Directive hooks are renamed
 
 Directives defined in Buefy had to be updated.
+
 - `trapFocus` ([#a18bf8d12d5245427473ad73d51bc7f72ac13a87](https://github.com/buefy/buefy/commit/a18bf8d12d5245427473ad73d51bc7f72ac13a87))
 - `clickOutside` ([#5bc62ffbeba831f60fe1b755b2e5fe7c5e25d3ed](https://github.com/buefy/buefy/commit/5bc62ffbeba831f60fe1b755b2e5fe7c5e25d3ed))
 
@@ -206,6 +210,7 @@ See [#bf6e9cd680298b1a8b572bdb1d742f9ac0eca769](https://github.com/buefy/buefy/c
 ## Head scratchers
 
 The following subtle errors made me scratch my head,
+
 - Component in `<option>`'s `value`.
   On Vue 3, binding the `value` attribute of an `<option>` element to a component instance crashes.
   This affected `TableMobileSort` used in `Table`, because it listed `<option>` elements whose `value`s are bound to individual component instances.

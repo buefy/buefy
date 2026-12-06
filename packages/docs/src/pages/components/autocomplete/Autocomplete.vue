@@ -1,26 +1,14 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode"/>
+        <Example :component="ExSimple" :code="ExSimpleCode" />
 
-        <Example
-            :component="ExObjArray"
-            :code="ExObjArrayCode"
-            title="Object array"
-        />
+        <Example :component="ExObjArray" :code="ExObjArrayCode" title="Object array" />
 
-        <Example
-            :component="ExHeader"
-            :code="ExHeaderCode"
-            title="Header"
-        >
+        <Example :component="ExHeader" :code="ExHeaderCode" title="Header">
             <p>You can add your custom header to the autocomplete.</p>
         </Example>
 
-        <Example
-            :component="ExFooter"
-            :code="ExFooterCode"
-            title="Footer"
-        >
+        <Example :component="ExFooter" :code="ExFooterCode" title="Footer">
             <div class="tags has-addons">
                 <span class="tag is-success">Since</span>
                 <span class="tag is-info">0.7.6</span>
@@ -28,11 +16,7 @@
             <p>You can add your custom footer to the autocomplete.</p>
         </Example>
 
-        <Example
-            :component="ExGroups"
-            :code="ExGroupsCode"
-            title="Groups"
-        >
+        <Example :component="ExGroups" :code="ExGroupsCode" title="Groups">
             <div class="tags has-addons">
                 <span class="tag is-success">Since</span>
                 <span class="tag is-info">0.9.2</span>
@@ -40,11 +24,7 @@
             <p>You can show options by groups</p>
         </Example>
 
-        <Example
-            :component="ExKeepFirst"
-            :code="ExKeepFirstCode"
-            title="Keep First"
-        >
+        <Example :component="ExKeepFirst" :code="ExKeepFirstCode" title="Keep First">
             <div class="tags has-addons">
                 <span class="tag is-success">Since</span>
                 <span class="tag is-info">0.9.9</span>
@@ -62,27 +42,30 @@
         <Example
             :component="ExCustomAsync"
             :code="ExCustomAsyncCode"
-            title="Async with custom template"
-        >
+            title="Async with custom template">
             <p>You can have a custom template by adding a scoped slot to it.</p>
-            <p><small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small>.</p>
+            <p>
+                <small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small
+                >.
+            </p>
         </Example>
 
         <Example
             :component="ExInfiniteScroll"
             :code="ExInfiniteScrollCode"
-            title="Async with infinite scroll"
-        >
+            title="Async with infinite scroll">
             <p>
                 With <code>check-infinite-scroll</code> and <code>infinite-scroll</code> event you
                 can listen to the end of the scroll list to implement an infinite scroll strategy.
             </p>
             <p>
-            <small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small>.</p>
+                <small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small
+                >.
+            </p>
         </Example>
 
-        <ApiView :data="api"/>
-        <VariablesView :data="variables"/>
+        <ApiView :data="api" />
+        <VariablesView :data="variables" />
     </div>
 </template>
 
@@ -125,7 +108,7 @@ export default defineComponent({
     components: {
         ApiView,
         Example,
-        VariablesView
+        VariablesView,
     },
     data() {
         return {
@@ -139,7 +122,7 @@ export default defineComponent({
                 ExCustomAsync,
                 ExInfiniteScroll,
                 ExGroups,
-                ExKeepFirst
+                ExKeepFirst,
             }),
             ExSimpleCode,
             ExObjArrayCode,
@@ -148,8 +131,8 @@ export default defineComponent({
             ExCustomAsyncCode,
             ExInfiniteScrollCode,
             ExGroupsCode,
-            ExKeepFirstCode
+            ExKeepFirstCode,
         }
-    }
+    },
 })
 </script>

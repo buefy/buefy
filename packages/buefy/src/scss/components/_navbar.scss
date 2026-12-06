@@ -1,6 +1,6 @@
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/components/navbar" as navbar;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/components/navbar' as navbar;
 
 .#{iv.$class-prefix}navbar {
     &.has-navbar-centered {

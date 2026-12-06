@@ -23,9 +23,9 @@ describe('BTable', () => {
                 { label: 'default', width: '100px' },
                 { label: 'pecent', width: '50%' },
                 { label: 'fixed_num', width: 100 },
-                { label: 'fixed_str', width: '100' }
-            ]
-        }
+                { label: 'fixed_str', width: '100' },
+            ],
+        },
     })
 
     it('is called', () => {
@@ -43,9 +43,9 @@ describe('BTable', () => {
                     field: 'id',
                     label: 'ID',
                     width: '40',
-                    numeric: true
-                }
-            ]
+                    numeric: true,
+                },
+            ],
         })
         // Don't show if no searchable column
         expect(wrapper.vm.hasSearchablenewColumns).toBe(false)
@@ -57,9 +57,9 @@ describe('BTable', () => {
                     label: 'ID',
                     width: '40',
                     numeric: true,
-                    searchable: true
-                }
-            ]
+                    searchable: true,
+                },
+            ],
         })
         expect(wrapper.vm.hasSearchablenewColumns).toBe(true)
     })
@@ -93,13 +93,13 @@ describe('BTable', () => {
                     columns: [
                         { label: 'ID', field: 'id', width: 40, sticky: true },
                         { label: 'Name', field: 'name' },
-                        { label: 'Date', field: 'date', width: 60, sticky: true }
+                        { label: 'Date', field: 'date', width: 60, sticky: true },
                     ],
-                    data: [{ id: 1, name: 'Jesse', date: '2016/10/15' }]
+                    data: [{ id: 1, name: 'Jesse', date: '2016/10/15' }],
                 },
                 // body cells render through `<b-slot-component tag="td">`;
                 // un-stub it so the real `<td>` (and its style) renders.
-                global: { stubs: { BSlotComponent: false } }
+                global: { stubs: { BSlotComponent: false } },
             })
 
             const headerSticky = stickyWrapper.findAll('thead th.is-sticky')
@@ -119,11 +119,9 @@ describe('BTable', () => {
                     checkable: true,
                     stickyCheckbox: true,
                     checkboxPosition: 'left',
-                    columns: [
-                        { label: 'ID', field: 'id', width: 40, sticky: true }
-                    ],
-                    data: [{ id: 1 }]
-                }
+                    columns: [{ label: 'ID', field: 'id', width: 40, sticky: true }],
+                    data: [{ id: 1 }],
+                },
             })
 
             const headerSticky = stickyWrapper.find('thead th.is-sticky:not(.checkbox-cell)')
@@ -133,11 +131,9 @@ describe('BTable', () => {
         it('falls back to left: 0px for a sticky column with no resolvable width', () => {
             const stickyWrapper = shallowMount(BTable, {
                 props: {
-                    columns: [
-                        { label: 'Name', field: 'name', sticky: true }
-                    ],
-                    data: [{ name: 'Jesse' }]
-                }
+                    columns: [{ label: 'Name', field: 'name', sticky: true }],
+                    data: [{ name: 'Jesse' }],
+                },
             })
 
             const headerSticky = stickyWrapper.find('thead th.is-sticky')
@@ -151,17 +147,17 @@ describe('BTable', () => {
             { id: 2, name: 'John' },
             { id: 3, name: 'Tina' },
             { id: 4, name: 'Anne' },
-            { id: 5, name: 'Clarence' }
+            { id: 5, name: 'Clarence' },
         ]
         beforeEach(() => {
             wrapper = shallowMount(BTable, {
                 props: {
                     columns: [
                         { label: 'ID', field: 'id' },
-                        { label: 'Name', field: 'name' }
+                        { label: 'Name', field: 'name' },
                     ],
-                    data
-                }
+                    data,
+                },
             })
         })
 
@@ -171,14 +167,14 @@ describe('BTable', () => {
 
         it('unselected( column-row-key )', async () => {
             await wrapper.setProps({
-                customRowKey: 'id'
+                customRowKey: 'id',
             })
             expect(wrapper.findAll('tbody tr.is-selected')).toHaveLength(0)
         })
 
         it('compare by instance itself', async () => {
             await wrapper.setProps({
-                selected: data[0]
+                selected: data[0],
             })
             const rows = wrapper.findAll('tbody tr')
             expect(rows[0].classes()).toContain('is-selected')
@@ -188,7 +184,12 @@ describe('BTable', () => {
             beforeEach(async () => {
                 // paginating makes visibleData a plain slice of reactive rows, whose indexOf
                 // (unlike a reactive array's) does not fall back to raw-object matching
-                await wrapper.setProps({ selected: data[2], focusable: true, paginated: true, perPage: 4 })
+                await wrapper.setProps({
+                    selected: data[2],
+                    focusable: true,
+                    paginated: true,
+                    perPage: 4,
+                })
             })
 
             it('holds reactive visible rows while selected is the raw object', () => {
@@ -222,7 +223,7 @@ describe('BTable', () => {
         it('target data and key match', async () => {
             await wrapper.setProps({
                 selected: data[1],
-                customRowKey: 'id'
+                customRowKey: 'id',
             })
             const rows = wrapper.findAll('tbody tr')
             expect(rows[1].classes()).toContain('is-selected')
@@ -231,13 +232,13 @@ describe('BTable', () => {
         it('clear data', async () => {
             await wrapper.setProps({
                 selected: data[0],
-                customRowKey: 'id'
+                customRowKey: 'id',
             })
             const rows = wrapper.findAll('tbody tr')
             expect(rows[0].classes()).toContain('is-selected')
 
             await wrapper.setProps({
-                selected: undefined
+                selected: undefined,
             })
             expect(wrapper.findAll('tbody tr.is-selected')).toHaveLength(0)
         })
@@ -249,7 +250,7 @@ describe('BTable', () => {
             { id: 2, name: 'João' },
             { id: 3, name: 'Tina' },
             { id: 4, name: 'Anne' },
-            { id: 5, name: 'Clarence' }
+            { id: 5, name: 'Clarence' },
         ]
         let headRows: DOMWrapper<Element>[]
         let bodyRows: DOMWrapper<Element>[]
@@ -260,10 +261,10 @@ describe('BTable', () => {
                 props: {
                     columns: [
                         { label: 'ID', field: 'id', numeric: true },
-                        { label: 'Name', field: 'name', searchable: true }
+                        { label: 'Name', field: 'name', searchable: true },
                     ],
-                    data
-                }
+                    data,
+                },
             })
             headRows = wrapper.findAll('thead tr')
             bodyRows = wrapper.findAll('tbody tr')
@@ -278,9 +279,7 @@ describe('BTable', () => {
             const filterCells = headRows[1].findAll('.th-wrap')
 
             expect(filterCells[0].element).toBeEmptyDOMElement() // ID column is not searchable
-            expect(
-                filterCells[1].findComponent(BInput).exists()
-            ).toBe(true) // Name column is searchable
+            expect(filterCells[1].findComponent(BInput).exists()).toBe(true) // Name column is searchable
         })
 
         it('displays all data', () => {
@@ -314,10 +313,7 @@ describe('BTable', () => {
         it('displays filtered data when searching and updating data', async () => {
             searchInput.vm.$emit('update:modelValue', 'J')
             await wrapper.setProps({
-                data: [
-                    ...data,
-                    { id: 6, name: 'Justin' }
-                ]
+                data: [...data, { id: 6, name: 'Justin' }],
             })
             bodyRows = wrapper.findAll('tbody tr')
 
@@ -327,7 +323,7 @@ describe('BTable', () => {
         it('debounce search filtering when debounce-search is defined', async () => {
             vi.useFakeTimers()
             await wrapper.setProps({
-                debounceSearch: 1000
+                debounceSearch: 1000,
             })
             for (let i = 0; i < 10; i++) {
                 searchInput.vm.$emit('update:modelValue', 'J'.repeat(10 - i))
@@ -351,20 +347,20 @@ describe('BTable', () => {
             { id: 2, name: 'João' },
             { id: 3, name: 'Tina' },
             { id: 4, name: 'Anne' },
-            { id: 5, name: 'Clarence' }
+            { id: 5, name: 'Clarence' },
         ]
         const columnsData = [
             {
                 field: 'id',
                 label: 'ID',
                 numeric: true,
-                sortable: true
+                sortable: true,
             },
             {
                 field: 'name',
                 label: 'Name',
-                sortable: true
-            }
+                sortable: true,
+            },
         ]
         let columns: ITableColumn[]
 
@@ -372,8 +368,8 @@ describe('BTable', () => {
             wrapper = shallowMount(BTable, {
                 props: {
                     columns: columnsData,
-                    data
-                }
+                    data,
+                },
             })
             // columnsData is transformed into newColumns with new objects
             columns = wrapper.vm.newColumns
@@ -392,9 +388,7 @@ describe('BTable', () => {
         })
 
         it('should be able to sort by Name', () => {
-            const sorted = [
-                data[3], data[4], data[0], data[1], data[2]
-            ]
+            const sorted = [data[3], data[4], data[0], data[1], data[2]]
             wrapper.vm.sort(columns[1])
             expect(toRaw(wrapper.vm.currentSortColumn)).toBe(toRaw(columns[1]))
             expect(wrapper.vm.isAsc).toBe(true)
@@ -413,24 +407,24 @@ describe('BTable', () => {
             { id: 2, name: 'João', age: 22 },
             { id: 3, name: 'Tina', age: 22 },
             { id: 4, name: 'Anne', age: 23 },
-            { id: 5, name: 'Clarence', age: 22 }
+            { id: 5, name: 'Clarence', age: 22 },
         ]
         const columnsData = [
             {
                 field: 'id',
-                label: 'ID'
+                label: 'ID',
             },
             {
                 field: 'name',
                 label: 'Name',
-                sortable: true
+                sortable: true,
             },
             {
                 field: 'age',
                 label: 'Age',
                 numeric: true,
-                sortable: true
-            }
+                sortable: true,
+            },
         ]
         let columns: ITableColumn[]
 
@@ -439,8 +433,8 @@ describe('BTable', () => {
                 props: {
                     columns: columnsData,
                     data,
-                    sortMultiple: true
-                }
+                    sortMultiple: true,
+                },
             })
             // columnsData is transformed into newColumns with new objects
             columns = wrapper.vm.newColumns
@@ -451,29 +445,23 @@ describe('BTable', () => {
             wrapper.vm.sort(columns[1])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'age', order: 'asc' },
-                { field: 'name', order: 'asc' }
+                { field: 'name', order: 'asc' },
             ])
-            expect(wrapper.vm.visibleData).toEqual([
-                data[4], data[1], data[2], data[3], data[0]
-            ])
+            expect(wrapper.vm.visibleData).toEqual([data[4], data[1], data[2], data[3], data[0]])
             // toggles age
             wrapper.vm.sort(columns[2])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'age', order: 'desc' },
-                { field: 'name', order: 'asc' }
+                { field: 'name', order: 'asc' },
             ])
-            expect(wrapper.vm.visibleData).toEqual([
-                data[3], data[0], data[4], data[1], data[2]
-            ])
+            expect(wrapper.vm.visibleData).toEqual([data[3], data[0], data[4], data[1], data[2]])
             // toggles name
             wrapper.vm.sort(columns[1])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'age', order: 'desc' },
-                { field: 'name', order: 'desc' }
+                { field: 'name', order: 'desc' },
             ])
-            expect(wrapper.vm.visibleData).toEqual([
-                data[0], data[3], data[2], data[1], data[4]
-            ])
+            expect(wrapper.vm.visibleData).toEqual([data[0], data[3], data[2], data[1], data[4]])
         })
     })
 
@@ -482,7 +470,7 @@ describe('BTable', () => {
         const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
         const data = weekdays.map((day, i) => ({
             id: i + 1,
-            day
+            day,
         }))
         const customSort = vi.fn((a, b, isAsc) => {
             const ord = weekdays.indexOf(a.day) - weekdays.indexOf(b.day)
@@ -492,14 +480,14 @@ describe('BTable', () => {
             {
                 field: 'id',
                 label: 'ID',
-                numeric: true
+                numeric: true,
             },
             {
                 field: 'day',
                 label: 'Day',
                 sortable: true,
-                customSort
-            }
+                customSort,
+            },
         ]
         let columns: ITableColumn[]
 
@@ -507,8 +495,8 @@ describe('BTable', () => {
             wrapper = shallowMount(BTable, {
                 props: {
                     columns: columnsData,
-                    data
-                }
+                    data,
+                },
             })
             // columnsData is transformed into newColumns with new objects
             columns = wrapper.vm.newColumns
@@ -542,7 +530,7 @@ describe('BTable', () => {
             { id: 4, day: 'Wed', fee: 12 },
             { id: 5, day: 'Thu', fee: 12 },
             { id: 6, day: 'Fri', fee: 12 },
-            { id: 7, day: 'Sat', fee: 15 }
+            { id: 7, day: 'Sat', fee: 15 },
         ]
         const dayCustomSort = vi.fn((a, b, isAsc) => {
             const ord = weekdays.indexOf(a.day) - weekdays.indexOf(b.day)
@@ -556,20 +544,20 @@ describe('BTable', () => {
             {
                 field: 'id',
                 label: 'ID',
-                numeric: true
+                numeric: true,
             },
             {
                 field: 'day',
                 label: 'Day',
                 sortable: true,
-                customSort: dayCustomSort
+                customSort: dayCustomSort,
             },
             {
                 field: 'fee',
                 label: 'Fee',
                 sortable: true,
-                customSort: feeCustomSort
-            }
+                customSort: feeCustomSort,
+            },
         ]
         let columns: ITableColumn[]
 
@@ -578,8 +566,8 @@ describe('BTable', () => {
                 props: {
                     columns: columnsData,
                     data,
-                    sortMultiple: true
-                }
+                    sortMultiple: true,
+                },
             })
             columns = wrapper.vm.newColumns
         })
@@ -594,10 +582,16 @@ describe('BTable', () => {
             wrapper.vm.sort(columns[1])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'fee', order: 'asc', customSort: feeCustomSort },
-                { field: 'day', order: 'asc', customSort: dayCustomSort }
+                { field: 'day', order: 'asc', customSort: dayCustomSort },
             ])
             expect(wrapper.vm.visibleData).toEqual([
-                data[0], data[6], data[1], data[2], data[3], data[4], data[5]
+                data[0],
+                data[6],
+                data[1],
+                data[2],
+                data[3],
+                data[4],
+                data[5],
             ])
             expect(feeCustomSort).toHaveBeenCalled()
             expect(dayCustomSort).toHaveBeenCalled()
@@ -605,19 +599,31 @@ describe('BTable', () => {
             wrapper.vm.sort(columns[2])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'fee', order: 'desc', customSort: feeCustomSort },
-                { field: 'day', order: 'asc', customSort: dayCustomSort }
+                { field: 'day', order: 'asc', customSort: dayCustomSort },
             ])
             expect(wrapper.vm.visibleData).toEqual([
-                data[1], data[2], data[3], data[4], data[5], data[0], data[6]
+                data[1],
+                data[2],
+                data[3],
+                data[4],
+                data[5],
+                data[0],
+                data[6],
             ])
             // toggles day
             wrapper.vm.sort(columns[1])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'fee', order: 'desc', customSort: feeCustomSort },
-                { field: 'day', order: 'desc', customSort: dayCustomSort }
+                { field: 'day', order: 'desc', customSort: dayCustomSort },
             ])
             expect(wrapper.vm.visibleData).toEqual([
-                data[5], data[4], data[3], data[2], data[1], data[6], data[0]
+                data[5],
+                data[4],
+                data[3],
+                data[2],
+                data[1],
+                data[6],
+                data[0],
             ])
         })
 
@@ -627,18 +633,30 @@ describe('BTable', () => {
             wrapper.vm.sort(columns[1]) // day → descending order
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
                 { field: 'fee', order: 'asc', customSort: feeCustomSort },
-                { field: 'day', order: 'desc', customSort: dayCustomSort }
+                { field: 'day', order: 'desc', customSort: dayCustomSort },
             ])
             expect(wrapper.vm.visibleData).toEqual([
-                data[6], data[0], data[5], data[4], data[3], data[2], data[1]
+                data[6],
+                data[0],
+                data[5],
+                data[4],
+                data[3],
+                data[2],
+                data[1],
             ])
             // removes fee
             wrapper.vm.removeSortingPriority(columns[2])
             expect(wrapper.vm.sortMultipleDataLocal).toEqual([
-                { field: 'day', order: 'desc', customSort: dayCustomSort }
+                { field: 'day', order: 'desc', customSort: dayCustomSort },
             ])
             expect(wrapper.vm.visibleData).toEqual([
-                data[6], data[5], data[4], data[3], data[2], data[1], data[0]
+                data[6],
+                data[5],
+                data[4],
+                data[3],
+                data[2],
+                data[1],
+                data[0],
             ])
         })
     })
@@ -647,16 +665,16 @@ describe('BTable', () => {
         const data = [
             { id: 1, name: 'Jesse' },
             { id: 2, name: 'John' },
-            { id: 3, name: 'Tina' }
+            { id: 3, name: 'Tina' },
         ]
         const columns = [
             { label: 'ID', field: 'id' },
-            { label: 'Name', field: 'name' }
+            { label: 'Name', field: 'name' },
         ]
 
         beforeEach(() => {
             wrapper = shallowMount(BTable, {
-                props: { columns, data, checkable: true }
+                props: { columns, data, checkable: true },
             })
         })
 
@@ -689,7 +707,7 @@ describe('BTable', () => {
 
         it('respects isRowCheckable when checking all', async () => {
             await wrapper.setProps({
-                isRowCheckable: (row: { id: number }) => row.id !== 2
+                isRowCheckable: (row: { id: number }) => row.id !== 2,
             })
             wrapper.vm.checkAll()
             expect(wrapper.vm.newCheckedRows).toEqual([data[0], data[2]])
@@ -699,16 +717,16 @@ describe('BTable', () => {
     describe('Detailed rows', () => {
         const data = [
             { id: 1, name: 'Jesse' },
-            { id: 2, name: 'John' }
+            { id: 2, name: 'John' },
         ]
         const columns = [
             { label: 'ID', field: 'id' },
-            { label: 'Name', field: 'name' }
+            { label: 'Name', field: 'name' },
         ]
 
         beforeEach(() => {
             wrapper = shallowMount(BTable, {
-                props: { columns, data, detailed: true, detailKey: 'id' }
+                props: { columns, data, detailed: true, detailKey: 'id' },
             })
         })
 
@@ -739,16 +757,16 @@ describe('BTable', () => {
     describe('Draggable rows', () => {
         const data = [
             { id: 1, name: 'Jesse' },
-            { id: 2, name: 'John' }
+            { id: 2, name: 'John' },
         ]
         const columns = [
             { label: 'ID', field: 'id' },
-            { label: 'Name', field: 'name' }
+            { label: 'Name', field: 'name' },
         ]
 
         beforeEach(() => {
             wrapper = shallowMount(BTable, {
-                props: { columns, data, draggable: true }
+                props: { columns, data, draggable: true },
             })
         })
 
@@ -786,17 +804,15 @@ describe('BTable', () => {
     })
 
     describe('Draggable columns', () => {
-        const data = [
-            { id: 1, name: 'Jesse' }
-        ]
+        const data = [{ id: 1, name: 'Jesse' }]
         const columns = [
             { label: 'ID', field: 'id' },
-            { label: 'Name', field: 'name' }
+            { label: 'Name', field: 'name' },
         ]
 
         beforeEach(() => {
             wrapper = shallowMount(BTable, {
-                props: { columns, data, draggableColumn: true }
+                props: { columns, data, draggableColumn: true },
             })
         })
 
@@ -841,16 +857,16 @@ describe('BTable', () => {
             { id: 2, name: 'John' },
             { id: 3, name: 'Tina' },
             { id: 4, name: 'Anne' },
-            { id: 5, name: 'Clarence' }
+            { id: 5, name: 'Clarence' },
         ]
         const columns = [
             { label: 'ID', field: 'id' },
-            { label: 'Name', field: 'name' }
+            { label: 'Name', field: 'name' },
         ]
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
@@ -860,8 +876,8 @@ describe('BTable', () => {
                     paginated: true,
                     paginationPosition: 'both',
                     columns,
-                    data
-                }
+                    data,
+                },
             })
 
             const root = wrapper.find('div.b-table')
@@ -888,8 +904,8 @@ describe('BTable', () => {
                     paginated: true,
                     paginationPosition: 'both',
                     columns,
-                    data
-                }
+                    data,
+                },
             })
 
             const root = wrapper.find('div.b-table')

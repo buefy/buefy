@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/initial-variables" as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
 
 .#{iv.$class-prefix}select {
     select {
@@ -10,7 +10,7 @@
 
         padding-right: 2.5em;
         option {
-            padding: cv.getVar("control-padding-vertical") cv.getVar("control-padding-horizontal");
+            padding: cv.getVar('control-padding-vertical') cv.getVar('control-padding-horizontal');
         }
 
         &[disabled] {
@@ -20,11 +20,11 @@
         }
     }
     &.is-empty select {
-        color: cv.getRgbaVar("grey", 0.7);
+        color: cv.getRgbaVar('grey', 0.7);
     }
     // fix Bulma 0.8.2
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
-        right: calc((2.5em * 0.5) - .5em);
+        right: calc((2.5em * 0.5) - 0.5em);
     }
 }

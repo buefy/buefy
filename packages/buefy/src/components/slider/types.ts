@@ -6,10 +6,10 @@ import type { ComponentPublicInstance } from 'vue'
 // Interface that `Slider` is supposed to implement.
 export type ISlider = ComponentPublicInstance<
     {
-        disabled: boolean,
-        min: number,
-        max: number,
-        step: number,
+        disabled: boolean
+        min: number
+        max: number
+        step: number
         precision: number
     }, // P(rops)
     {}, // B (raw bindings)
@@ -18,7 +18,7 @@ export type ISlider = ComponentPublicInstance<
     }, // D(ata)
     {}, // C(omputed)
     {
-        sliderSize: () => number,
+        sliderSize: () => number
         emitValue: (event: 'change' | 'dragging' | 'update:modelValue') => void
     } // M(ethods)
 >
@@ -28,7 +28,7 @@ export type ISlider = ComponentPublicInstance<
 export const DISPLAY_FORMATS = ['raw', 'percent'] as const
 
 // type of the `format` prop
-export type DisplayFormat = typeof DISPLAY_FORMATS[number]
+export type DisplayFormat = (typeof DISPLAY_FORMATS)[number]
 
 // type of the `customFormatter` prop
 export type CustomFormatter = (value: number) => string

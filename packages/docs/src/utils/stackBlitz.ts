@@ -29,23 +29,27 @@ const count = ref(0)
         description: 'Buefy + Nuxt 3 example',
         template: 'node',
         files: {
-            'package.json': JSON.stringify({
-                name: 'buefy-nuxt3',
-                private: true,
-                type: 'module',
-                scripts: {
-                    dev: 'nuxt dev',
-                    build: 'nuxt build',
-                    generate: 'nuxt generate',
-                    preview: 'nuxt preview'
+            'package.json': JSON.stringify(
+                {
+                    name: 'buefy-nuxt3',
+                    private: true,
+                    type: 'module',
+                    scripts: {
+                        dev: 'nuxt dev',
+                        build: 'nuxt build',
+                        generate: 'nuxt generate',
+                        preview: 'nuxt preview',
+                    },
+                    dependencies: {
+                        nuxt: '^3.13.0',
+                        buefy: '^3.0.7',
+                        '@mdi/font': '^7.4.47',
+                        '@fortawesome/fontawesome-free': '^6.7.2',
+                    },
                 },
-                dependencies: {
-                    nuxt: '^3.13.0',
-                    buefy: '^3.0.7',
-                    '@mdi/font': '^7.4.47',
-                    '@fortawesome/fontawesome-free': '^6.7.2'
-                }
-            }, null, 2),
+                null,
+                2,
+            ),
             'nuxt.config.ts': [
                 'export default defineNuxtConfig({',
                 '    css: [',
@@ -53,7 +57,7 @@ const count = ref(0)
                 "        '@fortawesome/fontawesome-free/css/all.css'",
                 '    ],',
                 "    compatibilityDate: '2025-01-01'",
-                '})'
+                '})',
             ].join('\n'),
             'app.vue': appVue,
             'plugins/buefy.ts': [
@@ -62,10 +66,10 @@ const count = ref(0)
                 '',
                 'export default defineNuxtPlugin((nuxtApp) => {',
                 '    nuxtApp.vueApp.use(Buefy)',
-                '})'
+                '})',
             ].join('\n'),
-            '.npmrc': 'shamefully-hoist=true\n'
-        }
+            '.npmrc': 'shamefully-hoist=true\n',
+        },
     }
 }
 
@@ -80,7 +84,7 @@ export function createCustomVueProject(exampleCode: string, exampleTitle: string
             'vite.config.js': viteConfig,
             'src/main.js': mainJs,
             'src/App.vue': exampleCode,
-            'src/styles/buefy.scss': buefySass
-        }
+            'src/styles/buefy.scss': buefySass,
+        },
     }
 }

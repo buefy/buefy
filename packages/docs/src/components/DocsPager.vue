@@ -1,13 +1,6 @@
 <template>
-    <nav
-        v-if="prevPage || nextPage"
-        class="docs-pager"
-    >
-        <router-link
-            v-if="prevPage"
-            :to="prevPage.path"
-            class="docs-pager-btn docs-pager-prev"
-        >
+    <nav v-if="prevPage || nextPage" class="docs-pager">
+        <router-link v-if="prevPage" :to="prevPage.path" class="docs-pager-btn docs-pager-prev">
             <b-icon icon="chevron-left" />
             <span class="docs-pager-label">
                 <span class="docs-pager-direction">Previous</span>
@@ -16,11 +9,7 @@
         </router-link>
         <span v-else />
 
-        <router-link
-            v-if="nextPage"
-            :to="nextPage.path"
-            class="docs-pager-btn docs-pager-next"
-        >
+        <router-link v-if="nextPage" :to="nextPage.path" class="docs-pager-btn docs-pager-next">
             <span class="docs-pager-label">
                 <span class="docs-pager-direction">Next</span>
                 <span class="docs-pager-title">{{ nextPage.title }}</span>
@@ -66,8 +55,8 @@ export default defineComponent({
     props: {
         menu: {
             type: Array as () => PageTree[],
-            default: () => []
-        }
+            default: () => [],
+        },
     },
     computed: {
         flatPages(): Route[] {
@@ -78,16 +67,12 @@ export default defineComponent({
             return this.flatPages.findIndex((p) => p.path === currentPath)
         },
         prevPage(): Route | null {
-            return this.currentIndex > 0
-                ? this.flatPages[this.currentIndex - 1]
-                : null
+            return this.currentIndex > 0 ? this.flatPages[this.currentIndex - 1] : null
         },
         nextPage(): Route | null {
             const idx = this.currentIndex
-            return idx >= 0 && idx < this.flatPages.length - 1
-                ? this.flatPages[idx + 1]
-                : null
-        }
-    }
+            return idx >= 0 && idx < this.flatPages.length - 1 ? this.flatPages[idx + 1] : null
+        },
+    },
 })
 </script>

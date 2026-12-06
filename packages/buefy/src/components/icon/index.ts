@@ -7,21 +7,19 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Icon)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Icon as BIcon
-}
+export { Icon as BIcon }
 
 export type {
     IconAlias,
     SvgIconAlias,
     ComponentIconAlias,
     CssIconAlias,
-    IconAliases
+    IconAliases,
 } from '../../utils/config'
 
 export { resolveAlias, getIconAliases } from '../../utils/iconAliases'

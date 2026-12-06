@@ -1,7 +1,7 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/mixins" as mixins;
-@use "bulma/sass/utilities/extends";
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/mixins' as mixins;
+@use 'bulma/sass/utilities/extends';
 
 .#{iv.$class-prefix}modal {
     &.is-embedded {

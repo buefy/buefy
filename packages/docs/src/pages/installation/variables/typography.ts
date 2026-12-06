@@ -22,16 +22,48 @@ export const fontWeightVariables = [
 ]
 
 export const fontFamilyVariables = [
-    { css: '<code>--bulma-family-sans-serif</code>', name: 'Body / UI sans-serif stack', default: 'BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", …' },
-    { css: '<code>--bulma-family-monospace</code>', name: 'Code / mono stack', default: 'monospace' },
-    { css: '<code>--bulma-family-primary</code>', name: 'Primary font (same as sans-serif)', default: 'var(--bulma-family-sans-serif)' },
-    { css: '<code>--bulma-family-code</code>', name: 'Code font (same as monospace)', default: 'var(--bulma-family-monospace)' },
+    {
+        css: '<code>--bulma-family-sans-serif</code>',
+        name: 'Body / UI sans-serif stack',
+        default: 'BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", …',
+    },
+    {
+        css: '<code>--bulma-family-monospace</code>',
+        name: 'Code / mono stack',
+        default: 'monospace',
+    },
+    {
+        css: '<code>--bulma-family-primary</code>',
+        name: 'Primary font (same as sans-serif)',
+        default: 'var(--bulma-family-sans-serif)',
+    },
+    {
+        css: '<code>--bulma-family-code</code>',
+        name: 'Code font (same as monospace)',
+        default: 'var(--bulma-family-monospace)',
+    },
 ]
 
 export const lineHeightVariables = [
     { css: '<code>--bulma-line-height</code>', name: 'Default body line-height', default: '1.5' },
-    { css: '<code>--bulma-body-line-height</code>', name: 'Explicit body line-height', default: '1.5' },
-    { css: '<code>--bulma-title-line-height</code>', name: 'Title / heading line-height', default: '1.125' },
-    { css: '<code>--bulma-subtitle-line-height</code>', name: 'Subtitle line-height', default: '1.25' },
-    { css: '<code>--bulma-content-line-height</code>', name: 'Long-form content line-height', default: '1.5' },
+    {
+        css: '<code>--bulma-body-line-height</code>',
+        name: 'Explicit body line-height',
+        default: '1.5',
+    },
+    {
+        css: '<code>--bulma-title-line-height</code>',
+        name: 'Title / heading line-height',
+        default: '1.125',
+    },
+    {
+        css: '<code>--bulma-subtitle-line-height</code>',
+        name: 'Subtitle line-height',
+        default: '1.25',
+    },
+    {
+        css: '<code>--bulma-content-line-height</code>',
+        name: 'Long-form content line-height',
+        default: '1.5',
+    },
 ]

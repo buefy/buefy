@@ -6,16 +6,22 @@
             'is-selected': isSelected,
             'is-disabled': isDisabled,
             'is-loading': isLoading,
-            'has-load-error': hasLoadError
+            'has-load-error': hasLoadError,
         }"
         role="treeitem"
         :aria-expanded="hasExpandToggle ? isExpanded : undefined"
-        :aria-selected="tree.selectionMode !== 'checkbox' && tree.selectionMode !== 'none'
-            ? isSelected
-            : undefined"
-        :aria-checked="tree.selectionMode === 'checkbox'
-            ? (checkState === 'indeterminate' ? 'mixed' : checkState === 'checked')
-            : undefined"
+        :aria-selected="
+            tree.selectionMode !== 'checkbox' && tree.selectionMode !== 'none'
+                ? isSelected
+                : undefined
+        "
+        :aria-checked="
+            tree.selectionMode === 'checkbox'
+                ? checkState === 'indeterminate'
+                    ? 'mixed'
+                    : checkState === 'checked'
+                : undefined
+        "
         :aria-level="depth"
         :aria-setsize="setsize"
         :aria-posinset="posinset"
@@ -23,37 +29,28 @@
         :tabindex="isFocused ? 0 : -1"
         :data-node-key="myKeyStr"
         @click.stop="onClick"
-        @focus="onFocus"
-    >
+        @focus="onFocus">
         <div class="b-tree-node-content">
             <span
                 class="b-tree-node-toggle"
                 :class="{ 'is-invisible': !hasExpandToggle }"
-                @click.stop="onToggleClick"
-            >
-                <b-icon
-                    v-if="isLoading"
-                    icon="loading"
-                    class="b-tree-loading-icon"
-                />
+                @click.stop="onToggleClick">
+                <b-icon v-if="isLoading" icon="loading" class="b-tree-loading-icon" />
                 <b-icon
                     v-else-if="hasExpandToggle"
-                    :icon="isExpanded ? 'menu-down' : 'menu-right'"
-                />
+                    :icon="isExpanded ? 'menu-down' : 'menu-right'" />
             </span>
 
             <span
                 v-if="tree.selectionMode === 'checkbox'"
                 class="b-tree-node-checkbox"
-                @click.stop="onCheckboxClick"
-            >
+                @click.stop="onCheckboxClick">
                 <b-checkbox
                     :model-value="checkState === 'checked'"
                     :indeterminate="checkState === 'indeterminate'"
                     :disabled="isDisabled"
                     tabindex="-1"
-                    @update:model-value="onCheckboxClick"
-                />
+                    @update:model-value="onCheckboxClick" />
             </span>
 
             <component v-if="iconSlotComponent" :is="iconSlotComponent" />
@@ -61,13 +58,8 @@
                 <b-icon
                     v-if="hasExpandToggle || isLoading"
                     :icon="isExpanded ? 'folder-open-outline' : 'folder-outline'"
-                    class="b-tree-node-icon"
-                />
-                <b-icon
-                    v-else
-                    icon="file-outline"
-                    class="b-tree-node-icon"
-                />
+                    class="b-tree-node-icon" />
+                <b-icon v-else icon="file-outline" class="b-tree-node-icon" />
             </template>
 
             <span class="b-tree-node-label">
@@ -80,19 +72,14 @@
             </span>
         </div>
 
-        <ul
-            v-if="isExpanded && effectiveChildren.length"
-            class="b-tree-children"
-            role="group"
-        >
+        <ul v-if="isExpanded && effectiveChildren.length" class="b-tree-children" role="group">
             <b-tree-node
                 v-for="(child, idx) in effectiveChildren"
                 :key="resolveChildKey(child, idx)"
                 :data="child"
                 :depth="depth + 1"
                 :setsize="effectiveChildren.length"
-                :posinset="idx + 1"
-            />
+                :posinset="idx + 1" />
         </ul>
     </li>
 </template>
@@ -110,7 +97,7 @@ import {
     getNodeKey,
     isNodeDisabled,
     computeCheckState,
-    nodeOrDescendantMatches
+    nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
 
@@ -122,20 +109,20 @@ export default defineComponent({
     props: {
         data: {
             type: Object as PropType<TreeNodeData>,
-            required: true
+            required: true,
         },
         depth: {
             type: Number,
-            required: true
+            required: true,
         },
         setsize: {
             type: Number,
-            required: true
+            required: true,
         },
         posinset: {
             type: Number,
-            required: true
-        }
+            required: true,
+        },
     },
 
     setup() {
@@ -231,28 +218,29 @@ export default defineComponent({
         labelSlotComponent(): Component | null {
             const slot = this.tree.$slots.default
             if (!slot) return null
-            return (() => slot({
-                node: this.data,
-                data: this.data,
-                depth: this.depth,
-                expanded: this.isExpanded,
-                checked: this.checkState === 'checked',
-                indeterminate: this.checkState === 'indeterminate',
-                selected: this.isSelected
-            })) as Component
+            return (() =>
+                slot({
+                    node: this.data,
+                    data: this.data,
+                    depth: this.depth,
+                    expanded: this.isExpanded,
+                    checked: this.checkState === 'checked',
+                    indeterminate: this.checkState === 'indeterminate',
+                    selected: this.isSelected,
+                })) as Component
         },
 
         iconSlotComponent(): Component | null {
             const slot = this.tree.$slots.icon
             if (!slot) return null
             return (() => slot({ node: this.data, expanded: this.isExpanded })) as Component
-        }
+        },
     },
 
     methods: {
         resolveChildKey(child: TreeNodeData, idx: number): string | number | symbol {
             const k = getNodeKey(child, this.fields)
-            return k !== undefined && k !== null ? k as string | number | symbol : idx
+            return k !== undefined && k !== null ? (k as string | number | symbol) : idx
         },
 
         onClick(): void {
@@ -274,7 +262,7 @@ export default defineComponent({
 
         onFocus(): void {
             this.tree.setFocused(this.myKey)
-        }
+        },
     },
 
     mounted() {
@@ -287,6 +275,6 @@ export default defineComponent({
         if (this.myKey !== undefined && this.myKey !== null) {
             this.tree.unregisterNode(this.myKey)
         }
-    }
+    },
 })
 </script>

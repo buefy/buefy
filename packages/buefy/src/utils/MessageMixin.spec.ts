@@ -9,13 +9,13 @@ describe('MessageMixin', () => {
 
     const component = defineComponent({
         mixins: [MessageMixin],
-        template: '<div class="b-component"></div>'
+        template: '<div class="b-component"></div>',
     })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
         wrapper = shallowMount(component, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
@@ -34,7 +34,7 @@ describe('MessageMixin', () => {
             'is-success': 'check-circle',
             'is-warning': 'alert',
             'is-danger': 'alert-circle',
-            other: null
+            other: null,
         }
         for (const [key, value] of Object.entries(expected)) {
             await wrapper.setProps({ type: key })

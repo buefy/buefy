@@ -1,7 +1,6 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/mixins" as mixins;
-
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 $carousel-min-height: 120px !default;
 
@@ -10,29 +9,29 @@ $carousel-arrow-color: cv.getVar('primary') !default;
 $carousel-arrow-icon-spaced: 1.5rem !default;
 $carousel-arrow-top: 50% !default;
 
-$carousel-indicator-background: rgba(cv.getVar('scheme-invert'), 0.50) !default;
+$carousel-indicator-background: rgba(cv.getVar('scheme-invert'), 0.5) !default;
 $carousel-indicator-border: cv.getVar('scheme-main') !default;
 $carousel-indicator-color: cv.getVar('primary') !default;
-$carousel-indicator-spaced: .5rem !default;
+$carousel-indicator-spaced: 0.5rem !default;
 
 $carousel-overlay-background: rgba(cv.getVar('scheme-invert'), 0.86) !default;
 $carousel-overlay-z: 40 !default;
 
 .#{iv.$class-prefix}carousel {
     @include cv.register-vars(
-    (
-        "carousel-min-height": #{$carousel-min-height},
-        "carousel-arrow-background": #{$carousel-arrow-background},
-        "carousel-arrow-color": #{$carousel-arrow-color},
-        "carousel-arrow-icon-spaced": #{$carousel-arrow-icon-spaced},
-        "carousel-arrow-top": #{$carousel-arrow-top},
-        "carousel-indicator-background": #{$carousel-indicator-background},
-        "carousel-indicator-border": #{$carousel-indicator-border},
-        "carousel-indicator-color": #{$carousel-indicator-color},
-        "carousel-indicator-spaced": #{$carousel-indicator-spaced},
-        "carousel-overlay-background": #{$carousel-overlay-background},
-        "carousel-overlay-z": #{$carousel-overlay-z}
-    )
+        (
+            'carousel-min-height': #{$carousel-min-height},
+            'carousel-arrow-background': #{$carousel-arrow-background},
+            'carousel-arrow-color': #{$carousel-arrow-color},
+            'carousel-arrow-icon-spaced': #{$carousel-arrow-icon-spaced},
+            'carousel-arrow-top': #{$carousel-arrow-top},
+            'carousel-indicator-background': #{$carousel-indicator-background},
+            'carousel-indicator-border': #{$carousel-indicator-border},
+            'carousel-indicator-color': #{$carousel-indicator-color},
+            'carousel-indicator-spaced': #{$carousel-indicator-spaced},
+            'carousel-overlay-background': #{$carousel-overlay-background},
+            'carousel-overlay-z': #{$carousel-overlay-z},
+        )
     );
 }
 
@@ -180,10 +179,10 @@ $carousel-overlay-z: 40 !default;
         &.has-opacity {
             .carousel-slide {
                 img {
-                    opacity: 0.25
+                    opacity: 0.25;
                 }
                 &.is-active img {
-                    opacity: 1
+                    opacity: 1;
                 }
             }
         }

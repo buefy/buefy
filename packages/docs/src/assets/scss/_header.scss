@@ -1,4 +1,4 @@
-@use "bulma/sass/utilities/css-variables" as cv;
+@use 'bulma/sass/utilities/css-variables' as cv;
 
 .docs-header {
     border-bottom: 2px solid cv.getVar('scheme-main-ter');
@@ -9,7 +9,8 @@
         -webkit-overflow-scrolling: touch;
         -ms-overflow-style: -ms-autohiding-scrollbar;
         margin-bottom: 3rem !important;
-        ol, ul {
+        ol,
+        ul {
             flex-wrap: nowrap;
             li.is-active a {
                 pointer-events: all;

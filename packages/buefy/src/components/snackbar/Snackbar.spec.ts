@@ -15,8 +15,8 @@ describe('BSnackbar', () => {
         wrapper = shallowMount(BSnackbar, {
             attachTo: document.body,
             props: {
-                onAction: vi.fn()
-            }
+                onAction: vi.fn(),
+            },
         })
     })
 

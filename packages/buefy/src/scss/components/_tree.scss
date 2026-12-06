@@ -1,10 +1,10 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/initial-variables" as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
 
 $tree-indent-size: 1.5em !default;
 $tree-node-padding-v: 0.25em !default;
 $tree-node-padding-h: 0.5em !default;
-$tree-node-radius: cv.getVar("radius") !default;
+$tree-node-radius: cv.getVar('radius') !default;
 
 .b-tree {
     list-style: none;
@@ -22,13 +22,13 @@ $tree-node-radius: cv.getVar("radius") !default;
     outline: none;
 
     &:focus > .b-tree-node-content {
-        outline: 2px solid cv.getVar("focus");
+        outline: 2px solid cv.getVar('focus');
         outline-offset: -2px;
     }
 
     &.is-selected > .b-tree-node-content {
-        background-color: cv.getVar("primary");
-        color: cv.getVar("primary-invert");
+        background-color: cv.getVar('primary');
+        color: cv.getVar('primary-invert');
     }
 
     &.is-disabled > .b-tree-node-content {
@@ -48,7 +48,7 @@ $tree-node-radius: cv.getVar("radius") !default;
     user-select: none;
 
     &:hover {
-        background-color: cv.getVar("background");
+        background-color: cv.getVar('background');
     }
 }
 
@@ -98,6 +98,6 @@ $tree-node-radius: cv.getVar("radius") !default;
 
 .b-tree-empty {
     padding: 0.5em;
-    color: cv.getVar("grey");
+    color: cv.getVar('grey');
     list-style: none;
 }

@@ -1,16 +1,16 @@
-@use "bulma/sass/utilities/controls" as controls;
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/controls' as controls;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 $floating-in-height: 3.25em !default;
 
 .#{iv.$class-prefix}field {
     @include cv.register-vars(
-    (
-        "floating-in-height": #{$floating-in-height},
-    )
-    )
+        (
+            'floating-in-height': #{$floating-in-height},
+        )
+    );
 }
 
 .#{iv.$class-prefix}field {
@@ -48,7 +48,7 @@ $floating-in-height: 3.25em !default;
             .button,
             .input,
             .select select {
-                border-radius: 0
+                border-radius: 0;
             }
         }
     }
@@ -155,9 +155,13 @@ $floating-in-height: 3.25em !default;
             top: 0.25em;
 
             + .control {
-                &.datepicker, &.timepicker {
+                &.datepicker,
+                &.timepicker {
                     .input {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar('floating-in-height')} * 0.5 -
+                                (#{cv.getVar('size-large')} * 0.75) * 0.5
+                        );
                         padding-bottom: 1px;
                         height: cv.getVar('floating-in-height');
                     }
@@ -166,7 +170,10 @@ $floating-in-height: 3.25em !default;
                     .input,
                     .textarea,
                     select {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar('floating-in-height')} * 0.5 -
+                                (#{cv.getVar('size-large')} * 0.75) * 0.5
+                        );
                         padding-bottom: 1px;
                         height: cv.getVar('floating-in-height');
                     }
@@ -174,7 +181,10 @@ $floating-in-height: 3.25em !default;
                         height: cv.getVar('floating-in-height');
                         &.is-loading {
                             &::after {
-                                margin-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                                margin-top: calc(
+                                    #{cv.getVar('floating-in-height')} * 0.5 -
+                                        (#{cv.getVar('size-large')} * 0.75) * 0.5
+                                );
                             }
                         }
                         &::after {
@@ -185,7 +195,10 @@ $floating-in-height: 3.25em !default;
                 &.taginput {
                     .taginput-container {
                         // 0.275em - 1px _taginput.scss
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5 + (0.275em - 1px));
+                        padding-top: calc(
+                            #{cv.getVar('floating-in-height')} * 0.5 -
+                                (#{cv.getVar('size-large')} * 0.75) * 0.5 + (0.275em - 1px)
+                        );
                     }
                 }
                 &:not(.taginput) {
@@ -194,22 +207,32 @@ $floating-in-height: 3.25em !default;
                         height: cv.getVar('floating-in-height');
                     }
                     .is-left.icon {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar('floating-in-height')} * 0.5 -
+                                (#{cv.getVar('size-large')} * 0.75) * 0.5
+                        );
                     }
                 }
                 &.is-loading::after {
-                    margin-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                    margin-top: calc(
+                        #{cv.getVar('floating-in-height')} * 0.5 -
+                            (#{cv.getVar('size-large')} * 0.75) * 0.5
+                    );
                 }
             }
 
             // With addons or grouped
             + .field-body {
-                > .is-grouped, > .has-addons {
+                > .is-grouped,
+                > .has-addons {
                     .control {
                         .input,
                         .textarea,
                         select {
-                            padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                            padding-top: calc(
+                                #{cv.getVar('floating-in-height')} * 0.5 -
+                                    (#{cv.getVar('size-large')} * 0.75) * 0.5
+                            );
                             padding-bottom: 1px;
                         }
                         .input,
@@ -234,7 +257,8 @@ $floating-in-height: 3.25em !default;
             }
         }
     }
-    &.is-floating-label, &.is-floating-in-label {
+    &.is-floating-label,
+    &.is-floating-in-label {
         &.has-numberinput {
             .label {
                 margin-inline-start: calc(#{cv.getVar('size-normal')} * 3);
@@ -276,7 +300,8 @@ $floating-in-height: 3.25em !default;
             }
         }
     }
-    &.is-grouped-right, &.has-addons-right {
+    &.is-grouped-right,
+    &.has-addons-right {
         &.is-floating-in-label {
             .label {
                 position: relative;
@@ -306,6 +331,6 @@ $floating-in-height: 3.25em !default;
     // fix Bulma 0.8.2
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
-        inset-inline-end: calc((2.5em * 0.5) - .5em);
+        inset-inline-end: calc((2.5em * 0.5) - 0.5em);
     }
 }

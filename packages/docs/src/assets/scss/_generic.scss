@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 ::selection {
     background: cv.getVar('primary-soft');
@@ -21,6 +21,8 @@ body {
     font-family: var(--font-body);
 }
 
-code, pre, kbd {
+code,
+pre,
+kbd {
     font-family: var(--font-mono);
 }

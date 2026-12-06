@@ -4,8 +4,7 @@
             class="colorpicker-square-slider-hue"
             @click="clickHue"
             @mousedown.prevent="startMouseCapture"
-            @touchstart.prevent="startMouseCapture"
-        >
+            @touchstart.prevent="startMouseCapture">
             <div
                 ref="hueCursor"
                 role="slider"
@@ -14,20 +13,18 @@
                 aria-label="Hue"
                 aria-valuemin="0"
                 aria-valuemax="359"
-                :style="hueThumbStyle"
-            />
+                :style="hueThumbStyle" />
         </div>
         <div
             class="colorpicker-square-slider-sl"
             :style="{
                 background: SLBackground,
-                margin: `${thickness}px`
+                margin: `${thickness}px`,
             }"
             aria-datascales="lightness, saturation"
             @click="clickSL"
             @mousedown.prevent="startMouseCapture"
-            @touchstart.prevent="startMouseCapture"
-        >
+            @touchstart.prevent="startMouseCapture">
             <div
                 ref="slCursor"
                 role="slider"
@@ -38,8 +35,7 @@
                 @click="clickSL"
                 @keydown="slKeyPress"
                 @mousedown.prevent="startMouseCapture"
-                @touchstart.prevent="startMouseCapture"
-            />
+                @touchstart.prevent="startMouseCapture" />
         </div>
     </div>
 </template>
@@ -59,11 +55,7 @@ const precision = (strs: TemplateStringsArray, ...values: (number | string)[]) =
         // FIXME: what if `values[i]` is zero?
         const value = values[i]
         if (value) {
-            tmp.push(
-                Number.isNaN(+value / 1)
-                    ? value
-                    : Math.round(+value * 10) / 10
-            )
+            tmp.push(Number.isNaN(+value / 1) ? value : Math.round(+value * 10) / 10)
         }
     })
 
@@ -77,23 +69,25 @@ export default defineComponent({
             type: Object as PropType<Hsl>,
             required: true,
             validator(value: Hsl) {
-                return typeof value.hue === 'number' &&
+                return (
+                    typeof value.hue === 'number' &&
                     typeof value.saturation === 'number' &&
                     typeof value.lightness === 'number'
-            }
+                )
+            },
         },
         size: {
             type: Number,
-            default: 200
+            default: 200,
         },
         thickness: {
             type: Number,
-            default: 20
-        }
+            default: 20,
+        },
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        input: (_value: Color) => true
+        input: (_value: Color) => true,
     },
     data() {
         return {
@@ -106,9 +100,9 @@ export default defineComponent({
                 cx: -1,
                 cy: -1,
                 width: 0,
-                height: 0
+                height: 0,
             },
-            debounce: 0
+            debounce: 0,
         }
     },
     computed: {
@@ -116,17 +110,17 @@ export default defineComponent({
             const { hue, size, thickness } = this
             const side = size - thickness
             const offset = size / 2
-            const angle = ((hue + 720 + 90) % 360) / 180 * Math.PI
+            const angle = (((hue + 720 + 90) % 360) / 180) * Math.PI
             const ciq = 1 / Math.cos(Math.PI / 4)
             const { x, y } = {
-                x: -Math.min(1, Math.max(-1, ciq * Math.cos(angle))) / 2 * side + offset,
-                y: -Math.min(1, Math.max(-1, ciq * Math.sin(angle))) / 2 * side + offset
+                x: (-Math.min(1, Math.max(-1, ciq * Math.cos(angle))) / 2) * side + offset,
+                y: (-Math.min(1, Math.max(-1, ciq * Math.sin(angle))) / 2) * side + offset,
             }
             return {
                 background: `hsl(${hue}deg, 100%, 50%)`,
                 left: precision`${x}px`,
                 top: precision`${y}px`,
-                width: precision`${thickness - 2}px`
+                width: precision`${thickness - 2}px`,
             }
         },
         slThumbStyle() {
@@ -136,13 +130,13 @@ export default defineComponent({
             return {
                 background: `hsl(${hue}deg, ${saturation * 100}%, ${lightness * 100}%)`,
                 left: `${saturation * 100}%`,
-                top: `${(1 - lightness) * 100}%`
+                top: `${(1 - lightness) * 100}%`,
             }
         },
         SLBackground() {
             const { hue } = this
             return `linear-gradient(90deg, hsl(${hue}deg, 0%, 50%), hsl(${hue}deg, 100%, 50%))`
-        }
+        },
     },
     watch: {
         captureMouse(newValue, oldValue) {
@@ -166,8 +160,8 @@ export default defineComponent({
                     this.saturation = saturation
                     this.lightness = lightness
                 }, 200)
-            }
-        }
+            },
+        },
     },
     methods: {
         increaseHue(value = 1) {
@@ -180,38 +174,26 @@ export default defineComponent({
             this.saturation = Math.min(1, Math.max(0, this.saturation + value))
             this.lightness = Math.min(
                 0.5 + (1 - this.saturation) * 0.5,
-                Math.max(
-                    0.5 - (1 - this.saturation) * 0.5,
-                    this.lightness
-                )
+                Math.max(0.5 - (1 - this.saturation) * 0.5, this.lightness),
             )
         },
         decreaseSaturation(value = 0.01) {
             this.saturation = Math.min(1, Math.max(0, this.saturation - value))
             this.lightness = Math.min(
                 0.5 + (1 - this.saturation) * 0.5,
-                Math.max(
-                    0.5 - (1 - this.saturation) * 0.5,
-                    this.lightness
-                )
+                Math.max(0.5 - (1 - this.saturation) * 0.5, this.lightness),
             )
         },
         increaseLightness(value = 0.01) {
             this.lightness = Math.min(
                 0.5 + (1 - this.saturation) * 0.5,
-                Math.max(
-                    0.5 - (1 - this.saturation) * 0.5,
-                    this.lightness + value
-                )
+                Math.max(0.5 - (1 - this.saturation) * 0.5, this.lightness + value),
             )
         },
         decreaseLightness(value = 0.01) {
             this.lightness = Math.min(
                 0.5 + (1 - this.saturation) * 0.5,
-                Math.max(
-                    0.5 - (1 - this.saturation) * 0.5,
-                    this.lightness - value
-                )
+                Math.max(0.5 - (1 - this.saturation) * 0.5, this.lightness - value),
             )
         },
         hueKeyPress(event: KeyboardEvent) {
@@ -236,11 +218,11 @@ export default defineComponent({
                     handled = true
                     break
                 case 'PageUp':
-                    this.increaseHue(60 - this.hue % 60)
+                    this.increaseHue(60 - (this.hue % 60))
                     handled = true
                     break
                 case 'PageDown':
-                    this.decreaseHue(60 + this.hue % 60)
+                    this.decreaseHue(60 + (this.hue % 60))
                     handled = true
                     break
             }
@@ -305,22 +287,24 @@ export default defineComponent({
         stopMouseCapture(event: Event) {
             if (this.captureMouse !== false) {
                 event.preventDefault()
-                event.stopPropagation();
-                (this.$refs[this.captureType === 'sl' ? 'slCursor' : 'hueCursor'] as HTMLElement).focus()
+                event.stopPropagation()
+                ;(
+                    this.$refs[this.captureType === 'sl' ? 'slCursor' : 'hueCursor'] as HTMLElement
+                ).focus()
             }
             this.captureMouse = false
         },
         clickHue(event: MouseEvent) {
             this.startMouseCapture(event)
             this.trackMouse(event)
-            this.stopMouseCapture(event);
-            (this.$refs.hueCursor as HTMLElement).focus()
+            this.stopMouseCapture(event)
+            ;(this.$refs.hueCursor as HTMLElement).focus()
         },
         clickSL(event: MouseEvent) {
             this.startMouseCapture(event)
             this.trackMouse(event)
-            this.stopMouseCapture(event);
-            (this.$refs.slCursor as HTMLElement).focus()
+            this.stopMouseCapture(event)
+            ;(this.$refs.slCursor as HTMLElement).focus()
         },
         trackMouse(event: MouseEvent | TouchEvent) {
             if (this.captureMouse === false) {
@@ -332,27 +316,26 @@ export default defineComponent({
             const touches = (event as TouchEvent).touches
             let mouseX: number, mouseY: number
             if (typeof touches !== 'undefined' && touches.length) {
-                [mouseX, mouseY] = [touches[0].clientX, touches[0].clientY]
+                ;[mouseX, mouseY] = [touches[0].clientX, touches[0].clientY]
             } else {
-                [mouseX, mouseY] = [(event as MouseEvent).clientX, (event as MouseEvent).clientY]
+                ;[mouseX, mouseY] = [(event as MouseEvent).clientX, (event as MouseEvent).clientY]
             }
-            const angle = Math.atan2(
-                mouseY - this.clientOffset.cy,
-                mouseX - this.clientOffset.cx
-            )
+            const angle = Math.atan2(mouseY - this.clientOffset.cy, mouseX - this.clientOffset.cx)
 
             if (this.captureType === 'sl') {
-                const saturation = (mouseX - this.clientOffset.cx) /
-                    (this.clientOffset.width - this.thickness * 2) +
+                const saturation =
+                    (mouseX - this.clientOffset.cx) /
+                        (this.clientOffset.width - this.thickness * 2) +
                     0.5
-                const lightness = (mouseY - this.clientOffset.cy) /
-                    (this.clientOffset.height - this.thickness * 2) +
+                const lightness =
+                    (mouseY - this.clientOffset.cy) /
+                        (this.clientOffset.height - this.thickness * 2) +
                     0.5
 
                 this.saturation = Math.round(Math.min(1, Math.max(0, saturation)) * 1000) / 1000
                 this.lightness = 1 - Math.round(Math.min(1, Math.max(0, lightness)) * 1000) / 1000
             } else {
-                this.hue = Math.round(angle / Math.PI * 180 + 90) % 360
+                this.hue = Math.round((angle / Math.PI) * 180 + 90) % 360
             }
             this.emitColor()
         },
@@ -360,7 +343,7 @@ export default defineComponent({
             const { hue, saturation, lightness } = this
             this.$emit('input', Color.fromHSL(hue, saturation, lightness))
             window.clearTimeout(this.debounce)
-        }
+        },
     },
     mounted() {
         window.addEventListener('mousemove', this.trackMouse)
@@ -375,6 +358,6 @@ export default defineComponent({
         window.removeEventListener('touchend', this.stopMouseCapture)
 
         clearTimeout(this.debounce)
-    }
+    },
 })
 </script>

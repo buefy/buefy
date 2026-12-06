@@ -1,12 +1,6 @@
 <template>
-    <li
-        :class="{ 'is-active': active }"
-        v-bind="rootAttrs"
-    >
-        <component
-            :is="tag"
-            v-bind="fallthroughAttrs"
-        >
+    <li :class="{ 'is-active': active }" v-bind="rootAttrs">
+        <component :is="tag" v-bind="fallthroughAttrs">
             <slot />
         </component>
     </li>
@@ -29,9 +23,9 @@ export default defineComponent({
             type: [String, Object],
             default: () => {
                 return config.defaultBreadcrumbTag
-            }
+            },
         },
-        active: Boolean
-    }
+        active: Boolean,
+    },
 })
 </script>

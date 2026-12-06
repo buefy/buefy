@@ -18,8 +18,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BIcon, BTabs, BTabItem, BTag } from "buefy";
+import { defineComponent } from 'vue'
+import { BIcon, BTabs, BTabItem, BTag } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -31,12 +31,12 @@ export default defineComponent({
     data() {
         return {
             count: 1,
-        };
+        }
     },
     mounted() {
         setTimeout(() => {
-            this.count++;
-        }, 3 * 1000);
+            this.count++
+        }, 3 * 1000)
     },
-});
+})
 </script>

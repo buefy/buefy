@@ -39,12 +39,14 @@ Workspace commands use the `-w` flag:
 ## Completed Work Report
 
 Include:
+
 1. Files changed
 2. Behavior changes
 3. Test updates added/modified
 4. Validation commands run and their outcomes
 5. Remaining risks or follow-ups
-=======
+   \=======
+
 # Agent Playbook
 
 ## Instruction Source

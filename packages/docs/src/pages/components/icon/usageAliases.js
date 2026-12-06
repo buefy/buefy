@@ -11,17 +11,17 @@ Vue.use(Buefy, {
         check: {
             type: 'component',
             component: FontAwesomeIcon,
-            icon: ['fas', 'check']
+            icon: ['fas', 'check'],
         },
         chevronLeft: {
             type: 'component',
             component: FontAwesomeIcon,
-            icon: ['fas', 'chevron-left']
+            icon: ['fas', 'chevron-left'],
         },
         chevronRight: {
             type: 'component',
             component: FontAwesomeIcon,
-            icon: ['fas', 'chevron-right']
-        }
-    }
+            icon: ['fas', 'chevron-right'],
+        },
+    },
 })

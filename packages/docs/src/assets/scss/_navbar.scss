@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 .docs-navbar.navbar {
     &.is-transparent {
@@ -12,7 +12,7 @@
         box-shadow: var(--shadow-sm);
     }
 
-    [data-theme="dark"] &.is-scrolled {
+    [data-theme='dark'] &.is-scrolled {
         background: rgba(28, 23, 40, 0.88) !important;
     }
 

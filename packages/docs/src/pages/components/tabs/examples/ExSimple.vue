@@ -7,9 +7,7 @@
             <b-switch v-model="showBooks"> Show Books item </b-switch>
         </div>
         <b-tabs v-model="activeTab">
-            <b-tab-item label="Pictures">
-                Lorem ipsum dolor sit amet.
-            </b-tab-item>
+            <b-tab-item label="Pictures"> Lorem ipsum dolor sit amet. </b-tab-item>
 
             <b-tab-item label="Music">
                 Lorem <br />
@@ -29,18 +27,17 @@
             </b-tab-item>
 
             <b-tab-item label="Videos" disabled>
-                Nunc nec velit nec libero vestibulum eleifend. Curabitur
-                pulvinar congue luctus. Nullam hendrerit iaculis augue vitae
-                ornare. Maecenas vehicula pulvinar tellus, id sodales felis
-                lobortis eget.
+                Nunc nec velit nec libero vestibulum eleifend. Curabitur pulvinar congue luctus.
+                Nullam hendrerit iaculis augue vitae ornare. Maecenas vehicula pulvinar tellus, id
+                sodales felis lobortis eget.
             </b-tab-item>
         </b-tabs>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BSwitch, BTabs, BTabItem } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BSwitch, BTabs, BTabItem } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -53,7 +50,7 @@ export default defineComponent({
         return {
             activeTab: 0,
             showBooks: false,
-        };
+        }
     },
-});
+})
 </script>

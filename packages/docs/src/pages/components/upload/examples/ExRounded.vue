@@ -5,9 +5,7 @@
                 <b-upload v-model="file" class="file-label" rounded>
                     <span class="file-cta">
                         <b-icon class="file-icon" icon="upload"></b-icon>
-                        <span class="file-label">{{
-                            file.name || "Click to upload"
-                        }}</span>
+                        <span class="file-label">{{ file.name || 'Click to upload' }}</span>
                     </span>
                 </b-upload>
             </b-field>
@@ -30,8 +28,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BIcon, BUpload } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BIcon, BUpload } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -43,7 +41,7 @@ export default defineComponent({
         return {
             file: {} as File,
             file2: null as File | null,
-        };
+        }
     },
-});
+})
 </script>

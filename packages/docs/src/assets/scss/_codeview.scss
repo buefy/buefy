@@ -1,4 +1,4 @@
-@use "bulma/sass/utilities/css-variables" as cv;
+@use 'bulma/sass/utilities/css-variables' as cv;
 
 .codeview {
     .codeview-title {
@@ -67,16 +67,26 @@
             right: 0;
             top: 0;
             align-items: center;
-            background-color: hsla(cv.getVar('scheme-h'), cv.getVar('scheme-s'), cv.getVar('scheme-main-l'), 0.8);
+            background-color: hsla(
+                cv.getVar('scheme-h'),
+                cv.getVar('scheme-s'),
+                cv.getVar('scheme-main-l'),
+                0.8
+            );
             border: none;
             color: cv.getVar('grey');
             cursor: pointer;
             font-size: 0.75rem;
             justify-content: center;
             width: 100%;
-            font-weight:  cv.getVar('weight-semibold');
+            font-weight: cv.getVar('weight-semibold');
             &:hover {
-                background-color: hsla(cv.getVar('warning-h'), cv.getVar('warning-s'), cv.getVar('warning-light-l'), 0.8);
+                background-color: hsla(
+                    cv.getVar('warning-h'),
+                    cv.getVar('warning-s'),
+                    cv.getVar('warning-light-l'),
+                    0.8
+                );
             }
             .icon {
                 margin-right: 0.5rem;
@@ -94,10 +104,10 @@
             }
         }
         &.is-collapsed {
-            border: 1px solid cv.getVar('warning');;
+            border: 1px solid cv.getVar('warning');
         }
     }
     &:not(:last-child) {
-        margin-bottom: 1.5rem
+        margin-bottom: 1.5rem;
     }
 }

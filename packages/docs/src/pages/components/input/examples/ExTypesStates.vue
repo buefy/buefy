@@ -12,11 +12,7 @@
             <b-input placeholder="Success"></b-input>
         </b-field>
 
-        <b-field
-            label="Error"
-            type="is-danger"
-            message="You can have a message too"
-        >
+        <b-field label="Error" type="is-danger" message="You can have a message too">
             <b-input placeholder="Error"></b-input>
         </b-field>
 
@@ -39,5 +35,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BInput } from "buefy";
+import { BField, BInput } from 'buefy'
 </script>

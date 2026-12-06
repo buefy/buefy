@@ -6,8 +6,7 @@
             :class="[dialogClass, customClass]"
             v-trap-focus="trapFocus"
             :role="ariaRole"
-            :aria-modal="ariaModal"
-        >
+            :aria-modal="ariaModal">
             <div class="modal-background" @click="cancel('outside')" />
             <div class="modal-card animation-content" :class="customContentClass">
                 <header class="modal-card-head" v-if="title">
@@ -18,20 +17,15 @@
 
                 <section
                     class="modal-card-body"
-                    :class="{ 'is-titleless': !title, 'is-flex': hasIcon }"
-                >
+                    :class="{ 'is-titleless': !title, 'is-flex': hasIcon }">
                     <div class="media">
-                        <div
-                            class="media-left"
-                            v-if="hasIcon && (icon || iconByType)"
-                        >
+                        <div class="media-left" v-if="hasIcon && (icon || iconByType)">
                             <b-icon
                                 :icon="icon ? icon : iconByType!"
                                 :pack="iconPack"
                                 :type="type"
                                 :both="!icon"
-                                size="is-large"
-                            />
+                                size="is-large" />
                         </div>
                         <div class="media-content">
                             <p>
@@ -54,8 +48,7 @@
                                         v-bind="safeInputAttrs"
                                         @compositionstart="isCompositing = true"
                                         @compositionend="isCompositing = false"
-                                        @keydown.enter="confirm"
-                                    >
+                                        @keydown.enter="confirm" />
                                 </div>
                                 <p class="help is-danger">
                                     {{ validationMessage }}
@@ -71,16 +64,14 @@
                             v-if="showCancel"
                             ref="cancelButton"
                             :disabled="isLoading"
-                            @click="cancel('button')"
-                        >
+                            @click="cancel('button')">
                             {{ cancelText }}
                         </b-button>
                         <b-button
                             :type="type"
                             ref="confirmButton"
                             :loading="isLoading"
-                            @click="confirm"
-                        >
+                            @click="confirm">
                             {{ confirmText }}
                         </b-button>
                     </div>
@@ -108,20 +99,20 @@ const Dialog = defineComponent({
     name: 'BDialog',
     components: {
         BIcon,
-        BButton
+        BButton,
     },
     directives: {
-        trapFocus
+        trapFocus,
     },
     extends: Modal,
     props: {
         customClass: {
             type: String,
-            default: ''
+            default: '',
         },
         customContentClass: {
             type: String,
-            default: ''
+            default: '',
         },
         title: String,
         message: [String, Array],
@@ -130,69 +121,63 @@ const Dialog = defineComponent({
         hasIcon: Boolean,
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         size: String,
         confirmText: {
             type: String,
             default: () => {
-                return config.defaultDialogConfirmText
-                    ? config.defaultDialogConfirmText
-                    : 'OK'
-            }
+                return config.defaultDialogConfirmText ? config.defaultDialogConfirmText : 'OK'
+            },
         },
         cancelText: {
             type: String,
             default: () => {
-                return config.defaultDialogCancelText
-                    ? config.defaultDialogCancelText
-                    : 'Cancel'
-            }
+                return config.defaultDialogCancelText ? config.defaultDialogCancelText : 'Cancel'
+            },
         },
         hasInput: Boolean, // Used internally to know if it's prompt
         inputAttrs: {
             type: Object,
-            default: () => ({})
+            default: () => ({}),
         },
         confirmCallback: {
             // I was not able to figure out how to specify the "self" type here
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             type: Function as PropType<(value: string, dialog: any) => void>,
-            default: () => {}
+            default: () => {},
         },
         closeOnConfirm: {
             type: Boolean,
-            default: true
+            default: true,
         },
         container: {
             type: String,
             default: () => {
                 return config.defaultContainerElement
-            }
+            },
         },
         focusOn: {
             type: String,
-            default: 'confirm'
-        }
+            default: 'confirm',
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
         // second parameter is the dialog instance but typed any
         // because I was not able to figure out how to specify the "self" type here
-        confirm: (value: string, dialog: any) => true
+        confirm: (value: string, dialog: any) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
     },
     data() {
-        const prompt = this.hasInput
-            ? this.inputAttrs.value || ''
-            : ''
+        const prompt = this.hasInput ? this.inputAttrs.value || '' : ''
 
         return {
             prompt,
             isActive: false,
             validationMessage: '',
             isCompositing: false,
-            isLoading: false
+            isLoading: false,
         }
     },
     computed: {
@@ -208,13 +193,16 @@ const Dialog = defineComponent({
             return attrs
         },
         dialogClass() {
-            return [this.size, {
-                'has-custom-container': this.container !== null
-            }]
+            return [
+                this.size,
+                {
+                    'has-custom-container': this.container !== null,
+                },
+            ]
         },
         /*
-        * Icon name (MDI) based on the type.
-        */
+         * Icon name (MDI) based on the type.
+         */
         iconByType() {
             switch (this.type) {
                 case 'is-info':
@@ -231,13 +219,13 @@ const Dialog = defineComponent({
         },
         showCancel() {
             return this.cancelOptions.indexOf('button') >= 0
-        }
+        },
     },
     methods: {
         /*
-        * If it's a prompt Dialog, validate the input.
-        * Call the confirmCallback prop (function) and close the Dialog.
-        */
+         * If it's a prompt Dialog, validate the input.
+         * Call the confirmCallback prop (function) and close the Dialog.
+         */
         confirm() {
             const input = this.$refs.input as HTMLInputElement
             if (input != null) {
@@ -254,8 +242,8 @@ const Dialog = defineComponent({
         },
 
         /*
-        * Close the Dialog.
-        */
+         * Close the Dialog.
+         */
         close() {
             this.isActive = false
             this.isLoading = false
@@ -266,18 +254,18 @@ const Dialog = defineComponent({
         },
 
         /*
-        * Start the Loading.
-        */
+         * Start the Loading.
+         */
         startLoading() {
             this.isLoading = true
         },
 
         /*
-        * Cancel the Loading.
-        */
+         * Cancel the Loading.
+         */
         cancelLoading() {
             this.isLoading = false
-        }
+        },
     },
     beforeMount() {
         // Insert the Dialog component in the element container
@@ -294,14 +282,14 @@ const Dialog = defineComponent({
         this.$nextTick(() => {
             // Handle which element receives focus
             if (this.hasInput) {
-                (this.$refs.input as HTMLInputElement).focus()
+                ;(this.$refs.input as HTMLInputElement).focus()
             } else if (this.focusOn === 'cancel' && this.showCancel) {
-                (this.$refs.cancelButton as BButtonInstance).$el.focus()
+                ;(this.$refs.cancelButton as BButtonInstance).$el.focus()
             } else {
-                (this.$refs.confirmButton as BButtonInstance).$el.focus()
+                ;(this.$refs.confirmButton as BButtonInstance).$el.focus()
             }
         })
-    }
+    },
 })
 
 export type DialogProps = ExtractComponentProps<typeof Dialog>

@@ -5,12 +5,8 @@
                 <a class="navbar-item">
                     <img src="/static/img/buefy-logo.png" alt="Buefy" />
                 </a>
-                <a class="navbar-item"
-                    ><b-icon pack="fab" icon="github"></b-icon
-                ></a>
-                <a class="navbar-item"
-                    ><b-icon pack="fab" icon="twitter"></b-icon
-                ></a>
+                <a class="navbar-item"><b-icon pack="fab" icon="github"></b-icon></a>
+                <a class="navbar-item"><b-icon pack="fab" icon="twitter"></b-icon></a>
             </div>
 
             <div class="navbar-menu">
@@ -20,8 +16,7 @@
                         aria-role="menu"
                         scrollable
                         max-height="200"
-                        trap-focus
-                    >
+                        trap-focus>
                         <template #trigger>
                             <a class="navbar-item" role="button">
                                 <span>Categories</span>
@@ -30,11 +25,7 @@
                         </template>
 
                         <b-dropdown-item custom aria-role="listitem">
-                            <b-input
-                                v-model="searchTerm"
-                                placeholder="search"
-                                expanded
-                            />
+                            <b-input v-model="searchTerm" placeholder="search" expanded />
                         </b-dropdown-item>
 
                         <b-dropdown-item
@@ -49,8 +40,7 @@
                         position="is-bottom-left"
                         append-to-body
                         aria-role="menu"
-                        trap-focus
-                    >
+                        trap-focus>
                         <template #trigger>
                             <a class="navbar-item" role="button">
                                 <span>Login</span>
@@ -62,17 +52,12 @@
                             aria-role="menu-item"
                             :focusable="false"
                             custom
-                            paddingless
-                        >
+                            paddingless>
                             <form action="" class="modal is-embedded">
                                 <div class="modal-card" style="width: 300px">
                                     <section class="modal-card-body">
                                         <b-field label="Email">
-                                            <b-input
-                                                type="email"
-                                                placeholder="Your email"
-                                                required
-                                            >
+                                            <b-input type="email" placeholder="Your email" required>
                                             </b-input>
                                         </b-field>
 
@@ -81,8 +66,7 @@
                                                 type="password"
                                                 password-reveal
                                                 placeholder="Your password"
-                                                required
-                                            >
+                                                required>
                                             </b-input>
                                         </b-field>
 
@@ -102,16 +86,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import {
-    BButton,
-    BCheckbox,
-    BDropdown,
-    BDropdownItem,
-    BField,
-    BIcon,
-    BInput,
-} from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BCheckbox, BDropdown, BDropdownItem, BField, BIcon, BInput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -125,31 +101,29 @@ export default defineComponent({
     },
     data() {
         return {
-            searchTerm: "",
+            searchTerm: '',
             data: [
-                "Angular",
-                "Angular 2",
-                "Aurelia",
-                "Backbone",
-                "Ember",
-                "jQuery",
-                "Meteor",
-                "Node.js",
-                "Polymer",
-                "React",
-                "RxJS",
-                "Vue.js",
+                'Angular',
+                'Angular 2',
+                'Aurelia',
+                'Backbone',
+                'Ember',
+                'jQuery',
+                'Meteor',
+                'Node.js',
+                'Polymer',
+                'React',
+                'RxJS',
+                'Vue.js',
             ],
-        };
+        }
     },
     computed: {
         filteredData() {
             return this.data.filter(
-                (item) =>
-                    item.toLowerCase().indexOf(this.searchTerm.toLowerCase()) >=
-                    0
-            );
+                (item) => item.toLowerCase().indexOf(this.searchTerm.toLowerCase()) >= 0,
+            )
         },
     },
-});
+})
 </script>

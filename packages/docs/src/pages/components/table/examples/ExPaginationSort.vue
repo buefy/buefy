@@ -12,11 +12,7 @@
                 <option value="20">20 per page</option>
             </b-select>
             <div class="control">
-                <b-button
-                    label="Set page to 2"
-                    :disabled="!isPaginated"
-                    @click="currentPage = 2"
-                />
+                <b-button label="Set page to 2" :disabled="!isPaginated" @click="currentPage = 2" />
             </div>
             <div class="control is-flex">
                 <b-switch v-model="isPaginated">Paginated</b-switch>
@@ -49,9 +45,7 @@
             </b-select>
             <b-select v-model="paginationOrder">
                 <option value="">default pagination order</option>
-                <option value="is-centered">
-                    is-centered pagination order
-                </option>
+                <option value="is-centered">is-centered pagination order</option>
                 <option value="is-right">is-right pagination order</option>
             </b-select>
             <div class="control is-flex">
@@ -66,8 +60,7 @@
                 type="number"
                 placeholder="debounce (milliseconds)"
                 v-model="inputDebounce"
-                min="0"
-            ></b-input>
+                min="0"></b-input>
         </b-field>
 
         <b-table
@@ -89,44 +82,20 @@
             :page-input="hasInput"
             :pagination-order="paginationOrder"
             :page-input-position="inputPosition"
-            :debounce-page-input="inputDebounce"
-        >
-            <b-table-column
-                field="id"
-                label="ID"
-                width="40"
-                sortable
-                numeric
-                v-slot="props"
-            >
+            :debounce-page-input="inputDebounce">
+            <b-table-column field="id" label="ID" width="40" sortable numeric v-slot="props">
                 {{ props.row.id }}
             </b-table-column>
 
-            <b-table-column
-                field="user.first_name"
-                label="First Name"
-                sortable
-                v-slot="props"
-            >
+            <b-table-column field="user.first_name" label="First Name" sortable v-slot="props">
                 {{ props.row.user.first_name }}
             </b-table-column>
 
-            <b-table-column
-                field="user.last_name"
-                label="Last Name"
-                sortable
-                v-slot="props"
-            >
+            <b-table-column field="user.last_name" label="Last Name" sortable v-slot="props">
                 {{ props.row.user.last_name }}
             </b-table-column>
 
-            <b-table-column
-                field="date"
-                label="Date"
-                sortable
-                centered
-                v-slot="props"
-            >
+            <b-table-column field="date" label="Date" sortable centered v-slot="props">
                 <span class="tag is-success">
                     {{ new Date(props.row.date).toLocaleDateString() }}
                 </span>
@@ -134,10 +103,7 @@
 
             <b-table-column label="Gender" v-slot="props">
                 <span>
-                    <b-icon
-                        pack="fas"
-                        :icon="props.row.gender === 'Male' ? 'mars' : 'venus'"
-                    >
+                    <b-icon pack="fas" :icon="props.row.gender === 'Male' ? 'mars' : 'venus'">
                     </b-icon>
                     {{ props.row.gender }}
                 </span>
@@ -147,18 +113,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import {
-    BButton,
-    BField,
-    BIcon,
-    BInput,
-    BSelect,
-    BSwitch,
-    BTable,
-    BTableColumn,
-} from "buefy";
-import data from "@/data/sample.json";
+import { defineComponent } from 'vue'
+import { BButton, BField, BIcon, BInput, BSelect, BSwitch, BTable, BTableColumn } from 'buefy'
+import data from '@/data/sample.json'
 
 export default defineComponent({
     components: {
@@ -177,17 +134,17 @@ export default defineComponent({
             isPaginated: true,
             isPaginationSimple: false,
             isPaginationRounded: false,
-            paginationPosition: "bottom",
-            defaultSortDirection: "asc",
-            sortIcon: "arrow-up",
-            sortIconSize: "is-small",
+            paginationPosition: 'bottom',
+            defaultSortDirection: 'asc',
+            sortIcon: 'arrow-up',
+            sortIconSize: 'is-small',
             currentPage: 1,
             perPage: 5,
             hasInput: false,
-            paginationOrder: "",
-            inputPosition: "",
-            inputDebounce: "",
-        };
+            paginationOrder: '',
+            inputPosition: '',
+            inputDebounce: '',
+        }
     },
-});
+})
 </script>

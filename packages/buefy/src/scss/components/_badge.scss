@@ -1,5 +1,5 @@
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/css-variables" as cv;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
 
 $badge-dot-size: 0.75em !default;
 $badge-z-index: 2 !default;
@@ -10,14 +10,14 @@ $badge-z-index: 2 !default;
 
     @include cv.register-vars(
         (
-            "badge-dot-size": #{$badge-dot-size},
-            "badge-z-index": #{$badge-z-index}
+            'badge-dot-size': #{$badge-dot-size},
+            'badge-z-index': #{$badge-z-index},
         )
     );
 
     .b-badge-badge {
         position: absolute;
-        z-index: cv.getVar("badge-z-index");
+        z-index: cv.getVar('badge-z-index');
         pointer-events: none;
         white-space: nowrap;
 
@@ -43,8 +43,8 @@ $badge-z-index: 2 !default;
         }
 
         &.is-dot {
-            width: cv.getVar("badge-dot-size");
-            height: cv.getVar("badge-dot-size");
+            width: cv.getVar('badge-dot-size');
+            height: cv.getVar('badge-dot-size');
             min-width: 0;
             padding: 0;
             border-radius: 50%;

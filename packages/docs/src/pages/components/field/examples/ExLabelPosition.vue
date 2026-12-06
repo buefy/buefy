@@ -1,12 +1,8 @@
 <template>
     <section>
         <div class="block">
-            <b-radio v-model="labelPosition" native-value="on-border">
-                On Border
-            </b-radio>
-            <b-radio v-model="labelPosition" native-value="inside">
-                Inside
-            </b-radio>
+            <b-radio v-model="labelPosition" native-value="on-border"> On Border </b-radio>
+            <b-radio v-model="labelPosition" native-value="inside"> Inside </b-radio>
         </div>
 
         <b-field label="Name" :label-position="labelPosition">
@@ -17,8 +13,7 @@
             label="Email"
             :label-position="labelPosition"
             type="is-danger"
-            message="This email is invalid"
-        >
+            message="This email is invalid">
             <b-input type="email" model-value="john@" maxlength="30"> </b-input>
         </b-field>
 
@@ -26,16 +21,11 @@
             label="Username"
             :label-position="labelPosition"
             type="is-success"
-            message="This username is available"
-        >
+            message="This username is available">
             <b-input model-value="johnsilver" maxlength="30"></b-input>
         </b-field>
 
-        <b-field
-            label="Password"
-            :label-position="labelPosition"
-            type="is-warning"
-        >
+        <b-field label="Password" :label-position="labelPosition" type="is-warning">
             <b-input model-value="123" type="password" maxlength="30"></b-input>
             <template #message>
                 <div>Password is too short</div>
@@ -61,18 +51,13 @@
                 placeholder="e.g. jQuery"
                 icon="magnify"
                 clearable
-                @select="(option: string) => selected = option"
-            >
+                @select="(option: string) => (selected = option)">
                 <template #empty>No results found</template>
             </b-autocomplete>
         </b-field>
 
         <b-field label="Select a date" :label-position="labelPosition">
-            <b-datepicker
-                placeholder="Click to select..."
-                icon="calendar-today"
-                trap-focus
-            >
+            <b-datepicker placeholder="Click to select..." icon="calendar-today" trap-focus>
             </b-datepicker>
         </b-field>
 
@@ -81,8 +66,7 @@
                 rounded
                 placeholder="Click to select..."
                 icon="calendar-today"
-                horizontal-time-picker
-            >
+                horizontal-time-picker>
             </b-datetimepicker>
         </b-field>
 
@@ -95,14 +79,12 @@
                 :model-value="['My first tag', 'My second tag']"
                 ellipsis
                 icon="label"
-                placeholder="Add a tag"
-            >
+                placeholder="Add a tag">
             </b-taginput>
         </b-field>
 
         <b-field label="Select time" :label-position="labelPosition">
-            <b-timepicker rounded placeholder="Click to select..." icon="clock">
-            </b-timepicker>
+            <b-timepicker rounded placeholder="Click to select..." icon="clock"> </b-timepicker>
         </b-field>
 
         <hr />
@@ -125,7 +107,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent } from 'vue'
 import {
     BAutocomplete,
     BButton,
@@ -138,7 +120,7 @@ import {
     BSelect,
     BTaginput,
     BTimepicker,
-} from "buefy";
+} from 'buefy'
 
 export default defineComponent({
     components: {
@@ -156,9 +138,9 @@ export default defineComponent({
     },
     data() {
         return {
-            labelPosition: "on-border",
+            labelPosition: 'on-border',
             selected: undefined as string | undefined,
-        };
+        }
     },
-});
+})
 </script>

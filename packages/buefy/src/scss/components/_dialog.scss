@@ -1,16 +1,15 @@
-@use "bulma/sass/utilities/controls" as controls;
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/mixins" as mixins;
+@use 'bulma/sass/utilities/controls' as controls;
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/mixins' as mixins;
 
 $dialog-card-head-padding: 1.2rem !default;
 
 .#{iv.$class-prefix}dialog {
-  
     @include cv.register-vars(
-      (
-        "dialog-card-head-padding": #{$dialog-card-head-padding}
-      )
+        (
+            'dialog-card-head-padding': #{$dialog-card-head-padding},
+        )
     );
 }
 

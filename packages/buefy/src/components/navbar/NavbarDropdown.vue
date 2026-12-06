@@ -3,25 +3,23 @@
         class="navbar-item has-dropdown"
         :class="{
             'is-hoverable': isHoverable,
-            'is-active': newActive
+            'is-active': newActive,
         }"
         @mouseenter="checkHoverable"
         v-click-outside="closeMenu"
-        v-bind="rootAttrs"
-    >
+        v-bind="rootAttrs">
         <component
             :is="tag"
             class="navbar-link"
             :class="{
                 'is-arrowless': arrowless,
-                'is-active': newActive && collapsible
+                'is-active': newActive && collapsible,
             }"
             v-bind="fallthroughAttrs"
             aria-haspopup="true"
             @click.prevent="toggleMenu"
             @keyup.enter="toggleMenu"
-            tabindex="0"
-        >
+            tabindex="0">
             <template v-if="label">
                 {{ label }}
             </template>
@@ -32,9 +30,8 @@
             :class="{
                 'is-right': right,
                 'is-boxed': boxed,
-                'is-hidden-touch': collapsible && !newActive
-            }"
-        >
+                'is-hidden-touch': collapsible && !newActive,
+            }">
             <slot />
         </div>
     </div>
@@ -52,7 +49,7 @@ export default defineComponent({
     // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     directives: {
-        clickOutside
+        clickOutside,
     },
     mixins: [CompatFallthroughMixin],
     props: {
@@ -64,23 +61,23 @@ export default defineComponent({
         boxed: Boolean,
         closeOnClick: {
             type: Boolean,
-            default: true
+            default: true,
         },
         collapsible: Boolean,
         tag: {
             type: [String, Object],
-            default: 'a'
-        }
+            default: 'a',
+        },
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'active-change': (_active: boolean) => true
+        'active-change': (_active: boolean) => true,
     },
     data() {
         return {
             newActive: this.active,
             isHoverable: this.hoverable,
-            _isNavbarDropdown: true // Used internally by NavbarItem
+            _isNavbarDropdown: true, // Used internally by NavbarItem
         }
     },
     watch: {
@@ -90,7 +87,7 @@ export default defineComponent({
 
         newActive(value) {
             this.$emit('active-change', value)
-        }
+        },
     },
     methods: {
         toggleMenu() {
@@ -100,8 +97,8 @@ export default defineComponent({
             this.newActive = true
         },
         /*
-        * See naming convetion of navbaritem
-        */
+         * See naming convetion of navbaritem
+         */
         closeMenu() {
             this.newActive = !this.closeOnClick
             if (this.hoverable && this.closeOnClick) {
@@ -112,7 +109,7 @@ export default defineComponent({
             if (this.hoverable) {
                 this.isHoverable = true
             }
-        }
-    }
+        },
+    },
 })
 </script>

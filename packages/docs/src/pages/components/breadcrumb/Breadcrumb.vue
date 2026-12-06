@@ -1,25 +1,15 @@
 <template>
     <section>
-        <Example
-            :component="ExAlignments"
-            :code="ExAlignmentsCode"
-            title="Alignments"
-        />
+        <Example :component="ExAlignments" :code="ExAlignmentsCode" title="Alignments" />
 
-        <Example
-            :component="ExSeparators"
-            :code="ExSeparatorsCode"
-            title="Separators"
-        />
+        <Example :component="ExSeparators" :code="ExSeparatorsCode" title="Separators" />
 
-        <Example
-            :component="ExSizes"
-            :code="ExSizesCode"
-            title="Sizes"
-        />
+        <Example :component="ExSizes" :code="ExSizesCode" title="Sizes" />
 
-        <ApiView :data="api"/>
-        <VariablesView :data="variables" link="https://bulma.io/documentation/components/breadcrumb/#sass-and-css-variables"/>
+        <ApiView :data="api" />
+        <VariablesView
+            :data="variables"
+            link="https://bulma.io/documentation/components/breadcrumb/#sass-and-css-variables" />
     </section>
 </template>
 
@@ -44,31 +34,29 @@ import ExSizes from './examples/ExSizes.vue'
 import ExSizesCode from './examples/ExSizes.vue?raw'
 
 export default defineComponent({
-
     name: 'Breadcrumb',
 
     components: {
         ApiView,
         Example,
-        VariablesView
+        VariablesView,
     },
 
-    data () {
+    data() {
         return {
             api,
             variables,
             ...shallowFields({
                 ExAlignments,
                 ExSeparators,
-                ExSizes
+                ExSizes,
             }),
             ExAlignmentsCode,
             ExSeparatorsCode,
             ExSizesCode,
         }
-    }
+    },
 })
 </script>
 
-<style lang="css" scoped>
-</style>
+<style lang="css" scoped></style>

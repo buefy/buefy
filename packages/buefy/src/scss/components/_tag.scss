@@ -1,8 +1,7 @@
-@use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/mixins" as mixins;
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/utilities/derived-variables" as dv;
-
+@use 'bulma/sass/utilities/initial-variables' as iv;
+@use 'bulma/sass/utilities/mixins' as mixins;
+@use 'bulma/sass/utilities/css-variables' as cv;
+@use 'bulma/sass/utilities/derived-variables' as dv;
 
 .#{iv.$class-prefix}tag {
     .has-ellipsis {
@@ -24,11 +23,19 @@
     .#{iv.$class-prefix}delete {
         @each $name, $pair in dv.$colors {
             &.#{iv.$class-prefix}is-#{$name} {
-                background-color: hsl(cv.getVar($name, "", "-h"), cv.getVar($name, "", "-s"), cv.getVar($name, "", "-l"));
+                background-color: hsl(
+                    cv.getVar($name, '', '-h'),
+                    cv.getVar($name, '', '-s'),
+                    cv.getVar($name, '', '-l')
+                );
 
                 &::before,
                 &::after {
-                    background-color: hsl(cv.getVar($name, "", "-h"), cv.getVar($name, "", "-s"), cv.getVar($name, "", "-invert-l"));
+                    background-color: hsl(
+                        cv.getVar($name, '', '-h'),
+                        cv.getVar($name, '', '-s'),
+                        cv.getVar($name, '', '-invert-l')
+                    );
                 }
             }
         }
@@ -39,7 +46,7 @@
     &.inline-tags {
         margin-bottom: 0px;
         &:not(:last-child) {
-            @include mixins.ltr-property("margin", 0.5rem);
+            @include mixins.ltr-property('margin', 0.5rem);
         }
     }
 }
