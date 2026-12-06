@@ -1,8 +1,8 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use 'bulma/sass/utilities/functions' as fn;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "bulma/sass/utilities/functions" as fn;
 
 $loading-background: fn.bulmaRgba(dv.$scheme-main, 50%) !default;
 $loading-icon-size: 3em !default;
@@ -11,16 +11,16 @@ $loading-full-page-icon-size: 5em !default;
 .#{iv.$class-prefix}loading-overlay {
     @include cv.register-vars(
         (
-            'loading-background': #{$loading-background},
-            'loading-icon-size': #{$loading-icon-size},
-            'loading-full-page-icon-size': #{$loading-full-page-icon-size},
+            "loading-background": #{$loading-background},
+            "loading-icon-size": #{$loading-icon-size},
+            "loading-full-page-icon-size": #{$loading-full-page-icon-size},
         )
     );
 
     &.is-full-page {
         @include cv.register-vars(
             (
-                'loading-icon-size': #{cv.getVar('loading-full-page-icon-size')},
+                "loading-icon-size": #{cv.getVar("loading-full-page-icon-size")},
             )
         );
     }
@@ -43,17 +43,17 @@ $loading-full-page-icon-size: 5em !default;
     }
     .loading-background {
         @include mixins.overlay;
-        background: cv.getVar('loading-background');
+        background: cv.getVar("loading-background");
     }
     .loading-icon {
         position: relative;
         &:after {
             @include mixins.loader;
             position: absolute;
-            top: calc(50% - #{cv.getVar('loading-icon-size')} * 0.5);
-            left: calc(50% - #{cv.getVar('loading-icon-size')} * 0.5);
-            width: cv.getVar('loading-icon-size');
-            height: cv.getVar('loading-icon-size');
+            top: calc(50% - #{cv.getVar("loading-icon-size")} * 0.5);
+            left: calc(50% - #{cv.getVar("loading-icon-size")} * 0.5);
+            width: cv.getVar("loading-icon-size");
+            height: cv.getVar("loading-icon-size");
             border-width: 0.25em;
         }
     }

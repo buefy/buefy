@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use '../utils/_functions' as fn;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/_functions" as fn;
 
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
@@ -9,8 +9,8 @@ $table-checkbox-cell-width: 40px !default;
 .#{iv.$class-prefix}b-table {
     @include cv.register-vars(
         (
-            'table-sticky-header-height': #{$table-sticky-header-height},
-            'table-checkbox-cell-width': #{$table-checkbox-cell-width},
+            "table-sticky-header-height": #{$table-sticky-header-height},
+            "table-checkbox-cell-width": #{$table-checkbox-cell-width},
         )
     );
 }
@@ -44,8 +44,8 @@ $table-checkbox-cell-width: 40px !default;
     tr {
         // Card style — Cannot extend inside media query
         box-shadow:
-            0 2px 3px cv.getRgbaVar('black', 0.1),
-            0 0 0 1px cv.getRgbaVar('black', 0.1);
+            0 2px 3px cv.getRgbaVar("black", 0.1),
+            0 0 0 1px cv.getRgbaVar("black", 0.1);
         max-width: 100%;
         position: relative;
         display: block;
@@ -60,10 +60,10 @@ $table-checkbox-cell-width: 40px !default;
             margin-bottom: 1rem;
         }
         // Disables is-*
-        &:not([class*='is-']) {
-            background: cv.getVar('table-background-color');
+        &:not([class*="is-"]) {
+            background: cv.getVar("table-background-color");
             &:hover {
-                background-color: cv.getVar('table-background-color');
+                background-color: cv.getVar("table-background-color");
             }
         }
         &.detail {
@@ -76,10 +76,10 @@ $table-checkbox-cell-width: 40px !default;
             width: auto;
             justify-content: space-between;
             text-align: right;
-            border-bottom: 1px solid cv.getVar('background');
+            border-bottom: 1px solid cv.getVar("background");
             &:before {
                 content: attr(data-label);
-                font-weight: cv.getVar('weight-semibold');
+                font-weight: cv.getVar("weight-semibold");
                 padding-right: 0.5em;
                 text-align: left;
             }
@@ -100,7 +100,7 @@ $table-checkbox-cell-width: 40px !default;
 }
 
 .b-table {
-    transition: opacity cv.getVar('speed') cv.getVar('easing');
+    transition: opacity cv.getVar("speed") cv.getVar("easing");
 
     .table-mobile-sort {
         @include mixins.tablet {
@@ -110,8 +110,8 @@ $table-checkbox-cell-width: 40px !default;
 
     .icon {
         transition:
-            transform cv.getVar('speed-slow') cv.getVar('easing'),
-            opacity cv.getVar('speed') cv.getVar('easing');
+            transform cv.getVar("speed-slow") cv.getVar("easing"),
+            opacity cv.getVar("speed") cv.getVar("easing");
         &.is-desc {
             transform: rotate(180deg);
         }
@@ -127,10 +127,10 @@ $table-checkbox-cell-width: 40px !default;
     .table {
         width: 100%;
         border: 1px solid transparent;
-        border-radius: cv.getVar('radius');
+        border-radius: cv.getVar("radius");
         border-collapse: separate;
         th {
-            font-weight: cv.getVar('weight-semibold');
+            font-weight: cv.getVar("weight-semibold");
             .th-wrap {
                 display: flex;
                 flex-wrap: wrap;
@@ -158,11 +158,11 @@ $table-checkbox-cell-width: 40px !default;
                 }
             }
             &.is-current-sort {
-                border-color: cv.getVar('grey');
-                font-weight: cv.getVar('weight-bold');
+                border-color: cv.getVar("grey");
+                font-weight: cv.getVar("weight-bold");
             }
             &.is-sortable:hover {
-                border-color: cv.getVar('grey');
+                border-color: cv.getVar("grey");
             }
             &.is-sortable,
             &.is-sortable .th-wrap {
@@ -194,19 +194,19 @@ $table-checkbox-cell-width: 40px !default;
                 // summed, which overrides this. Not dead code.
                 left: 0;
                 z-index: 3 !important;
-                background: cv.getVar('table-head-background-color');
+                background: cv.getVar("table-head-background-color");
             }
         }
         tr {
             &.is-selected {
                 .checkbox input {
                     &:checked + .check {
-                        background: cv.getVar('table-row-active-color')
-                            url(fn.checkmark(cv.getVar('table-row-active-background-color')))
+                        background: cv.getVar("table-row-active-color")
+                            url(fn.checkmark(cv.getVar("table-row-active-background-color")))
                             no-repeat center center;
                     }
                     + .check {
-                        border-color: cv.getVar('table-row-active-color');
+                        border-color: cv.getVar("table-row-active-color");
                     }
                 }
             }
@@ -217,11 +217,11 @@ $table-checkbox-cell-width: 40px !default;
         .chevron-cell {
             vertical-align: middle;
             > a {
-                color: cv.getVar('input-arrow') !important;
+                color: cv.getVar("input-arrow") !important;
             }
         }
         .checkbox-cell {
-            width: cv.getVar('table-checkbox-cell-width');
+            width: cv.getVar("table-checkbox-cell-width");
             .checkbox {
                 vertical-align: middle;
                 .check {
@@ -230,23 +230,23 @@ $table-checkbox-cell-width: 40px !default;
             }
         }
         tr.detail {
-            box-shadow: inset 0 1px 3px cv.getVar('grey-lighter');
-            background: cv.getVar('scheme-main-bis');
+            box-shadow: inset 0 1px 3px cv.getVar("grey-lighter");
+            background: cv.getVar("scheme-main-bis");
             .detail-container {
                 padding: 1rem;
             }
         }
         &:focus {
-            border-color: cv.getVar('link');
-            box-shadow: 0 0 0 0.125em cv.getRgbaVar('link', 0.25);
+            border-color: cv.getVar("link");
+            box-shadow: 0 0 0 0.125em cv.getRgbaVar("link", 0.25);
         }
 
         // Modifiers
         &.is-bordered {
             th.is-current-sort,
             th.is-sortable:hover {
-                border-color: cv.getVar('grey-lighter');
-                background: cv.getVar('background');
+                border-color: cv.getVar("grey-lighter");
+                background: cv.getVar("background");
             }
         }
 
@@ -260,7 +260,7 @@ $table-checkbox-cell-width: 40px !default;
                 // summed, which overrides this. Not dead code.
                 left: 0;
                 z-index: 1;
-                background: cv.getVar('table-background-color');
+                background: cv.getVar("table-background-color");
             }
         }
 
@@ -270,7 +270,7 @@ $table-checkbox-cell-width: 40px !default;
                     &:nth-child(even) {
                         td {
                             &.is-sticky {
-                                background: cv.getVar('table-striped-row-even-background-color');
+                                background: cv.getVar("table-striped-row-even-background-color");
                             }
                         }
                     }
@@ -286,7 +286,7 @@ $table-checkbox-cell-width: 40px !default;
     .table-wrapper {
         position: relative;
         &.has-sticky-header {
-            height: cv.getVar('table-sticky-header-height');
+            height: cv.getVar("table-sticky-header-height");
             overflow-y: auto;
             &.has-mobile-cards {
                 @include mixins.mobile {
@@ -300,7 +300,7 @@ $table-checkbox-cell-width: 40px !default;
                     position: sticky;
                     top: 0;
                     z-index: 2;
-                    background: cv.getVar('table-background-color');
+                    background: cv.getVar("table-background-color");
                 }
             }
         }
@@ -321,7 +321,7 @@ $table-checkbox-cell-width: 40px !default;
 .touch-dragged-cell,
 .touch-dragged-cell .table {
     pointer-events: none;
-    background-color: color-mix(in srgb, cv.getVar('table-background-color') 10%, transparent);
+    background-color: color-mix(in srgb, cv.getVar("table-background-color") 10%, transparent);
 }
 .touch-dragged-cell {
     .table {
@@ -342,7 +342,7 @@ $table-checkbox-cell-width: 40px !default;
                 text-align: right;
                 &:before {
                     content: attr(data-label);
-                    font-weight: cv.getVar('weight-semibold');
+                    font-weight: cv.getVar("weight-semibold");
                     padding-right: 0.5em;
                     text-align: left;
                 }

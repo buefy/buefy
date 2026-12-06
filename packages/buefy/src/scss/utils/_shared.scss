@@ -1,6 +1,6 @@
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/form/shared';
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/form/shared";
 
 $form-colors: shared.$form-colors !default;
 
@@ -8,13 +8,13 @@ $form-colors: shared.$form-colors !default;
     cursor: not-allowed !important;
     pointer-events: none;
 
-    background-color: cv.getVar('input-disabled-background-color');
-    border-color: cv.getVar('input-disabled-border-color');
+    background-color: cv.getVar("input-disabled-background-color");
+    border-color: cv.getVar("input-disabled-border-color");
     box-shadow: none;
-    color: cv.getVar('input-disabled-color');
+    color: cv.getVar("input-disabled-color");
     opacity: 0.5;
 
     @include mixins.placeholder {
-        color: cv.getVar('input-disabled-placeholder-color');
+        color: cv.getVar("input-disabled-placeholder-color");
     }
 }

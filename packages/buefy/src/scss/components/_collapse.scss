@@ -1,4 +1,4 @@
-@use 'bulma/sass/utilities/initial-variables' as iv;
+@use "bulma/sass/utilities/initial-variables" as iv;
 
 .#{iv.$class-prefix}collapse {
     .collapse-trigger {

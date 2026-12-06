@@ -1,17 +1,17 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
+@use "bulma/sass/utilities/css-variables" as cv;
 
 .codeview {
     .codeview-title {
         // background: lighten($primary, 10%);
-        background: cv.getVar('grey');
+        background: cv.getVar("grey");
         padding-left: 1rem;
         padding-right: 1rem;
         line-height: 2;
         min-height: 0.25rem;
-        color: cv.getVar('scheme-main');
-        font-size: cv.getVar('size-5');
-        border-top-left-radius: cv.getVar('radius');
-        border-top-right-radius: cv.getVar('radius');
+        color: cv.getVar("scheme-main");
+        font-size: cv.getVar("size-5");
+        border-top-left-radius: cv.getVar("radius");
+        border-top-right-radius: cv.getVar("radius");
     }
     .highlight {
         position: relative;
@@ -23,7 +23,7 @@
             position: absolute;
             display: inline-flex;
             background: transparent;
-            border-radius: cv.getVar('radius') cv.getVar('radius') 0 0;
+            border-radius: cv.getVar("radius") cv.getVar("radius") 0 0;
             top: 0.25rem;
             right: 1.35rem;
             padding: 0 0 0 8px;
@@ -41,7 +41,7 @@
                 }
                 &:hover,
                 &:focus {
-                    color: cv.getVar('link');
+                    color: cv.getVar("link");
                     background: transparent;
                 }
             }
@@ -68,23 +68,23 @@
             top: 0;
             align-items: center;
             background-color: hsla(
-                cv.getVar('scheme-h'),
-                cv.getVar('scheme-s'),
-                cv.getVar('scheme-main-l'),
+                cv.getVar("scheme-h"),
+                cv.getVar("scheme-s"),
+                cv.getVar("scheme-main-l"),
                 0.8
             );
             border: none;
-            color: cv.getVar('grey');
+            color: cv.getVar("grey");
             cursor: pointer;
             font-size: 0.75rem;
             justify-content: center;
             width: 100%;
-            font-weight: cv.getVar('weight-semibold');
+            font-weight: cv.getVar("weight-semibold");
             &:hover {
                 background-color: hsla(
-                    cv.getVar('warning-h'),
-                    cv.getVar('warning-s'),
-                    cv.getVar('warning-light-l'),
+                    cv.getVar("warning-h"),
+                    cv.getVar("warning-s"),
+                    cv.getVar("warning-light-l"),
                     0.8
                 );
             }
@@ -104,7 +104,7 @@
             }
         }
         &.is-collapsed {
-            border: 1px solid cv.getVar('warning');
+            border: 1px solid cv.getVar("warning");
         }
     }
     &:not(:last-child) {

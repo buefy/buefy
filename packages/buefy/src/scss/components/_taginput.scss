@@ -1,17 +1,17 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/controls' as controls;
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use 'bulma/sass/form/input-textarea';
-@use '../utils/shared';
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/controls" as controls;
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "bulma/sass/form/input-textarea";
+@use "../utils/shared";
 
 $taginput-height: calc(2em - 1px) !default;
 
 .#{iv.$class-prefix}taginput {
     @include cv.register-vars(
         (
-            'taginput-height': #{$taginput-height},
+            "taginput-height": #{$taginput-height},
         )
     );
 }
@@ -20,7 +20,7 @@ $taginput-height: calc(2em - 1px) !default;
     .taginput-container {
         @extend %input-textarea;
         display: flex;
-        box-shadow: cv.getVar('input-shadow');
+        box-shadow: cv.getVar("input-shadow");
 
         input {
             border: none;
@@ -64,13 +64,13 @@ $taginput-height: calc(2em - 1px) !default;
             margin-left: 0.275rem;
             margin-bottom: calc(0.275em - 1px);
             font-size: 0.9em;
-            height: cv.getVar('taginput-height');
+            height: cv.getVar("taginput-height");
             .tag {
                 margin-bottom: 0;
                 font-size: 0.9em;
-                height: cv.getVar('taginput-height');
+                height: cv.getVar("taginput-height");
                 &.is-delete {
-                    width: cv.getVar('taginput-height');
+                    width: cv.getVar("taginput-height");
                 }
             }
         }
@@ -79,7 +79,7 @@ $taginput-height: calc(2em - 1px) !default;
             position: static;
             flex: 1;
             input {
-                height: cv.getVar('taginput-height');
+                height: cv.getVar("taginput-height");
                 margin-bottom: calc(0.275em - 1px);
                 padding-top: 0;
                 padding-bottom: 0;
@@ -91,7 +91,7 @@ $taginput-height: calc(2em - 1px) !default;
                 }
             }
             .icon {
-                height: cv.getVar('taginput-height');
+                height: cv.getVar("taginput-height");
             }
             > .control.is-loading::after {
                 top: 0.375em;

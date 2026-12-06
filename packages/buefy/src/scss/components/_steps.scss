@@ -5,19 +5,19 @@ Wikiki (https://github.com/Wikiki) licensed under
 MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 */
 
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 $steps-items-focused-outline: none !default;
-$steps-details-background-color: cv.getVar('body-background-color') !default;
-$steps-maker-default-color: cv.getVar('grey-light') !default;
+$steps-details-background-color: cv.getVar("body-background-color") !default;
+$steps-maker-default-color: cv.getVar("grey-light") !default;
 $steps-marker-default-border: 0.2em solid #fff !default;
-$steps-default-color: cv.getVar('grey-lighter') !default;
-$step-previous-background-color: cv.getVar('primary') !default;
-$step-previous-color: cv.getVar('primary-invert') !default;
-$steps-active-color: cv.getVar('primary') !default;
+$steps-default-color: cv.getVar("grey-lighter") !default;
+$step-previous-background-color: cv.getVar("primary") !default;
+$step-previous-color: cv.getVar("primary-invert") !default;
+$steps-active-color: cv.getVar("primary") !default;
 $steps-divider-height: 0.2em !default;
 $steps-vertical-padding: 1em 0 !default;
 $steps-mobile-max-width: iv.$tablet !default;
@@ -26,37 +26,37 @@ $steps-colors: dv.$colors !default;
 .#{iv.$class-prefix}b-steps {
     @include cv.register-vars(
         (
-            'steps-items-focused-outline': #{$steps-items-focused-outline},
-            'steps-details-background-color': #{$steps-details-background-color},
-            'steps-maker-default-color': #{$steps-maker-default-color},
-            'steps-marker-default-border': #{$steps-marker-default-border},
-            'steps-default-color': #{$steps-default-color},
-            'step-previous-background-color': #{$step-previous-background-color},
-            'steps-active-color': #{$steps-active-color},
-            'steps-divider-height': #{$steps-divider-height},
-            'steps-vertical-padding': #{$steps-vertical-padding},
-            'step-size': cv.getVar('size-normal'),
+            "steps-items-focused-outline": #{$steps-items-focused-outline},
+            "steps-details-background-color": #{$steps-details-background-color},
+            "steps-maker-default-color": #{$steps-maker-default-color},
+            "steps-marker-default-border": #{$steps-marker-default-border},
+            "steps-default-color": #{$steps-default-color},
+            "step-previous-background-color": #{$step-previous-background-color},
+            "steps-active-color": #{$steps-active-color},
+            "steps-divider-height": #{$steps-divider-height},
+            "steps-vertical-padding": #{$steps-vertical-padding},
+            "step-size": cv.getVar("size-normal"),
         )
     );
 
     &.is-small {
         @include cv.register-vars(
             (
-                'step-size': #{cv.getVar('size-small')},
+                "step-size": #{cv.getVar("size-small")},
             )
         );
     }
     &.is-medium {
         @include cv.register-vars(
             (
-                'step-size': #{cv.getVar('size-medium')},
+                "step-size": #{cv.getVar("size-medium")},
             )
         );
     }
     &.is-large {
         @include cv.register-vars(
             (
-                'step-size': #{cv.getVar('size-large')},
+                "step-size": #{cv.getVar("size-large")},
             )
         );
     }
@@ -64,15 +64,15 @@ $steps-colors: dv.$colors !default;
     .step-item {
         @include cv.register-vars(
             (
-                'step-horizontal-connector-color': linear-gradient(
+                "step-horizontal-connector-color": linear-gradient(
                         to left,
-                        cv.getVar('steps-default-color') 50%,
-                        cv.getVar('steps-active-color') 50%
+                        cv.getVar("steps-default-color") 50%,
+                        cv.getVar("steps-active-color") 50%
                     ),
-                'step-vertical-connector-color': linear-gradient(
+                "step-vertical-connector-color": linear-gradient(
                         to top,
-                        cv.getVar('steps-default-color') 50%,
-                        cv.getVar('steps-active-color') 50%
+                        cv.getVar("steps-default-color") 50%,
+                        cv.getVar("steps-active-color") 50%
                     ),
             )
         );
@@ -81,19 +81,19 @@ $steps-colors: dv.$colors !default;
             &.is-#{$name} {
                 @include cv.register-vars(
                     (
-                        'step-horizontal-connector-color': linear-gradient(
+                        "step-horizontal-connector-color": linear-gradient(
                                 to left,
-                                cv.getVar('steps-default-color') 50%,
+                                cv.getVar("steps-default-color") 50%,
                                 #{cv.getVar($name)} 50%
                             ),
-                        'step-vertical-connector-color': linear-gradient(
+                        "step-vertical-connector-color": linear-gradient(
                                 to top,
-                                cv.getVar('steps-default-color') 50%,
-                                cv.getVar('steps-active-color') 50%
+                                cv.getVar("steps-default-color") 50%,
+                                cv.getVar("steps-active-color") 50%
                             ),
-                        'steps-active-color': #{cv.getVar($name)},
-                        'step-previous-color': #{cv.getVar($name, '', '-invert')},
-                        'step-previous-background-color': #{cv.getVar($name)},
+                        "steps-active-color": #{cv.getVar($name)},
+                        "step-previous-color": #{cv.getVar($name, "", "-invert")},
+                        "step-previous-background-color": #{cv.getVar($name)},
                     )
                 );
             }
@@ -118,7 +118,7 @@ $steps-colors: dv.$colors !default;
                     align-items: center;
                     justify-content: center;
                     flex-direction: column;
-                    color: cv.getVar('body-color');
+                    color: cv.getVar("body-color");
 
                     &:not(.is-clickable) {
                         cursor: not-allowed;
@@ -128,12 +128,12 @@ $steps-colors: dv.$colors !default;
                 .step-marker {
                     align-items: center;
                     display: flex;
-                    border-radius: cv.getVar('radius');
-                    font-weight: cv.getVar('weight-bold');
+                    border-radius: cv.getVar("radius");
+                    font-weight: cv.getVar("weight-bold");
                     justify-content: center;
-                    background: cv.getVar('steps-maker-default-color');
-                    color: cv.getVar('scheme-main');
-                    border: cv.getVar('steps-marker-default-border');
+                    background: cv.getVar("steps-maker-default-color");
+                    color: cv.getVar("scheme-main");
+                    border: cv.getVar("steps-marker-default-border");
                     z-index: 1;
                     overflow: hidden;
                 }
@@ -174,7 +174,7 @@ $steps-colors: dv.$colors !default;
                 // }
 
                 .step-marker {
-                    color: cv.getVar('scheme-main');
+                    color: cv.getVar("scheme-main");
                 }
 
                 .step-details {
@@ -188,7 +188,7 @@ $steps-colors: dv.$colors !default;
 
                     &::before {
                         // This will contain the divider
-                        content: ' ';
+                        content: " ";
                         display: block;
                         position: absolute;
                         width: 100%;
@@ -199,10 +199,10 @@ $steps-colors: dv.$colors !default;
                 &:only-child {
                     &::after {
                         // This will contain the divider
-                        content: ' ';
+                        content: " ";
                         display: block;
                         position: absolute;
-                        height: cv.getVar('steps-divider-height');
+                        height: cv.getVar("steps-divider-height");
                         bottom: 0;
                     }
                     &::before,
@@ -218,7 +218,7 @@ $steps-colors: dv.$colors !default;
 
                 &::before,
                 &::after {
-                    background: cv.getVar('step-horizontal-connector-color');
+                    background: cv.getVar("step-horizontal-connector-color");
                     background-size: 200% 100%;
                     background-position: right bottom;
                 }
@@ -229,9 +229,9 @@ $steps-colors: dv.$colors !default;
                     }
 
                     .step-marker {
-                        background-color: cv.getVar('scheme-main');
-                        border-color: cv.getVar('steps-active-color');
-                        color: cv.getVar('steps-active-color');
+                        background-color: cv.getVar("scheme-main");
+                        border-color: cv.getVar("steps-active-color");
+                        color: cv.getVar("steps-active-color");
                     }
 
                     &::before,
@@ -241,8 +241,8 @@ $steps-colors: dv.$colors !default;
                 }
                 &.is-previous {
                     .step-marker {
-                        color: cv.getVar('step-previous-color');
-                        background-color: cv.getVar('step-previous-background-color');
+                        color: cv.getVar("step-previous-color");
+                        background-color: cv.getVar("step-previous-background-color");
                     }
 
                     &::before,
@@ -264,7 +264,7 @@ $steps-colors: dv.$colors !default;
                 flex-basis: auto;
 
                 &:focus {
-                    outline: cv.getVar('steps-items-focused-outline');
+                    outline: cv.getVar("steps-items-focused-outline");
                 }
             }
             &.is-transitioning {
@@ -275,7 +275,7 @@ $steps-colors: dv.$colors !default;
         &.is-rounded {
             .step-item {
                 .step-marker {
-                    border-radius: cv.getVar('radius-rounded');
+                    border-radius: cv.getVar("radius-rounded");
                 }
             }
         }
@@ -285,7 +285,7 @@ $steps-colors: dv.$colors !default;
                 &:not(:first-child),
                 &:only-child {
                     &::before {
-                        transition: background cv.getVar('speed-slow') cv.getVar('easing');
+                        transition: background cv.getVar("speed-slow") cv.getVar("easing");
                     }
                 }
             }
@@ -299,7 +299,7 @@ $steps-colors: dv.$colors !default;
                         flex-direction: row;
 
                         > .step-details {
-                            background-color: cv.getVar('steps-details-background-color');
+                            background-color: cv.getVar("steps-details-background-color");
                             padding: 0.2em;
                         }
                     }
@@ -318,41 +318,41 @@ $steps-colors: dv.$colors !default;
     }
 
     .steps {
-        font-size: cv.getVar('step-size');
-        min-height: calc(cv.getVar('step-size') * 2);
+        font-size: cv.getVar("step-size");
+        min-height: calc(cv.getVar("step-size") * 2);
 
         .step-items {
             .step-item {
                 .step-marker {
-                    height: calc(cv.getVar('step-size') * 2);
-                    width: calc(cv.getVar('step-size') * 2);
+                    height: calc(cv.getVar("step-size") * 2);
+                    width: calc(cv.getVar("step-size") * 2);
 
                     .icon {
                         *,
                         *:before {
-                            font-size: cv.getVar('step-size');
+                            font-size: cv.getVar("step-size");
                         }
                     }
                 }
 
                 .step-details {
                     .step-title {
-                        font-size: calc(cv.getVar('step-size') * 1.2);
-                        font-weight: cv.getVar('weight-semibold');
-                        line-height: cv.getVar('step-size');
+                        font-size: calc(cv.getVar("step-size") * 1.2);
+                        font-weight: cv.getVar("weight-semibold");
+                        line-height: cv.getVar("step-size");
                     }
                 }
 
                 &:not(:first-child),
                 &:only-child {
                     &::before {
-                        height: cv.getVar('steps-divider-height');
-                        top: #{cv.getVar('step-size')};
+                        height: cv.getVar("steps-divider-height");
+                        top: #{cv.getVar("step-size")};
                     }
                 }
                 &:only-child {
                     &::after {
-                        top: #{cv.getVar('step-size')};
+                        top: #{cv.getVar("step-size")};
                     }
                 }
 
@@ -360,7 +360,7 @@ $steps-colors: dv.$colors !default;
                     &::before,
                     &::after,
                     &:not(:first-child)::before {
-                        top: #{cv.getVar('step-size')};
+                        top: #{cv.getVar("step-size")};
                     }
                 }
             }
@@ -377,8 +377,8 @@ $steps-colors: dv.$colors !default;
                             &::before,
                             &::after {
                                 left: calc(
-                                    #{cv.getVar('step-size')} -
-                                        #{cv.getVar('steps-divider-height')} * 0.5
+                                    #{cv.getVar("step-size")} -
+                                        #{cv.getVar("steps-divider-height")} * 0.5
                                 );
                             }
                         }
@@ -394,8 +394,8 @@ $steps-colors: dv.$colors !default;
                             &::after {
                                 left: auto;
                                 right: calc(
-                                    #{cv.getVar('step-size')} -
-                                        #{cv.getVar('steps-divider-height')} * 0.5
+                                    #{cv.getVar("step-size")} -
+                                        #{cv.getVar("steps-divider-height")} * 0.5
                                 );
                             }
                         }
@@ -414,8 +414,8 @@ $steps-colors: dv.$colors !default;
                                 &::before,
                                 &::after {
                                     left: calc(
-                                        #{cv.getVar('step-size')} -
-                                            #{cv.getVar('steps-divider-height')} * 0.5
+                                        #{cv.getVar("step-size")} -
+                                            #{cv.getVar("steps-divider-height")} * 0.5
                                     );
                                 }
                             }
@@ -431,8 +431,8 @@ $steps-colors: dv.$colors !default;
                                 &::after {
                                     left: auto;
                                     right: calc(
-                                        #{cv.getVar('step-size')} -
-                                            #{cv.getVar('steps-divider-height')} * 0.5
+                                        #{cv.getVar("step-size")} -
+                                            #{cv.getVar("steps-divider-height")} * 0.5
                                     );
                                 }
                             }
@@ -459,11 +459,11 @@ $steps-colors: dv.$colors !default;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    padding: cv.getVar('steps-vertical-padding');
+                    padding: cv.getVar("steps-vertical-padding");
 
                     &::before,
                     &::after {
-                        background: cv.getVar('step-vertical-connector-color');
+                        background: cv.getVar("step-vertical-connector-color");
                         background-size: 100% 200%;
                         background-position: left bottom;
                     }
@@ -472,9 +472,9 @@ $steps-colors: dv.$colors !default;
                     &:only-child {
                         &::before {
                             height: 100%;
-                            width: cv.getVar('steps-divider-height');
+                            width: cv.getVar("steps-divider-height");
                             top: -50%;
-                            left: calc(50% - #{cv.getVar('steps-divider-height')} * 0.5);
+                            left: calc(50% - #{cv.getVar("steps-divider-height")} * 0.5);
                         }
                     }
 
@@ -491,7 +491,7 @@ $steps-colors: dv.$colors !default;
                             top: 50%;
                         }
                         &::after {
-                            width: cv.getVar('steps-divider-height');
+                            width: cv.getVar("steps-divider-height");
                             top: auto;
                             bottom: 50%;
                         }
@@ -522,7 +522,7 @@ $steps-colors: dv.$colors !default;
                     .step-item {
                         .step-link {
                             > .step-details {
-                                background-color: cv.getVar('steps-details-background-color');
+                                background-color: cv.getVar("steps-details-background-color");
                             }
                         }
                     }
@@ -555,10 +555,10 @@ $steps-colors: dv.$colors !default;
                             &::after,
                             &:not(:first-child)::before {
                                 // This will contain the divider
-                                content: ' ';
+                                content: " ";
                                 display: block;
                                 position: absolute;
-                                height: cv.getVar('steps-divider-height');
+                                height: cv.getVar("steps-divider-height");
                                 width: 25%;
                                 bottom: 0;
                                 left: 50%;

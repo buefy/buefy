@@ -1,40 +1,40 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 $notices-box-shadow:
-    0 1px 4px cv.getRgbaVar('scheme-main', 0.12),
-    0 0 6px cv.getRgbaVar('scheme-main', 0.04) !default;
+    0 1px 4px cv.getRgbaVar("scheme-main", 0.12),
+    0 0 6px cv.getRgbaVar("scheme-main", 0.04) !default;
 
 $toast-border-radius: 2em !default;
 $toast-opacity: 0.92 !default;
 $toast-box-shadow: $notices-box-shadow !default;
 
-$snackbar-background-color: cv.getVar('dark') !default;
-$snackbar-color: cv.getVar('dark-invert') !default;
-$toast-background-color: cv.getVar('dark') !default;
-$notice-color: cv.getVar('dark-invert') !default;
-$notice-button-color: cv.getVar('success') !default;
-$snackbar-border-radius: cv.getVar('radius') !default;
+$snackbar-background-color: cv.getVar("dark") !default;
+$snackbar-color: cv.getVar("dark-invert") !default;
+$toast-background-color: cv.getVar("dark") !default;
+$notice-color: cv.getVar("dark-invert") !default;
+$notice-button-color: cv.getVar("success") !default;
+$snackbar-border-radius: cv.getVar("radius") !default;
 $snackbar-button-text-transform: uppercase !default;
 $snackbar-box-shadow: $notices-box-shadow !default;
 
 .#{iv.$class-prefix}notices {
     @include cv.register-vars(
         (
-            'notices-box-shadow': #{$notices-box-shadow},
-            'toast-border-radius': #{$toast-border-radius},
-            'toast-opacity': #{$toast-opacity},
-            'toast-box-shadow': #{$toast-box-shadow},
-            'snackbar-background-color': #{$snackbar-background-color},
-            'snackbar-color': #{$snackbar-color},
-            'toast-background-color': #{$toast-background-color},
-            'notice-color': #{$notice-color},
-            'notice-button-color': #{$notice-button-color},
-            'snackbar-border-radius': #{$snackbar-border-radius},
-            'snackbar-button-text-transform': #{$snackbar-button-text-transform},
-            'snackbar-box-shadow': #{$snackbar-box-shadow},
+            "notices-box-shadow": #{$notices-box-shadow},
+            "toast-border-radius": #{$toast-border-radius},
+            "toast-opacity": #{$toast-opacity},
+            "toast-box-shadow": #{$toast-box-shadow},
+            "snackbar-background-color": #{$snackbar-background-color},
+            "snackbar-color": #{$snackbar-color},
+            "toast-background-color": #{$toast-background-color},
+            "notice-color": #{$notice-color},
+            "notice-button-color": #{$notice-button-color},
+            "snackbar-border-radius": #{$snackbar-border-radius},
+            "snackbar-button-text-transform": #{$snackbar-button-text-transform},
+            "snackbar-box-shadow": #{$snackbar-box-shadow},
         )
     );
 
@@ -46,10 +46,10 @@ $snackbar-box-shadow: $notices-box-shadow !default;
             &.is-#{$name} {
                 @include cv.register-vars(
                     (
-                        'toast-background-color': #{cv.getVar($name)},
-                        'notice-color': #{cv.getVar($name, '', '-invert')},
-                        'notice-button-color': #{cv.getVar($name)},
-                        'notice-button-color-hover': #{cv.getVar($name, '', '-light')},
+                        "toast-background-color": #{cv.getVar($name)},
+                        "notice-color": #{cv.getVar($name, "", "-invert")},
+                        "notice-button-color": #{cv.getVar($name)},
+                        "notice-button-color-hover": #{cv.getVar($name, "", "-light")},
                     )
                 );
             }
@@ -70,28 +70,28 @@ $snackbar-box-shadow: $notices-box-shadow !default;
     pointer-events: none;
     .toast {
         display: inline-flex;
-        animation-duration: cv.getVar('speed-slow');
+        animation-duration: cv.getVar("speed-slow");
         margin: 0.5em 0;
         text-align: center;
-        box-shadow: cv.getVar('toast-box-shadow');
-        border-radius: cv.getVar('toast-border-radius');
+        box-shadow: cv.getVar("toast-box-shadow");
+        border-radius: cv.getVar("toast-border-radius");
         padding: 0.75em 1.5em;
         pointer-events: auto;
-        opacity: cv.getVar('toast-opacity');
-        color: cv.getVar('notice-color');
-        background: cv.getVar('toast-background-color');
+        opacity: cv.getVar("toast-opacity");
+        color: cv.getVar("notice-color");
+        background: cv.getVar("toast-background-color");
     }
     .snackbar {
         display: inline-flex;
         align-items: center;
         justify-content: space-around;
-        animation-duration: cv.getVar('speed-slow');
+        animation-duration: cv.getVar("speed-slow");
         margin: 0.5em 0;
-        box-shadow: cv.getVar('snackbar-box-shadow');
-        border-radius: cv.getVar('snackbar-border-radius');
+        box-shadow: cv.getVar("snackbar-box-shadow");
+        border-radius: cv.getVar("snackbar-border-radius");
         pointer-events: auto;
-        background: cv.getVar('snackbar-background-color');
-        color: cv.getVar('snackbar-color');
+        background: cv.getVar("snackbar-background-color");
+        color: cv.getVar("snackbar-color");
         min-height: 3em;
         .text {
             padding: 0.5em 1em;
@@ -102,25 +102,25 @@ $snackbar-box-shadow: $notices-box-shadow !default;
             padding-left: 0;
             .button {
                 // font-weight: cv.getVar("weight-semibold");
-                text-transform: cv.getVar('snackbar-button-text-transform');
-                background: cv.getVar('notice-background-color');
+                text-transform: cv.getVar("snackbar-button-text-transform");
+                background: cv.getVar("notice-background-color");
                 border: transparent;
-                color: cv.getVar('notice-button-color');
+                color: cv.getVar("notice-button-color");
             }
             .button:hover {
-                background: cv.getVar('notice-button-color-hover');
+                background: cv.getVar("notice-button-color-hover");
             }
             .button:active {
-                background: cv.getVar('notice-button-color-hover');
+                background: cv.getVar("notice-button-color-hover");
             }
         }
         .action.is-cancel {
             .button {
-                color: cv.getVar('snackbar-color');
+                color: cv.getVar("snackbar-color");
                 background: transparent;
                 &:hover,
                 &:active {
-                    background: cv.getRgbaVar('notice-background-color', 0.1);
+                    background: cv.getRgbaVar("notice-background-color", 0.1);
                 }
             }
         }
@@ -157,7 +157,7 @@ $snackbar-box-shadow: $notices-box-shadow !default;
             align-self: flex-start;
         }
         &.is-toast {
-            opacity: cv.getVar('toast-opacity');
+            opacity: cv.getVar("toast-opacity");
         }
     }
 

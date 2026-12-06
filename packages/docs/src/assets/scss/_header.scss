@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
+@use "bulma/sass/utilities/css-variables" as cv;
 
 .docs-header {
-    border-bottom: 2px solid cv.getVar('scheme-main-ter');
+    border-bottom: 2px solid cv.getVar("scheme-main-ter");
     margin-bottom: 3rem;
     padding-bottom: 3rem;
     .breadcrumb {
@@ -21,7 +21,7 @@
     .subtitle {
         &,
         strong {
-            color: cv.getVar('grey');
+            color: cv.getVar("grey");
         }
     }
 }

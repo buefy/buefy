@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/controls' as controls;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/controls" as controls;
 
 .#{iv.$class-prefix}timepicker {
     .dropdown-menu {
@@ -32,12 +32,12 @@
                 margin: 0 0.125em;
 
                 select {
-                    font-weight: cv.getVar('weight-semibold');
-                    padding-right: cv.getVar('control-padding-horizontal');
+                    font-weight: cv.getVar("weight-semibold");
+                    padding-right: cv.getVar("control-padding-horizontal");
                     border: 0;
                     option {
                         &:disabled {
-                            color: cv.getRgbaVar('grey', 0.7);
+                            color: cv.getRgbaVar("grey", 0.7);
                         }
                     }
                 }
@@ -50,7 +50,7 @@
                 line-height: 1.7em;
 
                 &:last-child {
-                    padding-right: cv.getVar('control-padding-horizontal');
+                    padding-right: cv.getVar("control-padding-horizontal");
                 }
             }
         }

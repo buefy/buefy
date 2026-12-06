@@ -1,9 +1,9 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 ::selection {
-    background: cv.getVar('primary-soft');
-    color: cv.getVar('primary-invert');
+    background: cv.getVar("primary-soft");
+    color: cv.getVar("primary-invert");
 }
 
 html.is-clipped-touch {

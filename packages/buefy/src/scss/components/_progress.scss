@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/functions' as functions;
-@use 'bulma/sass/elements/progress' as progress;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/functions" as functions;
+@use "bulma/sass/elements/progress" as progress;
 
 $progress-value-color: progress.$progress-value-background-color;
 $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-color);
@@ -9,8 +9,8 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
 .#{iv.$class-prefix}progress-wrapper {
     @include cv.register-vars(
         (
-            'progress-value-color': #{$progress-value-color},
-            'progress-value-color-invert': #{$progress-value-color-invert},
+            "progress-value-color": #{$progress-value-color},
+            "progress-value-color-invert": #{$progress-value-color-invert},
         )
     );
 
@@ -20,15 +20,15 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
             &.is-#{$name} {
                 @include cv.register-vars(
                     (
-                        'progress-value-color': #{cv.getVar($name)},
-                        'progress-value-background-color': #{cv.getVar($name)},
+                        "progress-value-color": #{cv.getVar($name)},
+                        "progress-value-background-color": #{cv.getVar($name)},
                     )
                 );
                 &.is-more-than-half {
                     + .progress-value {
                         @include cv.register-vars(
                             (
-                                'progress-value-color': #{cv.getVar($name, '', '-invert')},
+                                "progress-value-color": #{cv.getVar($name, "", "-invert")},
                             )
                         );
                     }
@@ -40,7 +40,7 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
             + .progress-value {
                 @include cv.register-vars(
                     (
-                        'progress-value-color': #{cv.getVar('progress-value-color-invert')},
+                        "progress-value-color": #{cv.getVar("progress-value-color-invert")},
                     )
                 );
             }
@@ -52,7 +52,7 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
             .progress-bar.is-#{$name} {
                 @include cv.register-vars(
                     (
-                        'progress-value-color': #{cv.getVar($name, '', '-invert')},
+                        "progress-value-color": #{cv.getVar($name, "", "-invert")},
                     )
                 );
             }
@@ -62,7 +62,7 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
     &.is-squared {
         @include cv.register-vars(
             (
-                'progress-border-radius': 0,
+                "progress-border-radius": 0,
             )
         );
 
@@ -70,7 +70,7 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
         .progress-bar {
             @include cv.register-vars(
                 (
-                    'progress-border-radius': 0,
+                    "progress-border-radius": 0,
                 )
             );
         }
@@ -81,22 +81,22 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
     &.is-small {
         + .progress-value,
         .progress-value {
-            font-size: calc(#{cv.getVar('size-small')} / 1.5);
-            line-height: cv.getVar('size-small');
+            font-size: calc(#{cv.getVar("size-small")} / 1.5);
+            line-height: cv.getVar("size-small");
         }
     }
     &.is-medium {
         + .progress-value,
         .progress-value {
-            font-size: calc(#{cv.getVar('size-medium')} / 1.5);
-            line-height: cv.getVar('size-medium');
+            font-size: calc(#{cv.getVar("size-medium")} / 1.5);
+            line-height: cv.getVar("size-medium");
         }
     }
     &.is-large {
         + .progress-value,
         .progress-value {
-            font-size: calc(#{cv.getVar('size-large')} / 1.5);
-            line-height: cv.getVar('size-large');
+            font-size: calc(#{cv.getVar("size-large")} / 1.5);
+            line-height: cv.getVar("size-large");
         }
     }
 }
@@ -114,10 +114,10 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
         top: 0;
         left: 50%;
         transform: translateX(-50%);
-        font-size: calc(#{cv.getVar('size-normal')} / 1.5);
-        line-height: cv.getVar('size-normal');
-        font-weight: cv.getVar('weight-bold');
-        color: cv.getVar('progress-value-color');
+        font-size: calc(#{cv.getVar("size-normal")} / 1.5);
+        line-height: cv.getVar("size-normal");
+        font-weight: cv.getVar("weight-bold");
+        color: cv.getVar("progress-value-color");
         white-space: nowrap;
     }
 
@@ -133,7 +133,7 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
 
         &.is-more-than-half {
             + .progress-value {
-                color: cv.getVar('progress-value-color');
+                color: cv.getVar("progress-value-color");
             }
         }
     }
@@ -141,18 +141,18 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
     &.is-not-native {
         @extend .progress;
         white-space: nowrap;
-        background-color: cv.getVar('progress-bar-background-color');
-        border-radius: cv.getVar('progress-border-radius');
+        background-color: cv.getVar("progress-bar-background-color");
+        border-radius: cv.getVar("progress-border-radius");
 
         .progress-bar {
             position: relative;
             display: inline-block;
             vertical-align: top;
             height: 100%;
-            background-color: cv.getVar('progress-value-background-color');
+            background-color: cv.getVar("progress-value-background-color");
 
             .progress-value {
-                color: cv.getVar('progress-value-color');
+                color: cv.getVar("progress-value-color");
             }
         }
     }

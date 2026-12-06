@@ -53,9 +53,9 @@
     --container-padding: 0 24px;
 
     // --- Typography ---
-    --font-display: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
-    --font-body: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --font-display: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
 
     --text-display: clamp(2.75rem, 6vw, 4.5rem);
     --text-h1: clamp(2rem, 4vw, 3rem);
@@ -68,7 +68,7 @@
 }
 
 // Dark mode — explicit attribute
-[data-theme='dark'] {
+[data-theme="dark"] {
     --color-bg: #1c1728;
     --color-bg-raised: #261f36;
     --color-bg-subtle: rgba(121, 87, 213, 0.18);
@@ -97,7 +97,7 @@
 
 // Dark mode — system preference fallback (no stored preference)
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
+    :root:not([data-theme="light"]) {
         --color-bg: #1c1728;
         --color-bg-raised: #261f36;
         --color-bg-subtle: rgba(121, 87, 213, 0.18);

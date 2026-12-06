@@ -1,5 +1,5 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 // --- Hero ---
 
@@ -10,7 +10,7 @@
     padding: 120px 0 80px;
 
     &::before {
-        content: '';
+        content: "";
         position: absolute;
         top: 20%;
         left: 50%;

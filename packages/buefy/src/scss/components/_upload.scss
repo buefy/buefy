@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 // .#{iv.$class-prefix}upload {
 //     @include cv.register-vars((
@@ -12,7 +12,7 @@
 .#{iv.$class-prefix}upload {
     position: relative;
     display: inline-flex;
-    input[type='file'] {
+    input[type="file"] {
         position: absolute;
         top: 0;
         left: 0;
@@ -26,8 +26,8 @@
     .upload-draggable {
         cursor: pointer;
         padding: 0.25em;
-        border: 1px dashed cv.getVar('grey-light');
-        border-radius: cv.getVar('radius-large');
+        border: 1px dashed cv.getVar("grey-light");
+        border-radius: cv.getVar("radius-large");
         &.is-disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -46,8 +46,8 @@
             }
         }
         &.is-hovered {
-            border-color: cv.getVar('primary');
-            background-color: cv.getVar('primary-light');
+            border-color: cv.getVar("primary");
+            background-color: cv.getVar("primary-light");
         }
         &.is-expanded {
             width: 100%;
@@ -57,11 +57,11 @@
         width: 100%;
     }
     &.is-rounded {
-        border-radius: cv.getVar('radius-rounded');
+        border-radius: cv.getVar("radius-rounded");
 
         .file-name {
-            border-top-right-radius: cv.getVar('radius-rounded');
-            border-bottom-right-radius: cv.getVar('radius-rounded');
+            border-top-right-radius: cv.getVar("radius-rounded");
+            border-bottom-right-radius: cv.getVar("radius-rounded");
         }
     }
 }

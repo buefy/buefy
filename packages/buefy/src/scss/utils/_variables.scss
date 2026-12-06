@@ -1,4 +1,4 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
+@use "bulma/sass/utilities/css-variables" as cv;
 
 $speed-slow: 150ms !default;
 $speed-slower: 250ms !default;
@@ -20,9 +20,9 @@ $speed-slower: 250ms !default;
 :root {
     @include cv.register-vars(
         (
-            'speed-slow': #{$speed-slow},
-            'speed-slower': #{$speed-slower},
-            'label-weight': #{'weight-semibold'},
+            "speed-slow": #{$speed-slow},
+            "speed-slower": #{$speed-slower},
+            "label-weight": #{"weight-semibold"},
         )
     );
 }

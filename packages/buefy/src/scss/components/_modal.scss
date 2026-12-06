@@ -1,7 +1,7 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use 'bulma/sass/utilities/extends';
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "bulma/sass/utilities/extends";
 
 .#{iv.$class-prefix}modal {
     &.is-embedded {
@@ -15,7 +15,7 @@
             height: 100%;
             max-height: 100vh;
             margin: 0;
-            background-color: cv.getVar('background');
+            background-color: cv.getVar("background");
         }
     }
     .animation-content {

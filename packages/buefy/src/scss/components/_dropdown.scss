@@ -1,9 +1,9 @@
-@use 'bulma/sass/utilities/extends' as extends;
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables.scss' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
-@use 'bulma/sass/components/dropdown' as dropdown;
+@use "bulma/sass/utilities/extends" as extends;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables.scss" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
+@use "bulma/sass/components/dropdown" as dropdown;
 
 $dropdown-mobile-breakpoint: calc(iv.$desktop - 1px) !default;
 $dropdown-background-color: rgba(dv.$scheme-invert, 0.86) !default;
@@ -12,8 +12,8 @@ $dropdown-disabled-opacity: 0.5 !default;
 .#{iv.$class-prefix}dropdown {
     @include cv.register-vars(
         (
-            'dropdown-background-color': #{$dropdown-background-color},
-            'dropdown-disabled-opacity': #{$dropdown-disabled-opacity},
+            "dropdown-background-color": #{$dropdown-background-color},
+            "dropdown-disabled-opacity": #{$dropdown-disabled-opacity},
         )
     );
 }
@@ -25,7 +25,7 @@ $dropdown-disabled-opacity: 0.5 !default;
     .background {
         @extend %overlay;
         position: fixed;
-        background-color: #{cv.getVar('dropdown-background-color')};
+        background-color: #{cv.getVar("dropdown-background-color")};
         z-index: 10;
         cursor: pointer;
         @media screen and (min-width: $dropdown-mobile-breakpoint) {
@@ -90,7 +90,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         .dropdown-menu {
             .dropdown-item {
                 &.is-disabled {
-                    opacity: cv.getVar('dropdown-disabled-opacity');
+                    opacity: cv.getVar("dropdown-disabled-opacity");
                 }
             }
         }
@@ -99,7 +99,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         height: 100%;
     }
     &.is-disabled {
-        opacity: cv.getVar('dropdown-disabled-opacity');
+        opacity: cv.getVar("dropdown-disabled-opacity");
         cursor: not-allowed;
         .dropdown-trigger {
             pointer-events: none;

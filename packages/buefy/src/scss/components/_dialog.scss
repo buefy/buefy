@@ -1,14 +1,14 @@
-@use 'bulma/sass/utilities/controls' as controls;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/controls" as controls;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 $dialog-card-head-padding: 1.2rem !default;
 
 .#{iv.$class-prefix}dialog {
     @include cv.register-vars(
         (
-            'dialog-card-head-padding': #{$dialog-card-head-padding},
+            "dialog-card-head-padding": #{$dialog-card-head-padding},
         )
     );
 }
@@ -18,12 +18,12 @@ $dialog-card-head-padding: 1.2rem !default;
         max-width: 460px;
         width: auto;
         .modal-card-head {
-            font-size: cv.getVar('size-5');
-            font-weight: cv.getVar('weight-semibold');
-            border-top-left-radius: cv.getVar('radius');
-            border-top-right-radius: cv.getVar('radius');
-            padding: cv.getVar('dialog-card-head-padding');
-            border-bottom: 1px solid cv.getVar('border');
+            font-size: cv.getVar("size-5");
+            font-weight: cv.getVar("weight-semibold");
+            border-top-left-radius: cv.getVar("radius");
+            border-top-right-radius: cv.getVar("radius");
+            padding: cv.getVar("dialog-card-head-padding");
+            border-bottom: 1px solid cv.getVar("border");
             box-shadow: none;
         }
         .modal-card-body {
@@ -31,14 +31,14 @@ $dialog-card-head-padding: 1.2rem !default;
                 margin-top: 16px;
             }
             &.is-titleless {
-                border-top-left-radius: cv.getVar('radius');
-                border-top-right-radius: cv.getVar('radius');
+                border-top-left-radius: cv.getVar("radius");
+                border-top-right-radius: cv.getVar("radius");
             }
         }
         .modal-card-foot {
             justify-content: flex-end;
-            padding: cv.getVar('dialog-card-head-padding');
-            border-top: 1px solid cv.getVar('border');
+            padding: cv.getVar("dialog-card-head-padding");
+            border-top: 1px solid cv.getVar("border");
         }
         @include mixins.tablet {
             min-width: 320px;

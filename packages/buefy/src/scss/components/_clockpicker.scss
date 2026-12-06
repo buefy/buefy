@@ -1,7 +1,7 @@
-@use 'bulma/sass/form/shared';
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/controls' as controls;
+@use "bulma/sass/form/shared";
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/controls" as controls;
 
 // Clockpicker variables defined here as exact numbers
 // must be known for use in the Vue component for calculations
@@ -21,14 +21,14 @@ $padding-inner: 5px;
 .#{iv.$class-prefix}b-clockpicker {
     @include cv.register-vars(
         (
-            'transition-swing': #{$transition-swing},
-            'time-font-size': #{$time-font-size},
-            'period-font-size': #{$period-font-size},
-            'number-font-size': #{$number-font-size},
-            'indicator-size': #{$indicator-size},
-            'hand-endpoint-size': #{$hand-endpoint-size},
-            'padding-outer': #{$padding-outer},
-            'padding-inner': #{$padding-inner},
+            "transition-swing": #{$transition-swing},
+            "time-font-size": #{$time-font-size},
+            "period-font-size": #{$period-font-size},
+            "number-font-size": #{$number-font-size},
+            "indicator-size": #{$indicator-size},
+            "hand-endpoint-size": #{$hand-endpoint-size},
+            "padding-outer": #{$padding-outer},
+            "padding-inner": #{$padding-inner},
         )
     );
 
@@ -36,8 +36,8 @@ $padding-inner: 5px;
         &.is-#{$name} {
             @include cv.register-vars(
                 (
-                    'clockpicker-background-color': cv.getVar($name),
-                    'clockpicker-color': cv.getVar($name, '', '-invert'),
+                    "clockpicker-background-color": cv.getVar($name),
+                    "clockpicker-color": cv.getVar($name, "", "-invert"),
                 )
             );
         }
@@ -53,13 +53,13 @@ $padding-inner: 5px;
         width: 100%;
         .input[readonly] {
             cursor: pointer;
-            box-shadow: cv.getVar('input-shadow');
+            box-shadow: cv.getVar("input-shadow");
             &:focus,
             &.is-focused,
             &:active,
             &.is-active {
-                box-shadow: cv.getVar('input-focus-box-shadow-size')
-                    cv.getVar('input-focus-box-shadow-color');
+                box-shadow: cv.getVar("input-focus-box-shadow-size")
+                    cv.getVar("input-focus-box-shadow-color");
             }
         }
     }
@@ -73,18 +73,18 @@ $padding-inner: 5px;
     }
 
     .card {
-        border-radius: cv.getVar('card-radius');
+        border-radius: cv.getVar("card-radius");
     }
 
     .card-header {
-        background-color: cv.getVar('clockpicker-background-color');
-        color: cv.getVar('clockpicker-color');
-        border-top-left-radius: cv.getVar('card-radius');
-        border-top-right-radius: cv.getVar('card-radius');
+        background-color: cv.getVar("clockpicker-background-color");
+        color: cv.getVar("clockpicker-color");
+        border-top-left-radius: cv.getVar("card-radius");
+        border-top-right-radius: cv.getVar("card-radius");
     }
 
     .card-content {
-        padding: cv.getVar('padding-outer');
+        padding: cv.getVar("padding-outer");
     }
 
     &-btn {
@@ -98,7 +98,7 @@ $padding-inner: 5px;
 
     &-period {
         .b-clockpicker-btn {
-            font-size: cv.getVar('period-font-size');
+            font-size: cv.getVar("period-font-size");
         }
     }
 
@@ -120,8 +120,8 @@ $padding-inner: 5px;
         .b-clockpicker-time {
             white-space: nowrap;
             span {
-                height: cv.getVar('time-font-size');
-                font-size: cv.getVar('time-font-size');
+                height: cv.getVar("time-font-size");
+                font-size: cv.getVar("time-font-size");
             }
         }
 
@@ -135,16 +135,16 @@ $padding-inner: 5px;
     }
 
     &-body {
-        transition: 0.9s cv.getVar('transition-swing');
+        transition: 0.9s cv.getVar("transition-swing");
 
         .b-clockpicker-btn {
             padding: 0 8px;
-            border-radius: cv.getVar('radius-rounded');
+            border-radius: cv.getVar("radius-rounded");
             margin-bottom: 2px;
             &:hover,
             &.active {
-                background-color: cv.getVar('primary');
-                color: cv.getVar('text');
+                background-color: cv.getVar("primary");
+                color: cv.getVar("text");
             }
         }
 
@@ -158,14 +158,14 @@ $padding-inner: 5px;
             position: absolute;
             top: 5px;
             left: 5px;
-            font-size: cv.getVar('period-font-size');
+            font-size: cv.getVar("period-font-size");
         }
 
         .b-clockpicker-face {
             // Outer border circle of clock
             border-radius: 50%;
             position: relative;
-            background-color: cv.getVar('grey-lighter');
+            background-color: cv.getVar("grey-lighter");
             width: 100%;
             height: 100%;
             align-items: center;
@@ -174,25 +174,25 @@ $padding-inner: 5px;
 
             &:after {
                 // Dot in center
-                background-color: cv.getVar('clockpicker-background-color');
+                background-color: cv.getVar("clockpicker-background-color");
                 border-radius: 50%;
-                content: '';
+                content: "";
                 position: absolute;
                 left: 50%;
                 top: 50%;
                 transform: translate(-50%, -50%);
-                width: cv.getVar('hand-endpoint-size');
-                height: cv.getVar('hand-endpoint-size');
+                width: cv.getVar("hand-endpoint-size");
+                height: cv.getVar("hand-endpoint-size");
                 z-index: 10;
             }
 
             &-outer-ring {
                 user-select: none;
                 height: calc(
-                    100% - #{cv.getVar('indicator-size')} + (#{cv.getVar('padding-inner')} * 2)
+                    100% - #{cv.getVar("indicator-size")} + (#{cv.getVar("padding-inner")} * 2)
                 );
                 width: calc(
-                    100% - #{cv.getVar('indicator-size')} + (#{cv.getVar('padding-inner')} * 2)
+                    100% - #{cv.getVar("indicator-size")} + (#{cv.getVar("padding-inner")} * 2)
                 );
                 position: relative;
                 border-radius: 50%;
@@ -204,14 +204,14 @@ $padding-inner: 5px;
                 border-radius: 100%;
                 cursor: default;
                 display: flex;
-                font-size: cv.getVar('number-font-size');
+                font-size: cv.getVar("number-font-size");
                 text-align: center;
                 justify-content: center;
                 position: absolute;
-                width: cv.getVar('indicator-size');
-                height: cv.getVar('indicator-size');
-                left: calc(50% - #{cv.getVar('indicator-size')} * 0.5);
-                top: calc(50% - #{cv.getVar('indicator-size')} * 0.5);
+                width: cv.getVar("indicator-size");
+                height: cv.getVar("indicator-size");
+                left: calc(50% - #{cv.getVar("indicator-size")} * 0.5);
+                top: calc(50% - #{cv.getVar("indicator-size")} * 0.5);
                 user-select: none;
 
                 > span {
@@ -220,9 +220,9 @@ $padding-inner: 5px;
 
                 &:before,
                 &:after {
-                    content: '';
-                    height: cv.getVar('indicator-size');
-                    width: cv.getVar('indicator-size');
+                    content: "";
+                    height: cv.getVar("indicator-size");
+                    width: cv.getVar("indicator-size");
                     border-radius: 100%;
                     position: absolute;
                     top: 50%;
@@ -233,8 +233,8 @@ $padding-inner: 5px;
                 &.active {
                     cursor: default;
                     z-index: 2;
-                    background-color: cv.getVar('clockpicker-background-color');
-                    color: cv.getVar('clockpicker-color');
+                    background-color: cv.getVar("clockpicker-background-color");
+                    color: cv.getVar("clockpicker-color");
                 }
 
                 &.disabled {
@@ -244,13 +244,13 @@ $padding-inner: 5px;
             }
 
             &-hand {
-                height: calc(50% - #{cv.getVar('hand-endpoint-size')} * 0.5);
+                height: calc(50% - #{cv.getVar("hand-endpoint-size")} * 0.5);
                 width: 2px;
                 bottom: 50%;
                 left: calc(50% - 1px);
 
-                background-color: cv.getVar('clockpicker-background-color');
-                border-color: cv.getVar('clockpicker-background-color');
+                background-color: cv.getVar("clockpicker-background-color");
+                border-color: cv.getVar("clockpicker-background-color");
 
                 transform-origin: center bottom;
                 position: absolute;
@@ -264,11 +264,11 @@ $padding-inner: 5px;
                     border-style: solid;
                     border-color: inherit;
                     border-radius: 100%;
-                    width: cv.getVar('hand-endpoint-size');
-                    height: cv.getVar('hand-endpoint-size');
-                    content: '';
+                    width: cv.getVar("hand-endpoint-size");
+                    height: cv.getVar("hand-endpoint-size");
+                    content: "";
                     position: absolute;
-                    top: calc((-1 * #{cv.getVar('hand-endpoint-size')}) * 0.5);
+                    top: calc((-1 * #{cv.getVar("hand-endpoint-size")}) * 0.5);
                     left: 50%;
                     transform: translate(-50%, -50%);
                 }
@@ -277,7 +277,7 @@ $padding-inner: 5px;
     }
     &-footer {
         display: block;
-        padding: cv.getVar('padding-outer');
+        padding: cv.getVar("padding-outer");
     }
     // Sizes
     &.is-small {

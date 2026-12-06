@@ -1,9 +1,9 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 .docs-navbar.navbar {
     &.is-transparent {
-        box-shadow: cv.getVar('shadow');
+        box-shadow: cv.getVar("shadow");
     }
 
     &.is-scrolled {
@@ -12,7 +12,7 @@
         box-shadow: var(--shadow-sm);
     }
 
-    [data-theme='dark'] &.is-scrolled {
+    [data-theme="dark"] &.is-scrolled {
         background: rgba(28, 23, 40, 0.88) !important;
     }
 
@@ -61,7 +61,7 @@
         }
         .is-subitem {
             text-transform: uppercase;
-            color: cv.getVar('grey');
+            color: cv.getVar("grey");
             &:not(:first-child) {
                 margin-top: 1rem;
             }

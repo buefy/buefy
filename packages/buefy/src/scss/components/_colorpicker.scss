@@ -1,29 +1,29 @@
-@use 'bulma/sass/utilities/css-variables' as cv;
-@use 'bulma/sass/utilities/initial-variables' as iv;
-@use 'bulma/sass/utilities/derived-variables' as dv;
-@use 'bulma/sass/utilities/mixins' as mixins;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
-$colorpicker-radius: cv.getVar('radius') !default;
-$colorpicker-hue-selected-stroke: cv.getVar('primary') !default;
+$colorpicker-radius: cv.getVar("radius") !default;
+$colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
 
 .#{iv.$class-prefix}colorpicker {
     @include cv.register-vars(
         (
-            'colorpicker-radius': #{$colorpicker-radius},
-            'colorpicker-hue-selected-stroke': #{$colorpicker-hue-selected-stroke},
+            "colorpicker-radius": #{$colorpicker-radius},
+            "colorpicker-hue-selected-stroke": #{$colorpicker-hue-selected-stroke},
         )
     );
 }
 
 .#{iv.$class-prefix}colorpicker {
     .color-name {
-        font-family: cv.getVar('family-monospace');
+        font-family: cv.getVar("family-monospace");
         text-transform: uppercase;
     }
     .colorpicker-footer {
         margin-top: 0.875rem;
         padding-top: 0.875rem;
-        border: 1px solid cv.getVar('border');
+        border: 1px solid cv.getVar("border");
         border-width: 1px 0 0 0;
 
         .colorpicker-fields {
@@ -104,7 +104,7 @@ svg.b-colorpicker-triangle {
     .hue-range-thumb,
     .sl-range-thumb {
         background: transparent;
-        border-radius: cv.getVar('colorpicker-radius');
+        border-radius: cv.getVar("colorpicker-radius");
         box-shadow:
             inset 0 0 0 1px #fff,
             0 0 0 1px #dbdbdb;
@@ -121,8 +121,8 @@ svg.b-colorpicker-triangle {
         &:focus {
             box-shadow:
                 inset 0 0 0 1px #fff,
-                0 0 0 1px cv.getVar('colorpicker-hue-selected-stroke'),
-                0 0 0 0.125em rgba(cv.getVar('colorpicker-hue-selected-stroke'), 0.25);
+                0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
+                0 0 0 0.125em rgba(cv.getVar("colorpicker-hue-selected-stroke"), 0.25);
         }
         &:active {
             cursor: grabbing;
@@ -137,7 +137,7 @@ div.b-colorpicker-square {
 
     .colorpicker-square-slider-hue {
         background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
-        border-radius: cv.getVar('colorpicker-radius');
+        border-radius: cv.getVar("colorpicker-radius");
         position: absolute;
         top: 0;
         right: 0;
@@ -145,7 +145,7 @@ div.b-colorpicker-square {
         left: 0;
 
         .hue-range-thumb {
-            border-radius: calc(#{cv.getVar('colorpicker-radius')} / 1.75);
+            border-radius: calc(#{cv.getVar("colorpicker-radius")} / 1.75);
             position: absolute;
             aspect-ratio: 1 / 1;
             transform: translate(-50%, -50%);
@@ -163,8 +163,8 @@ div.b-colorpicker-square {
             &:focus {
                 box-shadow:
                     inset 0 0 0 1px #fff,
-                    0 0 0 1px cv.getVar('colorpicker-hue-selected-stroke'),
-                    0 0 0 0.125em cv.getRgbaVar('colorpicker-hue-selected-stroke', 0.25);
+                    0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
+                    0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
             }
             &:active {
                 cursor: grabbing;
@@ -173,7 +173,7 @@ div.b-colorpicker-square {
     }
     .colorpicker-square-slider-sl {
         background: #fff;
-        border-radius: calc(cv.getVar('colorpicker-radius') * 0.5);
+        border-radius: calc(cv.getVar("colorpicker-radius") * 0.5);
         position: absolute;
         top: 0;
         right: 0;
@@ -181,7 +181,7 @@ div.b-colorpicker-square {
         left: 0;
 
         &::before {
-            content: '';
+            content: "";
             background: linear-gradient(0deg, #000, #fff);
             position: absolute;
             top: 0;
@@ -193,7 +193,7 @@ div.b-colorpicker-square {
 
         .sl-range-thumb {
             display: block;
-            border-radius: cv.getVar('colorpicker-radius');
+            border-radius: cv.getVar("colorpicker-radius");
             position: absolute;
             width: 8px;
             height: 8px;
@@ -212,8 +212,8 @@ div.b-colorpicker-square {
             &:focus {
                 box-shadow:
                     inset 0 0 0 1px #fff,
-                    0 0 0 1px cv.getVar('colorpicker-hue-selected-stroke'),
-                    0 0 0 0.125em cv.getRgbaVar('colorpicker-hue-selected-stroke', 0.25);
+                    0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
+                    0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
             }
             &:active {
                 cursor: grabbing;
@@ -231,7 +231,7 @@ div.b-colorpicker-square {
     background-position:
         0.5em 0.5em,
         0 0;
-    border-radius: cv.getVar('colorpicker-radius');
+    border-radius: cv.getVar("colorpicker-radius");
     margin-top: 0.125em;
     margin-bottom: 0.875rem;
     position: relative;
@@ -239,7 +239,7 @@ div.b-colorpicker-square {
     .alpha-range-thumb {
         width: 0.4em;
         height: 1.25em;
-        border-radius: cv.getVar('colorpicker-radius');
+        border-radius: cv.getVar("colorpicker-radius");
         box-shadow:
             inset 0 0 0 1px #fff,
             inset 0 0 0 2px #dbdbdb,
@@ -259,8 +259,8 @@ div.b-colorpicker-square {
         &:focus {
             box-shadow:
                 inset 0 0 0 1px #fff,
-                0 0 0 1px cv.getVar('colorpicker-hue-selected-stroke'),
-                0 0 0 0.125em cv.getRgbaVar('colorpicker-hue-selected-stroke', 0.25);
+                0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
+                0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
         }
         &:active {
             cursor: grabbing;

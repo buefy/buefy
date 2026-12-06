@@ -21,7 +21,7 @@
 - Require Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` to match the locked tooling (Node 20 reached end-of-life in April 2026) and drop Node 20 from the CI matrix.
 - Drop `clean-css-cli` and `copyfiles`, the last users of vulnerable `glob` 7: CSS is minified by `build/minify-css.mjs` using `clean-css` with the same options (byte-identical output), and the docs build copies `netlify.toml` with Node directly.
 - Restrict the `verify` workflow `GITHUB_TOKEN` to `contents: read`.
-- Format the whole repository with Prettier (single quotes, no semicolons, trailing commas, `printWidth` 100), check formatting in CI with a new `format` job, make `lint:fix` also run Prettier, and add `.gitattributes` to keep LF line endings. Compiled output is unchanged.
+- Format the whole repository with Prettier (single quotes, no semicolons, trailing commas, `printWidth` 100; double quotes in SCSS per the Sass styleguide), check formatting in CI with a new `format` job, make `lint:fix` also run Prettier, and add `.gitattributes` to keep LF line endings. Compiled output is unchanged.
 - Regenerate `package-lock.json`.
 
 ## [3.1.0](https://github.com/buefy/buefy/compare/v3.0.11...v3.1.0)
