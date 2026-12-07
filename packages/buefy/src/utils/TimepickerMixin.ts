@@ -39,7 +39,7 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
 
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
-        let d = null
+        let d: Date
         if (vm.computedValue && !isNaN(vm.computedValue.valueOf())) {
             d = new Date(vm.computedValue)
         } else {
@@ -478,7 +478,7 @@ export default defineComponent({
         ) {
             if (hours != null && minutes != null &&
                 ((!this.isHourFormat24 && meridiens !== null) || this.isHourFormat24)) {
-                let time = null
+                let time: Date
                 if (this.computedValue && !isNaN(this.computedValue.valueOf())) {
                     time = new Date(this.computedValue)
                 } else {
@@ -700,7 +700,7 @@ export default defineComponent({
         onChangeNativePicker(event: { target: EventTarget }) {
             const date = (event.target as HTMLInputElement).value
             if (date) {
-                let time = null
+                let time: Date
                 if (this.computedValue && !isNaN(this.computedValue.valueOf())) {
                     time = new Date(this.computedValue)
                 } else {

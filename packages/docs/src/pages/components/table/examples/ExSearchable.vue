@@ -10,7 +10,7 @@
         </b-table>
         <p>You can also customize the search input using a scoped slot.</p>
         <b-table :data="data">
-            <template v-for="column in columns" :key="column.id">
+            <template v-for="column in columns" :key="column.field">
                 <b-table-column v-bind="column">
                     <template
                         v-if="column.searchable && !column.numeric"

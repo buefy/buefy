@@ -112,8 +112,7 @@ type BInputInstance = InstanceType<typeof BInput>
 export const CONTROLS_ALIGNMENTS = ['left', 'right', 'center'] as const
 export type ControlsAlignment = typeof CONTROLS_ALIGNMENTS[number]
 
-const CONTROL_OPERATIONS = ['plus', 'minus'] as const
-export type ControlOperation = typeof CONTROL_OPERATIONS[number]
+export type ControlOperation = 'plus' | 'minus'
 
 export default defineComponent({
     name: 'BNumberinput',

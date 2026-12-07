@@ -12,9 +12,10 @@ Monorepo: `packages/buefy` (library) · `packages/docs` (Vite docs site). Stack:
 
 Run from `packages/buefy/` before any commit or review:
 
-1. `npm run build` — full build (JS, SCSS, types); tests depend on compiled output
+1. `npm run build` — full build (JS, SCSS, types); catches bundling, Sass, and declaration errors (tests and type-check run against `src/` and don't need `dist/`)
 2. `npm run lint:fix && npm run lint`
-3. `npm run unit` — or `npm run unit -- src/components/<name>/` for a focused run
+3. `npm run type-check` — CI enforces this for both `packages/buefy` and `packages/docs`
+4. `npm run unit` — or `npm run unit -- src/components/<name>/` for a focused run. Use `npm run unit:update` only when a snapshot change is intended
 
 If full execution is blocked, report which steps were skipped and why.
 

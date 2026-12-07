@@ -11,15 +11,38 @@ Buefy is a Vue 3 UI component library built on [Bulma CSS](https://bulma.io/docu
 
 ## Commands
 
-All library commands run from `packages/buefy/`. All docs commands run from `packages/docs/`.
+All library commands run from `packages/buefy/`. All docs commands run from `packages/docs/`. From the repo root, use workspaces instead: `npm -w buefy run <script>` / `npm -w docs run <script>`. Node `^22.22.2 || ^24.15.0 || >=26.0.0` (see root `engines`).
 
 ### Required order before committing
 
-Build **must** run before tests because tests depend on compiled artifacts:
+Tests and type-check run against `src/` and don't need `dist/`. Still run the build, because it catches failures in the rollup, Sass and declaration-file steps that the other checks miss:
 
 1. `npm run build` (from `packages/buefy/`)
 2. `npm run lint:fix && npm run lint`
-3. `npm run unit`
+3. `npm run type-check` (CI runs it for both packages, so a failure here fails the PR)
+4. `npm run unit`
+
+### Running tests (Vitest, jsdom)
+
+- Single component: `npm run unit -- src/components/<name>/`
+- Single test by name: `npm run unit -- src/components/<name>/ -t "<test name>"`
+- Update snapshots on purpose: `npm run unit:update`
+- Lint and unit tests together: `npm test`
+
+### Docs site
+
+- `npm run dev` (in `packages/docs/`) serves at localhost:5173 against library **source**, so you don't need to rebuild.
+- `npm run build` in docs needs the library built first. Also run `npm run build:type-check`, because some type errors only show up in the production build.
+
+### Generated files
+
+- `mcp.txt` (repo root) is generated from the docs `api/*.ts` tables by `npm run generate:mcp` (in `packages/buefy/`). Don't edit it by hand. Regenerate it after changing a component's public API.
+- `dist/` and `temp-dts/` are build output. Never commit them.
+
+## PR rules
+
+- PRs target `main`. Merging doesn't publish anything. Releases are cut separately by maintainers.
+- Don't bump versions in any `package.json` or edit `CHANGELOG.md`. Maintainers do that when releasing.
 
 Architecture, component conventions, and testing conventions for the library live in [packages/buefy/CLAUDE.md](packages/buefy/CLAUDE.md). Docs app structure lives in [packages/docs/CLAUDE.md](packages/docs/CLAUDE.md).
 

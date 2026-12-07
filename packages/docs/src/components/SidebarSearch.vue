@@ -152,6 +152,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { stripHtmlTags } from '@/utils'
 import routes from '@/data/routes'
 import menu from '@/data/menu'
 import type { PageTree } from '@/data/menu'
@@ -389,7 +390,7 @@ export default defineComponent({
             )
         },
         stripTags(str: string) {
-            return str.replace(/<[^>]*>/g, '')
+            return stripHtmlTags(str)
         }
     },
     mounted() {

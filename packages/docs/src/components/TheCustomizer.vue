@@ -203,6 +203,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { stripHtmlTags } from '@/utils'
 
 type ColorKey = 'primary' | 'link' | 'info' | 'success' | 'warning' | 'danger'
 
@@ -331,7 +332,7 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
 }
 
 function stripHtml(html: string): string {
-    return html.replace(/<[^>]+>/g, '').trim()
+    return stripHtmlTags(html).trim()
 }
 
 export default defineComponent({
