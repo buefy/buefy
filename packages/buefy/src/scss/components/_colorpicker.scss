@@ -7,15 +7,13 @@ $colorpicker-radius: cv.getVar("radius") !default;
 $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
 
 .#{iv.$class-prefix}colorpicker {
-  
     @include cv.register-vars(
-      (
-        "colorpicker-radius": #{$colorpicker-radius},
-        "colorpicker-hue-selected-stroke": #{$colorpicker-hue-selected-stroke}
-      )
+        (
+            "colorpicker-radius": #{$colorpicker-radius},
+            "colorpicker-hue-selected-stroke": #{$colorpicker-hue-selected-stroke},
+        )
     );
 }
-
 
 .#{iv.$class-prefix}colorpicker {
     .color-name {
@@ -23,19 +21,19 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
         text-transform: uppercase;
     }
     .colorpicker-footer {
-        margin-top: .875rem;
-        padding-top: .875rem;
+        margin-top: 0.875rem;
+        padding-top: 0.875rem;
         border: 1px solid cv.getVar("border");
         border-width: 1px 0 0 0;
 
         .colorpicker-fields {
-            margin-bottom: .875rem;
+            margin-bottom: 0.875rem;
 
             .field {
                 flex-grow: 1;
 
                 .field-label {
-                    margin-right: .5rem;
+                    margin-right: 0.5rem;
                 }
                 .control {
                     display: flex;
@@ -70,8 +68,8 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
             border-width: 0 0 0 1px;
             margin-top: 0;
             padding-top: 0;
-            margin-left: .875rem;
-            padding-left: .875rem;
+            margin-left: 0.875rem;
+            padding-left: 0.875rem;
         }
     }
 }
@@ -89,16 +87,7 @@ svg.b-colorpicker-triangle {
     .colorpicker-triangle-hue {
         width: 100%;
         height: 100%;
-        background:
-            conic-gradient(
-                #f00,
-                #ff0,
-                #0f0,
-                #0ff,
-                #00f,
-                #f0f,
-                #f00
-            );
+        background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
     }
 
     .colorpicker-triangle-slider {
@@ -120,9 +109,9 @@ svg.b-colorpicker-triangle {
             inset 0 0 0 1px #fff,
             0 0 0 1px #dbdbdb;
         cursor: grab;
-        height: calc(100%/1 - .25em/1);
-        width: calc(100%/1 - .25em/1);
-        margin: .125em;
+        height: calc(100% / 1 - 0.25em / 1);
+        width: calc(100% / 1 - 0.25em / 1);
+        margin: 0.125em;
 
         &:hover {
             box-shadow:
@@ -133,7 +122,7 @@ svg.b-colorpicker-triangle {
             box-shadow:
                 inset 0 0 0 1px #fff,
                 0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
-                0 0 0 .125em rgba(cv.getVar("colorpicker-hue-selected-stroke"), .25);
+                0 0 0 0.125em rgba(cv.getVar("colorpicker-hue-selected-stroke"), 0.25);
         }
         &:active {
             cursor: grabbing;
@@ -147,16 +136,7 @@ div.b-colorpicker-square {
     user-select: none;
 
     .colorpicker-square-slider-hue {
-        background:
-            conic-gradient(
-                #f00,
-                #ff0,
-                #0f0,
-                #0ff,
-                #00f,
-                #f0f,
-                #f00
-            );
+        background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
         border-radius: cv.getVar("colorpicker-radius");
         position: absolute;
         top: 0;
@@ -184,7 +164,7 @@ div.b-colorpicker-square {
                 box-shadow:
                     inset 0 0 0 1px #fff,
                     0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
-                    0 0 0 .125em cv.getRgbaVar("colorpicker-hue-selected-stroke", .25);
+                    0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
             }
             &:active {
                 cursor: grabbing;
@@ -201,7 +181,7 @@ div.b-colorpicker-square {
         left: 0;
 
         &::before {
-            content: '';
+            content: "";
             background: linear-gradient(0deg, #000, #fff);
             position: absolute;
             top: 0;
@@ -233,7 +213,7 @@ div.b-colorpicker-square {
                 box-shadow:
                     inset 0 0 0 1px #fff,
                     0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
-                    0 0 0 .125em cv.getRgbaVar("colorpicker-hue-selected-stroke", .25);
+                    0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
             }
             &:active {
                 cursor: grabbing;
@@ -248,14 +228,16 @@ div.b-colorpicker-square {
         linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7),
         linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7);
     background-size: 1em 1em;
-    background-position: .5em .5em, 0 0;
+    background-position:
+        0.5em 0.5em,
+        0 0;
     border-radius: cv.getVar("colorpicker-radius");
-    margin-top: .125em;
-    margin-bottom: .875rem;
+    margin-top: 0.125em;
+    margin-bottom: 0.875rem;
     position: relative;
 
     .alpha-range-thumb {
-        width: .4em;
+        width: 0.4em;
         height: 1.25em;
         border-radius: cv.getVar("colorpicker-radius");
         box-shadow:
@@ -278,7 +260,7 @@ div.b-colorpicker-square {
             box-shadow:
                 inset 0 0 0 1px #fff,
                 0 0 0 1px cv.getVar("colorpicker-hue-selected-stroke"),
-                0 0 0 .125em cv.getRgbaVar("colorpicker-hue-selected-stroke", .25);
+                0 0 0 0.125em cv.getRgbaVar("colorpicker-hue-selected-stroke", 0.25);
         }
         &:active {
             cursor: grabbing;
@@ -286,7 +268,7 @@ div.b-colorpicker-square {
 
         & > .b-tooltip {
             &,
-            &> .tooltip-trigger {
+            & > .tooltip-trigger {
                 position: absolute;
                 display: block;
                 top: 0;

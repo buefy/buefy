@@ -44,7 +44,7 @@
     "unit": "vitest --run",
     "unit:update": "vitest -u --run",
     "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "lint:fix": "eslint src --fix && prettier --write src",
     "type-check": "vue-tsc --noEmit -p tsconfig.test.json --composite false",
     "build": "rimraf dist && npm run build:js && npm run build:scss && npm run build:dts",
     "build:js": "rollup -c && rollup -c --environment MINIFY",

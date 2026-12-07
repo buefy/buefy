@@ -2,13 +2,12 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/controls" as controls;
 
-
 $dropdown-content-max-height: 200px !default;
 
 .#{iv.$class-prefix}autocomplete {
     @include cv.register-vars(
         (
-            "dropdown-content-max-height": #{$dropdown-content-max-height}
+            "dropdown-content-max-height": #{$dropdown-content-max-height},
         )
     );
 }
@@ -32,7 +31,9 @@ $dropdown-content-max-height: 200px !default;
         overflow: hidden;
         text-overflow: ellipsis;
         &.is-hovered {
-            --bulma-dropdown-item-background-l-delta: var(--bulma-dropdown-item-hover-background-l-delta);
+            --bulma-dropdown-item-background-l-delta: var(
+                --bulma-dropdown-item-hover-background-l-delta
+            );
             --bulma-dropdown-item-border-l-delta: var(--bulma-dropdown-item-hover-border-l-delta);
         }
         &.is-disabled {
@@ -43,7 +44,7 @@ $dropdown-content-max-height: 200px !default;
     &.is-small {
         @include controls.control-small;
     }
-    &.is-medium{
+    &.is-medium {
         @include controls.control-medium;
     }
     &.is-large {
