@@ -1,44 +1,33 @@
 <template>
     <div
         class="carousel carousel-list"
-        :class="{'has-shadow': scrollIndex > 0}"
+        :class="{ 'has-shadow': scrollIndex > 0 }"
         @mousedown.prevent="dragStart"
-        @touchstart="dragStart"
-    >
+        @touchstart="dragStart">
         <div
             class="carousel-slides"
             :class="listClass"
-            :style="'transform:translateX('+translation+'px)'"
-        >
+            :style="'transform:translateX(' + translation + 'px)'">
             <div
                 v-for="(list, index) in data"
                 class="carousel-slide"
-                :class="{'is-active': asIndicator ? activeItem === index : scrollIndex === index}"
+                :class="{ 'is-active': asIndicator ? activeItem === index : scrollIndex === index }"
                 @mouseup="checkAsIndicator(index, $event)"
                 @touchend="checkAsIndicator(index, $event)"
                 :key="index"
-                :style="itemStyle"
-            >
+                :style="itemStyle">
                 <slot
                     :index="index"
                     :active="activeItem"
                     :scroll="scrollIndex"
                     v-bind="list"
                     :list="list"
-                    name="item"
-                >
-                    <b-image
-                        :src="list.image"
-                        v-bind="list"
-                    />
+                    name="item">
+                    <b-image :src="list.image" v-bind="list" />
                 </slot>
             </div>
         </div>
-        <div
-            v-if="arrow"
-            class="carousel-arrow"
-            :class="{'is-hovered': settings.arrowHover}"
-        >
+        <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': settings.arrowHover }">
             <b-icon
                 v-show="hasPrev"
                 class="has-icons-left"
@@ -46,8 +35,7 @@
                 :pack="settings.iconPack"
                 :icon="settings.iconPrev"
                 :size="settings.iconSize"
-                both
-            />
+                both />
             <b-icon
                 v-show="hasNext"
                 class="has-icons-right"
@@ -55,8 +43,7 @@
                 :pack="settings.iconPack"
                 :icon="settings.iconNext"
                 :size="settings.iconSize"
-                both
-            />
+                both />
         </div>
     </div>
 </template>
@@ -97,44 +84,44 @@ export default defineComponent({
     name: 'BCarouselList',
     components: {
         BIcon,
-        BImage
+        BImage,
     },
     props: {
         data: {
             type: Array<Datum>,
-            default: () => []
+            default: () => [],
         },
         modelValue: {
             type: Number,
-            default: 0
+            default: 0,
         },
         scrollValue: {
             type: Number,
-            default: 0
+            default: 0,
         },
         hasDrag: {
             type: Boolean,
-            default: true
+            default: true,
         },
         hasGrayscale: Boolean,
         hasOpacity: Boolean,
         repeat: Boolean,
         itemsToShow: {
             type: Number,
-            default: 4
+            default: 4,
         },
         itemsToList: {
             type: Number,
-            default: 1
+            default: 1,
         },
         asIndicator: Boolean,
         arrow: {
             type: Boolean,
-            default: true
+            default: true,
         },
         arrowHover: {
             type: Boolean,
-            default: true
+            default: true,
         },
         iconPack: String,
         iconSize: String,
@@ -142,24 +129,24 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultIconPrev
-            }
+            },
         },
         iconNext: {
             type: String,
             default: () => {
                 return config.defaultIconNext
-            }
+            },
         },
         breakpoints: {
             type: Object as PropType<Record<number, BreakpointOptions>>,
-            default: () => ({})
-        }
+            default: () => ({}),
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         switch: (_value: number) => true,
         'update:modelValue': (_value: number) => true,
-        'updated:scroll': (_index: number) => true
+        'updated:scroll': (_index: number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -172,7 +159,7 @@ export default defineComponent({
             windowWidth: 0,
             touch: false,
             observer: null as ResizeObserver | null,
-            refresh_: 0
+            refresh_: 0,
         }
     },
     computed: {
@@ -184,8 +171,8 @@ export default defineComponent({
                 {
                     'has-grayscale': this.settings.hasGrayscale,
                     'has-opacity': this.settings.hasOpacity,
-                    'is-dragging': this.dragging
-                }
+                    'is-dragging': this.dragging,
+                },
             ]
         },
         itemStyle() {
@@ -193,18 +180,19 @@ export default defineComponent({
         },
         translation() {
             return -bound(
-                this.delta + (this.scrollIndex * this.itemWidth), 0,
-                (this.data.length - this.settings.itemsToShow) * this.itemWidth
+                this.delta + this.scrollIndex * this.itemWidth,
+                0,
+                (this.data.length - this.settings.itemsToShow) * this.itemWidth,
             )
         },
         total() {
             return this.data.length - this.settings.itemsToShow
         },
         hasPrev() {
-            return (this.settings.repeat || this.scrollIndex > 0)
+            return this.settings.repeat || this.scrollIndex > 0
         },
         hasNext() {
-            return (this.settings.repeat || this.scrollIndex < this.total)
+            return this.settings.repeat || this.scrollIndex < this.total
         },
         breakpointKeys() {
             return Object.keys(this.breakpoints).sort((a, b) => +b - +a)
@@ -223,15 +211,16 @@ export default defineComponent({
             return this.$props
         },
         itemWidth() {
-            if (this.windowWidth) { // Ensure component is mounted
+            if (this.windowWidth) {
+                // Ensure component is mounted
                 /* eslint-disable-next-line */
-                this.refresh_; // We force the computed property to refresh if this prop is changed
+                this.refresh_ // We force the computed property to refresh if this prop is changed
 
                 const rect = this.$el.getBoundingClientRect()
                 return rect.width / this.settings.itemsToShow
             }
             return 0
-        }
+        },
     },
     watch: {
         /*
@@ -245,14 +234,16 @@ export default defineComponent({
         },
         scrollValue(value) {
             this.switchTo(value)
-        }
+        },
     },
     methods: {
         resized() {
             this.windowWidth = window.innerWidth
         },
         switchTo(newIndex: number) {
-            if (newIndex === this.scrollIndex || isNaN(newIndex)) { return }
+            if (newIndex === this.scrollIndex || isNaN(newIndex)) {
+                return
+            }
 
             if (this.settings.repeat) {
                 newIndex = mod(newIndex, this.total + 1)
@@ -294,7 +285,8 @@ export default defineComponent({
                 this.dragging ||
                 !this.settings.hasDrag ||
                 ((event as MouseEvent).button !== 0 && event.type !== 'touchstart')
-            ) return
+            )
+                return
             this.hold = Date.now()
             this.touch = !!(event as TouchEvent).touches
             this.dragX = this.touch
@@ -306,8 +298,8 @@ export default defineComponent({
         dragMove(event: MouseEvent | TouchEvent) {
             if (!this.dragging) return
             const dragEndX = (event as TouchEvent).touches
-                ? ((event as TouchEvent).changedTouches[0] ||
-                    (event as TouchEvent).touches[0]).clientX
+                ? ((event as TouchEvent).changedTouches[0] || (event as TouchEvent).touches[0])
+                      .clientX
                 : (event as MouseEvent).clientX
             this.delta = +this.dragX - dragEndX
             if (!(event as TouchEvent).touches) {
@@ -318,7 +310,7 @@ export default defineComponent({
             if (!this.dragging && !this.hold) return
             if (this.hold) {
                 const signCheck = sign(this.delta)
-                const results = Math.round(Math.abs(this.delta / this.itemWidth) + 0.15)// Hack
+                const results = Math.round(Math.abs(this.delta / this.itemWidth) + 0.15) // Hack
                 this.switchTo(this.scrollIndex + signCheck * results)
             }
             this.delta = 0
@@ -330,7 +322,7 @@ export default defineComponent({
             this.$nextTick(() => {
                 this.refresh_++
             })
-        }
+        },
     },
     mounted() {
         if (typeof window !== 'undefined') {
@@ -359,6 +351,6 @@ export default defineComponent({
             document.removeEventListener('transitionstart', this.refresh)
             this.dragEnd()
         }
-    }
+    },
 })
 </script>

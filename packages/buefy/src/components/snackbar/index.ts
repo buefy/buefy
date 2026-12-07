@@ -38,7 +38,7 @@ class SnackbarProgrammatic {
     open(params: SnackbarOpenParams | string) {
         if (typeof params === 'string') {
             params = {
-                message: params
+                message: params,
             }
         }
 
@@ -53,23 +53,23 @@ class SnackbarProgrammatic {
             position: config.defaultSnackbarPosition || 'is-bottom-right',
             queue: config.defaultNoticeQueue,
             message,
-            ...restParams
+            ...restParams,
         }
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
                 return {
-                    snackbarVNode: null
+                    snackbarVNode: null,
                 }
             },
             methods: {
                 close() {
                     const snackbar = getComponentFromVNode(this.snackbarVNode)
                     if (snackbar) {
-                        (snackbar as InstanceType<typeof Snackbar>).close()
+                        ;(snackbar as InstanceType<typeof Snackbar>).close()
                     }
-                }
+                },
             },
             render() {
                 this.snackbarVNode = createElement(
@@ -85,12 +85,12 @@ class SnackbarProgrammatic {
                             setTimeout(() => {
                                 vueInstance.unmount()
                             }, 150)
-                        }
+                        },
                     },
-                    slot != null ? { default: () => slot } : undefined
+                    slot != null ? { default: () => slot } : undefined,
                 )
                 return this.snackbarVNode
-            }
+            },
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
@@ -112,13 +112,15 @@ export function useSnackbar() {
 
 const Plugin = {
     install(Vue: App) {
-        registerComponentProgrammatic(Vue, 'snackbar', new SnackbarProgrammatic(Vue), snackbarInjectionKey)
-    }
+        registerComponentProgrammatic(
+            Vue,
+            'snackbar',
+            new SnackbarProgrammatic(Vue),
+            snackbarInjectionKey,
+        )
+    },
 }
 
 export default Plugin
 
-export {
-    SnackbarProgrammatic,
-    Snackbar as BSnackbar
-}
+export { SnackbarProgrammatic, Snackbar as BSnackbar }

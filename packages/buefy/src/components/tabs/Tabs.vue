@@ -1,23 +1,17 @@
 <template>
     <div class="b-tabs" :class="mainClasses">
-        <nav
-            class="tabs"
-            :class="navClasses"
-            @keydown="manageTablistKeydown"
-        >
+        <nav class="tabs" :class="navClasses" @keydown="manageTablistKeydown">
             <slot name="start" />
-            <ul
-                :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-                role="tablist"
-            >
+            <ul :aria-orientation="vertical ? 'vertical' : 'horizontal'" role="tablist">
                 <li
                     v-for="childItem in items"
                     :key="childItem.uniqueValue"
                     v-show="childItem.visible"
-                    :class="[ childItem.headerClass, { 'is-active': childItem.isActive,
-                                                       'is-disabled': childItem.disabled }]"
-                    role="presentation"
-                >
+                    :class="[
+                        childItem.headerClass,
+                        { 'is-active': childItem.isActive, 'is-disabled': childItem.disabled },
+                    ]"
+                    role="presentation">
                     <b-slot-component
                         :ref="`tabLink${childItem.index}`"
                         v-if="childItem.$slots.header"
@@ -31,8 +25,7 @@
                         :aria-selected="`${childItem.isActive}`"
                         @focus="currentFocus = childItem.index"
                         @click="childClick(childItem)"
-                        @keydown="manageTabKeydown($event, childItem)"
-                    />
+                        @keydown="manageTabKeydown($event, childItem)" />
                     <a
                         :ref="`tabLink${childItem.index}`"
                         v-else
@@ -43,21 +36,19 @@
                         :aria-selected="`${childItem.isActive}`"
                         @focus="currentFocus = childItem.index"
                         @click="childClick(childItem)"
-                        @keydown="manageTabKeydown($event, childItem)"
-                    >
+                        @keydown="manageTabKeydown($event, childItem)">
                         <b-icon
                             v-if="childItem.icon"
                             :icon="childItem.icon"
                             :pack="childItem.iconPack"
-                            :size="size"
-                        />
+                            :size="size" />
                         <span>{{ childItem.label }}</span>
                     </a>
                 </li>
             </ul>
             <slot name="end" />
         </nav>
-        <section class="tab-content" :class="{'is-transitioning': isTransitioning}">
+        <section class="tab-content" :class="{ 'is-transitioning': isTransitioning }">
             <slot />
         </section>
     </div>
@@ -77,7 +68,7 @@ export default defineComponent({
     name: 'BTabs',
     components: {
         BIcon,
-        BSlotComponent
+        BSlotComponent,
     },
     mixins: [TabbedMixin<TabbedChild>('tab')],
     props: {
@@ -85,25 +76,25 @@ export default defineComponent({
             type: Boolean,
             default: () => {
                 return config.defaultTabsExpanded
-            }
+            },
         },
         type: {
             type: [String, Object],
             default: () => {
                 return config.defaultTabsType
-            }
+            },
         },
         animated: {
             type: Boolean,
             default: () => {
                 return config.defaultTabsAnimated
-            }
+            },
         },
-        multiline: Boolean
+        multiline: Boolean,
     },
     data() {
         return {
-            currentFocus: null as number | null
+            currentFocus: null as number | null,
         }
     },
     computed: {
@@ -112,7 +103,7 @@ export default defineComponent({
                 'is-fullwidth': this.expanded,
                 'is-vertical': this.vertical,
                 'is-multiline': this.multiline,
-                [this.position!]: this.position && this.vertical
+                [this.position!]: this.position && this.vertical,
             }
         },
         navClasses() {
@@ -122,10 +113,10 @@ export default defineComponent({
                 {
                     [this.position!]: this.position && !this.vertical,
                     'is-fullwidth': this.expanded,
-                    'is-toggle': this.type === 'is-toggle-rounded'
-                }
+                    'is-toggle': this.type === 'is-toggle-rounded',
+                },
             ]
-        }
+        },
     },
     methods: {
         giveFocusToTab(tab: HTMLElement | ComponentPublicInstance | ComponentPublicInstance[]) {
@@ -141,9 +132,9 @@ export default defineComponent({
                 (tab as ComponentPublicInstance).$el &&
                 (tab as ComponentPublicInstance).$el.focus
             ) {
-                (tab as ComponentPublicInstance).$el.focus()
+                ;(tab as ComponentPublicInstance).$el.focus()
             } else if ((tab as HTMLElement).focus) {
-                (tab as HTMLElement).focus()
+                ;(tab as HTMLElement).focus()
             }
         },
         manageTablistKeydown(event: KeyboardEvent) {
@@ -158,12 +149,11 @@ export default defineComponent({
                         prevIdx = this.getPrevItemIdx(Infinity, true)
                     }
                     const prevItem = this.items.find((i) => i.index === prevIdx)
-                    if (
-                        prevItem &&
-                        this.$refs[`tabLink${prevIdx}`] &&
-                        !prevItem.disabled
-                    ) {
-                        this.giveFocusToTab(this.$refs[`tabLink${prevIdx}`] as HTMLElement | ComponentPublicInstance | ComponentPublicInstance[])
+                    if (prevItem && this.$refs[`tabLink${prevIdx}`] && !prevItem.disabled) {
+                        this.giveFocusToTab(
+                            this.$refs[`tabLink${prevIdx}`] as
+                                HTMLElement | ComponentPublicInstance | ComponentPublicInstance[],
+                        )
                     }
                     event.preventDefault()
                     break
@@ -176,12 +166,11 @@ export default defineComponent({
                         nextIdx = this.getNextItemIdx(-1, true)
                     }
                     const nextItem = this.items.find((i) => i.index === nextIdx)
-                    if (
-                        nextItem &&
-                        this.$refs[`tabLink${nextIdx}`] &&
-                        !nextItem.disabled
-                    ) {
-                        this.giveFocusToTab(this.$refs[`tabLink${nextIdx}`] as HTMLElement | ComponentPublicInstance | ComponentPublicInstance[])
+                    if (nextItem && this.$refs[`tabLink${nextIdx}`] && !nextItem.disabled) {
+                        this.giveFocusToTab(
+                            this.$refs[`tabLink${nextIdx}`] as
+                                HTMLElement | ComponentPublicInstance | ComponentPublicInstance[],
+                        )
                     }
                     event.preventDefault()
                     break
@@ -202,7 +191,7 @@ export default defineComponent({
                     break
                 }
             }
-        }
-    }
+        },
+    },
 })
 </script>

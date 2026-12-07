@@ -1,8 +1,7 @@
 <template>
     <section>
         <b-field position="is-centered">
-            <b-input placeholder="Search..." type="search" icon="magnify">
-            </b-input>
+            <b-input placeholder="Search..." type="search" icon="magnify"> </b-input>
             <p class="control">
                 <b-button label="Search" type="is-info" />
             </p>
@@ -11,8 +10,7 @@
         <hr />
 
         <b-field grouped position="is-right">
-            <b-input placeholder="Search..." type="search" icon="magnify">
-            </b-input>
+            <b-input placeholder="Search..." type="search" icon="magnify"> </b-input>
             <p class="control">
                 <b-button label="Search" type="is-info" />
             </p>
@@ -21,5 +19,5 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BField, BInput } from "buefy";
+import { BButton, BField, BInput } from 'buefy'
 </script>

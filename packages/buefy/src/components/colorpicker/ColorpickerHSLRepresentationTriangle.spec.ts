@@ -8,14 +8,14 @@ let defaultProps: () => { value: Color }
 describe('BColorpickerHSLRepresentationTriangle', () => {
     beforeEach(() => {
         defaultProps = () => ({
-            value: Color.parse('#123456')
+            value: Color.parse('#123456'),
         })
     })
     it('render correctly', () => {
         const wrapper = shallowMount(BColorpickerHSLRepresentationTriangle, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
 
         expect(wrapper.html()).toMatchSnapshot()

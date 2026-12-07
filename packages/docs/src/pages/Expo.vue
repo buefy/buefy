@@ -5,19 +5,14 @@
             <p class="expo-subtitle">Projects and apps from the community</p>
             <div class="expo-head-actions">
                 <button class="expo-action-btn" @click="tweet">
-                    <b-icon
-                        pack="fa"
-                        custom-class="fa-brands"
-                        icon="x-twitter"
-                    />
+                    <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
                     <span>#MadeWithBuefy</span>
                 </button>
                 <a
                     class="expo-action-btn"
                     href="https://www.vuetelescope.com/explore?ui.slug=buefy&_sort=lastDetectedAt:desc"
                     target="_blank"
-                    rel="noopener noreferrer"
-                >
+                    rel="noopener noreferrer">
                     <b-icon icon="nuxt" />
                     <span>Explore VueTelemetry</span>
                 </a>
@@ -25,27 +20,16 @@
         </header>
 
         <div class="expo-grid">
-            <article
-                v-for="item in expo"
-                :key="item.title"
-                class="expo-card"
-            >
+            <article v-for="item in expo" :key="item.title" class="expo-card">
                 <a
                     :href="item.url"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="expo-card-link-overlay"
-                    :aria-label="item.title"
-                />
+                    :aria-label="item.title" />
                 <div class="card-thumb-wrap">
-                    <img
-                        class="card-thumb"
-                        :src="getImg(item.img)"
-                        :alt="item.title"
-                    />
-                    <div class="card-hover-overlay" aria-hidden="true">
-                        Visit →
-                    </div>
+                    <img class="card-thumb" :src="getImg(item.img)" :alt="item.title" />
+                    <div class="card-hover-overlay" aria-hidden="true">Visit →</div>
                 </div>
                 <div class="card-body">
                     <div class="card-title">{{ item.title }}</div>
@@ -53,11 +37,7 @@
                         {{ item.description }}
                     </p>
                     <div v-if="item.tags && item.tags.length" class="card-tags">
-                        <span
-                            v-for="tag in item.tags"
-                            :key="tag"
-                            class="card-tag"
-                        >{{ tag }}</span>
+                        <span v-for="tag in item.tags" :key="tag" class="card-tag">{{ tag }}</span>
                     </div>
                     <div class="card-date">{{ new Date(item.date).toLocaleDateString() }}</div>
                 </div>
@@ -73,8 +53,7 @@
                 href="https://github.com/buefy/buefy/discussions"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-primary"
-            >
+                class="btn-primary">
                 Submit your project →
             </a>
         </section>
@@ -82,34 +61,34 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BIcon } from "buefy";
+import { defineComponent } from 'vue'
+import { BIcon } from 'buefy'
 
-import expoData from "@/data/expo";
+import expoData from '@/data/expo'
 
 export default defineComponent({
     components: { BIcon },
     data() {
         return {
             expo: expoData,
-        };
+        }
     },
     methods: {
         tweet() {
-            const width = 575;
-            const height = 400;
-            const left = (window.screen.width - width) / 2;
-            const top = (window.screen.height - height) / 2;
+            const width = 575
+            const height = 400
+            const left = (window.screen.width - width) / 2
+            const top = (window.screen.height - height) / 2
             const url = `https://x.com/share?url=${encodeURIComponent(
-                document.location.protocol + "//" + document.location.host
-            )}&text=My website made with Buefy!&hashtags=madewithbuefy`;
-            const opts = `status=1,width=${width},height=${height},top=${top},left=${left}`;
+                document.location.protocol + '//' + document.location.host,
+            )}&text=My website made with Buefy!&hashtags=madewithbuefy`
+            const opts = `status=1,width=${width},height=${height},top=${top},left=${left}`
 
-            window.open(url, "_blank", opts);
+            window.open(url, '_blank', opts)
         },
         getImg(img: string) {
-            return new URL(`/src/assets/expo/${img}`, import.meta.url).href;
+            return new URL(`/src/assets/expo/${img}`, import.meta.url).href
         },
     },
-});
+})
 </script>

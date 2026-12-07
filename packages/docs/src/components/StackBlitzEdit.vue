@@ -5,8 +5,7 @@
         type="is-text"
         size="is-small"
         icon-right="open-in-new"
-        @click="openStackBlitz"
-    />
+        @click="openStackBlitz" />
 </template>
 
 <script lang="ts">
@@ -20,15 +19,15 @@ export default defineComponent({
     props: {
         code: {
             type: String,
-            required: true
+            required: true,
         },
-        title: String
+        title: String,
     },
     methods: {
         openStackBlitz() {
             const project = createCustomVueProject(this.code, this.title ?? 'Buefy Stack Blitz')
             sdk.openProject(project, { openFile: 'src/App.vue', newWindow: true })
-        }
-    }
+        },
+    },
 })
 </script>

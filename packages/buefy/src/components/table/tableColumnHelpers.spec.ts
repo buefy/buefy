@@ -9,7 +9,7 @@ import {
     computeRootClassesForRow,
     computeRootStyleForRow,
     computeThClasses,
-    computeThStyle
+    computeThStyle,
 } from '@components/table/tableColumnHelpers'
 import type { ITableColumn, TableColumnHost } from '@components/table/types'
 
@@ -25,7 +25,7 @@ function makeColumn(overrides: Partial<ITableColumn> = {}): ITableColumn {
         numeric: false,
         centered: false,
         width: undefined,
-        ...overrides
+        ...overrides,
     } as ITableColumn
 }
 
@@ -33,9 +33,9 @@ describe('tableColumnHelpers', () => {
     it('computeIsHeaderUnselectable is true only when sortable and not headerSelectable', () => {
         expect(computeIsHeaderUnselectable(makeColumn())).toBe(false)
         expect(computeIsHeaderUnselectable(makeColumn({ sortable: true }))).toBe(true)
-        expect(computeIsHeaderUnselectable(
-            makeColumn({ sortable: true, headerSelectable: true })
-        )).toBe(false)
+        expect(
+            computeIsHeaderUnselectable(makeColumn({ sortable: true, headerSelectable: true })),
+        ).toBe(false)
     })
 
     it('computeColumnStyle converts width to a CSS width', () => {
@@ -49,12 +49,12 @@ describe('tableColumnHelpers', () => {
             headerClass: 'my-header',
             sortable: true,
             sticky: true,
-            thAttrs: () => ({ class: 'from-attrs' })
+            thAttrs: () => ({ class: 'from-attrs' }),
         })
         expect(computeThClasses(column)).toEqual([
             'my-header',
             { 'is-sortable': true, 'is-sticky': true, 'is-unselectable': true },
-            'from-attrs'
+            'from-attrs',
         ])
     })
 
@@ -65,10 +65,12 @@ describe('tableColumnHelpers', () => {
 
     it('computeRootClasses applies numeric/centered/sticky modifiers', () => {
         expect(computeRootClasses(makeColumn({ numeric: true }))).toEqual([
-            undefined, { 'has-text-right': true, 'has-text-centered': false, 'is-sticky': false }
+            undefined,
+            { 'has-text-right': true, 'has-text-centered': false, 'is-sticky': false },
         ])
         expect(computeRootClasses(makeColumn({ numeric: true, centered: true }))).toEqual([
-            undefined, { 'has-text-right': false, 'has-text-centered': true, 'is-sticky': false }
+            undefined,
+            { 'has-text-right': false, 'has-text-centered': true, 'is-sticky': false },
         ])
     })
 
@@ -76,11 +78,14 @@ describe('tableColumnHelpers', () => {
         const row = { id: 1 }
         const column = makeColumn({
             cellClass: 'my-cell',
-            tdAttrs: () => ({ class: 'from-td', style: { color: 'blue' } })
+            tdAttrs: () => ({ class: 'from-td', style: { color: 'blue' } }),
         })
         expect(computeRootClassesForRow(column, row)).toEqual([
-            ['my-cell', { 'has-text-right': false, 'has-text-centered': false, 'is-sticky': false }],
-            'from-td'
+            [
+                'my-cell',
+                { 'has-text-right': false, 'has-text-centered': false, 'is-sticky': false },
+            ],
+            'from-td',
         ])
         expect(computeRootStyleForRow(column, row)).toEqual([{ color: 'blue' }])
     })
@@ -88,7 +93,7 @@ describe('tableColumnHelpers', () => {
     describe('parity between TableColumn.vue and mockTableColumn', () => {
         const fakeTable: TableColumnHost = {
             _registerTableColumn: () => {},
-            _unregisterTableColumn: () => {}
+            _unregisterTableColumn: () => {},
         }
         // explicit values for every field the helpers read, so the comparison
         // isn't muddied by TableColumn.vue's real Boolean-prop defaults (`false`)
@@ -104,13 +109,13 @@ describe('tableColumnHelpers', () => {
             sticky: false,
             headerSelectable: false,
             headerClass: 'my-header',
-            cellClass: 'my-cell'
+            cellClass: 'my-cell',
         }
 
         it('produces identical thClasses, thStyle, style, and row-level helpers', () => {
             const wrapper = mount(TableColumn, {
                 props,
-                global: { provide: { $table: fakeTable } }
+                global: { provide: { $table: fakeTable } },
             })
             const mocked = mockTableColumn(fakeTable, props)
             const row = { name: 'Jesse' }
@@ -128,7 +133,7 @@ describe('tableColumnHelpers', () => {
             const percentProps = { ...props, width: '50%' }
             const wrapper = mount(TableColumn, {
                 props: percentProps,
-                global: { provide: { $table: fakeTable } }
+                global: { provide: { $table: fakeTable } },
             })
             const mocked = mockTableColumn(fakeTable, percentProps)
 

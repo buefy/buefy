@@ -13,13 +13,9 @@ const Plugin = {
         // Functional Component in production
         registerComponent(Vue, MenuList, 'BMenuList')
         registerComponent(Vue, MenuItem)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Menu as BMenu,
-    MenuList as BMenuList,
-    MenuItem as BMenuItem
-}
+export { Menu as BMenu, MenuList as BMenuList, MenuItem as BMenuItem }

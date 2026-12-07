@@ -1,8 +1,7 @@
 <template>
     <section>
         <b-field message="What do you want to search?">
-            <b-input placeholder="Search..." type="search" icon="magnify">
-            </b-input>
+            <b-input placeholder="Search..." type="search" icon="magnify"> </b-input>
             <p class="control">
                 <b-button type="is-primary" label="Search" />
             </p>
@@ -48,11 +47,7 @@
             <p class="control">
                 <b-button icon-left="format-align-right" />
             </p>
-            <b-input
-                placeholder="Search..."
-                type="search"
-                icon="magnify"
-            ></b-input>
+            <b-input placeholder="Search..." type="search" icon="magnify"></b-input>
         </b-field>
 
         <b-field>
@@ -82,33 +77,16 @@
                     <b-dropdown-item value="open_issues"
                         >Open Issues and Pull Requests</b-dropdown-item
                     >
-                    <b-dropdown-item value="your_issues"
-                        >Your Issues</b-dropdown-item
-                    >
-                    <b-dropdown-item value="pull_requests"
-                        >Your Pull Requests</b-dropdown-item
-                    >
-                    <b-dropdown-item value="everything"
-                        >Everything</b-dropdown-item
-                    >
+                    <b-dropdown-item value="your_issues">Your Issues</b-dropdown-item>
+                    <b-dropdown-item value="pull_requests">Your Pull Requests</b-dropdown-item>
+                    <b-dropdown-item value="everything">Everything</b-dropdown-item>
                 </b-dropdown>
             </p>
-            <b-input
-                icon="magnify"
-                type="search"
-                placeholder="Search..."
-            ></b-input>
+            <b-input icon="magnify" type="search" placeholder="Search..."></b-input>
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import {
-    BButton,
-    BDropdown,
-    BDropdownItem,
-    BField,
-    BInput,
-    BSelect,
-} from "buefy";
+import { BButton, BDropdown, BDropdownItem, BField, BInput, BSelect } from 'buefy'
 </script>

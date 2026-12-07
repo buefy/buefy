@@ -12,7 +12,7 @@ function makeColumn(overrides: Partial<ITableColumn> = {}): ITableColumn {
         getRootClasses: () => [],
         getRootStyle: () => undefined,
         $slots: {},
-        ...overrides
+        ...overrides,
     } as ITableColumn
 }
 
@@ -24,17 +24,17 @@ const HostComponent = defineComponent({
     props: {
         data: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
         newColumns: {
             type: Array,
-            default: () => []
-        }
+            default: () => [],
+        },
     },
     data() {
         return { newData: this.data }
     },
-    template: '<div></div>'
+    template: '<div></div>',
 })
 
 describe('TableSortMixin', () => {
@@ -42,7 +42,7 @@ describe('TableSortMixin', () => {
         { id: 1, name: 'Jesse' },
         { id: 2, name: 'João' },
         { id: 3, name: 'Tina' },
-        { id: 4, name: 'Anne' }
+        { id: 4, name: 'Anne' },
     ]
     const idColumn = makeColumn({ field: 'id', sortable: true })
     const nameColumn = makeColumn({ field: 'name', sortable: true })
@@ -50,7 +50,7 @@ describe('TableSortMixin', () => {
 
     beforeEach(() => {
         wrapper = shallowMount(HostComponent, {
-            props: { data, newColumns: [idColumn, nameColumn] }
+            props: { data, newColumns: [idColumn, nameColumn] },
         })
         // mirrors Table.vue's own `mounted()` calling `checkSort()`, which
         // clears `firstTimeSort` (sort() suppresses its first 'sort' emit
@@ -118,12 +118,10 @@ describe('TableSortMixin', () => {
     describe('initSort via defaultSort/checkSort', () => {
         it('sorts by the defaultSort field on the first checkSort call', () => {
             wrapper = shallowMount(HostComponent, {
-                props: { data, newColumns: [idColumn, nameColumn], defaultSort: 'name' }
+                props: { data, newColumns: [idColumn, nameColumn], defaultSort: 'name' },
             })
             wrapper.vm.checkSort()
-            expect(wrapper.vm.$data.newData).toEqual([
-                data[3], data[0], data[1], data[2]
-            ])
+            expect(wrapper.vm.$data.newData).toEqual([data[3], data[0], data[1], data[2]])
         })
     })
 })

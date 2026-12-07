@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Button)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Button as BButton
-}
+export { Button as BButton }

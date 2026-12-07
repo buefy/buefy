@@ -1,9 +1,7 @@
 <template>
     <section class="faq-section">
         <div class="container">
-            <h2 class="faq-title">
-                Frequently Asked Questions
-            </h2>
+            <h2 class="faq-title">Frequently Asked Questions</h2>
             <div class="faq-list">
                 <b-collapse
                     v-for="(item, index) in faq"
@@ -12,19 +10,13 @@
                     animation="slide"
                     :model-value="openItems[index]"
                     :aria-id="'faq-item-' + index"
-                    @update:model-value="openItems[index] = $event"
-                >
+                    @update:model-value="openItems[index] = $event">
                     <template #trigger="props">
-                        <div
-                            class="faq-header"
-                            role="button"
-                            :aria-controls="'faq-item-' + index"
-                        >
+                        <div class="faq-header" role="button" :aria-controls="'faq-item-' + index">
                             <span class="faq-question">{{ item.question }}</span>
                             <b-icon
                                 class="faq-chevron"
-                                :icon="props.open ? 'chevron-up' : 'chevron-down'"
-                            />
+                                :icon="props.open ? 'chevron-up' : 'chevron-down'" />
                         </div>
                     </template>
                     <div class="faq-body">
@@ -47,8 +39,8 @@ export default defineComponent({
     data() {
         return {
             faq,
-            openItems: faq.map(() => false) as boolean[]
+            openItems: faq.map(() => false) as boolean[],
         }
-    }
+    },
 })
 </script>

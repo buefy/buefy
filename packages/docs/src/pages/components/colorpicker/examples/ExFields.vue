@@ -1,11 +1,7 @@
 <template>
     <section>
         <b-field label="Select a color">
-            <b-colorpicker
-                :model-value="selected"
-                inline
-                horizontal-color-picker
-            >
+            <b-colorpicker :model-value="selected" inline horizontal-color-picker>
                 <template #footer="{ color }">
                     <div class="colorpicker-fields">
                         <b-field grouped>
@@ -16,8 +12,7 @@
                                     size="is-small"
                                     aria-label="Red"
                                     min="0"
-                                    max="255"
-                                />
+                                    max="255" />
                             </b-field>
                             <b-field horizontal label="G">
                                 <b-input
@@ -26,8 +21,7 @@
                                     size="is-small"
                                     aria-label="Green"
                                     min="0"
-                                    max="255"
-                                />
+                                    max="255" />
                             </b-field>
                             <b-field horizontal label="B">
                                 <b-input
@@ -36,8 +30,7 @@
                                     size="is-small"
                                     aria-label="Blue"
                                     min="0"
-                                    max="255"
-                                />
+                                    max="255" />
                             </b-field>
                         </b-field>
                         <b-field grouped>
@@ -49,8 +42,7 @@
                                     aria-label="Hue"
                                     min="0"
                                     max="359"
-                                    step="1"
-                                />
+                                    step="1" />
                             </b-field>
                             <b-field horizontal label="S">
                                 <b-input
@@ -61,8 +53,7 @@
                                     aria-label="Saturation"
                                     min="0"
                                     max="100"
-                                    step="1"
-                                />
+                                    step="1" />
                             </b-field>
                             <b-field horizontal label="L">
                                 <b-input
@@ -73,8 +64,7 @@
                                     aria-label="Lightness"
                                     min="0"
                                     max="100"
-                                    step="1"
-                                />
+                                    step="1" />
                             </b-field>
                         </b-field>
                     </div>
@@ -85,8 +75,7 @@
                             size="is-small"
                             icon-left="close"
                             outlined
-                            @click="clearColor"
-                        />
+                            @click="clearColor" />
                     </div>
                 </template>
             </b-colorpicker>
@@ -95,8 +84,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BColorpicker, BField, BInput, Color } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BColorpicker, BField, BInput, Color } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -107,13 +96,13 @@ export default defineComponent({
     },
     data() {
         return {
-            selected: Color.parse("cyan"),
-        };
+            selected: Color.parse('cyan'),
+        }
     },
     methods: {
         clearColor() {
-            this.selected = Color.parse("cyan");
+            this.selected = Color.parse('cyan')
         },
     },
-});
+})
 </script>

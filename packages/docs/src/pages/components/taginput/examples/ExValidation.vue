@@ -1,15 +1,14 @@
 <template>
     <section>
         <b-field label="Tags with 3 characters">
-            <b-taginput v-model="tags" :before-adding="beforeAdding">
-            </b-taginput>
+            <b-taginput v-model="tags" :before-adding="beforeAdding"> </b-taginput>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BTaginput } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BTaginput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -18,13 +17,13 @@ export default defineComponent({
     },
     data() {
         return {
-            tags: ["123", "456", "789"],
-        };
+            tags: ['123', '456', '789'],
+        }
     },
     methods: {
         beforeAdding(tag: string) {
-            return tag.length === 3;
+            return tag.length === 3
         },
     },
-});
+})
 </script>

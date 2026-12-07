@@ -8,7 +8,6 @@
             </b-field>
         </div>
         <div>
-
             <b-skeleton width="20%" :animated="animated"></b-skeleton>
 
             <b-skeleton width="40%" :animated="animated"></b-skeleton>
@@ -16,15 +15,13 @@
             <b-skeleton width="80%" :animated="animated"></b-skeleton>
 
             <b-skeleton :animated="animated"></b-skeleton>
-
         </div>
-
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSkeleton, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSkeleton, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -35,7 +32,7 @@ export default defineComponent({
     data() {
         return {
             animated: true,
-        };
+        }
     },
-});
+})
 </script>

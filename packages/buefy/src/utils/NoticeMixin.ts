@@ -8,34 +8,34 @@ export default defineComponent({
     props: {
         type: {
             type: String,
-            default: 'is-dark'
+            default: 'is-dark',
         },
         message: [String, Array] as PropType<string | string[]>,
         duration: Number,
         queue: {
             type: Boolean,
-            default: undefined
+            default: undefined,
         },
         indefinite: {
             type: Boolean,
-            default: false
+            default: false,
         },
         pauseOnHover: {
             type: Boolean,
-            default: false
+            default: false,
         },
         position: {
             type: String as PropType<NoticePosition>,
             default: 'is-top',
             validator(value: unknown): value is NoticePosition {
                 return NOTICE_POSITIONS.indexOf(value as NoticePosition) > -1
-            }
+            },
         },
-        container: String
+        container: String,
     },
     emits: {
         click: () => true,
-        close: () => true
+        close: () => true,
     },
     data() {
         return {
@@ -46,7 +46,7 @@ export default defineComponent({
             newContainer: this.container || config.defaultContainerElement,
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
             // host container should override `newDuration`
-            newDuration: this.duration || 0
+            newDuration: this.duration || 0,
         }
     },
     computed: {
@@ -74,21 +74,21 @@ export default defineComponent({
                 case 'is-top-left':
                     return {
                         enter: 'fadeInDown',
-                        leave: 'fadeOut'
+                        leave: 'fadeOut',
                     }
                 case 'is-bottom-right':
                 case 'is-bottom':
                 case 'is-bottom-left':
                     return {
                         enter: 'fadeInUp',
-                        leave: 'fadeOut'
+                        leave: 'fadeOut',
                     }
                 default: {
                     const exhaustiveCheck: never = this.position
                     throw new RangeError(`invalid position: ${exhaustiveCheck}`)
                 }
             }
-        }
+        },
     },
     methods: {
         pause() {
@@ -104,16 +104,11 @@ export default defineComponent({
             }
         },
         shouldQueue() {
-            const queue = this.queue !== undefined
-                ? this.queue
-                : config.defaultNoticeQueue
+            const queue = this.queue !== undefined ? this.queue : config.defaultNoticeQueue
 
             if (!queue) return false
 
-            return (
-                this.parentTop!.childElementCount > 0 ||
-                this.parentBottom!.childElementCount > 0
-            )
+            return this.parentTop!.childElementCount > 0 || this.parentBottom!.childElementCount > 0
         },
         click() {
             this.$emit('click')
@@ -146,8 +141,12 @@ export default defineComponent({
         },
 
         setupContainer() {
-            this.parentTop = document.querySelector((this.newContainer ? this.newContainer : 'body') + '>.notices.is-top')
-            this.parentBottom = document.querySelector((this.newContainer ? this.newContainer : 'body') + '>.notices.is-bottom')
+            this.parentTop = document.querySelector(
+                (this.newContainer ? this.newContainer : 'body') + '>.notices.is-top',
+            )
+            this.parentBottom = document.querySelector(
+                (this.newContainer ? this.newContainer : 'body') + '>.notices.is-bottom',
+            )
 
             if (this.parentTop && this.parentBottom) return
 
@@ -170,12 +169,12 @@ export default defineComponent({
                 this.parentTop.classList.add('has-custom-container')
                 this.parentBottom.classList.add('has-custom-container')
             }
-        }
+        },
     },
     beforeMount() {
         this.setupContainer()
     },
     mounted() {
         this.showNotice()
-    }
+    },
 })

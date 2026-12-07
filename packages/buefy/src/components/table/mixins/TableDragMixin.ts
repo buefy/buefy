@@ -1,24 +1,28 @@
 import { defineComponent } from 'vue'
 
-import { createAbsoluteElement, removeElement, translateTouchAsDragEvent } from '../../../utils/helpers'
+import {
+    createAbsoluteElement,
+    removeElement,
+    translateTouchAsDragEvent,
+} from '../../../utils/helpers'
 import type {
     ITableColumn,
     TableColumnDragEvent,
     TableDragMixinHost,
     TableRow,
-    TableRowDragEvent
+    TableRowDragEvent,
 } from '../types'
 
 export default defineComponent({
     props: {
         draggable: {
             type: Boolean,
-            default: false
+            default: false,
         },
         draggableColumn: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -31,7 +35,7 @@ export default defineComponent({
         dragleave: (_event: TableRowDragEvent) => true,
         dragover: (_event: TableRowDragEvent) => true,
         dragstart: (_event: TableRowDragEvent) => true,
-        drop: (_event: TableRowDragEvent) => true
+        drop: (_event: TableRowDragEvent) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -42,7 +46,7 @@ export default defineComponent({
             mayBeTouchDragging: false,
             touchDragoverTarget: null as Element | null,
             _draggedCellEl: undefined as Element | undefined,
-            draggedCellContent: ''
+            draggedCellContent: '',
         }
     },
     computed: {
@@ -51,50 +55,50 @@ export default defineComponent({
         },
         canDragColumn(): boolean {
             return this.draggableColumn && !this.isDraggingRow
-        }
+        },
     },
     methods: {
         /*
-        * Emits drag start event (row)
-        */
+         * Emits drag start event (row)
+         */
         handleDragStart(event: DragEvent, row: TableRow, index: number) {
             if (!this.canDragRow) return
             this.isDraggingRow = true
             this.$emit('dragstart', { event, row, index })
         },
         /*
-        * Emits drag leave event (row)
-        */
+         * Emits drag leave event (row)
+         */
         handleDragEnd(event: DragEvent, row: TableRow, index: number) {
             if (!this.canDragRow) return
             this.isDraggingRow = false
             this.$emit('dragend', { event, row, index })
         },
         /*
-        * Emits drop event (row)
-        */
+         * Emits drop event (row)
+         */
         handleDrop(event: DragEvent, row: TableRow, index: number) {
             if (!this.canDragRow) return
             this.$emit('drop', { event, row, index })
         },
         /*
-        * Emits drag over event (row)
-        */
+         * Emits drag over event (row)
+         */
         handleDragOver(event: DragEvent, row: TableRow, index: number) {
             if (!this.canDragRow) return
             this.$emit('dragover', { event, row, index })
         },
         /*
-        * Emits drag leave event (row)
-        */
+         * Emits drag leave event (row)
+         */
         handleDragLeave(event: DragEvent, row: TableRow, index: number) {
             if (!this.canDragRow) return
             this.$emit('dragleave', { event, row, index })
         },
 
         /*
-        * Emits drag start event (column)
-        */
+         * Emits drag start event (column)
+         */
         handleColumnDragStart(event: DragEvent, column: ITableColumn, index: number) {
             if (!this.canDragColumn) return
             this.isDraggingColumn = true
@@ -102,8 +106,8 @@ export default defineComponent({
         },
 
         /*
-        * Emits drag leave event (column)
-        */
+         * Emits drag leave event (column)
+         */
         handleColumnDragEnd(event: DragEvent, column: ITableColumn, index: number) {
             if (!this.canDragColumn) return
             this.isDraggingColumn = false
@@ -111,32 +115,32 @@ export default defineComponent({
         },
 
         /*
-        * Emits drop event (column)
-        */
+         * Emits drop event (column)
+         */
         handleColumnDrop(event: DragEvent, column: ITableColumn, index: number) {
             if (!this.canDragColumn) return
             this.$emit('columndrop', { event, column, index })
         },
 
         /*
-        * Emits drag over event (column)
-        */
+         * Emits drag over event (column)
+         */
         handleColumnDragOver(event: DragEvent, column: ITableColumn, index: number) {
             if (!this.canDragColumn) return
             this.$emit('columndragover', { event, column, index })
         },
 
         /*
-        * Emits drag leave event (column)
-        */
+         * Emits drag leave event (column)
+         */
         handleColumnDragLeave(event: DragEvent, column: ITableColumn, index: number) {
             if (!this.canDragColumn) return
             this.$emit('columndragleave', { event, column, index })
         },
 
         /*
-        * Starts monitoring drag-by-touch events (row on touch-enabled devices)
-        */
+         * Starts monitoring drag-by-touch events (row on touch-enabled devices)
+         */
         handleTouchStart(event: TouchEvent, row: TableRow) {
             if (!this.canDragRow) return
             if (this.isDraggingColumn) return
@@ -147,10 +151,10 @@ export default defineComponent({
             this.mayBeTouchDragging = true
         },
         /*
-        * Emits dragover and dragleave events (row on touch-enabled devices)
-        *
-        * Emits also dragstart if this is the first touchmove after touchstart.
-        */
+         * Emits dragover and dragleave events (row on touch-enabled devices)
+         *
+         * Emits also dragstart if this is the first touchmove after touchstart.
+         */
         handleTouchMove(event: TouchEvent) {
             if (!this.canDragRow) return
             if (!this.mayBeTouchDragging) return
@@ -159,19 +163,21 @@ export default defineComponent({
                 const tr = eventTarget.closest('tr')
                 this.draggedCellContent = tr
                     ? `<table class="table"><tr>${tr.innerHTML}</tr></table>`
-                    : eventTarget.innerHTML;
-                (this.$refs.draggedCell as HTMLElement).style.width = tr
+                    : eventTarget.innerHTML
+                ;(this.$refs.draggedCell as HTMLElement).style.width = tr
                     ? `${tr.offsetWidth}px`
                     : `${eventTarget.offsetWidth}px`
-                eventTarget.dispatchEvent(translateTouchAsDragEvent(event, {
-                    type: 'dragstart'
-                }))
+                eventTarget.dispatchEvent(
+                    translateTouchAsDragEvent(event, {
+                        type: 'dragstart',
+                    }),
+                )
             }
             this._updateTouchDragoverTarget(event, event.touches[0])
         },
         /*
-        * Emits drop and dragend events (row on touch-enabled devices)
-        */
+         * Emits drop and dragend events (row on touch-enabled devices)
+         */
         handleTouchEnd(event: TouchEvent) {
             if (!this.canDragRow) return
             if (this.isDraggingRow) {
@@ -182,8 +188,8 @@ export default defineComponent({
         },
 
         /*
-        * Starts monitoring drag-by-touch events (column on touch-enabled devices)
-        */
+         * Starts monitoring drag-by-touch events (column on touch-enabled devices)
+         */
         handleColumnTouchStart(event: TouchEvent) {
             if (!this.canDragColumn) return
             if (this.isDraggingRow) return
@@ -191,26 +197,29 @@ export default defineComponent({
             this.mayBeTouchDragging = true
         },
         /*
-        * Emits dragover and dragleave events (column on touch-enabled devices)
-        *
-        * Also emits dragstart if this is the first touchmove after touchstart.
-        */
+         * Emits dragover and dragleave events (column on touch-enabled devices)
+         *
+         * Also emits dragstart if this is the first touchmove after touchstart.
+         */
         handleColumnTouchMove(event: TouchEvent) {
             if (!this.canDragColumn) return
             if (!this.mayBeTouchDragging) return
             if (!this.isDraggingColumn) {
                 const eventTarget = event.target! as HTMLElement
-                this.draggedCellContent = eventTarget.innerHTML;
-                (this.$refs.draggedCell as HTMLElement).style.width = `${eventTarget.offsetWidth}px`
-                eventTarget.dispatchEvent(translateTouchAsDragEvent(event, {
-                    type: 'dragstart'
-                }))
+                this.draggedCellContent = eventTarget.innerHTML
+                ;(this.$refs.draggedCell as HTMLElement).style.width =
+                    `${eventTarget.offsetWidth}px`
+                eventTarget.dispatchEvent(
+                    translateTouchAsDragEvent(event, {
+                        type: 'dragstart',
+                    }),
+                )
             }
             this._updateTouchDragoverTarget(event, event.touches[0])
         },
         /*
-        * Emits drop and dragend events (column on touch-enabled devices)
-        */
+         * Emits drop and dragend events (column on touch-enabled devices)
+         */
         handleColumnTouchEnd(event: TouchEvent) {
             if (!this.canDragColumn) return
             if (this.isDraggingColumn) {
@@ -220,9 +229,9 @@ export default defineComponent({
         },
 
         /*
-        * Shared by `handleTouchMove`/`handleColumnTouchMove`: dispatches
-        * dragover/dragleave as the touch point crosses between elements.
-        */
+         * Shared by `handleTouchMove`/`handleColumnTouchMove`: dispatches
+         * dragover/dragleave as the touch point crosses between elements.
+         */
         _updateTouchDragoverTarget(event: TouchEvent, touch: Touch) {
             const target = document.elementFromPoint(touch.clientX, touch.clientY)
             if (target != null) {
@@ -231,24 +240,24 @@ export default defineComponent({
                         this.touchDragoverTarget.dispatchEvent(
                             translateTouchAsDragEvent(event, {
                                 type: 'dragleave',
-                                target: this.touchDragoverTarget
-                            })
+                                target: this.touchDragoverTarget,
+                            }),
                         )
                     }
                     this.touchDragoverTarget = target
                     target.dispatchEvent(
                         translateTouchAsDragEvent(event, {
                             type: 'dragover',
-                            target
-                        })
+                            target,
+                        }),
                     )
                 }
             } else if (this.touchDragoverTarget != null) {
                 this.touchDragoverTarget.dispatchEvent(
                     translateTouchAsDragEvent(event, {
                         type: 'dragleave',
-                        target: this.touchDragoverTarget
-                    })
+                        target: this.touchDragoverTarget,
+                    }),
                 )
                 this.touchDragoverTarget = null
             }
@@ -256,30 +265,34 @@ export default defineComponent({
         },
 
         /*
-        * Shared by `handleTouchEnd`/`handleColumnTouchEnd`: dispatches the
-        * final drop (on the element under the touch point) and dragend.
-        */
+         * Shared by `handleTouchEnd`/`handleColumnTouchEnd`: dispatches the
+         * final drop (on the element under the touch point) and dragend.
+         */
         _dispatchTouchDropAndDragEnd(event: TouchEvent) {
             const touch = event.changedTouches[0]
             const target = document.elementFromPoint(touch.clientX, touch.clientY)
             if (target != null) {
-                target.dispatchEvent(translateTouchAsDragEvent(event, {
-                    type: 'drop',
-                    target
-                }))
+                target.dispatchEvent(
+                    translateTouchAsDragEvent(event, {
+                        type: 'drop',
+                        target,
+                    }),
+                )
             }
-            event.target!.dispatchEvent(translateTouchAsDragEvent(event, {
-                type: 'dragend'
-            }))
+            event.target!.dispatchEvent(
+                translateTouchAsDragEvent(event, {
+                    type: 'dragend',
+                }),
+            )
         },
 
-        updateDraggedCell({ clientX, clientY }: { clientX: number, clientY: number }) {
+        updateDraggedCell({ clientX, clientY }: { clientX: number; clientY: number }) {
             const cellRect = (this.$refs.draggedCell as HTMLElement).getBoundingClientRect()
             const top = clientY + window.scrollY - cellRect.height / 2
-            const left = clientX + window.scrollX - cellRect.width / 2;
-            (this.$refs.draggedCell as HTMLElement).style.top = `calc(${top}px)`;
-            (this.$refs.draggedCell as HTMLElement).style.left = `calc(${left}px)`
-        }
+            const left = clientX + window.scrollX - cellRect.width / 2
+            ;(this.$refs.draggedCell as HTMLElement).style.top = `calc(${top}px)`
+            ;(this.$refs.draggedCell as HTMLElement).style.left = `calc(${left}px)`
+        },
     },
     mounted() {
         // appends `draggedCell` to the body whenever `draggable` or
@@ -287,8 +300,9 @@ export default defineComponent({
         // starts watching here to make sure the DOM is ready
         const prepareDraggedCell = (isDraggable: boolean) => {
             if (isDraggable && this.$data._draggedCellEl == null) {
-                this.$data._draggedCellEl =
-                    createAbsoluteElement(this.$refs.draggedCell as HTMLElement)
+                this.$data._draggedCellEl = createAbsoluteElement(
+                    this.$refs.draggedCell as HTMLElement,
+                )
             }
         }
         this.$watch('draggable', prepareDraggedCell, { immediate: true })
@@ -298,5 +312,5 @@ export default defineComponent({
         if (this.$data._draggedCellEl) {
             removeElement(this.$data._draggedCellEl)
         }
-    }
+    },
 })

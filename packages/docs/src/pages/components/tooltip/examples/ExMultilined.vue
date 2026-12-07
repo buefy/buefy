@@ -7,10 +7,7 @@
                 <b-button label="Multiline (default)" type="is-dark" />
             </b-tooltip>
 
-            <b-tooltip
-                label="It's not brief, but it's also not long"
-                size="is-small"
-                multilined>
+            <b-tooltip label="It's not brief, but it's also not long" size="is-small" multilined>
                 <b-button label="Multiline (small)" type="is-dark" />
             </b-tooltip>
 
@@ -26,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BTooltip } from "buefy";
+import { BButton, BTooltip } from 'buefy'
 </script>
 
 <style lang="scss" scoped>

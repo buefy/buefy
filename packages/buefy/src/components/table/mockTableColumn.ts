@@ -9,7 +9,7 @@ import {
     computeRootClassesForRow,
     computeRootStyleForRow,
     computeThClasses,
-    computeThStyle
+    computeThStyle,
 } from './tableColumnHelpers'
 import type { VueClassAttribute } from '../../utils/config'
 import type {
@@ -19,7 +19,7 @@ import type {
     TableColumnHost,
     TableColumnProps,
     TableColumnSlotProps,
-    TableRow
+    TableRow,
 } from './types'
 
 export default function mockTableColumn(table: TableColumnHost, column: TableColumnProps) {
@@ -41,8 +41,8 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         headerSelectable: undefined,
         headerClass: undefined,
         /* eslint-disable @typescript-eslint/no-explicit-any */
-        thAttrs: () => ({} as Record<string, any>),
-        tdAttrs: () => ({} as Record<string, any>)
+        thAttrs: () => ({}) as Record<string, any>,
+        tdAttrs: () => ({}) as Record<string, any>,
         /* eslint-enable @typescript-eslint/no-explicit-any */
     }
     return {
@@ -79,10 +79,10 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         $slots: {
             default: (props: TableColumnSlotProps) => {
                 const vnode = createElement('span', {
-                    innerHTML: getValueByPath(props.row, column.field!)
+                    innerHTML: getValueByPath(props.row, column.field!),
                 })
                 return [vnode]
-            }
+            },
         } as Slots,
         // private properties
         get rootClasses(): VueClassAttribute {
@@ -90,6 +90,6 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         },
         get isHeaderUnSelectable(): boolean {
             return computeIsHeaderUnselectable(this as unknown as ITableColumn)
-        }
+        },
     }
 }

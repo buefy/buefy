@@ -1,9 +1,7 @@
 <template>
     <section id="api-view" class="api-view">
         <h2 class="title is-4">
-            <router-link to="#api-view">
-                #
-            </router-link>
+            <router-link to="#api-view"> # </router-link>
             API
         </h2>
 
@@ -17,32 +15,28 @@
                         <b-table
                             :mobile-cards="false"
                             :data="component.props"
-                            :columns="propsColumns"
-                        />
+                            :columns="propsColumns" />
                     </b-tab-item>
 
                     <b-tab-item v-if="component.slots" label="Slots">
                         <b-table
                             :mobile-cards="false"
                             :data="component.slots"
-                            :columns="slotsColumns"
-                        />
+                            :columns="slotsColumns" />
                     </b-tab-item>
 
                     <b-tab-item v-if="component.events" label="Events">
                         <b-table
                             :mobile-cards="false"
                             :data="component.events"
-                            :columns="eventsColumns"
-                        />
+                            :columns="eventsColumns" />
                     </b-tab-item>
 
                     <b-tab-item v-if="component.methods" label="Methods">
                         <b-table
                             :mobile-cards="false"
                             :data="component.methods"
-                            :columns="methodsColumns"
-                        />
+                            :columns="methodsColumns" />
                     </b-tab-item>
                 </b-tabs>
             </div>
@@ -55,48 +49,48 @@ import { defineComponent } from 'vue'
 import { BTable, BTabs, BTabItem } from 'buefy'
 
 export interface PropInfo {
-    name: string;
-    description: string;
-    type: string;
-    values: string;
-    default: string;
+    name: string
+    description: string
+    type: string
+    values: string
+    default: string
 }
 
 export interface SlotInfo {
-    name: string;
-    description: string;
-    props?: string;
+    name: string
+    description: string
+    props?: string
 }
 
 export interface EventInfo {
-    name: string;
-    description: string;
-    parameters?: string;
+    name: string
+    description: string
+    parameters?: string
 }
 
 export interface MethodInfo {
-    name: string;
-    description: string;
-    parameters?: string;
-    return?: string;
+    name: string
+    description: string
+    parameters?: string
+    return?: string
 }
 
 export interface ComponentInfo {
-    title?: string;
-    props?: PropInfo[];
-    slots?: SlotInfo[];
-    events?: EventInfo[];
-    methods?: MethodInfo[];
+    title?: string
+    props?: PropInfo[]
+    slots?: SlotInfo[]
+    events?: EventInfo[]
+    methods?: MethodInfo[]
 }
 
 export default defineComponent({
     components: {
         BTable,
         BTabs,
-        BTabItem
+        BTabItem,
     },
     props: {
-        data: Array<ComponentInfo>
+        data: Array<ComponentInfo>,
     },
     data() {
         return {
@@ -105,45 +99,45 @@ export default defineComponent({
                 {
                     label: 'Description',
                     field: 'description',
-                    renderHtml: true
+                    renderHtml: true,
                 },
                 { label: 'Type', field: 'type' },
                 { label: 'Values', field: 'values', renderHtml: true },
-                { label: 'Default', field: 'default', renderHtml: true }
+                { label: 'Default', field: 'default', renderHtml: true },
             ],
             slotsColumns: [
                 { label: 'Slot name', field: 'name', renderHtml: true },
                 {
                     label: 'Description',
                     field: 'description',
-                    renderHtml: true
+                    renderHtml: true,
                 },
                 {
                     label: 'Props (if scoped)',
                     field: 'props',
-                    renderHtml: true
-                }
+                    renderHtml: true,
+                },
             ],
             eventsColumns: [
                 { label: 'Name', field: 'name', renderHtml: true },
                 {
                     label: 'Description',
                     field: 'description',
-                    renderHtml: true
+                    renderHtml: true,
                 },
-                { label: 'Parameters', field: 'parameters', renderHtml: true }
+                { label: 'Parameters', field: 'parameters', renderHtml: true },
             ],
             methodsColumns: [
                 { label: 'Name', field: 'name', renderHtml: true },
                 {
                     label: 'Description',
                     field: 'description',
-                    renderHtml: true
+                    renderHtml: true,
                 },
                 { label: 'Parameters', field: 'parameters', renderHtml: true },
-                { label: 'Return', field: 'return', renderHtml: true }
-            ]
+                { label: 'Return', field: 'return', renderHtml: true },
+            ],
         }
-    }
+    },
 })
 </script>

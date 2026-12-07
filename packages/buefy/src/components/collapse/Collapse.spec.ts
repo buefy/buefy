@@ -32,8 +32,8 @@ describe('BCollapse', () => {
                 attachTo: document.body, // isVisible tests require attachTo
                 props: {
                     modelValue: false,
-                    position: 'is-bottom'
-                }
+                    position: 'is-bottom',
+                },
             })
         })
 
@@ -77,8 +77,8 @@ describe('BCollapse', () => {
         const triggerSlot = '<strong> Header </strong>'
         const wrapper = shallowMount(BCollapse, {
             slots: {
-                trigger: triggerSlot
-            }
+                trigger: triggerSlot,
+            },
         })
         expect(wrapper.find('.collapse-trigger :first-child').html()).toBe(triggerSlot)
     })
@@ -87,8 +87,8 @@ describe('BCollapse', () => {
         const slotDefault = '<div> Content </div>'
         wrapper = shallowMount(BCollapse, {
             slots: {
-                default: slotDefault
-            }
+                default: slotDefault,
+            },
         })
         expect(wrapper.find('.collapse-content :first-child').html()).toBe(slotDefault)
     })
@@ -96,8 +96,8 @@ describe('BCollapse', () => {
     it('should emit close event', async () => {
         wrapper = shallowMount(BCollapse, {
             props: {
-                modelValue: true
-            }
+                modelValue: true,
+            },
         })
         wrapper.find('.collapse-trigger').trigger('click')
         await wrapper.vm.$nextTick()

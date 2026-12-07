@@ -1,8 +1,5 @@
 <template>
-    <div
-        class="rate"
-        :class="{ 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }"
-    >
+    <div class="rate" :class="{ 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }">
         <div
             v-for="(item, index) in max"
             class="rate-item"
@@ -10,27 +7,17 @@
             :key="index"
             @mousemove="previewRate(item, $event)"
             @mouseleave="resetNewValue"
-            @click.prevent="confirmValue(item)"
-        >
-            <b-icon
-                :pack="iconPack"
-                :icon="icon"
-                :size="size"
-            />
+            @click.prevent="confirmValue(item)">
+            <b-icon :pack="iconPack" :icon="icon" :size="size" />
             <b-icon
                 v-if="checkHalf(item)"
                 class="is-half"
                 :pack="iconPack"
                 :icon="icon"
                 :size="size"
-                :style="halfStyle"
-            />
+                :style="halfStyle" />
         </div>
-        <div
-            class="rate-text"
-            :class="size"
-            v-if="showText || showScore || customText"
-        >
+        <div class="rate-text" :class="size" v-if="showText || showScore || customText">
             <span>{{ showMe }}</span>
             <span v-if="customText && !showText">{{ customText }}</span>
         </div>
@@ -46,20 +33,20 @@ import BIcon from '../icon/Icon.vue'
 const Rate = defineComponent({
     name: 'BRate',
     components: {
-        BIcon
+        BIcon,
     },
     props: {
         modelValue: {
             type: Number,
-            default: 0
+            default: 0,
         },
         max: {
             type: Number,
-            default: 5
+            default: 5,
         },
         icon: {
             type: String,
-            default: 'star'
+            default: 'star',
         },
         iconPack: String,
         size: String,
@@ -74,19 +61,19 @@ const Rate = defineComponent({
             type: [String, Array<string>],
             default: () => {
                 return config.defaultLocale
-            }
-        }
+            },
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         change: (newValue: number) => true,
-        'update:modelValue': (newValue: number) => true
+        'update:modelValue': (newValue: number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             newValue: this.modelValue,
-            hoverValue: 0
+            hoverValue: 0,
         }
     },
     computed: {
@@ -100,8 +87,7 @@ const Rate = defineComponent({
                 if (Number(result) === 0) {
                     result = ''
                 } else {
-                    result = new Intl.NumberFormat(this!.locale)
-                        .format(this.modelValue)
+                    result = new Intl.NumberFormat(this!.locale).format(this.modelValue)
                 }
             } else if (this.showText && this.texts) {
                 result = this.texts[Math.ceil(this.newValue) - 1]
@@ -110,13 +96,13 @@ const Rate = defineComponent({
         },
         valueDecimal() {
             return this.modelValue * 100 - Math.floor(this.modelValue) * 100
-        }
+        },
     },
     watch: {
         // When v-model is changed set the new value.
         modelValue(value: number) {
             this.newValue = value
-        }
+        },
     },
     methods: {
         resetNewValue() {
@@ -135,8 +121,11 @@ const Rate = defineComponent({
             this.$emit('update:modelValue', this.newValue)
         },
         checkHalf(index: number) {
-            const showWhenDisabled = this.disabled && this.valueDecimal > 0 &&
-            index - 1 < this.modelValue && index > this.modelValue
+            const showWhenDisabled =
+                this.disabled &&
+                this.valueDecimal > 0 &&
+                index - 1 < this.modelValue &&
+                index > this.modelValue
             return showWhenDisabled
         },
         rateClass(index: number) {
@@ -144,12 +133,12 @@ const Rate = defineComponent({
             const currentValue = this.hoverValue !== 0 ? this.hoverValue : this.newValue
             if (index <= currentValue) {
                 output = 'set-on'
-            } else if (this.disabled && (Math.ceil(this.modelValue) === index)) {
+            } else if (this.disabled && Math.ceil(this.modelValue) === index) {
                 output = 'set-half'
             }
             return output
-        }
-    }
+        },
+    },
 })
 
 export type RateProps = ExtractComponentProps<typeof Rate>

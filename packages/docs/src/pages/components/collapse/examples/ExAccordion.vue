@@ -7,21 +7,18 @@
             :key="index"
             :model-value="isOpen == index"
             @open="isOpen = index"
-            :aria-id="'contentIdForA11y5-' + index"
-        >
+            :aria-id="'contentIdForA11y5-' + index">
             <template #trigger="props">
                 <div
                     class="card-header"
                     role="button"
                     :aria-controls="'contentIdForA11y5-' + index"
-                    :aria-expanded="props.open"
-                >
+                    :aria-expanded="props.open">
                     <p class="card-header-title">
                         {{ collapse.title }}
                     </p>
                     <a class="card-header-icon">
-                        <b-icon :icon="props.open ? 'menu-down' : 'menu-up'">
-                        </b-icon>
+                        <b-icon :icon="props.open ? 'menu-down' : 'menu-up'"> </b-icon>
                     </a>
                 </div>
             </template>
@@ -35,8 +32,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCollapse, BIcon } from "buefy";
+import { defineComponent } from 'vue'
+import { BCollapse, BIcon } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -48,19 +45,19 @@ export default defineComponent({
             isOpen: 0,
             collapses: [
                 {
-                    title: "Title 1",
-                    text: "Text 1",
+                    title: 'Title 1',
+                    text: 'Text 1',
                 },
                 {
-                    title: "Title 2",
-                    text: "Text 2",
+                    title: 'Title 2',
+                    text: 'Text 2',
                 },
                 {
-                    title: "Title 3",
-                    text: "Text 3",
+                    title: 'Title 3',
+                    text: 'Text 3',
                 },
             ],
-        };
+        }
     },
-});
+})
 </script>

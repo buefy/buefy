@@ -8,12 +8,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Slider)
         registerComponent(Vue, SliderTick)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Slider as BSlider,
-    SliderTick as BSliderTick
-}
+export { Slider as BSlider, SliderTick as BSliderTick }

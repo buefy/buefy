@@ -8,11 +8,9 @@
                 ref="taginput"
                 icon="label"
                 placeholder="Add a tag"
-                @typing="getFilteredTags"
-            >
+                @typing="getFilteredTags">
                 <template v-slot="props">
-                    <strong>{{ props.option.id }}</strong
-                    >: {{ props.option.user.first_name }}
+                    <strong>{{ props.option.id }}</strong>: {{ props.option.user.first_name }}
                 </template>
                 <template #empty> There are no items </template>
                 <template #selected="props">
@@ -25,12 +23,8 @@
                         ellipsis
                         closable
                         @close="
-                            ($refs.taginput as BTaginputInstance).removeTag(
-                                index as number,
-                                $event
-                            )
-                        "
-                    >
+                            ($refs.taginput as BTaginputInstance).removeTag(index as number, $event)
+                        ">
                         {{ tag.user.first_name }}
                     </b-tag>
                 </template>
@@ -41,11 +35,11 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import data from "@/data/sample.json";
-import { BField, BTag, BTaginput } from "buefy";
+import { defineComponent } from 'vue'
+import data from '@/data/sample.json'
+import { BField, BTag, BTaginput } from 'buefy'
 
-type BTaginputInstance = InstanceType<typeof BTaginput>;
+type BTaginputInstance = InstanceType<typeof BTaginput>
 
 export default defineComponent({
     components: {
@@ -58,12 +52,12 @@ export default defineComponent({
             filteredTags: data,
             isSelectOnly: false,
             tags: [],
-        };
+        }
     },
     methods: {
         getFilteredTags(text: number | string | undefined) {
             if (text == null) {
-                return;
+                return
             }
             this.filteredTags = data.filter((option) => {
                 return (
@@ -71,22 +65,22 @@ export default defineComponent({
                         .toString()
                         .toLowerCase()
                         .indexOf(text.toString().toLowerCase()) >= 0
-                );
-            });
+                )
+            })
         },
         getType(tag: (typeof data)[number]) {
             if (tag.id >= 1 && tag.id < 10) {
-                return "is-primary";
+                return 'is-primary'
             } else if (tag.id >= 10 && tag.id < 20) {
-                return "is-danger";
+                return 'is-danger'
             } else if (tag.id >= 20 && tag.id < 30) {
-                return "is-warning";
+                return 'is-warning'
             } else if (tag.id >= 30 && tag.id < 40) {
-                return "is-success";
+                return 'is-success'
             } else if (tag.id >= 40 && tag.id < 50) {
-                return "is-info";
+                return 'is-info'
             }
         },
     },
-});
+})
 </script>

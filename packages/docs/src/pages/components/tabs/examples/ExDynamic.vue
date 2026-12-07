@@ -1,9 +1,7 @@
 <template>
     <section>
         <div class="block">
-            <b-switch v-model="showMusic">
-                Show Music item (using <code>v-if</code>)
-            </b-switch>
+            <b-switch v-model="showMusic"> Show Music item (using <code>v-if</code>) </b-switch>
         </div>
         <div class="block">
             <b-switch v-model="showBooks">
@@ -15,12 +13,7 @@
         </div>
         <b-tabs v-model="activeTab" :multiline="multiline">
             <template v-for="(tab, index) in tabs" :key="tab.id">
-                <b-tab-item
-                    v-if="tab.displayed"
-                    :order="index"
-                    :value="tab.id"
-                    :label="tab.label"
-                >
+                <b-tab-item v-if="tab.displayed" :order="index" :value="tab.id" :label="tab.label">
                     {{ tab.content }}
                 </b-tab-item>
             </template>
@@ -29,8 +22,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BSwitch, BTabs, BTabItem } from "buefy";
+import { defineComponent } from 'vue'
+import { BSwitch, BTabs, BTabItem } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -40,68 +33,68 @@ export default defineComponent({
     },
     data() {
         return {
-            activeTab: "pictures",
+            activeTab: 'pictures',
             showMusic: true,
             showBooks: false,
             multiline: true,
-        };
+        }
     },
     computed: {
         baseTabs() {
             return [
                 {
-                    id: "pictures",
-                    label: "Pictures",
-                    content: "Pictures: Lorem ipsum dolor sit amet.",
+                    id: 'pictures',
+                    label: 'Pictures',
+                    content: 'Pictures: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
                 {
-                    id: "music",
-                    label: "Music",
-                    content: "Music: Lorem ipsum dolor sit amet.",
+                    id: 'music',
+                    label: 'Music',
+                    content: 'Music: Lorem ipsum dolor sit amet.',
                     displayed: this.showMusic,
                 },
                 {
-                    id: "videos",
-                    label: "Videos",
-                    content: "Videos: Lorem ipsum dolor sit amet.",
+                    id: 'videos',
+                    label: 'Videos',
+                    content: 'Videos: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
                 {
-                    id: "games",
-                    label: "Games",
-                    content: "Games: Lorem ipsum dolor sit amet.",
+                    id: 'games',
+                    label: 'Games',
+                    content: 'Games: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
                 {
-                    id: "comics",
-                    label: "Comics",
-                    content: "Comics: Lorem ipsum dolor sit amet.",
+                    id: 'comics',
+                    label: 'Comics',
+                    content: 'Comics: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
                 {
-                    id: "movies",
-                    label: "Movies",
-                    content: "Movies: Lorem ipsum dolor sit amet.",
+                    id: 'movies',
+                    label: 'Movies',
+                    content: 'Movies: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
-            ];
+            ]
         },
         tabs() {
-            const tabs = [...this.baseTabs];
+            const tabs = [...this.baseTabs]
             if (this.showBooks) {
-                tabs.splice(tabs.length - 2, 0, this.bookTab);
+                tabs.splice(tabs.length - 2, 0, this.bookTab)
             }
-            return tabs;
+            return tabs
         },
         bookTab() {
             return {
-                id: "books",
-                label: "Books",
-                content: "Books: Lorem ipsum dolor sit amet.",
+                id: 'books',
+                label: 'Books',
+                content: 'Books: Lorem ipsum dolor sit amet.',
                 displayed: true,
-            };
+            }
         },
     },
-});
+})
 </script>

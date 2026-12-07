@@ -5,17 +5,14 @@
         <div class="block">
             <b-icon :type="{ 'is-success': isGreen }" icon="account"></b-icon>
             <b-icon :type="{ 'is-success': isGreen }" icon="home"></b-icon>
-            <b-icon
-                :type="{ 'is-success': isGreen }"
-                icon="view-dashboard"
-            ></b-icon>
+            <b-icon :type="{ 'is-success': isGreen }" icon="view-dashboard"></b-icon>
         </div>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCheckbox, BIcon } from "buefy";
+import { defineComponent } from 'vue'
+import { BCheckbox, BIcon } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -25,7 +22,7 @@ export default defineComponent({
     data() {
         return {
             isGreen: true,
-        };
+        }
     },
-});
+})
 </script>

@@ -3,14 +3,13 @@
         <b-datetimepicker
             placeholder="Select a date"
             icon="calendar-today"
-            :timepicker="timepicker"
-        >
+            :timepicker="timepicker">
         </b-datetimepicker>
     </b-field>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDatetimepicker, BField } from "buefy";
+import { defineComponent } from 'vue'
+import { BDatetimepicker, BField } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -23,7 +22,7 @@ export default defineComponent({
                 incrementMinutes: 15,
                 incrementHours: 2,
             },
-        };
+        }
     },
-});
+})
 </script>

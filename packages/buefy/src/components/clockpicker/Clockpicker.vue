@@ -1,9 +1,8 @@
 <template>
     <div
         class="b-clockpicker control"
-        :class="[size, type, {'is-expanded': expanded}]"
-        v-bind="rootAttrs"
-    >
+        :class="[size, type, { 'is-expanded': expanded }]"
+        v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -13,8 +12,7 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
-            @active-change="onActiveChange"
-        >
+            @active-change="onActiveChange">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
                     <b-input
@@ -35,15 +33,10 @@
                         @keyup.enter="toggle(true)"
                         @change="onChange($event.target.value)"
                         @focus="handleOnFocus"
-                        @blur="checkHtml5Validity()"
-                    />
+                        @blur="checkHtml5Validity()" />
                 </slot>
             </template>
-            <div
-                class="card"
-                :disabled="disabledOrUndefined"
-                custom
-            >
+            <div class="card" :disabled="disabledOrUndefined" custom>
                 <header v-if="inline" class="card-header">
                     <div class="b-clockpicker-header card-header-title">
                         <div class="b-clockpicker-time">
@@ -51,31 +44,33 @@
                                 class="b-clockpicker-btn"
                                 :class="{ active: isSelectingHour }"
                                 @click="isSelectingHour = true"
-                            >{{ hoursDisplay }}</span>
+                                >{{ hoursDisplay }}</span
+                            >
                             <span>{{ hourLiteral }}</span>
                             <span
                                 class="b-clockpicker-btn"
                                 :class="{ active: !isSelectingHour }"
                                 @click="isSelectingHour = false"
-                            >{{ minutesDisplay }}</span>
+                                >{{ minutesDisplay }}</span
+                            >
                         </div>
                         <div v-if="!isHourFormat24" class="b-clockpicker-period">
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active: meridienSelected === amString || meridienSelected === AM
+                                    active:
+                                        meridienSelected === amString || meridienSelected === AM,
                                 }"
-                                @click="onMeridienClick(amString)"
-                            >
+                                @click="onMeridienClick(amString)">
                                 {{ amString }}
                             </div>
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active: meridienSelected === pmString || meridienSelected === PM
+                                    active:
+                                        meridienSelected === pmString || meridienSelected === PM,
                                 }"
-                                @click="onMeridienClick(pmString)"
-                            >
+                                @click="onMeridienClick(pmString)">
                                 {{ pmString }}
                             </div>
                         </div>
@@ -84,39 +79,38 @@
                 <div class="card-content">
                     <div
                         class="b-clockpicker-body"
-                        :style="{ width: faceSize + 'px', height: faceSize + 'px' }"
-                    >
+                        :style="{ width: faceSize + 'px', height: faceSize + 'px' }">
                         <div v-if="!inline" class="b-clockpicker-time">
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{ active: isSelectingHour }"
-                                @click="isSelectingHour = true"
-                            >
+                                @click="isSelectingHour = true">
                                 {{ hoursLabel }}
                             </div>
                             <span
                                 class="b-clockpicker-btn"
                                 :class="{ active: !isSelectingHour }"
                                 @click="isSelectingHour = false"
-                            >{{ minutesLabel }}</span>
+                                >{{ minutesLabel }}</span
+                            >
                         </div>
                         <div v-if="!isHourFormat24 && !inline" class="b-clockpicker-period">
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active: meridienSelected === amString || meridienSelected === AM
+                                    active:
+                                        meridienSelected === amString || meridienSelected === AM,
                                 }"
-                                @click="onMeridienClick(amString)"
-                            >
+                                @click="onMeridienClick(amString)">
                                 {{ amString }}
                             </div>
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active: meridienSelected === pmString || meridienSelected === PM
+                                    active:
+                                        meridienSelected === pmString || meridienSelected === PM,
                                 }"
-                                @click="onMeridienClick(pmString)"
-                            >
+                                @click="onMeridienClick(pmString)">
                                 {{ pmString }}
                             </div>
                         </div>
@@ -128,18 +122,18 @@
                             :face-numbers="isSelectingHour ? hours : minutes"
                             :disabled-values="faceDisabledValues"
                             :double="isSelectingHour && isHourFormat24"
-                            :value="isSelectingHour
-                                ? hoursSelected ?? undefined
-                                : minutesSelected ?? undefined"
+                            :value="
+                                isSelectingHour
+                                    ? (hoursSelected ?? undefined)
+                                    : (minutesSelected ?? undefined)
+                            "
                             @input="onClockInput"
-                            @change="onClockChange"
-                        />
+                            @change="onClockChange" />
                     </div>
                 </div>
                 <footer
                     v-if="$slots.default !== undefined && $slots.default([]).length"
-                    class="b-clockpicker-footer card-footer"
-                >
+                    class="b-clockpicker-footer card-footer">
                     <slot />
                 </footer>
             </div>
@@ -165,8 +159,7 @@
             @keyup.enter="toggle(true)"
             @change="onChangeNativePicker"
             @focus="handleOnFocus"
-            @blur="onBlur() && checkHtml5Validity()"
-        />
+            @blur="onBlur() && checkHtml5Validity()" />
     </div>
 </template>
 
@@ -193,36 +186,36 @@ export default defineComponent({
     components: {
         BClockpickerFace,
         BInput,
-        BDropdown
+        BDropdown,
     },
     mixins: [TimepickerMixin],
     props: {
         pickerSize: {
             type: Number,
-            default: 290
+            default: 290,
         },
         incrementMinutes: {
             type: Number,
-            default: 5
+            default: 5,
         },
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         hoursLabel: {
             type: String,
-            default: () => config.defaultClockpickerHoursLabel || 'Hours'
+            default: () => config.defaultClockpickerHoursLabel || 'Hours',
         },
         minutesLabel: {
             type: String,
-            default: () => config.defaultClockpickerMinutesLabel || 'Min'
-        }
+            default: () => config.defaultClockpickerMinutesLabel || 'Min',
+        },
     },
     data() {
         return {
             isSelectingHour: true,
             isDragging: false,
-            _isClockpicker: true
+            _isClockpicker: true,
         }
     },
     computed: {
@@ -249,20 +242,17 @@ export default defineComponent({
         },
         maxFaceValue() {
             return this.isSelectingHour
-                ? (
-                    !this.isHourFormat24 &&
-                    this.meridienSelected === this.amString
-                        ? 11
-                        : 23
-                )
+                ? !this.isHourFormat24 && this.meridienSelected === this.amString
+                    ? 11
+                    : 23
                 : 59
         },
         faceSize() {
-            return this.pickerSize - (outerPadding * 2)
+            return this.pickerSize - outerPadding * 2
         },
         faceDisabledValues() {
             return this.isSelectingHour ? this.isHourDisabled : this.isMinuteDisabled
-        }
+        },
     },
     methods: {
         onClockInput(value: number) {
@@ -308,7 +298,7 @@ export default defineComponent({
             if ((this.$refs.dropdown as BDropdownInstance).isActive) {
                 event.stopPropagation()
             }
-        }
-    }
+        },
+    },
 })
 </script>

@@ -40,35 +40,35 @@ function open(propsData: DialogProps, app?: App) {
     }
     function createDialog(
         onConfirm?: (value: string) => void,
-        onCancel?: (method: ModalCancellableOption) => void
+        onCancel?: (method: ModalCancellableOption) => void,
     ) {
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
                 return {
-                    dialogVNode: null
+                    dialogVNode: null,
                 }
             },
             methods: {
                 close() {
                     const dialog = getComponentFromVNode(this.dialogVNode)
                     if (dialog) {
-                        (dialog as DialogInstance).close()
+                        ;(dialog as DialogInstance).close()
                     }
                 },
                 startLoading() {
                     const dialog = getComponentFromVNode(this.dialogVNode)
                     if (dialog) {
-                        (dialog as DialogInstance).startLoading()
+                        ;(dialog as DialogInstance).startLoading()
                     }
                 },
                 cancelLoading() {
                     const dialog = getComponentFromVNode(this.dialogVNode)
                     if (dialog) {
-                        (dialog as DialogInstance).cancelLoading()
+                        ;(dialog as DialogInstance).cancelLoading()
                     }
-                }
+                },
             },
             render() {
                 this.dialogVNode = createElement(
@@ -99,12 +99,12 @@ function open(propsData: DialogProps, app?: App) {
                             if (propsData.onCancel != null) {
                                 propsData.onCancel(method)
                             }
-                        }
+                        },
                     },
-                    slot ? { default: () => slot } : undefined
+                    slot ? { default: () => slot } : undefined,
                 )
                 return this.dialogVNode
-            }
+            },
         })
         if (app) {
             copyAppContext(app, vueInstance)
@@ -117,7 +117,8 @@ function open(propsData: DialogProps, app?: App) {
         return new Promise((resolve) => {
             const dialog = createDialog(
                 (event) => resolve({ result: event || true, dialog }),
-                () => resolve({ result: false, dialog }))
+                () => resolve({ result: false, dialog }),
+            )
         })
     }
 }
@@ -133,14 +134,14 @@ class DialogProgrammatic {
         let newParams: DialogOpenParams
         if (typeof params === 'string') {
             newParams = {
-                message: params
+                message: params,
             }
         } else {
             newParams = params
         }
         newParams = {
             canCancel: false,
-            ...newParams
+            ...newParams,
         }
         return open(newParams, this.app)
     }
@@ -163,13 +164,15 @@ export function useDialog() {
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Dialog)
-        registerComponentProgrammatic(Vue, 'dialog', new DialogProgrammatic(Vue), dialogInjectionKey)
-    }
+        registerComponentProgrammatic(
+            Vue,
+            'dialog',
+            new DialogProgrammatic(Vue),
+            dialogInjectionKey,
+        )
+    },
 }
 
 export default Plugin
 
-export {
-    DialogProgrammatic,
-    Dialog as BDialog
-}
+export { DialogProgrammatic, Dialog as BDialog }

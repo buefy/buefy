@@ -23,7 +23,7 @@ describe('BUpload', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <label> element if compatFallthrough is true (default)', () => {
@@ -44,8 +44,8 @@ describe('BUpload', () => {
             const wrapper = shallowMount(BUpload, {
                 attrs,
                 props: {
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const root = wrapper.find('label.upload')

@@ -6,31 +6,21 @@
                 <p class="sidebar-label">
                     <span
                         v-if="items.categoryIcon"
-                        :class="['sidebar-category-icon',
-                                 items.categoryColor ? `is-${items.categoryColor}` : '']"
-                    >
+                        :class="[
+                            'sidebar-category-icon',
+                            items.categoryColor ? `is-${items.categoryColor}` : '',
+                        ]">
                         <b-icon :icon="items.categoryIcon" size="is-small" />
                     </span>
                     {{ items.category }}
                 </p>
                 <ul>
-                    <li
-                        v-for="item in normalizedData(items.pages)"
-                        :key="item.title"
-                    >
+                    <li v-for="item in normalizedData(items.pages)" :key="item.title">
                         <router-link v-if="item.title" :to="item.path!">
-                            <span class="sidebar-menu-text">{{
-                                item.title
-                            }}</span>
-                            <b-tag v-if="item.isNew" type="is-success">
-                                New!
-                            </b-tag>
-                            <b-tag v-if="item.isUpdated" type="is-info">
-                                Updated
-                            </b-tag>
-                            <b-tag v-if="item.isRefactored" type="is-warning">
-                                Refactored
-                            </b-tag>
+                            <span class="sidebar-menu-text">{{ item.title }}</span>
+                            <b-tag v-if="item.isNew" type="is-success"> New! </b-tag>
+                            <b-tag v-if="item.isUpdated" type="is-info"> Updated </b-tag>
+                            <b-tag v-if="item.isRefactored" type="is-warning"> Refactored </b-tag>
                         </router-link>
 
                         <!-- submenu -->
@@ -39,28 +29,14 @@
                             <ul>
                                 <li
                                     v-for="subItem in normalizedData(item.pages!)"
-                                    :key="subItem.title"
-                                >
+                                    :key="subItem.title">
                                     <router-link :to="subItem.path!">
-                                        <span class="sidebar-menu-text">{{
-                                            subItem.title
-                                        }}</span>
-                                        <b-tag
-                                            v-if="subItem.isNew"
-                                            type="is-success"
-                                        >
-                                            New!
-                                        </b-tag>
-                                        <b-tag
-                                            v-if="subItem.isUpdated"
-                                            type="is-info"
-                                        >
+                                        <span class="sidebar-menu-text">{{ subItem.title }}</span>
+                                        <b-tag v-if="subItem.isNew" type="is-success"> New! </b-tag>
+                                        <b-tag v-if="subItem.isUpdated" type="is-info">
                                             Updated
                                         </b-tag>
-                                        <b-tag
-                                            v-if="subItem.isRefactored"
-                                            type="is-warning"
-                                        >
+                                        <b-tag v-if="subItem.isRefactored" type="is-warning">
                                             Refactored
                                         </b-tag>
                                     </router-link>
@@ -72,11 +48,7 @@
             </template>
         </div>
         <sidebar-ads />
-        <a
-            class="sidebar-btt"
-            role="button"
-            @click="backToTop"
-        >
+        <a class="sidebar-btt" role="button" @click="backToTop">
             <b-icon icon="arrow-expand-up" size="is-small" />
             <span>Back to top</span>
         </a>
@@ -94,17 +66,17 @@ import type { Route } from '@/data/routes'
 import SidebarSearch from './SidebarSearch.vue'
 import SidebarAds from './SideBarAds.vue'
 
-type PageRoute = Partial<PageTree & Route>;
+type PageRoute = Partial<PageTree & Route>
 
 export default defineComponent({
     components: {
         BIcon,
         BTag,
         SidebarSearch,
-        SidebarAds
+        SidebarAds,
     },
     props: {
-        data: Array<PageTree>
+        data: Array<PageTree>,
     },
     methods: {
         normalizedData(items: PageTree['pages']): PageRoute[] {
@@ -115,9 +87,9 @@ export default defineComponent({
         backToTop() {
             window.scroll({
                 top: 0,
-                behavior: 'smooth'
+                behavior: 'smooth',
             })
-        }
-    }
+        },
+    },
 })
 </script>

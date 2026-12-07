@@ -21,5 +21,5 @@
 </template>
 
 <script setup lang="ts">
-import { BTabs, BTabItem } from "buefy";
+import { BTabs, BTabItem } from 'buefy'
 </script>

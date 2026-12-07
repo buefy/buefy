@@ -8,17 +8,17 @@ export default defineComponent({
     props: {
         compatFallthrough: {
             type: Boolean,
-            default: () => config.defaultCompatFallthrough
-        }
+            default: () => config.defaultCompatFallthrough,
+        },
     },
     computed: {
         rootAttrs() {
             return this.compatFallthrough
                 ? {
-                    class: this.$attrs.class,
-                    style: this.$attrs.style as StyleValue,
-                    id: this.$attrs.id as string | undefined
-                }
+                      class: this.$attrs.class,
+                      style: this.$attrs.style as StyleValue,
+                      id: this.$attrs.id as string | undefined,
+                  }
                 : {}
         },
         fallthroughAttrs() {
@@ -29,6 +29,6 @@ export default defineComponent({
             } else {
                 return this.$attrs
             }
-        }
-    }
+        },
+    },
 })

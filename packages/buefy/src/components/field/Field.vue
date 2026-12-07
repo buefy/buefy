@@ -1,27 +1,13 @@
 <template>
     <div class="field" :class="rootClasses">
-        <div
-            v-if="horizontal"
-            class="field-label"
-            :class="[customClass, fieldLabelSize]"
-        >
-            <label
-                v-if="hasLabel"
-                :for="labelFor"
-                :class="customClass"
-                class="label"
-            >
+        <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
+            <label v-if="hasLabel" :for="labelFor" :class="customClass" class="label">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
         </div>
         <template v-else>
-            <label
-                v-if="hasLabel"
-                :for="labelFor"
-                :class="customClass"
-                class="label"
-            >
+            <label v-if="hasLabel" :for="labelFor" :class="customClass" class="label">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -29,36 +15,23 @@
         <b-field-body
             v-if="horizontal"
             :message="newMessage ? formattedMessage : ''"
-            :type="newType"
-        >
+            :type="newType">
             <slot />
         </b-field-body>
         <div v-else-if="hasInnerField" class="field-body">
-            <b-field
-                :addons="false"
-                :type="type"
-                :class="innerFieldClasses"
-            >
+            <b-field :addons="false" :type="type" :class="innerFieldClasses">
                 <slot />
             </b-field>
         </div>
         <template v-else>
             <slot />
         </template>
-        <p
-            v-if="hasMessage && !horizontal"
-            class="help"
-            :class="newType"
-        >
-            <slot
-                v-if="$slots.message"
-                name="message"
-                :messages="formattedMessage"
-            />
+        <p v-if="hasMessage && !horizontal" class="help" :class="newType">
+            <slot v-if="$slots.message" name="message" :messages="formattedMessage" />
             <template v-else>
                 <template v-for="(mess, i) in formattedMessage">
                     {{ mess }}
-                    <br :key="i" v-if="(i + 1) < formattedMessage.length">
+                    <br :key="i" v-if="i + 1 < formattedMessage.length" />
                 </template>
             </template>
         </p>
@@ -99,25 +72,25 @@ const Field = defineComponent({
     components: { BFieldBody },
     provide() {
         return {
-            BField: this
+            BField: this,
         }
     },
     inject: {
         parent: {
             from: 'BField',
-            default: false
-        }
+            default: false,
+        },
     }, // Used internally only when using Field in Field
     props: {
         type: {
             type: [String, Object] as PropType<FieldTypeProp>,
-            default: undefined
+            default: undefined,
         },
         label: String,
         labelFor: String,
         message: {
             type: [String, Array, Object] as PropType<FieldMessageProp>,
-            default: undefined
+            default: undefined,
         },
         grouped: Boolean,
         groupMultiline: Boolean,
@@ -126,13 +99,15 @@ const Field = defineComponent({
         horizontal: Boolean,
         addons: {
             type: Boolean,
-            default: true
+            default: true,
         },
         customClass: String,
         labelPosition: {
             type: String,
-            default: () => { return config.defaultFieldLabelPosition }
-        }
+            default: () => {
+                return config.defaultFieldLabelPosition
+            },
+        },
     },
     data() {
         return {
@@ -140,57 +115,57 @@ const Field = defineComponent({
             newMessage: this.message as FieldMessageProp | null,
             fieldLabelSize: null as string | null,
             numberInputClasses: [] as string[],
-            _isField: true // Used internally by Input and Select
+            _isField: true, // Used internally by Input and Select
         }
     },
     computed: {
         rootClasses() {
-            return [{
-                'is-expanded': this.expanded,
-                'is-horizontal': this.horizontal,
-                'is-floating-in-label': this.hasLabel && !this.horizontal &&
-                    this.labelPosition === 'inside',
-                'is-floating-label': this.hasLabel && !this.horizontal &&
-                    this.labelPosition === 'on-border'
-            },
-            this.numberInputClasses]
+            return [
+                {
+                    'is-expanded': this.expanded,
+                    'is-horizontal': this.horizontal,
+                    'is-floating-in-label':
+                        this.hasLabel && !this.horizontal && this.labelPosition === 'inside',
+                    'is-floating-label':
+                        this.hasLabel && !this.horizontal && this.labelPosition === 'on-border',
+                },
+                this.numberInputClasses,
+            ]
         },
         innerFieldClasses() {
             return [
                 this.fieldType(),
                 this.newPosition,
                 {
-                    'is-grouped-multiline': this.groupMultiline
-                }
+                    'is-grouped-multiline': this.groupMultiline,
+                },
             ]
         },
         hasInnerField() {
             return this.grouped || this.groupMultiline || this.hasAddons()
         },
         /*
-        * Correct Bulma class for the side of the addon or group.
-        *
-        * This is not kept like the others (is-small, etc.),
-        * because since 'has-addons' is set automatically it
-        * doesn't make sense to teach users what addons are exactly.
-        */
+         * Correct Bulma class for the side of the addon or group.
+         *
+         * This is not kept like the others (is-small, etc.),
+         * because since 'has-addons' is set automatically it
+         * doesn't make sense to teach users what addons are exactly.
+         */
         newPosition() {
             if (this.position === undefined) return
 
             const position = this.position.split('-')
             if (position.length < 1) return
 
-            const prefix = this.grouped
-                ? 'is-grouped-'
-                : 'has-addons-'
+            const prefix = this.grouped ? 'is-grouped-' : 'has-addons-'
 
             if (this.position) return prefix + position[1]
             return undefined
         },
         /*
-        * Formatted message in case it's an array
-        * (each element is separated by <br> tag)
-        */
+         * Formatted message in case it's an array
+         * (each element is separated by <br> tag)
+         */
         formattedMessage() {
             const parentField = this.parent as InstanceType<typeof Field> | null
             if (parentField && parentField.hasInnerField) {
@@ -226,21 +201,23 @@ const Field = defineComponent({
         },
         hasMessage() {
             const parentField = this.parent as InstanceType<typeof Field> | null
-            return ((!parentField || !parentField.hasInnerField) && this.newMessage) ||
+            return (
+                ((!parentField || !parentField.hasInnerField) && this.newMessage) ||
                 this.$slots.message
-        }
+            )
+        },
     },
     watch: {
         /*
-        * Set internal type when prop change.
-        */
+         * Set internal type when prop change.
+         */
         type(value) {
             this.newType = value
         },
 
         /*
-        * Set internal message when prop change.
-        */
+         * Set internal message when prop change.
+         */
         message(value) {
             // we deep comparison here becase an innner Field of another Field
             // receives the message as a brand new array every time, so simple
@@ -253,8 +230,8 @@ const Field = defineComponent({
         },
 
         /*
-        * Set parent message if we use Field in Field.
-        */
+         * Set parent message if we use Field in Field.
+         */
         newMessage(value) {
             const parentField = this.parent as InstanceType<typeof Field> | null
             if (parentField && parentField.hasInnerField) {
@@ -265,15 +242,15 @@ const Field = defineComponent({
                     parentField.newMessage = value
                 }
             }
-        }
+        },
     },
     methods: {
         /*
-        * Field has addons if there are more than one slot
-        * (element / component) in the Field.
-        * Or is grouped when prop is set.
-        * Is a method to be called when component re-render.
-        */
+         * Field has addons if there are more than one slot
+         * (element / component) in the Field.
+         * Or is grouped when prop is set.
+         * Is a method to be called when component re-render.
+         */
         fieldType() {
             if (this.grouped) return 'is-grouped'
             if (this.hasAddons()) return 'has-addons'
@@ -290,14 +267,10 @@ const Field = defineComponent({
                     }, 0)
                 renderedNode = countTags(this.$slots.default())
             }
-            return (
-                renderedNode > 1 &&
-                this.addons &&
-                !this.horizontal
-            )
+            return renderedNode > 1 && this.addons && !this.horizontal
         },
         // called by a number input if it is a direct child.
-        wrapNumberinput({ controlsPosition, size }: { controlsPosition?: string, size?: string }) {
+        wrapNumberinput({ controlsPosition, size }: { controlsPosition?: string; size?: string }) {
             const classes = ['has-numberinput']
             if (controlsPosition) {
                 classes.push(`has-numberinput-${controlsPosition}`)
@@ -306,17 +279,19 @@ const Field = defineComponent({
                 classes.push(`has-numberinput-${size}`)
             }
             this.numberInputClasses = classes
-        }
+        },
     },
     mounted() {
         if (this.horizontal) {
             // Bulma docs: .is-normal for any .input or .button
-            const elements = this.$el.querySelectorAll('.input, .select, .button, .textarea, .b-slider')
+            const elements = this.$el.querySelectorAll(
+                '.input, .select, .button, .textarea, .b-slider',
+            )
             if (elements.length > 0) {
                 this.fieldLabelSize = 'is-normal'
             }
         }
-    }
+    },
 })
 
 export default Field

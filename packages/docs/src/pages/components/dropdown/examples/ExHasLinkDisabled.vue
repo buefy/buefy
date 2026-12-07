@@ -8,15 +8,14 @@
                 <a class="navbar-item"><b-icon pack="fab" icon="github"></b-icon></a>
                 <a class="navbar-item"><b-icon pack="fab" icon="twitter"></b-icon></a>
             </div>
-            
+
             <div class="navbar-menu">
                 <div class="navbar-end">
                     <b-dropdown
                         v-model="navigation"
                         position="is-bottom-left"
                         append-to-body
-                        aria-role="menu"
-                    >
+                        aria-role="menu">
                         <template #trigger>
                             <a class="navbar-item" role="button">
                                 <span>Menu</span>
@@ -63,8 +62,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDropdown, BDropdownItem, BIcon } from "buefy";
+import { defineComponent } from 'vue'
+import { BDropdown, BDropdownItem, BIcon } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -74,8 +73,8 @@ export default defineComponent({
     },
     data() {
         return {
-            navigation: "home",
-        };
+            navigation: 'home',
+        }
     },
-});
+})
 </script>

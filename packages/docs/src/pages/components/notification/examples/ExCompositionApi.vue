@@ -5,15 +5,14 @@
                 label="Launch notification"
                 type="is-primary"
                 size="is-medium"
-                @click="launch"
-            />
+                @click="launch" />
         </div>
     </section>
 </template>
 <script setup>
-import { useNotification } from "buefy";
+import { useNotification } from 'buefy'
 
-const Notification = useNotification();
+const Notification = useNotification()
 
 function launch() {
     Notification.open({

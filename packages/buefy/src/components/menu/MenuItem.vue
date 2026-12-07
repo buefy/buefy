@@ -9,21 +9,10 @@
                 'is-disabled': disabled,
                 'icon-text': icon,
             }"
-            @click="onClick()"
-        >
-            <b-icon
-                v-if="icon"
-                :icon="icon"
-                :pack="iconPack"
-                :size="size"
-            />
+            @click="onClick()">
+            <b-icon v-if="icon" :icon="icon" :pack="iconPack" :size="size" />
             <span v-if="label"> {{ label }} </span>
-            <slot
-                v-else
-                name="label"
-                :expanded="newExpanded"
-                :active="newActive"
-            />
+            <slot v-else name="label" :expanded="newExpanded" :active="newActive" />
         </component>
         <!-- sub menu items -->
         <template v-if="$slots.default">
@@ -54,14 +43,14 @@ export default defineComponent({
     // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
-        BIcon
+        BIcon,
     },
     mixins: [CompatFallthroughMixin, MenuItemContainerMixin],
     inject: {
         parent: {
             from: 'BMenuItemContainer',
-            default: null
-        }
+            default: null,
+        },
     },
     // deprecated, to replace with default 'value' in the next breaking change
     props: {
@@ -73,40 +62,43 @@ export default defineComponent({
         icon: String,
         animation: {
             type: String,
-            default: 'slide'
+            default: 'slide',
         },
         tag: {
             type: [String, Object],
             default: 'a',
             validator: (value) => {
-                return typeof value === 'object' || config.defaultLinkTags.indexOf(value as string) >= 0
-            }
+                return (
+                    typeof value === 'object' ||
+                    config.defaultLinkTags.indexOf(value as string) >= 0
+                )
+            },
         },
         ariaRole: {
             type: String,
-            default: ''
+            default: '',
         },
         size: {
             type: String,
-            default: 'is-small'
-        }
+            default: 'is-small',
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'update:modelValue': (_isActive: boolean) => true,
-        'update:expanded': (_isExpanded: boolean) => true
+        'update:expanded': (_isExpanded: boolean) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             newActive: this.modelValue,
-            newExpanded: this.expanded
+            newExpanded: this.expanded,
         }
     },
     computed: {
         ariaRoleMenu() {
             return this.ariaRole === 'menuitem' ? this.ariaRole : undefined
-        }
+        },
     },
     watch: {
         modelValue(value) {
@@ -114,7 +106,7 @@ export default defineComponent({
         },
         expanded(value) {
             this.newExpanded = value
-        }
+        },
     },
     methods: {
         onClick() {
@@ -155,17 +147,17 @@ export default defineComponent({
                 parent = parent.parent as MenuItemContainer
             }
             return parent as MenuInstance | null
-        }
+        },
     },
     mounted() {
         if (this.parent) {
-            (this.parent as MenuItemContainer).appendMenuItem(this)
+            ;(this.parent as MenuItemContainer).appendMenuItem(this)
         }
     },
     beforeUnmount() {
         if (this.parent) {
-            (this.parent as MenuItemContainer).removeMenuItem(this)
+            ;(this.parent as MenuItemContainer).removeMenuItem(this)
         }
-    }
+    },
 })
 </script>

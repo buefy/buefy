@@ -7,12 +7,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Progress)
         registerComponent(Vue, ProgressBar)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Progress as BProgress,
-    ProgressBar as BProgressBar
-}
+export { Progress as BProgress, ProgressBar as BProgressBar }

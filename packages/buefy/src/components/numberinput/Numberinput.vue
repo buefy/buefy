@@ -1,9 +1,5 @@
 <template>
-    <div
-        class="b-numberinput field"
-        :class="fieldClasses"
-        v-bind="rootAttrs"
-    >
+    <div class="b-numberinput field" :class="fieldClasses" v-bind="rootAttrs">
         <p
             v-for="control in controlsLeft"
             :key="control"
@@ -11,30 +7,19 @@
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
-            @touchcancel="onStopLongPress"
-        >
+            @touchcancel="onStopLongPress">
             <button
                 type="button"
                 class="button"
                 :class="buttonClasses"
                 :disabled="isDisabled(control) || undefined"
                 :aria-label="control === 'plus' ? ariaPlusLabel : ariaMinusLabel"
-                @mousedown="
-                    !isDisabled(control) && onStartLongPress($event, control === 'plus')
-                "
+                @mousedown="!isDisabled(control) && onStartLongPress($event, control === 'plus')"
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
                 "
-                @click="
-                    !isDisabled(control) && onControlClick($event, control === 'plus')
-                "
-            >
-                <b-icon
-                    both
-                    :icon="control"
-                    :pack="iconPack"
-                    :size="iconSize"
-                />
+                @click="!isDisabled(control) && onControlClick($event, control === 'plus')">
+                <b-icon both :icon="control" :pack="iconPack" :size="iconSize" />
             </button>
         </p>
         <b-input
@@ -57,8 +42,7 @@
             :placeholder="placeholder"
             :use-html5-validation="useHtml5Validation"
             @focus="$emit('focus', $event!)"
-            @blur="$emit('blur', $event!)"
-        />
+            @blur="$emit('blur', $event!)" />
 
         <p
             v-for="control in controlsRight"
@@ -67,30 +51,19 @@
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
-            @touchcancel="onStopLongPress"
-        >
+            @touchcancel="onStopLongPress">
             <button
                 type="button"
                 class="button"
                 :class="buttonClasses"
                 :disabled="isDisabled(control) || undefined"
                 :aria-label="control === 'plus' ? ariaPlusLabel : ariaMinusLabel"
-                @mousedown="
-                    !isDisabled(control) && onStartLongPress($event, control === 'plus')
-                "
+                @mousedown="!isDisabled(control) && onStartLongPress($event, control === 'plus')"
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
                 "
-                @click="
-                    !isDisabled(control) && onControlClick($event, control === 'plus')
-                "
-            >
-                <b-icon
-                    both
-                    :icon="control"
-                    :pack="iconPack"
-                    :size="iconSize"
-                />
+                @click="!isDisabled(control) && onControlClick($event, control === 'plus')">
+                <b-icon both :icon="control" :pack="iconPack" :size="iconSize" />
             </button>
         </p>
     </div>
@@ -110,7 +83,7 @@ type BFieldInstance = InstanceType<typeof BField>
 type BInputInstance = InstanceType<typeof BInput>
 
 export const CONTROLS_ALIGNMENTS = ['left', 'right', 'center'] as const
-export type ControlsAlignment = typeof CONTROLS_ALIGNMENTS[number]
+export type ControlsAlignment = (typeof CONTROLS_ALIGNMENTS)[number]
 
 export type ControlOperation = 'plus' | 'minus'
 
@@ -121,19 +94,19 @@ export default defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BIcon,
-        BInput
+        BInput,
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
     inject: {
         field: {
             from: 'BField',
-            default: false
-        }
+            default: false,
+        },
     },
     props: {
         modelValue: [Number, null] as PropType<number | null>,
         min: {
-            type: [Number, String]
+            type: [Number, String],
         },
         max: [Number, String],
         step: [Number, String],
@@ -142,26 +115,26 @@ export default defineComponent({
         disabled: Boolean,
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         editable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         controls: {
             type: Boolean,
-            default: true
+            default: true,
         },
         controlsAlignment: {
             type: String as PropType<ControlsAlignment>,
             default: 'center',
             validator: (value: ControlsAlignment) => {
                 return CONTROLS_ALIGNMENTS.indexOf(value) >= 0
-            }
+            },
         },
         controlsRounded: {
             type: Boolean,
-            default: false
+            default: false,
         },
         controlsPosition: String,
         placeholder: [Number, String],
@@ -169,16 +142,16 @@ export default defineComponent({
         ariaPlusLabel: String,
         longPress: {
             type: Boolean,
-            default: true
+            default: true,
         },
         // Native options to use in HTML5 validation
-        autocomplete: String
+        autocomplete: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         blur: (_event: Event) => true,
         focus: (_event: Event) => true,
-        'update:modelValue': (_value: number | null | undefined) => true
+        'update:modelValue': (_value: number | null | undefined) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -188,7 +161,7 @@ export default defineComponent({
             newMinStep: this.minStep,
             timesPressed: 1,
             _elementRef: 'input',
-            _$intervalRef: undefined as ReturnType<typeof setTimeout> | undefined
+            _$intervalRef: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -203,12 +176,15 @@ export default defineComponent({
                 // number that currently evaluates to zero (e.g. "-0", "-0.5"
                 // mid entry), so the minus sign isn't stripped and typing a
                 // negative decimal remains possible. See #4106 and #3170.
-                const isNegativeZero = typeof value === 'string' && value.startsWith('-') && Number(value) === 0
+                const isNegativeZero =
+                    typeof value === 'string' && value.startsWith('-') && Number(value) === 0
 
                 // Parses the number, so that "0" => 0, and "invalid" => null
                 let newValue: number | string | null = isNegativeZero
                     ? value
-                    : (Number(value) === 0 ? 0 : (Number(value) || null))
+                    : Number(value) === 0
+                      ? 0
+                      : Number(value) || null
                 if (!isNegativeZero && (value === '' || value === undefined || value === null)) {
                     newValue = null
                 }
@@ -222,10 +198,10 @@ export default defineComponent({
                 }
                 this.$nextTick(() => {
                     if (this.$refs.input) {
-                        (this.$refs.input as BInputInstance).checkHtml5Validity()
+                        ;(this.$refs.input as BInputInstance).checkHtml5Validity()
                     }
                 })
-            }
+            },
         },
         controlsLeft(): ControlOperation[] {
             if (this.controls && this.controlsAlignment !== 'right') {
@@ -243,7 +219,7 @@ export default defineComponent({
             return [
                 { 'has-addons': this.controlsPosition === 'compact' },
                 { 'is-grouped': this.controlsPosition !== 'compact' },
-                { 'is-expanded': this.expanded }
+                { 'is-expanded': this.expanded },
             ]
         },
         buttonClasses() {
@@ -287,25 +263,25 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
-    /*
-     * When v-model is changed:
-     *   1. Set internal value.
-     */
+        /*
+         * When v-model is changed:
+         *   1. Set internal value.
+         */
         modelValue: {
             immediate: true,
             handler(value) {
                 this.newValue = value
-            }
+            },
         },
         step(value) {
             this.newStep = value
         },
         minStep(value) {
             this.newMinStep = value
-        }
+        },
     },
     methods: {
         isDisabled(control: ControlOperation) {
@@ -319,20 +295,30 @@ export default defineComponent({
                 }
                 this.computedValue = 0
             }
-            if (typeof this.minNumber === 'undefined' || (+this.computedValue - this.stepNumber) >= this.minNumber) {
+            if (
+                typeof this.minNumber === 'undefined' ||
+                +this.computedValue - this.stepNumber >= this.minNumber
+            ) {
                 const value = +this.computedValue - this.stepNumber
                 this.computedValue = parseFloat(value.toFixed(this.stepDecimals))
             }
         },
         increment() {
-            if (this.computedValue === null || typeof this.computedValue === 'undefined' || +this.computedValue < this.minNumber!) {
+            if (
+                this.computedValue === null ||
+                typeof this.computedValue === 'undefined' ||
+                +this.computedValue < this.minNumber!
+            ) {
                 if (this.minNumber !== null && typeof this.minNumber !== 'undefined') {
                     this.computedValue = this.minNumber
                     return
                 }
                 this.computedValue = 0
             }
-            if (typeof this.maxNumber === 'undefined' || (+this.computedValue + this.stepNumber) <= this.maxNumber) {
+            if (
+                typeof this.maxNumber === 'undefined' ||
+                +this.computedValue + this.stepNumber <= this.maxNumber
+            ) {
                 const value = +this.computedValue + this.stepNumber
                 this.computedValue = parseFloat(value.toFixed(this.stepDecimals))
             }
@@ -348,12 +334,16 @@ export default defineComponent({
             else this.decrement()
 
             if (!this.longPress) return
-            this._$intervalRef = setTimeout(() => {
-                this.longPressTick(inc)
-            }, this.exponential ? (250 / (+this.exponential * this.timesPressed++)) : 250)
+            this._$intervalRef = setTimeout(
+                () => {
+                    this.longPressTick(inc)
+                },
+                this.exponential ? 250 / (+this.exponential * this.timesPressed++) : 250,
+            )
         },
         onStartLongPress(event: MouseEvent | TouchEvent, inc: boolean) {
-            if ((event as MouseEvent).button !== 0 && (event as TouchEvent).type !== 'touchstart') return
+            if ((event as MouseEvent).button !== 0 && (event as TouchEvent).type !== 'touchstart')
+                return
             clearTimeout(this._$intervalRef)
             this.longPressTick(inc)
         },
@@ -362,21 +352,21 @@ export default defineComponent({
             this.timesPressed = 1
             clearTimeout(this._$intervalRef)
             this._$intervalRef = undefined
-        }
+        },
     },
     mounted() {
         // tells the field that it is wrapping a number input
         // if the field is the direct parent.
         if (this.field === this.$parent) {
-            (this.$parent as BFieldInstance).wrapNumberinput({
+            ;(this.$parent as BFieldInstance).wrapNumberinput({
                 controlsPosition: this.controlsPosition,
-                size: this.size
+                size: this.size,
             })
         }
     },
 
     beforeUnmount() {
         clearTimeout(this._$intervalRef)
-    }
+    },
 })
 </script>

@@ -22,18 +22,13 @@
             "category": "AI",
             "categoryIcon": "robot",
             "categoryColor": "dark",
-            "pages": [
-                "documentation/ai-skill",
-                "documentation/buefy-mcp"
-            ]
+            "pages": ["documentation/ai-skill", "documentation/buefy-mcp"]
         },
         {
             "category": "Layout",
             "categoryIcon": "view-dashboard",
             "categoryColor": "info",
-            "pages": [
-                "documentation/layout"
-            ]
+            "pages": ["documentation/layout"]
         },
         {
             "category": "Actions",
@@ -111,27 +106,19 @@
     "extensions": [
         {
             "category": "Input format",
-            "pages": [
-                "extensions/cleavejs"
-            ]
+            "pages": ["extensions/cleavejs"]
         },
         {
             "category": "Validation",
-            "pages": [
-                "extensions/veevalidate"
-            ]
+            "pages": ["extensions/veevalidate"]
         },
         {
             "category": "Drag & drop",
-            "pages": [
-                "extensions/sortablejs"
-            ]
+            "pages": ["extensions/sortablejs"]
         },
         {
             "category": "Mixins",
-            "pages": [
-                "extensions/vuebreakpointmixin"
-            ]
+            "pages": ["extensions/vuebreakpointmixin"]
         }
     ]
 }
