@@ -307,6 +307,10 @@ export default defineComponent({
             }
         },
         dragEnd() {
+            // Remove the window listeners before the early return: an indicator click
+            // (checkAsIndicator) resets the drag state first, which used to leave them
+            // attached (#4400)
+            this.removeDragListeners()
             if (!this.dragging && !this.hold) return
             if (this.hold) {
                 const signCheck = sign(this.delta)
@@ -315,8 +319,13 @@ export default defineComponent({
             }
             this.delta = 0
             this.dragX = false
-            window.removeEventListener(this.touch ? 'touchmove' : 'mousemove', this.dragMove)
-            window.removeEventListener(this.touch ? 'touchend' : 'mouseup', this.dragEnd)
+        },
+        removeDragListeners() {
+            // remove both pairs, in case the input type changed between gestures
+            window.removeEventListener('mousemove', this.dragMove)
+            window.removeEventListener('mouseup', this.dragEnd)
+            window.removeEventListener('touchmove', this.dragMove)
+            window.removeEventListener('touchend', this.dragEnd)
         },
         refresh() {
             this.$nextTick(() => {
