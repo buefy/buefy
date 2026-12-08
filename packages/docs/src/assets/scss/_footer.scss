@@ -7,7 +7,7 @@
     // Legacy class kept for backwards compatibility
     .footer-label {
         text-transform: uppercase;
-        font-weight: cv.getVar('weight-bold');
+        font-weight: cv.getVar("weight-bold");
         padding-bottom: 1rem;
         &:not(:first-child) {
             padding-top: 1rem;
@@ -86,7 +86,7 @@
     nav {
         h5.footer-heading {
             font-size: 0.7rem;
-            font-weight: cv.getVar('weight-bold');
+            font-weight: cv.getVar("weight-bold");
             text-transform: uppercase;
             letter-spacing: 0.08em;
             opacity: 0.6;
@@ -125,5 +125,4 @@
             opacity: 1;
         }
     }
-
 }

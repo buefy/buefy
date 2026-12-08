@@ -29,12 +29,12 @@
 
 // MDI
 @use "@mdi/font/scss/materialdesignicons" as * with (
-  $mdi-font-path: "@mdi/font/fonts"
+    $mdi-font-path: "@mdi/font/fonts"
 );
 
 // FontAwesome 5
 @use "@fortawesome/fontawesome-free/scss/fontawesome" as * with (
-  $fa-font-path: "/webfonts"
+    $fa-font-path: "/webfonts"
 );
 @use "@fortawesome/fontawesome-free/scss/regular" as *;
 @use "@fortawesome/fontawesome-free/scss/solid" as *;

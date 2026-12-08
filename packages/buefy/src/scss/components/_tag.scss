@@ -3,7 +3,6 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 
-
 .#{iv.$class-prefix}tag {
     .has-ellipsis {
         max-width: 10em;
@@ -24,11 +23,19 @@
     .#{iv.$class-prefix}delete {
         @each $name, $pair in dv.$colors {
             &.#{iv.$class-prefix}is-#{$name} {
-                background-color: hsl(cv.getVar($name, "", "-h"), cv.getVar($name, "", "-s"), cv.getVar($name, "", "-l"));
+                background-color: hsl(
+                    cv.getVar($name, "", "-h"),
+                    cv.getVar($name, "", "-s"),
+                    cv.getVar($name, "", "-l")
+                );
 
                 &::before,
                 &::after {
-                    background-color: hsl(cv.getVar($name, "", "-h"), cv.getVar($name, "", "-s"), cv.getVar($name, "", "-invert-l"));
+                    background-color: hsl(
+                        cv.getVar($name, "", "-h"),
+                        cv.getVar($name, "", "-s"),
+                        cv.getVar($name, "", "-invert-l")
+                    );
                 }
             }
         }

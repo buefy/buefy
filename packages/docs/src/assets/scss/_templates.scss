@@ -11,43 +11,45 @@
     }
     .docs-main {
         position: relative;
-        background: cv.getVar('scheme-main');
+        background: cv.getVar("scheme-main");
         overflow: hidden;
         width: 100%;
     }
     .docs-main-container {
         padding: 3rem;
         &.is-header {
-            border-bottom: 2px solid cv.getVar('scheme-main-ter');
+            border-bottom: 2px solid cv.getVar("scheme-main-ter");
         }
     }
     .docs-improve-this {
         text-align: center;
         margin-top: 5em;
         padding-top: 1.5rem;
-        border-top: 2px solid cv.getVar('scheme-main-ter');
+        border-top: 2px solid cv.getVar("scheme-main-ter");
     }
     .docs-pager {
         display: flex;
         justify-content: space-between;
         margin-top: 4rem;
         padding-top: 1.5rem;
-        border-top: 2px solid cv.getVar('scheme-main-ter');
+        border-top: 2px solid cv.getVar("scheme-main-ter");
         gap: 1rem;
         .docs-pager-btn {
             display: flex;
             align-items: center;
             gap: 0.75rem;
             padding: 0.75rem 1rem;
-            border: 1px solid cv.getVar('border');
+            border: 1px solid cv.getVar("border");
             border-radius: 0.5rem;
-            color: cv.getVar('text');
+            color: cv.getVar("text");
             text-decoration: none;
             max-width: 48%;
-            transition: border-color 0.15s, color 0.15s;
+            transition:
+                border-color 0.15s,
+                color 0.15s;
             &:hover {
-                border-color: cv.getVar('link');
-                color: cv.getVar('link');
+                border-color: cv.getVar("link");
+                color: cv.getVar("link");
             }
         }
         .docs-pager-next {
@@ -62,11 +64,11 @@
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: cv.getVar('grey');
-            font-weight: cv.getVar('weight-semibold');
+            color: cv.getVar("grey");
+            font-weight: cv.getVar("weight-semibold");
         }
         .docs-pager-title {
-            font-weight: cv.getVar('weight-semibold');
+            font-weight: cv.getVar("weight-semibold");
             font-size: 0.95rem;
         }
     }

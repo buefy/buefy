@@ -15,11 +15,13 @@
     height: 3rem;
     border-radius: 50%;
     border: none;
-    background-color: cv.getVar('primary');
-    color: cv.getVar('primary-invert');
+    background-color: cv.getVar("primary");
+    color: cv.getVar("primary-invert");
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 
     &:hover {
         transform: scale(1.07);
@@ -27,8 +29,8 @@
     }
 
     &.is-active {
-        background-color: cv.getVar('scheme-invert');
-        color: cv.getVar('scheme-main');
+        background-color: cv.getVar("scheme-invert");
+        color: cv.getVar("scheme-main");
 
         @media (max-width: 768px) {
             display: none;
@@ -49,7 +51,7 @@
     right: 0;
     bottom: 0;
     width: 320px;
-    background-color: cv.getVar('scheme-main');
+    background-color: cv.getVar("scheme-main");
     box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
     z-index: 199;
     display: flex;
@@ -94,14 +96,14 @@
     align-items: center;
     justify-content: space-between;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid cv.getVar('border');
+    border-bottom: 1px solid cv.getVar("border");
     flex-shrink: 0;
 }
 
 .customizer-title {
     font-size: 1rem;
-    font-weight: cv.getVar('weight-semibold');
-    color: cv.getVar('text-strong');
+    font-weight: cv.getVar("weight-semibold");
+    color: cv.getVar("text-strong");
 }
 
 .customizer-close {
@@ -111,12 +113,12 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: cv.getVar('text');
+    color: cv.getVar("text");
     padding: 0.25rem;
-    border-radius: cv.getVar('radius-small');
+    border-radius: cv.getVar("radius-small");
 
     &:hover {
-        background-color: cv.getVar('scheme-main-bis');
+        background-color: cv.getVar("scheme-main-bis");
     }
 }
 
@@ -127,15 +129,15 @@
 
 .customizer-section {
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid cv.getVar('border-weak');
+    border-bottom: 1px solid cv.getVar("border-weak");
 }
 
 .customizer-section-title {
     font-size: 0.7rem;
-    font-weight: cv.getVar('weight-semibold');
+    font-weight: cv.getVar("weight-semibold");
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: cv.getVar('text-weak');
+    color: cv.getVar("text-weak");
     margin-bottom: 0.75rem;
 }
 
@@ -151,14 +153,14 @@
 
     label {
         font-size: 0.9rem;
-        color: cv.getVar('text');
+        color: cv.getVar("text");
     }
 
-    input[type='color'] {
+    input[type="color"] {
         width: 2.25rem;
         height: 2.25rem;
-        border: 2px solid cv.getVar('border');
-        border-radius: cv.getVar('radius-small');
+        border: 2px solid cv.getVar("border");
+        border-radius: cv.getVar("radius-small");
         cursor: pointer;
         padding: 0;
         background: none;
@@ -173,20 +175,20 @@
 
     label {
         font-size: 0.9rem;
-        color: cv.getVar('text');
+        color: cv.getVar("text");
     }
 }
 
 .customizer-value {
     font-size: 0.8rem;
-    color: cv.getVar('text-weak');
+    color: cv.getVar("text-weak");
     font-family: monospace;
 }
 
 .customizer-slider {
     width: 100%;
     margin-bottom: 0.9rem;
-    accent-color: cv.getVar('primary');
+    accent-color: cv.getVar("primary");
     cursor: pointer;
 
     &:last-child {
@@ -197,16 +199,16 @@
 .customizer-select {
     width: 100%;
     padding: 0.4rem 0.5rem;
-    border: 1px solid cv.getVar('border');
-    border-radius: cv.getVar('radius-small');
-    background-color: cv.getVar('scheme-main');
-    color: cv.getVar('text');
+    border: 1px solid cv.getVar("border");
+    border-radius: cv.getVar("radius-small");
+    background-color: cv.getVar("scheme-main");
+    color: cv.getVar("text");
     font-size: 0.9rem;
     cursor: pointer;
 
     &:focus {
         outline: none;
-        border-color: cv.getVar('primary');
+        border-color: cv.getVar("primary");
     }
 }
 
@@ -216,7 +218,7 @@
 
 .customizer-var-entry {
     padding: 0.6rem 0;
-    border-bottom: 1px solid cv.getVar('border-weak');
+    border-bottom: 1px solid cv.getVar("border-weak");
 
     &:last-child {
         border-bottom: none;
@@ -232,34 +234,34 @@
 
 .customizer-var-name {
     font-size: 0.78rem;
-    color: cv.getVar('text-strong');
+    color: cv.getVar("text-strong");
     font-family: monospace;
     font-style: normal;
 }
 
 .customizer-var-desc {
     font-size: 0.72rem;
-    color: cv.getVar('text-weak');
+    color: cv.getVar("text-weak");
     line-height: 1.3;
 }
 
 .customizer-var-input {
     width: 100%;
     padding: 0.3rem 0.5rem;
-    border: 1px solid cv.getVar('border');
-    border-radius: cv.getVar('radius-small');
-    background-color: cv.getVar('scheme-main-bis');
-    color: cv.getVar('text');
+    border: 1px solid cv.getVar("border");
+    border-radius: cv.getVar("radius-small");
+    background-color: cv.getVar("scheme-main-bis");
+    color: cv.getVar("text");
     font-size: 0.82rem;
     font-family: monospace;
 
     &:focus {
         outline: none;
-        border-color: cv.getVar('primary');
+        border-color: cv.getVar("primary");
     }
 
     &::placeholder {
-        color: cv.getVar('text-weak');
+        color: cv.getVar("text-weak");
         opacity: 0.7;
     }
 }
@@ -268,7 +270,7 @@
     display: flex;
     gap: 0.5rem;
     padding: 1rem 1.25rem;
-    border-top: 1px solid cv.getVar('border');
+    border-top: 1px solid cv.getVar("border");
     flex-shrink: 0;
 
     .button {
