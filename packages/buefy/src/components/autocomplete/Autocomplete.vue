@@ -440,9 +440,31 @@ export default defineComponent({
                     this.$data._bodyEl = undefined
                 }
             }
+            this.syncWindowListeners()
+        },
+        dropdownPosition() {
+            this.syncWindowListeners()
         },
     },
     methods: {
+        /*
+         * Attach or detach the window listeners to match the current props, so
+         * changing them after mount neither leaks nor skips listeners (#4401).
+         * Adding is idempotent because the handler reference is stable.
+         */
+        syncWindowListeners() {
+            if (typeof window === 'undefined') return
+            if (this.dropdownPosition === 'auto') {
+                window.addEventListener('resize', this.calcDropdownInViewportVertical)
+            } else {
+                window.removeEventListener('resize', this.calcDropdownInViewportVertical)
+            }
+            if (this.appendToBody) {
+                window.addEventListener('scroll', this.calcDropdownInViewportVertical)
+            } else {
+                window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
+            }
+        },
         /*
          * Set which option is currently hovered.
          */
@@ -814,12 +836,7 @@ export default defineComponent({
     created() {
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
-            if (this.dropdownPosition === 'auto') {
-                window.addEventListener('resize', this.calcDropdownInViewportVertical)
-            }
-            if (this.appendToBody) {
-                window.addEventListener('scroll', this.calcDropdownInViewportVertical)
-            }
+            this.syncWindowListeners()
         }
     },
     mounted() {
@@ -839,12 +856,9 @@ export default defineComponent({
     beforeUnmount() {
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
-            if (this.dropdownPosition === 'auto') {
-                window.removeEventListener('resize', this.calcDropdownInViewportVertical)
-            }
-            if (this.appendToBody) {
-                window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
-            }
+            // always remove: the props may have changed since the listeners were added
+            window.removeEventListener('resize', this.calcDropdownInViewportVertical)
+            window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
         }
         if (
             this.checkInfiniteScroll &&

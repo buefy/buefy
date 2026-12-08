@@ -844,3 +844,70 @@ describe('BAutocomplete', () => {
         }
     })
 })
+
+describe('BAutocomplete window listeners', () => {
+    // track what is actually attached to `window`, like the browser does
+    function trackWindowListeners() {
+        const attached = new Map<string, Set<unknown>>()
+        const addSpy = vi
+            .spyOn(window, 'addEventListener')
+            .mockImplementation((type: string, listener: unknown) => {
+                if (!attached.has(type)) attached.set(type, new Set())
+                attached.get(type)!.add(listener)
+            })
+        const removeSpy = vi
+            .spyOn(window, 'removeEventListener')
+            .mockImplementation((type: string, listener: unknown) => {
+                attached.get(type)?.delete(listener)
+            })
+        return {
+            count: (type: string) => attached.get(type)?.size ?? 0,
+            restore: () => {
+                addSpy.mockRestore()
+                removeSpy.mockRestore()
+            },
+        }
+    }
+
+    // Regression for #4401: listeners were removed only if the props still
+    // matched at unmount time
+    it('removes the scroll listener after append-to-body is turned off', async () => {
+        const tracker = trackWindowListeners()
+        for (let i = 0; i < 5; i++) {
+            const wrapper = shallowMount(BAutocomplete, { props: { appendToBody: true } })
+            await wrapper.setProps({ appendToBody: false })
+            wrapper.unmount()
+        }
+        expect(tracker.count('scroll')).toBe(0)
+        tracker.restore()
+    })
+
+    it('removes the resize listener after dropdown-position changes from auto', async () => {
+        const tracker = trackWindowListeners()
+        for (let i = 0; i < 5; i++) {
+            const wrapper = shallowMount(BAutocomplete, { props: { dropdownPosition: 'auto' } })
+            await wrapper.setProps({ dropdownPosition: 'bottom' })
+            wrapper.unmount()
+        }
+        expect(tracker.count('resize')).toBe(0)
+        tracker.restore()
+    })
+
+    it('adds the listeners when the props are turned on after mount', async () => {
+        const tracker = trackWindowListeners()
+        const wrapper = shallowMount(BAutocomplete, {
+            props: { appendToBody: false, dropdownPosition: 'bottom' },
+        })
+        expect(tracker.count('scroll')).toBe(0)
+        expect(tracker.count('resize')).toBe(0)
+
+        await wrapper.setProps({ appendToBody: true, dropdownPosition: 'auto' })
+        expect(tracker.count('scroll')).toBe(1)
+        expect(tracker.count('resize')).toBe(1)
+
+        wrapper.unmount()
+        expect(tracker.count('scroll')).toBe(0)
+        expect(tracker.count('resize')).toBe(0)
+        tracker.restore()
+    })
+})
