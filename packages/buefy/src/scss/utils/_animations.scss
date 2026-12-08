@@ -113,7 +113,6 @@
     }
 }
 
-
 // Zoom Out
 .zoom-out-enter-active,
 .zoom-out-leave-active {
@@ -137,14 +136,16 @@
 .slide-next-leave-active,
 .slide-prev-enter-active,
 .slide-prev-leave-active {
-    transition: transform cv.getVar("speed-slower") cubic-bezier(0.785, 0.135, 0.150, 0.860);
+    transition: transform cv.getVar("speed-slower") cubic-bezier(0.785, 0.135, 0.15, 0.86);
 }
-.slide-prev-leave-to, .slide-next-enter-from {
+.slide-prev-leave-to,
+.slide-next-enter-from {
     transform: translate3d(-100%, 0, 0);
     position: absolute;
     width: 100%;
 }
-.slide-prev-enter-from, .slide-next-leave-to {
+.slide-prev-enter-from,
+.slide-next-leave-to {
     transform: translate3d(100%, 0, 0);
     position: absolute;
     width: 100%;
@@ -154,14 +155,16 @@
 .slide-down-leave-active,
 .slide-up-enter-active,
 .slide-up-leave-active {
-    transition: transform cv.getVar("speed-slower") cubic-bezier(0.785, 0.135, 0.150, 0.860);
+    transition: transform cv.getVar("speed-slower") cubic-bezier(0.785, 0.135, 0.15, 0.86);
 }
-.slide-up-leave-to, .slide-down-enter-from {
+.slide-up-leave-to,
+.slide-down-enter-from {
     transform: translate3d(0, -100%, 0);
     position: absolute;
     height: 100%;
 }
-.slide-up-enter-from, .slide-down-leave-to {
+.slide-up-enter-from,
+.slide-down-leave-to {
     transform: translate3d(0, 100%, 0);
     position: absolute;
     height: 100%;
@@ -174,11 +177,13 @@
     transition: cv.getVar("speed-slow") cv.getVar("easing");
     transition-timing-function: cubic-bezier(0, 1, 0.5, 1);
 }
-.slide-enter-to, .slide-leave-from {
+.slide-enter-to,
+.slide-leave-from {
     max-height: 100px;
     overflow: hidden;
 }
-.slide-enter-from, .slide-leave-to {
+.slide-enter-from,
+.slide-leave-to {
     overflow: hidden;
     max-height: 0;
 }

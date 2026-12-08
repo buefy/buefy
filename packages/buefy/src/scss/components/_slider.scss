@@ -20,59 +20,80 @@ $slider-tick-background: cv.getVar("grey-light") !default;
 $slider-mark-size: 0.75rem !default;
 $slider-colors: dv.$colors !default;
 
-.#{iv.$class-prefix}b-slider  {
-    @include cv.register-vars((
-        "slider-radius": #{$slider-radius},
-        "slider-track-background": #{$slider-track-background},
-        "slider-fill-background": #{$slider-track-background},
-        "slider-track-radius": #{$slider-track-radius},
-        "slider-track-border": #{$slider-track-border},
-        "slider-track-shadow": #{$slider-track-shadow},
-        "slider-thumb-background": #{$slider-thumb-background},
-        "slider-thumb-radius": #{$slider-thumb-radius},
-        "slider-thumb-border": #{$slider-thumb-border},
-        "slider-thumb-shadow": #{$slider-thumb-shadow},
-        "slider-thumb-to-track-ratio": #{$slider-thumb-to-track-ratio},
-        "slider-tick-to-track-ratio": #{$slider-tick-to-track-ratio},
-        "slider-tick-width": #{$slider-tick-width},
-        "slider-tick-radius": #{$slider-tick-radius},
-        "slider-tick-background": #{$slider-tick-background},
-        "slider-mark-size": #{$slider-mark-size}
-    ));
+.#{iv.$class-prefix}b-slider {
+    @include cv.register-vars(
+        (
+            "slider-radius": #{$slider-radius},
+            "slider-track-background": #{$slider-track-background},
+            "slider-fill-background": #{$slider-track-background},
+            "slider-track-radius": #{$slider-track-radius},
+            "slider-track-border": #{$slider-track-border},
+            "slider-track-shadow": #{$slider-track-shadow},
+            "slider-thumb-background": #{$slider-thumb-background},
+            "slider-thumb-radius": #{$slider-thumb-radius},
+            "slider-thumb-border": #{$slider-thumb-border},
+            "slider-thumb-shadow": #{$slider-thumb-shadow},
+            "slider-thumb-to-track-ratio": #{$slider-thumb-to-track-ratio},
+            "slider-tick-to-track-ratio": #{$slider-tick-to-track-ratio},
+            "slider-tick-width": #{$slider-tick-width},
+            "slider-tick-radius": #{$slider-tick-radius},
+            "slider-tick-background": #{$slider-tick-background},
+            "slider-mark-size": #{$slider-mark-size},
+        )
+    );
 
     @each $name, $pair in $slider-colors {
         &.is-#{$name} {
-            @include cv.register-vars((
-                "slider-fill-background": #{cv.getVar($name)}
-            ));
+            @include cv.register-vars(
+                (
+                    "slider-fill-background": #{cv.getVar($name)},
+                )
+            );
         }
     }
 
-    @include cv.register-vars((
-        "track-height": calc(#{cv.getVar('size-normal')} / #{cv.getVar('slider-thumb-to-track-ratio')}),
-        "tick-height": calc(#{cv.getVar('track-height')} * #{cv.getVar('slider-thumb-to-track-ratio')}),
-        "thumb-size": cv.getVar('size-normal')
-    ));
+    @include cv.register-vars(
+        (
+            "track-height": calc(
+                    #{cv.getVar("size-normal")} / #{cv.getVar("slider-thumb-to-track-ratio")}
+                ),
+            "tick-height": calc(
+                    #{cv.getVar("track-height")} * #{cv.getVar("slider-thumb-to-track-ratio")}
+                ),
+            "thumb-size": cv.getVar("size-normal"),
+        )
+    );
 
     &.is-small {
-        @include cv.register-vars((
-            "track-height": calc(#{cv.getVar('size-small')} / #{cv.getVar('slider-thumb-to-track-ratio')}),
-            "thumb-size": cv.getVar('size-small')
-        ));
+        @include cv.register-vars(
+            (
+                "track-height": calc(
+                        #{cv.getVar("size-small")} / #{cv.getVar("slider-thumb-to-track-ratio")}
+                    ),
+                "thumb-size": cv.getVar("size-small"),
+            )
+        );
     }
     &.is-medium {
-        @include cv.register-vars((
-            "track-height": calc(#{cv.getVar('size-medium')} / #{cv.getVar('slider-thumb-to-track-ratio')}),
-            "thumb-size": cv.getVar('size-medium')
-        ));
+        @include cv.register-vars(
+            (
+                "track-height": calc(
+                        #{cv.getVar("size-medium")} / #{cv.getVar("slider-thumb-to-track-ratio")}
+                    ),
+                "thumb-size": cv.getVar("size-medium"),
+            )
+        );
     }
     &.is-large {
-        @include cv.register-vars((
-            "track-height": calc(#{cv.getVar('size-large')} / #{cv.getVar('slider-thumb-to-track-ratio')}),
-            "thumb-size": cv.getVar('size-large')
-        ));
+        @include cv.register-vars(
+            (
+                "track-height": calc(
+                        #{cv.getVar("size-large")} / #{cv.getVar("slider-thumb-to-track-ratio")}
+                    ),
+                "thumb-size": cv.getVar("size-large"),
+            )
+        );
     }
-
 }
 
 .b-slider {
@@ -85,17 +106,17 @@ $slider-colors: dv.$colors !default;
         align-items: center;
         position: relative;
         cursor: pointer;
-        background: cv.getVar('slider-track-background');
-        border-radius: cv.getVar('slider-radius');
+        background: cv.getVar("slider-track-background");
+        border-radius: cv.getVar("slider-radius");
         height: cv.getVar("track-height");
     }
     .b-slider-fill {
         position: absolute;
         height: 100%;
-        box-shadow: cv.getVar('slider-track-shadow');
-        background: cv.getVar('slider-fill-background');
-        border-radius: cv.getVar('slider-track-radius');
-        border: cv.getVar('slider-track-border');
+        box-shadow: cv.getVar("slider-track-shadow");
+        background: cv.getVar("slider-fill-background");
+        border-radius: cv.getVar("slider-track-radius");
+        border: cv.getVar("slider-track-border");
         // Fix alignment in IE 11. Cancel out for others
         top: 50%;
         transform: translateY(-50%);
@@ -110,12 +131,12 @@ $slider-colors: dv.$colors !default;
         flex-direction: column; // Fix shrinked thumb at the end in IE 11
 
         .b-slider-thumb {
-            box-shadow: cv.getVar('slider-thumb-shadow');
-            border: cv.getVar('slider-thumb-border');
-            border-radius: cv.getVar('slider-thumb-radius');
-            background: cv.getVar('slider-thumb-background');
-            height:  cv.getVar("thumb-size");
-            width:  cv.getVar("thumb-size");
+            box-shadow: cv.getVar("slider-thumb-shadow");
+            border: cv.getVar("slider-thumb-border");
+            border-radius: cv.getVar("slider-thumb-radius");
+            background: cv.getVar("slider-thumb-background");
+            height: cv.getVar("thumb-size");
+            width: cv.getVar("thumb-size");
             &:focus {
                 transform: scale(1.25);
             }
@@ -138,7 +159,7 @@ $slider-colors: dv.$colors !default;
         }
     }
 
-    &.slider-focus{
+    &.slider-focus {
         padding-top: 20px;
         padding-bottom: 20px;
         margin-top: -20px;
@@ -148,7 +169,7 @@ $slider-colors: dv.$colors !default;
 
     &.is-rounded {
         .b-slider-thumb {
-            border-radius: cv.getVar('radius-rounded');
+            border-radius: cv.getVar("radius-rounded");
         }
     }
     &.is-disabled {
@@ -165,7 +186,7 @@ $slider-colors: dv.$colors !default;
     }
 
     .b-slider-tick-label {
-        font-size: cv.getVar('slider-mark-size');
+        font-size: cv.getVar("slider-mark-size");
         position: absolute;
         top: calc(cv.getVar("track-height") + 10px);
         left: 50%;
@@ -174,12 +195,12 @@ $slider-colors: dv.$colors !default;
 
     .b-slider-tick {
         position: absolute;
-		width: cv.getVar('slider-tick-width');
+        width: cv.getVar("slider-tick-width");
         height: cv.getVar("tick-height");
         transform: translate(-50%, -50%);
         top: 50%;
-        background: cv.getVar('slider-tick-background');
-        border-radius: cv.getVar('slider-tick-radius');
+        background: cv.getVar("slider-tick-background");
+        border-radius: cv.getVar("slider-tick-radius");
         &.is-tick-hidden {
             background: transparent;
         }
