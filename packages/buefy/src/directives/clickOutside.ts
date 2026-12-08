@@ -93,8 +93,8 @@ function beforeMount(el: Element, { value }: { value: EventHandlerOptions }) {
 
 function updated(el: Element, { value }: { value: EventHandlerOptions }) {
     const { handler, middleware, events } = processArgs(value)
-    // `filter` instead of `find` for compat with IE
-    const instance = instances.filter((instance) => instance.el === el)[0]
+    const instance = instances.find((instance) => instance.el === el)
+    if (!instance) return
 
     toggleEventListeners(instance, 'remove')
 

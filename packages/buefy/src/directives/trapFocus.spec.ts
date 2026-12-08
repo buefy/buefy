@@ -49,8 +49,8 @@ describe('v-trap-focus', () => {
 
     it('removes the handler of the element being unmounted', () => {
         // Regression for #3846: the handler was stored in a single module-level
-        // variable, so unmounting an earlier element tried to remove the most recent
-        // element's handler and left its own attached, retaining the detached element
+        // variable, so unmounting an earlier element tried to remove the most recently
+        // mounted element's handler instead of its own
         const first = mount(Trapped, { attachTo: document.body })
         const second = mount(Trapped, { attachTo: document.body })
         const firstRoot = first.element as HTMLElement

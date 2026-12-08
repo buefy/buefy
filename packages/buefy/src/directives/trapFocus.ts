@@ -20,8 +20,9 @@ const findFocusable = (element: Element | null | undefined, programmatic = false
                                      *[contenteditable]`)
 }
 
-// One handler per element, so each element removes its own handler on unmount
-// (a single shared variable left earlier elements' handlers attached, see #3846)
+// One handler per element, so each element removes its own handler on unmount.
+// A single module-level variable used to pin the most recently mounted element
+// (retaining it after unmount) and made earlier elements remove the wrong handler (#3846).
 const handlers = new WeakMap<HTMLElement, (event: KeyboardEvent) => void>()
 
 const beforeMount = (el: HTMLElement, { value = true }) => {

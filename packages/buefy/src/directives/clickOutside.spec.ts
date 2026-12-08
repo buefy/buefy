@@ -35,6 +35,36 @@ describe('v-click-outside', () => {
         expect(handler).not.toHaveBeenCalled()
     })
 
+    it('swaps the handler on update (object form) and still cleans up on unmount', async () => {
+        const Dynamic = defineComponent({
+            props: { options: { type: [Function, Object], required: true } },
+            render() {
+                return withDirectives(h('div', { class: 'inside' }, 'inside'), [
+                    [clickOutside, this.options],
+                ])
+            },
+        })
+        const before = instances.length
+        const first = vi.fn()
+        const second = vi.fn()
+        const middleware = vi.fn(() => true)
+        const wrapper = mount(Dynamic, {
+            attachTo: document.body,
+            props: { options: first },
+        })
+
+        await wrapper.setProps({ options: { handler: second, middleware } })
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        expect(first).not.toHaveBeenCalled()
+        expect(second).toHaveBeenCalledTimes(1)
+        expect(middleware).toHaveBeenCalledTimes(1)
+
+        wrapper.unmount()
+        document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        expect(second).toHaveBeenCalledTimes(1)
+        expect(instances.length).toBe(before)
+    })
+
     it('does not retain unmounted elements', () => {
         // Regression for #4103: unmounted instances were never removed from the
         // module-level list, keeping every element and its handlers alive
