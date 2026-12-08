@@ -27,7 +27,8 @@ type EventHandlerOptions =
           events: string[]
       }
 
-const instances: Instance[] = []
+/** @internal Exported for tests only. */
+export const instances: Instance[] = []
 
 function processArgs(bindingValue: EventHandlerOptions) {
     const isFunction = typeof bindingValue === 'function'
@@ -106,12 +107,12 @@ function updated(el: Element, { value }: { value: EventHandlerOptions }) {
 }
 
 function unmounted(el: Element) {
-    // `filter` instead of `find` for compat with IE
-    const instance = instances.filter((instance) => instance.el === el)[0]
+    const index = instances.findIndex((instance) => instance.el === el)
+    if (index === -1) return
 
-    toggleEventListeners(instance, 'remove')
-
-    // FIXME: remove instance from instances
+    toggleEventListeners(instances[index], 'remove')
+    // drop the instance so the element and its handlers can be garbage collected (#4103)
+    instances.splice(index, 1)
 }
 
 const directive: Directive<Element, EventHandlerOptions> = {
