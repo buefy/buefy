@@ -8,6 +8,7 @@
 - [#4383](https://github.com/buefy/buefy/pull/4383) Fix `BColorpicker` still emitting color updates from an open picker after `disabled` is set; disabling now closes the picker and disables its controls.
 - [#4382](https://github.com/buefy/buefy/pull/4382) Fix `BAutocomplete` selecting a suggestion from the open dropdown after the input became disabled.
 - [#4380](https://github.com/buefy/buefy/pull/4380) Fix `BDropdown` with `append-to-body` throwing or leaving an orphaned element in `<body>` when it is unmounted in the same flush that rendered it.
+- [#4395](https://github.com/buefy/buefy/pull/4395) Fix `BAutocomplete` throwing `ReferenceError: document is not defined` from its dropdown viewport check when no DOM is available (SSR or torn-down test environments); `calcDropdownInViewportVertical()` now returns a promise.
 - Fix `BTable` re-emitting `select` when the already-selected row is clicked, and arrow-key navigation in paginated tables jumping to the first row, when `selected` is the raw row object while the table holds reactive proxies; `BAutocomplete` keyboard hover tracking had the same identity issue. Rows are now compared with `toRaw`.
 - Fix polynomial-time regular expressions (ReDoS) in the color parser for `rgb()`/`rgba()` strings and in the group-name parsing used by `BDatepicker`, `BDatetimepicker` and `BTimepicker` date/time formats. Matching behavior is unchanged.
 
