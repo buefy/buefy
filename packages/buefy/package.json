@@ -54,7 +54,8 @@
     "build:scss-buefy-standalone": "sass --load-path=../../node_modules --load-path=node_modules src/scss/buefy.scss dist/css/versions/buefy-standalone.css && node ./build/banner.js < dist/css/versions/buefy-standalone.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-standalone.css && node ./build/minify-css.mjs dist/css/versions/buefy-standalone.css dist/css/versions/buefy-standalone.min.css",
     "build:scss-no-reset": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-no-reset.scss dist/css/versions/buefy-no-reset.css && node ./build/banner.js < dist/css/versions/buefy-no-reset.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-no-reset.css && node ./build/minify-css.mjs dist/css/versions/buefy-no-reset.css dist/css/versions/buefy-no-reset.min.css",
     "vetur": "node -r esm build/vetur.js",
-    "generate:mcp": "node build/generate-mcp.mjs"
+    "generate:mcp": "node build/generate-mcp.mjs",
+    "test:mcp": "node build/generate-mcp.mjs --check"
   },
   "dependencies": {
     "bulma": "^1.0.4"

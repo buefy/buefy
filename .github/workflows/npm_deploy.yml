@@ -21,5 +21,6 @@ jobs:
             # Trusted Publishing (OIDC) requires npm >= 11.5.1
             - run: npm install -g npm@latest
             - run: npm ci
+            - run: npm -w buefy run test:mcp
             - run: npm -w buefy run build
             - run: npm -w buefy publish --access public
