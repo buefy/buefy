@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.0.7
+version: 3.1.1
 ---
 
 # Buefy 3
@@ -108,6 +108,28 @@ Extended input that provide suggestions while the user types. Use with Field to 
 | checkHtml5Validity | — | isValid: Boolean | Check validation of HTML5 (add the message and type/color), also updates the isValid property |
 | focus | — | — | Set focus (internally uses the native .select() method) |
 | setSelected(selected: Any) | — | — | Select an option by an object (same type of data property) |
+
+### BBadge
+Overlay a small badge on the corner of any content
+
+#### Props
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| value | String, Number | — | Badge content (number or text), optional |
+| type | String | — | Type (color) of the badge, optional |
+| size | String | — | Size of the badge, optional |
+| rounded | Boolean | false | Badge border rounded |
+| position | String | is-top-right | Position of the badge relative to the wrapped content |
+| dot | Boolean | false | Renders a plain dot indicator instead of the value content |
+| max | Number | — | Caps a numeric value, showing e.g. 99+ when exceeded |
+| visible | Boolean | true | Controls whether the badge is shown |
+| tag | String | div | Element to render as the wrapping container |
+
+#### Slots
+| Slot | Props | Description |
+|------|-------|-------------|
+| default | — | Anchor content the badge is overlaid on |
+| badge | — | Custom badge content, overrides value |
 
 ### BBreadcrumb
 Breadcrumb component for flexible navigation through the pages of your website!
@@ -740,7 +762,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | inline | Boolean | false | Dropdown content (items) are shown inline, trigger is removed |
 | mobile-modal | Boolean | true | Dropdown content (items) are shown into a modal on mobile |
 | expanded | Boolean | false | Dropdown will be expanded (full-width) |
-| aria-role | String | — | Role attribute to be passed to list container for better accessibility. Use menu only in situations where your dropdown is related to navigation menus. |
+| aria-role | String | — | Role attribute to be passed to list container for better accessibility. Use menu only in situations where your dropdown is related to navigation menus. Use listbox when the dropdown replaces a native select. |
 | multiple | Boolean | false | Allows multiple selections |
 | trap-focus | Boolean | true | Trap focus inside the dropdown. |
 | can-close | Boolean, Array | true | Can close dropdown by pressing escape or by clicking outside |
@@ -781,7 +803,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | custom | Boolean | false | Item is not a clickable item |
 | has-link | Boolean | false | Use it if your item is an anchor tag or router-link |
 | paddingless | Boolean | false | Remove padding |
-| aria-role | String | — | Role attribute to be passed to list item for better accessibility. Use menuitem only in situations where your dropdown is related to navigation menus. |
+| aria-role | String | — | Role attribute to be passed to list item for better accessibility. Use menuitem only in situations where your dropdown is related to navigation menus. Use option when the parent dropdown has aria-role="listbox"; the item will also expose aria-selected. |
 
 #### Events
 | Event | Parameters | Description |
@@ -1919,7 +1941,7 @@ Tabulated data are sometimes needed, it's even better when it's responsive
 | searchable | Boolean | false | Add a input below the header to filter data |
 | custom-search | Function (a: Object, input: String) | — | Custom search method, works when column is searchable |
 | subheading | String, Number | — | Column subheading text |
-| sticky | Boolean | false | Show a sticky column |
+| sticky | Boolean | false | Show a sticky (fixed) column. To stack multiple sticky columns without them overlapping, give each one an explicit pixel-resolvable width (e.g. 40 or "40px") — columns stack left-to-right by accumulating the widths of the sticky columns before them (plus the sticky checkbox's width, if enabled). A sticky column with no resolvable width falls back to the left edge. |
 | header-selectable | Boolean | false | Whether the header text is selectable, works when column is sortable. |
 | header-class | String | - | CSS classes to be applied on header |
 | cell-class | String | - | CSS classes to be applied on cell |
@@ -2226,6 +2248,47 @@ Display a brief helper text to your user
 |--------|-----------|--------|-------------|
 | open | — | void | Open the tooltip programmatically |
 | close | — | void | Close the tooltip programmatically |
+
+### BTree
+An extensible hierarchical tree component with lazy loading, checkbox tri-state, and full ARIA keyboard navigation
+
+#### Props
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| data | TreeNodeData[] | — | Array of tree node data objects |
+| fields | Object | { label: "label", children: "children", id: "id", isLeaf: "isLeaf", disabled: "disabled" } | Remap data field names. Supports keys: label, children, id, isLeaf, disabled |
+| selection-mode | String | none | How nodes can be selected |
+| v-model:selected | Any | Any[] | null | Selected node key(s). Single value for single mode, array for multiple |
+| v-model:expanded-keys | Any[] | [] | Array of keys whose nodes are expanded |
+| v-model:checked-keys | Any[] | [] | Array of checked node keys (checkbox mode). Parents auto-derive tri-state from children. |
+| default-expand-all | Boolean | false | Expand all nodes on initial render |
+| expand-on-click-node | Boolean | true | Clicking a node row also toggles its expansion. Set to false to require clicking the caret only. |
+| lazy | Boolean | false | Enable lazy (async) child loading via the load prop |
+| load | Function | — | Async function that receives the node data and returns a Promise resolving to an array of child nodes |
+| filter | String | Function | — | Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible. |
+| size | String | — | Size modifier applied to the root element |
+| aria-label | String | — | Accessible label for the tree (aria-label on role="tree") |
+
+#### Events
+| Event | Parameters | Description |
+|-------|-----------|-------------|
+| update:selected | value: Any | Any[] | Emitted when selected node(s) change |
+| update:expanded-keys | keys: Any[] | Emitted when expanded keys change |
+| update:checked-keys | keys: Any[] | Emitted when checked keys change (checkbox mode) |
+| select | data: TreeNodeData, key: Any | Emitted when a node is selected or deselected |
+| check | data: TreeNodeData, checked: boolean, indeterminate: boolean | Emitted when a checkbox is toggled |
+| expand | data: TreeNodeData, key: Any | Emitted when a node is expanded |
+| collapse | data: TreeNodeData, key: Any | Emitted when a node is collapsed |
+| node-click | data: TreeNodeData, key: Any | Emitted on any node click (before selection/expand logic) |
+| load-start | data: TreeNodeData, key: Any | Emitted when lazy loading begins for a node |
+| load-error | data: TreeNodeData, key: Any, error: any | Emitted when the load function rejects. The rest of the tree remains functional. |
+
+#### Slots
+| Slot | Props | Description |
+|------|-------|-------------|
+| default | node: TreeNodeData, data: TreeNodeData, depth: number, expanded: boolean, checked: boolean, indeterminate: boolean, selected: boolean | Custom node content. Renders inside each node row. |
+| icon | node: TreeNodeData, expanded: boolean | Custom icon area per node, rendered before the label. |
+| empty | — | Content shown when data is an empty array |
 
 ### BUpload
 Upload one or more files

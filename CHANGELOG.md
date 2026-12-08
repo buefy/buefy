@@ -4,6 +4,10 @@
 
 ### Fixes
 
+- [#4384](https://github.com/buefy/buefy/pull/4384) Fix `BTimepicker` and `BClockpicker` leaking their document `keyup` listener after unmount: the cleanup hook was misnamed `beforeUnmounted` and never ran.
+- [#4383](https://github.com/buefy/buefy/pull/4383) Fix `BColorpicker` still emitting color updates from an open picker after `disabled` is set; disabling now closes the picker and disables its controls.
+- [#4382](https://github.com/buefy/buefy/pull/4382) Fix `BAutocomplete` selecting a suggestion from the open dropdown after the input became disabled.
+- [#4380](https://github.com/buefy/buefy/pull/4380) Fix `BDropdown` with `append-to-body` throwing or leaving an orphaned element in `<body>` when it is unmounted in the same flush that rendered it.
 - Fix `BTable` re-emitting `select` when the already-selected row is clicked, and arrow-key navigation in paginated tables jumping to the first row, when `selected` is the raw row object while the table holds reactive proxies; `BAutocomplete` keyboard hover tracking had the same identity issue. Rows are now compared with `toRaw`.
 - Fix polynomial-time regular expressions (ReDoS) in the color parser for `rgb()`/`rgba()` strings and in the group-name parsing used by `BDatepicker`, `BDatetimepicker` and `BTimepicker` date/time formats. Matching behavior is unchanged.
 
@@ -24,6 +28,7 @@
 - Drop `clean-css-cli` and `copyfiles`, the last users of vulnerable `glob` 7: CSS is minified by `build/minify-css.mjs` using `clean-css` with the same options (byte-identical output), and the docs build copies `netlify.toml` with Node directly.
 - Restrict the `verify` workflow `GITHUB_TOKEN` to `contents: read`.
 - Format the whole repository with Prettier (single quotes, no semicolons, trailing commas, `printWidth` 100; double quotes in SCSS per the Sass styleguide), check formatting in CI with a new `format` job, make `lint:fix` also run Prettier, and add `.gitattributes` to keep LF line endings. Compiled output is unchanged.
+- Regenerate `mcp.txt` (it was missing `BBadge` and still reported version 3.0.7) and add `.git-blame-ignore-revs` so `git blame` skips the Prettier reformat.
 - Regenerate `package-lock.json`.
 
 ## [3.1.0](https://github.com/buefy/buefy/compare/v3.0.11...v3.1.0)
