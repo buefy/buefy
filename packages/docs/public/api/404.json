@@ -1,0 +1,4 @@
+{
+  "error": "Not Found",
+  "message": "Unknown mock API path. Available: /api/v1/throwbacks.json"
+}
