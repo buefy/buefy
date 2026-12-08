@@ -7,7 +7,7 @@
             </p>
             <p>
                 <a
-                    :href="`https://github.com/buefy/buefy/blob/dev/packages/docs/src/${githubPath}`"
+                    :href="`https://github.com/buefy/buefy/blob/main/packages/docs/src/${githubPath}`"
                     target="_blank"
                     style="text-decoration: underline">
                     Improve this page on GitHub

@@ -83,7 +83,7 @@
                         </li>
                         <li>
                             <a
-                                href="https://github.com/buefy/buefy/blob/dev/.github/CONTRIBUTING.md"
+                                href="https://github.com/buefy/buefy/blob/main/.github/CONTRIBUTING.md"
                                 class="footer-link"
                                 target="_blank"
                                 rel="noopener noreferrer">

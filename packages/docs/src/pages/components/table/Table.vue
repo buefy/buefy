@@ -204,7 +204,11 @@
             </p>
             <p>
                 <small
-                    >API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a>.</small
+                    >Data from Buefy's public mock API (<a
+                        href="https://buefy.org/api/v1/throwbacks.json"
+                        target="_blank"
+                        >buefy.org/api/v1/throwbacks.json</a
+                    >, fictional sample data).</small
                 >
             </p>
         </Example>

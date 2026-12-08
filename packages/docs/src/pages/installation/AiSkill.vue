@@ -42,7 +42,7 @@
         <p>
             Download <code>SKILL.md</code> from the
             <a
-                href="https://github.com/buefy/buefy/blob/dev/SKILL.md"
+                href="https://github.com/buefy/buefy/blob/main/SKILL.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 >Buefy repository</a
@@ -96,10 +96,10 @@
         <p>
             The full skill file is available at
             <a
-                href="https://github.com/buefy/buefy/blob/dev/SKILL.md"
+                href="https://github.com/buefy/buefy/blob/main/SKILL.md"
                 target="_blank"
                 rel="noopener noreferrer">
-                github.com/buefy/buefy/blob/dev/SKILL.md </a
+                github.com/buefy/buefy/blob/main/SKILL.md </a
             >.
         </p>
         <p>It is structured as follows:</p>

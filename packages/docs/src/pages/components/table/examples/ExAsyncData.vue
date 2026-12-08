@@ -16,40 +16,26 @@
             :default-sort-direction="defaultSortOrder"
             :default-sort="[...(sortField ? [sortField] : []), sortOrder]"
             @sort="onSort">
-            <b-table-column field="original_title" label="Title" sortable v-slot="props">
-                {{ props.row.original_title }}
+            <b-table-column field="title" label="Title" sortable v-slot="props">
+                {{ props.row.title }}
             </b-table-column>
 
-            <b-table-column
-                field="vote_average"
-                label="Vote Average"
-                numeric
-                sortable
-                v-slot="props">
-                <span class="tag" :class="type(props.row.vote_average)">
-                    {{ props.row.vote_average }}
+            <b-table-column field="rating" label="Rating" numeric sortable v-slot="props">
+                <span class="tag" :class="type(props.row.rating)">
+                    {{ props.row.rating }}
                 </span>
             </b-table-column>
 
-            <b-table-column field="vote_count" label="Vote Count" numeric sortable v-slot="props">
-                {{ props.row.vote_count }}
+            <b-table-column field="votes" label="Votes" numeric sortable v-slot="props">
+                {{ props.row.votes }}
             </b-table-column>
 
-            <b-table-column
-                field="release_date"
-                label="Release Date"
-                sortable
-                centered
-                v-slot="props">
-                {{
-                    props.row.release_date
-                        ? new Date(props.row.release_date).toLocaleDateString()
-                        : 'unknown'
-                }}
+            <b-table-column field="released" label="Released" sortable centered v-slot="props">
+                {{ new Date(props.row.released).toLocaleDateString() }}
             </b-table-column>
 
-            <b-table-column label="Overview" width="500" v-slot="props">
-                {{ truncate(props.row.overview, 80) }}
+            <b-table-column label="Summary" width="500" v-slot="props">
+                {{ truncate(props.row.summary, 80) }}
             </b-table-column>
         </b-table>
     </section>
@@ -59,12 +45,59 @@
 import { defineComponent } from 'vue'
 import { BTable, BTableColumn } from 'buefy'
 
-export interface Record {
-    original_title: string
-    vote_average: number
-    vote_count: number
-    release_date: string | null
-    overview: string
+export interface Throwback {
+    id: number
+    title: string
+    year: number
+    released: string
+    rating: number
+    votes: number
+    summary: string
+    maintainer: string
+}
+
+type SortField = 'title' | 'rating' | 'votes' | 'released'
+
+interface PageRequest {
+    sortField?: string
+    sortOrder: string
+    page: number
+    perPage: number
+}
+
+// Pretend backend: Buefy's public mock API (fictional sample data) is fetched
+// once, then sorted and paginated locally with a short delay, like a server
+// would. Replace this with a request to your own API.
+const API_URL = 'https://buefy.org/api/v1/throwbacks.json'
+let throwbacks: Promise<Throwback[]> | undefined
+
+function loadThrowbacks(): Promise<Throwback[]> {
+    throwbacks ??= fetch(API_URL)
+        .then((response) => {
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+            return response.json()
+        })
+        .then((body) => body.results as Throwback[])
+        .catch((error) => {
+            throwbacks = undefined // retry on the next request
+            throw error
+        })
+    return throwbacks
+}
+
+async function fetchThrowbackPage({ sortField, sortOrder, page, perPage }: PageRequest) {
+    const all = await loadThrowbacks()
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    const rows = [...all]
+    if (sortField) {
+        const field = sortField as SortField
+        const direction = sortOrder === 'desc' ? -1 : 1
+        rows.sort((a, b) => (a[field] < b[field] ? -1 : a[field] > b[field] ? 1 : 0) * direction)
+    }
+    return {
+        results: rows.slice((page - 1) * perPage, page * perPage),
+        totalResults: rows.length,
+    }
 }
 
 export default defineComponent({
@@ -74,14 +107,14 @@ export default defineComponent({
     },
     data() {
         return {
-            data: [] as Record[],
+            data: [] as Throwback[],
             total: 0,
             loading: false,
-            sortField: 'vote_count' as string | undefined,
+            sortField: 'votes' as string | undefined,
             sortOrder: 'desc',
             defaultSortOrder: 'desc',
             page: 1,
-            perPage: 20,
+            perPage: 10,
         }
     },
     methods: {
@@ -89,39 +122,24 @@ export default defineComponent({
          * Load async data
          */
         loadAsyncData() {
-            const params = [
-                'api_key=bb6f51bef07465653c3e553d6ab161a8',
-                'language=en-US',
-                'include_adult=false',
-                'include_video=false',
-                `sort_by=${this.sortField}.${this.sortOrder}`,
-                `page=${this.page}`,
-            ].join('&')
-
             this.loading = true
-            this.$http
-                .get(`https://api.themoviedb.org/3/discover/movie?${params}`)
-                .then(({ data }) => {
-                    // api.themoviedb.org manage max 1000 pages
-                    this.data = []
-                    let currentTotal = data.total_results
-                    if (data.total_results / this.perPage > 1000) {
-                        currentTotal = this.perPage * 1000
-                    }
-                    this.total = currentTotal
-                    data.results.forEach((item: Record) => {
-                        item.release_date = item.release_date
-                            ? item.release_date.replace(/-/g, '/')
-                            : null
-                        this.data.push(item)
-                    })
-                    this.loading = false
+            fetchThrowbackPage({
+                sortField: this.sortField,
+                sortOrder: this.sortOrder,
+                page: this.page,
+                perPage: this.perPage,
+            })
+                .then(({ results, totalResults }) => {
+                    this.data = results
+                    this.total = totalResults
                 })
                 .catch((error) => {
                     this.data = []
                     this.total = 0
-                    this.loading = false
                     throw error
+                })
+                .finally(() => {
+                    this.loading = false
                 })
         },
         /*

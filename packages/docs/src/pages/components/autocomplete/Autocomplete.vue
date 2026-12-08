@@ -45,8 +45,13 @@
             title="Async with custom template">
             <p>You can have a custom template by adding a scoped slot to it.</p>
             <p>
-                <small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small
-                >.
+                <small
+                    >Data from Buefy's public mock API (<a
+                        href="https://buefy.org/api/v1/throwbacks.json"
+                        target="_blank"
+                        >buefy.org/api/v1/throwbacks.json</a
+                    >, fictional sample data).</small
+                >
             </p>
         </Example>
 
@@ -59,8 +64,13 @@
                 can listen to the end of the scroll list to implement an infinite scroll strategy.
             </p>
             <p>
-                <small>API from <a href="https://www.themoviedb.org" target="_blank">TMDb</a></small
-                >.
+                <small
+                    >Data from Buefy's public mock API (<a
+                        href="https://buefy.org/api/v1/throwbacks.json"
+                        target="_blank"
+                        >buefy.org/api/v1/throwbacks.json</a
+                    >, fictional sample data).</small
+                >
             </p>
         </Example>
 
