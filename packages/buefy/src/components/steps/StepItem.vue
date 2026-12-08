@@ -14,13 +14,13 @@ export default defineComponent({
         type: [String, Object] as PropType<VueClassAttribute>,
         clickable: {
             type: Boolean,
-            default: undefined
-        }
+            default: undefined,
+        },
     },
     data() {
         return {
-            elementClass: 'step-item'
+            elementClass: 'step-item',
         }
-    }
+    },
 })
 </script>

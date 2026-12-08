@@ -11,8 +11,8 @@ describe('BDropdown', () => {
     beforeEach(() => {
         wrapper = shallowMount(BDropdown, {
             slots: {
-                trigger: '<button class="trigger">trigger</button>'
-            }
+                trigger: '<button class="trigger">trigger</button>',
+            },
         })
     })
 
@@ -79,7 +79,7 @@ describe('BDropdown', () => {
 
         await wrapper.setProps({
             triggers: ['hover'],
-            closeOnClick: true
+            closeOnClick: true,
         })
 
         wrapper.vm.selectItem(val2)
@@ -102,10 +102,10 @@ describe('BDropdown', () => {
 
     it('react accordingly when an item is selected with multiple prop', async () => {
         await wrapper.setProps({
-            multiple: true
+            multiple: true,
         })
         await wrapper.setData({
-            selected: null
+            selected: null,
         })
 
         // no initial value, will return an array with the only selected option

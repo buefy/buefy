@@ -35,7 +35,7 @@ describe('BSelect', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
@@ -56,8 +56,8 @@ describe('BSelect', () => {
             const wrapper = shallowMount(BSelect, {
                 attrs,
                 props: {
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const root = wrapper.find('div.control')

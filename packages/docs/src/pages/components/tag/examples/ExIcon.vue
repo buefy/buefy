@@ -7,5 +7,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BTag } from "buefy";
+import { BField, BTag } from 'buefy'
 </script>

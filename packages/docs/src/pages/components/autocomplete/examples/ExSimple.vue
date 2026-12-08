@@ -9,8 +9,7 @@
                 placeholder="e.g. jQuery"
                 icon="magnify"
                 clearable
-                @select="(option) => (selected = option)"
-            >
+                @select="(option) => (selected = option)">
                 <template #empty>No results found</template>
             </b-autocomplete>
         </b-field>
@@ -18,8 +17,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BAutocomplete, BField } from "buefy";
+import { defineComponent } from 'vue'
+import { BAutocomplete, BField } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -29,34 +28,29 @@ export default defineComponent({
     data() {
         return {
             data: [
-                "Angular",
-                "Angular 2",
-                "Aurelia",
-                "Backbone",
-                "Ember",
-                "jQuery",
-                "Meteor",
-                "Node.js",
-                "Polymer",
-                "React",
-                "RxJS",
-                "Vue.js",
+                'Angular',
+                'Angular 2',
+                'Aurelia',
+                'Backbone',
+                'Ember',
+                'jQuery',
+                'Meteor',
+                'Node.js',
+                'Polymer',
+                'React',
+                'RxJS',
+                'Vue.js',
             ],
-            name: "",
+            name: '',
             selected: null,
-        };
+        }
     },
     computed: {
         filteredDataArray() {
             return this.data.filter((option) => {
-                return (
-                    option
-                        .toString()
-                        .toLowerCase()
-                        .indexOf(this.name.toLowerCase()) >= 0
-                );
-            });
+                return option.toString().toLowerCase().indexOf(this.name.toLowerCase()) >= 0
+            })
         },
     },
-});
+})
 </script>

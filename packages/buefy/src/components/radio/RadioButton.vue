@@ -6,8 +6,7 @@
             :class="labelClass"
             :disabled="disabledOrUndefined"
             @click="focus"
-            @keydown.prevent.enter="($refs.label as HTMLElement).click()"
-        >
+            @keydown.prevent.enter="($refs.label as HTMLElement).click()">
             <slot />
             <input
                 v-model="computedValue"
@@ -19,8 +18,7 @@
                 :name="name"
                 :value="nativeValue"
                 @focus="isFocused = true"
-                @blur="isFocused = false"
-            >
+                @blur="isFocused = false" />
         </label>
     </div>
 </template>
@@ -36,13 +34,13 @@ const RadioButon = defineComponent({
     props: {
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
-        expanded: Boolean
+        expanded: Boolean,
     },
     data() {
         return {
-            isFocused: false
+            isFocused: false,
         }
     },
     computed: {
@@ -56,11 +54,11 @@ const RadioButon = defineComponent({
                 {
                     'is-selected': this.isSelected,
                     'is-disabled': this.disabled,
-                    'is-focused': this.isFocused
-                }
+                    'is-focused': this.isFocused,
+                },
             ]
-        }
-    }
+        },
+    },
 })
 
 export type RadioButonProps = ExtractComponentProps<typeof RadioButon>

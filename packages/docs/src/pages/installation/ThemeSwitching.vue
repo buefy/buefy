@@ -2,10 +2,10 @@
     <div>
         <div class="content">
             <p>
-                Buefy's theme system uses a <code>data-theme</code> attribute on <code>&lt;html&gt;</code>
-                combined with CSS custom properties to switch between light and dark modes.
-                A small composable handles persistence in <code>localStorage</code> and reads
-                the user's OS preference on first visit.
+                Buefy's theme system uses a <code>data-theme</code> attribute on
+                <code>&lt;html&gt;</code> combined with CSS custom properties to switch between
+                light and dark modes. A small composable handles persistence in
+                <code>localStorage</code> and reads the user's OS preference on first visit.
             </p>
         </div>
 
@@ -23,58 +23,44 @@
                 </p>
                 <CodeView :code="preformat(composableSource)" lang="typescript" expanded />
                 <p class="content">
-                    Add this CSS rule to your global stylesheet so theme switches are instant
-                    rather than a slow color cross-fade:
+                    Add this CSS rule to your global stylesheet so theme switches are instant rather
+                    than a slow color cross-fade:
                 </p>
                 <CodeView :code="preformat(noTransitionCss)" lang="css" expanded />
             </div>
         </div>
 
-        <Example
-            :component="ExThemeSwitch"
-            :code="ExThemeSwitchCode"
-            title="Toggle with b-switch"
-        >
+        <Example :component="ExThemeSwitch" :code="ExThemeSwitchCode" title="Toggle with b-switch">
             <p>
-                Bind <code>:model-value</code> to the inverse of <code>isLight</code> so the
-                switch reads "on&nbsp;=&nbsp;dark&nbsp;mode", and call <code>setTheme</code>
+                Bind <code>:model-value</code> to the inverse of <code>isLight</code> so the switch
+                reads "on&nbsp;=&nbsp;dark&nbsp;mode", and call <code>setTheme</code>
                 on change.
             </p>
         </Example>
 
-        <Example
-            :component="ExThemeButton"
-            :code="ExThemeButtonCode"
-            title="Toggle with b-button"
-        >
+        <Example :component="ExThemeButton" :code="ExThemeButtonCode" title="Toggle with b-button">
             <p>
-                An icon button is the most compact option. The icon and label update
-                reactively so the control always reflects the current theme.
+                An icon button is the most compact option. The icon and label update reactively so
+                the control always reflects the current theme.
             </p>
         </Example>
 
         <Example
             :component="ExThemeDropdown"
             :code="ExThemeDropdownCode"
-            title="Select with b-dropdown"
-        >
+            title="Select with b-dropdown">
             <p>
-                A dropdown scales well when you want to offer more than two themes.
-                Each <code>b-dropdown-item</code> emits its <code>value</code> on selection,
-                which maps directly to the theme string.
+                A dropdown scales well when you want to offer more than two themes. Each
+                <code>b-dropdown-item</code> emits its <code>value</code> on selection, which maps
+                directly to the theme string.
             </p>
         </Example>
 
-        <Example
-            :component="ExThemeNavbar"
-            :code="ExThemeNavbarCode"
-            title="Inside a b-navbar"
-        >
+        <Example :component="ExThemeNavbar" :code="ExThemeNavbarCode" title="Inside a b-navbar">
             <p>
-                Wrap any toggle in a <code>b-navbar-item</code> tagged as <code>div</code>
-                and place it in the <code>#end</code> slot. Because all components share the
-                same composable ref, this toggle stays in sync with any other toggle on
-                the page automatically.
+                Wrap any toggle in a <code>b-navbar-item</code> tagged as <code>div</code> and place
+                it in the <code>#end</code> slot. Because all components share the same composable
+                ref, this toggle stays in sync with any other toggle on the page automatically.
             </p>
         </Example>
 
@@ -84,15 +70,15 @@
                 On first visit the composable checks
                 <code>window.matchMedia('(prefers-color-scheme: dark)')</code> and applies the
                 matching theme. Once the user makes a manual selection it is written to
-                <code>localStorage</code> and takes priority on all subsequent visits.
-                Clear the <code>theme</code> key to reset to the OS default.
+                <code>localStorage</code> and takes priority on all subsequent visits. Clear the
+                <code>theme</code> key to reset to the OS default.
             </p>
             <b-message type="is-warning" :closable="false">
                 <strong>SSR / Nuxt:</strong> <code>localStorage</code> and <code>matchMedia</code>
                 are browser-only APIs. Guard the composable behind
                 <code>typeof window !== 'undefined'</code> and apply the theme inside a
-                <code>mounted</code> hook rather than <code>setup</code> or
-                <code>created</code> to avoid hydration mismatches.
+                <code>mounted</code> hook rather than <code>setup</code> or <code>created</code> to
+                avoid hydration mismatches.
             </b-message>
         </div>
     </div>
@@ -131,14 +117,14 @@ export default defineComponent({
                 ExThemeSwitch,
                 ExThemeButton,
                 ExThemeDropdown,
-                ExThemeNavbar
+                ExThemeNavbar,
             }),
             ExThemeSwitchCode,
             ExThemeButtonCode,
             ExThemeDropdownCode,
-            ExThemeNavbarCode
+            ExThemeNavbarCode,
         }
     },
-    methods: { preformat }
+    methods: { preformat },
 })
 </script>

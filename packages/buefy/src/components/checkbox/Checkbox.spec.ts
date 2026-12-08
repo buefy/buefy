@@ -20,9 +20,7 @@ describe('BCheckbox', () => {
     })
 
     it('has an input checkbox', () => {
-        expect(
-            wrapper.find('label input[type=checkbox]').exists()
-        ).toBeTruthy()
+        expect(wrapper.find('label input[type=checkbox]').exists()).toBeTruthy()
     })
 
     it('emit input event with value when value change', async () => {
@@ -34,12 +32,10 @@ describe('BCheckbox', () => {
     })
 
     it('method focus() gives focus to the input element', async () => {
-        (wrapper.vm.$refs.input as HTMLElement).focus = vi.fn()
+        ;(wrapper.vm.$refs.input as HTMLElement).focus = vi.fn()
         wrapper.vm.focus()
         await wrapper.vm.$nextTick()
-        expect(
-            (wrapper.vm.$refs.input as HTMLElement).focus
-        ).toHaveBeenCalled()
+        expect((wrapper.vm.$refs.input as HTMLElement).focus).toHaveBeenCalled()
     })
 
     it('renders no SVG when unchecked', () => {
@@ -49,7 +45,7 @@ describe('BCheckbox', () => {
 
     it('renders inline SVG checkmark when checked (boolean modelValue)', async () => {
         const w = shallowMount(BCheckbox, {
-            props: { modelValue: true }
+            props: { modelValue: true },
         })
         const svg = w.find('.check svg')
         expect(svg.exists()).toBe(true)
@@ -62,21 +58,21 @@ describe('BCheckbox', () => {
 
     it('renders inline SVG checkmark when checked (array modelValue)', async () => {
         const w = shallowMount(BCheckbox, {
-            props: { modelValue: ['a', 'b'], nativeValue: 'a' }
+            props: { modelValue: ['a', 'b'], nativeValue: 'a' },
         })
         expect(w.find('.check svg').exists()).toBe(true)
     })
 
     it('renders no SVG when value not in array', () => {
         const w = shallowMount(BCheckbox, {
-            props: { modelValue: ['b'], nativeValue: 'a' }
+            props: { modelValue: ['b'], nativeValue: 'a' },
         })
         expect(w.find('.check svg').exists()).toBe(false)
     })
 
     it('renders indeterminate SVG path when indeterminate prop is true', () => {
         const w = shallowMount(BCheckbox, {
-            props: { indeterminate: true }
+            props: { indeterminate: true },
         })
         const svg = w.find('.check svg')
         expect(svg.exists()).toBe(true)

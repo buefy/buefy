@@ -4,8 +4,7 @@
             <b-button
                 :icon-left="isDark ? 'white-balance-sunny' : 'moon-waning-crescent'"
                 rounded
-                @click="toggle"
-            >
+                @click="toggle">
                 {{ isDark ? 'Light mode' : 'Dark mode' }}
             </b-button>
         </div>
@@ -22,7 +21,7 @@ export default defineComponent({
         const stored = localStorage.getItem('theme')
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         return {
-            isDark: stored === 'dark' || (!stored && prefersDark)
+            isDark: stored === 'dark' || (!stored && prefersDark),
         }
     },
     methods: {
@@ -31,7 +30,7 @@ export default defineComponent({
             const theme = this.isDark ? 'dark' : 'light'
             localStorage.setItem('theme', theme)
             document.documentElement.setAttribute('data-theme', theme)
-        }
-    }
+        },
+    },
 })
 </script>

@@ -13,8 +13,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { BBadge, BButton, BField, BIcon } from "buefy";
+import { ref } from 'vue'
+import { BBadge, BButton, BField, BIcon } from 'buefy'
 
-const count = ref(0);
+const count = ref(0)
 </script>

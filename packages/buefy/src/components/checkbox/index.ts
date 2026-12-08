@@ -9,12 +9,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Checkbox)
         registerComponent(Vue, CheckboxButton)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Checkbox as BCheckbox,
-    CheckboxButton as BCheckboxButton
-}
+export { Checkbox as BCheckbox, CheckboxButton as BCheckboxButton }

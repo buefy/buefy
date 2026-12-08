@@ -13,24 +13,24 @@ const BSlider = defineComponent({
             step: 5,
             precision: 2,
             min: 0,
-            max: 100
+            max: 100,
         }
     },
     methods: {
         sliderSize() {
             return 1 // does not matter
         },
-        emitValue: vi.fn()
+        emitValue: vi.fn(),
     },
-    template: '<div><slot /></div>'
+    template: '<div><slot /></div>',
 })
 
 describe('BSliderThumb', () => {
     beforeEach(() => {
         wrapper = mount(BSlider, {
             slots: {
-                default: BSliderThumb
-            }
+                default: BSliderThumb,
+            },
         }).findComponent(BSliderThumb)
     })
 
@@ -59,13 +59,13 @@ describe('BSliderThumb', () => {
     it('manage keys', async () => {
         wrapper = mount(BSlider, {
             slots: {
-                default: '<BSliderThumb :model-value="5" />'
+                default: '<BSliderThumb :model-value="5" />',
             },
             global: {
                 components: {
-                    BSliderThumb
-                }
-            }
+                    BSliderThumb,
+                },
+            },
         }).findComponent(BSliderThumb)
         BSlider.methods!.emitValue.mockReset()
         const thumb = wrapper.find('.b-slider-thumb')
@@ -110,7 +110,10 @@ describe('BSliderThumb', () => {
         expect(document.removeEventListener).toHaveBeenCalledWith('touchmove', expect.any(Function))
         expect(document.removeEventListener).toHaveBeenCalledWith('mouseup', expect.any(Function))
         expect(document.removeEventListener).toHaveBeenCalledWith('touchend', expect.any(Function))
-        expect(document.removeEventListener).toHaveBeenCalledWith('contextmenu', expect.any(Function))
+        expect(document.removeEventListener).toHaveBeenCalledWith(
+            'contextmenu',
+            expect.any(Function),
+        )
     })
 
     it('passes tooltip-always prop to b-tooltip component', async () => {
@@ -123,7 +126,7 @@ describe('BSliderThumb', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
@@ -132,9 +135,9 @@ describe('BSliderThumb', () => {
                 global: {
                     stubs: {
                         // b-tooltip must be rendered to access the inner <div>
-                        'b-tooltip': false
-                    }
-                }
+                        'b-tooltip': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.b-slider-thumb-wrapper')
@@ -152,14 +155,14 @@ describe('BSliderThumb', () => {
             const wrapper = shallowMount(BSliderThumb, {
                 attrs,
                 props: {
-                    compatFallthrough: false
+                    compatFallthrough: false,
                 },
                 global: {
                     stubs: {
                         // b-tooltip must be rendered to access the inner <div>
-                        'b-tooltip': false
-                    }
-                }
+                        'b-tooltip': false,
+                    },
+                },
             })
 
             const root = wrapper.find('div.b-slider-thumb-wrapper')

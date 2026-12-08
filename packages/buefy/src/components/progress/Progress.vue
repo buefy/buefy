@@ -6,15 +6,11 @@
             class="progress"
             :class="[newType, { 'is-squared': !rounded }]"
             :max="max"
-            :value="value"
-        >
+            :value="value">
             {{ newValue }}
         </progress>
         <slot v-else name="bar" />
-        <p
-            v-if="isNative && showValue"
-            class="progress-value"
-        >
+        <p v-if="isNative && showValue" class="progress-value">
             <slot>{{ newValue }}</slot>
         </p>
     </div>
@@ -31,50 +27,47 @@ const Progress = defineComponent({
     name: 'BProgress',
     provide() {
         return {
-            [PROGRESS_INJECTION_KEY]: this
+            [PROGRESS_INJECTION_KEY]: this,
         }
     },
     props: {
         type: {
             type: [String, Object],
-            default: 'is-darkgrey'
+            default: 'is-darkgrey',
         },
         size: {
-            type: String
+            type: String,
         },
         rounded: {
             type: Boolean,
-            default: true
+            default: true,
         },
         value: {
             type: Number,
-            default: undefined
+            default: undefined,
         },
         max: {
             type: Number,
-            default: 100
+            default: 100,
         },
         showValue: {
             type: Boolean,
-            default: false
+            default: false,
         },
         format: {
             type: String,
             default: 'raw',
             validator: (value: string) => {
-                return [
-                    'raw',
-                    'percent'
-                ].indexOf(value) >= 0
-            }
+                return ['raw', 'percent'].indexOf(value) >= 0
+            },
         },
         precision: {
             type: Number,
-            default: 2
+            default: 2,
         },
         keepTrailingZeroes: {
             type: Boolean,
-            default: false
+            default: false,
         },
         locale: {
             type: [String, Array<string>],
@@ -86,8 +79,8 @@ const Progress = defineComponent({
                     return value.every((item) => typeof item === 'string')
                 }
                 return typeof value === 'string'
-            }
-        }
+            },
+        },
     },
     computed: {
         isIndeterminate() {
@@ -98,8 +91,8 @@ const Progress = defineComponent({
                 this.size,
                 this.type,
                 {
-                    'is-more-than-half': this.value && this.value > this.max / 2
-                }
+                    'is-more-than-half': this.value && this.value > this.max / 2,
+                },
             ]
         },
         newValue() {
@@ -111,9 +104,10 @@ const Progress = defineComponent({
         wrapperClasses() {
             return {
                 'is-not-native': !this.isNative,
-                [this.size === undefined ? '' : this.size]: typeof this.size === 'string' && !this.isNative
+                [this.size === undefined ? '' : this.size]:
+                    typeof this.size === 'string' && !this.isNative,
             }
-        }
+        },
     },
     watch: {
         /*
@@ -124,13 +118,16 @@ const Progress = defineComponent({
             this.$nextTick(() => {
                 if (this.$refs.progress) {
                     if (indeterminate) {
-                        (this.$refs.progress as HTMLProgressElement).removeAttribute('value')
+                        ;(this.$refs.progress as HTMLProgressElement).removeAttribute('value')
                     } else {
-                        (this.$refs.progress as HTMLProgressElement).setAttribute('value', this.value!.toString())
+                        ;(this.$refs.progress as HTMLProgressElement).setAttribute(
+                            'value',
+                            this.value!.toString(),
+                        )
                     }
                 }
             })
-        }
+        },
     },
     methods: {
         calculateValue(value: number | undefined) {
@@ -141,25 +138,19 @@ const Progress = defineComponent({
             const minimumFractionDigits = this.keepTrailingZeroes ? this.precision : 0
             const maximumFractionDigits = this.precision
             if (this.format === 'percent') {
-                return new Intl.NumberFormat(
-                    this.locale,
-                    {
-                        style: 'percent',
-                        minimumFractionDigits,
-                        maximumFractionDigits
-                    }
-                ).format(value / this.max)
+                return new Intl.NumberFormat(this.locale, {
+                    style: 'percent',
+                    minimumFractionDigits,
+                    maximumFractionDigits,
+                }).format(value / this.max)
             }
 
-            return new Intl.NumberFormat(
-                this.locale,
-                {
-                    minimumFractionDigits,
-                    maximumFractionDigits
-                }
-            ).format(value)
-        }
-    }
+            return new Intl.NumberFormat(this.locale, {
+                minimumFractionDigits,
+                maximumFractionDigits,
+            }).format(value)
+        },
+    },
 })
 
 export type ProgressProps = ExtractComponentProps<typeof Progress>

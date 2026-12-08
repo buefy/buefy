@@ -6,8 +6,7 @@
                 type="is-primary"
                 closable
                 aria-close-label="Close tag"
-                @close="isTag1Active = false"
-            >
+                @close="isTag1Active = false">
                 Colored closable tag label
             </b-tag>
         </b-field>
@@ -18,8 +17,7 @@
                 closable
                 closeType="is-danger"
                 aria-close-label="Close tag"
-                @close="isTag2Active = false"
-            >
+                @close="isTag2Active = false">
                 Colored closable tag label with colored closed icon
             </b-tag>
         </b-field>
@@ -30,8 +28,7 @@
                 attached
                 closable
                 aria-close-label="Close tag"
-                @close="isTag3Active = false"
-            >
+                @close="isTag3Active = false">
                 Attached closable tag label
             </b-tag>
         </b-field>
@@ -43,8 +40,7 @@
                 attached
                 closable
                 aria-close-label="Close tag"
-                @close="isTag4Active = false"
-            >
+                @close="isTag4Active = false">
                 Colored attached closable tag label
             </b-tag>
         </b-field>
@@ -55,8 +51,7 @@
                 attached
                 closable
                 aria-close-label="Close tag"
-                @close="isTag5Active = false"
-            >
+                @close="isTag5Active = false">
                 Attached tag label with colored close type
             </b-tag>
         </b-field>
@@ -69,8 +64,7 @@
                 closable
                 close-icon="delete"
                 aria-close-label="Close tag"
-                @close="isTag6Active = false"
-            >
+                @close="isTag6Active = false">
                 Attached tag label with custom and colored icon
             </b-tag>
         </b-field>
@@ -78,8 +72,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BTag } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BTag } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -94,7 +88,7 @@ export default defineComponent({
             isTag4Active: true,
             isTag5Active: true,
             isTag6Active: true,
-        };
+        }
     },
-});
+})
 </script>

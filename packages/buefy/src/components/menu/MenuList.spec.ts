@@ -11,7 +11,7 @@ const Menu = defineComponent({
         <b-menu-list label="Test">
         </b-menu-list>
     </div>
-    `
+    `,
 })
 
 let wrapper: VueWrapper<InstanceType<typeof Menu>>

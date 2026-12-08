@@ -9,53 +9,50 @@ export default defineComponent({
         checkable: Boolean,
         headerCheckable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         checkboxType: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         checkboxPosition: {
             type: String,
             default: 'left',
             validator: (value) => {
-                return [
-                    'left',
-                    'right'
-                ].indexOf(value as string) >= 0
-            }
+                return ['left', 'right'].indexOf(value as string) >= 0
+            },
         },
         stickyCheckbox: {
             type: Boolean,
-            default: false
+            default: false,
         },
         customIsChecked: Function as PropType<(a: TableRow, b: TableRow) => boolean>,
         isRowCheckable: {
             type: Function as PropType<(row: TableRow) => boolean>,
-            default: () => true
+            default: () => true,
         },
         checkedRows: {
             type: Array<TableRow>,
-            default: () => []
-        }
+            default: () => [],
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         check: (_checkedRows: TableRow[], _row?: TableRow) => true,
         'check-all': (_rows: TableRow[]) => true,
-        'update:checkedRows': (_rows: TableRow[]) => true
+        'update:checkedRows': (_rows: TableRow[]) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             newCheckedRows: [...this.checkedRows] as TableRow[],
-            lastCheckedRowIndex: null as number | null
+            lastCheckedRowIndex: null as number | null,
         }
     },
     computed: {
         /*
-        * Check if all rows in the page are checked.
-        */
+         * Check if all rows in the page are checked.
+         */
         isAllChecked(): boolean {
             const visibleData = (this as unknown as TableCheckableMixinHost).visibleData
             const validVisibleData = visibleData.filter((row) => this.isRowCheckable(row))
@@ -67,34 +64,34 @@ export default defineComponent({
         },
 
         /*
-        * Check if all rows in the page are checkable.
-        */
+         * Check if all rows in the page are checkable.
+         */
         isAllUncheckable(): boolean {
             const visibleData = (this as unknown as TableCheckableMixinHost).visibleData
             const validVisibleData = visibleData.filter((row) => this.isRowCheckable(row))
             return validVisibleData.length === 0
-        }
+        },
     },
     watch: {
         /*
-        * When checkedRows prop change, update internal value without
-        * mutating original data.
-        */
+         * When checkedRows prop change, update internal value without
+         * mutating original data.
+         */
         checkedRows(rows: TableRow[]) {
             this.newCheckedRows = [...rows]
-        }
+        },
     },
     methods: {
         /*
-        * Check if the row is checked (is added to the array).
-        */
+         * Check if the row is checked (is added to the array).
+         */
         isRowChecked(row: TableRow) {
             return indexOf(this.newCheckedRows, row, this.customIsChecked) >= 0
         },
 
         /*
-        * Remove a checked row from the array.
-        */
+         * Remove a checked row from the array.
+         */
         removeCheckedRow(row: TableRow) {
             const index = indexOf(this.newCheckedRows, row, this.customIsChecked)
             if (index >= 0) {
@@ -103,9 +100,9 @@ export default defineComponent({
         },
 
         /*
-        * Header checkbox click listener.
-        * Add or remove all rows in current page.
-        */
+         * Header checkbox click listener.
+         * Add or remove all rows in current page.
+         */
         checkAll() {
             const isAllChecked = this.isAllChecked
             const visibleData = (this as unknown as TableCheckableMixinHost).visibleData
@@ -128,8 +125,8 @@ export default defineComponent({
         },
 
         /*
-        * Row checkbox click listener.
-        */
+         * Row checkbox click listener.
+         */
         checkRow(row: TableRow, index: number, event: ModifierKeys) {
             if (!this.isRowCheckable(row)) return
             const lastIndex = this.lastCheckedRowIndex
@@ -157,7 +154,7 @@ export default defineComponent({
             // Get the subset of the list between the two indicies
             const subset = visibleData.slice(
                 Math.min(index, lastCheckedRowIndex),
-                Math.max(index, lastCheckedRowIndex) + 1
+                Math.max(index, lastCheckedRowIndex) + 1,
             )
 
             // Determine the operation based on the state of the clicked checkbox
@@ -169,6 +166,6 @@ export default defineComponent({
                     this.newCheckedRows.push(item)
                 }
             })
-        }
-    }
+        },
+    },
 })

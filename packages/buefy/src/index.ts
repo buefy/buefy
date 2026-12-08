@@ -21,7 +21,7 @@ const Buefy = {
         registerComponentProgrammatic(Vue, 'config', ConfigComponent, configInjectionKey)
 
         Vue.config.globalProperties.$buefy.globalNoticeInterval = undefined
-    }
+    },
 }
 
 export default Buefy

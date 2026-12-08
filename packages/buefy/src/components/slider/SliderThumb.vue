@@ -1,16 +1,14 @@
 <template>
     <div
         class="b-slider-thumb-wrapper"
-        :class="{ 'is-dragging': dragging, 'has-indicator': indicator}"
+        :class="{ 'is-dragging': dragging, 'has-indicator': indicator }"
         :style="wrapperStyle"
-        v-bind="rootAttrs"
-    >
+        v-bind="rootAttrs">
         <b-tooltip
             :label="formattedValue"
             :type="type"
             :always="dragging || isFocused || tooltipAlways"
-            :active="!disabled && tooltip"
-        >
+            :active="!disabled && tooltip">
             <div
                 class="b-slider-thumb"
                 :tabindex="disabled ? undefined : 0"
@@ -24,8 +22,7 @@
                 @keydown.down.prevent="onLeftKeyDown"
                 @keydown.up.prevent="onRightKeyDown"
                 @keydown.home.prevent="onHomeKeyDown"
-                @keydown.end.prevent="onEndKeyDown"
-            >
+                @keydown.end.prevent="onEndKeyDown">
                 <span v-if="indicator">{{ formattedValue }}</span>
             </div>
         </b-tooltip>
@@ -49,25 +46,25 @@ export default defineComponent({
     // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
-        BTooltip
+        BTooltip,
     },
     mixins: [CompatFallthroughMixin],
     props: {
         modelValue: {
             type: Number,
-            default: 0
+            default: 0,
         },
         type: {
             type: String,
-            default: ''
+            default: '',
         },
         tooltip: {
             type: Boolean,
-            default: true
+            default: true,
         },
         indicator: {
             type: Boolean,
-            default: false
+            default: false,
         },
         customFormatter: Function as PropType<CustomFormatter>,
         format: {
@@ -75,24 +72,24 @@ export default defineComponent({
             default: 'raw',
             validator: (value: DisplayFormat) => {
                 return DISPLAY_FORMATS.indexOf(value) >= 0
-            }
+            },
         },
         locale: {
             type: [String, Array<string>],
             default: () => {
                 return config.defaultLocale
-            }
+            },
         },
         tooltipAlways: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         dragend: () => true,
         dragstart: () => true,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (_value: number) => true
+        'update:modelValue': (_value: number) => true,
     },
     data() {
         return {
@@ -101,7 +98,7 @@ export default defineComponent({
             startX: 0,
             startPosition: 0,
             newPosition: null as number | null,
-            oldValue: this.modelValue
+            oldValue: this.modelValue,
         }
     },
     computed: {
@@ -124,7 +121,7 @@ export default defineComponent({
             return this.parent.precision
         },
         currentPosition() {
-            return `${(this.modelValue - this.min) / (this.max - this.min) * 100}%`
+            return `${((this.modelValue - this.min) / (this.max - this.min)) * 100}%`
         },
         wrapperStyle() {
             return { left: this.currentPosition }
@@ -135,16 +132,13 @@ export default defineComponent({
             }
 
             if (this.format === 'percent') {
-                return new Intl.NumberFormat(
-                    this.locale,
-                    {
-                        style: 'percent'
-                    }
-                ).format(((this.modelValue - this.min)) / (this.max - this.min))
+                return new Intl.NumberFormat(this.locale, {
+                    style: 'percent',
+                }).format((this.modelValue - this.min) / (this.max - this.min))
             }
 
             return new Intl.NumberFormat(this.locale).format(this.modelValue)
-        }
+        },
     },
     methods: {
         onFocus() {
@@ -167,15 +161,15 @@ export default defineComponent({
         },
         onLeftKeyDown() {
             if (this.disabled || this.modelValue === this.min) return
-            this.newPosition = parseFloat(this.currentPosition) -
-                this.step / (this.max - this.min) * 100
+            this.newPosition =
+                parseFloat(this.currentPosition) - (this.step / (this.max - this.min)) * 100
             this.setPosition(this.newPosition)
             this.parent.emitValue('change')
         },
         onRightKeyDown() {
             if (this.disabled || this.modelValue === this.max) return
-            this.newPosition = parseFloat(this.currentPosition) +
-                this.step / (this.max - this.min) * 100
+            this.newPosition =
+                parseFloat(this.currentPosition) + (this.step / (this.max - this.min)) * 100
             this.setPosition(this.newPosition)
             this.parent.emitValue('change')
         },
@@ -194,18 +188,20 @@ export default defineComponent({
         onDragStart(event: MouseEvent | TouchEvent) {
             this.dragging = true
             this.$emit('dragstart')
-            this.startX = event.type === 'touchstart'
-                ? (event as TouchEvent).touches[0].clientX
-                : (event as MouseEvent).clientX
+            this.startX =
+                event.type === 'touchstart'
+                    ? (event as TouchEvent).touches[0].clientX
+                    : (event as MouseEvent).clientX
             this.startPosition = parseFloat(this.currentPosition)
             this.newPosition = this.startPosition
         },
         onDragging(event: MouseEvent | TouchEvent) {
             if (this.dragging) {
-                const clientX = event.type === 'touchmove'
-                    ? (event as TouchEvent).touches[0].clientX
-                    : (event as MouseEvent).clientX
-                const diff = (clientX - this.startX) / this.parent.sliderSize() * 100
+                const clientX =
+                    event.type === 'touchmove'
+                        ? (event as TouchEvent).touches[0].clientX
+                        : (event as MouseEvent).clientX
+                const diff = ((clientX - this.startX) / this.parent.sliderSize()) * 100
                 this.newPosition = this.startPosition + diff
                 this.setPosition(this.newPosition)
             }
@@ -234,13 +230,13 @@ export default defineComponent({
             }
             const stepLength = 100 / ((this.max - this.min) / this.step)
             const steps = Math.round(percent / stepLength)
-            let value = steps * stepLength / 100 * (this.max - this.min) + this.min
+            let value = ((steps * stepLength) / 100) * (this.max - this.min) + this.min
             value = parseFloat(value.toFixed(this.precision))
             this.$emit('update:modelValue', value)
             if (!this.dragging && value !== this.oldValue) {
                 this.oldValue = value
             }
-        }
+        },
     },
 
     beforeUnmount() {
@@ -249,6 +245,6 @@ export default defineComponent({
         document.removeEventListener('mouseup', this.onDragEnd)
         document.removeEventListener('touchend', this.onDragEnd)
         document.removeEventListener('contextmenu', this.onDragEnd)
-    }
+    },
 })
 </script>

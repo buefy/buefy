@@ -2,9 +2,7 @@
     <section>
         <b-field grouped group-multiline>
             <div class="control">
-                <b-switch v-model="openOnFocus">
-                    Open dropdown on focus
-                </b-switch>
+                <b-switch v-model="openOnFocus"> Open dropdown on focus </b-switch>
             </div>
             <div class="control">
                 <b-switch v-model="keepFirst">
@@ -26,17 +24,16 @@
                 :data="filteredDataObj"
                 field="user.first_name"
                 @select="(option) => (selected = option)"
-                :clearable="clearable"
-            />
+                :clearable="clearable" />
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BAutocomplete, BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BAutocomplete, BField, BSwitch } from 'buefy'
 
-import data from "@/data/sample.json";
+import data from '@/data/sample.json'
 
 export default defineComponent({
     components: {
@@ -49,10 +46,10 @@ export default defineComponent({
             data,
             keepFirst: false,
             openOnFocus: false,
-            name: "",
+            name: '',
             selected: null,
             clearable: false,
-        };
+        }
     },
     computed: {
         filteredDataObj() {
@@ -62,9 +59,9 @@ export default defineComponent({
                         .toString()
                         .toLowerCase()
                         .indexOf(this.name.toLowerCase()) >= 0
-                );
-            });
+                )
+            })
         },
     },
-});
+})
 </script>

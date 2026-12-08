@@ -7,7 +7,7 @@ import Color from '../../utils/color'
 describe('BColorpicker', () => {
     it('ignores palette input after the open color picker is disabled', async () => {
         const wrapper = mount(BColorpicker, {
-            props: { modelValue: '#ff0000' }
+            props: { modelValue: '#ff0000' },
         })
         try {
             wrapper.vm.togglePicker(true)
@@ -32,9 +32,9 @@ describe('BColorpicker', () => {
                     'b-dropdown': false,
                     'b-dropdown-item': false,
                     'b-field': false,
-                    'b-field-body': false
-                }
-            }
+                    'b-field-body': false,
+                },
+            },
         })
 
         expect(wrapper.html()).toMatchSnapshot()

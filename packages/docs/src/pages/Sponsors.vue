@@ -1,9 +1,9 @@
 <template>
     <div class="content">
         <p>
-            Buefy is free and open source, sustained by the generous support of sponsors
-            and contributors. Sponsoring helps fund ongoing maintenance, the Vue 3 migration,
-            and new feature development.
+            Buefy is free and open source, sustained by the generous support of sponsors and
+            contributors. Sponsoring helps fund ongoing maintenance, the Vue 3 migration, and new
+            feature development.
         </p>
 
         <p>
@@ -11,8 +11,7 @@
                 class="button is-primary"
                 href="https://opencollective.com/buefy"
                 target="_blank"
-                rel="noopener noreferrer"
-            >
+                rel="noopener noreferrer">
                 Sponsor Buefy on Open Collective
             </a>
         </p>
@@ -28,16 +27,12 @@
         <h2>Current sponsors</h2>
         <p>
             See the full list of sponsors and backers on
-            <a
-                href="https://opencollective.com/buefy"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Open Collective
-            </a>.
+            <a href="https://opencollective.com/buefy" target="_blank" rel="noopener noreferrer">
+                Open Collective </a
+            >.
         </p>
 
-        <hr>
+        <hr />
 
         <p class="is-size-7 has-text-grey">
             For enterprise sponsorship inquiries, see the

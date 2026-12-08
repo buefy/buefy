@@ -10,13 +10,9 @@ const Plugin = {
         registerComponent(Vue, Navbar)
         registerComponent(Vue, NavbarItem)
         registerComponent(Vue, NavbarDropdown)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Navbar as BNavbar,
-    NavbarItem as BNavbarItem,
-    NavbarDropdown as BNavbarDropdown
-}
+export { Navbar as BNavbar, NavbarItem as BNavbarItem, NavbarDropdown as BNavbarDropdown }

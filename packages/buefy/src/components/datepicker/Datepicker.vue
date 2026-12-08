@@ -1,9 +1,5 @@
 <template>
-    <div
-        class="datepicker control"
-        :class="[size, {'is-expanded': expanded}]"
-        v-bind="rootAttrs"
-    >
+    <div class="datepicker control" :class="[size, { 'is-expanded': expanded }]" v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -16,8 +12,7 @@
             :append-to-body="appendToBody"
             append-to-body-copy-parent
             @active-change="onActiveChange"
-            :trigger-tabindex="-1"
-        >
+            :trigger-tabindex="-1">
             <template #trigger="props" v-if="!inline">
                 <slot name="trigger" v-bind="props">
                     <b-input
@@ -40,8 +35,7 @@
                         @icon-right-click="$emit('icon-right-click', $event)"
                         @keyup.enter="togglePicker(true)"
                         @change="onChange($event.target.value)"
-                        @focus="handleOnFocus"
-                    />
+                        @focus="handleOnFocus" />
                 </slot>
             </template>
 
@@ -49,18 +43,13 @@
                 :disabled="disabledOrUndefined"
                 :focusable="focusable"
                 custom
-                :class="{'dropdown-horizontal-timepicker': horizontalTimePicker}"
-            >
+                :class="{ 'dropdown-horizontal-timepicker': horizontalTimePicker }">
                 <div>
                     <header class="datepicker-header">
                         <template v-if="$slots.header !== undefined && $slots.header([]).length">
                             <slot name="header" />
                         </template>
-                        <div
-                            v-else
-                            class="pagination field is-centered"
-                            :class="size"
-                        >
+                        <div v-else class="pagination field is-centered" :class="size">
                             <a
                                 v-show="!showPrev && !disabled"
                                 class="pagination-previous"
@@ -70,15 +59,12 @@
                                 :aria-label="ariaPreviousLabel"
                                 @click.prevent="prev"
                                 @keydown.enter.prevent="prev"
-                                @keydown.space.prevent="prev"
-                            >
-
+                                @keydown.space.prevent="prev">
                                 <b-icon
                                     :icon="iconPrev"
                                     :pack="iconPack"
                                     both
-                                    type="is-primary is-clickable"
-                                />
+                                    type="is-primary is-clickable" />
                             </a>
                             <a
                                 v-show="!showNext && !disabled"
@@ -89,15 +75,12 @@
                                 :aria-label="ariaNextLabel"
                                 @click.prevent="next"
                                 @keydown.enter.prevent="next"
-                                @keydown.space.prevent="next"
-                            >
-
+                                @keydown.space.prevent="next">
                                 <b-icon
                                     :icon="iconNext"
                                     :pack="iconPack"
                                     both
-                                    type="is-primary is-clickable"
-                                />
+                                    type="is-primary is-clickable" />
                             </a>
                             <div class="pagination-list">
                                 <b-field>
@@ -105,27 +88,23 @@
                                         v-if="!isTypeMonth"
                                         v-model="focusedDateData.month"
                                         :disabled="disabledOrUndefined"
-                                        :size="size"
-                                    >
+                                        :size="size">
                                         <option
                                             v-for="month in listOfMonths"
                                             :value="month.index"
                                             :key="month.name"
-                                            :disabled="month.disabled || undefined"
-                                        >
+                                            :disabled="month.disabled || undefined">
                                             {{ month.name }}
                                         </option>
                                     </b-select>
                                     <b-select
                                         v-model="focusedDateData.year"
                                         :disabled="disabledOrUndefined"
-                                        :size="size"
-                                    >
+                                        :size="size">
                                         <option
                                             v-for="year in listOfYears"
                                             :value="year"
-                                            :key="year"
-                                        >
+                                            :key="year">
                                             {{ year }}
                                         </option>
                                     </b-select>
@@ -136,8 +115,7 @@
                     <div
                         v-if="!isTypeMonth"
                         class="datepicker-content"
-                        :class="{'content-horizontal-timepicker': horizontalTimePicker}"
-                    >
+                        :class="{ 'content-horizontal-timepicker': horizontalTimePicker }">
                         <b-datepicker-table
                             v-model="computedValue"
                             :day-names="newDayNames"
@@ -161,11 +139,10 @@
                             :week-number-clickable="weekNumberClickable"
                             :range="range"
                             :multiple="multiple"
-                            @range-start="date => $emit('range-start', date)"
-                            @range-end="date => $emit('range-end', date)"
+                            @range-start="(date) => $emit('range-start', date)"
+                            @range-end="(date) => $emit('range-end', date)"
                             @close="togglePicker(false)"
-                            @update:focused="focusedDateData = $event"
-                        />
+                            @update:focused="focusedDateData = $event" />
                     </div>
                     <div v-else>
                         <b-datepicker-month
@@ -183,20 +160,18 @@
                             :date-creator="dateCreator"
                             :range="range"
                             :multiple="multiple"
-                            @range-start="date => $emit('range-start', date)"
-                            @range-end="date => $emit('range-end', date)"
+                            @range-start="(date) => $emit('range-start', date)"
+                            @range-end="(date) => $emit('range-end', date)"
                             @close="togglePicker(false)"
                             @change-focus="changeFocus"
-                            @update:focused="focusedDateData = $event"
-                        />
+                            @update:focused="focusedDateData = $event" />
                     </div>
                 </div>
 
                 <footer
                     v-if="$slots.default !== undefined && $slots.default([]).length"
                     class="datepicker-footer"
-                    :class="{'footer-horizontal-timepicker': horizontalTimePicker}"
-                >
+                    :class="{ 'footer-horizontal-timepicker': horizontalTimePicker }">
                     <slot />
                 </footer>
             </b-dropdown-item>
@@ -222,8 +197,7 @@
             :use-html5-validation="false"
             @change="onChangeNativePicker"
             @focus="onFocus"
-            @blur="onBlur"
-        />
+            @blur="onBlur" />
     </div>
 </template>
 
@@ -251,7 +225,7 @@ import type {
     DatepickerEvent,
     DateSelector,
     FocusedDate,
-    IDatepicker
+    IDatepicker,
 } from './types'
 
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -275,12 +249,14 @@ const defaultDateFormatter: DateFormatter = (date, vm) => {
 const defaultDateParser: DateParser = (date, vm) => {
     if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
         const formatRegex = (vm.isTypeMonth ? vm.dtfMonth : vm.dtf)
-            .formatToParts(new Date(2000, 11, 25)).map((part) => {
+            .formatToParts(new Date(2000, 11, 25))
+            .map((part) => {
                 if (part.type === 'literal') {
                     return part.value
                 }
                 return `((?!=<${part.type}>)\\d+)`
-            }).join('')
+            })
+            .join('')
         const dateGroups = matchWithGroups(formatRegex, date)
 
         // We do a simple validation for the group.
@@ -323,17 +299,17 @@ export default defineComponent({
         BSelect,
         BIcon,
         BDropdown,
-        BDropdownItem
+        BDropdownItem,
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
     provide() {
         return {
-            $datepicker: this
+            $datepicker: this,
         }
     },
     props: {
         modelValue: {
-            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>
+            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>,
         },
         dayNames: {
             type: [Array<string>, null] as PropType<string[] | null>,
@@ -342,7 +318,7 @@ export default defineComponent({
                     return undefined
                 }
                 return config.defaultDayNames
-            }
+            },
         },
         monthNames: {
             type: [Array<string>, null] as PropType<string[] | null>,
@@ -351,7 +327,7 @@ export default defineComponent({
                     return undefined
                 }
                 return config.defaultMonthNames
-            }
+            },
         },
         firstDayOfWeek: {
             type: Number,
@@ -361,7 +337,7 @@ export default defineComponent({
                 } else {
                     return 0
                 }
-            }
+            },
         },
         inline: Boolean,
         minDate: [Date, null] as PropType<Date | null>,
@@ -374,7 +350,7 @@ export default defineComponent({
         unselectableDates: [Array, Function] as PropType<Date[] | DateSelector>,
         unselectableDaysOfWeek: {
             type: [Array<number>, null] as PropType<number[] | null>,
-            default: () => config.defaultUnselectableDaysOfWeek
+            default: () => config.defaultUnselectableDaysOfWeek,
         },
         selectableDates: [Array, Function] as PropType<Date[] | DateSelector>,
         dateFormatter: {
@@ -385,7 +361,7 @@ export default defineComponent({
                 } else {
                     return defaultDateFormatter(date, vm)
                 }
-            }
+            },
         },
         dateParser: {
             type: Function as PropType<DateParser>,
@@ -395,7 +371,7 @@ export default defineComponent({
                 } else {
                     return defaultDateParser(date, vm)
                 }
-            }
+            },
         },
         dateCreator: {
             type: Function as PropType<() => Date>,
@@ -405,11 +381,11 @@ export default defineComponent({
                 } else {
                     return new Date()
                 }
-            }
+            },
         },
         mobileNative: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileNative
+            default: () => config.defaultDatepickerMobileNative,
         },
         position: String,
         iconRight: String,
@@ -417,76 +393,74 @@ export default defineComponent({
         events: Array<Date | DatepickerEvent>,
         indicators: {
             type: String,
-            default: 'dots'
+            default: 'dots',
         },
         openOnFocus: Boolean,
         iconPrev: {
             type: String,
-            default: () => config.defaultIconPrev
+            default: () => config.defaultIconPrev,
         },
         iconNext: {
             type: String,
-            default: () => config.defaultIconNext
+            default: () => config.defaultIconNext,
         },
         yearsRange: {
             type: Array<number>,
-            default: () => config.defaultDatepickerYearsRange
+            default: () => config.defaultDatepickerYearsRange,
         },
         type: {
             type: String,
             validator: (value) => {
-                return [
-                    'month'
-                ].indexOf(value as string) >= 0
-            }
+                return ['month'].indexOf(value as string) >= 0
+            },
         },
         nearbyMonthDays: {
             type: Boolean,
-            default: () => config.defaultDatepickerNearbyMonthDays
+            default: () => config.defaultDatepickerNearbyMonthDays,
         },
         nearbySelectableMonthDays: {
             type: Boolean,
-            default: () => config.defaultDatepickerNearbySelectableMonthDays
+            default: () => config.defaultDatepickerNearbySelectableMonthDays,
         },
         showWeekNumber: {
             type: Boolean,
-            default: () => config.defaultDatepickerShowWeekNumber
+            default: () => config.defaultDatepickerShowWeekNumber,
         },
         weekNumberClickable: {
             type: Boolean,
-            default: () => config.defaultDatepickerWeekNumberClickable
+            default: () => config.defaultDatepickerWeekNumberClickable,
         },
         rulesForFirstWeek: {
             type: Number,
-            default: () => 4
+            default: () => 4,
         },
         range: {
             type: Boolean,
-            default: false
+            default: false,
         },
         closeOnClick: {
             type: Boolean,
-            default: true
+            default: true,
         },
         multiple: {
             type: Boolean,
-            default: false
+            default: false,
         },
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileModal
+            default: () => config.defaultDatepickerMobileModal,
         },
         focusable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         trapFocus: {
             type: Boolean,
-            default: () => config.defaultTrapFocus
+            default: () => config.defaultTrapFocus,
         },
         appendToBody: Boolean,
         ariaNextLabel: String,
-        ariaPreviousLabel: String
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -497,17 +471,20 @@ export default defineComponent({
         'range-end': (_date: Date) => true,
         'range-start': (_date: Date) => true,
         'update:modelValue': (_value: Date | Date[] | null | undefined) => true,
-        'week-number-click': (_week: number, _year: number) => true // emitted by `DatepickerTableRow`
+        'week-number-click': (_week: number, _year: number) => true, // emitted by `DatepickerTableRow`
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
-        const focusedDate = (Array.isArray(this.modelValue)
-            ? this.modelValue[0]
-            : (this.modelValue)) || this.focusedDate || this.dateCreator()
+        const focusedDate =
+            (Array.isArray(this.modelValue) ? this.modelValue[0] : this.modelValue) ||
+            this.focusedDate ||
+            this.dateCreator()
 
-        if (!this.modelValue &&
+        if (
+            !this.modelValue &&
             this.maxDate &&
-            this.maxDate.getFullYear() < focusedDate.getFullYear()) {
+            this.maxDate.getFullYear() < focusedDate.getFullYear()
+        ) {
             focusedDate.setFullYear(this.maxDate.getFullYear())
         }
 
@@ -516,10 +493,10 @@ export default defineComponent({
             focusedDateData: {
                 day: focusedDate.getDate(),
                 month: focusedDate.getMonth(),
-                year: focusedDate.getFullYear()
+                year: focusedDate.getFullYear(),
             } as FocusedDate,
             _elementRef: 'input',
-            _isDatepicker: true
+            _isDatepicker: true,
         }
     },
     computed: {
@@ -536,7 +513,7 @@ export default defineComponent({
                         this.checkHtml5Validity()
                     })
                 }
-            }
+            },
         },
         formattedValue() {
             return this.formatValue(this.computedValue)
@@ -544,7 +521,7 @@ export default defineComponent({
         localeOptions() {
             return new Intl.DateTimeFormat(this.locale, {
                 year: 'numeric',
-                month: 'numeric'
+                month: 'numeric',
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
@@ -553,7 +530,7 @@ export default defineComponent({
         dtfMonth() {
             return new Intl.DateTimeFormat(this.locale, {
                 year: this.localeOptions.year || 'numeric',
-                month: this.localeOptions.month || '2-digit'
+                month: this.localeOptions.month || '2-digit',
             })
         },
         newMonthNames() {
@@ -581,7 +558,7 @@ export default defineComponent({
                 return {
                     name,
                     index,
-                    disabled: index < minMonth || index > maxMonth
+                    disabled: index < minMonth || index > maxMonth,
                 }
             })
         },
@@ -615,7 +592,7 @@ export default defineComponent({
             }
             const dateToCheck = new Date(this.focusedDateData.year, this.focusedDateData.month)
             const date = new Date(this.minDate.getFullYear(), this.minDate.getMonth())
-            return (dateToCheck <= date)
+            return dateToCheck <= date
         },
 
         showNext() {
@@ -625,7 +602,7 @@ export default defineComponent({
             }
             const dateToCheck = new Date(this.focusedDateData.year, this.focusedDateData.month)
             const date = new Date(this.maxDate.getFullYear(), this.maxDate.getMonth())
-            return (dateToCheck >= date)
+            return dateToCheck >= date
         },
 
         isMobile() {
@@ -648,7 +625,7 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         /*
@@ -666,7 +643,7 @@ export default defineComponent({
                 this.focusedDateData = {
                     day: value.getDate(),
                     month: value.getMonth(),
-                    year: value.getFullYear()
+                    year: value.getFullYear(),
                 }
             }
         },
@@ -679,7 +656,7 @@ export default defineComponent({
         },
         'focusedDateData.year'(value) {
             this.$emit('change-year', value)
-        }
+        },
     },
     methods: {
         /*
@@ -687,14 +664,20 @@ export default defineComponent({
          */
         onChange(value: string) {
             const date = this.dateParser(value, this)
-            if (date && (!isNaN(date.valueOf()) ||
-                (Array.isArray(date) && date.length === 2 && !isNaN(date[0]) && !isNaN(date[1])))) {
+            if (
+                date &&
+                (!isNaN(date.valueOf()) ||
+                    (Array.isArray(date) &&
+                        date.length === 2 &&
+                        !isNaN(date[0]) &&
+                        !isNaN(date[1])))
+            ) {
                 this.computedValue = date
             } else {
                 // Force refresh input value when not valid date
                 this.computedValue = null
                 if (this.$refs.input) {
-                    (this.$refs.input as BInputInstance).newValue = this.computedValue
+                    ;(this.$refs.input as BInputInstance).newValue = this.computedValue
                 }
             }
         },
@@ -708,7 +691,7 @@ export default defineComponent({
                     Array.isArray(value) && value.every((v) => !isNaN(v?.valueOf() ?? NaN))
                 return isArrayWithValidDates ? this.dateFormatter([...value], this) : null
             }
-            return (value && !isNaN(value.valueOf())) ? this.dateFormatter(value, this) : null
+            return value && !isNaN(value.valueOf()) ? this.dateFormatter(value, this) : null
         },
 
         /*
@@ -750,9 +733,7 @@ export default defineComponent({
         },
 
         formatNative(value: Date | null | undefined) {
-            return this.isTypeMonth
-                ? this.formatYYYYMM(value)
-                : this.formatYYYYMMDD(value)
+            return this.isTypeMonth ? this.formatYYYYMM(value) : this.formatYYYYMMDD(value)
         },
 
         /*
@@ -764,9 +745,13 @@ export default defineComponent({
                 const year = date.getFullYear()
                 const month = date.getMonth() + 1
                 const day = date.getDate()
-                return year + '-' +
-                    ((month < 10 ? '0' : '') + month) + '-' +
+                return (
+                    year +
+                    '-' +
+                    ((month < 10 ? '0' : '') + month) +
+                    '-' +
                     ((day < 10 ? '0' : '') + day)
+                )
             }
             return ''
         },
@@ -779,8 +764,7 @@ export default defineComponent({
             if (value && !isNaN(date.valueOf())) {
                 const year = date.getFullYear()
                 const month = date.getMonth() + 1
-                return year + '-' +
-                    ((month < 10 ? '0' : '') + month)
+                return year + '-' + ((month < 10 ? '0' : '') + month)
             }
             return ''
         },
@@ -804,8 +788,12 @@ export default defineComponent({
             if (this.dateSelected === value) return
             const isArray = Array.isArray(value)
             const currentDate = isArray
-                ? (!value.length ? this.dateCreator() : value[value.length - 1])
-                : (!value ? this.dateCreator() : value)
+                ? !value.length
+                    ? this.dateCreator()
+                    : value[value.length - 1]
+                : !value
+                  ? this.dateCreator()
+                  : value
             if (
                 !isArray ||
                 (this.dateSelected && value.length > (this.dateSelected as Date[]).length)
@@ -813,7 +801,7 @@ export default defineComponent({
                 this.focusedDateData = {
                     day: currentDate.getDate(),
                     month: currentDate.getMonth(),
-                    year: currentDate.getFullYear()
+                    year: currentDate.getFullYear(),
                 }
             }
             this.dateSelected = value
@@ -824,13 +812,14 @@ export default defineComponent({
          */
         togglePicker(active: boolean) {
             if (this.$refs.dropdown) {
-                const isActive = typeof active === 'boolean'
-                    ? active
-                    : !(this.$refs.dropdown as BDropdownInstance).isActive
+                const isActive =
+                    typeof active === 'boolean'
+                        ? active
+                        : !(this.$refs.dropdown as BDropdownInstance).isActive
                 if (isActive) {
-                    (this.$refs.dropdown as BDropdownInstance).isActive = isActive
+                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
                 } else if (this.closeOnClick) {
-                    (this.$refs.dropdown as BDropdownInstance).isActive = isActive
+                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
                 }
             }
         },
@@ -855,7 +844,7 @@ export default defineComponent({
                 input.click()
                 return
             }
-            (this.$refs.dropdown as BDropdownInstance).toggle()
+            ;(this.$refs.dropdown as BDropdownInstance).toggle()
         },
 
         /*
@@ -871,7 +860,11 @@ export default defineComponent({
          * Keypress event that is bound to the document.
          */
         keyPress({ key }: KeyboardEvent) {
-            if (this.$refs.dropdown && (this.$refs.dropdown as BDropdownInstance).isActive && (key === 'Escape' || key === 'Esc')) {
+            if (
+                this.$refs.dropdown &&
+                (this.$refs.dropdown as BDropdownInstance).isActive &&
+                (key === 'Escape' || key === 'Esc')
+            ) {
                 this.togglePicker(false)
             }
         },
@@ -893,9 +886,9 @@ export default defineComponent({
             this.focusedDateData = {
                 day: day.getDate(),
                 month: day.getMonth(),
-                year: day.getFullYear()
+                year: day.getFullYear(),
             }
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -906,6 +899,6 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
         }
-    }
+    },
 })
 </script>

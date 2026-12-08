@@ -7,18 +7,18 @@ let wrapper: VueWrapper<InstanceType<typeof BSliderTick>>
 const BSlider = {
     data() {
         return {
-            _isSlider: true
+            _isSlider: true,
         }
     },
-    template: '<div><slot /></div>'
+    template: '<div><slot /></div>',
 }
 
 describe('BSliderTick', () => {
     beforeEach(() => {
         wrapper = mount(BSlider, {
             slots: {
-                default: BSliderTick
-            }
+                default: BSliderTick,
+            },
         }).findComponent(BSliderTick)
     })
 

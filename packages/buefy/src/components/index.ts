@@ -132,7 +132,7 @@ export {
     Toast,
     Tooltip,
     Tree,
-    Upload
+    Upload,
 }
 
 // exports an array of all the component plugins for batch install
@@ -180,6 +180,6 @@ const allComponents = [
     Toast,
     Tooltip,
     Tree,
-    Upload
+    Upload,
 ] as const
 export default allComponents

@@ -8,14 +8,15 @@ import BButton from '@components/button/Button.vue'
 
 const WrapperComp = defineComponent({
     components: {
-        BTable, BTableColumn
+        BTable,
+        BTableColumn,
     },
     template: `
         <BTable>
             <BTableColumn/>
             <BTableColumn ref="testItem" />
             <BTableColumn />
-        </BTable>`
+        </BTable>`,
 })
 let wrapper: VueWrapper<InstanceType<typeof WrapperComp>>
 
@@ -44,8 +45,8 @@ describe('BTableColumn', () => {
             methods: {
                 tdAttrs(td: { id: string }) {
                     return { id: `td-${td.id}` }
-                }
-            }
+                },
+            },
         }
 
         const tableData = [
@@ -53,11 +54,11 @@ describe('BTableColumn', () => {
             { id: 2, name: 'John' },
             { id: 3, name: 'Tina' },
             { id: 4, name: 'Anne' },
-            { id: 5, name: 'Clarence' }
+            { id: 5, name: 'Clarence' },
         ]
 
         const wrapper = mount(DetailedTable, {
-            data: () => ({ detailKey: 'id', detailed: true, tableData })
+            data: () => ({ detailKey: 'id', detailed: true, tableData }),
         })
 
         // Wait for component to properly mount
@@ -97,8 +98,8 @@ describe('BTableColumn', () => {
                 </BTable>`,
             components: { BTable, BTableColumn },
             data: () => ({
-                tableData: [{ id: 2 }, { id: 1 }]
-            })
+                tableData: [{ id: 2 }, { id: 1 }],
+            }),
         }
 
         const wrapper = mount(SortableCustomHeader)

@@ -1,22 +1,12 @@
 <template>
     <section>
-        <b-field
-            horizontal
-            label="Subject"
-            type="is-danger"
-            message="Please enter a subject"
-        >
+        <b-field horizontal label="Subject" type="is-danger" message="Please enter a subject">
             <b-input name="subject" expanded></b-input>
         </b-field>
 
         <b-field horizontal label="From">
             <b-input name="name" placeholder="Name" expanded></b-input>
-            <b-input
-                name="email"
-                type="email"
-                placeholder="nobody@nowhere.com"
-                expanded
-            ></b-input>
+            <b-input name="email" type="email" placeholder="nobody@nowhere.com" expanded></b-input>
         </b-field>
 
         <b-field horizontal label="Topic">
@@ -41,5 +31,5 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BField, BInput, BSelect } from "buefy";
+import { BButton, BField, BInput, BSelect } from 'buefy'
 </script>

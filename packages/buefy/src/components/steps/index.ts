@@ -8,12 +8,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Steps)
         registerComponent(Vue, StepItem)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Steps as BSteps,
-    StepItem as BStepItem
-}
+export { Steps as BSteps, StepItem as BStepItem }

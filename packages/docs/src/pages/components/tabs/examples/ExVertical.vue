@@ -29,8 +29,7 @@
             :size="size ?? undefined"
             :type="type ?? undefined"
             vertical
-            :expanded="expanded"
-        >
+            :expanded="expanded">
             <b-tab-item label="Pictures" icon="camera-iris">
                 Lorem ipsum dolor sit amet. <br />
                 Lorem ipsum dolor sit amet. <br />
@@ -50,18 +49,17 @@
             </b-tab-item>
 
             <b-tab-item label="Videos" icon="video" disabled>
-                Nunc nec velit nec libero vestibulum eleifend. Curabitur
-                pulvinar congue luctus. Nullam hendrerit iaculis augue vitae
-                ornare. Maecenas vehicula pulvinar tellus, id sodales felis
-                lobortis eget.
+                Nunc nec velit nec libero vestibulum eleifend. Curabitur pulvinar congue luctus.
+                Nullam hendrerit iaculis augue vitae ornare. Maecenas vehicula pulvinar tellus, id
+                sodales felis lobortis eget.
             </b-tab-item>
         </b-tabs>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSelect, BSwitch, BTabs, BTabItem } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSelect, BSwitch, BTabs, BTabItem } from 'buefy'
 
 export default {
     components: {
@@ -77,7 +75,7 @@ export default {
             atRight: false,
             size: null as string | null,
             type: null as string | null,
-        };
+        }
     },
-};
+}
 </script>

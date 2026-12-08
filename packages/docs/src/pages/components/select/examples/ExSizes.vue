@@ -31,5 +31,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BSelect } from "buefy";
+import { BField, BSelect } from 'buefy'
 </script>

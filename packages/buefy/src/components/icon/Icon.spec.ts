@@ -20,7 +20,7 @@ describe('BIcon', () => {
 
     it('render icon when icon property is passed', () => {
         const wrapper = shallowMount(BIcon, {
-            props: { icon: 'eye' }
+            props: { icon: 'eye' },
         })
 
         expect(wrapper.classes()).toContain('icon')
@@ -34,8 +34,8 @@ describe('BIcon', () => {
         const wrapper = shallowMount(BIcon, {
             props: {
                 icon: 'eye',
-                type: 'is-primary'
-            }
+                type: 'is-primary',
+            },
         })
 
         expect(wrapper.classes()).toContain('has-text-primary')
@@ -45,8 +45,8 @@ describe('BIcon', () => {
         const wrapper = shallowMount(BIcon, {
             props: {
                 icon: 'eye',
-                type: { 'is-primary': true }
-            }
+                type: { 'is-primary': true },
+            },
         })
 
         expect(wrapper.vm.newType).toEqual('has-text-primary')
@@ -56,8 +56,8 @@ describe('BIcon', () => {
         const wrapper = shallowMount(BIcon, {
             props: {
                 icon: 'eye',
-                pack: 'fa'
-            }
+                pack: 'fa',
+            },
         })
 
         expect(wrapper.find('i').classes()).toContain('fa-eye')
@@ -67,8 +67,8 @@ describe('BIcon', () => {
         const wrapper = shallowMount(BIcon, {
             props: {
                 icon: 'eye',
-                both: true
-            }
+                both: true,
+            },
         })
 
         expect(wrapper.find('i').classes()).toContain('mdi-eye')
@@ -88,7 +88,7 @@ describe('BIcon', () => {
             'eye-off': 'eye-slash',
             'menu-down': 'caret-down',
             'menu-up': 'caret-up',
-            other: 'other'
+            other: 'other',
         }
 
         const expectEquivalentIcon = async (icon: string, expected: string) => {
@@ -104,8 +104,8 @@ describe('BIcon', () => {
     it('display size when size propery is passed', async () => {
         const wrapper = shallowMount(BIcon, {
             props: {
-                icon: 'eye'
-            }
+                icon: 'eye',
+            },
         })
 
         expect(wrapper.find('i').classes()).toContain('mdi-24px')
@@ -123,8 +123,8 @@ describe('BIcon', () => {
             props: {
                 icon: 'eye',
                 pack: 'fa',
-                customSize: 'fa-2x'
-            }
+                customSize: 'fa-2x',
+            },
         })
 
         expect(wrapper.find('i').classes()).toContain('fa')
@@ -135,8 +135,8 @@ describe('BIcon', () => {
         const wrapper = shallowMount(BIcon, {
             props: {
                 icon: 'eye',
-                customClass: 'foo-bar'
-            }
+                customClass: 'foo-bar',
+            },
         })
 
         expect(wrapper.find('i').classes()).toContain('foo-bar')
@@ -144,7 +144,7 @@ describe('BIcon', () => {
 
     it('renders inline SVG when alias resolves to a SvgIconAlias', () => {
         const wrapper = shallowMount(BIcon, {
-            props: { alias: 'chevronLeft' }
+            props: { alias: 'chevronLeft' },
         })
 
         const svg = wrapper.find('svg')
@@ -158,7 +158,7 @@ describe('BIcon', () => {
 
     it('renders viewBox from the alias on the SVG element', () => {
         const wrapper = shallowMount(BIcon, {
-            props: { alias: 'checkboxOn' }
+            props: { alias: 'checkboxOn' },
         })
 
         expect(wrapper.find('svg').attributes('viewBox')).toBe('0 0 1 1')
@@ -166,7 +166,7 @@ describe('BIcon', () => {
 
     it('falls back to 0 0 24 24 viewBox when alias has none', () => {
         const wrapper = shallowMount(BIcon, {
-            props: { alias: 'chevronLeft' }
+            props: { alias: 'chevronLeft' },
         })
 
         expect(wrapper.find('svg').attributes('viewBox')).toBe('0 0 24 24')
@@ -177,14 +177,14 @@ describe('BIcon', () => {
         const alias: ComponentIconAlias = {
             type: 'component',
             component: FakeIcon,
-            icon: ['fas', 'check']
+            icon: ['fas', 'check'],
         }
 
         const original = config.iconAliases
         config.iconAliases = { customAlias: alias }
 
         const wrapper = shallowMount(BIcon, {
-            props: { alias: 'customAlias' }
+            props: { alias: 'customAlias' },
         })
 
         const fakeIcon = wrapper.findComponent(FakeIcon)
@@ -198,8 +198,8 @@ describe('BIcon', () => {
             props: {
                 alias: 'chevronLeft',
                 icon: 'eye',
-                pack: 'mdi'
-            }
+                pack: 'mdi',
+            },
         })
 
         // Should render SVG (from alias), not <i> (from pack)

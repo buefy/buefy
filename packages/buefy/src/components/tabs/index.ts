@@ -8,12 +8,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Tabs)
         registerComponent(Vue, TabItem)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Tabs as BTabs,
-    TabItem as BTabItem
-}
+export { Tabs as BTabs, TabItem as BTabItem }

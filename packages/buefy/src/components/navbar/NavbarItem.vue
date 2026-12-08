@@ -3,10 +3,9 @@
         :is="tag"
         class="navbar-item"
         :class="{
-            'is-active': active
+            'is-active': active,
         }"
-        v-bind="$attrs"
-    >
+        v-bind="$attrs">
         <slot />
     </component>
 </template>
@@ -42,9 +41,9 @@ export default defineComponent({
     props: {
         tag: {
             type: [String, Object],
-            default: 'a'
+            default: 'a',
         },
-        active: Boolean
+        active: Boolean,
     },
     methods: {
         /*
@@ -62,7 +61,8 @@ export default defineComponent({
             const isOnWhiteList = clickableWhiteList.some((item) => item === event.target.localName)
             if (!isOnWhiteList) {
                 const parent = this.closeMenuRecursive(this, ['NavbarDropdown', 'NavBar'])
-                if (parent && parent.$data._isNavbarDropdown) this.closeMenuRecursive(parent, ['NavBar'])
+                if (parent && parent.$data._isNavbarDropdown)
+                    this.closeMenuRecursive(parent, ['NavBar'])
             }
         },
         /*
@@ -70,19 +70,22 @@ export default defineComponent({
          */
         closeMenuRecursive(
             current: ComponentPublicInstance,
-            targetComponents: string[]
+            targetComponents: string[],
         ): NavbarItemParent | null {
             const parent = current.$parent as NavbarItemParent | null
             if (!parent) return null
-            const foundItem = targetComponents.reduce((acc, item) => {
-                if (parent.$data[`_is${item}`]) {
-                    parent.closeMenu()
-                    return parent
-                }
-                return acc
-            }, null as NavbarItemParent | null)
+            const foundItem = targetComponents.reduce(
+                (acc, item) => {
+                    if (parent.$data[`_is${item}`]) {
+                        parent.closeMenu()
+                        return parent
+                    }
+                    return acc
+                },
+                null as NavbarItemParent | null,
+            )
             return foundItem || this.closeMenuRecursive(parent, targetComponents)
-        }
+        },
     },
     mounted() {
         if (typeof window !== 'undefined') {
@@ -95,6 +98,6 @@ export default defineComponent({
             this.$el.removeEventListener('click', this.handleClickEvent)
             document.removeEventListener('keyup', this.keyPress)
         }
-    }
+    },
 })
 </script>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     computeStickyOffsets,
     STICKY_CHECKBOX_WIDTH_PX,
-    widthToStickyPx
+    widthToStickyPx,
 } from '@components/table/tableStickyOffsets'
 import type { ITableColumn } from '@components/table/types'
 
@@ -12,7 +12,7 @@ function makeColumn(overrides: Partial<ITableColumn> = {}): ITableColumn {
         tdAttrs: () => ({}),
         sticky: false,
         width: undefined,
-        ...overrides
+        ...overrides,
     } as ITableColumn
 }
 
@@ -52,7 +52,7 @@ describe('computeStickyOffsets', () => {
     it('gives adjacent sticky columns distinct, cumulative offsets', () => {
         const columns = [
             makeColumn({ sticky: true, width: 40 }),
-            makeColumn({ sticky: true, width: 60 })
+            makeColumn({ sticky: true, width: 60 }),
         ]
         expect(computeStickyOffsets(columns)).toEqual([0, 40])
     })
@@ -62,7 +62,7 @@ describe('computeStickyOffsets', () => {
             makeColumn({ sticky: true, width: 40 }), // id
             makeColumn({ width: 300 }), // user.first_name (not sticky)
             makeColumn({ width: 300 }), // user.last_name (not sticky)
-            makeColumn({ sticky: true, width: 60 }) // date
+            makeColumn({ sticky: true, width: 60 }), // date
         ]
         const offsets = computeStickyOffsets(columns)
         expect(offsets).toEqual([0, 0, 0, 40])
@@ -72,7 +72,7 @@ describe('computeStickyOffsets', () => {
     it('propagates 0 from a width-less sticky column to subsequent offsets', () => {
         const columns = [
             makeColumn({ sticky: true, width: undefined }),
-            makeColumn({ sticky: true, width: 60 })
+            makeColumn({ sticky: true, width: 60 }),
         ]
         expect(computeStickyOffsets(columns)).toEqual([0, 0])
     })
@@ -80,11 +80,11 @@ describe('computeStickyOffsets', () => {
     it('shifts every sticky offset by the sticky checkbox width when present', () => {
         const columns = [
             makeColumn({ sticky: true, width: 40 }),
-            makeColumn({ sticky: true, width: 60 })
+            makeColumn({ sticky: true, width: 60 }),
         ]
         expect(computeStickyOffsets(columns, { hasStickyCheckboxLeft: true })).toEqual([
             STICKY_CHECKBOX_WIDTH_PX,
-            STICKY_CHECKBOX_WIDTH_PX + 40
+            STICKY_CHECKBOX_WIDTH_PX + 40,
         ])
     })
 })

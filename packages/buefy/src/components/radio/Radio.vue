@@ -5,8 +5,7 @@
         :class="[size, { 'is-disabled': disabled }]"
         :disabled="disabledOrUndefined"
         @click="focus"
-        @keydown.prevent.enter="($refs.label as HTMLElement).click()"
-    >
+        @keydown.prevent.enter="($refs.label as HTMLElement).click()">
         <input
             v-model="computedValue"
             type="radio"
@@ -15,8 +14,7 @@
             :disabled="disabledOrUndefined"
             :required="requiredOrUndefined"
             :name="name"
-            :value="nativeValue"
-        >
+            :value="nativeValue" />
         <span class="check" :class="type" />
         <span class="control-label"><slot /></span>
     </label>
@@ -28,7 +26,7 @@ import CheckRadioMixin from '../../utils/CheckRadioMixin'
 
 const Radio = defineComponent({
     name: 'BRadio',
-    mixins: [CheckRadioMixin]
+    mixins: [CheckRadioMixin],
 })
 
 export default Radio

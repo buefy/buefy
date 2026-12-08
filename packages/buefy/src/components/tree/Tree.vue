@@ -6,28 +6,18 @@
         role="tree"
         :aria-label="ariaLabel || undefined"
         :aria-multiselectable="
-            selectionMode === 'multiple'
-                || selectionMode === 'checkbox'
-                || undefined
+            selectionMode === 'multiple' || selectionMode === 'checkbox' || undefined
         "
-        @keydown="onKeydown"
-    >
+        @keydown="onKeydown">
         <b-tree-node
             v-for="(item, idx) in data"
             :key="resolveKey(item, idx)"
             :data="item"
             :depth="1"
             :setsize="data.length"
-            :posinset="idx + 1"
-        />
-        <li
-            v-if="!data.length"
-            class="b-tree-empty"
-            role="presentation"
-        >
-            <slot name="empty">
-                No data
-            </slot>
+            :posinset="idx + 1" />
+        <li v-if="!data.length" class="b-tree-empty" role="presentation">
+            <slot name="empty"> No data </slot>
         </li>
     </ul>
 </template>
@@ -43,7 +33,7 @@ import {
     getDescendantKeys,
     computeCheckState,
     addToChecked,
-    removeFromChecked
+    removeFromChecked,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData, TreeFieldMapping, SelectionMode } from '../../utils/TreeHelpers'
 
@@ -59,56 +49,56 @@ export default defineComponent({
     props: {
         data: {
             type: Array as PropType<TreeNodeData[]>,
-            required: true
+            required: true,
         },
         fields: {
             type: Object as PropType<Partial<TreeFieldMapping>>,
-            default: () => ({})
+            default: () => ({}),
         },
         selectionMode: {
             type: String as PropType<SelectionMode>,
-            default: 'none'
+            default: 'none',
         },
         selected: {
             type: [String, Number, Array] as PropType<string | number | unknown[] | null>,
-            default: null
+            default: null,
         },
         expandedKeys: {
             type: Array as PropType<unknown[]>,
-            default: () => []
+            default: () => [],
         },
         checkedKeys: {
             type: Array as PropType<unknown[]>,
-            default: () => []
+            default: () => [],
         },
         defaultExpandAll: {
             type: Boolean,
-            default: false
+            default: false,
         },
         expandOnClickNode: {
             type: Boolean,
-            default: true
+            default: true,
         },
         lazy: {
             type: Boolean,
-            default: false
+            default: false,
         },
         load: {
             type: Function as PropType<(node: TreeNodeData) => Promise<TreeNodeData[]>>,
-            default: null
+            default: null,
         },
         filter: {
             type: [String, Function] as PropType<string | ((node: TreeNodeData) => boolean)>,
-            default: null
+            default: null,
         },
         size: {
             type: String,
-            default: undefined
+            default: undefined,
         },
         ariaLabel: {
             type: String,
-            default: undefined
-        }
+            default: undefined,
+        },
     },
 
     emits: [
@@ -121,7 +111,7 @@ export default defineComponent({
         'collapse',
         'node-click',
         'load-start',
-        'load-error'
+        'load-error',
     ],
 
     data() {
@@ -131,20 +121,22 @@ export default defineComponent({
                 : ([...this.expandedKeys] as unknown[]),
             internalCheckedKeys: [...this.checkedKeys] as unknown[],
             internalSelected: (this.selectionMode === 'multiple'
-                ? (Array.isArray(this.selected) ? [...this.selected] : [])
+                ? Array.isArray(this.selected)
+                    ? [...this.selected]
+                    : []
                 : (this.selected ?? null)) as unknown,
             focusedKey: null as unknown,
             lazyChildrenCache: {} as Record<string, TreeNodeData[]>,
             loadingKeys: [] as unknown[],
             loadErrorKeys: [] as unknown[],
-            nodeDataMap: {} as Record<string, TreeNodeData>
+            nodeDataMap: {} as Record<string, TreeNodeData>,
         }
     },
 
     computed: {
         resolvedFields(): TreeFieldMapping {
             return mergeFields(this.fields)
-        }
+        },
     },
 
     watch: {
@@ -160,13 +152,13 @@ export default defineComponent({
             } else {
                 this.internalSelected = val
             }
-        }
+        },
     },
 
     methods: {
         resolveKey(item: TreeNodeData, fallbackIdx: number): string | number | symbol {
             const k = getNodeKey(item, this.resolvedFields)
-            return k !== undefined && k !== null ? k as string | number | symbol : fallbackIdx
+            return k !== undefined && k !== null ? (k as string | number | symbol) : fallbackIdx
         },
 
         collectAllKeys(nodes: TreeNodeData[]): unknown[] {
@@ -198,8 +190,12 @@ export default defineComponent({
             } else {
                 this.internalExpandedKeys.push(key)
                 this.$emit('expand', nodeData, key)
-                if (this.lazy && key !== null && key !== undefined &&
-                    !this.lazyChildrenCache[String(key)]) {
+                if (
+                    this.lazy &&
+                    key !== null &&
+                    key !== undefined &&
+                    !this.lazyChildrenCache[String(key)]
+                ) {
                     this.loadNode(key, nodeData)
                 }
             }
@@ -214,7 +210,7 @@ export default defineComponent({
                 const children = await this.load(nodeData)
                 this.lazyChildrenCache = {
                     ...this.lazyChildrenCache,
-                    [String(key)]: children
+                    [String(key)]: children,
                 }
                 this.loadingKeys = this.loadingKeys.filter((k) => k !== key)
                 this.loadErrorKeys = this.loadErrorKeys.filter((k) => k !== key)
@@ -276,9 +272,7 @@ export default defineComponent({
 
         onKeydown(e: KeyboardEvent): void {
             const el = this.$el as HTMLElement
-            const items = Array.from(
-                el.querySelectorAll<HTMLElement>('[role="treeitem"]')
-            )
+            const items = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'))
             if (!items.length) return
 
             const active = document.activeElement as HTMLElement
@@ -353,13 +347,13 @@ export default defineComponent({
             if (nextIdx !== currentIdx) {
                 items[nextIdx].focus()
             }
-        }
+        },
     },
 
     mounted() {
         if (this.defaultExpandAll) {
             this.internalExpandedKeys = this.collectAllKeys(this.data)
         }
-    }
+    },
 })
 </script>

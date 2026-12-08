@@ -29,28 +29,54 @@ export default defineComponent({
                     label: 'src',
                     color: '#3273dc',
                     children: [
-                        { id: '1-1', label: 'components', isLeaf: false, color: '#3273dc',
+                        {
+                            id: '1-1',
+                            label: 'components',
+                            isLeaf: false,
+                            color: '#3273dc',
                             children: [
-                                { id: '1-1-1', label: 'Button.vue', isLeaf: true, icon: 'code-tags', badge: 'Vue' },
-                                { id: '1-1-2', label: 'Input.vue', isLeaf: true, icon: 'code-tags', badge: 'Vue' }
-                            ]
+                                {
+                                    id: '1-1-1',
+                                    label: 'Button.vue',
+                                    isLeaf: true,
+                                    icon: 'code-tags',
+                                    badge: 'Vue',
+                                },
+                                {
+                                    id: '1-1-2',
+                                    label: 'Input.vue',
+                                    isLeaf: true,
+                                    icon: 'code-tags',
+                                    badge: 'Vue',
+                                },
+                            ],
                         },
-                        { id: '1-2', label: 'utils', isLeaf: false, color: '#3273dc',
+                        {
+                            id: '1-2',
+                            label: 'utils',
+                            isLeaf: false,
+                            color: '#3273dc',
                             children: [
-                                { id: '1-2-1', label: 'helpers.ts', isLeaf: true, icon: 'language-typescript', badge: 'TS' }
-                            ]
-                        }
-                    ]
+                                {
+                                    id: '1-2-1',
+                                    label: 'helpers.ts',
+                                    isLeaf: true,
+                                    icon: 'language-typescript',
+                                    badge: 'TS',
+                                },
+                            ],
+                        },
+                    ],
                 },
                 {
                     id: '2',
                     label: 'package.json',
                     isLeaf: true,
                     icon: 'code-json',
-                    color: '#48c774'
-                }
-            ]
+                    color: '#48c774',
+                },
+            ],
         }
-    }
+    },
 })
 </script>

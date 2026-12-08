@@ -51,12 +51,12 @@ export default defineComponent({
         TheSidebar,
         ImproveThis,
         DocsPager,
-        TheCustomizer
+        TheCustomizer,
     },
     data() {
         return {
             menu: [] as PageTree[],
-            meta: {} as Partial<Route>
+            meta: {} as Partial<Route>,
         }
     },
     methods: {
@@ -66,7 +66,7 @@ export default defineComponent({
         },
         scrollTo(hash: string) {
             location.href = hash
-        }
+        },
     },
     mounted() {
         this.$eventHub.on('navigate', this.setMeta)
@@ -78,6 +78,6 @@ export default defineComponent({
 
     beforeUnmount() {
         this.$eventHub.off('navigate', this.setMeta)
-    }
+    },
 })
 </script>

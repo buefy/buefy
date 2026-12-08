@@ -9,8 +9,8 @@ describe('Datetimepicker', () => {
     beforeEach(() => {
         wrapper = shallowMount(Datetimepicker, {
             props: {
-                locale: 'en-US'
-            }
+                locale: 'en-US',
+            },
         })
     })
 
@@ -48,7 +48,7 @@ describe('Datetimepicker', () => {
         const min = new Date(2019, 9, 20, 8, 0, 0, 0)
         const date = new Date(2019, 9, 18, 0, 0, 0, 0)
         await wrapper.setProps({
-            minDatetime: min
+            minDatetime: min,
         })
         wrapper.vm.computedValue = date
         const valueEmitted = wrapper.emitted()['update:modelValue'][0]
@@ -59,7 +59,7 @@ describe('Datetimepicker', () => {
         const max = new Date(2019, 9, 18, 0, 0, 0, 0)
         const date = new Date(2019, 9, 20, 8, 0, 0, 0)
         await wrapper.setProps({
-            maxDatetime: max
+            maxDatetime: max,
         })
         wrapper.vm.computedValue = date
         const valueEmitted = wrapper.emitted()['update:modelValue'][0]
@@ -71,15 +71,15 @@ describe('Datetimepicker', () => {
         wrapper = mount(Datetimepicker, {
             props: {
                 locale: 'en-US',
-                modelValue: datetimeToFormat
-            }
+                modelValue: datetimeToFormat,
+            },
         })
         const datepicker = wrapper.findComponent({ ref: 'datepicker' })
 
         expect(datepicker.vm.formattedValue).toEqual('10/1/2019, 8:30 AM')
 
         await wrapper.setProps({
-            datetimeFormatter: (date) => `${date.getFullYear()}`
+            datetimeFormatter: (date) => `${date.getFullYear()}`,
         })
         expect(datepicker.vm.formattedValue).toEqual('2019')
     })
@@ -89,9 +89,9 @@ describe('Datetimepicker', () => {
             props: {
                 locale: 'en-US',
                 timepicker: {
-                    enableSeconds: true
-                }
-            }
+                    enableSeconds: true,
+                },
+            },
         })
         const datetimeToFormat = new Date(2019, 9, 1, 8, 30, 0, 0)
         const formattedDatetime = wrapper.vm.defaultDatetimeFormatter(datetimeToFormat)
@@ -103,8 +103,8 @@ describe('Datetimepicker', () => {
         wrapper = mount(Datetimepicker, {
             props: {
                 locale: 'en-US',
-                modelValue: date
-            }
+                modelValue: date,
+            },
         })
         await wrapper.vm.$nextTick()
         expect(wrapper.find('input').element.value).toEqual('10/1/2019, 8:30 AM')
@@ -113,8 +113,8 @@ describe('Datetimepicker', () => {
     it('should parse date time', async () => {
         wrapper = mount(Datetimepicker, {
             props: {
-                locale: 'en-US'
-            }
+                locale: 'en-US',
+            },
         })
         const datepicker = wrapper.findComponent({ ref: 'datepicker' })
 
@@ -124,7 +124,7 @@ describe('Datetimepicker', () => {
 
         expectedDatetime = new Date(2019, 9, 1, 9, 30, 0, 0)
         await wrapper.setProps({
-            datetimeParser: () => expectedDatetime
+            datetimeParser: () => expectedDatetime,
         })
         datepicker.vm.onChange('Whatever!')
         expect(datepicker.vm.computedValue).toEqual(expectedDatetime)
@@ -133,12 +133,12 @@ describe('Datetimepicker', () => {
     it('forwards native attributes to the underlying input, like Datepicker does', () => {
         wrapper = mount(Datetimepicker, {
             props: {
-                locale: 'en-US'
+                locale: 'en-US',
             },
             attrs: {
                 id: 'foo',
-                name: 'foo'
-            }
+                name: 'foo',
+            },
         })
 
         expect(wrapper.find('input').attributes('name')).toBe('foo')
@@ -152,12 +152,12 @@ describe('Datetimepicker', () => {
             props: {
                 locale: 'en-US',
                 datepicker: {
-                    name: 'bar'
-                }
+                    name: 'bar',
+                },
             },
             attrs: {
-                name: 'foo'
-            }
+                name: 'foo',
+            },
         })
 
         expect(wrapper.find('input').attributes('name')).toBe('bar')

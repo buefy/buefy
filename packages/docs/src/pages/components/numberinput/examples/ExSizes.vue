@@ -19,5 +19,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BNumberinput } from "buefy";
+import { BField, BNumberinput } from 'buefy'
 </script>

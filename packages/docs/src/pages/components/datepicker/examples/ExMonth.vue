@@ -4,12 +4,11 @@
             type="month"
             placeholder="Click to select..."
             icon="calendar-today"
-            trap-focus
-        >
+            trap-focus>
         </b-datepicker>
     </b-field>
 </template>
 
 <script setup lang="ts">
-import { BDatepicker, BField } from "buefy";
+import { BDatepicker, BField } from 'buefy'
 </script>

@@ -5,14 +5,14 @@
 </template>
 
 <script lang="ts">
-import { BButton } from "buefy";
+import { BButton } from 'buefy'
 
 export default {
     components: { BButton },
     methods: {
         clickMe() {
-            this.$buefy.notification.open("Clicked!!");
+            this.$buefy.notification.open('Clicked!!')
         },
     },
-};
+}
 </script>

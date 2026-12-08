@@ -17,7 +17,7 @@ describe('BTaginput', () => {
 
     it('no display counter when hasCounter property set for false', async () => {
         const wrapper = shallowMount(BTaginput, {
-            props: { maxlength: 100 }
+            props: { maxlength: 100 },
         })
         expect(wrapper.find('small.counter').exists()).toBeTruthy()
 
@@ -29,7 +29,7 @@ describe('BTaginput', () => {
         const value = ['Test Value']
         const closeType = 'is-danger'
         const wrapper = shallowMount(BTaginput, {
-            props: { modelValue: value, closeType }
+            props: { modelValue: value, closeType },
         })
         const Tag = wrapper.findComponent(BTag)
         expect(Tag.attributes('closetype')).toBe(closeType)
@@ -54,12 +54,12 @@ describe('BTaginput', () => {
                 },
                 onSelectFooter: () => {
                     firedFooter = true
-                }
+                },
             },
             slots: {
                 header: '<h1>SLOT HEADER</h1>',
-                footer: '<h1>SLOT FOOTER</h1>'
-            }
+                footer: '<h1>SLOT FOOTER</h1>',
+            },
         })
 
         const $input = wrapper.find('.taginput.control input')
@@ -93,7 +93,7 @@ describe('BTaginput', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
@@ -114,8 +114,8 @@ describe('BTaginput', () => {
             const wrapper = shallowMount(BTaginput, {
                 attrs,
                 props: {
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const root = wrapper.find('div.taginput')

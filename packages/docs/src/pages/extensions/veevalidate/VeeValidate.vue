@@ -1,10 +1,7 @@
 <template>
     <div>
         <div class="buttons">
-            <a
-                class="button"
-                href="https://vee-validate.logaretm.com/v3"
-                target="_blank">
+            <a class="button" href="https://vee-validate.logaretm.com/v3" target="_blank">
                 Website
             </a>
             <a

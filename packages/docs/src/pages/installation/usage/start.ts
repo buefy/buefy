@@ -101,9 +101,11 @@ app.use(Buefy)
 app.mount('#app')
 `
 
-export const materialIcons = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">'
+export const materialIcons =
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">'
 
-export const fontAwesome6 = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">'
+export const fontAwesome6 =
+    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">'
 
 // ── Framework tutorial snippets ───────────────────────────────────────────────
 

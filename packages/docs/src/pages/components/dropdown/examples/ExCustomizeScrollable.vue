@@ -13,12 +13,9 @@
                         :min="50"
                         :max="250"
                         rounded
-                        :disabled="!isScrollable"
-                    >
+                        :disabled="!isScrollable">
                         <template v-for="val in [100, 150, 200]" :key="val">
-                            <b-slider-tick :value="val">{{
-                                val
-                            }}</b-slider-tick>
+                            <b-slider-tick :value="val">{{ val }}</b-slider-tick>
                         </template>
                     </b-slider>
                 </div>
@@ -29,23 +26,20 @@
             :scrollable="isScrollable"
             :max-height="maxHeight"
             v-model="currentMenu"
-            aria-role="list"
-        >
+            aria-role="list">
             <template #trigger>
                 <b-button
                     :label="currentMenu.text"
                     type="is-primary"
                     :icon-left="currentMenu.icon"
-                    icon-right="menu-down"
-                />
+                    icon-right="menu-down" />
             </template>
 
             <b-dropdown-item
                 v-for="(menu, index) in menus"
                 :key="index"
                 :value="menu"
-                aria-role="listitem"
-            >
+                aria-role="listitem">
                 <div class="media">
                     <b-icon class="media-left" :icon="menu.icon"></b-icon>
                     <div class="media-content">
@@ -58,7 +52,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent } from 'vue'
 import {
     BButton,
     BDropdown,
@@ -68,7 +62,7 @@ import {
     BSlider,
     BSliderTick,
     BSwitch,
-} from "buefy";
+} from 'buefy'
 
 export default defineComponent({
     components: {
@@ -85,17 +79,17 @@ export default defineComponent({
         return {
             isScrollable: false,
             maxHeight: 200,
-            currentMenu: { icon: "account-group", text: "People" },
+            currentMenu: { icon: 'account-group', text: 'People' },
             menus: [
-                { icon: "account-group", text: "People" },
-                { icon: "shopping-search", text: "Orders" },
-                { icon: "credit-card-multiple", text: "Payments" },
-                { icon: "dolly", text: "Logistics" },
-                { icon: "clock-check", text: "Jobs" },
-                { icon: "cart-arrow-right", text: "Cart" },
-                { icon: "settings", text: "Configuration" },
+                { icon: 'account-group', text: 'People' },
+                { icon: 'shopping-search', text: 'Orders' },
+                { icon: 'credit-card-multiple', text: 'Payments' },
+                { icon: 'dolly', text: 'Logistics' },
+                { icon: 'clock-check', text: 'Jobs' },
+                { icon: 'cart-arrow-right', text: 'Cart' },
+                { icon: 'settings', text: 'Configuration' },
             ],
-        };
+        }
     },
-});
+})
 </script>

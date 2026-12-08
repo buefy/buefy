@@ -19,8 +19,9 @@ const WrapperComp = {
             <BStepItem value="18" :visible="false"/>
         </BSteps>`,
     components: {
-        BSteps, BStepItem
-    }
+        BSteps,
+        BStepItem,
+    },
 }
 
 describe('BStepItem', () => {
@@ -61,7 +62,7 @@ describe('BStepItem', () => {
         expect(wrapper.vm.transitionName).toBe('slide-next')
     })
 
-    it('doesn\'t mount when it has no parent', () => {
+    it("doesn't mount when it has no parent", () => {
         expect(() => mount(BStepItem)).toThrow(/You should wrap/)
     })
 
@@ -88,8 +89,9 @@ describe('BStepItem', () => {
                         <BStepItem :order="3" />
                     </BSteps>`,
                 components: {
-                    BSteps, BStepItem
-                }
+                    BSteps,
+                    BStepItem,
+                },
             })
             wrapperSteps = wrapper.findComponent<BStepsInstance>({ ref: 'steps' })
             wrapperTestItem = wrapper.findComponent<BStepItemInstance>({ ref: 'testItem' })

@@ -64,5 +64,6 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 - Footer: `Fixes #4251` or `Related to #1234`
 
 Examples:
+
 - `fix(checkbox): generate checkmark SVG with concrete colors (#4251)`
 - `feat(dialog): add promise-based API for async workflows`

@@ -2,8 +2,9 @@
     <div>
         <div class="content">
             <p>
-                Customize Buefy with <strong>Sass</strong> by overriding Bulma variables before importing the framework.
-                This guide covers both modern Sass (with <code>@use</code>) and legacy Sass (with <code>@import</code>) approaches.
+                Customize Buefy with <strong>Sass</strong> by overriding Bulma variables before
+                importing the framework. This guide covers both modern Sass (with <code>@use</code>)
+                and legacy Sass (with <code>@import</code>) approaches.
             </p>
         </div>
 
@@ -15,9 +16,7 @@
                 <h3 class="subtitle">Install Dependencies</h3>
                 <p class="content">Install Buefy and modern Sass:</p>
                 <CodeView code="npm install buefy sass" lang="bash" expanded />
-                <p class="content">
-                    For build tools, you may also need:
-                </p>
+                <p class="content">For build tools, you may also need:</p>
                 <CodeView :code="preformat(packageJsonSetup)" lang="json" expanded />
             </div>
         </div>
@@ -29,7 +28,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Modern Sass with @use (Recommended)</h3>
                 <p class="content">
-                    Use the modern <code>@use</code> directive for better performance and cleaner code:
+                    Use the modern <code>@use</code> directive for better performance and cleaner
+                    code:
                 </p>
                 <CodeView :code="preformat(sass)" lang="scss" expanded />
                 <b-message type="is-info">
@@ -55,14 +55,16 @@
             <div class="media-content">
                 <h3 class="subtitle">Legacy Sass with @import</h3>
                 <p class="content">
-                    If you need to use the legacy <code>@import</code> syntax (not recommended for new projects):
+                    If you need to use the legacy <code>@import</code> syntax (not recommended for
+                    new projects):
                 </p>
                 <CodeView :code="preformat(sassLegacy)" lang="scss" expanded />
                 <b-message type="is-warning">
                     <div class="content">
                         <p>
-                            <b>Note:</b> The <code>@import</code> directive is deprecated and will be removed in Dart Sass 2.0.
-                            Consider migrating to <code>@use</code> for new projects.
+                            <b>Note:</b> The <code>@import</code> directive is deprecated and will
+                            be removed in Dart Sass 2.0. Consider migrating to <code>@use</code> for
+                            new projects.
                         </p>
                     </div>
                 </b-message>
@@ -75,9 +77,7 @@
             </div>
             <div class="media-content">
                 <h3 class="subtitle">Build Tool Configuration</h3>
-                <p class="content">
-                    Configure your build tool to use Dart Sass:
-                </p>
+                <p class="content">Configure your build tool to use Dart Sass:</p>
 
                 <h5 class="title is-5">Vite Configuration</h5>
                 <CodeView :code="preformat(viteConfig)" lang="javascript" expanded />
@@ -93,9 +93,7 @@
             </div>
             <div class="media-content">
                 <h3 class="subtitle">Import and use Buefy</h3>
-                <p class="content">
-                    Import and initialize Buefy in your Vue.js application:
-                </p>
+                <p class="content">Import and initialize Buefy in your Vue.js application:</p>
                 <CodeView :code="preformat(importing)" lang="javascript" expanded />
                 <b-message type="is-success">
                     <div class="content">
@@ -111,22 +109,37 @@
 
         <div class="content">
             <h4 class="title is-4">Available Variables</h4>
-            <p>
-                You can customize these key variables:
-            </p>
+            <p>You can customize these key variables:</p>
             <ul>
-                <li><strong>Colors:</strong> <code>$primary</code>, <code>$link</code>, <code>$info</code>, <code>$success</code>, <code>$warning</code>, <code>$danger</code></li>
-                <li><strong>Typography:</strong> <code>$family-sans-serif</code>, <code>$size-1</code> to <code>$size-7</code></li>
-                <li><strong>Spacing:</strong> <code>$radius</code>, <code>$radius-small</code>, <code>$radius-large</code>, <code>$radius-rounded</code></li>
-                <li><strong>Buefy specific</strong> (set on the <code>buefy/src/scss/buefy</code> <code>@use</code>, not <code>bulma/sass</code>): <code>$speed-slow</code>, <code>$speed-slower</code></li>
+                <li>
+                    <strong>Colors:</strong> <code>$primary</code>, <code>$link</code>,
+                    <code>$info</code>, <code>$success</code>, <code>$warning</code>,
+                    <code>$danger</code>
+                </li>
+                <li>
+                    <strong>Typography:</strong> <code>$family-sans-serif</code>,
+                    <code>$size-1</code> to <code>$size-7</code>
+                </li>
+                <li>
+                    <strong>Spacing:</strong> <code>$radius</code>, <code>$radius-small</code>,
+                    <code>$radius-large</code>, <code>$radius-rounded</code>
+                </li>
+                <li>
+                    <strong>Buefy specific</strong> (set on the <code>buefy/src/scss/buefy</code>
+                    <code>@use</code>, not <code>bulma/sass</code>): <code>$speed-slow</code>,
+                    <code>$speed-slower</code>
+                </li>
             </ul>
 
             <h4 class="title is-4">Learn More</h4>
             <p>
                 For a complete list of Bulma variables, visit the
-                <a href="https://bulma.io/documentation/customize/list-of-sass-variables/" target="_blank" rel="noopener">
-                    Bulma Sass customization documentation
-                </a>.
+                <a
+                    href="https://bulma.io/documentation/customize/list-of-sass-variables/"
+                    target="_blank"
+                    rel="noopener">
+                    Bulma Sass customization documentation </a
+                >.
             </p>
             <p>
                 For CSS Variables approach (no compilation required), see the
@@ -137,12 +150,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent } from 'vue'
 
-import { BMessage } from "buefy";
+import { BMessage } from 'buefy'
 
-import CodeView from "@/components/CodeView.vue";
-import { preformat } from "@/utils";
+import CodeView from '@/components/CodeView.vue'
+import { preformat } from '@/utils'
 
 import {
     importing,
@@ -150,8 +163,8 @@ import {
     sassLegacy,
     packageJsonSetup,
     viteConfig,
-    webpackConfig
-} from "./usage/customization";
+    webpackConfig,
+} from './usage/customization'
 
 export default defineComponent({
     components: {
@@ -166,8 +179,8 @@ export default defineComponent({
             packageJsonSetup,
             viteConfig,
             webpackConfig,
-        };
+        }
     },
     methods: { preformat },
-});
+})
 </script>

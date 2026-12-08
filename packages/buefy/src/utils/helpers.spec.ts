@@ -6,7 +6,7 @@ import {
     matchWithGroups,
     merge,
     removeElement,
-    toCssWidth
+    toCssWidth,
 } from './helpers'
 
 describe('helpers', () => {
@@ -15,13 +15,13 @@ describe('helpers', () => {
             const obj = {
                 val1: 'val1',
                 val2: {
-                    val21: 'val21'
+                    val21: 'val21',
                 },
                 val3: {
                     val31: {
-                        val311: 'val311'
-                    }
-                }
+                        val311: 'val311',
+                    },
+                },
             }
 
             expect(getValueByPath(obj, 'val1')).toBe('val1')
@@ -36,26 +36,21 @@ describe('helpers', () => {
                 id: number
             }
             const obj1 = {
-                id: 1
+                id: 1,
             }
             const obj2 = {
-                id: 2
+                id: 2,
             }
             const obj3 = {
-                id: 3
+                id: 3,
             }
             const obj4 = {
-                id: 4
+                id: 4,
             }
             const obj5 = {
-                id: 5
+                id: 5,
             }
-            const arr = [
-                obj1,
-                obj2,
-                obj3,
-                obj4
-            ]
+            const arr = [obj1, obj2, obj3, obj4]
             const fnc = (obj1: Obj, obj2: Obj) => {
                 return obj1.id === obj2.id
             }
@@ -81,28 +76,34 @@ describe('helpers', () => {
             it('extends objects', () => {
                 const a = { a: 'test' }
                 const b = { b: 'test' }
-                expect(merge<{
-                    a?: string,
-                    b?: string
-                }>(a, b)).toEqual({ a: 'test', b: 'test' })
+                expect(
+                    merge<{
+                        a?: string
+                        b?: string
+                    }>(a, b),
+                ).toEqual({ a: 'test', b: 'test' })
             })
 
             it('extends a property with an object overriding missing', () => {
                 const a = { a: 'test' }
                 const b = { b: { c: 'test' } }
-                expect(merge<{
-                    a?: string,
-                    b?: { c: string }
-                }>(a, b)).toEqual({ a: 'test', b: { c: 'test' } })
+                expect(
+                    merge<{
+                        a?: string
+                        b?: { c: string }
+                    }>(a, b),
+                ).toEqual({ a: 'test', b: { c: 'test' } })
             })
 
             it('replaces a property with an object overriding string', () => {
                 const a = { b: 'whatever', a: 'test' }
                 const b = { b: { c: 'test' } }
-                expect(merge<{
-                    a?: string,
-                    b: string | { c: string }
-                }>(a, b)).toEqual({ a: 'test', b: { c: 'test' } })
+                expect(
+                    merge<{
+                        a?: string
+                        b: string | { c: string }
+                    }>(a, b),
+                ).toEqual({ a: 'test', b: { c: 'test' } })
             })
         })
 
@@ -116,58 +117,66 @@ describe('helpers', () => {
             it('extends objects', () => {
                 const a = { test: { a: 'test' } }
                 const b = { test: { b: 'test' } }
-                expect(merge<{
-                    test: {
-                        a?: string,
-                        b?: string
-                    }
-                }>(a, b, true)).toEqual({ test: { a: 'test', b: 'test' } })
+                expect(
+                    merge<{
+                        test: {
+                            a?: string
+                            b?: string
+                        }
+                    }>(a, b, true),
+                ).toEqual({ test: { a: 'test', b: 'test' } })
             })
 
             it('extends a property with an object', () => {
                 const a = { test: { a: 'test' } }
                 const b = { test: { b: { c: 'test' } } }
-                expect(merge<{
-                    test: {
-                        a?: string,
-                        b?: { c: string }
-                    }
-                }>(a, b, true)).toEqual({ test: { a: 'test', b: { c: 'test' } } })
+                expect(
+                    merge<{
+                        test: {
+                            a?: string
+                            b?: { c: string }
+                        }
+                    }>(a, b, true),
+                ).toEqual({ test: { a: 'test', b: { c: 'test' } } })
             })
 
             it('replaces a property with an object', () => {
                 const a = { test: { b: 'whatever', a: 'test' } }
                 const b = { test: { b: { c: 'test' } } }
-                expect(merge<{
-                    test: {
-                        a?: string,
-                        b: string | { c: string }
-                    }
-                }>(a, b, true)).toEqual({ test: { a: 'test', b: { c: 'test' } } })
+                expect(
+                    merge<{
+                        test: {
+                            a?: string
+                            b: string | { c: string }
+                        }
+                    }>(a, b, true),
+                ).toEqual({ test: { a: 'test', b: { c: 'test' } } })
             })
 
             it('replaces a property with an object with nested partial object', () => {
                 const a = {
                     test: {
                         a: 'test-1',
-                        b: 'whatever'
-                    }
+                        b: 'whatever',
+                    },
                 }
                 const b = {
                     test: {
-                        b: 'test-2'
-                    }
+                        b: 'test-2',
+                    },
                 }
-                expect(merge<{
-                    test: {
-                        a: string,
-                        b: string
-                    }
-                }>(a, b, true)).toEqual({
+                expect(
+                    merge<{
+                        test: {
+                            a: string
+                            b: string
+                        }
+                    }>(a, b, true),
+                ).toEqual({
                     test: {
                         a: 'test-1',
-                        b: 'test-2'
-                    }
+                        b: 'test-2',
+                    },
                 })
             })
         })
@@ -176,7 +185,8 @@ describe('helpers', () => {
     describe('escapeRegExpChars', () => {
         it('escape regex characters', () => {
             const initial = 'All of these should be escaped: \\ ^ $ * + ? . ( ) | { } [ ]'
-            const expected = 'All of these should be escaped: \\\\ \\^ \\$ \\* \\+ \\? \\. \\( \\) \\| \\{ \\} \\[ \\]'
+            const expected =
+                'All of these should be escaped: \\\\ \\^ \\$ \\* \\+ \\? \\. \\( \\) \\| \\{ \\} \\[ \\]'
 
             expect(escapeRegExpChars(null)).toBeNull()
             expect(escapeRegExpChars(initial)).toBe(expected)
@@ -186,21 +196,21 @@ describe('helpers', () => {
     describe('removeElement', () => {
         it('calls remove function from the element if it exists', () => {
             const elm = {
-                remove: vi.fn()
+                remove: vi.fn(),
             }
 
-            removeElement((elm as unknown) as Element)
+            removeElement(elm as unknown as Element)
             expect(elm.remove).toHaveBeenCalled()
         })
 
         it('calls parentNode.removeChild function from the element if it exists', () => {
             const elm = {
                 parentNode: {
-                    removeChild: vi.fn()
-                }
+                    removeChild: vi.fn(),
+                },
             }
 
-            removeElement((elm as unknown) as Element)
+            removeElement(elm as unknown as Element)
             expect(elm.parentNode.removeChild).toHaveBeenCalled()
         })
     })
@@ -228,21 +238,19 @@ describe('helpers', () => {
             const pattern = '((?!=<year>)\\d+)/((?!=<month>)\\d+)/((?!=<day>)\\d+)'
 
             it('should return {year:"2024",month:"02",day:"14"} for "2024/02/14"', () => {
-                expect(matchWithGroups(pattern, '2024/02/14'))
-                    .toEqual({
-                        year: '2024',
-                        month: '02',
-                        day: '14'
-                    })
+                expect(matchWithGroups(pattern, '2024/02/14')).toEqual({
+                    year: '2024',
+                    month: '02',
+                    day: '14',
+                })
             })
 
             it('should return {year:null,month:null,day:null} for "2024-02-14"', () => {
-                expect(matchWithGroups(pattern, '2024-02-14'))
-                    .toEqual({
-                        year: null,
-                        month: null,
-                        day: null
-                    })
+                expect(matchWithGroups(pattern, '2024-02-14')).toEqual({
+                    year: null,
+                    month: null,
+                    day: null,
+                })
             })
         })
 

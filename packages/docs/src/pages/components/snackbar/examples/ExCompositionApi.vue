@@ -1,16 +1,12 @@
 <template>
     <section>
         <div class="buttons">
-            <b-button
-                label="Launch snackbar (default)"
-                size="is-medium"
-                @click="launch"
-            />
+            <b-button label="Launch snackbar (default)" size="is-medium" @click="launch" />
         </div>
     </section>
 </template>
 <script setup>
-import { useSnackbar } from "buefy"
+import { useSnackbar } from 'buefy'
 
 const Snackbar = useSnackbar()
 

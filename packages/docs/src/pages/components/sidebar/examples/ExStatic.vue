@@ -7,62 +7,36 @@
                 :expand-on-hover="expandOnHover"
                 :reduce="reduce"
                 :delay="expandWithDelay ? 500 : null"
-                :modelValue="true"
-            >
+                :modelValue="true">
                 <div class="px-4 py-6">
                     <div class="block">
                         <figure class="image">
                             <img
                                 src="/static/img/buefy-logo.png"
-                                alt="Lightweight UI components for Vue.js based on Bulma"
-                            />
+                                alt="Lightweight UI components for Vue.js based on Bulma" />
                         </figure>
                     </div>
                     <b-menu class="is-custom-mobile">
                         <b-menu-list label="Menu">
-                            <b-menu-item
-                                icon="information-outline"
-                                label="Info"
-                            ></b-menu-item>
-                            <b-menu-item
-                                model-value
-                                expanded
-                                icon="settings"
-                                label="Administrator"
-                            >
-                                <b-menu-item
-                                    icon="account"
-                                    label="Users"
-                                ></b-menu-item>
-                                <b-menu-item
-                                    icon="cellphone-link"
-                                    label="Devices"
-                                ></b-menu-item>
+                            <b-menu-item icon="information-outline" label="Info"></b-menu-item>
+                            <b-menu-item model-value expanded icon="settings" label="Administrator">
+                                <b-menu-item icon="account" label="Users"></b-menu-item>
+                                <b-menu-item icon="cellphone-link" label="Devices"></b-menu-item>
                                 <b-menu-item
                                     icon="cash-multiple"
                                     label="Payments"
-                                    disabled
-                                ></b-menu-item>
+                                    disabled></b-menu-item>
                             </b-menu-item>
                             <b-menu-item icon="account" label="My Account">
-                                <b-menu-item
-                                    icon="account-box"
-                                    label="Account data"
-                                ></b-menu-item>
-                                <b-menu-item
-                                    icon="home-account"
-                                    label="Addresses"
-                                ></b-menu-item>
+                                <b-menu-item icon="account-box" label="Account data"></b-menu-item>
+                                <b-menu-item icon="home-account" label="Addresses"></b-menu-item>
                             </b-menu-item>
                         </b-menu-list>
                         <b-menu-list>
                             <b-menu-item label="Expo" icon="link"></b-menu-item>
                         </b-menu-list>
                         <b-menu-list label="Actions">
-                            <b-menu-item
-                                icon="logout"
-                                label="Logout"
-                            ></b-menu-item>
+                            <b-menu-item icon="logout" label="Logout"></b-menu-item>
                         </b-menu-list>
                     </b-menu>
                 </div>
@@ -76,9 +50,7 @@
                     <b-switch v-model="expandOnHover">Expand on hover</b-switch>
                 </b-field>
                 <b-field>
-                    <b-switch v-model="expandWithDelay"
-                        >Hover with delay</b-switch
-                    >
+                    <b-switch v-model="expandWithDelay">Hover with delay</b-switch>
                 </b-field>
                 <b-field label="Mobile Layout">
                     <b-select v-model="mobile">
@@ -94,16 +66,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import {
-    BField,
-    BMenu,
-    BMenuItem,
-    BMenuList,
-    BSelect,
-    BSidebar,
-    BSwitch,
-} from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BMenu, BMenuItem, BMenuList, BSelect, BSidebar, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -119,11 +83,11 @@ export default defineComponent({
         return {
             expandOnHover: false,
             expandWithDelay: false,
-            mobile: "reduce",
+            mobile: 'reduce',
             reduce: false,
-        };
+        }
     },
-});
+})
 </script>
 
 <style lang="scss">

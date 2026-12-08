@@ -10,7 +10,7 @@ import { registerComponentProgrammatic } from '../../utils/plugins'
 
 export type ToastOpenParams = Omit<ToastProps, 'message'> & {
     // programmatically opened toast can have VNode(s) as the message
-    message?: string | VNode | (string | VNode)[],
+    message?: string | VNode | (string | VNode)[]
     onClose?: () => void
 }
 
@@ -38,7 +38,7 @@ class ToastProgrammatic {
     open(params: string | ToastOpenParams) {
         if (typeof params === 'string') {
             params = {
-                message: params
+                message: params,
             }
         }
 
@@ -51,23 +51,23 @@ class ToastProgrammatic {
         const propsData: ToastProps = {
             position: config.defaultToastPosition || 'is-top',
             message,
-            ...restParams
+            ...restParams,
         }
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
                 return {
-                    toastVNode: null
+                    toastVNode: null,
                 }
             },
             methods: {
                 close() {
                     const toast = getComponentFromVNode(this.toastVNode)
                     if (toast) {
-                        (toast as InstanceType<typeof Toast>).close()
+                        ;(toast as InstanceType<typeof Toast>).close()
                     }
-                }
+                },
             },
             render() {
                 this.toastVNode = createElement(
@@ -85,14 +85,14 @@ class ToastProgrammatic {
                             setTimeout(() => {
                                 vueInstance.unmount()
                             }, 150)
-                        }
+                        },
                     },
-                    slot != null ? { default: () => slot } : undefined
+                    slot != null ? { default: () => slot } : undefined,
                 )
                 // we are interested in `toastVNode.component` but
                 // at this point `toastVNode.component` should be null
                 return this.toastVNode
-            }
+            },
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
@@ -115,12 +115,9 @@ export function useToast() {
 const Plugin = {
     install(Vue: App) {
         registerComponentProgrammatic(Vue, 'toast', new ToastProgrammatic(Vue), toastInjectionKey)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    ToastProgrammatic,
-    Toast as BToast
-}
+export { ToastProgrammatic, Toast as BToast }

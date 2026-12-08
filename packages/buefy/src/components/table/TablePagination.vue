@@ -22,8 +22,7 @@
                     :page-input="pageInput"
                     :order="paginationOrder"
                     :page-input-position="pageInputPosition"
-                    :debounce-page-input="debouncePageInput"
-                />
+                    :debounce-page-input="debouncePageInput" />
             </div>
         </div>
     </div>
@@ -36,7 +35,7 @@ import BPagination from '../pagination/Pagination.vue'
 export default defineComponent({
     name: 'BTablePagination',
     components: {
-        BPagination
+        BPagination,
     },
     props: {
         paginated: Boolean,
@@ -54,33 +53,33 @@ export default defineComponent({
         pageInput: Boolean,
         paginationOrder: String,
         pageInputPosition: String,
-        debouncePageInput: [Number, String]
+        debouncePageInput: [Number, String],
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'page-change': (_page: string | number) => true,
-        'update:currentPage': (_page: string | number) => true
+        'update:currentPage': (_page: string | number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            newCurrentPage: this.currentPage
+            newCurrentPage: this.currentPage,
         }
     },
     watch: {
         currentPage(newVal) {
             this.newCurrentPage = newVal
-        }
+        },
     },
     methods: {
         /*
-        * Paginator change listener.
-        */
+         * Paginator change listener.
+         */
         pageChanged(page: number) {
             this.newCurrentPage = page > 0 ? page : 1
             this.$emit('update:currentPage', this.newCurrentPage)
             this.$emit('page-change', this.newCurrentPage)
-        }
-    }
+        },
+    },
 })
 </script>

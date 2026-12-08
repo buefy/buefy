@@ -27,13 +27,13 @@ npm install buefy
 
 ## Features
 
--   Keep your current Bulma theme / variables easily
--   Supports both [Material Design Icons](https://materialdesignicons.com/) and [FontAwesome](http://fontawesome.io/)
--   Very lightweight with none internal dependencies aside from Vue & Bulma
--   About 88KB min+gzip (with Bulma included)
--   Semantic code output
--   Follows Bulma design and some of the [Material Design UX](https://material.io/)
--   Focus on usability and performance without _over-animating_ stuff
+- Keep your current Bulma theme / variables easily
+- Supports both [Material Design Icons](https://materialdesignicons.com/) and [FontAwesome](http://fontawesome.io/)
+- Very lightweight with none internal dependencies aside from Vue & Bulma
+- About 88KB min+gzip (with Bulma included)
+- Semantic code output
+- Follows Bulma design and some of the [Material Design UX](https://material.io/)
+- Focus on usability and performance without _over-animating_ stuff
 
 ## Documentation
 
@@ -56,26 +56,26 @@ npm install buefy
 Bundle
 
 ```javascript
-import { createApp } from "vue";
-import Buefy from "buefy";
-import "buefy/dist/css/buefy.css";
+import { createApp } from 'vue'
+import Buefy from 'buefy'
+import 'buefy/dist/css/buefy.css'
 
-const app = createApp();
+const app = createApp()
 
-app.use(Buefy);
+app.use(Buefy)
 ```
 
 or Individual Components
 
 ```javascript
-import { createApp } from "vue";
-import { Field, Input } from "buefy";
-import "buefy/dist/css/buefy.css";
+import { createApp } from 'vue'
+import { Field, Input } from 'buefy'
+import 'buefy/dist/css/buefy.css'
 
-const app = createApp();
+const app = createApp()
 
-app.use(Field);
-app.use(Input);
+app.use(Field)
+app.use(Input)
 ```
 
 ### 3 Include Material Design Icons
@@ -83,8 +83,7 @@ app.use(Input);
 ```html
 <link
     rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@mdi/font@5.8.55/css/materialdesignicons.min.css"
-/>
+    href="https://cdn.jsdelivr.net/npm/@mdi/font@5.8.55/css/materialdesignicons.min.css" />
 ```
 
 If you want to customize the icons or the theme, refer to the [customization section on the documentation](https://buefy.org/documentation/customization).
@@ -107,7 +106,7 @@ As a temporary workaround, add the following snippet before initializing Buefy:
 ```html
 <script>
     // we need this tweak because Buefy is not built for browsers
-    window.process = { env: { NODE_ENV: 'production' } };
+    window.process = { env: { NODE_ENV: 'production' } }
 </script>
 ```
 
@@ -192,8 +191,8 @@ Please see the [contributing guidelines](/.github/CONTRIBUTING.md)
 
 Version will follow **v0.Y.Z**, where:
 
--   **Y**: Major (breaking changes)
--   **Z**: Minor or patch
+- **Y**: Major (breaking changes)
+- **Z**: Minor or patch
 
 ## Core Team
 
@@ -239,4 +238,3 @@ This project follows the [all-contributors](https://github.com/all-contributors/
 ## License <a href="https://github.com/buefy/buefy/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/buefy.svg?logo=github" /></a>
 
 Code released under [MIT](https://github.com/buefy/buefy/blob/master/LICENSE) license.
-

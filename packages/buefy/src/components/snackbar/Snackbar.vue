@@ -1,16 +1,12 @@
 <template>
-    <transition
-        :enter-active-class="transition.enter"
-        :leave-active-class="transition.leave"
-    >
+    <transition :enter-active-class="transition.enter" :leave-active-class="transition.leave">
         <div
             v-show="isActive"
             class="snackbar"
-            :class="[type,position]"
+            :class="[type, position]"
             @mouseenter="pause"
             @mouseleave="removePause"
-            :role="actionText ? 'alertdialog' : 'alert'"
-        >
+            :role="actionText ? 'alertdialog' : 'alert'">
             <template v-if="$slots.default">
                 <slot />
             </template>
@@ -18,21 +14,12 @@
                 <!-- eslint-disable-next-line vue/no-v-html -->
                 <div class="text" v-html="message" />
             </template>
-            <div
-                v-if="cancelText"
-                class="action is-light is-cancel"
-                @click="close"
-            >
+            <div v-if="cancelText" class="action is-light is-cancel" @click="close">
                 <button class="button">
                     {{ cancelText }}
                 </button>
             </div>
-            <div
-                v-if="actionText"
-                class="action"
-                @click="action"
-                :class="type"
-            >
+            <div v-if="actionText" class="action" @click="action" :class="type">
                 <button class="button">
                     {{ actionText }}
                 </button>
@@ -54,32 +41,32 @@ const Snackbar = defineComponent({
     props: {
         actionText: {
             type: String,
-            default: 'OK'
+            default: 'OK',
         },
         onAction: {
             type: Function as PropType<() => void>,
-            default: () => {}
+            default: () => {},
         },
         cancelText: {
             type: String,
-            default: null
-        }
+            default: null,
+        },
     },
     data() {
         return {
-            newDuration: this.duration || config.defaultSnackbarDuration
+            newDuration: this.duration || config.defaultSnackbarDuration,
         }
     },
     methods: {
         /*
-        * Click listener.
-        * Call action prop before closing (from Mixin).
-        */
+         * Click listener.
+         * Call action prop before closing (from Mixin).
+         */
         action() {
             this.onAction()
             this.close()
-        }
-    }
+        },
+    },
 })
 
 export type SnackbarProps = ExtractComponentProps<typeof Snackbar>

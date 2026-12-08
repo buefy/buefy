@@ -26,7 +26,7 @@ export type IDatepicker = ComponentPublicInstance<
     {}, // B (raw bindings)
     {}, // D(ata)
     {
-        isTypeMonth: () => boolean,
+        isTypeMonth: () => boolean
         dtf: () => Intl.DateTimeFormat
         dtfMonth: () => Intl.DateTimeFormat
     }, // C(omputed)

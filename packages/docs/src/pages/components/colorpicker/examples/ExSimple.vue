@@ -7,5 +7,5 @@
 </template>
 
 <script setup lang="ts">
-import { BColorpicker, BField } from "buefy";
+import { BColorpicker, BField } from 'buefy'
 </script>

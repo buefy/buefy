@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export default function <This, Args extends any[]> (
+export default function <This, Args extends any[]>(
     func: (this: This, ...args: Args) => unknown,
     wait: number,
-    immediate?: boolean
+    immediate?: boolean,
 ): (this: This, ...args: Args) => void {
     let timeout: ReturnType<typeof setTimeout> | undefined
     return function (this: This, ...args: Args) {

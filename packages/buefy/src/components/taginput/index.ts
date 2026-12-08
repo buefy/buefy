@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Taginput)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Taginput as BTaginput
-}
+export { Taginput as BTaginput }

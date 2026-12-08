@@ -9,7 +9,7 @@ const PM = 'PM'
 
 const component = defineComponent({
     mixins: [TimepickerMixin],
-    template: '<div class="b-component"></div>'
+    template: '<div class="b-component"></div>',
 })
 
 let wrapper: VueWrapper<InstanceType<typeof component>>
@@ -18,7 +18,7 @@ describe('TimepickerMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
     beforeEach(() => {
         wrapper = shallowMount(component, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 

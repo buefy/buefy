@@ -23,16 +23,15 @@
                 placeholder="Type or select a date..."
                 icon="calendar-today"
                 :locale="locale"
-                editable
-            >
+                editable>
             </b-datepicker>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDatepicker, BField, BSelect } from "buefy";
+import { defineComponent } from 'vue'
+import { BDatepicker, BField, BSelect } from 'buefy'
 
 export default {
     components: {
@@ -43,13 +42,13 @@ export default {
     data() {
         return {
             locale: undefined, // Browser locale
-        };
+        }
     },
     computed: {
         sampleFormat() {
-            const dtf = new Intl.DateTimeFormat(this.locale);
-            return dtf.format(new Date(2000, 11, 25, 12));
+            const dtf = new Intl.DateTimeFormat(this.locale)
+            return dtf.format(new Date(2000, 11, 25, 12))
         },
     },
-};
+}
 </script>

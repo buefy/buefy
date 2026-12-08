@@ -11,13 +11,9 @@ const Plugin = {
         registerComponent(Vue, Carousel)
         registerComponent(Vue, CarouselItem)
         registerComponent(Vue, CarouselList)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Carousel as BCarousel,
-    CarouselItem as BCarouselItem,
-    CarouselList as BCarouselList
-}
+export { Carousel as BCarousel, CarouselItem as BCarouselItem, CarouselList as BCarouselList }

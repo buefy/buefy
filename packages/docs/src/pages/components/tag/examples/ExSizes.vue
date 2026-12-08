@@ -34,5 +34,5 @@
 </template>
 
 <script setup lang="ts">
-import { BTag, BTaglist } from "buefy";
+import { BTag, BTaglist } from 'buefy'
 </script>

@@ -58,16 +58,15 @@
                 :first-day-of-week="firstDayOfWeek"
                 :datepicker="{ showWeekNumber }"
                 :timepicker="{ enableSeconds, hourFormat }"
-                horizontal-time-picker
-            >
+                horizontal-time-picker>
             </b-datetimepicker>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDatetimepicker, BField, BSelect, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BDatetimepicker, BField, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -84,12 +83,12 @@ export default defineComponent({
             hourFormat: undefined, // Browser locale
             locale: undefined, // Browser locale
             firstDayOfWeek: undefined, // 0 - Sunday
-        };
+        }
     },
     methods: {
         clearDateTime() {
-            this.selected = null;
+            this.selected = null
         },
     },
-});
+})
 </script>

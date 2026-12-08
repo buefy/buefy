@@ -4,7 +4,7 @@ import {
     h as createElement,
     resolveComponent,
     resolveDirective,
-    withDirectives
+    withDirectives,
 } from 'vue'
 import type { PropType, StyleValue, VNode } from 'vue'
 
@@ -25,55 +25,55 @@ const isFilled = (str?: StyleValue) => !!str
 export default defineComponent({
     name: 'BNavbar',
     components: {
-        NavbarBurger
+        NavbarBurger,
     },
     directives: {
-        clickOutside
+        clickOutside,
     },
     props: {
         type: [String, Object] as PropType<VueClassAttribute>,
         transparent: {
             type: Boolean,
-            default: false
+            default: false,
         },
         fixedTop: {
             type: Boolean,
-            default: false
+            default: false,
         },
         fixedBottom: {
             type: Boolean,
-            default: false
+            default: false,
         },
         modelValue: {
             type: Boolean,
-            default: false
+            default: false,
         },
         centered: {
             type: Boolean,
-            default: false
+            default: false,
         },
         wrapperClass: {
-            type: [String, Array, Object] as PropType<StyleValue>
+            type: [String, Array, Object] as PropType<StyleValue>,
         },
         closeOnClick: {
             type: Boolean,
-            default: true
+            default: true,
         },
         mobileBurger: {
             type: Boolean,
-            default: true
+            default: true,
         },
         spaced: Boolean,
-        shadow: Boolean
+        shadow: Boolean,
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (_value: boolean) => true
+        'update:modelValue': (_value: boolean) => true,
     },
     data() {
         return {
             internalIsActive: this.modelValue,
-            _isNavBar: true // Used internally by NavbarItem
+            _isNavBar: true, // Used internally by NavbarItem
         }
     },
     computed: {
@@ -89,17 +89,17 @@ export default defineComponent({
                     [BODY_CENTERED_CLASS]: this.centered,
                     'is-spaced': this.spaced,
                     'has-shadow': this.shadow,
-                    'is-transparent': this.transparent
-                }
+                    'is-transparent': this.transparent,
+                },
             ]
-        }
+        },
     },
     watch: {
         modelValue: {
             handler(active) {
                 this.internalIsActive = active
             },
-            immediate: true
+            immediate: true,
         },
         fixedTop(isSet) {
             // toggle body class only on update to handle multiple navbar
@@ -108,7 +108,7 @@ export default defineComponent({
         bottomTop(isSet) {
             // toggle body class only on update to handle multiple navbar
             this.setBodyFixedBottomClass(isSet)
-        }
+        },
     },
     methods: {
         toggleActive() {
@@ -137,25 +137,20 @@ export default defineComponent({
         checkIfFixedPropertiesAreColliding() {
             const areColliding = this.fixedTop && this.fixedBottom
             if (areColliding) {
-                throw new Error('You should choose if the BNavbar is fixed bottom or fixed top, but not both')
+                throw new Error(
+                    'You should choose if the BNavbar is fixed bottom or fixed top, but not both',
+                )
             }
         },
         genNavbar() {
-            const navBarSlots = [
-                this.genNavbarBrandNode(),
-                this.genNavbarSlotsNode()
-            ]
+            const navBarSlots = [this.genNavbarBrandNode(), this.genNavbarSlotsNode()]
 
             if (!isFilled(this.wrapperClass)) {
                 return this.genNavbarSlots(navBarSlots)
             }
 
             // It wraps the slots into a div with the provided wrapperClass prop
-            const navWrapper = createElement(
-                'div',
-                { class: this.wrapperClass },
-                navBarSlots
-            )
+            const navWrapper = createElement('div', { class: this.wrapperClass }, navBarSlots)
 
             return this.genNavbarSlots([navWrapper])
         },
@@ -165,44 +160,36 @@ export default defineComponent({
                 {
                     class: ['navbar', this.computedClasses],
                     role: 'navigation',
-                    'aria-label': 'main navigation'
+                    'aria-label': 'main navigation',
                 },
-                slots
+                slots,
             )
-            return withDirectives(vnode, [
-                [resolveDirective('click-outside'), this.closeMenu]
-            ])
+            return withDirectives(vnode, [[resolveDirective('click-outside'), this.closeMenu]])
         },
         genNavbarBrandNode() {
-            const children = this.$slots.brand != null
-                ? [this.$slots.brand(), this.genBurgerNode()]
-                : this.genBurgerNode()
-            return createElement(
-                'div',
-                { class: 'navbar-brand' },
-                children
-            )
+            const children =
+                this.$slots.brand != null
+                    ? [this.$slots.brand(), this.genBurgerNode()]
+                    : this.genBurgerNode()
+            return createElement('div', { class: 'navbar-brand' }, children)
         },
         genBurgerNode() {
             if (this.mobileBurger) {
-                const defaultBurgerNode = createElement(
-                    resolveComponent('navbar-burger'),
-                    {
-                        isOpened: this.isOpened,
-                        onClick: this.toggleActive,
-                        onKeyup: (event: KeyboardEvent) => {
-                            if (event.keyCode !== 13) return
-                            this.toggleActive()
-                        }
-                    }
-                )
+                const defaultBurgerNode = createElement(resolveComponent('navbar-burger'), {
+                    isOpened: this.isOpened,
+                    onClick: this.toggleActive,
+                    onKeyup: (event: KeyboardEvent) => {
+                        if (event.keyCode !== 13) return
+                        this.toggleActive()
+                    },
+                })
 
                 const hasBurgerSlot = !!this.$slots.burger
                 return hasBurgerSlot
                     ? this.$slots.burger!({
-                        isOpened: this.isOpened,
-                        toggleActive: this.toggleActive
-                    })
+                          isOpened: this.isOpened,
+                          toggleActive: this.toggleActive,
+                      })
                     : defaultBurgerNode
             }
         },
@@ -210,19 +197,14 @@ export default defineComponent({
             return createElement(
                 'div',
                 { class: ['navbar-menu', { 'is-active': this.isOpened }] },
-                [
-                    this.genMenuPosition('start'),
-                    this.genMenuPosition('end')
-                ]
+                [this.genMenuPosition('start'), this.genMenuPosition('end')],
             )
         },
         genMenuPosition(positionName: 'start' | 'end') {
             return createElement(
                 'div',
                 { class: `navbar-${positionName}` },
-                this.$slots[positionName] != null
-                    ? this.$slots[positionName]!()
-                    : []
+                this.$slots[positionName] != null ? this.$slots[positionName]!() : [],
             )
         },
         setBodyFixedTopClass(isSet: boolean) {
@@ -248,7 +230,7 @@ export default defineComponent({
                 this.removeBodyClass(BODY_FIXED_BOTTOM_CLASS)
                 this.removeBodyClass(BODY_SPACED_FIXED_BOTTOM_CLASS)
             }
-        }
+        },
     },
     beforeMount() {
         this.fixedTop && this.setBodyFixedTopClass(true)
@@ -256,19 +238,15 @@ export default defineComponent({
     },
     beforeUnmount() {
         if (this.fixedTop) {
-            const className = this.spaced
-                ? BODY_SPACED_FIXED_TOP_CLASS
-                : BODY_FIXED_TOP_CLASS
+            const className = this.spaced ? BODY_SPACED_FIXED_TOP_CLASS : BODY_FIXED_TOP_CLASS
             this.removeBodyClass(className)
         } else if (this.fixedBottom) {
-            const className = this.spaced
-                ? BODY_SPACED_FIXED_BOTTOM_CLASS
-                : BODY_FIXED_BOTTOM_CLASS
+            const className = this.spaced ? BODY_SPACED_FIXED_BOTTOM_CLASS : BODY_FIXED_BOTTOM_CLASS
             this.removeBodyClass(className)
         }
     },
     render() {
         return this.genNavbar()
-    }
+    },
 })
 </script>

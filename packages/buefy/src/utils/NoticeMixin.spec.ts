@@ -9,13 +9,13 @@ describe('NoticeMixin', () => {
 
     const component = defineComponent({
         mixins: [NoticeMixin],
-        template: '<div class="b-component"></div>'
+        template: '<div class="b-component"></div>',
     })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
         wrapper = shallowMount(component, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
@@ -26,11 +26,11 @@ describe('NoticeMixin', () => {
     it('returns correct transition depending on position', async () => {
         const topTransition = {
             enter: 'fadeInDown',
-            leave: 'fadeOut'
+            leave: 'fadeOut',
         }
         const bottomTransition = {
             enter: 'fadeInUp',
-            leave: 'fadeOut'
+            leave: 'fadeOut',
         }
         const expected = [
             ['is-top', topTransition],
@@ -38,7 +38,7 @@ describe('NoticeMixin', () => {
             ['is-top-left', topTransition],
             ['is-bottom', bottomTransition],
             ['is-bottom-right', bottomTransition],
-            ['is-bottom-left', bottomTransition]
+            ['is-bottom-left', bottomTransition],
         ] as const
         for (const [key, value] of expected) {
             await wrapper.setProps({ position: key })

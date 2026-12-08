@@ -25,45 +25,25 @@
 
         <b-field grouped group-multiline>
             <div class="control">
-                <b-tag
-                    type="is-primary"
-                    attached
-                    aria-close-label="Close tag"
-                    closable
-                >
+                <b-tag type="is-primary" attached aria-close-label="Close tag" closable>
                     Technology
                 </b-tag>
             </div>
 
             <div class="control">
-                <b-tag
-                    type="is-primary"
-                    attached
-                    aria-close-label="Close tag"
-                    closable
-                >
+                <b-tag type="is-primary" attached aria-close-label="Close tag" closable>
                     Vuejs
                 </b-tag>
             </div>
 
             <div class="control">
-                <b-tag
-                    type="is-primary"
-                    attached
-                    aria-close-label="Close tag"
-                    closable
-                >
+                <b-tag type="is-primary" attached aria-close-label="Close tag" closable>
                     CSS
                 </b-tag>
             </div>
 
             <div class="control">
-                <b-tag
-                    type="is-primary"
-                    attached
-                    aria-close-label="Close tag"
-                    closable
-                >
+                <b-tag type="is-primary" attached aria-close-label="Close tag" closable>
                     Flexbox
                 </b-tag>
             </div>
@@ -72,8 +52,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BTag, BTaglist } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BTag, BTaglist } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -81,5 +61,5 @@ export default defineComponent({
         BTag,
         BTaglist,
     },
-});
+})
 </script>

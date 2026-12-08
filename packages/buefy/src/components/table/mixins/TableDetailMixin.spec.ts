@@ -6,19 +6,19 @@ import TableDetailMixin from '@components/table/mixins/TableDetailMixin'
 
 const HostComponent = defineComponent({
     mixins: [TableDetailMixin],
-    template: '<div></div>'
+    template: '<div></div>',
 })
 
 describe('TableDetailMixin', () => {
     const data = [
         { id: 1, name: 'Jesse' },
-        { id: 2, name: 'John' }
+        { id: 2, name: 'John' },
     ]
     let wrapper: VueWrapper<InstanceType<typeof HostComponent>>
 
     beforeEach(() => {
         wrapper = shallowMount(HostComponent, {
-            props: { detailed: true, detailKey: 'id' }
+            props: { detailed: true, detailKey: 'id' },
         })
     })
 
