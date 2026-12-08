@@ -18,11 +18,11 @@ $speed-slower: 250ms !default;
 // $label-weight: $weight-semibold !default;
 
 :root {
-  @include cv.register-vars(
-    (
-      "speed-slow": #{$speed-slow},
-      "speed-slower": #{$speed-slower},
-      "label-weight": #{'weight-semibold'}
-    )
-  );
+    @include cv.register-vars(
+        (
+            "speed-slow": #{$speed-slow},
+            "speed-slower": #{$speed-slower},
+            "label-weight": #{"weight-semibold"},
+        )
+    );
 }

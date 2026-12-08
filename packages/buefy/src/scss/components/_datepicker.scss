@@ -8,7 +8,7 @@ $datepicker-background-color: cv.getVar("scheme-main") !default;
 $datepicker-radius: cv.getVar("radius") !default;
 $datepicker-shadow: cv.getVar("shadow") !default;
 $datepicker-header-color: cv.getVar("grey") !default;
-$datepicker-today-border: solid 1px cv.getRgbaVar('primary', 0.5, '', '-rgb') !default;
+$datepicker-today-border: solid 1px cv.getRgbaVar("primary", 0.5, "", "-rgb") !default;
 $datepicker-item-color: cv.getVar("text") !default;
 $datepicker-item-disabled-color: cv.getVar("text-weak") !default;
 $datepicker-item-hover-color: cv.getVar("primary-light-invert") !default;
@@ -17,22 +17,22 @@ $datepicker-item-selected-color: cv.getVar("primary-invert") !default;
 $datepicker-item-selected-background-color: cv.getVar("primary") !default;
 
 .#{iv.$class-prefix}datepicker {
-  
     @include cv.register-vars(
-      (
-        "datepicker-background-color": #{$datepicker-background-color},
-        "datepicker-radius": #{$datepicker-radius},
-        "datepicker-shadow": #{$datepicker-shadow},
-        "datepicker-header-color": #{$datepicker-header-color},
-        "datepicker-today-border": #{$datepicker-today-border},
-        "datepicker-item-color": #{$datepicker-item-color},
-        "datepicker-item-disabled-color": #{$datepicker-item-disabled-color},
-        "datepicker-item-hover-color": #{$datepicker-item-hover-color},
-        "datepicker-item-hover-background-color": #{$datepicker-item-hover-background-color},
-        "datepicker-item-selected-color": #{$datepicker-item-selected-color},
-        "datepicker-item-selected-background-color": #{$datepicker-item-selected-background-color}
-      )
-    )
+        (
+            "datepicker-background-color": #{$datepicker-background-color},
+            "datepicker-radius": #{$datepicker-radius},
+            "datepicker-shadow": #{$datepicker-shadow},
+            "datepicker-header-color": #{$datepicker-header-color},
+            "datepicker-today-border": #{$datepicker-today-border},
+            "datepicker-item-color": #{$datepicker-item-color},
+            "datepicker-item-disabled-color": #{$datepicker-item-disabled-color},
+            "datepicker-item-hover-color": #{$datepicker-item-hover-color},
+            "datepicker-item-hover-background-color": #{$datepicker-item-hover-background-color},
+            "datepicker-item-selected-color": #{$datepicker-item-selected-color},
+            "datepicker-item-selected-background-color":
+                #{$datepicker-item-selected-background-color},
+        )
+    );
 }
 
 .#{iv.$class-prefix}datepicker {
@@ -47,7 +47,8 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
             &.is-focused,
             &:active,
             &.is-active {
-                box-shadow: cv.getVar("input-focus-box-shadow-size") cv.getVar("input-focus-box-shadow-color");
+                box-shadow: cv.getVar("input-focus-box-shadow-size")
+                    cv.getVar("input-focus-box-shadow-color");
             }
         }
     }
@@ -156,7 +157,9 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                         border-top-right-radius: 0;
                     }
                     &.is-within-selected {
-                        background-color: rgb(from $datepicker-item-selected-background-color r g b / 0.5);
+                        background-color: rgb(
+                            from $datepicker-item-selected-background-color r g b / 0.5
+                        );
                         border-radius: 0;
                     }
                     &.is-last-selected {
@@ -179,11 +182,11 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                     &.has-event {
                         position: relative;
                         .events {
-                            bottom: .425rem;
+                            bottom: 0.425rem;
                             display: flex;
                             justify-content: center;
                             left: 0;
-                            padding: 0 .35rem;
+                            padding: 0 0.35rem;
                             position: absolute;
                             width: 100%;
                             .event {
@@ -196,12 +199,12 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                         }
                         &.dots .event {
                             border-radius: 50%;
-                            height: .35em;
-                            margin: 0 .1em;
-                            width: .35em;
+                            height: 0.35em;
+                            margin: 0 0.1em;
+                            width: 0.35em;
                         }
                         &.bars .event {
-                            height: .25em;
+                            height: 0.25em;
                             width: 100%;
                         }
                     }
@@ -228,7 +231,7 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
     &.is-large {
         @include controls.control-large;
     }
-    @media screen and (min-width: iv.$desktop){
+    @media screen and (min-width: iv.$desktop) {
         .footer-horizontal-timepicker {
             border: none;
             padding-left: 10px;
