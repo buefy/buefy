@@ -1,0 +1,607 @@
+{
+  "version": 1,
+  "note": "Fictional sample data for Buefy documentation examples. Free to use in demos and tests. Ratings, votes and maintainer handles are made up.",
+  "count": 60,
+  "results": [
+    {
+      "id": 1,
+      "title": "The First Web Page Tour",
+      "year": 1991,
+      "released": "1991-08-06",
+      "rating": 9.6,
+      "votes": 2925,
+      "summary": "A guided stroll through the plain, link-filled page that started the web.",
+      "maintainer": "@retro.ricky"
+    },
+    {
+      "id": 2,
+      "title": "Dial-up Handshake Remix",
+      "year": 1993,
+      "released": "1993-03-14",
+      "rating": 8.7,
+      "votes": 6901,
+      "summary": "Those screeches and beeps, lovingly remastered for a new generation.",
+      "maintainer": "@pixel.pat"
+    },
+    {
+      "id": 3,
+      "title": "Floppy Disk Retrospective",
+      "year": 1987,
+      "released": "1987-05-20",
+      "rating": 7,
+      "votes": 3555,
+      "summary": "From bendy to rigid: a fond look back at saving work one disk at a time.",
+      "maintainer": "@bulma.bea"
+    },
+    {
+      "id": 4,
+      "title": "The Web Browser Wars Recap",
+      "year": 1997,
+      "released": "1997-10-01",
+      "rating": 10,
+      "votes": 6433,
+      "summary": "Tabs did not exist yet, but the rivalry was already fierce.",
+      "maintainer": "@modem.mo"
+    },
+    {
+      "id": 5,
+      "title": "Hello, Script World",
+      "year": 1995,
+      "released": "1995-12-04",
+      "rating": 4.9,
+      "votes": 387,
+      "summary": "The tiny language that made buttons do things and pages come alive.",
+      "maintainer": "@floppy.fran"
+    },
+    {
+      "id": 6,
+      "title": "Pixel Art Renaissance",
+      "year": 1989,
+      "released": "1989-07-11",
+      "rating": 8.5,
+      "votes": 1646,
+      "summary": "Sixteen colors, endless imagination, and a lot of squinting.",
+      "maintainer": "@cursor.cal"
+    },
+    {
+      "id": 7,
+      "title": "The Modem Light Show",
+      "year": 1994,
+      "released": "1994-02-18",
+      "rating": 6,
+      "votes": 9909,
+      "summary": "Blinking LEDs that told you whether the internet was still there.",
+      "maintainer": "@kernel.kit"
+    },
+    {
+      "id": 8,
+      "title": "CSS Box Model Saga",
+      "year": 1996,
+      "released": "1996-12-17",
+      "rating": 6.4,
+      "votes": 6155,
+      "summary": "Margins, borders, padding and the eternal question of width.",
+      "maintainer": "@byte.bao"
+    },
+    {
+      "id": 9,
+      "title": "Table Layout Nostalgia",
+      "year": 1998,
+      "released": "1998-04-09",
+      "rating": 4.4,
+      "votes": 8442,
+      "summary": "When every website was secretly a spreadsheet with spacer images.",
+      "maintainer": "@script.sam"
+    },
+    {
+      "id": 10,
+      "title": "Guestbook Signing Day",
+      "year": 1999,
+      "released": "1999-06-21",
+      "rating": 5.7,
+      "votes": 885,
+      "summary": "Leave a message, admire the visitor counter, and come back soon.",
+      "maintainer": "@vue.val"
+    },
+    {
+      "id": 11,
+      "title": "The Disk Defrag Marathon",
+      "year": 1995,
+      "released": "1995-08-24",
+      "rating": 6.5,
+      "votes": 483,
+      "summary": "Watching colored blocks shuffle into place was oddly relaxing.",
+      "maintainer": "@tag.tia"
+    },
+    {
+      "id": 12,
+      "title": "Web Ring Road Trip",
+      "year": 1998,
+      "released": "1998-09-15",
+      "rating": 4.1,
+      "votes": 1237,
+      "summary": "Next site, previous site, random site: discovery before search engines.",
+      "maintainer": "@grid.gus"
+    },
+    {
+      "id": 13,
+      "title": "Under Construction GIF Gallery",
+      "year": 1997,
+      "released": "1997-03-30",
+      "rating": 9.2,
+      "votes": 772,
+      "summary": "A tribute to the hard hats and traffic cones of the early web.",
+      "maintainer": "@dial.dee"
+    },
+    {
+      "id": 14,
+      "title": "The Byte Sized Newsletter",
+      "year": 2000,
+      "released": "2000-01-10",
+      "rating": 5.4,
+      "votes": 1048,
+      "summary": "Plain-text email digests that arrived once a week, like clockwork.",
+      "maintainer": "@cache.cy"
+    },
+    {
+      "id": 15,
+      "title": "Script Kiddie Era Revisited",
+      "year": 2001,
+      "released": "2001-05-05",
+      "rating": 5.1,
+      "votes": 1135,
+      "summary": "Copying snippets from forums and hoping they worked on the first try.",
+      "maintainer": "@beta.bo"
+    },
+    {
+      "id": 16,
+      "title": "Flash Intro Skip Button",
+      "year": 2002,
+      "released": "2002-11-12",
+      "rating": 5.7,
+      "votes": 9925,
+      "summary": "An ode to the button everyone was looking for on page load.",
+      "maintainer": "@retro.ricky"
+    },
+    {
+      "id": 17,
+      "title": "Web Standards Awakening",
+      "year": 2003,
+      "released": "2003-04-23",
+      "rating": 8.7,
+      "votes": 5588,
+      "summary": "Developers started validating markup and the browsers slowly followed.",
+      "maintainer": "@pixel.pat"
+    },
+    {
+      "id": 18,
+      "title": "The Disk Image Archive",
+      "year": 2004,
+      "released": "2004-08-02",
+      "rating": 5.8,
+      "votes": 5004,
+      "summary": "Preserving old software one image file at a time.",
+      "maintainer": "@bulma.bea"
+    },
+    {
+      "id": 19,
+      "title": "AJAX Launch Party",
+      "year": 2005,
+      "released": "2005-02-18",
+      "rating": 9,
+      "votes": 772,
+      "summary": "Pages that updated without reloading felt like pure magic.",
+      "maintainer": "@modem.mo"
+    },
+    {
+      "id": 20,
+      "title": "RSS Feed Reader Reunion",
+      "year": 2005,
+      "released": "2005-09-28",
+      "rating": 6.9,
+      "votes": 8718,
+      "summary": "Subscribing to everything and reading it all on Sunday morning.",
+      "maintainer": "@floppy.fran"
+    },
+    {
+      "id": 21,
+      "title": "Web 2.0 Gradient Festival",
+      "year": 2006,
+      "released": "2006-06-06",
+      "rating": 6.3,
+      "votes": 9885,
+      "summary": "Glossy buttons, reflections, and rounded corners everywhere.",
+      "maintainer": "@cursor.cal"
+    },
+    {
+      "id": 22,
+      "title": "The Smartphone Web Moment",
+      "year": 2007,
+      "released": "2007-06-29",
+      "rating": 9.4,
+      "votes": 9176,
+      "summary": "Pinch to zoom changed how everyone thought about layouts.",
+      "maintainer": "@kernel.kit"
+    },
+    {
+      "id": 23,
+      "title": "Responsive Grid Dawn",
+      "year": 2010,
+      "released": "2010-05-25",
+      "rating": 7,
+      "votes": 2669,
+      "summary": "One layout, every screen size, and a lot of media queries.",
+      "maintainer": "@byte.bao"
+    },
+    {
+      "id": 24,
+      "title": "Script Bundling Chronicles",
+      "year": 2012,
+      "released": "2012-03-08",
+      "rating": 8.3,
+      "votes": 9342,
+      "summary": "Concatenate, minify, repeat: the build step became a craft.",
+      "maintainer": "@script.sam"
+    },
+    {
+      "id": 25,
+      "title": "Flexbox Finally Lands",
+      "year": 2013,
+      "released": "2013-10-14",
+      "rating": 4.3,
+      "votes": 3611,
+      "summary": "Vertical centering stopped being a meme overnight.",
+      "maintainer": "@vue.val"
+    },
+    {
+      "id": 26,
+      "title": "Vue Launch Retrospective",
+      "year": 2014,
+      "released": "2014-02-01",
+      "rating": 9.5,
+      "votes": 6201,
+      "summary": "A progressive framework that grew from a side project into a community.",
+      "maintainer": "@tag.tia"
+    },
+    {
+      "id": 27,
+      "title": "Bulma First Column",
+      "year": 2016,
+      "released": "2016-01-24",
+      "rating": 8,
+      "votes": 6772,
+      "summary": "A CSS framework built on flexbox with readable class names.",
+      "maintainer": "@grid.gus"
+    },
+    {
+      "id": 28,
+      "title": "Buefy Early Days",
+      "year": 2017,
+      "released": "2017-03-07",
+      "rating": 9.2,
+      "votes": 2026,
+      "summary": "Lightweight components that brought Bulma styling to Vue apps.",
+      "maintainer": "@dial.dee"
+    },
+    {
+      "id": 29,
+      "title": "Web Components Launch Notes",
+      "year": 2018,
+      "released": "2018-04-03",
+      "rating": 9.8,
+      "votes": 4564,
+      "summary": "Custom elements and shadow DOM finally reached most browsers.",
+      "maintainer": "@cache.cy"
+    },
+    {
+      "id": 30,
+      "title": "CSS Grid Launch Week",
+      "year": 2017,
+      "released": "2017-10-17",
+      "rating": 5.5,
+      "votes": 3145,
+      "summary": "Two-dimensional layouts without hacks, at long last.",
+      "maintainer": "@beta.bo"
+    },
+    {
+      "id": 31,
+      "title": "The Dark Mode Shift",
+      "year": 2019,
+      "released": "2019-09-19",
+      "rating": 4.5,
+      "votes": 2562,
+      "summary": "Everyone rediscovered how nice dark backgrounds look at night.",
+      "maintainer": "@retro.ricky"
+    },
+    {
+      "id": 32,
+      "title": "Vue 3 Composition Launch",
+      "year": 2020,
+      "released": "2020-09-18",
+      "rating": 5.4,
+      "votes": 3872,
+      "summary": "A new way to organize logic arrived, alongside the familiar options.",
+      "maintainer": "@pixel.pat"
+    },
+    {
+      "id": 33,
+      "title": "Disk Space Is Cheap Now",
+      "year": 2009,
+      "released": "2009-03-03",
+      "rating": 5.5,
+      "votes": 4307,
+      "summary": "A reflection on how storage went from precious to plentiful.",
+      "maintainer": "@bulma.bea"
+    },
+    {
+      "id": 34,
+      "title": "The Modem Reset Ritual",
+      "year": 1996,
+      "released": "1996-04-16",
+      "rating": 4.2,
+      "votes": 5502,
+      "summary": "Unplug it, count to ten, and hope for the best.",
+      "maintainer": "@modem.mo"
+    },
+    {
+      "id": 35,
+      "title": "Pixel Perfect Mockups",
+      "year": 2008,
+      "released": "2008-07-22",
+      "rating": 8.4,
+      "votes": 2345,
+      "summary": "Designers and developers negotiating every single pixel.",
+      "maintainer": "@floppy.fran"
+    },
+    {
+      "id": 36,
+      "title": "Script Tag Placement Debate",
+      "year": 2008,
+      "released": "2008-11-30",
+      "rating": 4,
+      "votes": 3370,
+      "summary": "Head or end of body? Developers argued for years.",
+      "maintainer": "@cursor.cal"
+    },
+    {
+      "id": 37,
+      "title": "Web Fonts Launch Moment",
+      "year": 2010,
+      "released": "2010-11-09",
+      "rating": 6.9,
+      "votes": 4255,
+      "summary": "Typography on the web stopped being limited to a handful of fonts.",
+      "maintainer": "@kernel.kit"
+    },
+    {
+      "id": 38,
+      "title": "The Spacer GIF Farewell",
+      "year": 2004,
+      "released": "2004-12-31",
+      "rating": 9.7,
+      "votes": 6801,
+      "summary": "Saying goodbye to the transparent image that held layouts together.",
+      "maintainer": "@byte.bao"
+    },
+    {
+      "id": 39,
+      "title": "Floppy Icon Forever",
+      "year": 2011,
+      "released": "2011-06-15",
+      "rating": 5.9,
+      "votes": 5514,
+      "summary": "The save icon outlived the disk it was modeled on.",
+      "maintainer": "@script.sam"
+    },
+    {
+      "id": 40,
+      "title": "Browser Extension Boom",
+      "year": 2010,
+      "released": "2010-01-25",
+      "rating": 7.7,
+      "votes": 65,
+      "summary": "Small add-ons that turned browsers into personal toolkits.",
+      "maintainer": "@vue.val"
+    },
+    {
+      "id": 41,
+      "title": "Web Accessibility Awakening",
+      "year": 2008,
+      "released": "2008-12-11",
+      "rating": 7.2,
+      "votes": 2639,
+      "summary": "Semantic markup and keyboard navigation moved to the front of the line.",
+      "maintainer": "@tag.tia"
+    },
+    {
+      "id": 42,
+      "title": "The Hamburger Menu Debate",
+      "year": 2014,
+      "released": "2014-05-12",
+      "rating": 4.5,
+      "votes": 3706,
+      "summary": "Three lines that sparked a thousand usability discussions.",
+      "maintainer": "@grid.gus"
+    },
+    {
+      "id": 43,
+      "title": "Bulma Modifier Classes Tour",
+      "year": 2018,
+      "released": "2018-08-29",
+      "rating": 4.1,
+      "votes": 3232,
+      "summary": "is-primary, is-large, is-rounded: modifiers that read like sentences.",
+      "maintainer": "@dial.dee"
+    },
+    {
+      "id": 44,
+      "title": "Buefy Table Turns Async",
+      "year": 2019,
+      "released": "2019-02-14",
+      "rating": 9,
+      "votes": 66,
+      "summary": "Backend pagination and sorting for large data sets.",
+      "maintainer": "@cache.cy"
+    },
+    {
+      "id": 45,
+      "title": "Script Module Launch",
+      "year": 2017,
+      "released": "2017-09-05",
+      "rating": 8.1,
+      "votes": 1984,
+      "summary": "Import and export became native in the browser.",
+      "maintainer": "@beta.bo"
+    },
+    {
+      "id": 46,
+      "title": "Web Assembly Launch Glimpse",
+      "year": 2017,
+      "released": "2017-03-17",
+      "rating": 8.2,
+      "votes": 6761,
+      "summary": "Near-native performance found its way into the browser sandbox.",
+      "maintainer": "@retro.ricky"
+    },
+    {
+      "id": 47,
+      "title": "The Progressive Web App Pitch",
+      "year": 2015,
+      "released": "2015-06-15",
+      "rating": 6.6,
+      "votes": 3639,
+      "summary": "Web apps that installed, worked offline, and felt native.",
+      "maintainer": "@pixel.pat"
+    },
+    {
+      "id": 48,
+      "title": "Disk Quota Exceeded",
+      "year": 2002,
+      "released": "2002-02-02",
+      "rating": 8.2,
+      "votes": 7203,
+      "summary": "Every student remembers the email that arrived the night before a deadline.",
+      "maintainer": "@bulma.bea"
+    },
+    {
+      "id": 49,
+      "title": "Pixel Density Doubling",
+      "year": 2012,
+      "released": "2012-06-11",
+      "rating": 4.5,
+      "votes": 7264,
+      "summary": "Suddenly every image needed a sharper twin.",
+      "maintainer": "@modem.mo"
+    },
+    {
+      "id": 50,
+      "title": "The Modem Upgrade Day",
+      "year": 1998,
+      "released": "1998-01-20",
+      "rating": 9.3,
+      "votes": 6987,
+      "summary": "Faster speeds meant images loaded before you lost interest.",
+      "maintainer": "@floppy.fran"
+    },
+    {
+      "id": 51,
+      "title": "Vue Devtools Launch",
+      "year": 2016,
+      "released": "2016-02-27",
+      "rating": 4.3,
+      "votes": 7927,
+      "summary": "Inspecting component trees made debugging far more pleasant.",
+      "maintainer": "@cursor.cal"
+    },
+    {
+      "id": 52,
+      "title": "Bulma Variables Revamp",
+      "year": 2024,
+      "released": "2024-03-20",
+      "rating": 5.8,
+      "votes": 9834,
+      "summary": "CSS variables brought runtime theming to the framework.",
+      "maintainer": "@kernel.kit"
+    },
+    {
+      "id": 53,
+      "title": "Buefy Next Arrives",
+      "year": 2023,
+      "released": "2023-05-10",
+      "rating": 7.3,
+      "votes": 4778,
+      "summary": "Components rebuilt for the Vue 3 era.",
+      "maintainer": "@byte.bao"
+    },
+    {
+      "id": 54,
+      "title": "Web Vitals Wake-up Call",
+      "year": 2020,
+      "released": "2020-05-05",
+      "rating": 9.5,
+      "votes": 7767,
+      "summary": "Loading speed and layout stability became everyone's business.",
+      "maintainer": "@script.sam"
+    },
+    {
+      "id": 55,
+      "title": "Script Type Checking Rise",
+      "year": 2016,
+      "released": "2016-09-22",
+      "rating": 8.9,
+      "votes": 6941,
+      "summary": "Typed JavaScript went from niche to nearly everywhere.",
+      "maintainer": "@vue.val"
+    },
+    {
+      "id": 56,
+      "title": "The Retro Cursor Collection",
+      "year": 1999,
+      "released": "1999-10-31",
+      "rating": 5.4,
+      "votes": 3093,
+      "summary": "Sparkly trails and animated pointers from a more playful web.",
+      "maintainer": "@tag.tia"
+    },
+    {
+      "id": 57,
+      "title": "Floppy Sound Symphony",
+      "year": 1990,
+      "released": "1990-09-09",
+      "rating": 7.2,
+      "votes": 1348,
+      "summary": "The whirr and click of drives turned into music.",
+      "maintainer": "@grid.gus"
+    },
+    {
+      "id": 58,
+      "title": "Web Forms Glow Up",
+      "year": 2011,
+      "released": "2011-03-14",
+      "rating": 6.9,
+      "votes": 2639,
+      "summary": "New input types brought date pickers and validation to the browser.",
+      "maintainer": "@dial.dee"
+    },
+    {
+      "id": 59,
+      "title": "The Launch Checklist",
+      "year": 2021,
+      "released": "2021-11-11",
+      "rating": 5.2,
+      "votes": 8249,
+      "summary": "Tests, accessibility, performance and a deep breath before shipping.",
+      "maintainer": "@cache.cy"
+    },
+    {
+      "id": 60,
+      "title": "Disk to Cloud Migration",
+      "year": 2013,
+      "released": "2013-04-04",
+      "rating": 4.6,
+      "votes": 6794,
+      "summary": "Files left the desk drawer and moved somewhere far away.",
+      "maintainer": "@beta.bo"
+    }
+  ]
+}

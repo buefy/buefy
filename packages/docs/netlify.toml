@@ -3,3 +3,11 @@
   to = "/"
   status = 200
   force = false
+
+# Public mock API for documentation examples (fictional sample data).
+# CORS is open so the examples also work from StackBlitz and other sites.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=3600"
