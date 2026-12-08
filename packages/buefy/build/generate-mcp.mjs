@@ -72,7 +72,8 @@ function toCell(value) {
         str = str.replace(PRESENTATIONAL_TAGS, ' ')
     } while (str !== previous)
     str = decodeEntities(str).replace(/\s+/g, ' ').trim()
-    return str ? str.replace(/\|/g, '\\|') : '—'
+    // Escape backslashes first so a cell ending in `\` cannot turn the next `|` literal.
+    return str ? str.replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : '—'
 }
 
 /** Name cells are identifiers: drop the code-span backticks. */
