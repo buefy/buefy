@@ -111,7 +111,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import {
@@ -555,8 +555,9 @@ export default defineComponent({
                 return -1
             }
 
-            // First try to find by exact object reference (original behavior)
-            const exactIndex = data.indexOf(this.hovered)
+            // First try to find by object identity, ignoring reactive proxies
+            const hovered = toRaw(this.hovered)
+            const exactIndex = data.findIndex((item) => toRaw(item) === hovered)
             if (exactIndex !== -1) {
                 return exactIndex
             }

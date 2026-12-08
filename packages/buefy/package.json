@@ -40,19 +40,19 @@
     "url": "https://github.com/buefy/buefy/issues"
   },
   "scripts": {
-    "test": "npm run lint && npm run unit:update",
+    "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
     "unit:update": "vitest -u --run",
-    "lint": "eslint src --ext .js,.ts,.vue",
-    "lint:fix": "eslint src --ext .js,.ts,.vue --fix",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
     "type-check": "vue-tsc --noEmit -p tsconfig.test.json --composite false",
     "build": "rimraf dist && npm run build:js && npm run build:scss && npm run build:dts",
     "build:js": "rollup -c && rollup -c --environment MINIFY",
     "build:dts": "rimraf temp-dts && vue-tsc -b tsconfig.types.json --force && api-extractor run --local && node build/augment-dts.mjs",
     "build:scss": "npm run build:scss-buefy && npm run build:scss-buefy-standalone && npm run build:scss-no-reset",
-    "build:scss-buefy": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-bulma-bundle.scss dist/css/buefy.css && node ./build/banner.js < dist/css/buefy.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/buefy.css && cleancss -o dist/css/buefy.min.css dist/css/buefy.css",
-    "build:scss-buefy-standalone": "sass --load-path=../../node_modules --load-path=node_modules src/scss/buefy.scss dist/css/versions/buefy-standalone.css && node ./build/banner.js < dist/css/versions/buefy-standalone.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-standalone.css && cleancss -o dist/css/versions/buefy-standalone.min.css dist/css/versions/buefy-standalone.css",
-    "build:scss-no-reset": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-no-reset.scss dist/css/versions/buefy-no-reset.css && node ./build/banner.js < dist/css/versions/buefy-no-reset.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-no-reset.css && cleancss -o dist/css/versions/buefy-no-reset.min.css dist/css/versions/buefy-no-reset.css",
+    "build:scss-buefy": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-bulma-bundle.scss dist/css/buefy.css && node ./build/banner.js < dist/css/buefy.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/buefy.css && node ./build/minify-css.mjs dist/css/buefy.css dist/css/buefy.min.css",
+    "build:scss-buefy-standalone": "sass --load-path=../../node_modules --load-path=node_modules src/scss/buefy.scss dist/css/versions/buefy-standalone.css && node ./build/banner.js < dist/css/versions/buefy-standalone.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-standalone.css && node ./build/minify-css.mjs dist/css/versions/buefy-standalone.css dist/css/versions/buefy-standalone.min.css",
+    "build:scss-no-reset": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-no-reset.scss dist/css/versions/buefy-no-reset.css && node ./build/banner.js < dist/css/versions/buefy-no-reset.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-no-reset.css && node ./build/minify-css.mjs dist/css/versions/buefy-no-reset.css dist/css/versions/buefy-no-reset.min.css",
     "vetur": "node -r esm build/vetur.js",
     "generate:mcp": "node build/generate-mcp.mjs"
   },
@@ -65,20 +65,20 @@
   "devDependencies": {
     "@babel/plugin-transform-runtime": "^7.26.9",
     "@babel/preset-env": "^7.29.5",
-    "@microsoft/api-extractor": "^7.50.0",
+    "@microsoft/api-extractor": "^7.60.2",
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^28.0.2",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "@rollup/plugin-terser": "^1.0.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@types/jsdom": "^21.1.7",
-    "@vue/test-utils": "^2.4.6",
-    "clean-css-cli": "^5.6.2",
+    "@vue/test-utils": "^2.6.0",
+    "clean-css": "^5.3.3",
     "esbuild": "^0.28.1",
     "esm": "^3.2.25",
     "jsdom": "^26.0.0",
-    "rimraf": "^6.1.3",
+    "rimraf": "^6.1.4",
     "rollup-plugin-esbuild": "^6.1.0",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.12"
   }
 }

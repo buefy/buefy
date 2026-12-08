@@ -12,7 +12,7 @@ export const Sorted = sorted
 
 export type FeatureFlags = 0 | typeof Items | typeof Sorted
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 // conditional data fields of ProviderParentMixin
 export type ProviderParentMixinData<
     Flags extends FeatureFlags,
@@ -49,7 +49,7 @@ export type ProviderParentMixin<
     ProviderParentMixinComputed<Flags, Child>, // C(computed)
     ProviderParentMixinMethods<Flags, Child> // M(ethods)
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export default <
     Flags extends FeatureFlags = FeatureFlags,

@@ -184,6 +184,41 @@ describe('BTable', () => {
             expect(rows[0].classes()).toContain('is-selected')
         })
 
+        describe('raw selected row vs reactive visible rows', () => {
+            beforeEach(async () => {
+                // paginating makes visibleData a plain slice of reactive rows, whose indexOf
+                // (unlike a reactive array's) does not fall back to raw-object matching
+                await wrapper.setProps({ selected: data[2], focusable: true, paginated: true, perPage: 4 })
+            })
+
+            it('holds reactive visible rows while selected is the raw object', () => {
+                expect(wrapper.vm.visibleData[2]).not.toBe(data[2])
+                expect(toRaw(wrapper.vm.visibleData[2])).toBe(data[2])
+            })
+
+            const lastSelected = () => {
+                const emitted = wrapper.emitted('update:selected')!
+                return toRaw(emitted[emitted.length - 1][0])
+            }
+
+            it('selects the next row on ArrowDown', async () => {
+                await wrapper.find('table').trigger('keydown', { key: 'ArrowDown' })
+                expect(lastSelected()).toBe(data[3])
+            })
+
+            it('selects the previous row on ArrowUp', async () => {
+                await wrapper.find('table').trigger('keydown', { key: 'ArrowUp' })
+                expect(lastSelected()).toBe(data[1])
+            })
+
+            it('only emits click when the selected row is clicked again', async () => {
+                await wrapper.findAll('tbody tr')[2].trigger('click')
+                expect(wrapper.emitted('click')).toHaveLength(1)
+                expect(wrapper.emitted('select')).toBeUndefined()
+                expect(wrapper.emitted('update:selected')).toBeUndefined()
+            })
+        })
+
         it('target data and key match', async () => {
             await wrapper.setProps({
                 selected: data[1],

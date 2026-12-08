@@ -11,7 +11,7 @@ export const Optional = optional
 
 export type FeatureFlags = 0 | typeof Sorted | typeof Optional
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 // conditional props of InjectedChildMixin
 export type InjectedChildMixinPropOptions<
     Flags extends FeatureFlags,
@@ -64,7 +64,7 @@ type InjectedChildMixinInstance<
     InjectedChildMixinComputed<Flags>, // C(omputed)
     {} // M(ethods). arbitrary field is mapped to a Function if omitted.
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export default <
     Flags extends FeatureFlags = FeatureFlags,

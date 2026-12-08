@@ -1,6 +1,19 @@
 import { shallowRef } from 'vue'
 import type { ShallowRef } from 'vue'
 
+// Removes HTML tags from a string, for plain-text contexts like meta tags or search results.
+//
+// Repeats until nothing changes so that fragments such as `<scr<b>ipt>` cannot
+// reassemble into a tag after a single pass.
+export function stripHtmlTags(html: string): string {
+    let previous
+    do {
+        previous = html
+        html = html.replace(/<[^>]*>/g, '')
+    } while (html !== previous)
+    return html
+}
+
 export function preformat(text?: string): string | undefined {
     if (!text) return
 
@@ -25,7 +38,6 @@ export function preformat(text?: string): string | undefined {
 export function shallowFields<T >(
     fields: { [K in keyof T]: T[K] }
 ): { [K in keyof T]: ShallowRef<T[K]> } {
-    // eslint-disable-next-line no-use-before-define
     const shallow = {} as { [K in keyof T]: ShallowRef<T[K]> }
     for (const key in fields) {
         shallow[key] = shallowRef(fields[key])

@@ -1,7 +1,7 @@
 import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 export type IMenuItem = ComponentPublicInstance<
     {}, // P(rops)
     {}, // B (raw bindings)
@@ -45,7 +45,7 @@ export type MenuItemContainer = Omit<ComponentPublicInstance<
     // injected field
     parent?: unknown
 }
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export default defineComponent({
     provide() {

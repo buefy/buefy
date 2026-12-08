@@ -18,7 +18,7 @@ export type ToastOpenParams = Omit<ToastProps, 'message'> & {
 //
 // ESLint does not like `{}` as a type but allowed here to make them look
 // similar to Vue's definition.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type ToastProgrammaticInstance = ComponentPublicInstance<
     {}, // P
     {}, // B
@@ -26,7 +26,7 @@ type ToastProgrammaticInstance = ComponentPublicInstance<
     {}, // C
     { close: () => void } // M
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 class ToastProgrammatic {
     private app: App | undefined

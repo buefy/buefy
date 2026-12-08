@@ -13,7 +13,7 @@ export type LoadingOpenParams = Omit<LoadingProps, 'programmatic'>
 //
 // ESLint does not like `{}` as a type but allowed here to make them look
 // similar to Vue's definition: https://github.com/vuejs/core/blob/fbc0c42bcf6dea5a6ae664223fa19d4375ca39f0/packages/runtime-core/src/componentPublicInstance.ts#L290-L305.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type LoadingProgrammaticInstance = ComponentPublicInstance<
     {}, // P
     {}, // B
@@ -21,7 +21,7 @@ type LoadingProgrammaticInstance = ComponentPublicInstance<
     {}, // C
     { close: () => void } // M
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 class LoadingProgrammatic {
     private app: App | undefined
