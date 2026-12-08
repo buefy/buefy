@@ -11,12 +11,15 @@ on:
             - dev
             - main
 
+permissions:
+    contents: read
+
 jobs:
     verify:
         strategy:
             matrix:
                 os: [ubuntu-latest, windows-latest, macos-latest]
-                node-version: [20, 22, 24]
+                node-version: [22, 24]
 
         runs-on: ${{ matrix.os }}
 
@@ -54,7 +57,7 @@ jobs:
         strategy:
             matrix:
                 os: [ubuntu-latest, windows-latest, macos-latest]
-                node-version: [20, 22, 24]
+                node-version: [22, 24]
 
         runs-on: ${{ matrix.os }}
 

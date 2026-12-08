@@ -1,5 +1,14 @@
 # packages/buefy
 
+## How the library fits together
+
+- `src/index.ts` is the entry point. Its default export is the full `Buefy` plugin, which calls `setOptions()` to merge user options into the global config (`src/utils/config.ts`) and then `Vue.use()`s every plugin listed in `src/components/index.ts`. It also re-exports every component, the programmatic APIs, and the helpers.
+- **A new component must be added to `src/components/index.ts`** (import and `export *`). If you skip this, it won't be in the full bundle or the named exports.
+- Programmatic components (dialog, loading, modal, notification, snackbar, toast, and config) expose both `XProgrammatic` and a `useX()` composable from their `index.ts`. They're registered through `registerComponentProgrammatic` in `src/utils/plugins.ts`. Look at an existing one before you add one.
+- Components read their defaults from the global config (e.g. `config.defaultXxx`). A new configurable default needs a new field in `BuefyConfig`.
+- Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
+- `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
+
 ## Component structure
 
 Each component lives in its own folder under `src/components/`:

@@ -12,7 +12,6 @@ export default defineComponent({
         size: String
     },
     emits: {
-        // eslint-disable-next-line max-len
         // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
         'update:modelValue': (value: any) => true
     },

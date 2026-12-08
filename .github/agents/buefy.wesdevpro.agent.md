@@ -118,7 +118,7 @@ For npm lint commands, prefer auto-fix first when available, then verify with th
 
 **Test Step:**
 
-- `npm run unit` — Full test suite after build completes
+- `npm run unit` — Full test suite (runs against `src/`; does not need the build)
 
 If environment limits prevent full execution, clearly state:
 

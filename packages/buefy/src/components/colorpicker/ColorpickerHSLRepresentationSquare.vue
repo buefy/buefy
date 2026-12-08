@@ -330,7 +330,7 @@ export default defineComponent({
             event.stopPropagation()
 
             const touches = (event as TouchEvent).touches
-            let [mouseX, mouseY] = [0, 0]
+            let mouseX: number, mouseY: number
             if (typeof touches !== 'undefined' && touches.length) {
                 [mouseX, mouseY] = [touches[0].clientX, touches[0].clientY]
             } else {

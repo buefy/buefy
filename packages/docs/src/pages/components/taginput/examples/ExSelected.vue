@@ -26,7 +26,7 @@
                         closable
                         @close="
                             ($refs.taginput as BTaginputInstance).removeTag(
-                                index,
+                                index as number,
                                 $event
                             )
                         "

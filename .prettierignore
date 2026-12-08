@@ -1,0 +1,9 @@
+# generated or vendored files
+CHANGELOG.md
+package-lock.json
+mcp.txt
+**/dist/
+**/temp-dts/
+**/__snapshots__/
+packages/buefy/src/types/
+packages/docs/public/
