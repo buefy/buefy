@@ -9,6 +9,8 @@
 
 ### Chores & Dependency Updates (docs)
 
+- [#4377](https://github.com/buefy/buefy/issues/4377) Replace the TMDB-backed Autocomplete and Table async examples with Buefy's public mock API (`https://buefy.org/api/v1/throwbacks.json`, fictional sample data), removing a hardcoded API key flagged by security scanners; the examples now also work in StackBlitz.
+- Fix a mistyped `picsum.photos` URL in the Carousel example and docs links pointing at the removed `dev` branch.
 - Fix the `BTable` searchable example using a non-existent `column.id` as its `v-for` key, and tighten types in the `BTaginput` selected-tags and Cleave.js format examples for vue-tsc 3.
 - Bump `axios` to `^1.20.0`, `vite` to `^6.4.6` and `npm-run-all2` to `^9.1.0`.
 - Strip HTML from route subtitles, search results and customizer labels with a shared helper that repeats until no tags remain, so nested fragments cannot reassemble into a tag.

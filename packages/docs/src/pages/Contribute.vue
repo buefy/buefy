@@ -8,7 +8,7 @@
         <p>
             <a
                 class="button is-primary"
-                href="https://github.com/buefy/buefy/blob/dev/.github/CONTRIBUTING.md"
+                href="https://github.com/buefy/buefy/blob/main/.github/CONTRIBUTING.md"
                 target="_blank"
                 rel="noopener noreferrer">
                 Read the contributing guide on GitHub
