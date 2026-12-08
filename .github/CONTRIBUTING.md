@@ -251,7 +251,7 @@ Publishing to npm happens automatically via the `Publish buefy to NPM` GitHub Ac
 To cut a release:
 
 1. Bump the `version` field in the root `package.json`, `packages/buefy/package.json`, and `packages/docs/package.json` to the same value.
-2. Regenerate `mcp.txt` with `npm -w buefy run generate:mcp` and commit it with the version bump. Its header carries the version, so CI (`npm -w buefy run test:mcp`) fails until it is regenerated.
+2. Regenerate `mcp.txt` and `mcp-examples.json` with `npm -w buefy run generate:mcp` and commit them with the version bump. Both files carry the version, so CI (`npm -w buefy run test:mcp`) fails until it is regenerated.
 3. Finalize the entry for this version in [`CHANGELOG.md`](../CHANGELOG.md). Maintainers may already have added it in earlier PRs. Make sure the heading and compare link match the new version, and that it covers everything merged since the last release.
 4. Merge these changes into `main`.
 5. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.

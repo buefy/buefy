@@ -1,11 +1,15 @@
-// Generates mcp.txt: an LLM-oriented Markdown reference of every Buefy component,
-// built from the docs API files (packages/docs/src/pages/components/<name>/api/<name>.ts).
+// Generates the LLM-oriented references used by buefy-mcp and other AI tools:
 //
-//   node build/generate-mcp.mjs          write mcp.txt if it changed
-//   node build/generate-mcp.mjs --check  exit 1 if mcp.txt is out of date
+// - mcp.txt: Markdown reference of every Buefy component, built from the docs API files
+//   (packages/docs/src/pages/components/<name>/api/<name>.ts)
+// - mcp-examples.json: the verbatim source of every example shown on the docs pages,
+//   in page order, with the title the page gives it
+//
+//   node build/generate-mcp.mjs          write the files that changed
+//   node build/generate-mcp.mjs --check  exit 1 if either file is out of date
 //
 // The output is deterministic (sorted inputs, no timestamps, LF line endings) so the
-// committed file can be checked in CI and consumers can checksum it.
+// committed files can be checked in CI and consumers can checksum them.
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as vm from 'node:vm'
@@ -18,6 +22,7 @@ const docsDir = path.resolve(repoRoot, 'packages/docs')
 const componentsDir = path.join(docsDir, 'src/pages/components')
 const libComponentsDir = path.join(pkgBuefyDir, 'src/components')
 const outputPath = path.join(repoRoot, 'mcp.txt')
+const examplesPath = path.join(repoRoot, 'mcp-examples.json')
 
 const checkOnly = process.argv.includes('--check')
 
@@ -182,6 +187,57 @@ function renderSection(section, componentName, lines) {
     }
 }
 
+/**
+ * Reads the examples of a docs page in the order it shows them. Each
+ * `<Example :code="ExFooCode" title="...">` is matched to its
+ * `import ExFooCode from './examples/ExFoo.vue?raw'`. An example without a `:code`
+ * binding takes its source from a `<CodeView :code="preformat(foo)">` in its body.
+ */
+function collectExamples(pageFile, componentName) {
+    const page = fs.readFileSync(pageFile, 'utf-8').replace(/\r\n/g, '\n')
+    const pageDir = path.dirname(pageFile)
+    const rawImports = new Map()
+    for (const match of page.matchAll(/^\s*import\s+(\w+)\s+from\s+['"]([^'"]+)\?raw['"]/gm)) {
+        rawImports.set(match[1], match[2])
+    }
+
+    const examples = []
+    const ids = new Set()
+    for (const match of page.matchAll(/<Example\b([^>]*?)(\/?)>/g)) {
+        const attrs = match[1]
+        const selfClosing = match[2] === '/'
+        const bodyEnd = selfClosing ? -1 : page.indexOf('</Example>', match.index)
+        const body = bodyEnd === -1 ? '' : page.slice(match.index + match[0].length, bodyEnd)
+        const codeRef =
+            attrs.match(/:code="(\w+)"/)?.[1] ??
+            body.match(/<CodeView\b[^>]*:code="preformat\((\w+)\)"/)?.[1]
+        if (!codeRef) fail(`${componentName}: <Example> without a :code binding in ${pageFile}`)
+        const importPath = rawImports.get(codeRef)
+        if (!importPath) fail(`${componentName}: cannot resolve example source ${codeRef}`)
+
+        const sourceFile = path.resolve(pageDir, importPath)
+        if (!fs.existsSync(sourceFile)) {
+            fail(`${componentName}: missing example file ${path.relative(repoRoot, sourceFile)}`)
+        }
+        const id = path
+            .basename(sourceFile, path.extname(sourceFile))
+            .replace(/^Ex/, '')
+            .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+            .toLowerCase()
+        if (ids.has(id)) fail(`${componentName}: duplicate example id ${id}`)
+        ids.add(id)
+
+        const title = attrs.match(/(?:^|\s)title="([^"]*)"/)?.[1]
+        examples.push({
+            id,
+            title: title ? decodeEntities(title) : null,
+            file: path.relative(repoRoot, sourceFile).split(path.sep).join('/'),
+            code: fs.readFileSync(sourceFile, 'utf-8').replace(/\r\n/g, '\n').replace(/\s+$/, '\n'),
+        })
+    }
+    return examples
+}
+
 const routes = JSON.parse(fs.readFileSync(path.join(docsDir, 'src/data/routes.json'), 'utf-8'))
 const { version } = JSON.parse(fs.readFileSync(path.join(pkgBuefyDir, 'package.json'), 'utf-8'))
 const exported = readExportedComponentNames()
@@ -245,6 +301,7 @@ lines.push('')
 lines.push('## Components')
 lines.push('')
 
+const examplesByComponent = {}
 const headings = new Set()
 function pushHeading(level, name) {
     if (headings.has(name)) fail(`duplicate component heading ${name}`)
@@ -281,19 +338,37 @@ for (const dir of componentDirs) {
         lines.push('')
         renderSection(section, name, lines)
     }
+
+    if (!route.githubPath) fail(`missing githubPath for documentation/${dir} in routes.json`)
+    const examples = collectExamples(path.join(docsDir, 'src', route.githubPath), parentName)
+    if (examples.length > 0) examplesByComponent[parentName] = examples
 }
 
-const output = lines.join('\n').replace(/\n+$/, '') + '\n'
-const current = fs.existsSync(outputPath) ? fs.readFileSync(outputPath, 'utf-8') : null
+const outputs = [
+    { file: outputPath, content: lines.join('\n').replace(/\n+$/, '') + '\n' },
+    {
+        file: examplesPath,
+        content: JSON.stringify({ version, components: examplesByComponent }, null, 2) + '\n',
+    },
+]
+const exampleCount = Object.values(examplesByComponent).reduce((n, list) => n + list.length, 0)
+const summary = `${headings.size} components, ${exampleCount} examples`
 
-if (checkOnly) {
-    if (current !== output) {
-        fail('mcp.txt is out of date. Run `npm run generate:mcp` in packages/buefy and commit it.')
+let stale = false
+for (const { file, content } of outputs) {
+    const name = path.basename(file)
+    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : null
+    if (current === content) continue
+    if (checkOnly) {
+        console.error(`generate-mcp: ${name} is out of date`)
+        stale = true
+    } else {
+        fs.writeFileSync(file, content, 'utf-8')
+        console.log(`Generated ${name} (${content.length} bytes)`)
     }
-    console.log(`mcp.txt is up to date (${headings.size} components).`)
-} else if (current === output) {
-    console.log(`mcp.txt unchanged (${headings.size} components).`)
-} else {
-    fs.writeFileSync(outputPath, output, 'utf-8')
-    console.log(`Generated mcp.txt (${output.length} bytes, ${headings.size} components)`)
 }
+
+if (stale) {
+    fail('run `npm run generate:mcp` in packages/buefy and commit the result')
+}
+console.log(checkOnly ? `MCP files are up to date (${summary}).` : `Done (${summary}).`)

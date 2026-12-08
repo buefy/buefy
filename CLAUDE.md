@@ -36,7 +36,7 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 
 ### Generated files
 
-- `mcp.txt` (repo root) is generated from the docs `api/*.ts` tables by `npm run generate:mcp` (in `packages/buefy/`). Don't edit it by hand. Regenerate it after changing a component's public API and when bumping the version; CI runs `npm -w buefy run test:mcp` to check it is current.
+- `mcp.txt` and `mcp-examples.json` (repo root) are generated from the docs `api/*.ts` tables and example pages by `npm run generate:mcp` (in `packages/buefy/`). Don't edit them by hand. Regenerate them after changing a component's public API or examples and when bumping the version; CI runs `npm -w buefy run test:mcp` to check it is current.
 - `dist/` and `temp-dts/` are build output. Never commit them.
 
 ## PR rules
