@@ -7,10 +7,10 @@ $floating-in-height: 3.25em !default;
 
 .#{iv.$class-prefix}field {
     @include cv.register-vars(
-    (
-        "floating-in-height": #{$floating-in-height},
-    )
-    )
+        (
+            "floating-in-height": #{$floating-in-height},
+        )
+    );
 }
 
 .#{iv.$class-prefix}field {
@@ -32,23 +32,23 @@ $floating-in-height: 3.25em !default;
             .button,
             .input,
             .select select {
-                border-start-start-radius: cv.getVar('input-radius');
-                border-end-start-radius: cv.getVar('input-radius');
+                border-start-start-radius: cv.getVar("input-radius");
+                border-end-start-radius: cv.getVar("input-radius");
             }
         }
         &:last-child .control {
             .button,
             .input,
             .select select {
-                border-start-end-radius: cv.getVar('input-radius');
-                border-end-end-radius: cv.getVar('input-radius');
+                border-start-end-radius: cv.getVar("input-radius");
+                border-end-end-radius: cv.getVar("input-radius");
             }
         }
         .control {
             .button,
             .input,
             .select select {
-                border-radius: 0
+                border-radius: 0;
             }
         }
     }
@@ -92,7 +92,7 @@ $floating-in-height: 3.25em !default;
         .label {
             position: absolute;
             inset-inline-start: 1em;
-            font-size: calc(#{cv.getVar('size-normal')} * 0.75);
+            font-size: calc(#{cv.getVar("size-normal")} * 0.75);
             background-color: transparent;
             z-index: 5;
             white-space: nowrap;
@@ -101,13 +101,13 @@ $floating-in-height: 3.25em !default;
             overflow: hidden;
 
             &.is-small {
-                font-size: calc(#{cv.getVar('size-small')} * 0.75);
+                font-size: calc(#{cv.getVar("size-small")} * 0.75);
             }
             &.is-medium {
-                font-size: calc(#{cv.getVar('size-medium')} * 0.75);
+                font-size: calc(#{cv.getVar("size-medium")} * 0.75);
             }
             &.is-large {
-                font-size: calc(#{cv.getVar('size-large')} * 0.75);
+                font-size: calc(#{cv.getVar("size-large")} * 0.75);
             }
         }
         .taginput .counter {
@@ -121,8 +121,8 @@ $floating-in-height: 3.25em !default;
                     .button,
                     .input,
                     .select select {
-                        border-start-start-radius: cv.getVar('input-radius');
-                        border-end-start-radius: cv.getVar('input-radius');
+                        border-start-start-radius: cv.getVar("input-radius");
+                        border-end-start-radius: cv.getVar("input-radius");
                     }
                 }
             }
@@ -135,14 +135,14 @@ $floating-in-height: 3.25em !default;
             padding-inline-start: 0.125em;
             padding-inline-end: 0.125em;
             &:before {
-                content: '';
+                content: "";
                 display: block;
                 position: absolute;
                 top: 0.775em;
                 inset-inline-start: 0;
                 inset-inline-end: 0;
                 height: 0.375em;
-                background-color: cv.getVar('input-background-color');
+                background-color: cv.getVar("input-background-color");
                 z-index: -1;
             }
         }
@@ -155,26 +155,36 @@ $floating-in-height: 3.25em !default;
             top: 0.25em;
 
             + .control {
-                &.datepicker, &.timepicker {
+                &.datepicker,
+                &.timepicker {
                     .input {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar("floating-in-height")} * 0.5 -
+                                (#{cv.getVar("size-large")} * 0.75) * 0.5
+                        );
                         padding-bottom: 1px;
-                        height: cv.getVar('floating-in-height');
+                        height: cv.getVar("floating-in-height");
                     }
                 }
                 &:not(.datepicker):not(.timepicker):not(.taginput) {
                     .input,
                     .textarea,
                     select {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar("floating-in-height")} * 0.5 -
+                                (#{cv.getVar("size-large")} * 0.75) * 0.5
+                        );
                         padding-bottom: 1px;
-                        height: cv.getVar('floating-in-height');
+                        height: cv.getVar("floating-in-height");
                     }
                     .select:not(multiple) {
-                        height: cv.getVar('floating-in-height');
+                        height: cv.getVar("floating-in-height");
                         &.is-loading {
                             &::after {
-                                margin-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                                margin-top: calc(
+                                    #{cv.getVar("floating-in-height")} * 0.5 -
+                                        (#{cv.getVar("size-large")} * 0.75) * 0.5
+                                );
                             }
                         }
                         &::after {
@@ -185,38 +195,51 @@ $floating-in-height: 3.25em !default;
                 &.taginput {
                     .taginput-container {
                         // 0.275em - 1px _taginput.scss
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5 + (0.275em - 1px));
+                        padding-top: calc(
+                            #{cv.getVar("floating-in-height")} * 0.5 -
+                                (#{cv.getVar("size-large")} * 0.75) * 0.5 + (0.275em - 1px)
+                        );
                     }
                 }
                 &:not(.taginput) {
                     .is-left.icon,
                     .is-right.icon {
-                        height: cv.getVar('floating-in-height');
+                        height: cv.getVar("floating-in-height");
                     }
                     .is-left.icon {
-                        padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                        padding-top: calc(
+                            #{cv.getVar("floating-in-height")} * 0.5 -
+                                (#{cv.getVar("size-large")} * 0.75) * 0.5
+                        );
                     }
                 }
                 &.is-loading::after {
-                    margin-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                    margin-top: calc(
+                        #{cv.getVar("floating-in-height")} * 0.5 -
+                            (#{cv.getVar("size-large")} * 0.75) * 0.5
+                    );
                 }
             }
 
             // With addons or grouped
             + .field-body {
-                > .is-grouped, > .has-addons {
+                > .is-grouped,
+                > .has-addons {
                     .control {
                         .input,
                         .textarea,
                         select {
-                            padding-top: calc(#{cv.getVar('floating-in-height')} * 0.5 - (#{cv.getVar('size-large')} * 0.75) * 0.5);
+                            padding-top: calc(
+                                #{cv.getVar("floating-in-height")} * 0.5 -
+                                    (#{cv.getVar("size-large")} * 0.75) * 0.5
+                            );
                             padding-bottom: 1px;
                         }
                         .input,
                         .textarea,
                         select,
                         .button {
-                            height: cv.getVar('floating-in-height');
+                            height: cv.getVar("floating-in-height");
                         }
                     }
                 }
@@ -228,55 +251,57 @@ $floating-in-height: 3.25em !default;
                 .control {
                     .input,
                     .button {
-                        height: cv.getVar('floating-in-height');
+                        height: cv.getVar("floating-in-height");
                     }
                 }
             }
         }
     }
-    &.is-floating-label, &.is-floating-in-label {
+    &.is-floating-label,
+    &.is-floating-in-label {
         &.has-numberinput {
             .label {
-                margin-inline-start: calc(#{cv.getVar('size-normal')} * 3);
+                margin-inline-start: calc(#{cv.getVar("size-normal")} * 3);
             }
             &.has-numberinput-is-small {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-small')} * 3);
+                    margin-inline-start: calc(#{cv.getVar("size-small")} * 3);
                 }
             }
             &.has-numberinput-is-medium {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-medium')} * 3);
+                    margin-inline-start: calc(#{cv.getVar("size-medium")} * 3);
                 }
             }
             &.has-numberinput-is-large {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-large')} * 3);
+                    margin-inline-start: calc(#{cv.getVar("size-large")} * 3);
                 }
             }
         }
         &.has-numberinput-compact {
             .label {
-                margin-inline-start: calc(#{cv.getVar('size-normal')} * 2.25);
+                margin-inline-start: calc(#{cv.getVar("size-normal")} * 2.25);
             }
             &.has-numberinput-is-small {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-small')} * 2.25);
+                    margin-inline-start: calc(#{cv.getVar("size-small")} * 2.25);
                 }
             }
             &.has-numberinput-is-medium {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-medium')} * 2.25);
+                    margin-inline-start: calc(#{cv.getVar("size-medium")} * 2.25);
                 }
             }
             &.has-numberinput-is-large {
                 .label {
-                    margin-inline-start: calc(#{cv.getVar('size-large')} * 2.25);
+                    margin-inline-start: calc(#{cv.getVar("size-large")} * 2.25);
                 }
             }
         }
     }
-    &.is-grouped-right, &.has-addons-right {
+    &.is-grouped-right,
+    &.has-addons-right {
         &.is-floating-in-label {
             .label {
                 position: relative;
@@ -306,6 +331,6 @@ $floating-in-height: 3.25em !default;
     // fix Bulma 0.8.2
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
-        inset-inline-end: calc((2.5em * 0.5) - .5em);
+        inset-inline-end: calc((2.5em * 0.5) - 0.5em);
     }
 }

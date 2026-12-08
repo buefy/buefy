@@ -9,4 +9,11 @@ export default {
     singleQuote: true,
     semi: false,
     printWidth: 100,
+    overrides: [
+        {
+            // Buefy's Sass styleguide uses double quotes (see .github/CONTRIBUTING.md)
+            files: '*.scss',
+            options: { singleQuote: false },
+        },
+    ],
 }

@@ -1,58 +1,6 @@
 # Buefy Agent Playbook — wesdevpro
 
-Extends `.github/agents/buefy.agent.md` and `.github/copilot-instructions.md`.
-
-## Mission
-
-Implement high-quality changes with minimal risk, strong test coverage, and consistent Vue 3 + Node.js practices.
-
-## Operating Workflow
-
-1. Read relevant files first; mirror existing conventions.
-2. Make the smallest viable code change.
-3. Update or create tests for changed behavior.
-4. Run build → lint → unit (in that order).
-5. Report exactly what changed and what was verified.
-
-## WSL Terminal Rule
-
-This project runs in WSL2. Run all commands directly in the WSL shell — do not prefix with `wsl.exe -e`.
-
-Workspace commands use the `-w` flag:
-
-- `npm -w buefy run build`
-- `npm -w buefy run lint:fix && npm -w buefy run lint`
-- `npm -w buefy run unit`
-
-## Quality Gates (Strict)
-
-**Every change must pass before proposing commit or review:**
-
-- Build: `npm -w buefy run build`
-- Lint: `npm -w buefy run lint:fix && npm -w buefy run lint`
-- Tests: `npm -w buefy run unit`
-
-**Docs:** If any user-visible API, behavior, styling, or config changed — update `packages/docs`. If not, state why in the report.
-
-**Tests:** Every component change needs a test update. Bug fixes need a regression test.
-
-## Completed Work Report
-
-Include:
-
-1. Files changed
-2. Behavior changes
-3. Test updates added/modified
-4. Validation commands run and their outcomes
-5. Remaining risks or follow-ups
-   \=======
-
-# Agent Playbook
-
-## Instruction Source
-
-Treat `.github/copilot-instructions.md` as the canonical repository instruction set.
-This agent playbook extends that file and must remain consistent with it.
+Extends `.github/agents/buefy.agent.md`. Treat `.github/copilot-instructions.md` as the canonical repository instruction set; this playbook must stay consistent with it.
 
 ## Mission
 
@@ -63,27 +11,42 @@ Implement high-quality changes in this repository with minimal risk, strong test
 1. Read the relevant files first and mirror existing conventions.
 2. Make the smallest viable code change.
 3. Update or add tests for changed behavior.
-4. Run validation commands.
+4. Run build → lint → type-check → unit (in that order).
 5. Report exactly what was changed and verified.
 
 ## WSL Terminal Rule (Strict)
 
-When using terminal commands, run in WSL using line-by-line commands only.
+This project runs in WSL2 (Node `^22.22.2 || ^24.15.0 || >=26.0.0`).
 
-Required pattern:
+1. Open a WSL shell first: `wsl`
+2. Then run commands directly in that shell, one per line. Do not wrap each command with `wsl.exe -e ...`.
 
-1. First command: `wsl`
-2. Then run commands directly in that WSL shell (one command per line).
-3. Do not wrap every command with `wsl.exe -e ...`.
-4. Keep command flow simple and explicit.
+Workspace commands use the `-w` flag from the repo root:
 
-Example:
-
-- `wsl`
 - `npm i`
 - `npm -w buefy run build`
+- `npm -w buefy run lint:fix && npm -w buefy run lint`
+- `npm -w buefy run type-check`
+- `npm -w buefy run unit`
 
 ## Required Quality Gates
+
+### Pre-Commit / Pre-Review Rule (Strict)
+
+Before proposing commit or review, run and pass in this order:
+
+1. **Build:** `npm -w buefy run build` (full JS, SCSS and types; or individual targets `build:js`, `build:scss`, `build:dts`)
+2. **Lint + format:** `npm -w buefy run lint:fix && npm -w buefy run lint`. `lint:fix` runs ESLint fixes, then Prettier on `src/`. Stale `eslint-disable` comments are errors.
+3. **Types:** `npm -w buefy run type-check`
+4. **Tests:** `npm -w buefy run unit` (runs against `src/`; does not need the build). Use `npm -w buefy run unit:update` only for intended snapshot changes, and review the diff.
+
+If `packages/docs` changed, also run `npm -w docs run lint`, `npm -w docs run type-check` and `npm -w docs run build:type-check`. CI also runs `npm run test:prettier` from the repo root.
+
+If environment limits prevent full execution, clearly state:
+
+- which commands were run
+- which commands were not run
+- the blocker and its impact
 
 ### Documentation Impact Rule (Strict)
 
@@ -97,45 +60,14 @@ Example:
 - Every component change must be accompanied by test updates.
 - If related tests do not exist, create new tests.
 - If behavior changed, add assertions that validate the new behavior directly.
-- If a bug was fixed, include a regression test.
+- If a bug was fixed, include a regression test, and confirm it fails with the fix temporarily reverted.
 
-### Pre-Commit / Pre-Review Rule (Strict)
+## Release and Versioning Rules
 
-Before proposing commit or review, run and pass in this order:
-
-1. Build the package
-2. Lint checks
-3. Full test suite
-
-**Build Step:**
-
-- `npm run build` — Full build (JS, SCSS, types)
-- Or individual targets: `npm run build:js`, `npm run build:scss`, `npm run build:dts`
-
-**Lint Step:**
-For npm lint commands, prefer auto-fix first when available, then verify with the non-fix command:
-
-- `npm run lint -- --fix` (or `npm run lint:fix`)
-- `npm run lint`
-
-**Test Step:**
-
-- `npm run unit` — Full test suite (runs against `src/`; does not need the build)
-
-If environment limits prevent full execution, clearly state:
-
-- which commands were run
-- which commands were not run
-- the blocker and its impact
-
-## Validation Command Guidance
-
-Run commands from the appropriate package root(s):
-
-- `packages/buefy`: lint, type-check, unit tests
-- `packages/docs`: relevant lint/type-check/tests if docs code changed
-
-Prefer repository scripts over custom ad hoc commands.
+- PRs target `main` and are squash-merged; merging does not publish to npm.
+- Don't bump `package.json` versions unless cutting a release.
+- As a maintainer, you may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release (follow the existing `### Fixes` / `### Chores & Dependency Updates` format). Contributor PRs must not edit it.
+- Never change the pinned `vue` version (`3.4.13`).
 
 ## Docs Update Playbook (`packages/docs`)
 
@@ -160,10 +92,14 @@ Metadata conventions:
 - Keep `breadcrumb` chains valid.
 - Use `isNew` and `isUpdated` flags intentionally.
 
+After changing a component's public API, regenerate `mcp.txt` with `npm -w buefy run generate:mcp` (never edit it by hand).
+
 ## Vue 3 Implementation Rules
 
 - Keep existing component APIs and plugin registration stable.
-- Respect established patterns (Options API + `defineComponent` where used).
+- Respect established patterns (Options API + `defineComponent`, mixins in `src/utils/`).
+- Only use Vue APIs available in `3.4.13`; no 3.5+ APIs such as `useId()` or `useTemplateRef()`.
+- Compare user-supplied objects (rows, options, selections) with `toRaw()` on both sides rather than `===`/`indexOf`.
 - Preserve accessibility and event contracts.
 - Keep browser/SSR edge-case handling explicit.
 
@@ -172,6 +108,7 @@ Metadata conventions:
 - Preserve deterministic builds.
 - Do not alter output artifacts/formats unless explicitly requested.
 - Keep rollup/sass/typegen workflows consistent with current scripts.
+- Formatting is Prettier's job; don't reformat unrelated files. Keep LF line endings.
 
 ## Comment Policy
 

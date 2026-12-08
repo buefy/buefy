@@ -4,7 +4,7 @@
 
 @mixin paginationPositions($classes...) {
     @for $i from 0 to list.length($classes) {
-       #{list.nth($classes, $i + 1)} {
+        #{list.nth($classes, $i + 1)} {
             order: $i + 1;
         }
     }
@@ -38,30 +38,75 @@
 
 @include mixins.tablet {
     .pagination.has-input {
-        @include paginationPositions(".pagination-list", ".pagination-input", ".pagination-previous", ".pagination-next");
+        @include paginationPositions(
+            ".pagination-list",
+            ".pagination-input",
+            ".pagination-previous",
+            ".pagination-next"
+        );
         &.is-centered {
-            @include paginationPositions(".pagination-previous", ".pagination-list", ".pagination-input", ".pagination-next");
+            @include paginationPositions(
+                ".pagination-previous",
+                ".pagination-list",
+                ".pagination-input",
+                ".pagination-next"
+            );
             &.is-input-right {
-                @include paginationPositions(".pagination-previous", ".pagination-list", ".pagination-next", ".pagination-input");
+                @include paginationPositions(
+                    ".pagination-previous",
+                    ".pagination-list",
+                    ".pagination-next",
+                    ".pagination-input"
+                );
             }
             &.is-input-left {
-                @include paginationPositions(".pagination-input", ".pagination-previous", ".pagination-list", ".pagination-next");
+                @include paginationPositions(
+                    ".pagination-input",
+                    ".pagination-previous",
+                    ".pagination-list",
+                    ".pagination-next"
+                );
             }
         }
         &.is-right {
-            @include paginationPositions(".pagination-previous", ".pagination-next", ".pagination-input", ".pagination-list");
+            @include paginationPositions(
+                ".pagination-previous",
+                ".pagination-next",
+                ".pagination-input",
+                ".pagination-list"
+            );
             &.is-input-right {
-                @include paginationPositions(".pagination-previous", ".pagination-next", ".pagination-list", ".pagination-input");
+                @include paginationPositions(
+                    ".pagination-previous",
+                    ".pagination-next",
+                    ".pagination-list",
+                    ".pagination-input"
+                );
             }
             &.is-input-left {
-                @include paginationPositions(".pagination-input", ".pagination-previous", ".pagination-next", ".pagination-list");
+                @include paginationPositions(
+                    ".pagination-input",
+                    ".pagination-previous",
+                    ".pagination-next",
+                    ".pagination-list"
+                );
             }
         }
         &.is-input-right {
-            @include paginationPositions(".pagination-list", ".pagination-previous", ".pagination-next", ".pagination-input");
+            @include paginationPositions(
+                ".pagination-list",
+                ".pagination-previous",
+                ".pagination-next",
+                ".pagination-input"
+            );
         }
         &.is-input-left {
-            @include paginationPositions(".pagination-input", ".pagination-list", ".pagination-previous", ".pagination-next");
+            @include paginationPositions(
+                ".pagination-input",
+                ".pagination-list",
+                ".pagination-previous",
+                ".pagination-next"
+            );
         }
     }
 }

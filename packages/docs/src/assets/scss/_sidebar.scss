@@ -7,7 +7,7 @@
     right: 50%;
     left: 0;
     top: 0;
-    background: cv.getVar('background');
+    background: cv.getVar("background");
     @include mixins.touch {
         display: none;
     }
@@ -19,14 +19,14 @@
     flex-shrink: 0;
     width: 16rem;
     padding: 3rem 1rem;
-    background: cv.getVar('background');
+    background: cv.getVar("background");
     .sidebar-menu {
         width: 100%;
         .sidebar-label {
             display: flex;
             align-items: center;
             margin-bottom: 0.5em;
-            color: cv.getVar('grey');
+            color: cv.getVar("grey");
             font-size: 0.9em;
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -40,31 +40,31 @@
             height: 1.5rem;
             border-radius: 0.375rem;
             margin-right: 0.5rem;
-            background: cv.getVar('border');
-            color: cv.getVar('text');
+            background: cv.getVar("border");
+            color: cv.getVar("text");
             &.is-primary {
-                background: cv.getVar('primary');
-                color: cv.getVar('primary-invert');
+                background: cv.getVar("primary");
+                color: cv.getVar("primary-invert");
             }
             &.is-info {
-                background: cv.getVar('info');
-                color: cv.getVar('info-invert');
+                background: cv.getVar("info");
+                color: cv.getVar("info-invert");
             }
             &.is-warning {
-                background: cv.getVar('warning');
-                color: cv.getVar('warning-invert');
+                background: cv.getVar("warning");
+                color: cv.getVar("warning-invert");
             }
             &.is-success {
-                background: cv.getVar('success');
-                color: cv.getVar('success-invert');
+                background: cv.getVar("success");
+                color: cv.getVar("success-invert");
             }
             &.is-danger {
-                background: cv.getVar('danger');
-                color: cv.getVar('danger-invert');
+                background: cv.getVar("danger");
+                color: cv.getVar("danger-invert");
             }
             &.is-link {
-                background: cv.getVar('link');
-                color: cv.getVar('link-invert');
+                background: cv.getVar("link");
+                color: cv.getVar("link-invert");
             }
         }
         ul {
@@ -72,9 +72,9 @@
             margin-top: 0;
             li {
                 margin-bottom: 0.25em;
-                font-weight: cv.getVar('weight-semibold');
+                font-weight: cv.getVar("weight-semibold");
                 li {
-                    font-weight: cv.getVar('weight-normal');
+                    font-weight: cv.getVar("weight-normal");
                     font-size: 0.9rem;
                 }
             }
@@ -86,8 +86,8 @@
             li > p {
                 padding: 0.4rem 0.625rem;
                 margin: 0;
-                color: cv.getVar('text');
-                font-weight: cv.getVar('weight-semibold');
+                color: cv.getVar("text");
+                font-weight: cv.getVar("weight-semibold");
             }
             a {
                 display: flex;
@@ -95,20 +95,22 @@
                 gap: 0.5rem;
                 padding: 0.4rem 0.625rem;
                 border-radius: 0.5rem;
-                color: cv.getVar('text');
+                color: cv.getVar("text");
                 text-decoration: none;
-                transition: background-color 0.15s ease, color 0.15s ease;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
                 &:hover {
-                    background: cv.getVar('primary-soft');
-                    color: cv.getVar('primary');
+                    background: cv.getVar("primary-soft");
+                    color: cv.getVar("primary");
                 }
                 &.is-active {
-                    background: cv.getVar('primary-soft');
-                    color: cv.getVar('primary');
-                    font-weight: cv.getVar('weight-semibold');
+                    background: cv.getVar("primary-soft");
+                    color: cv.getVar("primary");
+                    font-weight: cv.getVar("weight-semibold");
                 }
                 &.is-active:hover {
-                    color: cv.getVar('primary');
+                    color: cv.getVar("primary");
                 }
             }
             .sidebar-menu-text {
@@ -121,14 +123,14 @@
         margin-top: 1.5rem;
         top: calc(100vh - 3rem);
         font-size: 0.8rem;
-        color: cv.getVar('text');
-        font-weight: cv.getVar('weight-bold');
+        color: cv.getVar("text");
+        font-weight: cv.getVar("weight-bold");
         .icon {
             font-size: 18px;
             margin-right: 0.25rem;
         }
         &:hover {
-            color: cv.getVar('link');
+            color: cv.getVar("link");
         }
     }
     @include mixins.touch {

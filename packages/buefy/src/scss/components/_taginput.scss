@@ -8,19 +8,19 @@
 
 $taginput-height: calc(2em - 1px) !default;
 
-
 .#{iv.$class-prefix}taginput {
-    @include cv.register-vars((
-        "taginput-height": #{$taginput-height}
-    ))
+    @include cv.register-vars(
+        (
+            "taginput-height": #{$taginput-height},
+        )
+    );
 }
 
 .#{iv.$class-prefix}taginput {
     .taginput-container {
-
         @extend %input-textarea;
         display: flex;
-        box-shadow: cv.getVar('input-shadow');
+        box-shadow: cv.getVar("input-shadow");
 
         input {
             border: none;
@@ -51,7 +51,7 @@ $taginput-height: calc(2em - 1px) !default;
             &.is-small {
                 @include controls.control-small;
             }
-            &.is-medium{
+            &.is-medium {
                 @include controls.control-medium;
             }
             &.is-large {

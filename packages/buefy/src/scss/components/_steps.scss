@@ -13,67 +13,93 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
 $steps-maker-default-color: cv.getVar("grey-light") !default;
-$steps-marker-default-border: .2em solid #fff !default;
+$steps-marker-default-border: 0.2em solid #fff !default;
 $steps-default-color: cv.getVar("grey-lighter") !default;
 $step-previous-background-color: cv.getVar("primary") !default;
 $step-previous-color: cv.getVar("primary-invert") !default;
 $steps-active-color: cv.getVar("primary") !default;
-$steps-divider-height: .2em !default;
+$steps-divider-height: 0.2em !default;
 $steps-vertical-padding: 1em 0 !default;
 $steps-mobile-max-width: iv.$tablet !default;
 $steps-colors: dv.$colors !default;
 
-.#{iv.$class-prefix}b-steps  {
-    @include cv.register-vars((
-        "steps-items-focused-outline": #{$steps-items-focused-outline},
-        "steps-details-background-color": #{$steps-details-background-color},
-        "steps-maker-default-color": #{$steps-maker-default-color},
-        "steps-marker-default-border": #{$steps-marker-default-border},
-        "steps-default-color": #{$steps-default-color},
-        "step-previous-background-color": #{$step-previous-background-color},
-        "steps-active-color": #{$steps-active-color},
-        "steps-divider-height": #{$steps-divider-height},
-        "steps-vertical-padding": #{$steps-vertical-padding},
-        "step-size": cv.getVar("size-normal")
-    ));
+.#{iv.$class-prefix}b-steps {
+    @include cv.register-vars(
+        (
+            "steps-items-focused-outline": #{$steps-items-focused-outline},
+            "steps-details-background-color": #{$steps-details-background-color},
+            "steps-maker-default-color": #{$steps-maker-default-color},
+            "steps-marker-default-border": #{$steps-marker-default-border},
+            "steps-default-color": #{$steps-default-color},
+            "step-previous-background-color": #{$step-previous-background-color},
+            "steps-active-color": #{$steps-active-color},
+            "steps-divider-height": #{$steps-divider-height},
+            "steps-vertical-padding": #{$steps-vertical-padding},
+            "step-size": cv.getVar("size-normal"),
+        )
+    );
 
     &.is-small {
-        @include cv.register-vars((
-            "step-size": #{cv.getVar('size-small')}
-        ));
+        @include cv.register-vars(
+            (
+                "step-size": #{cv.getVar("size-small")},
+            )
+        );
     }
     &.is-medium {
-        @include cv.register-vars((
-            "step-size": #{cv.getVar('size-medium')}
-        ));
+        @include cv.register-vars(
+            (
+                "step-size": #{cv.getVar("size-medium")},
+            )
+        );
     }
     &.is-large {
-        @include cv.register-vars((
-            "step-size": #{cv.getVar('size-large')}
-        ));
+        @include cv.register-vars(
+            (
+                "step-size": #{cv.getVar("size-large")},
+            )
+        );
     }
 
     .step-item {
-        @include cv.register-vars((
-            "step-horizontal-connector-color": linear-gradient(to left, cv.getVar("steps-default-color") 50%, cv.getVar("steps-active-color") 50%),
-            "step-vertical-connector-color": linear-gradient(to top, cv.getVar("steps-default-color") 50%, cv.getVar("steps-active-color") 50%)
-        ));
-        
+        @include cv.register-vars(
+            (
+                "step-horizontal-connector-color": linear-gradient(
+                        to left,
+                        cv.getVar("steps-default-color") 50%,
+                        cv.getVar("steps-active-color") 50%
+                    ),
+                "step-vertical-connector-color": linear-gradient(
+                        to top,
+                        cv.getVar("steps-default-color") 50%,
+                        cv.getVar("steps-active-color") 50%
+                    ),
+            )
+        );
+
         @each $name, $pair in $steps-colors {
             &.is-#{$name} {
-                @include cv.register-vars((
-                    "step-horizontal-connector-color": linear-gradient(to left, cv.getVar("steps-default-color") 50%, #{cv.getVar($name)} 50%),
-                    "step-vertical-connector-color": linear-gradient(to top, cv.getVar("steps-default-color") 50%, cv.getVar("steps-active-color") 50%),
-                    "steps-active-color": #{cv.getVar($name)},
-                    "step-previous-color": #{cv.getVar($name, "", "-invert")},
-                    "step-previous-background-color": #{cv.getVar($name)}
-                ));
+                @include cv.register-vars(
+                    (
+                        "step-horizontal-connector-color": linear-gradient(
+                                to left,
+                                cv.getVar("steps-default-color") 50%,
+                                #{cv.getVar($name)} 50%
+                            ),
+                        "step-vertical-connector-color": linear-gradient(
+                                to top,
+                                cv.getVar("steps-default-color") 50%,
+                                cv.getVar("steps-active-color") 50%
+                            ),
+                        "steps-active-color": #{cv.getVar($name)},
+                        "step-previous-color": #{cv.getVar($name, "", "-invert")},
+                        "step-previous-background-color": #{cv.getVar($name)},
+                    )
+                );
             }
-
         }
     }
 }
-
 
 .#{iv.$class-prefix}b-steps {
     .steps {
@@ -147,7 +173,7 @@ $steps-colors: dv.$colors !default;
                 //     }
                 // }
 
-                .step-marker{
+                .step-marker {
                     color: cv.getVar("scheme-main");
                 }
 
@@ -156,7 +182,8 @@ $steps-colors: dv.$colors !default;
                     z-index: 1;
                 }
 
-                &:not(:first-child), &:only-child {
+                &:not(:first-child),
+                &:only-child {
                     flex-shrink: 1;
 
                     &::before {
@@ -178,7 +205,8 @@ $steps-colors: dv.$colors !default;
                         height: cv.getVar("steps-divider-height");
                         bottom: 0;
                     }
-                    &::before, &::after {
+                    &::before,
+                    &::after {
                         width: 25%;
                         left: 50%;
                     }
@@ -188,7 +216,8 @@ $steps-colors: dv.$colors !default;
                     }
                 }
 
-                &::before, &::after {
+                &::before,
+                &::after {
                     background: cv.getVar("step-horizontal-connector-color");
                     background-size: 200% 100%;
                     background-position: right bottom;
@@ -205,7 +234,8 @@ $steps-colors: dv.$colors !default;
                         color: cv.getVar("steps-active-color");
                     }
 
-                    &::before, &::after {
+                    &::before,
+                    &::after {
                         background-position: left bottom;
                     }
                 }
@@ -215,7 +245,8 @@ $steps-colors: dv.$colors !default;
                         background-color: cv.getVar("step-previous-background-color");
                     }
 
-                    &::before, &::after {
+                    &::before,
+                    &::after {
                         background-position: left bottom;
                     }
                 }
@@ -251,7 +282,8 @@ $steps-colors: dv.$colors !default;
 
         &.is-animated {
             .step-item {
-                &:not(:first-child), &:only-child {
+                &:not(:first-child),
+                &:only-child {
                     &::before {
                         transition: background cv.getVar("speed-slow") cv.getVar("easing");
                     }
@@ -259,7 +291,8 @@ $steps-colors: dv.$colors !default;
             }
         }
 
-        &.has-label-right, &.has-label-left {
+        &.has-label-right,
+        &.has-label-left {
             .step-items {
                 .step-item {
                     .step-link {
@@ -267,7 +300,7 @@ $steps-colors: dv.$colors !default;
 
                         > .step-details {
                             background-color: cv.getVar("steps-details-background-color");
-                            padding: .2em;
+                            padding: 0.2em;
                         }
                     }
                 }
@@ -295,7 +328,8 @@ $steps-colors: dv.$colors !default;
                     width: calc(cv.getVar("step-size") * 2);
 
                     .icon {
-                *, *:before {
+                        *,
+                        *:before {
                             font-size: cv.getVar("step-size");
                         }
                     }
@@ -309,7 +343,8 @@ $steps-colors: dv.$colors !default;
                     }
                 }
 
-                &:not(:first-child), &:only-child {
+                &:not(:first-child),
+                &:only-child {
                     &::before {
                         height: cv.getVar("steps-divider-height");
                         top: #{cv.getVar("step-size")};
@@ -322,7 +357,9 @@ $steps-colors: dv.$colors !default;
                 }
 
                 @include mixins.until($steps-mobile-max-width) {
-                    &::before, &::after, &:not(:first-child)::before {
+                    &::before,
+                    &::after,
+                    &:not(:first-child)::before {
                         top: #{cv.getVar("step-size")};
                     }
                 }
@@ -335,9 +372,14 @@ $steps-colors: dv.$colors !default;
             &.has-label-right {
                 .step-items {
                     .step-item {
-                        &:not(:first-child), &:only-child {
-                            &::before, &::after {
-                                left: calc(#{cv.getVar("step-size")} - #{cv.getVar("steps-divider-height")} * 0.5);
+                        &:not(:first-child),
+                        &:only-child {
+                            &::before,
+                            &::after {
+                                left: calc(
+                                    #{cv.getVar("step-size")} -
+                                        #{cv.getVar("steps-divider-height")} * 0.5
+                                );
                             }
                         }
                     }
@@ -346,10 +388,15 @@ $steps-colors: dv.$colors !default;
             &.has-label-left {
                 .step-items {
                     .step-item {
-                        &:not(:first-child), &:only-child {
-                            &::before, &::after {
+                        &:not(:first-child),
+                        &:only-child {
+                            &::before,
+                            &::after {
                                 left: auto;
-                                right: calc(#{cv.getVar("step-size")} - #{cv.getVar("steps-divider-height")} * 0.5);
+                                right: calc(
+                                    #{cv.getVar("step-size")} -
+                                        #{cv.getVar("steps-divider-height")} * 0.5
+                                );
                             }
                         }
                     }
@@ -362,9 +409,14 @@ $steps-colors: dv.$colors !default;
                 &.has-label-right {
                     .step-items {
                         .step-item {
-                            &:not(:first-child), &:only-child {
-                                &::before, &::after {
-                                    left: calc(#{cv.getVar("step-size")} - #{cv.getVar("steps-divider-height")} * 0.5);
+                            &:not(:first-child),
+                            &:only-child {
+                                &::before,
+                                &::after {
+                                    left: calc(
+                                        #{cv.getVar("step-size")} -
+                                            #{cv.getVar("steps-divider-height")} * 0.5
+                                    );
                                 }
                             }
                         }
@@ -373,10 +425,15 @@ $steps-colors: dv.$colors !default;
                 &.has-label-left {
                     .step-items {
                         .step-item {
-                            &:not(:first-child), &:only-child {
-                                &::before, &::after {
+                            &:not(:first-child),
+                            &:only-child {
+                                &::before,
+                                &::after {
                                     left: auto;
-                                    right: calc(#{cv.getVar("step-size")} - #{cv.getVar("steps-divider-height")} * 0.5);
+                                    right: calc(
+                                        #{cv.getVar("step-size")} -
+                                            #{cv.getVar("steps-divider-height")} * 0.5
+                                    );
                                 }
                             }
                         }
@@ -404,13 +461,15 @@ $steps-colors: dv.$colors !default;
                     justify-content: center;
                     padding: cv.getVar("steps-vertical-padding");
 
-                    &::before, &::after {
+                    &::before,
+                    &::after {
                         background: cv.getVar("step-vertical-connector-color");
                         background-size: 100% 200%;
                         background-position: left bottom;
                     }
 
-                    &:not(:first-child), &:only-child {
+                    &:not(:first-child),
+                    &:only-child {
                         &::before {
                             height: 100%;
                             width: cv.getVar("steps-divider-height");
@@ -419,8 +478,10 @@ $steps-colors: dv.$colors !default;
                         }
                     }
 
-                    &.is-active, &.is-previous {
-                        &::before, &::after {
+                    &.is-active,
+                    &.is-previous {
+                        &::before,
+                        &::after {
                             background-position: right top;
                         }
                     }
@@ -434,7 +495,8 @@ $steps-colors: dv.$colors !default;
                             top: auto;
                             bottom: 50%;
                         }
-                        &::before, &::after {
+                        &::before,
+                        &::after {
                             height: 25%;
                         }
                     }
@@ -489,7 +551,9 @@ $steps-colors: dv.$colors !default;
                             &:not(.is-active) {
                                 display: none;
                             }
-                            &::before, &::after, &:not(:first-child)::before {
+                            &::before,
+                            &::after,
+                            &:not(:first-child)::before {
                                 // This will contain the divider
                                 content: " ";
                                 display: block;
@@ -499,7 +563,8 @@ $steps-colors: dv.$colors !default;
                                 bottom: 0;
                                 left: 50%;
                             }
-                            &::before, &:not(:first-child)::before {
+                            &::before,
+                            &:not(:first-child)::before {
                                 right: 50%;
                                 left: auto;
                             }
