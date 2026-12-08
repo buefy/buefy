@@ -1,0 +1,5 @@
+# Bulk formatting commits that `git blame` should skip.
+# Enable locally with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the repository with Prettier (#4388)
+1e1fdcadfe1c95e79432cef22280ec5661b9dac8
