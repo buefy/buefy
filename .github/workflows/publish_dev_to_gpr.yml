@@ -27,13 +27,13 @@ jobs:
               uses: jaywcjlove/github-action-package@4c0fcaf1440887bf51b501d7ccadd0a15caa7c81
               with:
                   path: packages/buefy/package.json
-                  rename: "@buefy/buefy"
-                  version: "${{ steps.package_info.outputs.version }}-${{ env.GITHUB_SHA }}"
+                  rename: '@buefy/buefy'
+                  version: '${{ steps.package_info.outputs.version }}-${{ env.GITHUB_SHA }}'
 
             - uses: actions/setup-node@v4
               with:
-                  node-version: "22.x"
-                  registry-url: "https://npm.pkg.github.com"
+                  node-version: '22.x'
+                  registry-url: 'https://npm.pkg.github.com'
 
             # npm ci won't work due to the package name change
             - run: npm install

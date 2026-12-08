@@ -10,13 +10,9 @@ import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 
-export type NotificationOpenParams =
-    & Omit<NotificationNoticeProps, 'message'>
-    & Omit<
-        NotificationProps,
-        'duration' | 'message' | 'modelValue' | 'position' | 'type'>
-    & {
-        message?: string | VNode | (string | VNode)[],
+export type NotificationOpenParams = Omit<NotificationNoticeProps, 'message'> &
+    Omit<NotificationProps, 'duration' | 'message' | 'modelValue' | 'position' | 'type'> & {
+        message?: string | VNode | (string | VNode)[]
         onClose?: () => void
     }
 
@@ -43,7 +39,7 @@ class NotificationProgrammatic {
     open(params: NotificationOpenParams | string) {
         if (typeof params === 'string') {
             params = {
-                message: params
+                message: params,
             }
         }
 
@@ -56,23 +52,23 @@ class NotificationProgrammatic {
         const propsData = {
             position: config.defaultNotificationPosition || 'is-top-right',
             message,
-            ...restParams
+            ...restParams,
         }
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
                 return {
-                    noticeVNode: null
+                    noticeVNode: null,
                 }
             },
             methods: {
                 close() {
                     const notice = getComponentFromVNode(this.noticeVNode)
                     if (notice) {
-                        (notice as InstanceType<typeof NotificationNotice>).close()
+                        ;(notice as InstanceType<typeof NotificationNotice>).close()
                     }
-                }
+                },
             },
             render() {
                 this.noticeVNode = createElement(
@@ -87,12 +83,12 @@ class NotificationProgrammatic {
                             setTimeout(() => {
                                 vueInstance.unmount()
                             }, 150)
-                        }
+                        },
                     },
-                    slot != null ? { default: () => slot } : undefined
+                    slot != null ? { default: () => slot } : undefined,
                 )
                 return this.noticeVNode
-            }
+            },
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
@@ -106,7 +102,9 @@ class NotificationProgrammatic {
     }
 }
 
-const notificationInjectionKey = Symbol('Buefy Notification') as InjectionKey<NotificationProgrammatic>
+const notificationInjectionKey = Symbol(
+    'Buefy Notification',
+) as InjectionKey<NotificationProgrammatic>
 
 export function useNotification() {
     return inject(notificationInjectionKey)!
@@ -115,13 +113,15 @@ export function useNotification() {
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Notification)
-        registerComponentProgrammatic(Vue, 'notification', new NotificationProgrammatic(Vue), notificationInjectionKey)
-    }
+        registerComponentProgrammatic(
+            Vue,
+            'notification',
+            new NotificationProgrammatic(Vue),
+            notificationInjectionKey,
+        )
+    },
 }
 
 export default Plugin
 
-export {
-    NotificationProgrammatic,
-    Notification as BNotification
-}
+export { NotificationProgrammatic, Notification as BNotification }

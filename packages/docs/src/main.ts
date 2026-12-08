@@ -22,7 +22,7 @@ const vueApp = createApp({
     mounted() {
         document.dispatchEvent(createNewEvent('render-event'))
     },
-    template: '<App/>'
+    template: '<App/>',
 })
 
 const router = createDocsRouter(vueApp)
@@ -39,8 +39,8 @@ vueApp.config.globalProperties.$eventHub = new TinyEmitter()
 // allows access to `$http` and `$eventHub` in all components
 declare module 'vue' {
     interface ComponentCustomProperties {
-        $http: typeof Axios;
-        $eventHub: TinyEmitter;
+        $http: typeof Axios
+        $eventHub: TinyEmitter
     }
 }
 
@@ -92,7 +92,7 @@ function highlightCodeBlocks(el: HTMLElement, binding: { value?: string }) {
 
 vueApp.directive('highlight', {
     beforeMount: highlightCodeBlocks,
-    updated: highlightCodeBlocks
+    updated: highlightCodeBlocks,
 })
 
 document.addEventListener('DOMContentLoaded', function () {

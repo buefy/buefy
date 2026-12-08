@@ -16,9 +16,11 @@ function setTheme(theme: Theme): void {
     localStorage.setItem('theme', theme)
     document.documentElement.classList.add('no-transition')
     document.documentElement.setAttribute('data-theme', theme)
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-        document.documentElement.classList.remove('no-transition')
-    }))
+    requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+            document.documentElement.classList.remove('no-transition')
+        }),
+    )
 }
 
 function toggleTheme(): void {

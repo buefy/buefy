@@ -9,10 +9,8 @@ describe('BSwitch', () => {
     beforeEach(() => {
         wrapper = shallowMount(BSwitch, {
             slots: {
-                default: [
-                    'Control label'
-                ]
-            }
+                default: ['Control label'],
+            },
         })
     })
 
@@ -45,7 +43,7 @@ describe('BSwitch', () => {
     })
 
     it('method focus() gives focus to the input element', async () => {
-        (wrapper.vm.$refs.input as HTMLElement).focus = vi.fn()
+        ;(wrapper.vm.$refs.input as HTMLElement).focus = vi.fn()
         wrapper.vm.focus()
         await wrapper.vm.$nextTick()
         expect((wrapper.vm.$refs.input as HTMLElement).focus).toHaveBeenCalled()

@@ -20,8 +20,8 @@ export default defineComponent({
             roots: [
                 { id: 'node-a', label: 'Node A' },
                 { id: 'node-b', label: 'Node B (will error)' },
-                { id: 'node-c', label: 'Node C' }
-            ]
+                { id: 'node-c', label: 'Node C' },
+            ],
         }
     },
     methods: {
@@ -33,15 +33,23 @@ export default defineComponent({
                         return
                     }
                     resolve([
-                        { id: `${node.id}-child-${counter++}`, label: `Child of ${node.label}`, isLeaf: true },
-                        { id: `${node.id}-child-${counter++}`, label: `Child of ${node.label}`, isLeaf: true }
+                        {
+                            id: `${node.id}-child-${counter++}`,
+                            label: `Child of ${node.label}`,
+                            isLeaf: true,
+                        },
+                        {
+                            id: `${node.id}-child-${counter++}`,
+                            label: `Child of ${node.label}`,
+                            isLeaf: true,
+                        },
                     ])
                 }, 800)
             })
         },
         onLoadError(_node: unknown, _key: unknown, err: Error) {
             this.errorMsg = err.message
-        }
-    }
+        },
+    },
 })
 </script>

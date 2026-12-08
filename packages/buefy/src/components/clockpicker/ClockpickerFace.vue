@@ -6,23 +6,15 @@
         @mousemove="onDragMove"
         @touchstart="onMouseDown"
         @touchend="onMouseUp"
-        @touchmove="onDragMove"
-    >
-        <div
-            class="b-clockpicker-face-outer-ring"
-            ref="clock"
-        >
-            <div
-                class="b-clockpicker-face-hand"
-                :style="handStyle"
-            />
+        @touchmove="onDragMove">
+        <div class="b-clockpicker-face-outer-ring" ref="clock">
+            <div class="b-clockpicker-face-hand" :style="handStyle" />
             <span
                 v-for="(num, index) of faceNumbers"
                 :key="index"
                 class="b-clockpicker-face-number"
                 :class="getFaceNumberClasses(num)"
-                :style="{ transform: getNumberTranslate(num.value) }"
-            >
+                :style="{ transform: getNumberTranslate(num.value) }">
                 <span>{{ num.label }}</span>
             </span>
         </div>
@@ -55,73 +47,70 @@ export default defineComponent({
         double: Boolean,
         value: Number,
         faceNumbers: Array<FaceNumber>,
-        disabledValues: Function
+        disabledValues: Function,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         change: (_value: number | undefined) => true,
-        input: (_value: number) => true
+        input: (_value: number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             isDragging: false,
             inputValue: this.value,
-            prevAngle: 720
+            prevAngle: 720,
         }
     },
     computed: {
         /*
-        * How many number indicators are shown on the face
-        */
+         * How many number indicators are shown on the face
+         */
         count() {
             return this.max! - this.min! + 1
         },
         /*
-        * How many number indicators are shown per ring on the face
-        */
+         * How many number indicators are shown per ring on the face
+         */
         countPerRing() {
-            return this.double ? (this.count / 2) : this.count
+            return this.double ? this.count / 2 : this.count
         },
         /*
-        * Radius of the clock face
-        */
+         * Radius of the clock face
+         */
         radius() {
             return this.pickerSize! / 2
         },
         /*
-        * Radius of the outer ring of number indicators
-        */
+         * Radius of the outer ring of number indicators
+         */
         outerRadius() {
-            return this.radius -
-                paddingInner -
-                indicatorSize / 2
+            return this.radius - paddingInner - indicatorSize / 2
         },
         /*
-        * Radius of the inner ring of number indicators
-        */
+         * Radius of the inner ring of number indicators
+         */
         innerRadius() {
-            return Math.max(this.outerRadius * 0.6,
-                this.outerRadius - paddingInner - indicatorSize)
+            return Math.max(this.outerRadius * 0.6, this.outerRadius - paddingInner - indicatorSize)
             // 48px gives enough room for the outer ring of numbers
         },
         /*
-        * The angle for each selectable value
-        * For hours this ends up being 30 degrees, for minutes 6 degrees
-        */
+         * The angle for each selectable value
+         * For hours this ends up being 30 degrees, for minutes 6 degrees
+         */
         degreesPerUnit() {
             return 360 / this.countPerRing
         },
         /*
-        * Used for calculating x/y grid location based on degrees
-        */
+         * Used for calculating x/y grid location based on degrees
+         */
         degrees() {
-            return this.degreesPerUnit * Math.PI / 180
+            return (this.degreesPerUnit * Math.PI) / 180
         },
         /*
-        * Calculates the angle the clock hand should be rotated for the
-        * selected value
-        */
+         * Calculates the angle the clock hand should be rotated for the
+         * selected value
+         */
         handRotateAngle() {
             let currentAngle = this.prevAngle
             while (currentAngle < 0) currentAngle += 360
@@ -131,24 +120,24 @@ export default defineComponent({
             return angle
         },
         /*
-        * Determines how long the selector hand is based on if the
-        * selected value is located along the outer or inner ring
-        */
+         * Determines how long the selector hand is based on if the
+         * selected value is located along the outer or inner ring
+         */
         handScale() {
             return this.calcHandScale(this.displayedValue)
         },
         handStyle() {
             return {
                 transform: `rotate(${this.handRotateAngle}deg) scaleY(${this.handScale})`,
-                transition: '.3s cubic-bezier(.25,.8,.50,1)'
+                transition: '.3s cubic-bezier(.25,.8,.50,1)',
             }
         },
         /*
-        * The value the hand should be pointing at
-        */
+         * The value the hand should be pointing at
+         */
         displayedValue() {
             return this.inputValue == null ? this.min! : this.inputValue
-        }
+        },
     },
     watch: {
         value(value) {
@@ -156,15 +145,15 @@ export default defineComponent({
                 this.prevAngle = this.handRotateAngle
             }
             this.inputValue = value
-        }
+        },
     },
     methods: {
         isDisabled(value: number) {
             return this.disabledValues && this.disabledValues(value)
         },
         /*
-        * Calculates the distance between two points
-        */
+         * Calculates the distance between two points
+         */
         euclidean(p0: Point, p1: Point) {
             const dx = p1.x - p0.x
             const dy = p1.y - p0.y
@@ -177,45 +166,45 @@ export default defineComponent({
             return (modDiff + 360) % 360 < 180 ? shortestDistance * 1 : shortestDistance * -1
         },
         /*
-        * Calculates the angle of the line from the center point
-        * to the given point.
-        */
+         * Calculates the angle of the line from the center point
+         * to the given point.
+         */
         coordToAngle(center: Point, p1: Point) {
-            const value = 2 *
-                Math.atan2(p1.y - center.y - this.euclidean(center, p1), p1.x - center.x)
-            return Math.abs(value * 180 / Math.PI)
+            const value =
+                2 * Math.atan2(p1.y - center.y - this.euclidean(center, p1), p1.x - center.x)
+            return Math.abs((value * 180) / Math.PI)
         },
         /*
-        * Generates the inline style translate() property for a
-        * number indicator, which determines it's location on the
-        * clock face
-        */
+         * Generates the inline style translate() property for a
+         * number indicator, which determines it's location on the
+         * clock face
+         */
         getNumberTranslate(value: number) {
             const { x, y } = this.getNumberCoords(value)
             return `translate(${x}px, ${y}px)`
         },
         /*
-        * Calculates the coordinates on the clock face for a number
-        * indicator value
-        */
+         * Calculates the coordinates on the clock face for a number
+         * indicator value
+         */
         getNumberCoords(value: number) {
             const radius = this.isInnerRing(value) ? this.innerRadius : this.outerRadius
             return {
                 x: Math.round(radius * Math.sin((value - this.min!) * this.degrees)),
-                y: Math.round(-radius * Math.cos((value - this.min!) * this.degrees))
+                y: Math.round(-radius * Math.cos((value - this.min!) * this.degrees)),
             }
         },
         getFaceNumberClasses(num: FaceNumber) {
             return {
                 active: num.value === this.displayedValue,
-                disabled: this.isDisabled(num.value)
+                disabled: this.isDisabled(num.value),
             }
         },
         /*
-        * Determines if a value resides on the inner ring
-        */
+         * Determines if a value resides on the inner ring
+         */
         isInnerRing(value: number) {
-            return this.double && (value - this.min! >= this.countPerRing)
+            return this.double && value - this.min! >= this.countPerRing
         },
         calcHandAngle(value: number) {
             let angle = this.degreesPerUnit * (value - this.min!)
@@ -223,9 +212,7 @@ export default defineComponent({
             return angle
         },
         calcHandScale(value: number) {
-            return this.isInnerRing(value)
-                ? ((this.innerRadius) / this.outerRadius)
-                : 1
+            return this.isInnerRing(value) ? this.innerRadius / this.outerRadius : 1
         },
         onMouseDown(e: MouseEvent | TouchEvent) {
             e.preventDefault()
@@ -247,15 +234,17 @@ export default defineComponent({
             const center = { x: width / 2, y: -width / 2 }
             const coords = { x: clientX - left, y: top - clientY }
             const handAngle = Math.round(this.coordToAngle(center, coords) + 360) % 360
-            const insideClick = this.double && this.euclidean(center, coords) <
-                (this.outerRadius + this.innerRadius) / 2 - 16
+            const insideClick =
+                this.double &&
+                this.euclidean(center, coords) < (this.outerRadius + this.innerRadius) / 2 - 16
 
-            let value = Math.round(handAngle / this.degreesPerUnit) +
+            let value =
+                Math.round(handAngle / this.degreesPerUnit) +
                 this.min! +
                 (insideClick ? this.countPerRing : 0)
 
             // Necessary to fix edge case when selecting left part of max value
-            if (handAngle >= (360 - this.degreesPerUnit / 2)) {
+            if (handAngle >= 360 - this.degreesPerUnit / 2) {
                 value = insideClick ? this.max! : this.min!
             }
             this.update(value)
@@ -266,7 +255,7 @@ export default defineComponent({
                 this.inputValue = value
                 this.$emit('input', value)
             }
-        }
-    }
+        },
+    },
 })
 </script>

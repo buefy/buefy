@@ -15,10 +15,10 @@ export type FeatureFlags = 0 | typeof Sorted | typeof Optional
 // conditional props of InjectedChildMixin
 export type InjectedChildMixinPropOptions<
     Flags extends FeatureFlags,
-    IsSorted = Flags extends typeof Sorted ? true : false
+    IsSorted = Flags extends typeof Sorted ? true : false,
 > = {
     value: {
-        type: PropType<string | null>,
+        type: PropType<string | null>
         default: null
     }
 } & (IsSorted extends true ? { order: PropType<number> } : {})
@@ -28,24 +28,24 @@ export type InjectedChildMixinData<
     Flags extends FeatureFlags,
     Parent extends ProviderParent,
     IsSorted = Flags extends typeof Sorted ? true : false,
-    IsOptional = Flags extends typeof Optional ? true : false
-> = (IsSorted extends true ? { dynamicIndex?: number } : {})
+    IsOptional = Flags extends typeof Optional ? true : false,
+> = (IsSorted extends true ? { dynamicIndex?: number } : {}) &
     // mocks the injected `parent` with a readonly data field,
     // because `DefineComponent` does not expose injected fields
     // FIXME: why an empty string? → see the initial value of `parent`
-    & (IsOptional extends true ? { parent: Parent | '' } : { parent: Parent })
+    (IsOptional extends true ? { parent: Parent | '' } : { parent: Parent })
 
 // conditional computed fields of InjectedChildMixin
 export type InjectedChildMixinComputed<
     Flags extends FeatureFlags,
-    IsSorted extends boolean = Flags extends typeof Sorted ? true : false
+    IsSorted extends boolean = Flags extends typeof Sorted ? true : false,
 > = {
     uniqueValue(): string | number
 } & (IsSorted extends true ? { index(): number } : {})
 
 export type InjectedChildMixin<
     Flags extends FeatureFlags,
-    Parent extends ProviderParent
+    Parent extends ProviderParent,
 > = DefineComponent<
     InjectedChildMixinPropOptions<Flags>, // PropsOrPropOptions
     {}, // RawBindings
@@ -56,7 +56,7 @@ export type InjectedChildMixin<
 
 type InjectedChildMixinInstance<
     Flags extends FeatureFlags,
-    Parent extends ProviderParent
+    Parent extends ProviderParent,
 > = ComponentPublicInstance<
     ExtractPropTypes<InjectedChildMixinPropOptions<Flags>>, // P(rops)
     {}, // RawBindings
@@ -68,8 +68,11 @@ type InjectedChildMixinInstance<
 
 export default <
     Flags extends FeatureFlags = FeatureFlags,
-    Parent extends ProviderParent = ProviderParent
->(parentItemName: string, flags?: Flags): InjectedChildMixin<Flags, Parent> => {
+    Parent extends ProviderParent = ProviderParent,
+>(
+    parentItemName: string,
+    flags?: Flags,
+): InjectedChildMixin<Flags, Parent> => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mixin: any = {
         // FIXME: initializing `parent` with an empty string does not make
@@ -81,8 +84,8 @@ export default <
             // see `uniqueValue`
             value: {
                 type: String,
-                default: null
-            }
+                default: null,
+            },
         },
         computed: {
             // `ProviderParentMixin` uses `uniqueValue` computed value to
@@ -91,12 +94,14 @@ export default <
             // falls back to the `uid` internal field to ensure uniqueness.
             uniqueValue() {
                 return this.value != null ? this.value : this.$.uid
-            }
+            },
         } as ThisType<InjectedChildMixinInstance<FeatureFlags, Parent>>,
         mounted() {
             if (!this.parent) {
                 if (flags !== undefined && !hasFlag(flags, optional)) {
-                    throw new Error('You should wrap ' + this.$options.name + ' in a ' + parentItemName)
+                    throw new Error(
+                        'You should wrap ' + this.$options.name + ' in a ' + parentItemName,
+                    )
                 }
             } else if (this.parent._registerItem) {
                 this.parent._registerItem(this)
@@ -106,7 +111,7 @@ export default <
             if (this.parent && this.parent._unregisterItem) {
                 this.parent._unregisterItem(this)
             }
-        }
+        },
     }
     if (flags !== undefined && hasFlag(flags, sorted)) {
         // a user can explicitly specify the `order` prop to keep the order of
@@ -120,19 +125,19 @@ export default <
             ...mixin.props,
             order: {
                 type: Number,
-                required: false
-            }
+                required: false,
+            },
         }
         mixin.data = () => {
             return {
-                dynamicIndex: undefined
+                dynamicIndex: undefined,
             }
         }
         mixin.computed = {
             ...mixin.computed,
             index() {
                 return this.order != null ? this.order : this.dynamicIndex
-            }
+            },
         }
     }
     return mixin

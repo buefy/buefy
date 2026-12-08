@@ -1,9 +1,7 @@
 <template>
     <section>
         <div class="block">
-            <b-switch v-model="showMusic">
-                Show Music item (using <code>v-if</code>)
-            </b-switch>
+            <b-switch v-model="showMusic"> Show Music item (using <code>v-if</code>) </b-switch>
         </div>
         <div class="block">
             <b-switch v-model="showBooks">
@@ -21,8 +19,7 @@
                     v-if="step.displayed"
                     :visible="step.visible !== undefined ? step.visible : true"
                     :label="step.label"
-                    :order="index"
-                >
+                    :order="index">
                     {{ step.content }}
                 </b-step-item>
             </template>
@@ -31,8 +28,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BSteps, BStepItem, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BSteps, BStepItem, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -46,48 +43,48 @@ export default defineComponent({
             showMusic: true,
             showBooks: false,
             showGames: false,
-        };
+        }
     },
     computed: {
         baseSteps() {
             return [
                 {
-                    label: "Pictures",
-                    content: "Pictures: Lorem ipsum dolor sit amet.",
+                    label: 'Pictures',
+                    content: 'Pictures: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
                 {
-                    label: "Music",
-                    content: "Music: Lorem ipsum dolor sit amet.",
+                    label: 'Music',
+                    content: 'Music: Lorem ipsum dolor sit amet.',
                     displayed: this.showMusic,
                 },
                 {
-                    label: "Games",
-                    content: "Games: Lorem ipsum dolor sit amet.",
+                    label: 'Games',
+                    content: 'Games: Lorem ipsum dolor sit amet.',
                     displayed: true,
                     visible: this.showGames,
                 },
                 {
-                    label: "Videos",
-                    content: "Videos: Lorem ipsum dolor sit amet.",
+                    label: 'Videos',
+                    content: 'Videos: Lorem ipsum dolor sit amet.',
                     displayed: true,
                 },
-            ];
+            ]
         },
         steps() {
-            const steps = [...this.baseSteps];
+            const steps = [...this.baseSteps]
             if (this.showBooks) {
-                steps.splice(steps.length - 1, 0, this.bookStep);
+                steps.splice(steps.length - 1, 0, this.bookStep)
             }
-            return steps;
+            return steps
         },
         bookStep() {
             return {
-                label: "Books",
-                content: "Books: Lorem ipsum dolor sit amet.",
+                label: 'Books',
+                content: 'Books: Lorem ipsum dolor sit amet.',
                 displayed: true,
-            };
+            }
         },
     },
-});
+})
 </script>

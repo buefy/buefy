@@ -53,7 +53,7 @@ describe('BRate', () => {
 
     it('manage methods correctly', async () => {
         const event = {
-            stopPropagation: vi.fn()
+            stopPropagation: vi.fn(),
         }
         let value = 0
 

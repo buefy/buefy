@@ -1,9 +1,5 @@
 <template>
-    <div
-        class="timepicker control"
-        :class="[size, {'is-expanded': expanded}]"
-        v-bind="rootAttrs"
-    >
+    <div class="timepicker control" :class="[size, { 'is-expanded': expanded }]" v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -13,8 +9,7 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
-            @active-change="onActiveChange"
-        >
+            @active-change="onActiveChange">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
                     <b-input
@@ -33,29 +28,22 @@
                         :use-html5-validation="useHtml5Validation"
                         @keyup.enter="toggle(true)"
                         @change="onChange($event.target.value)"
-                        @focus="handleOnFocus"
-                    />
+                        @focus="handleOnFocus" />
                 </slot>
             </template>
 
-            <b-dropdown-item
-                :disabled="disabledOrUndefined"
-                :focusable="focusable"
-                custom
-            >
+            <b-dropdown-item :disabled="disabledOrUndefined" :focusable="focusable" custom>
                 <b-field grouped position="is-centered">
                     <b-select
                         v-model="hoursSelected"
                         @change="onHoursChange($event.target.value)"
                         :disabled="disabledOrUndefined"
-                        placeholder="00"
-                    >
+                        placeholder="00">
                         <option
                             v-for="hour in hours"
                             :value="hour.value"
                             :key="hour.value"
-                            :disabled="isHourDisabled(hour.value) || undefined"
-                        >
+                            :disabled="isHourDisabled(hour.value) || undefined">
                             {{ hour.label }}
                         </option>
                     </b-select>
@@ -64,14 +52,12 @@
                         v-model="minutesSelected"
                         @change="onMinutesChange($event.target.value)"
                         :disabled="disabledOrUndefined"
-                        placeholder="00"
-                    >
+                        placeholder="00">
                         <option
                             v-for="minute in minutes"
                             :value="minute.value"
                             :key="minute.value"
-                            :disabled="isMinuteDisabled(minute.value) || undefined"
-                        >
+                            :disabled="isMinuteDisabled(minute.value) || undefined">
                             {{ minute.label }}
                         </option>
                     </b-select>
@@ -81,14 +67,12 @@
                             v-model="secondsSelected"
                             @change="onSecondsChange($event.target.value)"
                             :disabled="disabledOrUndefined"
-                            placeholder="00"
-                        >
+                            placeholder="00">
                             <option
                                 v-for="second in seconds"
                                 :value="second.value"
                                 :key="second.value"
-                                :disabled="isSecondDisabled(second.value) || undefined"
-                            >
+                                :disabled="isSecondDisabled(second.value) || undefined">
                                 {{ second.label }}
                             </option>
                         </b-select>
@@ -98,22 +82,14 @@
                         v-model="meridienSelected"
                         @change="onMeridienChange($event.target.value)"
                         v-if="!isHourFormat24"
-                        :disabled="disabledOrUndefined"
-                    >
-                        <option
-                            v-for="meridien in meridiens"
-                            :value="meridien"
-                            :key="meridien"
-                        >
+                        :disabled="disabledOrUndefined">
+                        <option v-for="meridien in meridiens" :value="meridien" :key="meridien">
                             {{ meridien }}
                         </option>
                     </b-select>
                 </b-field>
 
-                <footer
-                    v-if="$slots.default !== undefined"
-                    class="timepicker-footer"
-                >
+                <footer v-if="$slots.default !== undefined" class="timepicker-footer">
                     <slot />
                 </footer>
             </b-dropdown-item>
@@ -140,8 +116,7 @@
             :use-html5-validation="useHtml5Validation"
             @change="onChange($event.target.value)"
             @focus="handleOnFocus"
-            @blur="onBlur() && checkHtml5Validity()"
-        />
+            @blur="onBlur() && checkHtml5Validity()" />
     </div>
 </template>
 
@@ -165,12 +140,12 @@ export default defineComponent({
         BField,
         BSelect,
         BDropdown,
-        BDropdownItem
+        BDropdownItem,
     },
     mixins: [TimepickerMixin],
     data() {
         return {
-            _isTimepicker: true
+            _isTimepicker: true,
         }
     },
     computed: {
@@ -180,7 +155,7 @@ export default defineComponent({
             } else {
                 return undefined
             }
-        }
-    }
+        },
+    },
 })
 </script>

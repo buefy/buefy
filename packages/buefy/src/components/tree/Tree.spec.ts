@@ -6,7 +6,7 @@ import {
     computeCheckState,
     getDescendantKeys,
     mergeFields,
-    DEFAULT_FIELDS
+    DEFAULT_FIELDS,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
 
@@ -16,16 +16,14 @@ const simpleData = [
         label: 'Root A',
         children: [
             { id: '1-1', label: 'Child A1', isLeaf: true },
-            { id: '1-2', label: 'Child A2', isLeaf: true }
-        ]
+            { id: '1-2', label: 'Child A2', isLeaf: true },
+        ],
     },
     {
         id: '2',
         label: 'Root B',
-        children: [
-            { id: '2-1', label: 'Child B1', isLeaf: true }
-        ]
-    }
+        children: [{ id: '2-1', label: 'Child B1', isLeaf: true }],
+    },
 ]
 
 // ---------------------------------------------------------------------------
@@ -54,8 +52,8 @@ describe('TreeHelpers', () => {
             label: 'Parent',
             children: [
                 { id: 'c1', label: 'C1' },
-                { id: 'c2', label: 'C2' }
-            ]
+                { id: 'c2', label: 'C2' },
+            ],
         }
         expect(computeCheckState(node, ['c1'], fields)).toBe('indeterminate')
         expect(computeCheckState(node, ['c1', 'c2'], fields)).toBe('checked')
@@ -95,21 +93,21 @@ describe('BTree', () => {
     it('renders empty slot when data is empty', () => {
         const wrapper = mount(BTree, {
             props: { data: [] },
-            slots: { empty: '<span class="custom-empty">Nothing here</span>' }
+            slots: { empty: '<span class="custom-empty">Nothing here</span>' },
         })
         expect(wrapper.find('.custom-empty').exists()).toBe(true)
     })
 
     it('applies aria-multiselectable for multiple mode', () => {
         const wrapper = shallowMount(BTree, {
-            props: { data: simpleData, selectionMode: 'multiple' }
+            props: { data: simpleData, selectionMode: 'multiple' },
         })
         expect(wrapper.attributes('aria-multiselectable')).toBe('true')
     })
 
     it('does not set aria-multiselectable for single mode', () => {
         const wrapper = shallowMount(BTree, {
-            props: { data: simpleData, selectionMode: 'single' }
+            props: { data: simpleData, selectionMode: 'single' },
         })
         expect(wrapper.attributes('aria-multiselectable')).toBeUndefined()
     })
@@ -189,8 +187,8 @@ describe('BTree field mapping', () => {
         const wrapper = mount(BTree, {
             props: {
                 data,
-                fields: { label: 'name', children: 'kids', id: 'key' }
-            }
+                fields: { label: 'name', children: 'kids', id: 'key' },
+            },
         })
         expect(wrapper.text()).toContain('Alpha')
     })
@@ -198,7 +196,7 @@ describe('BTree field mapping', () => {
     it('expands correctly with custom children field', async () => {
         const data = [{ key: 'a', name: 'Alpha', kids: [{ key: 'b', name: 'Beta', isLeaf: true }] }]
         const wrapper = mount(BTree, {
-            props: { data, fields: { label: 'name', children: 'kids', id: 'key' } }
+            props: { data, fields: { label: 'name', children: 'kids', id: 'key' } },
         })
         const node = wrapper.find('[role="treeitem"]')
         await node.trigger('click')
@@ -214,7 +212,7 @@ describe('BTree field mapping', () => {
 describe('BTree selection', () => {
     it('single mode: emits update:selected on click', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'single' }
+            props: { data: simpleData, selectionMode: 'single' },
         })
         await wrapper.findAll('[role="treeitem"]')[0].trigger('click')
         expect(wrapper.emitted('update:selected')).toBeTruthy()
@@ -223,7 +221,7 @@ describe('BTree selection', () => {
 
     it('single mode: deselects on second click', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'single', selected: '1' }
+            props: { data: simpleData, selectionMode: 'single', selected: '1' },
         })
         const item = wrapper.findAll('[role="treeitem"]')[0]
         await item.trigger('click')
@@ -233,7 +231,7 @@ describe('BTree selection', () => {
 
     it('multiple mode: emits array', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'multiple' }
+            props: { data: simpleData, selectionMode: 'multiple' },
         })
         const items = wrapper.findAll('[role="treeitem"]')
         await items[0].trigger('click')
@@ -252,7 +250,7 @@ describe('BTree selection', () => {
 describe('BTree checkbox mode', () => {
     it('checking a parent checks all descendants', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'checkbox' }
+            props: { data: simpleData, selectionMode: 'checkbox' },
         })
         const nodes = wrapper.findAll('[role="treeitem"]')
         await nodes[0].trigger('click')
@@ -265,7 +263,7 @@ describe('BTree checkbox mode', () => {
 
     it('aria-checked is "mixed" for indeterminate parent', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'checkbox', checkedKeys: ['1-1'] }
+            props: { data: simpleData, selectionMode: 'checkbox', checkedKeys: ['1-1'] },
         })
         const parent = wrapper.findAll('[role="treeitem"]')[0]
         expect(parent.attributes('aria-checked')).toBe('mixed')
@@ -273,7 +271,11 @@ describe('BTree checkbox mode', () => {
 
     it('aria-checked is true when fully checked', () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, selectionMode: 'checkbox', checkedKeys: ['1', '1-1', '1-2'] }
+            props: {
+                data: simpleData,
+                selectionMode: 'checkbox',
+                checkedKeys: ['1', '1-1', '1-2'],
+            },
         })
         const parent = wrapper.findAll('[role="treeitem"]')[0]
         expect(parent.attributes('aria-checked')).toBe('true')
@@ -288,7 +290,7 @@ describe('BTree lazy loading', () => {
     it('shows expand toggle for lazy leaf-less node', () => {
         const roots = [{ id: 'root', label: 'Root' }]
         const wrapper = mount(BTree, {
-            props: { data: roots, lazy: true, load: vi.fn() }
+            props: { data: roots, lazy: true, load: vi.fn() },
         })
         const toggle = wrapper.find('.b-tree-node-toggle')
         expect(toggle.exists()).toBe(true)
@@ -353,7 +355,7 @@ describe('BTree disabled nodes', () => {
 describe('BTree defaultExpandAll', () => {
     it('expands all nodes on mount', async () => {
         const wrapper = mount(BTree, {
-            props: { data: simpleData, defaultExpandAll: true }
+            props: { data: simpleData, defaultExpandAll: true },
         })
         await wrapper.vm.$nextTick()
         const items = wrapper.findAll('[role="treeitem"]')
@@ -371,8 +373,8 @@ describe('BTree scoped slot', () => {
         const wrapper = mount(BTree, {
             props: { data: [{ id: '1', label: 'Hello', isLeaf: true }] },
             slots: {
-                default: '<span class="custom">CUSTOM</span>'
-            }
+                default: '<span class="custom">CUSTOM</span>',
+            },
         })
         expect(wrapper.find('.custom').exists()).toBe(true)
         expect(wrapper.find('.custom').text()).toBe('CUSTOM')
@@ -386,7 +388,7 @@ describe('BTree scoped slot', () => {
 describe('BTreeNode', () => {
     function mountNode(nodeData: TreeNodeData, treeProps: object = {}) {
         const tree = mount(BTree, {
-            props: { data: [nodeData], ...treeProps }
+            props: { data: [nodeData], ...treeProps },
         })
         return tree.findComponent(BTreeNode)
     }
@@ -405,7 +407,7 @@ describe('BTreeNode', () => {
         const node = mountNode({
             id: '1',
             label: 'Parent',
-            children: [{ id: '1-1', label: 'Child', isLeaf: true }]
+            children: [{ id: '1-1', label: 'Child', isLeaf: true }],
         })
         expect(node.attributes('aria-expanded')).toBeDefined()
     })

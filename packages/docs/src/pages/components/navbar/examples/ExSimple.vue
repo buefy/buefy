@@ -4,9 +4,8 @@
             <template #brand>
                 <b-navbar-item tag="router-link" :to="{ path: '/' }">
                     <img
-                    src="/src/assets/buefy.png"
-                    alt="Lightweight UI components for Vue.js based on Bulma"
-                    />
+                        src="/src/assets/buefy.png"
+                        alt="Lightweight UI components for Vue.js based on Bulma" />
                 </b-navbar-item>
             </template>
             <template #start>
@@ -33,5 +32,5 @@
 </template>
 
 <script setup lang="ts">
-import { BNavbar, BNavbarDropdown, BNavbarItem } from "buefy";
+import { BNavbar, BNavbarDropdown, BNavbarItem } from 'buefy'
 </script>

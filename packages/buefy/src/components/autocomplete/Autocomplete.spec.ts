@@ -19,7 +19,7 @@ const DATA_LIST = [
     'Polymer',
     'React',
     'RxJS',
-    'Vue.js'
+    'Vue.js',
 ]
 const dropdownMenu = '.dropdown-menu'
 let wrapper: VueWrapper<InstanceType<typeof BAutocomplete>>
@@ -32,11 +32,11 @@ describe('BAutocomplete', () => {
         wrapper = mount(BAutocomplete, {
             attachTo: document.body, // isVisible tests require attachTo
             props: {
-                checkInfiniteScroll: true
+                checkInfiniteScroll: true,
             },
             global: {
-                stubs
-            }
+                stubs,
+            },
         })
 
         $input = wrapper.find('input')
@@ -74,19 +74,25 @@ describe('BAutocomplete', () => {
 
     it('does not select a suggestion after the input becomes disabled while open', async () => {
         const disabled = ref(false)
-        const parent = mount(defineComponent({
-            setup: () => () => h(BAutocomplete, {
-                data: ['Apple', 'Orange'],
-                disabled: disabled.value,
-                modelValue: 'Apple',
-                openOnFocus: true
-            })
-        }), { attachTo: document.body, global: { stubs } })
+        const parent = mount(
+            defineComponent({
+                setup: () => () =>
+                    h(BAutocomplete, {
+                        data: ['Apple', 'Orange'],
+                        disabled: disabled.value,
+                        modelValue: 'Apple',
+                        openOnFocus: true,
+                    }),
+            }),
+            { attachTo: document.body, global: { stubs } },
+        )
         const autocomplete = parent.getComponent(BAutocomplete)
         const input = autocomplete.get('input')
         await input.trigger('focus')
         expect(autocomplete.get(dropdownMenu).isVisible()).toBe(true)
-        const orange = autocomplete.findAll('.dropdown-item').find((item) => item.text() === 'Orange')!
+        const orange = autocomplete
+            .findAll('.dropdown-item')
+            .find((item) => item.text() === 'Orange')!
 
         disabled.value = true
         await nextTick()
@@ -129,15 +135,15 @@ describe('BAutocomplete', () => {
             props: {
                 checkInfiniteScroll: true,
                 selectableHeader: true,
-                selectableFooter: true
+                selectableFooter: true,
             },
             slots: {
                 header: '<h1>SLOT HEADER</h1>',
-                footer: '<h1>SLOT FOOTER</h1>'
+                footer: '<h1>SLOT FOOTER</h1>',
             },
             global: {
-                stubs
-            }
+                stubs,
+            },
         })
         const $input = wrapper.find('input')
 
@@ -162,15 +168,15 @@ describe('BAutocomplete', () => {
             propsData: {
                 checkInfiniteScroll: true,
                 selectableHeader: true,
-                selectableFooter: true
+                selectableFooter: true,
             },
             slots: {
                 header: '<h1>SLOT HEADER</h1>',
-                footer: '<h1>SLOT FOOTER</h1>'
+                footer: '<h1>SLOT FOOTER</h1>',
             },
             global: {
-                stubs
-            }
+                stubs,
+            },
         })
         const $input = wrapper.find('input')
 
@@ -233,7 +239,7 @@ describe('BAutocomplete', () => {
         expect($dropdown.isVisible()).toBeFalsy()
 
         wrapper.vm.calcDropdownInViewportVertical = vi.fn(
-            () => wrapper.vm.calcDropdownInViewportVertical
+            () => wrapper.vm.calcDropdownInViewportVertical,
         )
         vi.runAllTimers()
         expect(wrapper.vm.calcDropdownInViewportVertical).toHaveBeenCalled()
@@ -256,7 +262,7 @@ describe('BAutocomplete', () => {
         wrapper.vm.setHovered = vi.fn(() => wrapper.vm.setHovered)
         await wrapper.setProps({
             data: DATA_LIST,
-            dropdownPosition: 'bottom'
+            dropdownPosition: 'bottom',
         })
 
         expect($dropdown.isVisible()).toBeFalsy()
@@ -275,10 +281,10 @@ describe('BAutocomplete', () => {
         // The first element will be hovered
         await wrapper.setProps({
             openOnFocus: true,
-            keepFirst: true
+            keepFirst: true,
         })
         await wrapper.setProps({
-            data: DATA_LIST
+            data: DATA_LIST,
         })
         // Set props in 2 steps to trigger Watch with keepFirst true so the 1st element is hovered
 
@@ -292,16 +298,16 @@ describe('BAutocomplete', () => {
         const data = [
             {
                 id: 1,
-                name: 'Value 1'
+                name: 'Value 1',
             },
             {
                 id: 2,
-                name: 'Value 2'
-            }
+                name: 'Value 2',
+            },
         ]
         await wrapper.setProps({
             data,
-            field: 'name'
+            field: 'name',
         })
 
         await wrapper.setData({ isActive: true })
@@ -318,7 +324,7 @@ describe('BAutocomplete', () => {
     it('clears the value if clearOnSelect is used', async () => {
         await wrapper.setProps({
             data: DATA_LIST,
-            clearOnSelect: true
+            clearOnSelect: true,
         })
 
         await wrapper.setData({ isActive: true })
@@ -332,7 +338,7 @@ describe('BAutocomplete', () => {
     it('supports custom formatter', async () => {
         await wrapper.setProps({
             data: DATA_LIST,
-            customFormatter: (val: string) => `${val} formatted`
+            customFormatter: (val: string) => `${val} formatted`,
         })
 
         await wrapper.setData({ isActive: true })
@@ -346,7 +352,7 @@ describe('BAutocomplete', () => {
     it('can openOnFocus and keepFirst', async () => {
         await wrapper.setProps({
             openOnFocus: true,
-            keepFirst: true
+            keepFirst: true,
         })
 
         expect($dropdown.isVisible()).toBeFalsy()
@@ -355,7 +361,7 @@ describe('BAutocomplete', () => {
         expect(wrapper.vm.hovered).toBeNull()
 
         await wrapper.setProps({
-            data: DATA_LIST
+            data: DATA_LIST,
         }) // Set props in 2 steps to trigger the Watch for data having keepFirst true
 
         await $input.trigger('focus')
@@ -400,7 +406,7 @@ describe('BAutocomplete', () => {
     it('can have a custom clickable right icon', async () => {
         await wrapper.setProps({
             iconRight: 'delete',
-            iconRightClickable: true
+            iconRightClickable: true,
         })
         const icon = wrapper.find('b-icon-stub')
         expect(icon.exists()).toBeTruthy()
@@ -423,7 +429,7 @@ describe('BAutocomplete', () => {
         await wrapper.setProps({
             data: DATA_LIST,
             openOnFocus: true,
-            keepFirst: true
+            keepFirst: true,
         })
 
         await $input.trigger('focus')
@@ -477,7 +483,7 @@ describe('BAutocomplete', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
         it('binds class/style/id to root if compatFallthrough true', async () => {
             const wrapper = shallowMount(BAutocomplete, { attrs })
@@ -495,7 +501,7 @@ describe('BAutocomplete', () => {
         it('binds class/style/id to input if compatFallthrough false', async () => {
             const wrapper = shallowMount(BAutocomplete, {
                 attrs,
-                props: { compatFallthrough: false }
+                props: { compatFallthrough: false },
             })
 
             const input = wrapper.findComponent({ ref: 'input' })
@@ -518,7 +524,7 @@ describe('BAutocomplete', () => {
         const DATA_OBJECTS = [
             { id: 1, name: 'Angular' },
             { id: 2, name: 'React' },
-            { id: 3, name: 'Vue.js' }
+            { id: 3, name: 'Vue.js' },
         ]
 
         // Simulate computed data by creating a new array reference each time
@@ -531,7 +537,7 @@ describe('BAutocomplete', () => {
         await wrapper.setProps({
             data: createComputedData(),
             field: 'name',
-            openOnFocus: true
+            openOnFocus: true,
         })
 
         // Focus and open dropdown
@@ -565,13 +571,13 @@ describe('BAutocomplete', () => {
         const DATA_OBJECTS = [
             { id: 1, name: 'Angular', category: 'framework' },
             { id: 2, name: 'React', category: 'library' },
-            { id: 3, name: 'Vue.js', category: 'framework' }
+            { id: 3, name: 'Vue.js', category: 'framework' },
         ]
 
         await wrapper.setProps({
             data: DATA_OBJECTS,
             field: 'name',
-            openOnFocus: true
+            openOnFocus: true,
         })
 
         await $input.trigger('focus')
@@ -599,7 +605,7 @@ describe('BAutocomplete', () => {
         const data = ['Angular', 'Vue.js', 'React']
         const wrapper = mount(BAutocomplete, {
             props: { data, appendToBody: false },
-            attachTo: document.body
+            attachTo: document.body,
         })
         await wrapper.setProps({ appendToBody: true })
         const input = wrapper.find('input')
@@ -616,9 +622,9 @@ describe('BAutocomplete', () => {
             props: {
                 data,
                 appendToBody: false,
-                openOnFocus: true
+                openOnFocus: true,
             },
-            attachTo: document.body
+            attachTo: document.body,
         })
         const input = wrapper.find('input')
         await input.trigger('focus')
@@ -634,9 +640,9 @@ describe('BAutocomplete', () => {
 
     it('navigates correctly with infinite scroll)', async () => {
         interface MovieData {
-            title: string;
-            poster_path: string;
-            release_date: string;
+            title: string
+            poster_path: string
+            release_date: string
             vote_average: number
         }
         const firstPageResults: MovieData[] = [
@@ -644,40 +650,40 @@ describe('BAutocomplete', () => {
                 title: 'Spider-Man',
                 poster_path: 'path1.jpg',
                 release_date: '2002-05-03',
-                vote_average: 7.3
+                vote_average: 7.3,
             },
             {
                 title: 'Spider-Man 2',
                 poster_path: 'path2.jpg',
                 release_date: '2004-06-30',
-                vote_average: 7.3
+                vote_average: 7.3,
             },
             {
                 title: 'Spider-Man 3',
                 poster_path: 'path3.jpg',
                 release_date: '2007-05-04',
-                vote_average: 6.2
-            }
+                vote_average: 6.2,
+            },
         ]
         const secondPageResults: MovieData[] = [
             {
                 title: 'The Amazing Spider-Man',
                 poster_path: 'path4.jpg',
                 release_date: '2012-07-03',
-                vote_average: 6.9
+                vote_average: 6.9,
             },
             {
                 title: 'The Amazing Spider-Man 2',
                 poster_path: 'path5.jpg',
                 release_date: '2014-05-02',
-                vote_average: 6.6
+                vote_average: 6.6,
             },
             {
                 title: 'Spider-Man: Homecoming',
                 poster_path: 'path6.jpg',
                 release_date: '2017-07-07',
-                vote_average: 7.4
-            }
+                vote_average: 7.4,
+            },
         ]
         const wrapper = mount(BAutocomplete, {
             attachTo: document.body,
@@ -685,8 +691,8 @@ describe('BAutocomplete', () => {
                 data: [],
                 field: 'title',
                 checkInfiniteScroll: true,
-                loading: false
-            }
+                loading: false,
+            },
         })
         try {
             const input = wrapper.find('input')
@@ -709,7 +715,9 @@ describe('BAutocomplete', () => {
             expect(wrapper.vm.hovered.title).toBe('The Amazing Spider-Man 2')
             await input.trigger('keydown', { key: 'ArrowDown' })
             expect(wrapper.vm.hovered.title).toBe('Spider-Man: Homecoming')
-        } finally { wrapper.unmount() }
+        } finally {
+            wrapper.unmount()
+        }
     })
 
     it('handles rapid async data updates', async () => {
@@ -718,8 +726,8 @@ describe('BAutocomplete', () => {
             props: {
                 data: [],
                 field: 'title',
-                checkInfiniteScroll: true
-            }
+                checkInfiniteScroll: true,
+            },
         })
         try {
             const input = wrapper.find('input')
@@ -729,10 +737,12 @@ describe('BAutocomplete', () => {
                 [{ title: 'Movie A' }],
                 [{ title: 'Movie A' }, { title: 'Movie B' }],
                 [{ title: 'Movie A' }, { title: 'Movie B' }, { title: 'Movie C' }],
-                [{ title: 'Movie A' },
+                [
+                    { title: 'Movie A' },
                     { title: 'Movie B' },
                     { title: 'Movie C' },
-                    { title: 'Movie D' }]
+                    { title: 'Movie D' },
+                ],
             ]
             for (const update of updates) {
                 await wrapper.setProps({ data: update })
@@ -740,7 +750,9 @@ describe('BAutocomplete', () => {
                 await input.trigger('keydown', { key: 'ArrowDown' })
             }
             expect(wrapper.vm.hovered.title).toBe('Movie D')
-        } finally { wrapper.unmount() }
+        } finally {
+            wrapper.unmount()
+        }
     })
 
     it('handles navigation at boundary with loading state', async () => {
@@ -750,8 +762,8 @@ describe('BAutocomplete', () => {
                 data: [{ title: 'Result 1' }, { title: 'Result 2' }, { title: 'Result 3' }],
                 field: 'title',
                 checkInfiniteScroll: true,
-                loading: false
-            }
+                loading: false,
+            },
         })
         try {
             const input = wrapper.find('input')
@@ -767,16 +779,20 @@ describe('BAutocomplete', () => {
             expect(wrapper.vm.hovered.title).toBe('Result 3')
             await wrapper.setProps({
                 loading: false,
-                data: [{ title: 'Result 1' },
+                data: [
+                    { title: 'Result 1' },
                     { title: 'Result 2' },
                     { title: 'Result 3' },
                     { title: 'Result 4' },
-                    { title: 'Result 5' }]
+                    { title: 'Result 5' },
+                ],
             })
             await nextTick()
             await input.trigger('keydown', { key: 'ArrowDown' })
             expect(wrapper.vm.hovered.title).toBe('Result 4')
-        } finally { wrapper.unmount() }
+        } finally {
+            wrapper.unmount()
+        }
     })
 
     it('handles duplicate getValue results (reference and value fallback)', async () => {
@@ -786,11 +802,11 @@ describe('BAutocomplete', () => {
                 data: [
                     { name: 'John', role: 'Developer', id: 1 },
                     { name: 'John', role: 'Designer', id: 2 },
-                    { name: 'John', role: 'Manager', id: 3 }
+                    { name: 'John', role: 'Manager', id: 3 },
                 ],
                 field: 'name',
-                checkInfiniteScroll: true
-            }
+                checkInfiniteScroll: true,
+            },
         })
         try {
             const input = wrapper.find('input')
@@ -802,12 +818,14 @@ describe('BAutocomplete', () => {
             const originalData = wrapper.vm.data
             const moreJohns = [
                 { name: 'John', role: 'Tester', id: 4 },
-                { name: 'John', role: 'Admin', id: 5 }
+                { name: 'John', role: 'Admin', id: 5 },
             ]
             await wrapper.setProps({ data: [...originalData, ...moreJohns] })
             await nextTick()
             await input.trigger('keydown', { key: 'ArrowDown' })
             expect(wrapper.vm.hovered.role).toBe('Manager')
-        } finally { wrapper.unmount() }
+        } finally {
+            wrapper.unmount()
+        }
     })
 })

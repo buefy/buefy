@@ -34,32 +34,32 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 Plugin registration pattern (`index.ts`):
 
 ```typescript
-import type { App } from "vue";
-import Button from "./Button.vue";
-import { registerComponent } from "../../utils/plugins";
+import type { App } from 'vue'
+import Button from './Button.vue'
+import { registerComponent } from '../../utils/plugins'
 
 const Plugin = {
     install(Vue: App) {
-        registerComponent(Vue, Button);
+        registerComponent(Vue, Button)
     },
-};
+}
 
-export default Plugin;
-export { Button as BButton };
+export default Plugin
+export { Button as BButton }
 ```
 
 ## Shared utilities (`src/utils/`)
 
-| File | Purpose |
-|------|---------|
-| `CheckRadioMixin.ts` | Shared checkbox/radio behavior |
-| `FormElementMixin.ts` | Shared form input behavior |
-| `MessageMixin.ts` / `NoticeMixin.ts` | Alert/notification base |
-| `TabbedMixin.ts` / `TabbedChildMixin.ts` | Tab container behavior |
-| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection |
-| `config.ts` | Global Buefy configuration |
-| `helpers.ts`, `color.ts`, `icons.ts` | Utilities |
-| `ssr.ts` | SSR guards |
+| File                                               | Purpose                        |
+| -------------------------------------------------- | ------------------------------ |
+| `CheckRadioMixin.ts`                               | Shared checkbox/radio behavior |
+| `FormElementMixin.ts`                              | Shared form input behavior     |
+| `MessageMixin.ts` / `NoticeMixin.ts`               | Alert/notification base        |
+| `TabbedMixin.ts` / `TabbedChildMixin.ts`           | Tab container behavior         |
+| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection         |
+| `config.ts`                                        | Global Buefy configuration     |
+| `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                      |
+| `ssr.ts`                                           | SSR guards                     |
 
 ## SCSS conventions
 

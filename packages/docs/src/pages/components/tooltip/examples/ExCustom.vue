@@ -4,14 +4,12 @@
             <b-tooltip position="is-bottom" multilined>
                 <b-button label="Html Content" type="is-primary" />
                 <template v-slot:content>
-                    <b>Lorem ipsum dolor sit amet</b>, consectetur warning elit. <i>Fusce id fermentum quam</i>.
+                    <b>Lorem ipsum dolor sit amet</b>, consectetur warning elit.
+                    <i>Fusce id fermentum quam</i>.
                 </template>
             </b-tooltip>
 
-            <b-tooltip 
-                type="is-light"
-                :triggers="['click']"
-                :auto-close="['outside', 'escape']">
+            <b-tooltip type="is-light" :triggers="['click']" :auto-close="['outside', 'escape']">
                 <template v-slot:content>
                     <b-icon icon="heart" type="is-danger"></b-icon>
                     <b-icon icon="thumb-up" type="is-info"></b-icon>
@@ -25,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { BButton, BIcon, BTooltip } from "buefy";
+import { BButton, BIcon, BTooltip } from 'buefy'
 </script>
 
 <style lang="scss" scoped>

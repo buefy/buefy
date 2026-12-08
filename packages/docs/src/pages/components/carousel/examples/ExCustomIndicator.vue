@@ -4,18 +4,14 @@
             <b-image class="image" :src="getImgUrl(i)"></b-image>
         </b-carousel-item>
         <template #indicators="props">
-            <b-image
-                class="al image"
-                :src="getImgUrl(props.i)"
-                :title="props.i"
-            ></b-image>
+            <b-image class="al image" :src="getImgUrl(props.i)" :title="props.i"></b-image>
         </template>
     </b-carousel>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCarousel, BCarouselItem, BImage } from "buefy";
+import { defineComponent } from 'vue'
+import { BCarousel, BCarouselItem, BImage } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -25,10 +21,10 @@ export default defineComponent({
     },
     methods: {
         getImgUrl(value: number) {
-            return `https://picsum.photos/id/43${value}/1230/500`;
+            return `https://picsum.photos/id/43${value}/1230/500`
         },
     },
-});
+})
 </script>
 
 <style>

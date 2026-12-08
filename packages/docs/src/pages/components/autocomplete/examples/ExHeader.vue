@@ -2,9 +2,7 @@
     <section>
         <b-field grouped group-multiline>
             <div class="control">
-                <b-switch v-model="openOnFocus">
-                    Open dropdown on focus
-                </b-switch>
+                <b-switch v-model="openOnFocus"> Open dropdown on focus </b-switch>
             </div>
             <div class="control">
                 <b-switch v-model="keepFirst">
@@ -27,8 +25,7 @@
                 placeholder="e.g. Orange"
                 @select="(option) => (selected = option)"
                 @select-header="showAddFruit"
-                :selectable-header="selectable"
-            >
+                :selectable-header="selectable">
                 <template #header>
                     <a><span> Add new... </span></a>
                 </template>
@@ -39,10 +36,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BAutocomplete, BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BAutocomplete, BField, BSwitch } from 'buefy'
 
-type BAutocompleteInstance = InstanceType<typeof BAutocomplete>;
+type BAutocompleteInstance = InstanceType<typeof BAutocomplete>
 
 export default defineComponent({
     components: {
@@ -52,32 +49,19 @@ export default defineComponent({
     },
     data() {
         return {
-            data: [
-                "Orange",
-                "Apple",
-                "Banana",
-                "Pear",
-                "Lemon",
-                "Strawberry",
-                "Kiwi",
-            ],
-            name: "",
+            data: ['Orange', 'Apple', 'Banana', 'Pear', 'Lemon', 'Strawberry', 'Kiwi'],
+            name: '',
             selected: null,
             keepFirst: false,
             openOnFocus: false,
             selectable: false,
-        };
+        }
     },
     computed: {
         filteredDataArray() {
             return this.data.filter((option) => {
-                return (
-                    option
-                        .toString()
-                        .toLowerCase()
-                        .indexOf(this.name.toLowerCase()) >= 0
-                );
-            });
+                return option.toString().toLowerCase().indexOf(this.name.toLowerCase()) >= 0
+            })
         },
     },
     methods: {
@@ -85,19 +69,17 @@ export default defineComponent({
             this.$buefy.dialog.prompt({
                 message: `Fruit`,
                 inputAttrs: {
-                    placeholder: "e.g. Watermelon",
+                    placeholder: 'e.g. Watermelon',
                     maxlength: 20,
                     value: this.name,
                 },
-                confirmText: "Add",
+                confirmText: 'Add',
                 onConfirm: (value: string) => {
-                    this.data.push(value);
-                    (
-                        this.$refs.autocomplete as BAutocompleteInstance
-                    ).setSelected(value);
+                    this.data.push(value)
+                    ;(this.$refs.autocomplete as BAutocompleteInstance).setSelected(value)
                 },
-            });
+            })
         },
     },
-});
+})
 </script>

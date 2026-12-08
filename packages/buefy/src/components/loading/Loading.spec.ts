@@ -125,7 +125,7 @@ describe('BLoading', () => {
             container = document.createElement('div')
             spyOnAppendChild = vi.spyOn(container, 'appendChild')
             loading = new LoadingProgrammatic().open({
-                container
+                container,
             })
             await loading.$nextTick() // makes sure DOM is updated
         })

@@ -4,8 +4,7 @@
             <div
                 v-show="active && (isActive || always)"
                 ref="content"
-                :class="['tooltip-content', contentClass]"
-            >
+                :class="['tooltip-content', contentClass]">
                 <template v-if="label">
                     {{ label }}
                 </template>
@@ -23,8 +22,7 @@
             @mouseenter="onHover"
             @focus.capture="onFocus"
             @blur.capture="close"
-            @mouseleave="close"
-        >
+            @mouseleave="close">
             <slot ref="slot" />
         </div>
     </div>
@@ -39,41 +37,41 @@ import type { VueClassAttribute } from '../../utils/config'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
 
 export const TOOLTIP_POSITIONS = ['is-auto', 'is-top', 'is-bottom', 'is-left', 'is-right'] as const
-export type TooltipPosition = typeof TOOLTIP_POSITIONS[number]
+export type TooltipPosition = (typeof TOOLTIP_POSITIONS)[number]
 
 export const CLOSE_OPTIONS = ['inside', 'outside', 'escape'] as const
-export type CloseOption = typeof CLOSE_OPTIONS[number]
+export type CloseOption = (typeof CLOSE_OPTIONS)[number]
 
 export default defineComponent({
     name: 'BTooltip',
     props: {
         active: {
             type: Boolean,
-            default: true
+            default: true,
         },
         type: {
             type: String,
-            default: () => config.defaultTooltipType
+            default: () => config.defaultTooltipType,
         },
         label: String,
         delay: {
             type: Number,
-            default: () => config.defaultTooltipDelay
+            default: () => config.defaultTooltipDelay,
         },
         closeDelay: {
             type: Number,
-            default: () => config.defaultTooltipCloseDelay
+            default: () => config.defaultTooltipCloseDelay,
         },
         position: {
             type: String as PropType<TooltipPosition>,
             default: 'is-auto',
             validator(value) {
                 return TOOLTIP_POSITIONS.indexOf(value as TooltipPosition) > -1
-            }
+            },
         },
         triggers: {
             type: Array,
-            default: () => ['hover']
+            default: () => ['hover'],
         },
         always: Boolean,
         square: Boolean,
@@ -81,26 +79,26 @@ export default defineComponent({
         multilined: Boolean,
         size: {
             type: String,
-            default: 'is-medium'
+            default: 'is-medium',
         },
         appendToBody: Boolean,
         animated: {
             type: Boolean,
-            default: true
+            default: true,
         },
         animation: {
             type: String,
-            default: 'fade'
+            default: 'fade',
         },
         contentClass: String,
         autoClose: {
             type: [Array<CloseOption>, Boolean],
-            default: true
-        }
+            default: true,
+        },
     },
     emits: {
         close: () => true,
-        open: () => true
+        open: () => true,
     },
     data() {
         return {
@@ -112,21 +110,27 @@ export default defineComponent({
             resizeListener: undefined as (() => void) | undefined,
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             controller: undefined as AbortController | undefined,
-            dynamicPosition: undefined as TooltipPosition | undefined // Computed once opened
+            dynamicPosition: undefined as TooltipPosition | undefined, // Computed once opened
         }
     },
     computed: {
         rootClasses(): VueClassAttribute[] {
-            return ['b-tooltip', this.type, this.dynamicPosition, this.size, {
-                'is-square': this.square,
-                'is-always': this.always,
-                'is-multiline': this.multilined,
-                'is-dashed': this.dashed
-            }]
+            return [
+                'b-tooltip',
+                this.type,
+                this.dynamicPosition,
+                this.size,
+                {
+                    'is-square': this.square,
+                    'is-always': this.always,
+                    'is-multiline': this.multilined,
+                    'is-dashed': this.dashed,
+                },
+            ]
         },
         newAnimation() {
             return this.animated ? this.animation : undefined
-        }
+        },
     },
     watch: {
         isActive() {
@@ -145,10 +149,10 @@ export default defineComponent({
             } else if (!newValue && oldValue) {
                 this.teardownAppendToBody()
             }
-        }
+        },
     },
     methods: {
-        computePosition() : TooltipPosition {
+        computePosition(): TooltipPosition {
             if (this.position !== 'is-auto') return this.position
 
             const trigger = this.$refs.trigger as Element
@@ -249,7 +253,7 @@ export default defineComponent({
                 wrapper.style.width = '0px'
                 wrapper.style.zIndex = this.isActive || this.always ? '99' : '-1'
                 this.triggerStyle = {
-                    zIndex: this.isActive || this.always ? '100' : undefined
+                    zIndex: this.isActive || this.always ? '100' : undefined,
                 }
             }
         },
@@ -272,7 +276,7 @@ export default defineComponent({
                     animation.removeEventListener('transitionend', listener)
                 }
                 animation.addEventListener('transitionend', listener, {
-                    signal: this.controller.signal
+                    signal: this.controller.signal,
                 })
             }
             // observes changes in the window size
@@ -354,8 +358,8 @@ export default defineComponent({
             }
         },
         /*
-        * Close tooltip if clicked outside.
-        */
+         * Close tooltip if clicked outside.
+         */
         clickedOutside(event: MouseEvent) {
             if (this.isActive) {
                 if (Array.isArray(this.autoClose)) {
@@ -382,8 +386,8 @@ export default defineComponent({
             }
         },
         /*
-        * White-listed items to not close when clicked.
-        */
+         * White-listed items to not close when clicked.
+         */
         isInWhiteList(el: EventTarget | null) {
             if (el === this.$refs.content) return true
             // All chidren from content
@@ -396,7 +400,7 @@ export default defineComponent({
                 }
             }
             return false
-        }
+        },
     },
     mounted() {
         if (this.appendToBody) {
@@ -421,6 +425,6 @@ export default defineComponent({
         this.teardownAppendToBody()
         clearTimeout(this.timer)
         clearTimeout(this.timeOutID)
-    }
+    },
 })
 </script>

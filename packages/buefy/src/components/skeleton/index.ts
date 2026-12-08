@@ -8,11 +8,9 @@ const Plugin = {
         // explicit `name` is needed to avoid name mangling of
         // Functional Component in production
         registerComponent(Vue, Skeleton, 'BSkeleton')
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Skeleton as BSkeleton
-}
+export { Skeleton as BSkeleton }

@@ -13,17 +13,20 @@ export function computeIsHeaderUnselectable(column: ITableColumn): boolean {
 
 export function computeColumnStyle(column: ITableColumn): StyleValueUnit {
     return {
-        width: toCssWidth(column.width) ?? undefined // null → undefined to satisfy StyleValue
+        width: toCssWidth(column.width) ?? undefined, // null → undefined to satisfy StyleValue
     }
 }
 
 export function computeThClasses(column: ITableColumn): VueClassAttribute {
     const attrs = column.thAttrs(column)
-    const classes = [column.headerClass, {
-        'is-sortable': column.sortable,
-        'is-sticky': column.sticky,
-        'is-unselectable': computeIsHeaderUnselectable(column)
-    }]
+    const classes = [
+        column.headerClass,
+        {
+            'is-sortable': column.sortable,
+            'is-sticky': column.sticky,
+            'is-unselectable': computeIsHeaderUnselectable(column),
+        },
+    ]
     if (attrs && attrs.class) {
         classes.push(attrs.class)
     }
@@ -40,11 +43,14 @@ export function computeThStyle(column: ITableColumn): StyleValue {
 }
 
 export function computeRootClasses(column: ITableColumn): VueClassAttribute {
-    return [column.cellClass, {
-        'has-text-right': column.numeric && !column.centered,
-        'has-text-centered': column.centered,
-        'is-sticky': column.sticky
-    }]
+    return [
+        column.cellClass,
+        {
+            'has-text-right': column.numeric && !column.centered,
+            'has-text-centered': column.centered,
+            'is-sticky': column.sticky,
+        },
+    ]
 }
 
 export function computeRootClassesForRow(column: ITableColumn, row: TableRow): VueClassAttribute[] {

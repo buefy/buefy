@@ -11,8 +11,7 @@
         @click="click"
         @close="close"
         @mouseenter="pause"
-        @mouseleave="removePause"
-    >
+        @mouseleave="removePause">
         <slot />
     </b-notification>
     <b-notification
@@ -27,8 +26,7 @@
         @click="click"
         @close="close"
         @mouseenter="pause"
-        @mouseleave="removePause"
-    />
+        @mouseleave="removePause" />
 </template>
 
 <script lang="ts">
@@ -51,17 +49,17 @@ const NotificationNotice = defineComponent({
     mixins: [NoticeMixin],
     data() {
         return {
-            newDuration: this.duration || config.defaultNotificationDuration
+            newDuration: this.duration || config.defaultNotificationDuration,
         }
     },
     emits: {
-        close: () => true
+        close: () => true,
     },
     methods: {
         close() {
             if (!this.isPaused) {
-                clearTimeout(this.timer);
-                (this.$refs.notification as NotificationInstance).isActive = false
+                clearTimeout(this.timer)
+                ;(this.$refs.notification as NotificationInstance).isActive = false
                 this.$emit('close')
 
                 // Timeout for the animation complete before destroying
@@ -69,8 +67,8 @@ const NotificationNotice = defineComponent({
                     removeElement(this.$el)
                 }, 150)
             }
-        }
-    }
+        },
+    },
 })
 
 export type NotificationNoticeProps = ExtractComponentProps<typeof NotificationNotice>

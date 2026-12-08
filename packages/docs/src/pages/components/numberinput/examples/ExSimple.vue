@@ -5,11 +5,7 @@
         </b-field>
 
         <b-field label="Input with placeholder and min">
-            <b-numberinput
-                v-model="numberPlaceholder"
-                placeholder="99"
-                :min="95"
-            ></b-numberinput>
+            <b-numberinput v-model="numberPlaceholder" placeholder="99" :min="95"></b-numberinput>
         </b-field>
 
         <b-field label="Input readonly">
@@ -28,11 +24,7 @@
             <b-numberinput loading></b-numberinput>
         </b-field>
 
-        <b-field
-            label="Quantity"
-            type="is-danger"
-            message="Quantity is invalid"
-        >
+        <b-field label="Quantity" type="is-danger" message="Quantity is invalid">
             <b-numberinput></b-numberinput>
         </b-field>
 
@@ -43,8 +35,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BNumberinput } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BNumberinput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -55,7 +47,7 @@ export default defineComponent({
         return {
             number: 10,
             numberPlaceholder: undefined,
-        };
+        }
     },
-});
+})
 </script>

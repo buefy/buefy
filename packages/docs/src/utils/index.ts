@@ -35,9 +35,9 @@ export function preformat(text?: string): string | undefined {
 // Wraps all the fields of a given object with `shallowRef`.
 //
 // This is useful when you want to wrap Example components with `shallowRef`.
-export function shallowFields<T >(
-    fields: { [K in keyof T]: T[K] }
-): { [K in keyof T]: ShallowRef<T[K]> } {
+export function shallowFields<T>(fields: { [K in keyof T]: T[K] }): {
+    [K in keyof T]: ShallowRef<T[K]>
+} {
     const shallow = {} as { [K in keyof T]: ShallowRef<T[K]> }
     for (const key in fields) {
         shallow[key] = shallowRef(fields[key])

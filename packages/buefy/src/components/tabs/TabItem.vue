@@ -7,13 +7,13 @@ export default defineComponent({
     name: 'BTabItem',
     mixins: [TabbedChildMixin<TabbedParent>('tab')],
     props: {
-        disabled: Boolean
+        disabled: Boolean,
     },
     data() {
         return {
             elementClass: 'tab-item',
-            elementRole: 'tabpanel'
+            elementRole: 'tabpanel',
         }
-    }
+    },
 })
 </script>

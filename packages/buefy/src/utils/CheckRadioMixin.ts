@@ -9,15 +9,15 @@ export default defineComponent({
         disabled: Boolean,
         required: Boolean,
         name: String,
-        size: String
+        size: String,
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
-        'update:modelValue': (value: any) => true
+        'update:modelValue': (value: any) => true,
     },
     data() {
         return {
-            newValue: this.modelValue
+            newValue: this.modelValue,
         }
     },
     computed: {
@@ -29,7 +29,7 @@ export default defineComponent({
             set(value: any) {
                 this.newValue = value
                 this.$emit('update:modelValue', value)
-            }
+            },
         },
         disabledOrUndefined() {
             // On Vue 3, setting a boolean attribute `false` does not remove it.
@@ -41,20 +41,20 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.required || undefined
-        }
+        },
     },
     watch: {
         /*
-        * When v-model change, set internal value.
-        */
+         * When v-model change, set internal value.
+         */
         modelValue(value) {
             this.newValue = value
-        }
+        },
     },
     methods: {
         focus() {
             // MacOS FireFox and Safari do not focus when clicked
-            (this.$refs.input as HTMLElement).focus()
-        }
-    }
+            ;(this.$refs.input as HTMLElement).focus()
+        },
+    },
 })

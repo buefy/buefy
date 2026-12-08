@@ -5,43 +5,24 @@
         </div>
         <figure class="highlight" :class="figureClasses">
             <div class="button-container">
-                <b-button
-                    type="is-text"
-                    size="is-small"
-                    class="copy-code"
-                    label="Copy"
-                />
+                <b-button type="is-text" size="is-small" class="copy-code" label="Copy" />
                 <b-button
                     v-if="!expanded"
                     type="is-text"
                     size="is-small"
                     label="Hide"
-                    @click="isExpanded = false"
-                />
+                    @click="isExpanded = false" />
             </div>
             <pre v-highlight><code :class="lang">{{ code }}</code></pre>
             <button
                 v-if="!isExpanded && !expanded"
                 class="codeview-showcode"
-                @click="isExpanded = true"
-            >
-                <b-icon
-                    icon="code-tags"
-                    size="is-small"
-                    custom-class="mdi-18px"
-                />
+                @click="isExpanded = true">
+                <b-icon icon="code-tags" size="is-small" custom-class="mdi-18px" />
                 <span>Show code</span>
             </button>
-            <button
-                v-if="!expanded"
-                class="codeview-hidecode"
-                @click="isExpanded = false"
-            >
-                <b-icon
-                    icon="eye-off-outline"
-                    size="is-small"
-                    custom-class="mdi-18px"
-                />
+            <button v-if="!expanded" class="codeview-hidecode" @click="isExpanded = false">
+                <b-icon icon="eye-off-outline" size="is-small" custom-class="mdi-18px" />
                 <span>Hide code</span>
             </button>
         </figure>
@@ -55,30 +36,30 @@ import { BButton, BIcon } from 'buefy'
 export default defineComponent({
     components: {
         BButton,
-        BIcon
+        BIcon,
     },
     props: {
         lang: {
             type: String,
-            default: 'html'
+            default: 'html',
         },
         bordered: Boolean,
         code: String,
         expanded: Boolean,
-        title: String
+        title: String,
     },
     data() {
         return {
-            isExpanded: false
+            isExpanded: false,
         }
     },
     computed: {
         figureClasses() {
             return {
                 'is-collapsed': !this.bordered && !this.expanded,
-                'is-expanded': this.isExpanded || this.expanded
+                'is-expanded': this.isExpanded || this.expanded,
             }
-        }
-    }
+        },
+    },
 })
 </script>

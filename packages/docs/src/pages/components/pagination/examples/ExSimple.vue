@@ -61,12 +61,7 @@
                 </b-select>
             </b-field>
             <b-field label="Debounce input">
-                <b-input
-                    type="number"
-                    placeholder="milliseconds"
-                    v-model="inputDebounce"
-                    min="0"
-                />
+                <b-input type="number" placeholder="milliseconds" v-model="inputDebounce" min="0" />
             </b-field>
         </b-field>
 
@@ -89,14 +84,13 @@
             aria-current-label="Current page"
             :page-input="hasInput"
             :page-input-position="inputPosition"
-            :debounce-page-input="inputDebounce"
-        />
+            :debounce-page-input="inputDebounce" />
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BInput, BPagination, BSelect, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BInput, BPagination, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -113,16 +107,16 @@ export default defineComponent({
             perPage: 10,
             rangeBefore: 3,
             rangeAfter: 1,
-            order: "",
-            size: "",
+            order: '',
+            size: '',
             isSimple: false,
             isRounded: false,
             hasInput: false,
-            prevIcon: "chevron-left",
-            nextIcon: "chevron-right",
-            inputPosition: "",
-            inputDebounce: "",
-        };
+            prevIcon: 'chevron-left',
+            nextIcon: 'chevron-right',
+            inputPosition: '',
+            inputDebounce: '',
+        }
     },
-});
+})
 </script>

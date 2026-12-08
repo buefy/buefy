@@ -8,8 +8,8 @@ describe('BColorpickerAlphaSlider', () => {
         const wrapper = shallowMount(BColorpickerAlphaSlider, {
             props: {
                 value: 100,
-                color: Color.parse('#123456')
-            }
+                color: Color.parse('#123456'),
+            },
         })
 
         expect(wrapper.html()).toMatchSnapshot()

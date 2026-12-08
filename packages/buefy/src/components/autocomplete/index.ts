@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Autocomplete)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Autocomplete as BAutocomplete
-}
+export { Autocomplete as BAutocomplete }

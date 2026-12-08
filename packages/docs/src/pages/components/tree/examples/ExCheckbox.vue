@@ -1,11 +1,9 @@
 <template>
     <div>
-        <b-tree
-            :data="nodes"
-            selection-mode="checkbox"
-            v-model:checked-keys="checked"
-        />
-        <p class="mt-2">Checked keys: <strong>{{ checked.join(', ') || '—' }}</strong></p>
+        <b-tree :data="nodes" selection-mode="checkbox" v-model:checked-keys="checked" />
+        <p class="mt-2">
+            Checked keys: <strong>{{ checked.join(', ') || '—' }}</strong>
+        </p>
     </div>
 </template>
 
@@ -25,8 +23,8 @@ export default defineComponent({
                     children: [
                         { id: 'apple', label: 'Apple', isLeaf: true },
                         { id: 'banana', label: 'Banana', isLeaf: true },
-                        { id: 'cherry', label: 'Cherry', isLeaf: true }
-                    ]
+                        { id: 'cherry', label: 'Cherry', isLeaf: true },
+                    ],
                 },
                 {
                     id: 'vegs',
@@ -34,11 +32,11 @@ export default defineComponent({
                     children: [
                         { id: 'carrot', label: 'Carrot', isLeaf: true },
                         { id: 'spinach', label: 'Spinach', isLeaf: true, disabled: true },
-                        { id: 'tomato', label: 'Tomato', isLeaf: true }
-                    ]
-                }
-            ]
+                        { id: 'tomato', label: 'Tomato', isLeaf: true },
+                    ],
+                },
+            ],
         }
-    }
+    },
 })
 </script>

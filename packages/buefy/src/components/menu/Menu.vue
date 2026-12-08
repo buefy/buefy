@@ -17,17 +17,17 @@ export default defineComponent({
     props: {
         accordion: {
             type: Boolean,
-            default: true
+            default: true,
         },
         activable: {
             type: Boolean,
-            default: true
-        }
+            default: true,
+        },
     },
     data() {
         return {
-            _isMenu: true // Used by MenuItem
+            _isMenu: true, // Used by MenuItem
         }
-    }
+    },
 })
 </script>

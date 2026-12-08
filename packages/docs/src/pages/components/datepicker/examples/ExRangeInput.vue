@@ -1,13 +1,12 @@
 <template>
     <b-field label="Select a date">
-        <b-datepicker placeholder="Click to select..." v-model="dates" range>
-        </b-datepicker>
+        <b-datepicker placeholder="Click to select..." v-model="dates" range> </b-datepicker>
     </b-field>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDatepicker, BField } from "buefy";
+import { defineComponent } from 'vue'
+import { BDatepicker, BField } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -17,7 +16,7 @@ export default defineComponent({
     data() {
         return {
             dates: [],
-        };
+        }
     },
-});
+})
 </script>

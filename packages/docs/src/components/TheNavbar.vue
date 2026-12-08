@@ -7,33 +7,22 @@
         :transparent="isLight"
         wrapper-class="container"
         spaced
-        shadow
-    >
+        shadow>
         <template #brand>
             <b-navbar-item
                 tag="router-link"
                 to="/"
                 active-class=""
-                title="Buefy: lightweight UI components for Vue.js based on Bulma"
-            >
-                <img
-                    v-if="isLight"
-                    src="../assets/buefy-light.png"
-                    alt="Buefy"
-                >
-                <img
-                    v-else
-                    src="../assets/buefy.png"
-                    alt="Buefy"
-                >
+                title="Buefy: lightweight UI components for Vue.js based on Bulma">
+                <img v-if="isLight" src="../assets/buefy-light.png" alt="Buefy" />
+                <img v-else src="../assets/buefy.png" alt="Buefy" />
             </b-navbar-item>
 
             <b-navbar-item
                 tag="a"
                 href="https://github.com/buefy/buefy"
                 target="_blank"
-                title="Github"
-            >
+                title="Github">
                 <b-icon icon="github" />
             </b-navbar-item>
 
@@ -41,45 +30,23 @@
                 tag="a"
                 href="https://discord.buefy.org/"
                 target="_blank"
-                title="Discord"
-            >
+                title="Discord">
                 <b-icon icon="discord" />
             </b-navbar-item>
 
-            <b-navbar-item
-                tag="a"
-                href="https://x.com/buefycss"
-                target="_blank"
-                title="Twitter"
-            >
-                <b-icon
-                    pack="fa"
-                    custom-class="fa-brands"
-                    icon="x-twitter"
-                />
+            <b-navbar-item tag="a" href="https://x.com/buefycss" target="_blank" title="Twitter">
+                <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
             </b-navbar-item>
         </template>
 
         <template #end>
-            <b-navbar-item
-                tag="router-link"
-                to="/"
-                exact
-            >
-                Home
-            </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/" exact> Home </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/documentation">
-                Documentation
-            </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/documentation"> Documentation </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/extensions">
-                Extensions
-            </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/extensions"> Extensions </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/expo">
-                Expo
-            </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/expo"> Expo </b-navbar-item>
 
             <b-navbar-dropdown label="Info" hoverable>
                 <strong class="navbar-item is-version">
@@ -90,13 +57,12 @@
                     <span class="has-text-bulma">Bulma version</span>
                     <span class="has-text-grey">{{ bulmaVersion }}</span>
                 </strong>
-                <hr class="navbar-divider">
+                <hr class="navbar-divider" />
                 <b-navbar-item
                     tag="a"
                     href="https://github.com/buefy/buefy/releases"
                     target="_blank"
-                    rel="noopener"
-                >
+                    rel="noopener">
                     Changelogs
                 </b-navbar-item>
             </b-navbar-dropdown>
@@ -130,7 +96,7 @@ export default defineComponent({
             isMenuOpen: false,
             isLight: useTheme().isLight,
             version: buefyPackage.version,
-            bulmaVersion: bulmaPackage.version
+            bulmaVersion: bulmaPackage.version,
         }
     },
     methods: {
@@ -140,7 +106,7 @@ export default defineComponent({
         onScroll() {
             const navEl = (this.$refs.navbar as InstanceType<typeof BNavbar>).$el as HTMLElement
             navEl.classList.toggle('is-scrolled', window.scrollY > 60)
-        }
+        },
     },
     mounted() {
         this.$eventHub.on('navigate', this.closeMenu)
@@ -156,6 +122,6 @@ export default defineComponent({
     beforeUnmount() {
         this.$eventHub.off('navigate', this.closeMenu)
         window.removeEventListener('scroll', this.onScroll)
-    }
+    },
 })
 </script>

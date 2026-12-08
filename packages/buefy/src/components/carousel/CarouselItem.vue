@@ -17,7 +17,7 @@ export default defineComponent({
     mixins: [InjectedChildMixin<typeof Sorted, ICarousel>('carousel', Sorted)],
     data() {
         return {
-            transitionName: null
+            transitionName: null,
         }
     },
     computed: {
@@ -32,7 +32,7 @@ export default defineComponent({
         },
         isActive() {
             return this.parent.activeChildIndex === this.index
-        }
-    }
+        },
+    },
 })
 </script>

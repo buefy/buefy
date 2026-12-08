@@ -8,15 +8,12 @@ export default defineConfig({
     resolve: {
         alias: {
             '@components': fileURLToPath(new URL('./src/components', import.meta.url)),
-            '@utils': fileURLToPath(new URL('./src/utils', import.meta.url))
-        }
+            '@utils': fileURLToPath(new URL('./src/utils', import.meta.url)),
+        },
     },
     test: {
         include: ['src/**/*.spec.ts'],
-        exclude: [
-            ...configDefaults.exclude,
-            'src/types/*'
-        ],
-        environment: 'jsdom'
-    }
+        exclude: [...configDefaults.exclude, 'src/types/*'],
+        environment: 'jsdom',
+    },
 })

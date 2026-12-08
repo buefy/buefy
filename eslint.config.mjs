@@ -84,15 +84,21 @@ export default withVueTs(
 
             // TypeScript
             // allow module augmentation such as `interface RouteMeta extends Route {}`
-            '@typescript-eslint/no-empty-object-type': ['error', {
-                allowInterfaces: 'with-single-extends',
-            }],
+            '@typescript-eslint/no-empty-object-type': [
+                'error',
+                {
+                    allowInterfaces: 'with-single-extends',
+                },
+            ],
             // short-circuit and ternary statements were allowed under `standard`
-            '@typescript-eslint/no-unused-expressions': ['error', {
-                allowShortCircuit: true,
-                allowTernary: true,
-                allowTaggedTemplates: true,
-            }],
+            '@typescript-eslint/no-unused-expressions': [
+                'error',
+                {
+                    allowShortCircuit: true,
+                    allowTernary: true,
+                    allowTaggedTemplates: true,
+                },
+            ],
 
             // Vue
             'vue/attributes-order': 'off',
@@ -100,28 +106,31 @@ export default withVueTs(
             'vue/no-reserved-keys': 'off',
             'vue/require-default-prop': 'off',
             'vue/require-v-for-key': 'warn',
-            'vue/order-in-components': ['error', {
-                order: [
-                    'el',
-                    'name',
-                    'parent',
-                    'functional',
-                    ['delimiters', 'comments'],
-                    ['components', 'directives', 'filters'],
-                    'extends',
-                    'mixins',
-                    'inheritAttrs',
-                    'model',
-                    ['props', 'propsData'],
-                    'data',
-                    'computed',
-                    'watch',
-                    'methods',
-                    'LIFECYCLE_HOOKS',
-                    ['template', 'render'],
-                    'renderError',
-                ],
-            }],
+            'vue/order-in-components': [
+                'error',
+                {
+                    order: [
+                        'el',
+                        'name',
+                        'parent',
+                        'functional',
+                        ['delimiters', 'comments'],
+                        ['components', 'directives', 'filters'],
+                        'extends',
+                        'mixins',
+                        'inheritAttrs',
+                        'model',
+                        ['props', 'propsData'],
+                        'data',
+                        'computed',
+                        'watch',
+                        'methods',
+                        'LIFECYCLE_HOOKS',
+                        ['template', 'render'],
+                        'renderError',
+                    ],
+                },
+            ],
         },
     },
 )

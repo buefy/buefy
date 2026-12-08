@@ -12,22 +12,22 @@ declare module '@vue/runtime-core' {
 // Type utility that extracts props type from a component constructor.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ExtractComponentProps<T> = T extends { new (...args: any[]): infer U }
-    // I thought `U extends ComponentPublicInstance<infer P>` would work,
-    // but it didn't
-    ? U extends { $props: infer P }
-        // makes fields of `$props` mutable and optional
-        ? { -readonly [Key in keyof P]?: P[Key] }
+    ? // I thought `U extends ComponentPublicInstance<infer P>` would work,
+      // but it didn't
+      U extends { $props: infer P }
+        ? // makes fields of `$props` mutable and optional
+          { -readonly [Key in keyof P]?: P[Key] }
         : Record<string, never>
     : Record<string, never>
 
 // Type utility that extracts data type from a component constructor.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ExtractComponentData<T> = T extends { new (...args: any[]): infer U }
-    // I thought `U extends ComponentPublicInstance<infer D>` would work,
-    // but it didn't
-    ? U extends { $data: infer D }
-        // makes fields of `$data` optional
-        ? { [Key in keyof D]?: D[Key] }
+    ? // I thought `U extends ComponentPublicInstance<infer D>` would work,
+      // but it didn't
+      U extends { $data: infer D }
+        ? // makes fields of `$data` optional
+          { [Key in keyof D]?: D[Key] }
         : Record<string, never>
     : Record<string, never>
 
@@ -84,7 +84,7 @@ export function bound(val: number, min: number, max: number): number {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getValueByPath(obj: any, path: string): any {
-    return path.split('.').reduce((o, i) => o ? o[i] : null, obj)
+    return path.split('.').reduce((o, i) => (o ? o[i] : null), obj)
 }
 
 /*
@@ -95,7 +95,7 @@ export function getValueByPath(obj: any, path: string): any {
 export function indexOf<T>(
     array: T[] | null | undefined,
     obj: T,
-    fn?: (a: T, b: T) => boolean
+    fn?: (a: T, b: T) => boolean,
 ): number {
     if (!array) return -1
 
@@ -126,7 +126,7 @@ const isObject = (item: unknown) => typeof item === 'object' && !Array.isArray(i
 const mergeFn = <T>(
     target: { [K in keyof T]: T[K] },
     source: DeepPartial<T>,
-    deep = false
+    deep = false,
 ): { [K in keyof T]: T[K] } => {
     if (deep || !Object.assign) {
         const isDeep = (prop: keyof T) =>
@@ -138,16 +138,13 @@ const mergeFn = <T>(
             .map((prop) => ({
                 [prop]: isDeep(prop)
                     ? mergeFn<T[keyof T]>(target[prop], source[prop] || {}, deep)
-                    : source[prop]
+                    : source[prop],
             }))
-            .reduce(
-                (a, b) => ({ ...a, ...b }),
-                {}
-            )
+            .reduce((a, b) => ({ ...a, ...b }), {})
 
         return {
             ...target,
-            ...replaced
+            ...replaced,
         }
     } else {
         return Object.assign(target, source)
@@ -163,36 +160,23 @@ export const merge = mergeFn
  */
 export const isMobile = {
     Android: function () {
-        return (
-            typeof window !== 'undefined' &&
-            window.navigator.userAgent.match(/Android/i)
-        )
+        return typeof window !== 'undefined' && window.navigator.userAgent.match(/Android/i)
     },
     BlackBerry: function () {
-        return (
-            typeof window !== 'undefined' &&
-            window.navigator.userAgent.match(/BlackBerry/i)
-        )
+        return typeof window !== 'undefined' && window.navigator.userAgent.match(/BlackBerry/i)
     },
     iOS: function () {
         return (
             typeof window !== 'undefined' &&
             (window.navigator.userAgent.match(/iPhone|iPad|iPod/i) ||
-                (window.navigator.platform === 'MacIntel' &&
-                    window.navigator.maxTouchPoints > 1))
+                (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1))
         )
     },
     Opera: function () {
-        return (
-            typeof window !== 'undefined' &&
-            window.navigator.userAgent.match(/Opera Mini/i)
-        )
+        return typeof window !== 'undefined' && window.navigator.userAgent.match(/Opera Mini/i)
     },
     Windows: function () {
-        return (
-            typeof window !== 'undefined' &&
-            window.navigator.userAgent.match(/IEMobile/i)
-        )
+        return typeof window !== 'undefined' && window.navigator.userAgent.match(/IEMobile/i)
     },
     any: function () {
         return (
@@ -202,7 +186,7 @@ export const isMobile = {
             isMobile.Opera() ||
             isMobile.Windows()
         )
-    }
+    },
 } as const
 
 export function removeElement(el: Element) {
@@ -227,9 +211,11 @@ export function createAbsoluteElement(el: Element): HTMLElement {
 }
 
 export function isVueComponent(c: unknown): c is ComponentPublicInstance {
-    return c != null &&
+    return (
+        c != null &&
         (c as ComponentPublicInstance).$ != null &&
         (c as ComponentPublicInstance).$.vnode != null
+    )
 }
 
 /*
@@ -264,25 +250,26 @@ export interface MultiColumnSortPriority<T> {
 
 export function multiColumnSort<T>(
     inputArray: Record<string, T>[],
-    sortingPriority: MultiColumnSortPriority<T>[]
+    sortingPriority: MultiColumnSortPriority<T>[],
 ): Record<string, T>[] {
     // NOTE: this function is intended to be used by BTable
     // clone it to prevent the any watchers from triggering every sorting iteration
     const array: Record<string, T>[] = JSON.parse(JSON.stringify(inputArray))
-    const fieldSorter = (fields: MultiColumnSortPriority<T>[]) => (
-        a: Record<string, T>,
-        b: Record<string, T>
-    ) => fields.map((o) => {
-        const { field, order, customSort } = o
-        if (typeof customSort === 'function') {
-            return customSort(a, b, order !== 'desc')
-        } else {
-            const aValue = getValueByPath(a, field!)
-            const bValue = getValueByPath(b, field!)
-            const ord = aValue > bValue ? 1 : aValue < bValue ? -1 : 0
-            return order === 'desc' ? -ord : ord
-        }
-    }).reduce((p, n) => p || n, 0)
+    const fieldSorter =
+        (fields: MultiColumnSortPriority<T>[]) => (a: Record<string, T>, b: Record<string, T>) =>
+            fields
+                .map((o) => {
+                    const { field, order, customSort } = o
+                    if (typeof customSort === 'function') {
+                        return customSort(a, b, order !== 'desc')
+                    } else {
+                        const aValue = getValueByPath(a, field!)
+                        const bValue = getValueByPath(b, field!)
+                        const ord = aValue > bValue ? 1 : aValue < bValue ? -1 : 0
+                        return order === 'desc' ? -ord : ord
+                    }
+                })
+                .reduce((p, n) => p || n, 0)
 
     return array.sort(fieldSorter(sortingPriority))
 }
@@ -299,7 +286,7 @@ export function createNewEvent(eventName: string): Event {
 }
 
 export function toCssWidth(width: number | string | undefined): string | null {
-    return width === undefined ? null : (isNaN(+width) ? `${width}` : width + 'px')
+    return width === undefined ? null : isNaN(+width) ? `${width}` : width + 'px'
 }
 
 /*
@@ -310,13 +297,16 @@ export function toCssWidth(width: number | string | undefined): string | null {
  *
  * @internal
  */
-export function getMonthNames(locale?: string | string[], format: Intl.DateTimeFormatOptions['month'] = 'long'): string[] {
+export function getMonthNames(
+    locale?: string | string[],
+    format: Intl.DateTimeFormatOptions['month'] = 'long',
+): string[] {
     const dates = []
     for (let i = 0; i < 12; i++) {
         dates.push(new Date(2000, i, 15))
     }
     const dtf = new Intl.DateTimeFormat(locale, {
-        month: format
+        month: format,
     })
     return dates.map((d) => dtf.format(d))
 }
@@ -329,7 +319,10 @@ export function getMonthNames(locale?: string | string[], format: Intl.DateTimeF
  *
  * @internal
  */
-export function getWeekdayNames(locale?: string | string[], format: Intl.DateTimeFormatOptions['weekday'] = 'narrow'): string[] {
+export function getWeekdayNames(
+    locale?: string | string[],
+    format: Intl.DateTimeFormatOptions['weekday'] = 'narrow',
+): string[] {
     const dates = []
     for (let i = 0; i < 7; i++) {
         const dt = new Date(2000, 0, i + 1)
@@ -356,22 +349,27 @@ export function matchWithGroups(pattern: string, str: string): Record<string, st
     if (groupNames == null) {
         throw new RangeError('pattern must contain at least one group')
     }
-    return groupNames
-        // remove the braces
-        .map((group) => {
-            const groupMatches = group.match(/<([^<>]+)>/)
-            // @ts-expect-error - groupMatches should never be null
-            return groupMatches[1]
-        })
-        // create an object with a property for each group having the group's match as the value
-        .reduce((acc, curr, index) => {
-            if (matches && matches.length > index) {
-                acc[curr] = matches[index + 1]
-            } else {
-                acc[curr] = null
-            }
-            return acc
-        }, {} as Record<string, string | null>)
+    return (
+        groupNames
+            // remove the braces
+            .map((group) => {
+                const groupMatches = group.match(/<([^<>]+)>/)
+                // @ts-expect-error - groupMatches should never be null
+                return groupMatches[1]
+            })
+            // create an object with a property for each group having the group's match as the value
+            .reduce(
+                (acc, curr, index) => {
+                    if (matches && matches.length > index) {
+                        acc[curr] = matches[index + 1]
+                    } else {
+                        acc[curr] = null
+                    }
+                    return acc
+                },
+                {} as Record<string, string | null>,
+            )
+    )
 }
 
 /*
@@ -385,7 +383,8 @@ export function isWebpSupported(): Promise<boolean> {
         const image = new Image()
         image.onerror = () => resolve(false)
         image.onload = () => resolve(image.width === 1)
-        image.src = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='
+        image.src =
+            'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA='
     }).catch(() => false)
 }
 
@@ -412,9 +411,7 @@ export function isFragment(vnode: VNode): boolean {
 
 // TODO: replacement of vnode.tag test
 export function isTag(vnode: VNode): boolean {
-    return vnode.type !== Comment &&
-        vnode.type !== Text &&
-        vnode.type !== Static
+    return vnode.type !== Comment && vnode.type !== Text && vnode.type !== Static
 }
 
 // references
@@ -425,8 +422,8 @@ export function isTag(vnode: VNode): boolean {
 // its purpose seems to be one-time initialization of component.exposeProxy,
 // which should have been done by this function call
 export function getComponentFromVNode(
-    vnode: VNode
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vnode: VNode,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): ComponentPublicInstance | Record<string, any> | null | undefined {
     if (!vnode) {
         return undefined
@@ -499,7 +496,7 @@ export interface TranslateTouchAsDragEventOptions {
  */
 export const translateTouchAsDragEvent = (
     event: TouchEvent,
-    options: TranslateTouchAsDragEventOptions
+    options: TranslateTouchAsDragEventOptions,
 ) => {
     const { type, target } = options
     let translateX = 0
@@ -521,6 +518,6 @@ export const translateTouchAsDragEvent = (
         ctrlKey: event.ctrlKey,
         shiftKey: event.shiftKey,
         altKey: event.altKey,
-        metaKey: event.metaKey
+        metaKey: event.metaKey,
     })
 }

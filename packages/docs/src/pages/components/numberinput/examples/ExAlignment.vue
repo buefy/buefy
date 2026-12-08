@@ -17,21 +17,15 @@
         </b-field>
 
         <b-field label="Compact left">
-            <b-numberinput
-                controls-alignment="left"
-                controls-position="compact"
-            ></b-numberinput>
+            <b-numberinput controls-alignment="left" controls-position="compact"></b-numberinput>
         </b-field>
 
         <b-field label="Compact right">
-            <b-numberinput
-                controls-alignment="right"
-                controls-position="compact"
-            ></b-numberinput>
+            <b-numberinput controls-alignment="right" controls-position="compact"></b-numberinput>
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BField, BNumberinput } from "buefy";
+import { BField, BNumberinput } from 'buefy'
 </script>

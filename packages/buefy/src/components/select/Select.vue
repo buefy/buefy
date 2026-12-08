@@ -2,10 +2,8 @@
     <div
         class="control"
         :class="{ 'is-expanded': expanded, 'has-icons-left': icon }"
-        v-bind="rootAttrs"
-    >
+        v-bind="rootAttrs">
         <span class="select" :class="spanClasses">
-
             <select
                 v-model="computedValue"
                 ref="select"
@@ -13,32 +11,18 @@
                 :size="nativeSize"
                 v-bind="fallthroughAttrs"
                 @blur="onBlur"
-                @focus="$emit('focus', $event)"
-            >
-
+                @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
-                    <option
-                        v-if="computedValue == null"
-                        :value="null"
-                        disabled
-                        hidden
-                    >
+                    <option v-if="computedValue == null" :value="null" disabled hidden>
                         {{ placeholder }}
                     </option>
                 </template>
 
                 <slot />
-
             </select>
         </span>
 
-        <b-icon
-            v-if="icon"
-            class="is-left"
-            :icon="icon"
-            :pack="iconPack"
-            :size="iconSize"
-        />
+        <b-icon v-if="icon" class="is-left" :icon="icon" :pack="iconPack" :size="iconSize" />
     </div>
 </template>
 
@@ -58,31 +42,38 @@ export default defineComponent({
     // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
-        BIcon
+        BIcon,
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLSelectElement>()],
     props: {
         modelValue: {
             type: [
-                String, Number, Boolean, Object, Array, Function, Date, null
+                String,
+                Number,
+                Boolean,
+                Object,
+                Array,
+                Function,
+                Date,
+                null,
             ] as PropType<ModelValue>,
-            default: null
+            default: null,
         },
         placeholder: String,
         multiple: Boolean,
-        nativeSize: [String, Number]
+        nativeSize: [String, Number],
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         blur: (_event: FocusEvent) => true,
         focus: (_event: FocusEvent) => true,
-        'update:modelValue': (_value: ModelValue) => true
+        'update:modelValue': (_value: ModelValue) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             selected: this.modelValue,
-            _elementRef: 'select'
+            _elementRef: 'select',
         }
     },
     computed: {
@@ -94,28 +85,32 @@ export default defineComponent({
                 this.selected = value
                 this.$emit('update:modelValue', value)
                 !this.isValid && this.checkHtml5Validity()
-            }
+            },
         },
         spanClasses() {
-            return [this.size, this.statusType, {
-                'is-fullwidth': this.expanded,
-                'is-loading': this.loading,
-                'is-multiple': this.multiple,
-                'is-rounded': this.rounded,
-                'is-empty': this.selected === null
-            }]
-        }
+            return [
+                this.size,
+                this.statusType,
+                {
+                    'is-fullwidth': this.expanded,
+                    'is-loading': this.loading,
+                    'is-multiple': this.multiple,
+                    'is-rounded': this.rounded,
+                    'is-empty': this.selected === null,
+                },
+            ]
+        },
     },
     watch: {
         /*
-        * When v-model is changed:
-        *   1. Set the selected option.
-        *   2. If it's invalid, validate again.
-        */
+         * When v-model is changed:
+         *   1. Set the selected option.
+         *   2. If it's invalid, validate again.
+         */
         modelValue(value) {
             this.selected = value
             !this.isValid && this.checkHtml5Validity()
-        }
-    }
+        },
+    },
 })
 </script>

@@ -12,15 +12,15 @@ describe('BModal', () => {
     beforeEach(() => {
         wrapper = shallowMount(BModal, {
             props: {
-                modelValue: true
+                modelValue: true,
             },
             global: {
                 stubs: {
                     // intentionally stubs transition component
                     // to avoid potentially flaky snapshots
-                    transition: true
-                }
-            }
+                    transition: true,
+                },
+            },
         })
     })
 
@@ -47,9 +47,11 @@ describe('BModal', () => {
     })
 
     it('manage default config props values', () => {
-        setOptions(Object.assign(config, {
-            defaultModalScroll: 'keep'
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultModalScroll: 'keep',
+            }),
+        )
         wrapper = shallowMount(BModal)
 
         expect(wrapper.vm.scroll).toEqual(config.defaultModalScroll)
@@ -113,7 +115,7 @@ describe('BModal', () => {
 
         it('should be able to be manually closed', async () => {
             const modal = new ModalProgrammatic().open({
-                content: 'content'
+                content: 'content',
             })
             await modal.$nextTick() // makes sure DOM is updated
             expect(document.querySelector('.modal')).toBeTruthy()
@@ -142,13 +144,13 @@ describe('BModal', () => {
         const wrapper = shallowMount(BModal, {
             props: {
                 modelValue: false,
-                renderOnMounted: false
+                renderOnMounted: false,
             },
             global: {
                 stubs: {
-                    transition: false
-                }
-            }
+                    transition: false,
+                },
+            },
         })
         expect(wrapper.find('.modal.is-active').exists()).toBeFalsy()
     })
@@ -157,13 +159,13 @@ describe('BModal', () => {
         const wrapper = shallowMount(BModal, {
             props: {
                 modelValue: false,
-                renderOnMounted: true
+                renderOnMounted: true,
             },
             global: {
                 stubs: {
-                    transition: false
-                }
-            }
+                    transition: false,
+                },
+            },
         })
         expect(wrapper.find('.modal.is-active').exists()).toBeTruthy()
     })

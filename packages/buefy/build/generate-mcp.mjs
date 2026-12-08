@@ -109,8 +109,9 @@ function renderSection(section, lines) {
 const routes = JSON.parse(fs.readFileSync(path.join(docsDir, 'src/data/routes.json'), 'utf-8'))
 const { version } = JSON.parse(fs.readFileSync(path.join(pkgBuefyDir, 'package.json'), 'utf-8'))
 
-const componentNames = fs.readdirSync(componentsDir)
-    .filter(n => fs.statSync(path.join(componentsDir, n)).isDirectory())
+const componentNames = fs
+    .readdirSync(componentsDir)
+    .filter((n) => fs.statSync(path.join(componentsDir, n)).isDirectory())
     .sort()
 
 const lines = []
@@ -121,7 +122,9 @@ lines.push(`version: ${version}`)
 lines.push('---')
 lines.push('')
 lines.push('# Buefy 3')
-lines.push('Buefy is a lightweight library of responsive UI components for Vue.js 3 based on the Bulma CSS framework. All components are registered globally with the `B` prefix (e.g. `<BButton>`, `<BInput>`).')
+lines.push(
+    'Buefy is a lightweight library of responsive UI components for Vue.js 3 based on the Bulma CSS framework. All components are registered globally with the `B` prefix (e.g. `<BButton>`, `<BInput>`).',
+)
 lines.push('')
 lines.push('- [Documentation](https://buefy.org)')
 lines.push('- [GitHub](https://github.com/buefy/buefy)')
@@ -149,10 +152,16 @@ lines.push('```')
 lines.push('')
 lines.push('## Usage')
 lines.push('1. All components use the `B` prefix: `<BButton>`, `<BInput>`, `<BModal>`, etc.')
-lines.push('2. Color/type values follow Bulma class names: `is-primary`, `is-success`, `is-warning`, `is-danger`, `is-info`, `is-dark`, `is-light`')
+lines.push(
+    '2. Color/type values follow Bulma class names: `is-primary`, `is-success`, `is-warning`, `is-danger`, `is-info`, `is-dark`, `is-light`',
+)
 lines.push('3. Size values: `is-small` (default), `is-medium`, `is-large`')
-lines.push('4. Icons use Material Design Icons (mdi) by default; Font Awesome packs (`fa`, `fas`, `far`, `fad`, `fal`) are also supported')
-lines.push('5. Wrap form inputs in `<BField>` to get labels, messages, grouped layouts, and validation styling')
+lines.push(
+    '4. Icons use Material Design Icons (mdi) by default; Font Awesome packs (`fa`, `fas`, `far`, `fad`, `fal`) are also supported',
+)
+lines.push(
+    '5. Wrap form inputs in `<BField>` to get labels, messages, grouped layouts, and validation styling',
+)
 lines.push('')
 lines.push('## Components')
 lines.push('')

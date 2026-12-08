@@ -8,21 +8,12 @@
             <b-input type="email" model-value="john@" maxlength="30"> </b-input>
         </b-field>
 
-        <b-field
-            label="Username"
-            type="is-success"
-            message="This username is available"
-        >
+        <b-field label="Username" type="is-success" message="This username is available">
             <b-input model-value="johnsilver" maxlength="30"></b-input>
         </b-field>
 
         <b-field label="Password">
-            <b-input
-                type="password"
-                model-value="iwantmytreasure"
-                password-reveal
-            >
-            </b-input>
+            <b-input type="password" model-value="iwantmytreasure" password-reveal> </b-input>
         </b-field>
 
         <b-field label="Message">
@@ -36,8 +27,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BInput } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BInput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -46,8 +37,8 @@ export default defineComponent({
     },
     data() {
         return {
-            name: "John Silver",
-        };
+            name: 'John Silver',
+        }
     },
-});
+})
 </script>

@@ -2,8 +2,8 @@
 name: buefy
 description: Official Buefy skill for Vue.js + Bulma UI components. TRIGGER when generating any Vue template, SFC, or component code that involves UI elements, forms, modals, tables, navigation, or feedback messages.
 metadata:
-  version: 3.x (Vue 3)
-  source: https://buefy.org/documentation
+    version: 3.x (Vue 3)
+    source: https://buefy.org/documentation
 ---
 
 # Buefy
@@ -13,6 +13,7 @@ Buefy is a lightweight UI component library for Vue 3 based on Bulma CSS. Compon
 ## When to run this skill
 
 Trigger whenever you are:
+
 - Writing a Vue template or SFC that includes any UI element (buttons, forms, modals, tables, navigation, etc.)
 - Asked to "use Buefy" or "add a Buefy component"
 - Working in a project that has `buefy` in its `package.json` dependencies
@@ -71,34 +72,34 @@ export default { components: { BButton, BField, BInput } }
 6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop.
 7. **Theming** — Customize via Bulma SCSS variable overrides in a `.scss` file, not a JS config object. The `ConfigProgrammatic` utility sets defaults (icon pack, locale, etc.).
 8. **Programmatic APIs** — Components like Toast, Snackbar, Dialog, Loading, Modal, and Notification can be opened imperatively. Import the programmatic class or use the composable:
-   ```typescript
-   import { ToastProgrammatic as Toast } from 'buefy'
-   Toast.open('Hello world')
-   // or with options:
-   Toast.open({ message: 'Saved!', type: 'is-success', duration: 3000 })
+    ```typescript
+    import { ToastProgrammatic as Toast } from 'buefy'
+    Toast.open('Hello world')
+    // or with options:
+    Toast.open({ message: 'Saved!', type: 'is-success', duration: 3000 })
 
-   // Composable-style (preferred in Composition API):
-   import { useToast } from 'buefy'
-   const { open: openToast } = useToast()
-   openToast({ message: 'Saved!', type: 'is-success' })
-   ```
+    // Composable-style (preferred in Composition API):
+    import { useToast } from 'buefy'
+    const { open: openToast } = useToast()
+    openToast({ message: 'Saved!', type: 'is-success' })
+    ```
 
 ## Colors & Types
 
 Use these values for the `type` prop on components that accept it:
 
-| Value | Meaning |
-|-------|---------|
+| Value        | Meaning                            |
+| ------------ | ---------------------------------- |
 | `is-primary` | Primary brand color (default blue) |
-| `is-link` | Link color |
-| `is-info` | Informational (cyan) |
-| `is-success` | Success (green) |
-| `is-warning` | Warning (yellow) |
-| `is-danger` | Error / danger (red) |
-| `is-dark` | Dark (near-black) |
-| `is-light` | Light (near-white) |
-| `is-white` | White |
-| `is-black` | Black |
+| `is-link`    | Link color                         |
+| `is-info`    | Informational (cyan)               |
+| `is-success` | Success (green)                    |
+| `is-warning` | Warning (yellow)                   |
+| `is-danger`  | Error / danger (red)               |
+| `is-dark`    | Dark (near-black)                  |
+| `is-light`   | Light (near-white)                 |
+| `is-white`   | White                              |
+| `is-black`   | Black                              |
 
 Size values: `is-small` · `is-medium` · `is-large`
 
@@ -325,20 +326,20 @@ Dialog.alert({ title: 'Notice', message: 'Operation complete.', type: 'is-info' 
 
 // Confirm
 Dialog.confirm({
-  title: 'Delete item',
-  message: 'Are you sure? This cannot be undone.',
-  type: 'is-danger',
-  hasIcon: true,
-  onConfirm: () => deleteItem(),
-  cancelText: 'Cancel',
-  confirmText: 'Delete'
+    title: 'Delete item',
+    message: 'Are you sure? This cannot be undone.',
+    type: 'is-danger',
+    hasIcon: true,
+    onConfirm: () => deleteItem(),
+    cancelText: 'Cancel',
+    confirmText: 'Delete',
 })
 
 // Prompt
 Dialog.prompt({
-  message: 'Enter your name',
-  inputAttrs: { placeholder: 'Name', maxlength: 50 },
-  onConfirm: (value: string) => console.log(value)
+    message: 'Enter your name',
+    inputAttrs: { placeholder: 'Name', maxlength: 50 },
+    onConfirm: (value: string) => console.log(value),
 })
 ```
 
@@ -623,12 +624,11 @@ Page navigation.
 
 ```vue
 <b-pagination
-  v-model="currentPage"
-  :total="totalItems"
-  :per-page="20"
-  order="is-centered"
-  rounded
-/>
+    v-model="currentPage"
+    :total="totalItems"
+    :per-page="20"
+    order="is-centered"
+    rounded />
 ```
 
 ---
@@ -780,11 +780,11 @@ import { SnackbarProgrammatic as Snackbar } from 'buefy'
 Snackbar.open('Item deleted')
 
 Snackbar.open({
-  message: 'Item deleted',
-  type: 'is-warning',
-  position: 'is-bottom-right',
-  actionText: 'Undo',
-  onAction: () => restoreItem()
+    message: 'Item deleted',
+    type: 'is-warning',
+    position: 'is-bottom-right',
+    actionText: 'Undo',
+    onAction: () => restoreItem(),
 })
 ```
 
@@ -959,11 +959,11 @@ import { ToastProgrammatic as Toast } from 'buefy'
 Toast.open('Saved!')
 
 Toast.open({
-  message: 'Profile updated successfully.',
-  type: 'is-success',
-  position: 'is-top',  // 'is-top' | 'is-top-right' | 'is-top-left' | 'is-bottom' | 'is-bottom-right' | 'is-bottom-left'
-  duration: 3000,
-  pauseOnHover: true
+    message: 'Profile updated successfully.',
+    type: 'is-success',
+    position: 'is-top', // 'is-top' | 'is-top-right' | 'is-top-left' | 'is-bottom' | 'is-bottom-right' | 'is-bottom-left'
+    duration: 3000,
+    pauseOnHover: true,
 })
 ```
 
@@ -1049,18 +1049,17 @@ File upload trigger (wraps a hidden `<input type="file">`).
 
 ```vue
 <b-table
-  :data="rows"
-  :loading="loading"
-  backend-pagination
-  :total="total"
-  :per-page="perPage"
-  v-model:current-page="page"
-  @page-change="fetchPage"
-  backend-sorting
-  @sort="onSort"
-  striped
-  hoverable
->
+    :data="rows"
+    :loading="loading"
+    backend-pagination
+    :total="total"
+    :per-page="perPage"
+    v-model:current-page="page"
+    @page-change="fetchPage"
+    backend-sorting
+    @sort="onSort"
+    striped
+    hoverable>
   <b-table-column field="id" label="ID" sortable numeric v-slot="{ row }">
     {{ row.id }}
   </b-table-column>
@@ -1076,12 +1075,12 @@ File upload trigger (wraps a hidden `<input type="file">`).
 import { DialogProgrammatic as Dialog } from 'buefy'
 
 function confirmDelete(id: number) {
-  Dialog.confirm({
-    title: 'Delete record',
-    message: 'This action <strong>cannot be undone</strong>.',
-    type: 'is-danger',
-    hasIcon: true,
-    onConfirm: () => deleteRecord(id)
-  })
+    Dialog.confirm({
+        title: 'Delete record',
+        message: 'This action <strong>cannot be undone</strong>.',
+        type: 'is-danger',
+        hasIcon: true,
+        onConfirm: () => deleteRecord(id),
+    })
 }
 ```

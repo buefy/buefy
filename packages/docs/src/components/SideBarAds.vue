@@ -1,9 +1,5 @@
 <template>
-    <div
-        id="carbon-cover"
-        class="carbon-ad-container"
-        ref="adContainer"
-    />
+    <div id="carbon-cover" class="carbon-ad-container" ref="adContainer" />
 </template>
 
 <script>
@@ -16,7 +12,7 @@ export default {
         script.src = '//cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
         script.id = '_carbonads_js'
         this.$refs.adContainer.appendChild(script)
-    }
+    },
 }
 </script>
 
@@ -28,8 +24,8 @@ export default {
 }
 
 #carbonads {
-    --carbon-font-family: -apple-system, BlinkMacSystemFont,
-        'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
+    --carbon-font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
         'Helvetica Neue', Helvetica, Arial, sans-serif;
     --carbon-font-size: 14px;
     --carbon-padding: 1.5ch;
@@ -46,13 +42,12 @@ export default {
     display: flex;
     flex-direction: column;
     min-inline-size: 130px;
-    max-inline-size: calc(
-        130px + var(--carbon-max-char) + 8ch
-    );
+    max-inline-size: calc(130px + var(--carbon-max-char) + 8ch);
     padding: var(--carbon-padding);
     gap: var(--carbon-padding);
     background-color: var(--bulma-primary);
-    box-shadow: 0 0 1px hsl(0deg 0% 0% / 0.085),
+    box-shadow:
+        0 0 1px hsl(0deg 0% 0% / 0.085),
         0 0 2px hsl(0deg 0% 0% / 0.085),
         0 0 4px hsl(0deg 0% 0% / 0.085),
         0 0 8px hsl(0deg 0% 0% / 0.085);
@@ -65,7 +60,7 @@ export default {
 
 #carbonads a:hover {
     color: var(--bulma-light);
-    background-color: var(--bulma-accent)
+    background-color: var(--bulma-accent);
 }
 
 #carbonads .carbon-wrap {

@@ -1,18 +1,12 @@
 <template>
     <transition :name="animation">
-        <article
-            v-show="isActive"
-            class="notification"
-            :class="[type, position]"
-            @click="click"
-        >
+        <article v-show="isActive" class="notification" :class="[type, position]" @click="click">
             <button
                 v-if="closable"
                 class="delete"
                 type="button"
                 @click="close"
-                :aria-label="ariaCloseLabel"
-            />
+                :aria-label="ariaCloseLabel" />
             <div class="media" v-if="$slots.default || message">
                 <div v-if="computedIcon && hasIcon" class="media-left">
                     <b-icon
@@ -20,8 +14,7 @@
                         :pack="iconPack"
                         :size="newIconSize"
                         both
-                        aria-hidden
-                    />
+                        aria-hidden />
                 </div>
                 <div class="media-content">
                     <template v-if="$slots.default">
@@ -39,8 +32,7 @@
                 :value="remainingTime - 1"
                 :max="duration / 1000 - 1"
                 :type="type"
-                :rounded="false"
-            />
+                :rounded="false" />
         </article>
     </transition>
 </template>
@@ -58,7 +50,7 @@ const Notification = defineComponent({
         BIcon,
         // directly registers Progress
         // in case Notification is programmatically opened
-        BProgress
+        BProgress,
     },
     mixins: [MessageMixin],
     props: {
@@ -66,9 +58,9 @@ const Notification = defineComponent({
         ariaCloseLabel: String,
         animation: {
             type: String,
-            default: 'fade'
-        }
-    }
+            default: 'fade',
+        },
+    },
 })
 
 export type NotificationProps = ExtractComponentProps<typeof Notification>

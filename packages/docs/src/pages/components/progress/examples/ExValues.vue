@@ -32,8 +32,7 @@
                     <b-numberinput
                         v-model="precision"
                         :disabled="!showValue"
-                        controls-position="compact"
-                    />
+                        controls-position="compact" />
                 </b-field>
             </b-field>
             <b-field label="Locale">
@@ -65,14 +64,13 @@
             :format="format"
             :precision="precision"
             :keep-trailing-zeroes="keepTrailingZeroes"
-            :locale="locale"
-        ></b-progress>
+            :locale="locale"></b-progress>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BNumberinput, BProgress, BSelect, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BNumberinput, BProgress, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -86,13 +84,13 @@ export default defineComponent({
         return {
             indeterminate: false,
             type: undefined,
-            size: "is-medium",
+            size: 'is-medium',
             showValue: true,
-            format: "raw",
+            format: 'raw',
             precision: 2,
             keepTrailingZeroes: false,
             locale: undefined, // Browser locale
-        };
+        }
     },
-});
+})
 </script>

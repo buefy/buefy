@@ -9,28 +9,16 @@
                     class: 'pagination-previous',
                     'aria-label': ariaPreviousLabel,
                 })
-            "
-        >
-            <b-icon
-                :icon="iconPrev"
-                :pack="iconPack"
-                both
-                aria-hidden="true"
-            />
+            ">
+            <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
         </slot>
         <BPaginationButton
             v-else
             class="pagination-previous"
             :disabled="!hasPrev"
             :page="getPage(+modelValue - 1)"
-            :aria-label="ariaPreviousLabel"
-        >
-            <b-icon
-                :icon="iconPrev"
-                :pack="iconPack"
-                both
-                aria-hidden="true"
-            />
+            :aria-label="ariaPreviousLabel">
+            <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
         </BPaginationButton>
         <slot
             v-if="$slots.next"
@@ -41,28 +29,16 @@
                     class: 'pagination-next',
                     'aria-label': ariaNextLabel,
                 })
-            "
-        >
-            <b-icon
-                :icon="iconNext"
-                :pack="iconPack"
-                both
-                aria-hidden="true"
-            />
+            ">
+            <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
         </slot>
         <BPaginationButton
             v-else
             class="pagination-next"
             :disabled="!hasNext"
             :page="getPage(+modelValue + 1)"
-            :aria-label="ariaNextLabel"
-        >
-            <b-icon
-                :icon="iconNext"
-                :pack="iconPack"
-                both
-                aria-hidden="true"
-            />
+            :aria-label="ariaNextLabel">
+            <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
         </BPaginationButton>
 
         <div class="control pagination-input">
@@ -73,8 +49,7 @@
                 @input="handleAllowableInputPageRange"
                 @keypress="handleOnKeyPress"
                 :size="pageCount.toString().length"
-                :maxlength="pageCount.toString().length"
-            >
+                :maxlength="pageCount.toString().length" />
         </div>
 
         <small class="info" v-if="simple">
@@ -130,25 +105,25 @@ export default defineComponent({
     name: 'BPagination',
     components: {
         BIcon,
-        BPaginationButton
+        BPaginationButton,
     },
     props: {
         total: [Number, String],
         perPage: {
             type: [Number, String],
-            default: 20
+            default: 20,
         },
         modelValue: {
             type: [Number, String],
-            default: 1
+            default: 1,
         },
         rangeBefore: {
             type: [Number, String],
-            default: 1
+            default: 1,
         },
         rangeAfter: {
             type: [Number, String],
-            default: 1
+            default: 1,
         },
         size: String,
         simple: Boolean,
@@ -159,13 +134,13 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultIconPrev
-            }
+            },
         },
         iconNext: {
             type: String,
             default: () => {
                 return config.defaultIconNext
-            }
+            },
         },
         ariaNextLabel: String,
         ariaPreviousLabel: String,
@@ -173,21 +148,21 @@ export default defineComponent({
         ariaCurrentLabel: String,
         pageInput: {
             type: Boolean,
-            default: false
+            default: false,
         },
         pageInputPosition: String,
-        debouncePageInput: [Number, String]
+        debouncePageInput: [Number, String],
     },
     data() {
         return {
             inputValue: this.modelValue,
-            debounceHandlePageInput: undefined as ((event: Event) => void) | undefined
+            debounceHandlePageInput: undefined as ((event: Event) => void) | undefined,
         }
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         change: (_num: number) => true,
-        'update:modelValue': (_num: number) => true
+        'update:modelValue': (_num: number) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     computed: {
@@ -199,8 +174,8 @@ export default defineComponent({
                 {
                     'is-simple': this.simple,
                     'is-rounded': this.rounded,
-                    'has-input': this.pageInput
-                }
+                    'has-input': this.pageInput,
+                },
             ]
         },
 
@@ -213,66 +188,66 @@ export default defineComponent({
         },
 
         /*
-        * Total page size (count).
-        */
+         * Total page size (count).
+         */
         pageCount() {
             return Math.ceil(+this.total! / +this.perPage)
         },
 
         /*
-        * First item of the page (count).
-        */
+         * First item of the page (count).
+         */
         firstItem() {
             const firstItem = +this.modelValue * +this.perPage - +this.perPage + 1
             return firstItem >= 0 ? firstItem : 0
         },
 
         /*
-        * Check if previous button is available.
-        */
+         * Check if previous button is available.
+         */
         hasPrev() {
             return +this.modelValue > 1
         },
 
         /*
          * Check if first page button should be visible.
-        */
+         */
         hasFirst() {
             return +this.modelValue >= 2 + this.beforeCurrent
         },
 
         /*
-        * Check if first ellipsis should be visible.
-        */
+         * Check if first ellipsis should be visible.
+         */
         hasFirstEllipsis() {
             return +this.modelValue >= this.beforeCurrent + 4
         },
 
         /*
-        * Check if last page button should be visible.
-        */
+         * Check if last page button should be visible.
+         */
         hasLast() {
             return +this.modelValue <= this.pageCount - (1 + this.afterCurrent)
         },
 
         /*
-        * Check if last ellipsis should be visible.
-        */
+         * Check if last ellipsis should be visible.
+         */
         hasLastEllipsis() {
             return +this.modelValue < this.pageCount - (2 + this.afterCurrent)
         },
 
         /*
-        * Check if next button is available.
-        */
+         * Check if next button is available.
+         */
         hasNext() {
             return +this.modelValue < this.pageCount
         },
 
         /*
-        * Get near pages, 1 before and 1 after the current.
-        * Also add the click event to the array.
-        */
+         * Get near pages, 1 before and 1 after the current.
+         * Also add the click event to the array.
+         */
         pagesInRange() {
             if (this.simple) return
 
@@ -290,12 +265,12 @@ export default defineComponent({
                 pages.push(this.getPage(i))
             }
             return pages
-        }
+        },
     },
     watch: {
         /*
-        * If current page is trying to be greater than page count, set to last.
-        */
+         * If current page is trying to be greater than page count, set to last.
+         */
         pageCount(value) {
             if (this.modelValue > value) this.last()
         },
@@ -306,36 +281,33 @@ export default defineComponent({
 
         debouncePageInput: {
             handler(value) {
-                this.debounceHandlePageInput = debounce(
-                    this.handleOnInputPageChange,
-                    value
-                )
+                this.debounceHandlePageInput = debounce(this.handleOnInputPageChange, value)
             },
-            immediate: true
-        }
+            immediate: true,
+        },
     },
     methods: {
         /*
-        * Previous button click listener.
-        */
+         * Previous button click listener.
+         */
         prev(event?: Event) {
             this.changePage(+this.modelValue - 1, event)
         },
         /*
          * Next button click listener.
-        */
+         */
         next(event?: Event) {
             this.changePage(+this.modelValue + 1, event)
         },
         /*
          * First button click listener.
-        */
+         */
         first(event?: Event) {
             this.changePage(1, event)
         },
         /*
-        * Last button click listener.
-        */
+         * Last button click listener.
+         */
         last(event?: Event) {
             this.changePage(this.pageCount, event)
         },
@@ -361,26 +333,18 @@ export default defineComponent({
                 disabled: options.disabled || false,
                 class: options.class || '',
                 'aria-label':
-          options['aria-label'] ||
-          this.getAriaPageLabel(num, this.modelValue === num)
+                    options['aria-label'] || this.getAriaPageLabel(num, this.modelValue === num),
             }
         },
 
         /*
-        * Get text for aria-label according to page number.
-        */
+         * Get text for aria-label according to page number.
+         */
         getAriaPageLabel(pageNumber: number, isCurrent: boolean) {
             if (this.ariaPageLabel && (!isCurrent || !this.ariaCurrentLabel)) {
                 return this.ariaPageLabel + ' ' + pageNumber + '.'
             } else if (this.ariaPageLabel && isCurrent && this.ariaCurrentLabel) {
-                return (
-                    this.ariaCurrentLabel +
-          ', ' +
-          this.ariaPageLabel +
-          ' ' +
-          pageNumber +
-          '.'
-                )
+                return this.ariaCurrentLabel + ', ' + this.ariaPageLabel + ' ' + pageNumber + '.'
             }
             return null
         },
@@ -428,7 +392,7 @@ export default defineComponent({
                 // --- if NaN, then set inputValue back to current --- //
                 this.inputValue = this.modelValue
             }
-        }
-    }
+        },
+    },
 })
 </script>

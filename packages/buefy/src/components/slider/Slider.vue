@@ -1,23 +1,9 @@
 <template>
-    <div
-        class="b-slider"
-        @click="onSliderClick"
-        :class="[size, type, rootClasses ]"
-    >
-        <div
-            class="b-slider-track"
-            ref="slider"
-        >
-            <div
-                class="b-slider-fill"
-                :style="barStyle"
-            />
+    <div class="b-slider" @click="onSliderClick" :class="[size, type, rootClasses]">
+        <div class="b-slider-track" ref="slider">
+            <div class="b-slider-fill" :style="barStyle" />
             <template v-if="ticks">
-                <b-slider-tick
-                    v-for="(val, key) in tickValues"
-                    :key="key"
-                    :value="val"
-                />
+                <b-slider-tick v-for="(val, key) in tickValues" :key="key" :value="val" />
             </template>
             <slot />
             <b-slider-thumb
@@ -38,8 +24,7 @@
                 :aria-label="Array.isArray(ariaLabel) ? ariaLabel[0] : ariaLabel"
                 :aria-disabled="disabled || undefined"
                 @dragstart="onDragStart"
-                @dragend="onDragEnd"
-            />
+                @dragend="onDragEnd" />
             <b-slider-thumb
                 :tooltip-always="tooltipAlways"
                 v-model="value2"
@@ -59,8 +44,7 @@
                 :aria-label="Array.isArray(ariaLabel) ? ariaLabel[1] : ''"
                 :aria-disabled="disabled || undefined"
                 @dragstart="onDragStart"
-                @dragend="onDragEnd"
-            />
+                @dragend="onDragEnd" />
         </div>
     </div>
 </template>
@@ -82,78 +66,78 @@ export default defineComponent({
     name: 'BSlider',
     components: {
         BSliderThumb,
-        BSliderTick
+        BSliderTick,
     },
     props: {
         modelValue: {
             type: [Number, Array<number>],
-            default: 0
+            default: 0,
         },
         min: {
             type: Number,
-            default: 0
+            default: 0,
         },
         max: {
             type: Number,
-            default: 100
+            default: 100,
         },
         step: {
             type: Number,
-            default: 1
+            default: 1,
         },
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         size: String,
         ticks: {
             type: Boolean,
-            default: false
+            default: false,
         },
         tooltip: {
             type: Boolean,
-            default: true
+            default: true,
         },
         tooltipType: String,
         rounded: {
             type: Boolean,
-            default: false
+            default: false,
         },
         disabled: {
             type: Boolean,
-            default: false
+            default: false,
         },
         lazy: {
             type: Boolean,
-            default: false
+            default: false,
         },
         customFormatter: Function as PropType<CustomFormatter>,
         ariaLabel: [String, Array<string>],
         biggerSliderFocus: {
             type: Boolean,
-            default: false
+            default: false,
         },
         indicator: {
             type: Boolean,
-            default: false
+            default: false,
         },
         format: {
             type: String as PropType<DisplayFormat>,
             default: 'raw',
             validator: (value: DisplayFormat) => {
                 return DISPLAY_FORMATS.indexOf(value) >= 0
-            }
+            },
         },
         locale: {
             type: [String, Array<string>],
             default: () => {
                 return config.defaultLocale
-            }
+            },
         },
         tooltipAlways: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -161,7 +145,7 @@ export default defineComponent({
         dragend: () => true,
         dragging: (_value: number | [number, number]) => true,
         dragstart: () => true,
-        'update:modelValue': (_value: number | [number, number]) => true
+        'update:modelValue': (_value: number | [number, number]) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -172,14 +156,14 @@ export default defineComponent({
             // internal is also used to stop unnecessary propagation of update.
             internal: {
                 value1: undefined as number | undefined,
-                value2: undefined as number | undefined
+                value2: undefined as number | undefined,
             },
             dragging: false,
             isRange: false,
             isThumbReversed: false,
             isTrackClickDisabled: false,
             _isSlider: true, // Used by Thumb and Tick
-            timeOutID: undefined as ReturnType<typeof setTimeout> | undefined
+            timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -202,12 +186,12 @@ export default defineComponent({
         },
         barSize() {
             return this.isRange
-                ? `${100 * (this.maxValue - this.minValue) / (this.max - this.min)}%`
-                : `${100 * (this.value1! - this.min) / (this.max - this.min)}%`
+                ? `${(100 * (this.maxValue - this.minValue)) / (this.max - this.min)}%`
+                : `${(100 * (this.value1! - this.min)) / (this.max - this.min)}%`
         },
         barStart() {
             return this.isRange
-                ? `${100 * (this.minValue - this.min) / (this.max - this.min)}%`
+                ? `${(100 * (this.minValue - this.min)) / (this.max - this.min)}%`
                 : '0%'
         },
         precision() {
@@ -220,7 +204,7 @@ export default defineComponent({
         barStyle() {
             return {
                 width: this.barSize,
-                left: this.barStart
+                left: this.barStart,
             }
         },
         rootClasses() {
@@ -228,14 +212,14 @@ export default defineComponent({
                 'is-rounded': this.rounded,
                 'is-dragging': this.dragging,
                 'is-disabled': this.disabled,
-                'slider-focus': this.biggerSliderFocus
+                'slider-focus': this.biggerSliderFocus,
             }
-        }
+        },
     },
     watch: {
         /*
-        * When v-model is changed set the new active step.
-        */
+         * When v-model is changed set the new active step.
+         */
         modelValue(value) {
             this.setValues(value)
         },
@@ -258,7 +242,7 @@ export default defineComponent({
         },
         max() {
             this.setValues(this.modelValue)
-        }
+        },
     },
     methods: {
         setValues(newValue: number | number[]) {
@@ -267,25 +251,25 @@ export default defineComponent({
             }
             if (Array.isArray(newValue)) {
                 this.isRange = true
-                const smallValue = typeof newValue[0] !== 'number' || isNaN(newValue[0])
-                    ? this.min
-                    : bound(newValue[0], this.min, this.max)
-                const largeValue = typeof newValue[1] !== 'number' || isNaN(newValue[1])
-                    ? this.max
-                    : bound(newValue[1], this.min, this.max)
+                const smallValue =
+                    typeof newValue[0] !== 'number' || isNaN(newValue[0])
+                        ? this.min
+                        : bound(newValue[0], this.min, this.max)
+                const largeValue =
+                    typeof newValue[1] !== 'number' || isNaN(newValue[1])
+                        ? this.max
+                        : bound(newValue[1], this.min, this.max)
                 // premature update will be triggered and end up with circular
                 // update, if value1 and value2 are updated one by one
                 this.internal = {
                     value1: this.isThumbReversed ? largeValue : smallValue,
-                    value2: this.isThumbReversed ? smallValue : largeValue
+                    value2: this.isThumbReversed ? smallValue : largeValue,
                 }
             } else {
                 this.isRange = false
                 this.internal = {
-                    value1: isNaN(newValue)
-                        ? this.min
-                        : bound(newValue, this.min, this.max),
-                    value2: undefined
+                    value1: isNaN(newValue) ? this.min : bound(newValue, this.min, this.max),
+                    value2: undefined,
                 }
             }
         },
@@ -306,20 +290,20 @@ export default defineComponent({
         onSliderClick(event: MouseEvent) {
             if (this.disabled || this.isTrackClickDisabled) return
             const sliderOffsetLeft = (this.$refs.slider as HTMLElement).getBoundingClientRect().left
-            const percent = (event.clientX - sliderOffsetLeft) / this.sliderSize() * 100
-            const targetValue = this.min + percent * (this.max - this.min) / 100
+            const percent = ((event.clientX - sliderOffsetLeft) / this.sliderSize()) * 100
+            const targetValue = this.min + (percent * (this.max - this.min)) / 100
             const diffFirst = Math.abs(targetValue - this.value1!)
             if (!this.isRange) {
                 if (diffFirst < this.step / 2) return
-                (this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
+                ;(this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
             } else {
                 const diffSecond = Math.abs(targetValue - this.value2!)
                 if (diffFirst <= diffSecond) {
                     if (diffFirst < this.step / 2) return
-                    (this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
+                    ;(this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
                 } else {
                     if (diffSecond < this.step / 2) return
-                    (this.$refs.button2 as BSliderThumbInstance).setPosition(percent)
+                    ;(this.$refs.button2 as BSliderThumbInstance).setPosition(percent)
                 }
             }
             this.emitValue('change')
@@ -359,7 +343,7 @@ export default defineComponent({
                     const _exhaustiveCheck: never = type
                 }
             }
-        }
+        },
     },
     created() {
         this.isThumbReversed = false
@@ -369,6 +353,6 @@ export default defineComponent({
 
     beforeUnmount() {
         clearTimeout(this.timeOutID)
-    }
+    },
 })
 </script>

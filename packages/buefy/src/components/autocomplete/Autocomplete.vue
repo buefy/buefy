@@ -1,9 +1,5 @@
 <template>
-    <div
-        class="autocomplete control"
-        :class="{ 'is-expanded': expanded }"
-        v-bind="rootAttrs"
-    >
+    <div class="autocomplete control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
         <b-input
             v-model="newValue"
             ref="input"
@@ -27,8 +23,7 @@
             @keydown.up.prevent="keyArrows('up')"
             @keydown.down.prevent="keyArrows('down')"
             @icon-right-click="rightIconClick"
-            @icon-click="(event: MouseEvent) => $emit('icon-click', event)"
-        />
+            @icon-click="(event: MouseEvent) => $emit('icon-click', event)" />
 
         <transition name="fade">
             <div
@@ -36,35 +31,24 @@
                 :class="{ 'is-opened-top': isOpenedTop && !appendToBody }"
                 :style="style"
                 v-show="isActive && (!isEmpty || hasEmptySlot || hasHeaderSlot || hasFooterSlot)"
-                ref="dropdown"
-            >
-                <div
-                    class="dropdown-content"
-                    v-show="isActive"
-                    :style="contentStyle"
-                >
+                ref="dropdown">
+                <div class="dropdown-content" v-show="isActive" :style="contentStyle">
                     <div
                         v-if="hasHeaderSlot"
                         class="dropdown-item dropdown-header"
                         role="button"
                         tabindex="0"
                         :class="{ 'is-hovered': headerHovered }"
-                        @click="selectHeaderOrFoterByClick($event, 'header')"
-                    >
+                        @click="selectHeaderOrFoterByClick($event, 'header')">
                         <slot name="header" />
                     </div>
                     <template v-for="(element, groupindex) in computedData">
-                        <div
-                            v-if="element.group"
-                            :key="groupindex + 'group'"
-                            class="dropdown-item"
-                        >
+                        <div v-if="element.group" :key="groupindex + 'group'" class="dropdown-item">
                             <slot
                                 v-if="hasGroupSlot"
                                 name="group"
                                 :group="element.group"
-                                :index="groupindex"
-                            />
+                                :index="groupindex" />
                             <span class="has-text-weight-bold" v-else>
                                 {{ element.group }}
                             </span>
@@ -76,22 +60,14 @@
                             role="button"
                             tabindex="0"
                             :class="{ 'is-hovered': option === hovered }"
-                            @click.stop="setSelected(option, !keepOpen, $event)"
-                        >
-                            <slot
-                                v-if="hasDefaultSlot"
-                                :option="option"
-                                :index="index"
-                            />
+                            @click.stop="setSelected(option, !keepOpen, $event)">
+                            <slot v-if="hasDefaultSlot" :option="option" :index="index" />
                             <span v-else>
                                 {{ getValue(option) }}
                             </span>
                         </a>
                     </template>
-                    <div
-                        v-if="isEmpty && hasEmptySlot"
-                        class="dropdown-item is-disabled"
-                    >
+                    <div v-if="isEmpty && hasEmptySlot" class="dropdown-item is-disabled">
                         <slot name="empty" />
                     </div>
                     <div
@@ -100,8 +76,7 @@
                         role="button"
                         tabindex="0"
                         :class="{ 'is-hovered': footerHovered }"
-                        @click="selectHeaderOrFoterByClick($event, 'footer')"
-                    >
+                        @click="selectHeaderOrFoterByClick($event, 'footer')">
                         <slot name="footer" />
                     </div>
                 </div>
@@ -119,7 +94,7 @@ import {
     removeElement,
     createAbsoluteElement,
     isCustomElement,
-    toCssWidth
+    toCssWidth,
 } from '../../utils/helpers'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -149,18 +124,18 @@ export default defineComponent({
         modelValue: [Number, String, null] as PropType<number | string | null>,
         data: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
         field: {
             type: String,
-            default: 'value'
+            default: 'value',
         },
         keepFirst: Boolean,
         clearOnSelect: Boolean,
         openOnFocus: Boolean,
         customFormatter: {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            type: Function as PropType<(option: any) => string>
+            type: Function as PropType<(option: any) => string>,
         },
         checkInfiniteScroll: Boolean,
         keepOpen: Boolean,
@@ -169,7 +144,7 @@ export default defineComponent({
         maxHeight: [String, Number],
         dropdownPosition: {
             type: String,
-            default: 'auto'
+            default: 'auto',
         },
         groupField: String,
         groupOptions: String,
@@ -178,16 +153,16 @@ export default defineComponent({
         appendToBody: Boolean,
         type: {
             type: String,
-            default: 'text'
+            default: 'text',
         },
         confirmKeys: {
             type: Array,
-            default: () => ['Tab', 'Enter']
+            default: () => ['Tab', 'Enter'],
         },
         selectableHeader: Boolean,
         selectableFooter: Boolean,
         // Native options to use in HTML5 validation
-        autocomplete: String
+        autocomplete: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
@@ -201,7 +176,7 @@ export default defineComponent({
         'select-footer': (event: Event) => true,
         'select-header': (event: Event) => true,
         typing: (value: number | string | null | undefined) => true,
-        'update:modelValue': (value: number | string) => true
+        'update:modelValue': (value: number | string) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
     },
     data() {
@@ -222,7 +197,7 @@ export default defineComponent({
             _isAutocomplete: true,
             _elementRef: 'input',
             _bodyEl: undefined as Element | undefined, // Used to append to body
-            timeOutID: undefined as ReturnType<typeof setTimeout> | undefined
+            timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -256,9 +231,7 @@ export default defineComponent({
         },
         isEmpty() {
             if (!this.computedData) return true
-            return !this.computedData.some(
-                (element) => element.items && element.items.length
-            )
+            return !this.computedData.some((element) => element.items && element.items.length)
         },
         /*
          * White-listed items to not close when clicked.
@@ -272,17 +245,14 @@ export default defineComponent({
             whiteList.push((this.$refs.input as BInputComponent).$el.querySelector('input'))
             whiteList.push(this.$refs.dropdown)
             if (this.$refs.dropdown != null) {
-                const children = (
-                    this.$refs.dropdown as Element
-                ).querySelectorAll('*')
+                const children = (this.$refs.dropdown as Element).querySelectorAll('*')
                 for (const child of children) {
                     whiteList.push(child)
                 }
             }
             if ((this.$parent?.$data as TaginputData)._isTaginput) {
                 whiteList.push(this.$parent!.$el)
-                const tagInputChildren =
-                    this.$parent!.$el.querySelectorAll('*')
+                const tagInputChildren = this.$parent!.$el.querySelectorAll('*')
                 for (const tagInputChild of tagInputChildren) {
                     whiteList.push(tagInputChild)
                 }
@@ -332,8 +302,7 @@ export default defineComponent({
         isOpenedTop() {
             return (
                 this.dropdownPosition === 'top' ||
-                (this.dropdownPosition === 'auto' &&
-                    !this.isListInViewportVertically)
+                (this.dropdownPosition === 'auto' && !this.isListInViewportVertically)
             )
         },
 
@@ -353,9 +322,9 @@ export default defineComponent({
 
         contentStyle() {
             return {
-                maxHeight: toCssWidth(this.maxHeight) || undefined
+                maxHeight: toCssWidth(this.maxHeight) || undefined,
             }
-        }
+        },
     },
     watch: {
         /*
@@ -384,23 +353,15 @@ export default defineComponent({
          */
         checkInfiniteScroll(checkInfiniteScroll) {
             if (!this.$refs.dropdown) return
-            const list = (this.$refs.dropdown as Element).querySelector(
-                '.dropdown-content'
-            )
+            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')
             if (!list) return
 
             if (checkInfiniteScroll === true) {
-                list.addEventListener(
-                    'scroll',
-                    this.checkIfReachedTheEndOfScroll
-                )
+                list.addEventListener('scroll', this.checkIfReachedTheEndOfScroll)
                 return
             }
 
-            list.removeEventListener(
-                'scroll',
-                this.checkIfReachedTheEndOfScroll
-            )
+            list.removeEventListener('scroll', this.checkIfReachedTheEndOfScroll)
         },
 
         /*
@@ -413,17 +374,12 @@ export default defineComponent({
             this.$emit('update:modelValue', value)
             // Check if selected is invalid
             const currentValue = this.getValue(this.selected)
-            if (
-                currentValue !== undefined &&
-                currentValue !== null &&
-                currentValue !== value
-            ) {
+            if (currentValue !== undefined && currentValue !== null && currentValue !== value) {
                 this.setSelected(null, false)
             }
             // Close dropdown if input is clear or else open it
             if (this.hasFocus && (!this.openOnFocus || value !== '')) {
-                this.isActive =
-                    value !== '' && value !== undefined && value !== null
+                this.isActive = value !== '' && value !== undefined && value !== null
             }
         },
 
@@ -473,14 +429,8 @@ export default defineComponent({
         appendToBody(newValue, oldValue) {
             if (newValue && !oldValue) {
                 // Changing from false to true - need to create _bodyEl if dropdown is active
-                if (
-                    this.isActive &&
-                    this.$refs.dropdown &&
-                    !this.$data._bodyEl
-                ) {
-                    this.$data._bodyEl = createAbsoluteElement(
-                        this.$refs.dropdown as Element
-                    )
+                if (this.isActive && this.$refs.dropdown && !this.$data._bodyEl) {
+                    this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdown as Element)
                     this.updateAppendToBody()
                 }
             } else if (!newValue && oldValue) {
@@ -490,7 +440,7 @@ export default defineComponent({
                     this.$data._bodyEl = undefined
                 }
             }
-        }
+        },
     },
     methods: {
         /*
@@ -534,7 +484,7 @@ export default defineComponent({
         selectFirstOption(computedData: DataItem[]) {
             this.$nextTick(() => {
                 const nonEmptyElements = computedData.filter(
-                    (element) => element.items && element.items.length
+                    (element) => element.items && element.items.length,
                 )
                 if (nonEmptyElements.length) {
                     const option = nonEmptyElements[0].items[0]
@@ -594,21 +544,14 @@ export default defineComponent({
                 if (this.hovered === null) {
                     // header and footer uses headerHovered && footerHovered. If header or footer
                     // was selected then fire event otherwise just return so a value isn't selected
-                    this.checkIfHeaderOrFooterSelected(
-                        event,
-                        null,
-                        closeDropdown
-                    )
+                    this.checkIfHeaderOrFooterSelected(event, null, closeDropdown)
                     return
                 }
                 this.setSelected(this.hovered, closeDropdown, event)
             }
         },
 
-        selectHeaderOrFoterByClick(
-            event: MouseEvent,
-            origin: 'header' | 'footer'
-        ) {
+        selectHeaderOrFoterByClick(event: MouseEvent, origin: 'header' | 'footer') {
             this.checkIfHeaderOrFooterSelected(event, { origin })
         },
 
@@ -618,12 +561,11 @@ export default defineComponent({
         checkIfHeaderOrFooterSelected(
             event: Event,
             triggerClick: { origin: 'header' | 'footer' } | null,
-            closeDropdown = true
+            closeDropdown = true,
         ) {
             if (
                 this.selectableHeader &&
-                (this.headerHovered ||
-                    (triggerClick && triggerClick.origin === 'header'))
+                (this.headerHovered || (triggerClick && triggerClick.origin === 'header'))
             ) {
                 this.$emit('select-header', event)
                 this.headerHovered = false
@@ -632,8 +574,7 @@ export default defineComponent({
             }
             if (
                 this.selectableFooter &&
-                (this.footerHovered ||
-                    (triggerClick && triggerClick.origin === 'footer'))
+                (this.footerHovered || (triggerClick && triggerClick.origin === 'footer'))
             ) {
                 this.$emit('select-footer', event)
                 this.footerHovered = false
@@ -646,15 +587,9 @@ export default defineComponent({
          * Close dropdown if clicked outside.
          */
         clickedOutside(event: MouseEvent) {
-            const target = isCustomElement(this)
-                ? event.composedPath()[0]
-                : event.target
+            const target = isCustomElement(this) ? event.composedPath()[0] : event.target
             if (!this.hasFocus && this.whiteList.indexOf(target) < 0) {
-                if (
-                    this.keepFirst &&
-                    this.hovered &&
-                    this.selectOnClickOutside
-                ) {
+                if (this.keepFirst && this.hovered && this.selectOnClickOutside) {
                     this.setSelected(this.hovered, true)
                 } else {
                     this.isActive = false
@@ -673,9 +608,7 @@ export default defineComponent({
             if (typeof this.customFormatter !== 'undefined') {
                 return this.customFormatter(option)
             }
-            return typeof option === 'object'
-                ? getValueByPath(option, this.field)
-                : option
+            return typeof option === 'object' ? getValueByPath(option, this.field) : option
         },
 
         /*
@@ -683,17 +616,13 @@ export default defineComponent({
          * reached it's end.
          */
         checkIfReachedTheEndOfScroll() {
-            const list = (this.$refs.dropdown as Element).querySelector(
-                '.dropdown-content'
-            )!
+            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
             const footerHeight = this.hasFooterSlot
                 ? list.querySelectorAll('div.dropdown-footer')[0].clientHeight
                 : 0
             if (
                 list.clientHeight !== list.scrollHeight &&
-                list.scrollTop +
-                    list.parentElement!.clientHeight +
-                    footerHeight >=
+                list.scrollTop + list.parentElement!.clientHeight + footerHeight >=
                     list.scrollHeight
             ) {
                 this.$emit('infinite-scroll')
@@ -712,9 +641,7 @@ export default defineComponent({
                  */
                 if (this.$refs.dropdown == null) return
 
-                const rect = (
-                    this.$refs.dropdown as Element
-                ).getBoundingClientRect()
+                const rect = (this.$refs.dropdown as Element).getBoundingClientRect()
 
                 this.isListInViewportVertically =
                     rect.top >= 0 &&
@@ -760,24 +687,14 @@ export default defineComponent({
                 this.footerHovered = false
                 this.headerHovered = false
                 this.setHovered(data[index] !== undefined ? data[index] : null)
-                if (
-                    this.hasFooterSlot &&
-                    this.selectableFooter &&
-                    index === data.length - 1
-                ) {
+                if (this.hasFooterSlot && this.selectableFooter && index === data.length - 1) {
                     this.footerHovered = true
                 }
-                if (
-                    this.hasHeaderSlot &&
-                    this.selectableHeader &&
-                    index === 0
-                ) {
+                if (this.hasHeaderSlot && this.selectableHeader && index === 0) {
                     this.headerHovered = true
                 }
 
-                const list = (this.$refs.dropdown as Element).querySelector(
-                    '.dropdown-content'
-                )!
+                const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
                 let querySelectorText = 'a.dropdown-item:not(.is-disabled)'
                 if (this.hasHeaderSlot && this.selectableHeader) {
                     querySelectorText += ',div.dropdown-header'
@@ -792,16 +709,12 @@ export default defineComponent({
                 if (!element) return
 
                 const visMin = list.scrollTop
-                const visMax =
-                    list.scrollTop + list.clientHeight - element.clientHeight
+                const visMax = list.scrollTop + list.clientHeight - element.clientHeight
 
                 if (element.offsetTop < visMin) {
                     list.scrollTop = element.offsetTop
                 } else if (element.offsetTop >= visMax) {
-                    list.scrollTop =
-                        element.offsetTop -
-                        list.clientHeight +
-                        element.clientHeight
+                    list.scrollTop = element.offsetTop - list.clientHeight + element.clientHeight
                 }
             } else {
                 this.isActive = true
@@ -840,7 +753,9 @@ export default defineComponent({
                 currentValue !== undefined &&
                 currentValue !== null &&
                 currentValue === this.newValue
-            ) { return }
+            ) {
+                return
+            }
             this.$emit('typing', this.newValue)
             this.checkValidity()
         },
@@ -849,7 +764,7 @@ export default defineComponent({
                 this.newValue = ''
                 this.setSelected(null, false)
                 if (this.openOnFocus) {
-                    (this.$refs.input as BInputComponent).$el.focus()
+                    ;(this.$refs.input as BInputComponent).$el.focus()
                 }
             } else {
                 this.$emit('icon-right-click', event)
@@ -894,25 +809,19 @@ export default defineComponent({
                     left: `${left}px`,
                     width: `${trigger.clientWidth}px`,
                     maxWidth: `${trigger.clientWidth}px`,
-                    zIndex: '99'
+                    zIndex: '99',
                 }
             }
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
             if (this.dropdownPosition === 'auto') {
-                window.addEventListener(
-                    'resize',
-                    this.calcDropdownInViewportVertical
-                )
+                window.addEventListener('resize', this.calcDropdownInViewportVertical)
             }
             if (this.appendToBody) {
-                window.addEventListener(
-                    'scroll',
-                    this.calcDropdownInViewportVertical
-                )
+                window.addEventListener('scroll', this.calcDropdownInViewportVertical)
             }
         }
     },
@@ -922,15 +831,11 @@ export default defineComponent({
             this.$refs.dropdown &&
             (this.$refs.dropdown as Element).querySelector('.dropdown-content')
         ) {
-            const list = (this.$refs.dropdown as Element).querySelector(
-                '.dropdown-content'
-            )!
+            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
             list.addEventListener('scroll', this.checkIfReachedTheEndOfScroll)
         }
         if (this.appendToBody) {
-            this.$data._bodyEl = createAbsoluteElement(
-                this.$refs.dropdown as Element
-            )
+            this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdown as Element)
             this.updateAppendToBody()
         }
     },
@@ -938,16 +843,10 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
             if (this.dropdownPosition === 'auto') {
-                window.removeEventListener(
-                    'resize',
-                    this.calcDropdownInViewportVertical
-                )
+                window.removeEventListener('resize', this.calcDropdownInViewportVertical)
             }
             if (this.appendToBody) {
-                window.removeEventListener(
-                    'scroll',
-                    this.calcDropdownInViewportVertical
-                )
+                window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
             }
         }
         if (
@@ -955,18 +854,13 @@ export default defineComponent({
             this.$refs.dropdown &&
             (this.$refs.dropdown as Element).querySelector('.dropdown-content')
         ) {
-            const list = (this.$refs.dropdown as Element).querySelector(
-                '.dropdown-content'
-            )!
-            list.removeEventListener(
-                'scroll',
-                this.checkIfReachedTheEndOfScroll
-            )
+            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
+            list.removeEventListener('scroll', this.checkIfReachedTheEndOfScroll)
         }
         if (this.appendToBody && this.$data._bodyEl) {
             removeElement(this.$data._bodyEl)
         }
         clearTimeout(this.timeOutID)
-    }
+    },
 })
 </script>

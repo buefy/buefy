@@ -23,7 +23,7 @@ type ModalProgrammaticInstance = ComponentPublicInstance<
     {}, // D
     {}, // C
     { close: () => void } // M
->;
+>
 /* eslint-enable @typescript-eslint/no-empty-object-type */
 
 class ModalProgrammatic {
@@ -36,7 +36,7 @@ class ModalProgrammatic {
     open(params: ModalOpenParams | string) {
         if (typeof params === 'string') {
             params = {
-                content: params
+                content: params,
             }
         }
 
@@ -51,16 +51,16 @@ class ModalProgrammatic {
         const vueInstance = createApp({
             data() {
                 return {
-                    modalVNode: null
+                    modalVNode: null,
                 }
             },
             methods: {
                 close() {
                     const modal = getComponentFromVNode(this.modalVNode)
                     if (modal) {
-                        (modal as InstanceType<typeof Modal>).close()
+                        ;(modal as InstanceType<typeof Modal>).close()
                     }
-                }
+                },
             },
             render() {
                 this.modalVNode = createElement(
@@ -78,12 +78,12 @@ class ModalProgrammatic {
                             if (propsData.onCancel != null) {
                                 propsData.onCancel(method)
                             }
-                        }
+                        },
                     },
-                    slot ? { default: () => slot } : undefined
+                    slot ? { default: () => slot } : undefined,
                 )
                 return this.modalVNode
-            }
+            },
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
@@ -102,12 +102,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Modal)
         registerComponentProgrammatic(Vue, 'modal', new ModalProgrammatic(Vue), modalInjectionKey)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    ModalProgrammatic,
-    Modal as BModal
-}
+export { ModalProgrammatic, Modal as BModal }

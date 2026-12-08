@@ -9,7 +9,7 @@ export default [
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>passive-type</code>',
@@ -19,123 +19,125 @@ export default [
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>v-model</code>',
                 description: 'Binding value',
                 type: 'Any',
                 values: '—',
-                default: '<code>false</code>'
+                default: '<code>false</code>',
             },
             {
                 name: '<code>native-value</code>',
                 description: 'Same as native <code>value</code>',
                 type: 'Any',
                 values: '—',
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>true-value</code>',
                 description: `Overrides the returned value when it's checked`,
                 type: 'Any',
                 values: '—',
-                default: '<code>true</code>'
+                default: '<code>true</code>',
             },
             {
                 name: '<code>false-value</code>',
                 description: `Overrides the returned value when it's not checked`,
                 type: 'Any',
                 values: '—',
-                default: '<code>false</code>'
+                default: '<code>false</code>',
             },
             {
                 name: '<code>disabled</code>',
                 description: 'Same as native <code>disabled</code>',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>false</code>'
+                default: '<code>false</code>',
             },
             {
                 name: '<code>name</code>',
                 description: 'Same as native <code>name</code>',
                 type: 'String',
                 values: '—',
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>size</code>',
                 description: 'Size  of the control, optional',
                 type: 'String',
                 values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>rounded</code>',
                 description: 'Rounded style',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>true</code>'
+                default: '<code>true</code>',
             },
             {
                 name: '<code>outlined</code>',
                 description: 'Outlined style',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>false</code>'
+                default: '<code>false</code>',
             },
             {
                 name: '<code>aria-labelledby</code>',
-                description: 'Accessibility label to establish relationship between the switch and control label',
+                description:
+                    'Accessibility label to establish relationship between the switch and control label',
                 type: 'String',
                 values: '—',
-                default: '—'
+                default: '—',
             },
             {
                 name: '<code>required</code>',
                 description: 'Same as native <code>required</code>',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>false</code>'
+                default: '<code>false</code>',
             },
             {
                 name: '<code>left-label</code>',
                 description: 'Label is shown on the left side',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>false</code>'
-            }
+                default: '<code>false</code>',
+            },
         ],
         events: [
             {
                 name: '<code>update:modelValue</code>',
                 description: 'Triggers when the value of the switch is changed',
-                parameters: '<code>value: Boolean</code>'
+                parameters: '<code>value: Boolean</code>',
             },
             {
                 name: '<code>change</code>',
-                description: 'Native change event that bubbles up from the underlying input element',
-                parameters: '<code>event: Event</code>'
+                description:
+                    'Native change event that bubbles up from the underlying input element',
+                parameters: '<code>event: Event</code>',
             },
             {
                 name: '<code>[any].native</code>',
                 description: 'Listen to any event using this syntax, e.g <code>click.native</code>',
-                parameters: '<code>event: $event</code>'
-            }
+                parameters: '<code>event: $event</code>',
+            },
         ],
         slots: [
             {
                 name: 'default',
                 description: 'Switch label',
-                props: '—'
-            }
+                props: '—',
+            },
         ],
         methods: [
             {
                 name: '<code>focus</code>',
                 description: 'Focus the switch',
-                return: 'void'
-            }
-        ]
-    }
+                return: 'void',
+            },
+        ],
+    },
 ]

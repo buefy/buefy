@@ -39,15 +39,15 @@ describe('BNavbarDropdown', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BNavbarDropdown, {
                 attrs,
                 props: {
-                    tag: 'a'
-                }
+                    tag: 'a',
+                },
             })
 
             const root = wrapper.find('div.navbar-item')
@@ -66,8 +66,8 @@ describe('BNavbarDropdown', () => {
                 attrs,
                 props: {
                     compatFallthrough: false,
-                    tag: 'a'
-                }
+                    tag: 'a',
+                },
             })
 
             const root = wrapper.find('div.navbar-item')
