@@ -168,6 +168,7 @@ const Dialog = defineComponent({
         // because I was not able to figure out how to specify the "self" type here
         confirm: (value: string, dialog: any) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
+        close: () => true,
     },
     data() {
         const prompt = this.hasInput ? this.inputAttrs.value || '' : ''
@@ -251,6 +252,8 @@ const Dialog = defineComponent({
             setTimeout(() => {
                 removeElement(this.$el)
             }, 150)
+            // lets the programmatic API unmount its app on every close path (#4398)
+            this.$emit('close')
         },
 
         /*

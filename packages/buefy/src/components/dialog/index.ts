@@ -88,7 +88,12 @@ function open(propsData: DialogProps, app?: App) {
                             if (onCancel != null) {
                                 onCancel(method)
                             }
-                            vueInstance.unmount()
+                        },
+                        // Dialog emits "close" on every close path (confirm, alert OK,
+                        // cancel and close()); unmount once its 150 ms leave transition
+                        // and element removal are done (#4398)
+                        onClose: () => {
+                            setTimeout(() => vueInstance.unmount(), 150)
                         },
                         confirmCallback: (value: string, dialog: DialogInstance) => {
                             if (propsData.onConfirm != null) {
