@@ -52,6 +52,23 @@ describe('BAutocomplete', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
 
+    it('does not throw if the viewport check runs after the DOM globals are gone', async () => {
+        // e.g. server-side rendering, or a torn-down test environment:
+        // `document?.` cannot guard an undeclared global, only `typeof` can
+        const g = globalThis as Record<string, unknown>
+        const windowDescriptor = Object.getOwnPropertyDescriptor(g, 'window')!
+        const documentDescriptor = Object.getOwnPropertyDescriptor(g, 'document')!
+        const check = wrapper.vm.calcDropdownInViewportVertical()
+        delete g.window
+        delete g.document
+        try {
+            await expect(Promise.resolve(check)).resolves.toBeUndefined()
+        } finally {
+            Object.defineProperty(g, 'window', windowDescriptor)
+            Object.defineProperty(g, 'document', documentDescriptor)
+        }
+    })
+
     it('has an input type', () => {
         expect(wrapper.find('.control .input[type=text]').exists()).toBeTruthy()
     })
@@ -238,9 +255,7 @@ describe('BAutocomplete', () => {
 
         expect($dropdown.isVisible()).toBeFalsy()
 
-        wrapper.vm.calcDropdownInViewportVertical = vi.fn(
-            () => wrapper.vm.calcDropdownInViewportVertical,
-        )
+        wrapper.vm.calcDropdownInViewportVertical = vi.fn(() => Promise.resolve())
         vi.runAllTimers()
         expect(wrapper.vm.calcDropdownInViewportVertical).toHaveBeenCalled()
         vi.useRealTimers()
