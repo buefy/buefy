@@ -94,7 +94,11 @@ export default defineComponent({
         pause() {
             if (this.pauseOnHover && !this.indefinite) {
                 this.isPaused = true
-                clearInterval(this.$buefy.globalNoticeInterval)
+                // pause only this notice's own progress (NotificationNotice wraps a
+                // BNotification); Toast and Snackbar have no progress interval (#4399)
+                const notification = this.$refs.notification as
+                    { stopDurationProgress?: () => void } | undefined
+                notification?.stopDurationProgress?.()
             }
         },
         removePause() {

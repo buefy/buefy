@@ -43,6 +43,9 @@ export default defineComponent({
             remainingTime: this.duration / 1000, // in seconds
             newIconSize: this.iconSize || this.size || 'is-large',
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
+            // per instance, so overlapping messages never lose track of their intervals (#4399)
+            progressInterval: undefined as ReturnType<typeof setInterval> | undefined,
+            progressResetTimer: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -79,6 +82,7 @@ export default defineComponent({
                 if (this.timer) {
                     clearTimeout(this.timer)
                 }
+                this.resetDurationProgress()
             }
         },
     },
@@ -109,30 +113,48 @@ export default defineComponent({
         },
         setDurationProgress() {
             if (this.progressBar || this.autoClose) {
+                this.stopDurationProgress()
                 /*
                  * Runs every one second to set the duration passed before
                  * the alert will auto close to show it in the progress bar (Remaining Time)
                  */
-                this.$buefy.globalNoticeInterval = setInterval(() => {
-                    if (this.remainingTime !== 0) {
-                        this.remainingTime -= 1
+                this.progressInterval = setInterval(() => {
+                    if (this.remainingTime > 0) {
+                        // clamp so durations that aren't whole seconds still reach 0
+                        this.remainingTime = Math.max(0, this.remainingTime - 1)
                     } else {
                         this.resetDurationProgress()
                     }
                 }, 1000)
             }
         },
+        /*
+         * Stop the progress countdown (e.g. while a notice is paused on hover).
+         */
+        stopDurationProgress() {
+            if (this.progressInterval) {
+                clearInterval(this.progressInterval)
+                this.progressInterval = undefined
+            }
+        },
         resetDurationProgress() {
+            this.stopDurationProgress()
             /*
              * Wait until the component get closed and then reset
              **/
-            setTimeout(() => {
+            if (this.progressResetTimer) clearTimeout(this.progressResetTimer)
+            this.progressResetTimer = setTimeout(() => {
                 this.remainingTime = this.duration / 1000
-                clearInterval(this.$buefy.globalNoticeInterval)
+                this.progressResetTimer = undefined
             }, 100)
         },
     },
     mounted() {
         this.setAutoClose()
+    },
+    beforeUnmount() {
+        if (this.timer) clearTimeout(this.timer)
+        this.stopDurationProgress()
+        if (this.progressResetTimer) clearTimeout(this.progressResetTimer)
     },
 })

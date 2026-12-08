@@ -23,6 +23,10 @@ declare module 'vue' {
         /* Global Buefy API. */
         $buefy: {
             config: typeof ConfigComponent
+            /**
+             * @deprecated No longer used. Message and notification progress intervals
+             * are tracked per component instance (#4399).
+             */
             globalNoticeInterval?: ReturnType<typeof setTimeout>
             dialog: DialogProgrammatic
             loading: LoadingProgrammatic
