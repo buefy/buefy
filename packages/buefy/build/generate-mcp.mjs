@@ -11,8 +11,13 @@ const componentsDir = path.join(docsDir, 'src/pages/components')
 
 function stripHtml(str) {
     if (typeof str !== 'string') return str
+    // repeat until stable so that fragments like `<scr<b>ipt>` cannot reassemble into a tag
+    let previous
+    do {
+        previous = str
+        str = str.replace(/<[^>]+>/g, '')
+    } while (str !== previous)
     return str
-        .replace(/<[^>]+>/g, '')
         .replace(/&lt;/g, '<')
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&')

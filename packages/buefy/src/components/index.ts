@@ -1,4 +1,3 @@
-/* eslint-disable import/first */
 import Autocomplete from './autocomplete'
 export * from './autocomplete'
 import Badge from './badge'
@@ -87,7 +86,6 @@ import Tree from './tree'
 export * from './tree'
 import Upload from './upload'
 export * from './upload'
-/* eslint-enable import/first */
 
 // exports plugins of individual components for separate install
 export {

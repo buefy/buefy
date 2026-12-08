@@ -17,7 +17,7 @@ import type { ComponentPublicInstance } from 'vue'
 
 const clickableWhiteList = ['div', 'span', 'input']
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type NavbarItemParent = ComponentPublicInstance<
     {}, // P(rops)
     {}, // B (raw bindings)
@@ -31,7 +31,7 @@ type NavbarItemParent = ComponentPublicInstance<
         closeMenu: () => void
     } // M(ethods)
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export default defineComponent({
     name: 'BNavbarItem',

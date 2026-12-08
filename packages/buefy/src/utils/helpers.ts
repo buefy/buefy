@@ -142,7 +142,6 @@ const mergeFn = <T>(
             }))
             .reduce(
                 (a, b) => ({ ...a, ...b }),
-                // eslint-disable-next-line no-use-before-define
                 {}
             )
 
@@ -353,14 +352,14 @@ export function getWeekdayNames(locale?: string | string[], format: Intl.DateTim
  */
 export function matchWithGroups(pattern: string, str: string): Record<string, string | null> {
     const matches = str.match(pattern)
-    const groupNames = pattern.toString().match(/<(.+?)>/g)
+    const groupNames = pattern.toString().match(/<([^<>]+)>/g)
     if (groupNames == null) {
         throw new RangeError('pattern must contain at least one group')
     }
     return groupNames
         // remove the braces
         .map((group) => {
-            const groupMatches = group.match(/<(.+)>/)
+            const groupMatches = group.match(/<([^<>]+)>/)
             // @ts-expect-error - groupMatches should never be null
             return groupMatches[1]
         })

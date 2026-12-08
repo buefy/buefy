@@ -2,7 +2,7 @@
 
 import type { ComponentPublicInstance } from 'vue'
 
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 // Interface that `Slider` is supposed to implement.
 export type ISlider = ComponentPublicInstance<
     {
@@ -22,7 +22,7 @@ export type ISlider = ComponentPublicInstance<
         emitValue: (event: 'change' | 'dragging' | 'update:modelValue') => void
     } // M(ethods)
 >
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 // values for the `format` prop
 export const DISPLAY_FORMATS = ['raw', 'percent'] as const

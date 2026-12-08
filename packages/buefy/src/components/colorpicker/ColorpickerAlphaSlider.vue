@@ -165,7 +165,7 @@ export default defineComponent({
             event.preventDefault()
             event.stopPropagation()
 
-            let [mouseX] = [0, 0]
+            let mouseX: number
             const touches = (event as TouchEvent).touches
             if (typeof touches !== 'undefined' && touches.length) {
                 [mouseX] = [touches[0].clientX]

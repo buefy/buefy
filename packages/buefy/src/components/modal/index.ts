@@ -16,7 +16,7 @@ export type ModalOpenParams = Omit<ModalProps, 'programmatic' | 'cancelCallback'
 //
 // ESLint does not like `{}` as a type but allowed here to make them look
 // similar to Vue's definition.
-/* eslint-disable @typescript-eslint/ban-types */
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 type ModalProgrammaticInstance = ComponentPublicInstance<
     {}, // P
     {}, // B
@@ -24,7 +24,7 @@ type ModalProgrammaticInstance = ComponentPublicInstance<
     {}, // C
     { close: () => void } // M
 >;
-/* eslint-enable @typescript-eslint/ban-types */
+/* eslint-enable @typescript-eslint/no-empty-object-type */
 
 class ModalProgrammatic {
     private app: App | undefined

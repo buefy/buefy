@@ -1,10 +1,11 @@
 import type { App } from 'vue'
 import type { NavigationHookAfter } from 'vue-router'
+import { stripHtmlTags } from '@/utils'
 
 export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>[0]) => {
     const title = to.meta.path === '/' ? to.meta.title : `${to.meta.title} | Buefy`
     const url = `https://buefy.org${to.meta.path}`
-    const description = to.meta.subtitle.replace(/<(.|\n)*?>/g, '')
+    const description = stripHtmlTags(to.meta.subtitle)
     const updates = [
         { tag: 'meta[name="twitter:title"]', value: title },
         { tag: 'meta[property="og:title"]', value: title },
