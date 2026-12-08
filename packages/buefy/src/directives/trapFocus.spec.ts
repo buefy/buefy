@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, withDirectives } from 'vue'
 import trapFocus from './trapFocus'
 
@@ -62,5 +62,83 @@ describe('v-trap-focus', () => {
         pressTab(firstLast)
         expect(document.activeElement).toBe(firstLast)
         second.unmount()
+    })
+})
+
+describe('v-trap-focus updates (#4397)', () => {
+    const Host = defineComponent({
+        props: {
+            on: { type: Boolean, default: true },
+            show: { type: Boolean, default: true },
+        },
+        render() {
+            // wrapped in a <section> so the trapped <div> is not the mount root,
+            // which @vue/test-utils decorates with its own listeners
+            return h('section', [
+                withDirectives(
+                    h(
+                        'div',
+                        { class: 'trapped' },
+                        this.show
+                            ? [
+                                  h('button', { class: 'first' }, 'first'),
+                                  h('button', { class: 'last' }, 'last'),
+                              ]
+                            : [h('span', 'loading')],
+                    ),
+                    [[trapFocus, this.on]],
+                ),
+            ])
+        },
+    })
+
+    function tabFromLast(wrapper: ReturnType<typeof mount>) {
+        const last = wrapper.find<HTMLElement>('.last').element
+        pressTab(last)
+        return document.activeElement
+    }
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+        document.body.innerHTML = ''
+    })
+
+    it('starts trapping when the value changes from false to true', async () => {
+        const wrapper = mount(Host, { attachTo: document.body, props: { on: false } })
+        await wrapper.setProps({ on: true })
+        expect(tabFromLast(wrapper)).toBe(wrapper.find('.first').element)
+        wrapper.unmount()
+    })
+
+    it('stops trapping when the value changes from true to false', async () => {
+        const wrapper = mount(Host, { attachTo: document.body, props: { on: true } })
+        await wrapper.setProps({ on: false })
+        expect(tabFromLast(wrapper)).toBe(wrapper.find('.last').element)
+        wrapper.unmount()
+    })
+
+    it('traps focusable content rendered after mount', async () => {
+        const wrapper = mount(Host, { attachTo: document.body, props: { show: false } })
+        await wrapper.setProps({ show: true })
+        expect(tabFromLast(wrapper)).toBe(wrapper.find('.first').element)
+        wrapper.unmount()
+    })
+
+    it('adds the keydown handler only once across re-renders and removes it on unmount', async () => {
+        const added = vi.spyOn(HTMLElement.prototype, 'addEventListener')
+        const removed = vi.spyOn(HTMLElement.prototype, 'removeEventListener')
+        const wrapper = mount(Host, { attachTo: document.body, props: { show: false } })
+        await wrapper.setProps({ show: true })
+        await wrapper.setProps({ show: false })
+        await wrapper.setProps({ show: true })
+
+        // only count listeners on the trapped element itself
+        const el = wrapper.find('.trapped').element
+        const keydownOn = (spy: typeof added | typeof removed) =>
+            spy.mock.calls.filter(([type], i) => type === 'keydown' && spy.mock.contexts[i] === el)
+        expect(keydownOn(added)).toHaveLength(1)
+
+        wrapper.unmount()
+        expect(keydownOn(removed)).toHaveLength(1)
     })
 })
