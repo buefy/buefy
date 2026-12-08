@@ -1,10 +1,26 @@
+# Public mock API for documentation examples (fictional sample data).
+# These rules come before the SPA fallback so API paths never return the HTML app.
+
+# Allow the extensionless form, e.g. /api/v1/throwbacks
+[[redirects]]
+  from = "/api/v1/throwbacks"
+  to = "/api/v1/throwbacks.json"
+  status = 200
+  force = false
+
+# Unknown API paths get a real JSON 404 instead of the docs site's HTML
+[[redirects]]
+  from = "/api/*"
+  to = "/api/404.json"
+  status = 404
+  force = false
+
 [[redirects]]
   from = "/*"
   to = "/"
   status = 200
   force = false
 
-# Public mock API for documentation examples (fictional sample data).
 # CORS is open so the examples also work from StackBlitz and other sites.
 [[headers]]
   for = "/api/*"
