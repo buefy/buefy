@@ -56,8 +56,33 @@ export default defineComponent({
         canDragColumn(): boolean {
             return this.draggableColumn && !this.isDraggingRow
         },
+        /*
+         * Touch listeners for each header cell, bound only when columns are draggable
+         * (#4099). touchstart cancels touch-scrolling so it stays non-passive; the
+         * move/end handlers never call preventDefault, so they are passive.
+         * Keyed on the props, not canDragColumn, which flips during a drag.
+         */
+        columnTouchListeners(): Record<string, (event: TouchEvent) => void> {
+            if (!this.draggableColumn) return {}
+            return {
+                onTouchstart: this.handleColumnTouchStart,
+                onTouchmovePassive: this.handleColumnTouchMove,
+                onTouchendPassive: this.handleColumnTouchEnd,
+            }
+        },
     },
     methods: {
+        /*
+         * Touch listeners for a row, bound only when rows are draggable (#4099).
+         */
+        rowTouchListeners(row: TableRow): Record<string, (event: TouchEvent) => void> {
+            if (!this.draggable) return {}
+            return {
+                onTouchstart: (event: TouchEvent) => this.handleTouchStart(event, row),
+                onTouchmovePassive: this.handleTouchMove,
+                onTouchendPassive: this.handleTouchEnd,
+            }
+        },
         /*
          * Emits drag start event (row)
          */
