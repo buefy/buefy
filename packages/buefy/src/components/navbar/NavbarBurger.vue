@@ -6,8 +6,7 @@
         aria-label="menu"
         :aria-expanded="isOpened || undefined"
         v-bind="$attrs"
-        tabindex="0"
-    >
+        tabindex="0">
         <span aria-hidden="true" />
         <span aria-hidden="true" />
         <span aria-hidden="true" />
@@ -26,8 +25,8 @@ export default defineComponent({
     props: {
         isOpened: {
             type: Boolean,
-            default: false
-        }
-    }
+            default: false,
+        },
+    },
 })
 </script>

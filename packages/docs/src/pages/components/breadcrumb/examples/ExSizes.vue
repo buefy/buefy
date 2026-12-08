@@ -3,14 +3,8 @@
         <!-- Left -->
         <b-breadcrumb size="is-small">
             <b-breadcrumb-item tag="router-link" to="/">Home</b-breadcrumb-item>
-            <b-breadcrumb-item tag="router-link" to="/documentation"
-                >Docs</b-breadcrumb-item
-            >
-            <b-breadcrumb-item
-                tag="router-link"
-                to="/documentation/breadcrumb"
-                active
-            >
+            <b-breadcrumb-item tag="router-link" to="/documentation">Docs</b-breadcrumb-item>
+            <b-breadcrumb-item tag="router-link" to="/documentation/breadcrumb" active>
                 Breadcrumb
             </b-breadcrumb-item>
         </b-breadcrumb>
@@ -34,14 +28,14 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BBreadcrumb, BBreadcrumbItem } from "buefy";
+import { defineComponent } from 'vue'
+import { BBreadcrumb, BBreadcrumbItem } from 'buefy'
 
 export default defineComponent({
     components: {
         BBreadcrumb,
         BBreadcrumbItem,
     },
-    name: "ExSizes",
-});
+    name: 'ExSizes',
+})
 </script>

@@ -14,25 +14,20 @@
         </b-field>
 
         <div class="tags">
-            <span
-                v-for="(file, index) in dropFiles"
-                :key="index"
-                class="tag is-primary"
-            >
+            <span v-for="(file, index) in dropFiles" :key="index" class="tag is-primary">
                 {{ file.name }}
                 <button
                     class="delete is-small"
                     type="button"
-                    @click="deleteDropFile(index)"
-                ></button>
+                    @click="deleteDropFile(index)"></button>
             </span>
         </div>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BIcon, BUpload } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BIcon, BUpload } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -43,12 +38,12 @@ export default defineComponent({
     data() {
         return {
             dropFiles: [] as Array<File>,
-        };
+        }
     },
     methods: {
         deleteDropFile(index: number): void {
-            this.dropFiles.splice(index, 1);
+            this.dropFiles.splice(index, 1)
         },
     },
-});
+})
 </script>

@@ -16,9 +16,9 @@ const mdiIcons: IconPack = {
         default: 'mdi-24px',
         'is-small': null,
         'is-medium': 'mdi-36px',
-        'is-large': 'mdi-48px'
+        'is-large': 'mdi-48px',
     },
-    iconPrefix: 'mdi-'
+    iconPrefix: 'mdi-',
 }
 
 const faIcons: () => InternalIconPack = () => {
@@ -28,7 +28,7 @@ const faIcons: () => InternalIconPack = () => {
             default: null,
             'is-small': null,
             'is-medium': faIconPrefix + 'lg',
-            'is-large': faIconPrefix + '2x'
+            'is-large': faIconPrefix + '2x',
         },
         iconPrefix: faIconPrefix,
         internalIcons: {
@@ -41,8 +41,8 @@ const faIcons: () => InternalIconPack = () => {
             'eye-off': 'eye-slash',
             'menu-down': 'caret-down',
             'menu-up': 'caret-up',
-            'close-circle': 'times-circle'
-        }
+            'close-circle': 'times-circle',
+        },
     }
 }
 
@@ -60,7 +60,7 @@ const getIcons: () => Record<string, IconPack> = () => {
         'fa-light': faIcons(),
         'fa-thin': faIcons(),
         'fa-duotone': faIcons(),
-        'fa-brands': faIcons()
+        'fa-brands': faIcons(),
     }
 
     if (config && config.customIconPacks) {

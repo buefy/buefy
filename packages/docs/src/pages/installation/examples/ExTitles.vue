@@ -7,7 +7,7 @@
         <p class="title is-5">Title is-5</p>
         <p class="title is-6">Title is-6</p>
 
-        <hr>
+        <hr />
 
         <p class="title is-3">Title is-3</p>
         <p class="subtitle is-5">Paired subtitle is-5</p>

@@ -66,7 +66,7 @@ describe('BTooltip', () => {
         const bodyWrapper = mount(BTooltip, {
             props: { label: 'Tooltip text', appendToBody: false },
             slots: { default: '<button>Trigger</button>' },
-            attachTo: document.body
+            attachTo: document.body,
         })
         expect(bodyWrapper.vm.$data._bodyEl).toBeUndefined()
 
@@ -80,7 +80,7 @@ describe('BTooltip', () => {
         const bodyWrapper = mount(BTooltip, {
             props: { label: 'Tooltip text', appendToBody: false, triggers: ['hover'] },
             slots: { default: '<button>Trigger</button>' },
-            attachTo: document.body
+            attachTo: document.body,
         })
         await bodyWrapper.setProps({ appendToBody: true })
         expect(bodyWrapper.vm.$data._bodyEl).toBeDefined()

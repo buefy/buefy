@@ -16,20 +16,16 @@
             <b-switch :model-value="true" type="is-warning"> Warning </b-switch>
         </b-field>
         <b-field>
-            <b-switch
-                v-model="lightMode"
-                passive-type="is-dark"
-                type="is-warning"
-            >
-                {{ lightMode ? "Light Mode" : "Dark Mode" }}
+            <b-switch v-model="lightMode" passive-type="is-dark" type="is-warning">
+                {{ lightMode ? 'Light Mode' : 'Dark Mode' }}
             </b-switch>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -39,7 +35,7 @@ export default defineComponent({
     data() {
         return {
             lightMode: false,
-        };
+        }
     },
-});
+})
 </script>

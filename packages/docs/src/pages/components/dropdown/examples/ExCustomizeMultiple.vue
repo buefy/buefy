@@ -24,8 +24,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BDropdown, BDropdownItem } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BDropdown, BDropdownItem } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -36,7 +36,7 @@ export default defineComponent({
     data() {
         return {
             selectedOptions: [],
-        };
+        }
     },
-});
+})
 </script>

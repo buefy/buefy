@@ -22,13 +22,13 @@ declare module 'vue' {
     interface ComponentCustomProperties {
         /* Global Buefy API. */
         $buefy: {
-            config: typeof ConfigComponent,
-            globalNoticeInterval?: ReturnType<typeof setTimeout>,
-            dialog: DialogProgrammatic,
-            loading: LoadingProgrammatic,
-            modal: ModalProgrammatic,
-            notification: NotificationProgrammatic,
-            snackbar: SnackbarProgrammatic,
+            config: typeof ConfigComponent
+            globalNoticeInterval?: ReturnType<typeof setTimeout>
+            dialog: DialogProgrammatic
+            loading: LoadingProgrammatic
+            modal: ModalProgrammatic
+            notification: NotificationProgrammatic
+            snackbar: SnackbarProgrammatic
             toast: ToastProgrammatic
         }
     }

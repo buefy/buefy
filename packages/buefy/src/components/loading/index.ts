@@ -37,7 +37,7 @@ class LoadingProgrammatic {
         const vueInstance = createApp({
             data() {
                 return {
-                    loadingVNode: null
+                    loadingVNode: null,
                 }
             },
             methods: {
@@ -45,29 +45,26 @@ class LoadingProgrammatic {
                     // TODO: too much dependence on Vue's internal structure?
                     const loading = getComponentFromVNode(this.loadingVNode)
                     if (loading) {
-                        (loading as LoadingProgrammaticInstance).close()
+                        ;(loading as LoadingProgrammaticInstance).close()
                     }
-                }
+                },
             },
             render() {
-                this.loadingVNode = createElement(
-                    Loading,
-                    {
-                        ...propsData,
-                        programmatic: true,
-                        onClose(...args) {
-                            if (propsData.onClose) {
-                                propsData.onClose(...args)
-                            }
-                            // timeout for the animation complete before destroying
-                            setTimeout(() => {
-                                vueInstance.unmount()
-                            }, 150)
+                this.loadingVNode = createElement(Loading, {
+                    ...propsData,
+                    programmatic: true,
+                    onClose(...args) {
+                        if (propsData.onClose) {
+                            propsData.onClose(...args)
                         }
-                    }
-                )
+                        // timeout for the animation complete before destroying
+                        setTimeout(() => {
+                            vueInstance.unmount()
+                        }, 150)
+                    },
+                })
                 return this.loadingVNode
-            }
+            },
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
@@ -85,13 +82,15 @@ export function useLoading() {
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Loading)
-        registerComponentProgrammatic(Vue, 'loading', new LoadingProgrammatic(Vue), loadingInjectionKey)
-    }
+        registerComponentProgrammatic(
+            Vue,
+            'loading',
+            new LoadingProgrammatic(Vue),
+            loadingInjectionKey,
+        )
+    },
 }
 
 export default Plugin
 
-export {
-    LoadingProgrammatic,
-    Loading as BLoading
-}
+export { LoadingProgrammatic, Loading as BLoading }

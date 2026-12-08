@@ -21,10 +21,10 @@ const props = {
         newDate(2018, 1, 3),
         newDate(2018, 1, 4),
         newDate(2018, 1, 5),
-        newDate(2018, 1, 6)
+        newDate(2018, 1, 6),
     ],
     month: 12,
-    dateCreator: () => newDate()
+    dateCreator: () => newDate(),
 }
 
 let wrapper: VueWrapper<InstanceType<typeof BDatepickerTableRow>>
@@ -47,7 +47,7 @@ describe('BDatepickerTableRow', () => {
         beforeEach(() => {
             wrapper.setProps({
                 selectedDate: [props.week[1], props.week[5]],
-                nearbySelectableMonthDays: true
+                nearbySelectableMonthDays: true,
             })
         })
 
@@ -78,7 +78,7 @@ describe('BDatepickerTableRow', () => {
         describe('hovered', function () {
             beforeEach(() => {
                 wrapper.setProps({
-                    hoveredDateRange: [props.week[1], props.week[5]]
+                    hoveredDateRange: [props.week[1], props.week[5]],
                 })
             })
 
@@ -92,7 +92,9 @@ describe('BDatepickerTableRow', () => {
             })
 
             it('should have is-within-hovered class for the dates hovered within the range', function () {
-                const withinHoveredRangeCells = wrapper.findAll('.is-within-hovered-range.is-within-hovered')
+                const withinHoveredRangeCells = wrapper.findAll(
+                    '.is-within-hovered-range.is-within-hovered',
+                )
                 expect(withinHoveredRangeCells.length).toBe(3)
             })
 
@@ -116,11 +118,8 @@ describe('BDatepickerTableRow', () => {
                 return result
             }
             wrapper.setProps({
-                selectedDate: [
-                    withTime(props.week[1], 2),
-                    withTime(props.week[5], 2)
-                ],
-                nearbySelectableMonthDays: true
+                selectedDate: [withTime(props.week[1], 2), withTime(props.week[5], 2)],
+                nearbySelectableMonthDays: true,
             })
         })
 
@@ -141,7 +140,7 @@ describe('BDatepickerTableRow', () => {
         beforeEach(() => {
             wrapper.setProps({
                 selectedDate: [props.week[1], props.week[5], props.week[3]],
-                multiple: true
+                multiple: true,
             })
         })
 
@@ -192,20 +191,24 @@ describe('BDatepickerTableRow', () => {
                 ...Object.assign(props, {
                     showWeekNumber: true,
                     rulesForFirstWeek: 1,
-                    weekNumberClickable: true
-                })
+                    weekNumberClickable: true,
+                }),
             },
             global: {
                 provide: {
-                    $datepicker: { $emit: datepickerEmit }
-                }
-            }
+                    $datepicker: { $emit: datepickerEmit },
+                },
+            },
         })
         const weekDate = props.week[6]
         const $weekButton = wrapper.find('.is-week-number')
         await $weekButton.trigger('click')
 
-        expect(datepickerEmit).toHaveBeenCalledWith('week-number-click', expect.any(Number), expect.any(Number))
+        expect(datepickerEmit).toHaveBeenCalledWith(
+            'week-number-click',
+            expect.any(Number),
+            expect.any(Number),
+        )
         const [, week, year] = datepickerEmit.mock.calls[0] as [string, number, number]
         expect([week, year].sort()).toEqual([weekDate.getDate(), weekDate.getFullYear()].sort())
     })
@@ -226,14 +229,14 @@ describe('BDatepickerTableRow', () => {
         const day = newDate(2019, thisMonth, 6)
         const todayEvent = {
             date: day,
-            type: 'is-warning'
+            type: 'is-warning',
         }
         const events = [
             {
                 date: newDate(2019, thisMonth, 2),
-                type: 'is-warning'
+                type: 'is-warning',
             },
-            todayEvent
+            todayEvent,
         ]
         await wrapper.setProps({ events })
         expect(wrapper.vm.eventsDateMatch(day)).toEqual([todayEvent])
@@ -251,24 +254,24 @@ describe('BDatepickerTableRow', () => {
         const day = newDate(2019, 7, 7)
 
         await wrapper.setProps({
-            minDate: newDate(2019, 7, 17)
+            minDate: newDate(2019, 7, 17),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
-            maxDate: newDate(2019, 7, 1)
+            maxDate: newDate(2019, 7, 1),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
             maxDate: null,
-            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)]
+            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
         await wrapper.setProps({
-            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2), day]
+            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2), day],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
 
@@ -276,11 +279,11 @@ describe('BDatepickerTableRow', () => {
             minDate: null,
             maxDate: null,
             selectableDates: null,
-            unselectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)]
+            unselectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
         await wrapper.setProps({
-            unselectableDates: [day]
+            unselectableDates: [day],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
@@ -289,7 +292,7 @@ describe('BDatepickerTableRow', () => {
             maxDate: null,
             selectableDates: null,
             unselectableDates: null,
-            unselectableDaysOfWeek: [0, 1]
+            unselectableDaysOfWeek: [0, 1],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
     })
@@ -303,8 +306,8 @@ describe('BDatepickerTableRow', () => {
                 props: {
                     ...props,
                     month: 1,
-                    day: 1
-                }
+                    day: 1,
+                },
             })
             const refName = 'day-1-2'
             if (Array.isArray(wrapper.vm.$refs[refName])) {

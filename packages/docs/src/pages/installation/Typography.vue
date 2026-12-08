@@ -24,7 +24,11 @@
                     separate.
                 </p>
 
-                <Example :component="ExTitles" :code="ExTitlesCode" title="Titles and Subtitles" vertical />
+                <Example
+                    :component="ExTitles"
+                    :code="ExTitlesCode"
+                    title="Titles and Subtitles"
+                    vertical />
 
                 <CodeView :code="preformat(titleSubtitleExample)" lang="html" expanded />
 
@@ -33,8 +37,9 @@
                         <p>
                             <strong>Semantic tip:</strong> prefer semantic HTML elements
                             (<code>&lt;h1&gt;</code>–<code>&lt;h6&gt;</code>) with Bulma classes
-                            rather than <code>&lt;p&gt;</code> — it keeps your document outline correct
-                            for accessibility and SEO while still applying the visual style you want.
+                            rather than <code>&lt;p&gt;</code> — it keeps your document outline
+                            correct for accessibility and SEO while still applying the visual style
+                            you want.
                         </p>
                     </div>
                 </b-message>
@@ -50,8 +55,9 @@
                 <h3 class="subtitle">Font Size Helpers</h3>
                 <p class="content">
                     <code>.is-size-1</code> through <code>.is-size-7</code> apply Bulma's seven-step
-                    type scale to <em>any</em> element — not just headings. They also have responsive
-                    variants: <code>.is-size-4-mobile</code>, <code>.is-size-2-tablet</code>, etc.
+                    type scale to <em>any</em> element — not just headings. They also have
+                    responsive variants: <code>.is-size-4-mobile</code>,
+                    <code>.is-size-2-tablet</code>, etc.
                 </p>
 
                 <Example :component="ExSizes" :code="ExSizesCode" title="Size Helpers" vertical />
@@ -68,11 +74,15 @@
             <div class="media-content">
                 <h3 class="subtitle">Font Weights</h3>
                 <p class="content">
-                    Bulma exposes five weight utilities. They map to numeric values you can
-                    override via CSS variables:
+                    Bulma exposes five weight utilities. They map to numeric values you can override
+                    via CSS variables:
                 </p>
 
-                <Example :component="ExWeights" :code="ExWeightsCode" title="Font Weights" vertical />
+                <Example
+                    :component="ExWeights"
+                    :code="ExWeightsCode"
+                    title="Font Weights"
+                    vertical />
 
                 <CodeView :code="preformat(weightExample)" lang="html" expanded />
 
@@ -80,9 +90,9 @@
                     <div class="content">
                         <p>
                             <strong>Font-loading caveat:</strong> helper classes only produce the
-                            correct visual weight if the loaded font provides that variant.
-                            DM Sans (used on this site) supports weights 100–900 as a variable font —
-                            all five utilities will render correctly with no extra font files.
+                            correct visual weight if the loaded font provides that variant. DM Sans
+                            (used on this site) supports weights 100–900 as a variable font — all
+                            five utilities will render correctly with no extra font files.
                         </p>
                     </div>
                 </b-message>
@@ -104,7 +114,11 @@
                     <code>-tablet</code>, <code>-desktop</code>).
                 </p>
 
-                <Example :component="ExAlignment" :code="ExAlignmentCode" title="Alignment &amp; Transformation" vertical />
+                <Example
+                    :component="ExAlignment"
+                    :code="ExAlignmentCode"
+                    title="Alignment &amp; Transformation"
+                    vertical />
 
                 <CodeView :code="preformat(alignmentExample)" lang="html" expanded />
             </div>
@@ -123,7 +137,11 @@
                     automatically propagates.
                 </p>
 
-                <Example :component="ExTextColors" :code="ExTextColorsCode" title="Text Colors" vertical />
+                <Example
+                    :component="ExTextColors"
+                    :code="ExTextColorsCode"
+                    title="Text Colors"
+                    vertical />
             </div>
         </div>
 
@@ -145,8 +163,8 @@
                 <CodeView :code="preformat(fontFaceLocalExample)" lang="scss" expanded />
 
                 <p class="content mt-4">
-                    Then override Bulma's font-family variables to activate your custom fonts
-                    across all components:
+                    Then override Bulma's font-family variables to activate your custom fonts across
+                    all components:
                 </p>
                 <CodeView :code="preformat(fontFamilyExample)" lang="css" expanded />
 
@@ -154,9 +172,9 @@
                     <div class="content">
                         <p>
                             <strong>Variable fonts</strong> — fonts like DM Sans ship as a single
-                            <code>.woff2</code> file covering a weight range (e.g. 100–900).
-                            Declare the range in <code>font-weight</code> and the browser picks the
-                            exact weight automatically. No need to download separate files per weight.
+                            <code>.woff2</code> file covering a weight range (e.g. 100–900). Declare
+                            the range in <code>font-weight</code> and the browser picks the exact
+                            weight automatically. No need to download separate files per weight.
                         </p>
                     </div>
                 </b-message>
@@ -171,9 +189,10 @@
             <div class="media-content">
                 <h3 class="subtitle">Fluid &amp; Responsive Typography</h3>
                 <p class="content">
-                    <code>clamp(min, preferred, max)</code> creates type that scales smoothly between
-                    a minimum and maximum size with no JavaScript and no media-query breakpoints. Use
-                    CSS custom properties for the scale so it's easy to tune from one place:
+                    <code>clamp(min, preferred, max)</code> creates type that scales smoothly
+                    between a minimum and maximum size with no JavaScript and no media-query
+                    breakpoints. Use CSS custom properties for the scale so it's easy to tune from
+                    one place:
                 </p>
                 <CodeView :code="preformat(fluidTypographyExample)" lang="css" expanded />
 
@@ -183,8 +202,8 @@
                             The preferred value is a <code>vw</code>-based expression (e.g.
                             <code>5vw</code>). At viewport widths between the breakpoints where
                             <code>min</code> and <code>max</code> would be hit, the size scales
-                            linearly. Choose values so the transition feels natural — typically
-                            a 2–3× size ratio across the mobile-to-desktop range.
+                            linearly. Choose values so the transition feels natural — typically a
+                            2–3× size ratio across the mobile-to-desktop range.
                         </p>
                     </div>
                 </b-message>
@@ -200,8 +219,8 @@
                 <h3 class="subtitle">Line-Height &amp; the <code>.content</code> Class</h3>
                 <p class="content">
                     For long-form prose (documentation, blog posts, marketing copy), wrap your
-                    markup in <code>.content</code>. It applies comfortable line-height, margin,
-                    and styled lists, blockquotes, and tables automatically.
+                    markup in <code>.content</code>. It applies comfortable line-height, margin, and
+                    styled lists, blockquotes, and tables automatically.
                 </p>
                 <CodeView :code="preformat(lineHeightExample)" lang="html" expanded />
             </div>
@@ -216,9 +235,8 @@
                 <h3 class="subtitle">Dark Mode Text Colors</h3>
                 <p class="content">
                     Maintain two text-color tokens — one for light surfaces and one for dark — and
-                    swap them via a <code>data-theme</code> attribute or class.
-                    Never hard-code colors: always reference a CSS variable so the swap is
-                    effortless.
+                    swap them via a <code>data-theme</code> attribute or class. Never hard-code
+                    colors: always reference a CSS variable so the swap is effortless.
                 </p>
                 <CodeView :code="preformat(darkModeTypographyExample)" lang="css" expanded />
             </div>
@@ -243,16 +261,16 @@
                         <ul>
                             <li>
                                 Use Bulma classes (<code>.title</code>, <code>.content</code>,
-                                <code>.has-text-*</code>) for layout and color — they're covered
-                                by the global theme.
+                                <code>.has-text-*</code>) for layout and color — they're covered by
+                                the global theme.
                             </li>
                             <li>
                                 Use scoped CSS only for structural tweaks unique to this component
                                 (e.g. overriding a margin inside a card).
                             </li>
                             <li>
-                                Avoid inline <code>style</code> for colors — always go through a
-                                CSS variable so dark mode and theming work automatically.
+                                Avoid inline <code>style</code> for colors — always go through a CSS
+                                variable so dark mode and theming work automatically.
                             </li>
                         </ul>
                     </div>
@@ -265,8 +283,8 @@
             <h4 class="title is-4">CSS Variable Reference</h4>
             <p>
                 All Bulma typography variables that can be overridden. Set them on
-                <code>:root</code> or any ancestor selector to apply changes globally or
-                within a scoped section.
+                <code>:root</code> or any ancestor selector to apply changes globally or within a
+                scoped section.
             </p>
         </div>
 
@@ -275,29 +293,25 @@
                 <b-table
                     :mobile-cards="false"
                     :data="typeScaleVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
             <b-tab-item label="Font Weight">
                 <b-table
                     :mobile-cards="false"
                     :data="fontWeightVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
             <b-tab-item label="Font Family">
                 <b-table
                     :mobile-cards="false"
                     :data="fontFamilyVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
             <b-tab-item label="Line Height">
                 <b-table
                     :mobile-cards="false"
                     :data="lineHeightVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
         </b-tabs>
 
@@ -306,11 +320,17 @@
                 <p>
                     For Bulma's complete typography documentation and all available helper classes,
                     see the
-                    <a href="https://bulma.io/documentation/helpers/typography-helpers/" target="_blank" rel="noopener">
+                    <a
+                        href="https://bulma.io/documentation/helpers/typography-helpers/"
+                        target="_blank"
+                        rel="noopener">
                         Bulma Typography Helpers
                     </a>
                     and
-                    <a href="https://bulma.io/documentation/elements/title/" target="_blank" rel="noopener">
+                    <a
+                        href="https://bulma.io/documentation/elements/title/"
+                        target="_blank"
+                        rel="noopener">
                         Bulma Title element
                     </a>
                     documentation.
@@ -339,14 +359,14 @@ import {
     fluidTypographyExample,
     darkModeTypographyExample,
     vueComponentExample,
-    lineHeightExample
+    lineHeightExample,
 } from './usage/typography'
 
 import {
     typeScaleVariables,
     fontWeightVariables,
     fontFamilyVariables,
-    lineHeightVariables
+    lineHeightVariables,
 } from './variables/typography'
 
 import ExTitles from './examples/ExTitles.vue'

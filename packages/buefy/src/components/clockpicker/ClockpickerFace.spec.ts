@@ -14,8 +14,8 @@ describe('BClockpickerFace', () => {
             props: {
                 pickerSize,
                 min: 0,
-                max: 23
-            }
+                max: 23,
+            },
         })
     })
 
@@ -41,18 +41,20 @@ describe('BClockpickerFace', () => {
     })
 
     it('returns outerRadius correctly', () => {
-        expect(wrapper.vm.outerRadius).toEqual((pickerSize / 2) -
-            paddingInner -
-            indicatorSize / 2)
+        expect(wrapper.vm.outerRadius).toEqual(pickerSize / 2 - paddingInner - indicatorSize / 2)
     })
 
     it('returns innerRadius correctly', () => {
-        expect(wrapper.vm.innerRadius).toEqual(Math.max(wrapper.vm.outerRadius * 0.6,
-            wrapper.vm.outerRadius - paddingInner - indicatorSize))
+        expect(wrapper.vm.innerRadius).toEqual(
+            Math.max(
+                wrapper.vm.outerRadius * 0.6,
+                wrapper.vm.outerRadius - paddingInner - indicatorSize,
+            ),
+        )
     })
 
     it('returns degrees correctly', () => {
-        expect(wrapper.vm.degrees).toEqual(wrapper.vm.degreesPerUnit * Math.PI / 180)
+        expect(wrapper.vm.degrees).toEqual((wrapper.vm.degreesPerUnit * Math.PI) / 180)
     })
 
     it('set inputValue when value changed', async () => {
@@ -72,7 +74,7 @@ describe('BClockpickerFace', () => {
 
     it('manage onMouseDown', () => {
         const e = {
-            preventDefault: vi.fn()
+            preventDefault: vi.fn(),
         }
         wrapper.vm.onDragMove = vi.fn()
         wrapper.vm.onMouseDown(e as unknown as MouseEvent)
@@ -88,7 +90,7 @@ describe('BClockpickerFace', () => {
 
     it('manage onDragMove', async () => {
         const e = {
-            preventDefault: vi.fn()
+            preventDefault: vi.fn(),
         }
         await wrapper.setData({ isDragging: true })
         wrapper.vm.update = vi.fn()

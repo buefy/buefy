@@ -3,38 +3,32 @@
         :is="computedTag"
         class="button"
         v-bind="$attrs"
-        :type="typeof computedTag === 'string' && ['button', 'input'].includes(computedTag)
-            ? nativeType
-            : undefined
+        :type="
+            typeof computedTag === 'string' && ['button', 'input'].includes(computedTag)
+                ? nativeType
+                : undefined
         "
-        :class="[size, type, {
-            'is-rounded': rounded,
-            'is-loading': loading,
-            'is-outlined': outlined,
-            'is-fullwidth': expanded,
-            'is-inverted': inverted,
-            'is-focused': focused,
-            'is-active': active,
-            'is-hovered': hovered,
-            'is-selected': selected
-        }]"
-    >
-        <b-icon
-            v-if="iconLeft"
-            :pack="iconPack"
-            :icon="iconLeft"
-            :size="iconSize"
-        />
+        :class="[
+            size,
+            type,
+            {
+                'is-rounded': rounded,
+                'is-loading': loading,
+                'is-outlined': outlined,
+                'is-fullwidth': expanded,
+                'is-inverted': inverted,
+                'is-focused': focused,
+                'is-active': active,
+                'is-hovered': hovered,
+                'is-selected': selected,
+            },
+        ]">
+        <b-icon v-if="iconLeft" :pack="iconPack" :icon="iconLeft" :size="iconSize" />
         <span v-if="label">{{ label }}</span>
         <span v-else-if="$slots.default">
             <slot />
         </span>
-        <b-icon
-            v-if="iconRight"
-            :pack="iconPack"
-            :icon="iconRight"
-            :size="iconSize"
-        />
+        <b-icon v-if="iconRight" :pack="iconPack" :icon="iconRight" :size="iconSize" />
     </component>
 </template>
 
@@ -45,12 +39,8 @@ import BIcon from '../icon/Icon.vue'
 import config from '../../utils/config'
 
 // Allowed native types.
-const NATIVE_TYPES = [
-    'button',
-    'submit',
-    'reset'
-] as const
-export type ButtonNativeType = typeof NATIVE_TYPES[number]
+const NATIVE_TYPES = ['button', 'submit', 'reset'] as const
+export type ButtonNativeType = (typeof NATIVE_TYPES)[number]
 
 export default defineComponent({
     name: 'BButton',
@@ -70,7 +60,7 @@ export default defineComponent({
             type: Boolean,
             default: () => {
                 return config.defaultButtonRounded
-            }
+            },
         },
         loading: Boolean,
         outlined: Boolean,
@@ -85,15 +75,18 @@ export default defineComponent({
             default: 'button',
             validator: (value: unknown) => {
                 return NATIVE_TYPES.indexOf(value as ButtonNativeType) >= 0
-            }
+            },
         },
         tag: {
             type: [String, Object],
             default: 'button',
             validator: (value: unknown) => {
-                return typeof value === 'object' || config.defaultLinkTags.indexOf(value as string) >= 0
-            }
-        }
+                return (
+                    typeof value === 'object' ||
+                    config.defaultLinkTags.indexOf(value as string) >= 0
+                )
+            },
+        },
     },
     computed: {
         computedTag() {
@@ -109,7 +102,7 @@ export default defineComponent({
                 return 'is-medium'
             }
             return this.size
-        }
-    }
+        },
+    },
 })
 </script>

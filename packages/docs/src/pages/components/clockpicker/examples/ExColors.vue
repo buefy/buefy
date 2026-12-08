@@ -40,15 +40,14 @@
                 inline
                 :type="'is-' + selectedColor"
                 :locale="locale"
-                :hour-format="hourFormat"
-            ></b-clockpicker>
+                :hour-format="hourFormat"></b-clockpicker>
         </div>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BClockpicker, BField, BRadio, BSelect } from "buefy";
+import { defineComponent } from 'vue'
+import { BClockpicker, BField, BRadio, BSelect } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -61,21 +60,21 @@ export default defineComponent({
         return {
             time: new Date(),
             isAmPm: false,
-            selectedColor: "primary",
+            selectedColor: 'primary',
             colors: [
-                "primary",
-                "info",
-                "success",
-                "warning",
-                "danger",
-                "white",
-                "black",
-                "light",
-                "dark",
+                'primary',
+                'info',
+                'success',
+                'warning',
+                'danger',
+                'white',
+                'black',
+                'light',
+                'dark',
             ],
             hourFormat: undefined, // Browser locale
             locale: undefined, // Browser locale
-        };
+        }
     },
-});
+})
 </script>

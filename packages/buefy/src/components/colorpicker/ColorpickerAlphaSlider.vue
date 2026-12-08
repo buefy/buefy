@@ -5,8 +5,7 @@
         @click="clickAlpha"
         @keydown="alphaKeyPress"
         @mousedown="startMouseCapture"
-        @touchstart.prevent="startMouseCapture"
-    >
+        @touchstart.prevent="startMouseCapture">
         <div
             ref="alphaCursor"
             role="slider"
@@ -16,13 +15,8 @@
             aria-valuemin="0"
             :aria-valuenow="percent"
             aria-valuemax="100"
-            :style="{ left: `${percent}%` }"
-        >
-            <b-tooltip
-                :label="`${percent}%`"
-                :always="captureMouse"
-                position="is-top"
-            >
+            :style="{ left: `${percent}%` }">
+            <b-tooltip :label="`${percent}%`" :always="captureMouse" position="is-top">
                 &nbsp;
             </b-tooltip>
         </div>
@@ -38,18 +32,18 @@ import BTooltip from '../tooltip/Tooltip.vue'
 export default defineComponent({
     name: 'BColorpickerAlphaSlider',
     components: {
-        BTooltip
+        BTooltip,
     },
     props: {
         value: {
             type: Number,
-            validator: (value: number) => value >= 0 && value < 256
+            validator: (value: number) => value >= 0 && value < 256,
         },
-        color: [String, Object]
+        color: [String, Object],
     },
     emits: {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        input: (_value: number) => true
+        input: (_value: number) => true,
     },
     data() {
         const color = Color.parse(this.color)
@@ -64,21 +58,20 @@ export default defineComponent({
                 cx: -1,
                 cy: -1,
                 width: 0,
-                height: 0
-            }
+                height: 0,
+            },
         }
     },
     computed: {
         style() {
             return {
-                backgroundImage:
-                    `linear-gradient(90deg, ${this.startColor} 0%, ${this.endColor} 100%),
+                backgroundImage: `linear-gradient(90deg, ${this.startColor} 0%, ${this.endColor} 100%),
                     linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7),
                     linear-gradient(45deg, #c7c7c7 25%, transparent 25%, transparent 75%, #c7c7c7 75%, #c7c7c7)`,
                 backgroundSize: '100% 100%, 1em 1em, 1em 1em',
-                backgroundPosition: '0 0, .5em .5em, 0 0'
+                backgroundPosition: '0 0, .5em .5em, 0 0',
             }
-        }
+        },
     },
     watch: {
         value(newValue, oldValue) {
@@ -102,7 +95,7 @@ export default defineComponent({
                 this.clientOffset.width = rect.width
                 this.clientOffset.height = rect.height
             }
-        }
+        },
     },
     methods: {
         increaseAlpha(value = 1) {
@@ -150,8 +143,8 @@ export default defineComponent({
         clickAlpha(event: MouseEvent) {
             this.startMouseCapture(event)
             this.trackMouse(event)
-            this.stopMouseCapture(event);
-            (this.$refs.alphaCursor as HTMLElement).focus()
+            this.stopMouseCapture(event)
+            ;(this.$refs.alphaCursor as HTMLElement).focus()
         },
         startMouseCapture(event: Event) {
             event.stopPropagation()
@@ -168,9 +161,9 @@ export default defineComponent({
             let mouseX: number
             const touches = (event as TouchEvent).touches
             if (typeof touches !== 'undefined' && touches.length) {
-                [mouseX] = [touches[0].clientX]
+                ;[mouseX] = [touches[0].clientX]
             } else {
-                [mouseX] = [(event as MouseEvent).clientX]
+                ;[mouseX] = [(event as MouseEvent).clientX]
             }
 
             const ratio = 0.5 + (this.clientOffset.cx - mouseX) / this.clientOffset.width
@@ -180,14 +173,14 @@ export default defineComponent({
         stopMouseCapture(event: Event) {
             if (this.captureMouse !== false) {
                 event.preventDefault()
-                event.stopPropagation();
-                (this.$refs.alphaCursor as HTMLElement).focus()
+                event.stopPropagation()
+                ;(this.$refs.alphaCursor as HTMLElement).focus()
             }
             this.captureMouse = false
         },
         emitAlpha() {
             this.$emit('input', (1 - this.percent / 100) * 255)
-        }
+        },
     },
     mounted() {
         window.addEventListener('mousemove', this.trackMouse)
@@ -200,6 +193,6 @@ export default defineComponent({
         window.removeEventListener('touchmove', this.trackMouse)
         window.removeEventListener('mouseup', this.stopMouseCapture)
         window.removeEventListener('touchend', this.stopMouseCapture)
-    }
+    },
 })
 </script>

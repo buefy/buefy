@@ -37,11 +37,16 @@ const beforeMount = (el: HTMLElement, { value = true }) => {
                 const lastFocusable = focusable[focusable.length - 1]
 
                 if (event.target === firstFocusable && event.shiftKey && event.key === 'Tab') {
-                    event.preventDefault();
-                    (lastFocusable! as HTMLElement).focus()
-                } else if ((event.target === lastFocusable || Array.from(focusableProg!).indexOf(event.target as Element) >= 0) && !event.shiftKey && event.key === 'Tab') {
-                    event.preventDefault();
-                    (firstFocusable! as HTMLElement).focus()
+                    event.preventDefault()
+                    ;(lastFocusable! as HTMLElement).focus()
+                } else if (
+                    (event.target === lastFocusable ||
+                        Array.from(focusableProg!).indexOf(event.target as Element) >= 0) &&
+                    !event.shiftKey &&
+                    event.key === 'Tab'
+                ) {
+                    event.preventDefault()
+                    ;(firstFocusable! as HTMLElement).focus()
                 }
             }
             el.addEventListener('keydown', onKeyDown)
@@ -55,7 +60,7 @@ const unmounted = (el: HTMLElement) => {
 
 const directive: Directive<HTMLElement, boolean | undefined> = {
     beforeMount,
-    unmounted
+    unmounted,
 }
 
 export default directive

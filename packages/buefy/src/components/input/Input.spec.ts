@@ -52,7 +52,7 @@ describe('BInput', () => {
     it('display counter when the maxlength property is passed', async () => {
         await wrapper.setProps({
             modelValue: 'foo',
-            maxlength: 100
+            maxlength: 100,
         })
         const counter = wrapper.find('small.counter')
 
@@ -60,7 +60,7 @@ describe('BInput', () => {
         expect(counter.text()).toBe('3 / 100')
 
         await wrapper.setProps({
-            modelValue: 1234
+            modelValue: 1234,
         })
         expect(counter.text()).toBe('4 / 100')
     })
@@ -68,7 +68,7 @@ describe('BInput', () => {
     it('display correct input value length when value contains some emoji', async () => {
         await wrapper.setProps({
             modelValue: '😀2',
-            maxlength: 5
+            maxlength: 5,
         })
         const counter = wrapper.find('small.counter')
 
@@ -88,8 +88,8 @@ describe('BInput', () => {
         const wrapper = shallowMount(BInput, {
             propsData: {
                 type: 'password',
-                passwordReveal: true
-            }
+                passwordReveal: true,
+            },
         })
 
         const target = wrapper.find('input')
@@ -102,8 +102,8 @@ describe('BInput', () => {
             props: {
                 modelValue: 'foo',
                 type: 'password',
-                passwordReveal: true
-            }
+                passwordReveal: true,
+            },
         })
 
         await wrapper.setProps({ modelValue: 'bar' })
@@ -124,7 +124,7 @@ describe('BInput', () => {
 
     it('render the placeholder and readonly attribute when passed', () => {
         const wrapper = shallowMount(BInput, {
-            attrs: { placeholder: 'Awesome!', readonly: true }
+            attrs: { placeholder: 'Awesome!', readonly: true },
         })
         const target = wrapper.find('input')
 
@@ -141,7 +141,7 @@ describe('BInput', () => {
     it('display loading icon when loading property passed', async () => {
         await wrapper.setProps({
             loading: true,
-            icon: 'magnify'
+            icon: 'magnify',
         })
 
         expect(wrapper.classes()).toContain('is-loading')
@@ -157,8 +157,8 @@ describe('BInput', () => {
                 //
                 // kikuomax: I decided to disable validation instead.
                 // I do not think it matters to the outcome anyway.
-                useHtml5Validation: false
-            }
+                useHtml5Validation: false,
+            },
         })
 
         const input = wrapper.find('input')
@@ -178,10 +178,10 @@ describe('BInput', () => {
                 // so that a child Input can locate the parent (this component)
                 // and fetch `newType` from it.
                 // see `FormElementMixin` for more details
-                _isField: true
+                _isField: true,
             }),
             components: { BInput },
-            template: '<b-input />'
+            template: '<b-input />',
         }
         const wrapper = mount(parent)
 
@@ -199,8 +199,8 @@ describe('BInput', () => {
         const wrapper = mount(BInput, {
             propsData: {
                 icon: 'magnify',
-                iconClickable: true
-            }
+                iconClickable: true,
+            },
         })
 
         expect(wrapper.find('input').exists()).toBeTruthy()
@@ -231,7 +231,7 @@ describe('BInput', () => {
 
         it('should validate value at input event', async () => {
             const wrapper = shallowMount(BInput, {
-                data: () => ({ isValid: false } as BInputData)
+                data: () => ({ isValid: false }) as BInputData,
             })
 
             const inputElement = wrapper.get('input')
@@ -249,7 +249,7 @@ describe('BInput', () => {
         it('should validate value at change event if lazy', async () => {
             const wrapper = shallowMount(BInput, {
                 props: { lazy: true },
-                data: () => ({ isValid: false } as BInputData)
+                data: () => ({ isValid: false }) as BInputData,
             })
 
             const inputElement = wrapper.get('input')
@@ -266,7 +266,7 @@ describe('BInput', () => {
 
         it('should validate value when programmatically updated', async () => {
             const wrapper = shallowMount(BInput, {
-                data: () => ({ isValid: false } as BInputData)
+                data: () => ({ isValid: false }) as BInputData,
             })
             await wrapper.setProps({ modelValue: 'foo' })
             await wrapper.vm.$nextTick()
@@ -278,9 +278,9 @@ describe('BInput', () => {
                 components: { 'b-input': BInput },
                 data: () => ({
                     value: '',
-                    lazy: false
+                    lazy: false,
                 }),
-                template: '<b-input v-model="value" :lazy="lazy" />'
+                template: '<b-input v-model="value" :lazy="lazy" />',
             })
 
             let root: VueWrapper<InstanceType<typeof rootComponent>>
@@ -337,7 +337,7 @@ describe('BInput', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should bind class, style, and id to the root div if compatFallthrough is true (default)', () => {
@@ -358,8 +358,8 @@ describe('BInput', () => {
             const wrapper = shallowMount(BInput, {
                 attrs,
                 props: {
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const input = wrapper.find('input')
@@ -378,8 +378,8 @@ describe('BInput', () => {
                 attrs,
                 props: {
                     compatFallthrough: false,
-                    type: 'textarea'
-                }
+                    type: 'textarea',
+                },
             })
 
             const textarea = wrapper.find('textarea')

@@ -9,5 +9,5 @@
 </template>
 
 <script setup lang="ts">
-import { BBadge, BField, BIcon } from "buefy";
+import { BBadge, BField, BIcon } from 'buefy'
 </script>

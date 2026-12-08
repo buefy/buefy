@@ -3,10 +3,10 @@
         <div class="content">
             <p>
                 Buefy is built on top of <strong>Bulma CSS Framework</strong>, which uses
-                <strong>CSS Variables</strong> (also called CSS custom properties) for theming.
-                You can customize Buefy components either by overriding <strong>Sass variables</strong>
-                at build time, or by overriding <strong>CSS custom properties</strong> at runtime —
-                no recompilation needed.
+                <strong>CSS Variables</strong> (also called CSS custom properties) for theming. You
+                can customize Buefy components either by overriding
+                <strong>Sass variables</strong> at build time, or by overriding
+                <strong>CSS custom properties</strong> at runtime — no recompilation needed.
             </p>
         </div>
 
@@ -28,11 +28,15 @@
                             <li>
                                 <strong>Use Sass variables</strong> when you want compile-time
                                 guarantees, smaller CSS output, and a single-file theme definition.
-                                See the <router-link to="/documentation/sass">Sass documentation</router-link>.
+                                See the
+                                <router-link to="/documentation/sass"
+                                    >Sass documentation</router-link
+                                >.
                             </li>
                             <li>
                                 <strong>Use CSS Variables</strong> when you need runtime theming
-                                (e.g., user-selectable dark/light mode) or want to avoid a build step entirely.
+                                (e.g., user-selectable dark/light mode) or want to avoid a build
+                                step entirely.
                             </li>
                         </ul>
                     </div>
@@ -49,8 +53,8 @@
                 <h3 class="subtitle">How CSS Variables Work in Buefy</h3>
                 <p class="content">
                     Buefy uses Bulma's CSS variable system. Each component registers its own
-                    <code>--bulma-*</code> custom properties and reads them at render time.
-                    You can override any of them at three levels of specificity:
+                    <code>--bulma-*</code> custom properties and reads them at render time. You can
+                    override any of them at three levels of specificity:
                 </p>
                 <CodeView :code="preformat(howVariablesWorkExample)" lang="css" expanded />
                 <b-message type="is-success">
@@ -58,9 +62,9 @@
                         <p>
                             <strong>Cascade order (most → least specific):</strong>
                             inline style &gt; scoped selector (e.g. <code>.my-form</code>) &gt;
-                            <code>:root</code> global override &gt; Buefy default.
-                            This means you can keep a global theme in <code>:root</code> while
-                            still overriding individual sections with a scoped selector.
+                            <code>:root</code> global override &gt; Buefy default. This means you
+                            can keep a global theme in <code>:root</code> while still overriding
+                            individual sections with a scoped selector.
                         </p>
                     </div>
                 </b-message>
@@ -75,8 +79,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Basic Color Customization</h3>
                 <p class="content">
-                    Override Bulma's CSS variables to change the primary, secondary, and semantic colors
-                    used throughout all Buefy components:
+                    Override Bulma's CSS variables to change the primary, secondary, and semantic
+                    colors used throughout all Buefy components:
                 </p>
                 <CodeView :code="preformat(basicExample)" lang="css" expanded />
 
@@ -94,9 +98,12 @@
                     <div class="content">
                         <p>
                             <b>Tip:</b> You can see all available Bulma color variables in the
-                            <a href="https://bulma.io/documentation/features/css-variables/" target="_blank" rel="noopener">
-                                Bulma CSS Variables documentation
-                            </a>.
+                            <a
+                                href="https://bulma.io/documentation/features/css-variables/"
+                                target="_blank"
+                                rel="noopener">
+                                Bulma CSS Variables documentation </a
+                            >.
                         </p>
                     </div>
                 </b-message>
@@ -125,7 +132,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Component-Specific Customization</h3>
                 <p class="content">
-                    You can also override CSS variables at the component level for more granular control:
+                    You can also override CSS variables at the component level for more granular
+                    control:
                 </p>
                 <CodeView :code="preformat(componentExample)" lang="css" expanded />
                 <b-message type="is-success">
@@ -159,9 +167,12 @@
                     <div class="content">
                         <p>
                             Learn more about theming with CSS variables in the
-                            <a href="https://bulma.io/documentation/features/themes/" target="_blank" rel="noopener">
-                                Bulma Theme documentation
-                            </a>.
+                            <a
+                                href="https://bulma.io/documentation/features/themes/"
+                                target="_blank"
+                                rel="noopener">
+                                Bulma Theme documentation </a
+                            >.
                         </p>
                     </div>
                 </b-message>
@@ -176,16 +187,16 @@
             <div class="media-content">
                 <h3 class="subtitle">Using with Vue.js</h3>
                 <p class="content">
-                    Import Buefy in your Vue.js application. The CSS variables will automatically apply
-                    to all Buefy components:
+                    Import Buefy in your Vue.js application. The CSS variables will automatically
+                    apply to all Buefy components:
                 </p>
                 <CodeView :code="preformat(vueUsage)" lang="javascript" expanded />
                 <b-message type="is-warning">
                     <div class="content">
                         <p>
-                            <b>Note:</b> When using CSS variables for customization, you don't need to
-                            recompile Sass. Simply include your custom CSS variables in your stylesheet
-                            and they will override Bulma's defaults.
+                            <b>Note:</b> When using CSS variables for customization, you don't need
+                            to recompile Sass. Simply include your custom CSS variables in your
+                            stylesheet and they will override Bulma's defaults.
                         </p>
                     </div>
                 </b-message>
@@ -200,7 +211,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Complete Theme Example</h3>
                 <p class="content">
-                    A ready-to-use theme that sets brand colors, typography, shape, and shadows in one block:
+                    A ready-to-use theme that sets brand colors, typography, shape, and shadows in
+                    one block:
                 </p>
                 <CodeView :code="preformat(completeThemeExample)" lang="css" expanded />
             </div>
@@ -215,61 +227,49 @@
             </p>
         </div>
 
-        <Example
-            :component="ExThemePreview"
-            :code="ExThemePreviewCode"
-            title="Theme Generator"
-        />
+        <Example :component="ExThemePreview" :code="ExThemePreviewCode" title="Theme Generator" />
 
         <!-- ─── CSS Variables Reference ─────────────────────────────────────── -->
         <div class="content mt-6">
             <h4 class="title is-4">CSS Variables Reference</h4>
             <p>
                 All Bulma base variables that you can override. Each component also exposes its own
-                <code>--bulma-{component}-*</code> variables — see the individual component pages for
-                those details.
+                <code>--bulma-{component}-*</code> variables — see the individual component pages
+                for those details.
             </p>
         </div>
 
         <b-tabs>
             <b-tab-item label="Colors">
-                <b-table
-                    :mobile-cards="false"
-                    :data="colorVariables"
-                    :columns="referenceColumns"
-                />
+                <b-table :mobile-cards="false" :data="colorVariables" :columns="referenceColumns" />
             </b-tab-item>
 
             <b-tab-item label="Typography">
                 <b-table
                     :mobile-cards="false"
                     :data="typographyVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
 
             <b-tab-item label="Spacing">
                 <b-table
                     :mobile-cards="false"
                     :data="spacingVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
 
             <b-tab-item label="Borders">
                 <b-table
                     :mobile-cards="false"
                     :data="borderVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
 
             <b-tab-item label="Shadows">
                 <b-table
                     :mobile-cards="false"
                     :data="shadowVariables"
-                    :columns="referenceColumns"
-                />
+                    :columns="referenceColumns" />
             </b-tab-item>
         </b-tabs>
 
@@ -287,36 +287,53 @@
         <div class="content mt-6">
             <h4 class="title is-4">Benefits of CSS Variables</h4>
             <ul>
-                <li><strong>No compilation required:</strong> Changes apply instantly without rebuilding</li>
+                <li>
+                    <strong>No compilation required:</strong> Changes apply instantly without
+                    rebuilding
+                </li>
                 <li><strong>Runtime theming:</strong> Switch themes dynamically with JavaScript</li>
-                <li><strong>Better performance:</strong> Smaller CSS bundles than full Sass recompiles</li>
-                <li><strong>Easier maintenance:</strong> Centralized theme configuration in one CSS block</li>
+                <li>
+                    <strong>Better performance:</strong> Smaller CSS bundles than full Sass
+                    recompiles
+                </li>
+                <li>
+                    <strong>Easier maintenance:</strong> Centralized theme configuration in one CSS
+                    block
+                </li>
                 <li><strong>Browser support:</strong> Supported in all modern browsers</li>
-                <li><strong>Scoped overrides:</strong> Apply different themes per component, page, or section</li>
+                <li>
+                    <strong>Scoped overrides:</strong> Apply different themes per component, page,
+                    or section
+                </li>
             </ul>
 
             <h4 class="title is-4">Learn More</h4>
             <p>
-                For a complete list of available CSS variables and advanced theming options,
-                visit the <a href="https://bulma.io/documentation/features/css-variables/" target="_blank" rel="noopener">
-                Bulma CSS Variables documentation</a>.
+                For a complete list of available CSS variables and advanced theming options, visit
+                the
+                <a
+                    href="https://bulma.io/documentation/features/css-variables/"
+                    target="_blank"
+                    rel="noopener">
+                    Bulma CSS Variables documentation</a
+                >.
             </p>
             <p>
-                For the Sass-based customization approach (compile-time),
-                see the <router-link to="/documentation/sass">Sass documentation</router-link>.
+                For the Sass-based customization approach (compile-time), see the
+                <router-link to="/documentation/sass">Sass documentation</router-link>.
             </p>
         </div>
     </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
+import { defineComponent } from 'vue'
 
-import { BMessage, BTabs, BTabItem, BTable } from "buefy";
+import { BMessage, BTabs, BTabItem, BTable } from 'buefy'
 
-import CodeView from "@/components/CodeView.vue";
-import Example from "@/components/Example.vue";
-import { preformat, shallowFields } from "@/utils";
+import CodeView from '@/components/CodeView.vue'
+import Example from '@/components/Example.vue'
+import { preformat, shallowFields } from '@/utils'
 
 import {
     basicExample,
@@ -329,7 +346,7 @@ import {
     howVariablesWorkExample,
     colorSystemExample,
     completeThemeExample,
-} from "./usage/css-variables";
+} from './usage/css-variables'
 
 import {
     colorVariables,
@@ -337,10 +354,10 @@ import {
     spacingVariables,
     borderVariables,
     shadowVariables,
-} from "./variables/css-variables";
+} from './variables/css-variables'
 
-import ExThemePreview from "./examples/ExThemePreview.vue";
-import ExThemePreviewCode from "./examples/ExThemePreview.vue?raw";
+import ExThemePreview from './examples/ExThemePreview.vue'
+import ExThemePreviewCode from './examples/ExThemePreview.vue?raw'
 
 export default defineComponent({
     components: {
@@ -375,8 +392,8 @@ export default defineComponent({
             shadowVariables,
             ExThemePreviewCode,
             ...shallowFields({ ExThemePreview }),
-        };
+        }
     },
     methods: { preformat },
-});
+})
 </script>

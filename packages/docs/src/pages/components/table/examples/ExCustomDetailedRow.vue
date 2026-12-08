@@ -4,11 +4,7 @@
             <div class="control">
                 <b-checkbox v-model="showDetailIcon">Detail column</b-checkbox>
             </div>
-            <div
-                v-for="(column, index) in columnsVisible"
-                :key="index"
-                class="control"
-            >
+            <div v-for="(column, index) in columnsVisible" :key="index" class="control">
                 <b-checkbox v-model="column.display">
                     {{ column.title }}
                 </b-checkbox>
@@ -24,19 +20,15 @@
             :opened-detailed="['Board Games']"
             :default-sort="['name', 'asc']"
             detail-key="name"
-            @details-open="
-                (row: TableRow) => $buefy.toast.open(`Expanded ${row.name}`)
-            "
-            :show-detail-icon="showDetailIcon"
-        >
+            @details-open="(row: TableRow) => $buefy.toast.open(`Expanded ${row.name}`)"
+            :show-detail-icon="showDetailIcon">
             <b-table-column
                 field="name"
                 :visible="columnsVisible['name'].display"
                 :label="columnsVisible['name'].title"
                 width="300"
                 sortable
-                v-slot="props"
-            >
+                v-slot="props">
                 <template v-if="showDetailIcon">
                     {{ props.row.name }}
                 </template>
@@ -53,8 +45,7 @@
                 :label="columnsVisible['sold'].title"
                 sortable
                 centered
-                v-slot="props"
-            >
+                v-slot="props">
                 {{ props.row.sold }}
             </b-table-column>
 
@@ -64,8 +55,7 @@
                 :label="columnsVisible['available'].title"
                 sortable
                 centered
-                v-slot="props"
-            >
+                v-slot="props">
                 {{ props.row.available }}
             </b-table-column>
 
@@ -73,26 +63,18 @@
                 :visible="columnsVisible['cleared'].display"
                 :label="columnsVisible['cleared'].title"
                 centered
-                v-slot="props"
-            >
+                v-slot="props">
                 <span
                     :class="[
                         'tag',
                         {
-                            'is-danger':
-                                props.row.sold / props.row.available <= 0.45,
+                            'is-danger': props.row.sold / props.row.available <= 0.45,
                         },
                         {
-                            'is-success':
-                                props.row.sold / props.row.available > 0.45,
+                            'is-success': props.row.sold / props.row.available > 0.45,
                         },
-                    ]"
-                >
-                    {{
-                        Math.round(
-                            (props.row.sold / props.row.available) * 100
-                        )
-                    }}%
+                    ]">
+                    {{ Math.round((props.row.sold / props.row.available) * 100) }}%
                 </span>
             </b-table-column>
 
@@ -102,38 +84,24 @@
                     <td v-show="columnsVisible['name'].display">
                         &nbsp;&nbsp;&nbsp;&nbsp;{{ item.name }}
                     </td>
-                    <td
-                        v-show="columnsVisible['sold'].display"
-                        class="has-text-centered"
-                    >
+                    <td v-show="columnsVisible['sold'].display" class="has-text-centered">
                         {{ item.sold }}
                     </td>
-                    <td
-                        v-show="columnsVisible['available'].display"
-                        class="has-text-centered"
-                    >
+                    <td v-show="columnsVisible['available'].display" class="has-text-centered">
                         {{ item.available }}
                     </td>
-                    <td
-                        v-show="columnsVisible['cleared'].display"
-                        class="has-text-centered"
-                    >
+                    <td v-show="columnsVisible['cleared'].display" class="has-text-centered">
                         <span
                             :class="[
                                 'tag',
                                 {
-                                    'is-danger':
-                                        item.sold / item.available <= 0.45,
+                                    'is-danger': item.sold / item.available <= 0.45,
                                 },
                                 {
-                                    'is-success':
-                                        item.sold / item.available > 0.45,
+                                    'is-success': item.sold / item.available > 0.45,
                                 },
-                            ]"
-                        >
-                            {{
-                                Math.round((item.sold / item.available) * 100)
-                            }}%
+                            ]">
+                            {{ Math.round((item.sold / item.available) * 100) }}%
                         </span>
                     </td>
                 </tr>
@@ -143,9 +111,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BCheckbox, BField, BTable, BTableColumn } from "buefy";
-import type { TableRow } from "buefy";
+import { defineComponent } from 'vue'
+import { BCheckbox, BField, BTable, BTableColumn } from 'buefy'
+import type { TableRow } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -158,86 +126,86 @@ export default defineComponent({
         return {
             data: [
                 {
-                    name: "Board Games",
+                    name: 'Board Games',
                     sold: 131,
                     available: 301,
                     items: [
                         {
-                            name: "Monopoly",
+                            name: 'Monopoly',
                             sold: 57,
                             available: 100,
                         },
                         {
-                            name: "Scrabble",
+                            name: 'Scrabble',
                             sold: 23,
                             available: 84,
                         },
                         {
-                            name: "Chess",
+                            name: 'Chess',
                             sold: 37,
                             available: 61,
                         },
                         {
-                            name: "Battleships",
+                            name: 'Battleships',
                             sold: 14,
                             available: 56,
                         },
                     ],
                 },
                 {
-                    name: "Jigsaws & Puzzles",
+                    name: 'Jigsaws & Puzzles',
                     sold: 88,
                     available: 167,
                     items: [
                         {
-                            name: "World Map",
+                            name: 'World Map',
                             sold: 31,
                             available: 38,
                         },
                         {
-                            name: "London",
+                            name: 'London',
                             sold: 23,
                             available: 29,
                         },
                         {
-                            name: "Sharks",
+                            name: 'Sharks',
                             sold: 20,
                             available: 44,
                         },
                         {
-                            name: "Disney",
+                            name: 'Disney',
                             sold: 14,
                             available: 56,
                         },
                     ],
                 },
                 {
-                    name: "Books",
+                    name: 'Books',
                     sold: 434,
                     available: 721,
                     items: [
                         {
-                            name: "Hamlet",
+                            name: 'Hamlet',
                             sold: 101,
                             available: 187,
                         },
                         {
-                            name: "The Lord Of The Rings",
+                            name: 'The Lord Of The Rings',
                             sold: 85,
                             available: 156,
                         },
                         {
-                            name: "To Kill a Mockingbird",
+                            name: 'To Kill a Mockingbird',
                             sold: 78,
                             available: 131,
                         },
                         {
-                            name: "Catch-22",
+                            name: 'Catch-22',
                             sold: 73,
                             available: 98,
                         },
                         {
-                            name: "Frankenstein",
+                            name: 'Frankenstein',
                             sold: 51,
                             available: 81,
                         },
@@ -250,20 +218,18 @@ export default defineComponent({
                 },
             ],
             columnsVisible: {
-                name: { title: "Name", display: true },
-                sold: { title: "Stock Sold", display: true },
-                available: { title: "Stock Available", display: true },
-                cleared: { title: "Stock Cleared", display: true },
+                name: { title: 'Name', display: true },
+                sold: { title: 'Stock Sold', display: true },
+                available: { title: 'Stock Available', display: true },
+                cleared: { title: 'Stock Cleared', display: true },
             },
             showDetailIcon: true,
-        };
+        }
     },
     methods: {
         toggle(row: TableRow) {
-            (this.$refs.table as InstanceType<typeof BTable>).toggleDetails(
-                row
-            );
+            ;(this.$refs.table as InstanceType<typeof BTable>).toggleDetails(row)
         },
     },
-});
+})
 </script>

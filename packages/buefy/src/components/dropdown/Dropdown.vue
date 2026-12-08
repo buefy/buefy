@@ -3,8 +3,7 @@
         class="dropdown dropdown-menu-animation"
         ref="dropdown"
         :class="rootClasses"
-        @mouseleave="isHoverable = false"
-    >
+        @mouseleave="isHoverable = false">
         <div
             v-if="!inline"
             :tabindex="disabled ? undefined : triggerTabindex"
@@ -17,8 +16,7 @@
             @touchstart="onTouchStart"
             @touchmove="onTouchMove"
             @touchend="onTouchEnd"
-            aria-haspopup="true"
-        >
+            aria-haspopup="true">
             <slot name="trigger" :active="isActive" />
         </div>
 
@@ -27,8 +25,7 @@
                 v-if="isMobileModal"
                 v-show="isActive"
                 class="background"
-                :aria-hidden="!isActive"
-            />
+                :aria-hidden="!isActive" />
         </transition>
         <transition :name="animation">
             <div
@@ -37,14 +34,12 @@
                 class="dropdown-menu"
                 :style="style"
                 :aria-hidden="!isActive"
-                v-trap-focus="trapFocus"
-            >
+                v-trap-focus="trapFocus">
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
                     :aria-modal="!inline"
-                    :style="contentStyle"
-                >
+                    :style="contentStyle">
                     <slot />
                 </div>
             </div>
@@ -58,13 +53,18 @@ import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import config from '../../utils/config'
-import { removeElement, createAbsoluteElement, isCustomElement, toCssWidth } from '../../utils/helpers'
+import {
+    removeElement,
+    createAbsoluteElement,
+    isCustomElement,
+    toCssWidth,
+} from '../../utils/helpers'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
 export const DROPDOWN_TRIGGERS = ['click', 'contextmenu', 'focus', 'hover'] as const
 
-export type DropdownTrigger = typeof DROPDOWN_TRIGGERS[number]
+export type DropdownTrigger = (typeof DROPDOWN_TRIGGERS)[number]
 
 export const DROPDOWN_INJECTION_KEY = Symbol('bdropdown')
 
@@ -76,92 +76,86 @@ export type ItemValueType = any
 export default defineComponent({
     name: 'BDropdown',
     directives: {
-        trapFocus
+        trapFocus,
     },
     provide() {
         return {
-            [DROPDOWN_INJECTION_KEY]: this
+            [DROPDOWN_INJECTION_KEY]: this,
         }
     },
     props: {
         modelValue: {
-            type: [
-                String, Number, Boolean, Object, Array, Function
-            ] as PropType<ItemValueType | ItemValueType[]>,
-            default: null
+            type: [String, Number, Boolean, Object, Array, Function] as PropType<
+                ItemValueType | ItemValueType[]
+            >,
+            default: null,
         },
         disabled: Boolean,
         inline: Boolean,
         scrollable: Boolean,
         maxHeight: {
             type: [String, Number],
-            default: 200
+            default: 200,
         },
         position: {
             type: String,
             validator(value) {
-                return [
-                    'is-top-right',
-                    'is-top-left',
-                    'is-bottom-left',
-                    'is-bottom-right'
-                ].indexOf(value as string) > -1
-            }
+                return (
+                    ['is-top-right', 'is-top-left', 'is-bottom-left', 'is-bottom-right'].indexOf(
+                        value as string,
+                    ) > -1
+                )
+            },
         },
         triggers: {
             type: Array<DropdownTrigger>,
-            default: () => ['click']
+            default: () => ['click'],
         },
         mobileModal: {
             type: Boolean,
             default: () => {
                 return config.defaultDropdownMobileModal
-            }
+            },
         },
         ariaRole: {
             type: String,
             validator(value) {
-                return [
-                    'menu',
-                    'list',
-                    'dialog',
-                    'listbox'
-                ].indexOf(value as string) > -1
+                return ['menu', 'list', 'dialog', 'listbox'].indexOf(value as string) > -1
             },
-            default: null
+            default: null,
         },
         animation: {
             type: String,
-            default: 'fade'
+            default: 'fade',
         },
         multiple: Boolean,
         trapFocus: {
             type: Boolean,
             default: () => {
                 return config.defaultTrapFocus
-            }
+            },
         },
         closeOnClick: {
             type: Boolean,
-            default: true
+            default: true,
         },
         canClose: {
             type: [Array, Boolean],
-            default: true
+            default: true,
         },
         expanded: Boolean,
         appendToBody: Boolean,
         appendToBodyCopyParent: Boolean,
         triggerTabindex: {
             type: Number,
-            default: 0
-        }
+            default: 0,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'active-change': (_isActive: boolean) => true,
         change: (_selected: ItemValueType | ItemValueType[]) => true,
-        'update:modelValue': (_value: ItemValueType | ItemValueType[]) => true
+        'update:modelValue': (_value: ItemValueType | ItemValueType[]) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -175,20 +169,23 @@ export default defineComponent({
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
-            timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined
+            timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
         rootClasses() {
-            return [this.position, {
-                'is-disabled': this.disabled,
-                'is-hoverable': this.hoverable,
-                'is-inline': this.inline,
-                'is-active': this.isActive || this.inline,
-                'is-mobile-modal': this.isMobileModal,
-                'is-expanded': this.expanded,
-                'is-touch-enabled': this.isTouchEnabled
-            } as Record<string, boolean | undefined>]
+            return [
+                this.position,
+                {
+                    'is-disabled': this.disabled,
+                    'is-hoverable': this.hoverable,
+                    'is-inline': this.inline,
+                    'is-active': this.isActive || this.inline,
+                    'is-mobile-modal': this.isMobileModal,
+                    'is-expanded': this.expanded,
+                    'is-touch-enabled': this.isTouchEnabled,
+                } as Record<string, boolean | undefined>,
+            ]
         },
         isMobileModal() {
             return this.mobileModal && !this.inline
@@ -202,27 +199,27 @@ export default defineComponent({
         },
         contentStyle() {
             return {
-                maxHeight: this.scrollable ? toCssWidth(this.maxHeight) ?? undefined : undefined,
-                overflow: this.scrollable ? 'auto' : undefined
+                maxHeight: this.scrollable ? (toCssWidth(this.maxHeight) ?? undefined) : undefined,
+                overflow: this.scrollable ? 'auto' : undefined,
             }
         },
         hoverable() {
             return this.triggers.indexOf('hover') >= 0
-        }
+        },
     },
     watch: {
         /*
-        * When v-model is changed set the new selected item.
-        */
+         * When v-model is changed set the new selected item.
+         */
         modelValue(value) {
             this.selected = value
         },
 
         /*
-        * Emit event when isActive value is changed.
-        *
-        * Also resets `isTouchEnabled` when it turns inactive.
-        */
+         * Emit event when isActive value is changed.
+         *
+         * Also resets `isTouchEnabled` when it turns inactive.
+         */
         isActive(value) {
             this.$emit('active-change', value)
             if (!value) {
@@ -249,7 +246,7 @@ export default defineComponent({
             if (this.hoverable) {
                 this.$emit('active-change', value)
             }
-        }
+        },
     },
     methods: {
         handleScroll() {
@@ -301,8 +298,8 @@ export default defineComponent({
         },
 
         /*
-        * White-listed items to not close when clicked.
-        */
+         * White-listed items to not close when clicked.
+         */
         isInWhiteList(el: EventTarget | null) {
             if (el === this.$refs.dropdownMenu) return true
             if (el === this.$refs.trigger) return true
@@ -328,8 +325,8 @@ export default defineComponent({
         },
 
         /*
-        * Close dropdown if clicked outside.
-        */
+         * Close dropdown if clicked outside.
+         */
         clickedOutside(event: Event) {
             if (this.cancelOptions.indexOf('outside') < 0) return
             if (this.inline) return
@@ -390,8 +387,8 @@ export default defineComponent({
         },
 
         /*
-        * Toggle dropdown if it's not disabled.
-        */
+         * Toggle dropdown if it's not disabled.
+         */
         toggle() {
             if (this.disabled) return
 
@@ -443,8 +440,8 @@ export default defineComponent({
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl
-                    parent.classList.forEach((item) => parent.classList.remove(item));
-                    (parentNode as Element).classList.forEach((item) => {
+                    parent.classList.forEach((item) => parent.classList.remove(item))
+                    ;(parentNode as Element).classList.forEach((item) => {
                         parent.classList.add(item)
                     })
                 }
@@ -457,17 +454,17 @@ export default defineComponent({
                     top -= dropdownMenu.clientHeight
                 }
                 if (this.position && this.position.indexOf('left') >= 0) {
-                    left -= (dropdownMenu.clientWidth - trigger.clientWidth)
+                    left -= dropdownMenu.clientWidth - trigger.clientWidth
                 }
                 this.style = {
                     position: 'absolute',
                     top: `${top}px`,
                     left: `${left}px`,
                     zIndex: '99',
-                    width: this.expanded ? `${dropdown.offsetWidth}px` : undefined
+                    width: this.expanded ? `${dropdown.offsetWidth}px` : undefined,
                 }
             }
-        }
+        },
     },
     mounted() {
         // Unmounted in the same flush that rendered it, Vue runs mounted() after
@@ -503,6 +500,6 @@ export default defineComponent({
         }
         clearTimeout(this.timeOutID)
         clearTimeout(this.timeOutID2)
-    }
+    },
 })
 </script>

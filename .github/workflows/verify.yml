@@ -1,4 +1,4 @@
-name: "Lint, type check, and unit test"
+name: 'Lint, type check, and unit test'
 
 on:
     push:

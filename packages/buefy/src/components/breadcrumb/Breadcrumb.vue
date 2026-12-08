@@ -17,26 +17,26 @@ export default defineComponent({
             type: String,
             default: () => {
                 return config.defaultBreadcrumbAlign
-            }
+            },
         },
         separator: {
             type: String,
             default: () => {
                 return config.defaultBreadcrumbSeparator
-            }
+            },
         },
         size: {
             type: String,
             default: () => {
                 return config.defaultBreadcrumbSize
-            }
-        }
+            },
+        },
     },
 
     computed: {
         breadcrumbClasses() {
             return ['breadcrumb', this.align, this.separator, this.size]
-        }
-    }
+        },
+    },
 })
 </script>

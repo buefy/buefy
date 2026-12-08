@@ -5,35 +5,34 @@ export default defineComponent({
     props: {
         component: {
             type: Object,
-            required: true
+            required: true,
         },
         name: {
             type: String,
-            default: 'default'
+            default: 'default',
         },
         scoped: {
-            type: Boolean
+            type: Boolean,
         },
         props: {
-            type: Object
+            type: Object,
         },
         tag: {
             type: [String, Object],
-            default: 'div'
-        }
+            default: 'div',
+        },
     },
     methods: {
         refresh() {
             this.$forceUpdate()
-        }
+        },
     },
     render() {
         const slot = this.component.$slots?.[this.name]
-        return createElement(this.tag, {},
-            slot
-                ? this.scoped
-                    ? slot(this.props)
-                    : slot()
-                : undefined)
-    }
+        return createElement(
+            this.tag,
+            {},
+            slot ? (this.scoped ? slot(this.props) : slot()) : undefined,
+        )
+    },
 })

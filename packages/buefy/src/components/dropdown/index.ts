@@ -9,12 +9,9 @@ const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Dropdown)
         registerComponent(Vue, DropdownItem)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Dropdown as BDropdown,
-    DropdownItem as BDropdownItem
-}
+export { Dropdown as BDropdown, DropdownItem as BDropdownItem }

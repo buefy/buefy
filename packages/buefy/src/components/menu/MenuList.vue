@@ -2,11 +2,7 @@
     <p v-if="label || $slots.label" class="menu-label">
         <template v-if="label">
             <template v-if="icon">
-                <b-icon
-                    :icon="icon"
-                    :pack="iconPack"
-                    :size="size"
-                />
+                <b-icon :icon="icon" :pack="iconPack" :size="size" />
                 <span>{{ label }}</span>
             </template>
             <template v-else>
@@ -28,7 +24,7 @@ import BIcon from '../icon/Icon.vue'
 export default defineComponent({
     name: 'BMenuList',
     components: {
-        BIcon
+        BIcon,
     },
     props: {
         label: String,
@@ -36,12 +32,12 @@ export default defineComponent({
         iconPack: String,
         ariaRole: {
             type: String,
-            default: ''
+            default: '',
         },
         size: {
             type: String,
-            default: 'is-small'
-        }
-    }
+            default: 'is-small',
+        },
+    },
 })
 </script>

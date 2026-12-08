@@ -8,22 +8,14 @@
             <b-input type="email" model-value="john@" maxlength="30"> </b-input>
         </b-field>
 
-        <b-field
-            label="Username"
-            type="is-success"
-            message="This username is available"
-        >
+        <b-field label="Username" type="is-success" message="This username is available">
             <b-input model-value="johnsilver" maxlength="30"></b-input>
         </b-field>
 
         <b-field
             label="Password"
             type="is-warning"
-            :message="[
-                'Password is too short',
-                'Password must have at least 8 characters',
-            ]"
-        >
+            :message="['Password is too short', 'Password must have at least 8 characters']">
             <b-input model-value="123" type="password" maxlength="30"></b-input>
         </b-field>
 
@@ -37,5 +29,5 @@
 </template>
 
 <script setup lang="ts">
-import { BField, BInput, BSelect } from "buefy";
+import { BField, BInput, BSelect } from 'buefy'
 </script>

@@ -10,21 +10,21 @@ const dropdownSelected = 'val'
 
 describe('BDropdownItem', () => {
     let parent: {
-        selected: ItemValueType,
+        selected: ItemValueType
         selectItem: () => void
     }
 
     beforeEach(() => {
         parent = {
             selected: dropdownSelected,
-            selectItem: vi.fn()
+            selectItem: vi.fn(),
         } // mocks injected Dropdown
         wrapper = shallowMount(BDropdownItem, {
             global: {
                 provide: {
-                    [DROPDOWN_INJECTION_KEY]: parent
-                }
-            }
+                    [DROPDOWN_INJECTION_KEY]: parent,
+                },
+            },
         })
     })
 
@@ -47,14 +47,14 @@ describe('BDropdownItem', () => {
             value,
             hasLink,
             disabled,
-            paddingless
+            paddingless,
         })
         expect(wrapper.vm.itemClasses).toEqual({
             'dropdown-item': !hasLink,
             'is-disabled': disabled,
             'is-paddingless': paddingless,
             'is-active': isActive,
-            'has-link': hasLink
+            'has-link': hasLink,
         })
     })
 

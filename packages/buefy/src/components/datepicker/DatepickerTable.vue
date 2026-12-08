@@ -1,15 +1,11 @@
 <template>
     <section class="datepicker-table">
         <header class="datepicker-header">
-            <div
-                v-for="(day, index) in visibleDayNames"
-                :key="index"
-                class="datepicker-cell"
-            >
+            <div v-for="(day, index) in visibleDayNames" :key="index" class="datepicker-cell">
                 <span>{{ day }}</span>
             </div>
         </header>
-        <div class="datepicker-body" :class="{'has-events':hasEvents}">
+        <div class="datepicker-body" :class="{ 'has-events': hasEvents }">
             <b-datepicker-table-row
                 v-for="(week, index) in weeksInThisMonth"
                 :key="index"
@@ -37,8 +33,7 @@
                 @select="updateSelectedDate"
                 @range-hover-end-date="setRangeHoverEndDate"
                 :multiple="multiple"
-                @change-focus="changeFocus"
-            />
+                @change-focus="changeFocus" />
         </div>
     </section>
 </template>
@@ -54,11 +49,11 @@ import { isDefined } from '../../utils/helpers'
 export default defineComponent({
     name: 'BDatepickerTable',
     components: {
-        BDatepickerTableRow
+        BDatepickerTableRow,
     },
     props: {
         modelValue: {
-            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>
+            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>,
         },
         dayNames: [Array<string>, null] as PropType<string[] | null>,
         monthNames: [Array<string>, null] as PropType<string[] | null>,
@@ -79,21 +74,21 @@ export default defineComponent({
         weekNumberClickable: Boolean,
         rulesForFirstWeek: Number,
         range: Boolean,
-        multiple: Boolean
+        multiple: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'range-end': (_date: Date) => true,
         'range-start': (_date: Date) => true,
         'update:focused': (_focused: FocusedDate) => true,
-        'update:modelValue': (_value: Date | Date[] | undefined) => true
+        'update:modelValue': (_value: Date | Date[] | undefined) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
-            hoveredEndDate: undefined as Date | undefined
+            hoveredEndDate: undefined as Date | undefined,
         }
     },
     computed: {
@@ -103,13 +98,13 @@ export default defineComponent({
             },
             set(value: Date | Date[] | undefined) {
                 this.$emit('update:modelValue', value)
-            }
+            },
         },
         visibleDayNames() {
             const visibleDayNames = []
             let index = this.firstDayOfWeek!
             while (visibleDayNames.length < this.dayNames!.length) {
-                const currentDayName = this.dayNames![(index % this.dayNames!.length)]
+                const currentDayName = this.dayNames![index % this.dayNames!.length]
                 visibleDayNames.push(currentDayName)
                 index++
             }
@@ -122,8 +117,8 @@ export default defineComponent({
         },
 
         /*
-        * Return array of all events in the specified month
-        */
+         * Return array of all events in the specified month
+         */
         eventsInThisMonth(): DatepickerEvent[] {
             if (!this.events) return []
 
@@ -136,7 +131,7 @@ export default defineComponent({
                     event = { date: event as Date, type: 'is-primary' }
                 }
                 if (!Object.prototype.hasOwnProperty.call(event, 'type')) {
-                    (event as DatepickerEvent).type = 'is-primary'
+                    ;(event as DatepickerEvent).type = 'is-primary'
                 }
                 if (
                     (event as DatepickerEvent).date.getMonth() === this.focused!.month &&
@@ -149,8 +144,8 @@ export default defineComponent({
             return monthEvents
         },
         /*
-        * Return array of all weeks in the specified month
-        */
+         * Return array of all weeks in the specified month
+         */
         weeksInThisMonth() {
             this.validateFocusedDay()
             const month = this.focused!.month
@@ -184,12 +179,12 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     methods: {
         /*
-        * Emit input event with selected date as payload for v-model in parent
-        */
+         * Emit input event with selected date as payload for v-model in parent
+         */
         updateSelectedDate(date: Date) {
             if (!this.range && !this.multiple) {
                 this.$emit('update:modelValue', date)
@@ -201,10 +196,10 @@ export default defineComponent({
         },
 
         /*
-        * If both begin and end dates are set, reset the end date and set the begin date.
-        * If only begin date is selected, emit an array of the begin date and the new date.
-        * If not set, only set the begin date.
-        */
+         * If both begin and end dates are set, reset the end date and set the begin date.
+         * If only begin date is selected, emit an array of the begin date and the new date.
+         * If not set, only set the begin date.
+         */
         handleSelectRangeDate(date: Date) {
             if (this.selectedBeginDate && this.selectedEndDate) {
                 this.selectedBeginDate = date
@@ -226,22 +221,23 @@ export default defineComponent({
         },
 
         /*
-        * If selected date already exists list of selected dates, remove it from the list
-        * Otherwise, add date to list of selected dates
-        */
+         * If selected date already exists list of selected dates, remove it from the list
+         * Otherwise, add date to list of selected dates
+         */
         handleSelectMultipleDates(date: Date) {
-            const multipleSelect = (this.multipleSelectedDates as Date[]).filter((selectedDate) =>
-                selectedDate.getDate() === date.getDate() &&
-                selectedDate.getFullYear() === date.getFullYear() &&
-                selectedDate.getMonth() === date.getMonth()
+            const multipleSelect = (this.multipleSelectedDates as Date[]).filter(
+                (selectedDate) =>
+                    selectedDate.getDate() === date.getDate() &&
+                    selectedDate.getFullYear() === date.getFullYear() &&
+                    selectedDate.getMonth() === date.getMonth(),
             )
             if (multipleSelect.length) {
-                this.multipleSelectedDates = (this.multipleSelectedDates as Date[])
-                    .filter((selectedDate) =>
+                this.multipleSelectedDates = (this.multipleSelectedDates as Date[]).filter(
+                    (selectedDate) =>
                         selectedDate.getDate() !== date.getDate() ||
                         selectedDate.getFullYear() !== date.getFullYear() ||
-                        selectedDate.getMonth() !== date.getMonth()
-                    )
+                        selectedDate.getMonth() !== date.getMonth(),
+                )
             } else {
                 this.multipleSelectedDates = [...(this.multipleSelectedDates as Date[]), date]
             }
@@ -257,16 +253,15 @@ export default defineComponent({
 
             const dayOfWeek = new Date(year, month, startingDate).getDay()
 
-            const end = dayOfWeek >= this.firstDayOfWeek!
-                ? (dayOfWeek - this.firstDayOfWeek!)
-                : ((7 - this.firstDayOfWeek!) + dayOfWeek)
+            const end =
+                dayOfWeek >= this.firstDayOfWeek!
+                    ? dayOfWeek - this.firstDayOfWeek!
+                    : 7 - this.firstDayOfWeek! + dayOfWeek
 
             let daysAgo = 1
             for (let i = 0; i < end; i++) {
-                thisWeek.unshift(new Date(
-                    thisMonth.getFullYear(),
-                    thisMonth.getMonth(),
-                    startingDate - daysAgo)
+                thisWeek.unshift(
+                    new Date(thisMonth.getFullYear(), thisMonth.getMonth(), startingDate - daysAgo),
                 )
                 daysAgo++
             }
@@ -298,7 +293,7 @@ export default defineComponent({
                     const focused = {
                         day: date.getDate(),
                         month: date.getMonth(),
-                        year: date.getFullYear()
+                        year: date.getFullYear(),
                     }
                     this.$emit('update:focused', focused)
                 }
@@ -334,9 +329,11 @@ export default defineComponent({
                 } else {
                     for (let i = 0; i < this.selectableDates.length; i++) {
                         const enabledDate = this.selectableDates[i]
-                        if (day.getDate() === enabledDate.getDate() &&
+                        if (
+                            day.getDate() === enabledDate.getDate() &&
                             day.getFullYear() === enabledDate.getFullYear() &&
-                            day.getMonth() === enabledDate.getMonth()) {
+                            day.getMonth() === enabledDate.getMonth()
+                        ) {
                             return true
                         } else {
                             validity.push(false)
@@ -354,7 +351,7 @@ export default defineComponent({
                         validity.push(
                             day.getDate() !== disabledDate.getDate() ||
                                 day.getFullYear() !== disabledDate.getFullYear() ||
-                                day.getMonth() !== disabledDate.getMonth()
+                                day.getMonth() !== disabledDate.getMonth(),
                         )
                     }
                 }
@@ -389,10 +386,10 @@ export default defineComponent({
             const focused = {
                 day: day.getDate(),
                 month: day.getMonth(),
-                year: day.getFullYear()
+                year: day.getFullYear(),
             }
             this.$emit('update:focused', focused)
-        }
-    }
+        },
+    },
 })
 </script>

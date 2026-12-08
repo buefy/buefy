@@ -8,8 +8,8 @@ describe('BBreadcrumbItem', () => {
     beforeEach(() => {
         wrapper = mount(BBreadcrumbItem, {
             props: {
-                tag: 'a'
-            }
+                tag: 'a',
+            },
         })
     })
 
@@ -29,15 +29,15 @@ describe('BBreadcrumbItem', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should bind class, style, and id to the root li if compatFallthrough is true (default)', async () => {
             const wrapper = mount(BBreadcrumbItem, {
                 attrs,
                 props: {
-                    tag: 'a'
-                }
+                    tag: 'a',
+                },
             })
 
             const root = wrapper.find('li')
@@ -56,8 +56,8 @@ describe('BBreadcrumbItem', () => {
                 attrs,
                 props: {
                     compatFallthrough: false,
-                    tag: 'a'
-                }
+                    tag: 'a',
+                },
             })
 
             const root = wrapper.find('li')

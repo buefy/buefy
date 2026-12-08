@@ -6,29 +6,25 @@
             :component="ExFieldMapping"
             :code="ExFieldMappingCode"
             title="Custom field mapping"
-            vertical
-        />
+            vertical />
 
         <Example
             :component="ExCheckbox"
             :code="ExCheckboxCode"
             title="Checkbox selection with tri-state"
-            vertical
-        />
+            vertical />
 
         <Example
             :component="ExLazyLoad"
             :code="ExLazyLoadCode"
             title="Lazy (async) child loading"
-            vertical
-        />
+            vertical />
 
         <Example
             :component="ExCustomNode"
             :code="ExCustomNodeCode"
             title="Custom node slot"
-            vertical
-        />
+            vertical />
 
         <ApiView :data="api" />
         <VariablesView :data="variables" />
@@ -60,7 +56,7 @@ export default defineComponent({
     components: {
         ApiView,
         Example,
-        VariablesView
+        VariablesView,
     },
     data() {
         return {
@@ -71,14 +67,14 @@ export default defineComponent({
                 ExFieldMapping,
                 ExCheckbox,
                 ExLazyLoad,
-                ExCustomNode
+                ExCustomNode,
             }),
             ExSimpleCode,
             ExFieldMappingCode,
             ExCheckboxCode,
             ExLazyLoadCode,
-            ExCustomNodeCode
+            ExCustomNodeCode,
         }
-    }
+    },
 })
 </script>

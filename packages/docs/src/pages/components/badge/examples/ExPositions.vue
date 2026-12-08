@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { BBadge, BButton } from "buefy";
+import { BBadge, BButton } from 'buefy'
 </script>
 
 <style scoped>

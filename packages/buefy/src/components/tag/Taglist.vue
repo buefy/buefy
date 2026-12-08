@@ -10,7 +10,7 @@ import { defineComponent } from 'vue'
 export default defineComponent({
     name: 'BTaglist',
     props: {
-        attached: Boolean
-    }
+        attached: Boolean,
+    },
 })
 </script>

@@ -6,16 +6,19 @@ const snapshotOptions = {
     global: {
         stubs: {
             // expands transition
-            transition: false
-        }
-    }
+            transition: false,
+        },
+    },
 }
 
 describe('BImage', () => {
     const originalClientWidth = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth')!
     const clientWidth = 500
     beforeEach(() => {
-        Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, value: clientWidth })
+        Object.defineProperty(Element.prototype, 'clientWidth', {
+            configurable: true,
+            value: clientWidth,
+        })
     })
     afterAll(() => {
         Object.defineProperty(Element.prototype, 'clientWidth', originalClientWidth)
@@ -45,8 +48,8 @@ describe('BImage', () => {
             props: {
                 alt,
                 placeholder,
-                src
-            }
+                src,
+            },
         })
 
         await wrapper.vm.$nextTick() // waits for DOM updates
@@ -59,8 +62,8 @@ describe('BImage', () => {
         const src = `${baseName}.webp`
         const wrapper = shallowMount(BImage, {
             props: {
-                src
-            }
+                src,
+            },
         })
         const vm = wrapper.vm
 
@@ -68,13 +71,13 @@ describe('BImage', () => {
 
         let webpFallback = '.jpg'
         await wrapper.setProps({
-            webpFallback
+            webpFallback,
         })
         expect(vm.computedSrc).toBe(`${baseName}${webpFallback}`)
 
         webpFallback = 'a-complete-image-source.png'
         await wrapper.setProps({
-            webpFallback
+            webpFallback,
         })
         expect(vm.computedSrc).toBe(webpFallback)
     })
@@ -84,8 +87,8 @@ describe('BImage', () => {
         const placeholder = `${baseName}.webp`
         const wrapper = shallowMount(BImage, {
             props: {
-                placeholder
-            }
+                placeholder,
+            },
         })
         const vm = wrapper.vm
 
@@ -93,7 +96,7 @@ describe('BImage', () => {
 
         const webpFallback = '.jpg'
         await wrapper.setProps({
-            webpFallback
+            webpFallback,
         })
         expect(vm.computedPlaceholder).toBe(`${baseName}${webpFallback}`)
     })
@@ -106,8 +109,8 @@ describe('BImage', () => {
         const wrapper = shallowMount(BImage, {
             props: {
                 src,
-                srcset
-            }
+                srcset,
+            },
         })
         const vm = wrapper.vm
 
@@ -117,20 +120,20 @@ describe('BImage', () => {
         const webpFallback = '.jpg'
         srcset = `${baseName}${webpFallback} 100w, ${baseName}${webpFallback} 500w`
         await wrapper.setProps({
-            webpFallback
+            webpFallback,
         })
         expect(vm.computedSrcset).toBe(srcset)
 
         srcset = `${baseName}-200${webpFallback} 200w,${baseName}-500${webpFallback} 500w`
         await wrapper.setProps({
             srcset: undefined,
-            srcsetSizes: [200, 500]
+            srcsetSizes: [200, 500],
         })
         expect(vm.computedSrcset).toBe(srcset)
 
         srcset = `${baseName}${webpFallback}?s=200 200w,${baseName}${webpFallback}?s=500 500w`
         await wrapper.setProps({
-            srcsetFormatter: (src, size) => `${src}?s=${size}`
+            srcsetFormatter: (src, size) => `${src}?s=${size}`,
         })
         expect(vm.computedSrcset).toBe(srcset)
     })
@@ -140,8 +143,8 @@ describe('BImage', () => {
         let ratio: string
         const wrapper = shallowMount(BImage, {
             props: {
-                src
-            }
+                src,
+            },
         })
         const vm = wrapper.vm
 
@@ -149,17 +152,17 @@ describe('BImage', () => {
 
         ratio = '16by9'
         await wrapper.setProps({
-            ratio
+            ratio,
         })
         expect(vm.imgClasses['has-ratio']).toBeTruthy()
         expect(vm.figureClasses[`is-${ratio}`]).toBeTruthy()
 
         ratio = '16by8'
         await wrapper.setProps({
-            ratio
+            ratio,
         })
         expect(vm.imgClasses['has-ratio']).toBeTruthy()
-        expect(vm.figureStyles?.paddingTop).toBe(`${8 / 16 * 100}%`)
+        expect(vm.figureStyles?.paddingTop).toBe(`${(8 / 16) * 100}%`)
     })
 
     it('adds custom class to image as expected', () => {
@@ -168,8 +171,8 @@ describe('BImage', () => {
         const wrapper = shallowMount(BImage, {
             props: {
                 src,
-                customClass
-            }
+                customClass,
+            },
         })
         const vm = wrapper.vm
 
@@ -190,8 +193,8 @@ describe('BImage', () => {
             const wrapper = shallowMount(BImage, {
                 ...snapshotOptions,
                 slots: {
-                    caption: ['<div>This is a caption</div>']
-                }
+                    caption: ['<div>This is a caption</div>'],
+                },
             })
 
             await wrapper.vm.$nextTick() // waits for DOM updates
@@ -203,11 +206,11 @@ describe('BImage', () => {
             const wrapper = shallowMount(BImage, {
                 ...snapshotOptions,
                 slots: {
-                    caption: ['<div>This is a caption</div>']
+                    caption: ['<div>This is a caption</div>'],
                 },
                 props: {
-                    captionFirst: true
-                }
+                    captionFirst: true,
+                },
             })
 
             await wrapper.vm.$nextTick() // waits for DOM updates

@@ -2,10 +2,9 @@
     <section>
         <b-field grouped group-multiline>
             <div class="control">
-                <b-switch 
-                    v-model="position" 
-                    true-value="is-right" 
-                    false-value="is-left"> Right position </b-switch>
+                <b-switch v-model="position" true-value="is-right" false-value="is-left">
+                    Right position
+                </b-switch>
             </div>
             <b-field label="Size" label-position="on-border">
                 <b-select v-model="size" placeholder="Size">
@@ -24,11 +23,7 @@
             </b-field>
         </b-field>
 
-        <b-steps
-            :position="position"
-            :label-position="labelPosition"
-            :size="size"
-            vertical>
+        <b-steps :position="position" :label-position="labelPosition" :size="size" vertical>
             <b-step-item label="Account" icon="account-key">
                 Account: Lorem ipsum dolor sit amet. <br />
                 Account: Lorem ipsum dolor sit amet. <br />
@@ -54,15 +49,15 @@
 </template>
 
 <script lang="ts">
-    import { defineComponent } from 'vue'
+import { defineComponent } from 'vue'
 
-    export default defineComponent({
-        data() {
-            return {
-                labelPosition: 'bottom',
-                position: null,
-                size: null,
-            }
+export default defineComponent({
+    data() {
+        return {
+            labelPosition: 'bottom',
+            position: null,
+            size: null,
         }
-    })
+    },
+})
 </script>

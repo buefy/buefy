@@ -12,8 +12,8 @@ describe('BDropdown', () => {
     beforeEach(() => {
         wrapper = shallowMount(BDropdown, {
             slots: {
-                trigger: '<button class="trigger">trigger</button>'
-            }
+                trigger: '<button class="trigger">trigger</button>',
+            },
         })
     })
 
@@ -80,7 +80,7 @@ describe('BDropdown', () => {
 
         await wrapper.setProps({
             triggers: ['hover'],
-            closeOnClick: true
+            closeOnClick: true,
         })
 
         wrapper.vm.selectItem(val2)
@@ -103,10 +103,10 @@ describe('BDropdown', () => {
 
     it('react accordingly when an item is selected with multiple prop', async () => {
         await wrapper.setProps({
-            multiple: true
+            multiple: true,
         })
         await wrapper.setData({
-            selected: null
+            selected: null,
         })
 
         // no initial value, will return an array with the only selected option
@@ -262,11 +262,16 @@ describe('BDropdown', () => {
                 return h('div', [
                     h(
                         BDropdown,
-                        { appendToBody: true, onVnodeBeforeMount: () => { this.open = false } },
-                        { trigger: () => h('button', 'trigger') }
-                    )
+                        {
+                            appendToBody: true,
+                            onVnodeBeforeMount: () => {
+                                this.open = false
+                            },
+                        },
+                        { trigger: () => h('button', 'trigger') },
+                    ),
                 ])
-            }
+            },
         })
         const errorHandler = vi.fn()
         const parent = mount(Parent, { global: { config: { errorHandler } } })
@@ -284,7 +289,7 @@ describe('BDropdown', () => {
         const bodyChildren = document.body.childElementCount
         const dropdown = mount(BDropdown, {
             props: { appendToBody: true },
-            slots: { trigger: '<button>trigger</button>' }
+            slots: { trigger: '<button>trigger</button>' },
         })
         const bodyEl = dropdown.vm.$data._bodyEl
         expect(bodyEl).toBeDefined()

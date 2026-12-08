@@ -6,20 +6,18 @@
                     class="card-header"
                     role="button"
                     aria-controls="contentIdForA11y3"
-                    :aria-expanded="props.open"
-                >
+                    :aria-expanded="props.open">
                     <p class="card-header-title">Component</p>
                     <a class="card-header-icon">
-                        <b-icon :icon="props.open ? 'menu-down' : 'menu-up'">
-                        </b-icon>
+                        <b-icon :icon="props.open ? 'menu-down' : 'menu-up'"> </b-icon>
                     </a>
                 </div>
             </template>
 
             <div class="card-content">
                 <div class="content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Phasellus nec iaculis mauris.
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus nec iaculis
+                    mauris.
                     <a>#buefy</a>.
                 </div>
             </div>
@@ -33,5 +31,5 @@
 </template>
 
 <script setup lang="ts">
-import { BCollapse, BIcon } from "buefy";
+import { BCollapse, BIcon } from 'buefy'
 </script>

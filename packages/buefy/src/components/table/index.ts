@@ -10,7 +10,7 @@ export type {
     TableColumnOrder,
     TableColumnDragEvent,
     TableRow,
-    TableRowDragEvent
+    TableRowDragEvent,
 } from './types'
 
 const Plugin = {
@@ -21,12 +21,9 @@ const Plugin = {
         }
         registerComponent(Vue, Table)
         registerComponent(Vue, TableColumn)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Table as BTable,
-    TableColumn as BTableColumn
-}
+export { Table as BTable, TableColumn as BTableColumn }

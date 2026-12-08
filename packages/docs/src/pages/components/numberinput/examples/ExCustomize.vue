@@ -5,18 +5,14 @@
         </b-field>
 
         <b-field label="Compact and rounded controls">
-            <b-numberinput
-                controls-position="compact"
-                controls-rounded
-            ></b-numberinput>
+            <b-numberinput controls-position="compact" controls-rounded></b-numberinput>
         </b-field>
 
         <b-field label="Compact, rounded and right aligned controls">
             <b-numberinput
                 controls-alignment="right"
                 controls-position="compact"
-                controls-rounded
-            ></b-numberinput>
+                controls-rounded></b-numberinput>
         </b-field>
 
         <b-field label="Grouped">
@@ -60,16 +56,12 @@
                 <p class="control">
                     <b-button label="Button" />
                 </p>
-                <b-numberinput
-                    expanded
-                    controls-position="compact"
-                    controls-alignment="right"
-                />
+                <b-numberinput expanded controls-position="compact" controls-alignment="right" />
             </b-field>
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BButton, BField, BNumberinput } from "buefy";
+import { BButton, BField, BNumberinput } from 'buefy'
 </script>

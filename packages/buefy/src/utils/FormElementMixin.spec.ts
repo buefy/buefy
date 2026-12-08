@@ -10,13 +10,13 @@ describe('FormElementMixin', () => {
     // eslint-disable-next-line vue/one-component-per-file
     const component = defineComponent({
         mixins: [FormElementMixin],
-        template: '<div class="b-component"></div>'
+        template: '<div class="b-component"></div>',
     })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
         wrapper = shallowMount(component, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
@@ -53,10 +53,10 @@ describe('FormElementMixin', () => {
         // eslint-disable-next-line vue/one-component-per-file
         const narrowedComponent = defineComponent({
             mixins: [useFormElementMixin<HTMLInputElement>()],
-            template: '<div class="b-component"></div>'
+            template: '<div class="b-component"></div>',
         })
         const narrowedWrapper = shallowMount(narrowedComponent, {
-            attachTo: document.body
+            attachTo: document.body,
         })
 
         // Type-only assertion: if `useFormElementMixin` stopped narrowing the

@@ -5,11 +5,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Rate)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Rate as BRate
-}
+export { Rate as BRate }

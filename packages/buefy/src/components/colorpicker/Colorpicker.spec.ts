@@ -12,9 +12,9 @@ describe('BColorpicker', () => {
                     'b-dropdown': false,
                     'b-dropdown-item': false,
                     'b-field': false,
-                    'b-field-body': false
-                }
-            }
+                    'b-field-body': false,
+                },
+            },
         })
 
         expect(wrapper.html()).toMatchSnapshot()

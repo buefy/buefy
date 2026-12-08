@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Colorpicker)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Colorpicker as BColorpicker
-}
+export { Colorpicker as BColorpicker }

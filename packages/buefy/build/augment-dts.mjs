@@ -10,14 +10,13 @@ const dtsPaths = [
                 .split('\n')
                 .filter((line) => line.match(/^\s*import\W/) == null)
                 .join('\n')
-        }
+        },
     },
 ]
 const result = dtsPaths
     .map((dtsPath) => {
-        const { path, transform } = typeof dtsPath === 'string'
-            ? { path: dtsPath, transform: (x) => x }
-            : dtsPath
+        const { path, transform } =
+            typeof dtsPath === 'string' ? { path: dtsPath, transform: (x) => x } : dtsPath
         return transform(fs.readFileSync(path, 'utf-8'))
     })
     .join('\n')

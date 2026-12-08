@@ -1,5 +1,5 @@
 <template>
-    <hr v-if="separator" class="dropdown-divider">
+    <hr v-if="separator" class="dropdown-divider" />
     <a
         v-else-if="!custom && !hasLink"
         class="dropdown-item"
@@ -7,8 +7,7 @@
         @click="selectItem"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
-        :tabindex="isFocusable ? 0 : undefined"
-    >
+        :tabindex="isFocusable ? 0 : undefined">
         <slot />
     </a>
     <div
@@ -17,8 +16,7 @@
         @click="selectItem"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
-        :tabindex="isFocusable ? 0 : undefined"
-    >
+        :tabindex="isFocusable ? 0 : undefined">
         <slot />
     </div>
 </template>
@@ -37,37 +35,37 @@ export default defineComponent({
     inject: {
         parent: {
             from: DROPDOWN_INJECTION_KEY,
-            default: undefined
-        }
+            default: undefined,
+        },
     },
     props: {
         value: {
             type: [String, Number, Boolean, Object, Array, Function] as PropType<ItemValueType>,
-            default: null
+            default: null,
         },
         separator: Boolean,
         disabled: Boolean,
         custom: Boolean,
         focusable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         paddingless: Boolean,
         hasLink: Boolean,
         ariaRole: {
             type: String,
-            default: ''
-        }
+            default: '',
+        },
     },
     emits: {
-        click: () => true
+        click: () => true,
     },
     computed: {
         anchorClasses() {
             return {
                 'is-disabled': (this.parent as DropdownInstance).disabled || this.disabled,
                 'is-paddingless': this.paddingless,
-                'is-active': this.isActive
+                'is-active': this.isActive,
             }
         },
         itemClasses() {
@@ -76,20 +74,24 @@ export default defineComponent({
                 'is-disabled': this.disabled,
                 'is-paddingless': this.paddingless,
                 'is-active': this.isActive,
-                'has-link': this.hasLink
+                'has-link': this.hasLink,
             }
         },
         ariaRoleItem() {
-            return ['menuitem', 'listitem', 'option'].indexOf(this.ariaRole) > -1 ? this.ariaRole : undefined
+            return ['menuitem', 'listitem', 'option'].indexOf(this.ariaRole) > -1
+                ? this.ariaRole
+                : undefined
         },
         ariaSelected() {
             return this.ariaRoleItem === 'option' ? this.isActive : undefined
         },
         isClickable() {
-            return !(this.parent as DropdownInstance).disabled &&
+            return (
+                !(this.parent as DropdownInstance).disabled &&
                 !this.separator &&
                 !this.disabled &&
                 !this.custom
+            )
         },
         isActive() {
             if ((this.parent as DropdownInstance).selected === null) return false
@@ -100,18 +102,18 @@ export default defineComponent({
         },
         isFocusable() {
             return this.hasLink ? false : this.focusable
-        }
+        },
     },
     methods: {
         /*
-        * Click listener, select the item.
-        */
+         * Click listener, select the item.
+         */
         selectItem() {
             if (!this.isClickable) return
 
-            (this.parent as DropdownInstance).selectItem(this.value)
+            ;(this.parent as DropdownInstance).selectItem(this.value)
             this.$emit('click')
-        }
-    }
+        },
+    },
 })
 </script>
