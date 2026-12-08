@@ -633,26 +633,23 @@ export default defineComponent({
          * Calculate if the dropdown is vertically visible when activated,
          * otherwise it is openened upwards.
          */
-        calcDropdownInViewportVertical() {
-            this.$nextTick(() => {
-                /*
-                 * this.$refs.dropdown may be undefined
-                 * when Autocomplete is conditional rendered
-                 */
-                if (this.$refs.dropdown == null) return
+        async calcDropdownInViewportVertical() {
+            await this.$nextTick()
+            /*
+             * this.$refs.dropdown may be undefined
+             * when Autocomplete is conditional rendered
+             */
+            if (this.$refs.dropdown == null) return
+            // This may run without a DOM (SSR, or a torn-down test environment).
+            // Only `typeof` can guard an undeclared global.
+            if (typeof window === 'undefined') return
 
-                const rect = (this.$refs.dropdown as Element).getBoundingClientRect()
+            const rect = (this.$refs.dropdown as Element).getBoundingClientRect()
 
-                this.isListInViewportVertically =
-                    rect.top >= 0 &&
-                    rect.bottom <=
-                        (typeof window !== 'undefined'
-                            ? window.innerHeight
-                            : document?.documentElement?.clientHeight)
-                if (this.appendToBody) {
-                    this.updateAppendToBody()
-                }
-            })
+            this.isListInViewportVertically = rect.top >= 0 && rect.bottom <= window.innerHeight
+            if (this.appendToBody) {
+                this.updateAppendToBody()
+            }
         },
 
         /*
