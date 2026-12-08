@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -300,5 +300,25 @@ describe('BDropdown', () => {
         expect(document.body.contains(bodyEl!)).toBe(false)
         expect(dropdown.vm.$data._bodyEl).toBeUndefined()
         expect(document.body.childElementCount).toBe(bodyChildren)
+    })
+})
+
+describe('BDropdown is-clipped-touch', () => {
+    afterEach(() => {
+        document.documentElement.className = ''
+    })
+
+    // Regression for #4403: unmounting a closed dropdown removed the
+    // is-clipped-touch lock that another, still open dropdown had applied
+    it('keeps is-clipped-touch when a closed dropdown unmounts under an open one', async () => {
+        const open = shallowMount(BDropdown)
+        await open.setData({ isActive: true })
+        expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(true)
+
+        shallowMount(BDropdown).unmount()
+        expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(true)
+
+        open.unmount()
+        expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(false)
     })
 })

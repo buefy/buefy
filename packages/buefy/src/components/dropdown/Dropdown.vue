@@ -168,6 +168,7 @@ export default defineComponent({
             isTouchEnabled: false,
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
+            _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
         }
@@ -252,13 +253,21 @@ export default defineComponent({
         handleScroll() {
             if (typeof window === 'undefined') return
 
-            if (this.isMobileModal) {
-                if (this.isActive) {
-                    document.documentElement.classList.add('is-clipped-touch')
-                } else {
-                    document.documentElement.classList.remove('is-clipped-touch')
-                }
+            if (this.isMobileModal && this.isActive) {
+                document.documentElement.classList.add('is-clipped-touch')
+                this.$data._hasClippedTouch = true
+            } else {
+                this.releaseClippedTouch()
             }
+        },
+        /*
+         * Remove is-clipped-touch only if this instance added it, so another open
+         * dropdown keeps the page locked.
+         */
+        releaseClippedTouch() {
+            if (!this.$data._hasClippedTouch) return
+            document.documentElement.classList.remove('is-clipped-touch')
+            this.$data._hasClippedTouch = false
         },
 
         /*
@@ -489,7 +498,9 @@ export default defineComponent({
             // dropdown is open (e.g., route navigation in a SPA). Without this,
             // is-clipped-touch persists on the html element and permanently
             // prevents scrolling on desktop browsers at mobile viewport widths.
-            document.documentElement.classList.remove('is-clipped-touch')
+            // Only remove it if this dropdown added it, so another open dropdown
+            // keeps the lock (#4403).
+            this.releaseClippedTouch()
         }
         // _bodyEl is only created in mounted(), which has not run yet when the
         // dropdown is unmounted in the same flush that rendered it, and will not

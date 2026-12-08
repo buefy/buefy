@@ -162,6 +162,8 @@ const Modal = defineComponent({
             newWidth: typeof this.width === 'number' ? this.width + 'px' : this.width,
             animating: !this.modelValue,
             destroyed: !(this.modelValue || this.renderOnMounted),
+            // which scroll lock this instance applied, so it only ever releases its own (#4403)
+            _scrollLock: null as 'clip' | 'keep' | null,
         }
     },
     computed: {
@@ -200,31 +202,46 @@ const Modal = defineComponent({
         handleScroll() {
             if (typeof window === 'undefined') return
 
-            if (this.scroll === 'clip') {
-                if (this.isActive) {
-                    document.documentElement.classList.add('is-clipped')
-                } else {
-                    document.documentElement.classList.remove('is-clipped')
-                }
-                return
-            }
-
-            this.savedScrollTop = !this.savedScrollTop
-                ? document.documentElement.scrollTop
-                : this.savedScrollTop
-
             if (this.isActive) {
-                document.body.classList.add('is-noscroll')
+                this.acquireScrollLock()
             } else {
-                document.body.classList.remove('is-noscroll')
+                this.releaseScrollLock()
             }
+        },
 
-            if (this.isActive) {
-                document.body.style.top = `-${this.savedScrollTop}px`
+        acquireScrollLock() {
+            if (this.$data._scrollLock) return
+
+            if (this.scroll === 'clip') {
+                document.documentElement.classList.add('is-clipped')
+                this.$data._scrollLock = 'clip'
                 return
             }
 
-            document.documentElement.scrollTop = this.savedScrollTop
+            this.savedScrollTop = document.documentElement.scrollTop
+            document.body.classList.add('is-noscroll')
+            document.body.style.top = `-${this.savedScrollTop}px`
+            this.$data._scrollLock = 'keep'
+        },
+
+        /*
+         * Release the scroll lock only if this instance applied it, so closing or
+         * unmounting a modal never un-clips the page for another open overlay.
+         */
+        releaseScrollLock() {
+            const lock = this.$data._scrollLock
+            if (!lock) return
+            this.$data._scrollLock = null
+
+            if (lock === 'clip') {
+                document.documentElement.classList.remove('is-clipped')
+                return
+            }
+
+            document.body.classList.remove('is-noscroll')
+            if (this.savedScrollTop != null) {
+                document.documentElement.scrollTop = this.savedScrollTop
+            }
             document.body.style.top = ''
             this.savedScrollTop = null
         },
@@ -305,14 +322,8 @@ const Modal = defineComponent({
             if (this.programmatic) {
                 removeElement(this.$el)
             }
-            // reset scroll
-            document.documentElement.classList.remove('is-clipped')
-            const savedScrollTop = !this.savedScrollTop
-                ? document.documentElement.scrollTop
-                : this.savedScrollTop
-            document.body.classList.remove('is-noscroll')
-            document.documentElement.scrollTop = savedScrollTop
-            document.body.style.top = ''
+            // release the scroll lock if this modal holds it (e.g. unmounted while open)
+            this.releaseScrollLock()
         }
     },
 })
