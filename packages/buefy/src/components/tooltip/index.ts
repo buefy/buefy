@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Tooltip)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Tooltip as BTooltip
-}
+export { Tooltip as BTooltip }

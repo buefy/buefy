@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Numberinput)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Numberinput as BNumberinput
-}
+export { Numberinput as BNumberinput }

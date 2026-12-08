@@ -55,8 +55,7 @@
                                 min="0"
                                 max="16"
                                 step="1"
-                                class="radius-slider"
-                            />
+                                class="radius-slider" />
                         </div>
                     </div>
 
@@ -108,9 +107,7 @@
         <!-- Generated CSS -->
         <div class="mt-4">
             <div class="is-flex is-align-items-center is-justify-content-space-between mb-2">
-                <p>
-                    <strong>Generated CSS</strong> — paste this into your stylesheet:
-                </p>
+                <p><strong>Generated CSS</strong> — paste this into your stylesheet:</p>
                 <b-button size="is-small" type="is-text" @click="copyCss">
                     {{ copied ? 'Copied!' : 'Copy' }}
                 </b-button>
@@ -139,9 +136,15 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
         const d = max - min
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
         switch (max) {
-            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break
-            case g: h = ((b - r) / d + 2) / 6; break
-            case b: h = ((r - g) / d + 4) / 6; break
+            case r:
+                h = ((g - b) / d + (g < b ? 6 : 0)) / 6
+                break
+            case g:
+                h = ((b - r) / d + 2) / 6
+                break
+            case b:
+                h = ((r - g) / d + 4) / 6
+                break
         }
     }
 
@@ -155,7 +158,7 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
 const DEFAULTS = {
     primaryHex: '#00d1b2',
     successHex: '#48c78e',
-    dangerHex:  '#f14668',
+    dangerHex: '#f14668',
     warningHex: '#ffe08a',
     radius: 4,
 }
@@ -166,17 +169,17 @@ export default defineComponent({
         return {
             primaryHex: DEFAULTS.primaryHex,
             successHex: DEFAULTS.successHex,
-            dangerHex:  DEFAULTS.dangerHex,
+            dangerHex: DEFAULTS.dangerHex,
             warningHex: DEFAULTS.warningHex,
-            radius:     DEFAULTS.radius,
-            copied:     false,
+            radius: DEFAULTS.radius,
+            copied: false,
         }
     },
     computed: {
         previewVars(): Record<string, string> {
             const primary = hexToHsl(this.primaryHex)
             const success = hexToHsl(this.successHex)
-            const danger  = hexToHsl(this.dangerHex)
+            const danger = hexToHsl(this.dangerHex)
             const warning = hexToHsl(this.warningHex)
             return {
                 '--bulma-primary-h': `${primary.h}deg`,
@@ -185,14 +188,14 @@ export default defineComponent({
                 '--bulma-success-h': `${success.h}deg`,
                 '--bulma-success-s': `${success.s}%`,
                 '--bulma-success-l': `${success.l}%`,
-                '--bulma-danger-h':  `${danger.h}deg`,
-                '--bulma-danger-s':  `${danger.s}%`,
-                '--bulma-danger-l':  `${danger.l}%`,
+                '--bulma-danger-h': `${danger.h}deg`,
+                '--bulma-danger-s': `${danger.s}%`,
+                '--bulma-danger-l': `${danger.l}%`,
                 '--bulma-warning-h': `${warning.h}deg`,
                 '--bulma-warning-s': `${warning.s}%`,
                 '--bulma-warning-l': `${warning.l}%`,
                 '--bulma-radius-small': `${Math.max(0, this.radius - 2)}px`,
-                '--bulma-radius':       `${this.radius}px`,
+                '--bulma-radius': `${this.radius}px`,
                 '--bulma-radius-large': `${this.radius + 2}px`,
             }
         },
@@ -230,14 +233,16 @@ export default defineComponent({
         resetDefaults() {
             this.primaryHex = DEFAULTS.primaryHex
             this.successHex = DEFAULTS.successHex
-            this.dangerHex  = DEFAULTS.dangerHex
+            this.dangerHex = DEFAULTS.dangerHex
             this.warningHex = DEFAULTS.warningHex
-            this.radius     = DEFAULTS.radius
+            this.radius = DEFAULTS.radius
         },
         async copyCss() {
             await navigator.clipboard.writeText(this.generatedCss)
             this.copied = true
-            setTimeout(() => { this.copied = false }, 1500)
+            setTimeout(() => {
+                this.copied = false
+            }, 1500)
         },
     },
 })
@@ -279,7 +284,7 @@ export default defineComponent({
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    border: 1px solid rgba(0,0,0,0.15);
+    border: 1px solid rgba(0, 0, 0, 0.15);
     vertical-align: middle;
     margin-left: 4px;
 }

@@ -38,12 +38,14 @@ If full execution is blocked, report which steps were skipped and why.
 Update docs for any user-visible change: props, events, slots, defaults, CSS variables, behavior, or install/config changes. If no update is needed, state why explicitly.
 
 Per-component docs structure:
+
 - `src/pages/components/<component>/<Component>.vue` — docs page
 - `src/pages/components/<component>/examples/` — runnable snippets
 - `src/pages/components/<component>/api/<component>.ts` — API table
 - `src/pages/components/<component>/variables/<component>.ts` — CSS vars table
 
 When adding/renaming/removing a docs page, update all three navigation sources together:
+
 1. `src/router/index.ts`
 2. `src/data/routes.json` (title, breadcrumbs, `githubPath`, flags)
 3. `src/data/menu.json`
@@ -56,7 +58,7 @@ When adding/renaming/removing a docs page, update all three navigation sources t
 
 ## Comments
 
-Explain *why*, not *what*. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete work. Remove stale comments.
+Explain _why_, not _what_. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete work. Remove stale comments.
 
 ## Change Hygiene
 
@@ -77,6 +79,7 @@ Explain *why*, not *what*. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete w
 Types: `fix` `feat` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore`
 
 Examples:
+
 - `fix(checkbox): generate checkmark SVG with concrete colors`
 - `feat(dialog): add promise-based API for async workflows`
 

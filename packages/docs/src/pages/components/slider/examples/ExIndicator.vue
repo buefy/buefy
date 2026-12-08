@@ -36,23 +36,21 @@
                 :tooltip="false"
                 :max="10000"
                 :format="format"
-                :locale="locale"
-            ></b-slider>
+                :locale="locale"></b-slider>
         </b-field>
         <b-field label="Custom format (bypass locale)">
             <b-slider
                 v-model="value2"
                 :custom-formatter="(val) => val + '%'"
                 :tooltip="false"
-                indicator
-            ></b-slider>
+                indicator></b-slider>
         </b-field>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSelect, BSlider } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSelect, BSlider } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -62,12 +60,12 @@ export default defineComponent({
     },
     data() {
         return {
-            format: "raw" as "raw" | "percent",
+            format: 'raw' as 'raw' | 'percent',
             locale: undefined, // Browser locale
 
             value1: 6000,
             value2: 40,
-        };
+        }
     },
-});
+})
 </script>

@@ -28,7 +28,7 @@ describe('BNumberinput', () => {
 
         it('set controls position', async () => {
             await wrapper.setProps({
-                controlsPosition: 'compact'
+                controlsPosition: 'compact',
             })
 
             expect(wrapper.find('input').exists()).toBeTruthy()
@@ -119,7 +119,7 @@ describe('BNumberinput', () => {
 
         it('does not increment/decrement on long pressing when feature is disabled', async () => {
             await wrapper.setProps({
-                longPress: false
+                longPress: false,
             })
             vi.useFakeTimers()
             wrapper.vm.computedValue = 0
@@ -188,11 +188,11 @@ describe('BNumberinput', () => {
                             template: '<div></div>',
                             emits: ['focus', 'blur'], // suppresses warning
                             methods: {
-                                checkHtml5Validity: () => true
-                            }
-                        }
-                    }
-                }
+                                checkHtml5Validity: () => true,
+                            },
+                        },
+                    },
+                },
             })
         })
 
@@ -227,7 +227,7 @@ describe('BNumberinput', () => {
 
             await wrapper.setData({
                 newStep: step,
-                newMinStep: minStep
+                newMinStep: minStep,
             })
             expect(wrapper.vm.stepDecimals).toBe(2)
             expect(wrapper.vm.minStepNumber).toBe(minStep)
@@ -308,7 +308,7 @@ describe('BNumberinput', () => {
             wrapper.vm.decrement()
             expect(wrapper.vm.computedValue).toBe(start - step)
             wrapper.vm.decrement()
-            expect(wrapper.vm.computedValue).toBe(start - (step * 2))
+            expect(wrapper.vm.computedValue).toBe(start - step * 2)
         })
 
         it('can increment / decrement with a "any" step', async () => {
@@ -320,7 +320,7 @@ describe('BNumberinput', () => {
             wrapper.vm.decrement()
             expect(wrapper.vm.computedValue).toBe(start - 1)
             wrapper.vm.decrement()
-            expect(wrapper.vm.computedValue).toBe(start - (1 * 2))
+            expect(wrapper.vm.computedValue).toBe(start - 1 * 2)
 
             const decimalStart = 5.15
             wrapper.vm.computedValue = decimalStart
@@ -328,7 +328,7 @@ describe('BNumberinput', () => {
             wrapper.vm.decrement()
             expect(wrapper.vm.computedValue).toBe(start - 1)
             wrapper.vm.decrement()
-            expect(wrapper.vm.computedValue).toBe(start - (1 * 2))
+            expect(wrapper.vm.computedValue).toBe(start - 1 * 2)
         })
 
         it('can increment / decrement with minStep', async () => {
@@ -425,7 +425,7 @@ describe('BNumberinput', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
@@ -446,8 +446,8 @@ describe('BNumberinput', () => {
             const wrapper = shallowMount(BNumberinput, {
                 attrs,
                 props: {
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const root = wrapper.find('div.b-numberinput')

@@ -3,50 +3,41 @@
         :name="animation"
         @after-enter="afterEnter"
         @before-leave="beforeLeave"
-        @after-leave="afterLeave"
-    >
+        @after-leave="afterLeave">
         <div
             v-if="!destroyed"
             v-show="isActive"
             class="modal is-active"
-            :class="[{'is-full-screen': fullScreen}, customClass]"
+            :class="[{ 'is-full-screen': fullScreen }, customClass]"
             v-trap-focus="trapFocus"
             tabindex="-1"
             :role="ariaRole"
             :aria-label="ariaLabel"
-            :aria-modal="ariaModal || undefined"
-        >
+            :aria-modal="ariaModal || undefined">
             <div class="modal-background" @click="cancel('outside')" />
             <div
                 class="animation-content"
                 :class="[{ 'modal-content': !hasModalCard }, customContentClass]"
-                :style="customStyle"
-            >
+                :style="customStyle">
                 <component
                     v-if="component"
                     v-bind="props"
                     v-on="events"
                     :is="component"
                     :can-cancel="canCancel"
-                    @close="close"
-                />
+                    @close="close" />
                 <template v-else-if="content">
                     <!-- eslint-disable-next-line vue/no-v-html -->
                     <div v-html="content" />
                 </template>
-                <slot
-                    v-else
-                    :can-cancel="canCancel"
-                    :close="close"
-                />
+                <slot v-else :can-cancel="canCancel" :close="close" />
             </div>
             <button
                 v-if="showX"
                 v-show="!animating"
                 class="modal-close is-large"
                 :aria-label="closeButtonAriaLabel"
-                @click="cancel('x')"
-            />
+                @click="cancel('x')" />
         </div>
     </transition>
 </template>
@@ -62,21 +53,21 @@ import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 
 const MODAL_SCROLLS = ['clip', 'keep'] as const
-type ModalScroll = typeof MODAL_SCROLLS[number]
+type ModalScroll = (typeof MODAL_SCROLLS)[number]
 
 const MODAL_ARIA_ROLES = ['dialog', 'alertdialog'] as const
-type ModalAriaRole = typeof MODAL_ARIA_ROLES[number]
+type ModalAriaRole = (typeof MODAL_ARIA_ROLES)[number]
 
 const Modal = defineComponent({
     name: 'BModal',
     directives: {
-        trapFocus
+        trapFocus,
     },
     props: {
         modelValue: Boolean,
         component: [Object, Function, String],
         content: {
-            type: [String, Object, Array] as PropType<string | VNode | (string | VNode)[] >
+            type: [String, Object, Array] as PropType<string | VNode | (string | VNode)[]>,
         },
         programmatic: Boolean,
         props: Object,
@@ -84,50 +75,48 @@ const Modal = defineComponent({
             type: Object,
             default() {
                 return {}
-            }
+            },
         },
         width: {
             type: [String, Number],
-            default: 960
+            default: 960,
         },
         hasModalCard: Boolean,
         animation: {
             type: String,
-            default: 'zoom-out'
+            default: 'zoom-out',
         },
         canCancel: {
             type: [Array, Boolean] as PropType<boolean | ModalCancellableOption[]>,
             default: () => {
                 return config.defaultModalCanCancel
-            }
+            },
         },
         cancelCallback: {
             type: Function as PropType<(method: ModalCancellableOption) => void>,
-            default: () => {}
+            default: () => {},
         },
         scroll: {
             type: String as PropType<ModalScroll>,
             default: () => {
-                return config.defaultModalScroll
-                    ? config.defaultModalScroll
-                    : 'clip'
+                return config.defaultModalScroll ? config.defaultModalScroll : 'clip'
             },
             validator: (value: unknown): value is ModalScroll => {
                 return MODAL_SCROLLS.indexOf(value as ModalScroll) >= 0
-            }
+            },
         },
         fullScreen: Boolean,
         trapFocus: {
             type: Boolean,
             default: () => {
                 return config.defaultTrapFocus
-            }
+            },
         },
         autoFocus: {
             type: Boolean,
             default: () => {
                 return config.defaultAutoFocus
-            }
+            },
         },
         customClass: String,
         customContentClass: [String, Array, Object],
@@ -135,27 +124,27 @@ const Modal = defineComponent({
             type: String as PropType<ModalAriaRole>,
             validator: (value: unknown): value is ModalAriaRole => {
                 return MODAL_ARIA_ROLES.indexOf(value as ModalAriaRole) >= 0
-            }
+            },
         },
         ariaModal: Boolean,
         ariaLabel: {
             type: String,
             validator: (value: unknown) => {
                 return Boolean(value)
-            }
+            },
         },
         closeButtonAriaLabel: {
             type: String,
-            default: 'close'
+            default: 'close',
         },
         destroyOnHide: {
             type: Boolean,
-            default: true
+            default: true,
         },
         renderOnMounted: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         'after-enter': () => true,
@@ -164,17 +153,15 @@ const Modal = defineComponent({
         cancel: (method: ModalCancellableOption) => true,
         close: () => true,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (active: boolean) => true
+        'update:modelValue': (active: boolean) => true,
     },
     data() {
         return {
             isActive: this.modelValue || false,
             savedScrollTop: null as number | null,
-            newWidth: typeof this.width === 'number'
-                ? this.width + 'px'
-                : this.width,
+            newWidth: typeof this.width === 'number' ? this.width + 'px' : this.width,
             animating: !this.modelValue,
-            destroyed: !(this.modelValue || this.renderOnMounted)
+            destroyed: !(this.modelValue || this.renderOnMounted),
         }
     },
     computed: {
@@ -193,7 +180,7 @@ const Modal = defineComponent({
                 return { maxWidth: this.newWidth }
             }
             return null
-        }
+        },
     },
     watch: {
         modelValue(value) {
@@ -207,7 +194,7 @@ const Modal = defineComponent({
                     this.$el.focus()
                 }
             })
-        }
+        },
     },
     methods: {
         handleScroll() {
@@ -243,8 +230,8 @@ const Modal = defineComponent({
         },
 
         /*
-        * Close the Modal if canCancel and call the cancelCallback prop (function).
-        */
+         * Close the Modal if canCancel and call the cancelCallback prop (function).
+         */
         cancel(method: ModalCancellableOption) {
             if (this.cancelOptions.indexOf(method) < 0) return
             this.$emit('cancel', method)
@@ -253,9 +240,9 @@ const Modal = defineComponent({
         },
 
         /*
-        * Call the cancelCallback prop (function).
-        * Emit events, and destroy modal if it's programmatic.
-        */
+         * Call the cancelCallback prop (function).
+         * Emit events, and destroy modal if it's programmatic.
+         */
         close() {
             this.$emit('close')
             this.$emit('update:modelValue', false)
@@ -266,36 +253,36 @@ const Modal = defineComponent({
         },
 
         /*
-        * Keypress event that is bound to the document.
-        */
+         * Keypress event that is bound to the document.
+         */
         keyPress({ key }: KeyboardEvent) {
             if (this.isActive && (key === 'Escape' || key === 'Esc')) this.cancel('escape')
         },
 
         /*
-        * Transition after-enter hook
-        */
+         * Transition after-enter hook
+         */
         afterEnter() {
             this.animating = false
             this.$emit('after-enter')
         },
 
         /*
-        * Transition before-leave hook
-        */
+         * Transition before-leave hook
+         */
         beforeLeave() {
             this.animating = true
         },
 
         /*
-        * Transition after-leave hook
-        */
+         * Transition after-leave hook
+         */
         afterLeave() {
             if (this.destroyOnHide) {
                 this.destroyed = true
             }
             this.$emit('after-leave')
-        }
+        },
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -327,7 +314,7 @@ const Modal = defineComponent({
             document.documentElement.scrollTop = savedScrollTop
             document.body.style.top = ''
         }
-    }
+    },
 })
 
 export type ModalProps = ExtractComponentProps<typeof Modal>

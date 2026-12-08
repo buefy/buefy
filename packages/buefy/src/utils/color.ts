@@ -1,5 +1,5 @@
 export const colorChannels = ['red', 'green', 'blue', 'alpha'] as const
-export type ColorChannel = typeof colorChannels[number]
+export type ColorChannel = (typeof colorChannels)[number]
 
 export type Rgba = {
     [C in ColorChannel]: number
@@ -7,7 +7,7 @@ export type Rgba = {
 export type Rgb = Omit<Rgba, 'alpha'>
 
 export const hslChannels = ['hue', 'saturation', 'lightness'] as const
-export type HslChannel = typeof hslChannels[number]
+export type HslChannel = (typeof hslChannels)[number]
 export type CapitalizedHslChannel = Capitalize<HslChannel>
 
 export type Hsla = {
@@ -166,7 +166,7 @@ export const colorsNammed = {
     wheat: '#f5deb3',
     whitesmoke: '#f5f5f5',
     yellowgreen: '#9acd32',
-    rebeccapurple: '#663399'
+    rebeccapurple: '#663399',
 } as const
 
 export type ColorName = keyof typeof colorsNammed
@@ -302,7 +302,7 @@ class Color {
         const delta = max - min
 
         return delta !== 0
-            ? Math.round(delta / (1 - Math.abs(2 * this.lightness - 1)) * 100) / 100
+            ? Math.round((delta / (1 - Math.abs(2 * this.lightness - 1))) * 100) / 100
             : 0
     }
 
@@ -315,7 +315,7 @@ class Color {
         const [red, green, blue] = Array.from(this.$channels).map((c) => c / 255)
         const [min, max] = [Math.min(red, green, blue), Math.max(red, green, blue)]
 
-        return Math.round((max + min) / 2 * 100) / 100
+        return Math.round(((max + min) / 2) * 100) / 100
     }
 
     setLightness(value: number) {
@@ -333,13 +333,20 @@ class Color {
     toString(type = 'hex') {
         switch (String(type).toLowerCase()) {
             case 'hex':
-                return '#' + colorChannels.slice(0, 3)
-                    .map((channel) => this[channel].toString(16).padStart(2, '0'))
-                    .join('')
+                return (
+                    '#' +
+                    colorChannels
+                        .slice(0, 3)
+                        .map((channel) => this[channel].toString(16).padStart(2, '0'))
+                        .join('')
+                )
             case 'hexa':
-                return '#' + colorChannels
-                    .map((channel) => this[channel].toString(16).padStart(2, '0'))
-                    .join('')
+                return (
+                    '#' +
+                    colorChannels
+                        .map((channel) => this[channel].toString(16).padStart(2, '0'))
+                        .join('')
+                )
             case 'rgb':
                 return `rgb(${this.red}, ${this.green}, ${this.blue})`
             case 'rgba':
@@ -383,18 +390,20 @@ class Color {
                 return Color.parseHex(colorsNammed[args[0].toLowerCase() as ColorName])
             } else if ((match = args[0].match(/^(#|&h|0x)?(([a-f0-9]{3,4}){1,2})$/i)) !== null) {
                 return Color.parseHex(match[2])
-            } else if ((match = args[0].match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*(\d+(?:\.\d+)?|\.\d+))?\s*\)$/i)) !== null) {
+            } else if (
+                (match = args[0].match(
+                    /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*(\d+(?:\.\d+)?|\.\d+))?\s*\)$/i,
+                )) !== null
+            ) {
                 const channels = [
                     match[1],
                     match[2],
                     match[3],
-                    typeof match[5] !== 'undefined'
-                        ? match[5]
-                        : 1
+                    typeof match[5] !== 'undefined' ? match[5] : 1,
                 ]
 
                 return Color.fromRGB(...(channels.map((value) => Number(value)) as ChannelTuple))
-            } else if ((args[0].match(/^(h(sl|wb)a?|lab|color|cmyk)\(/i))) {
+            } else if (args[0].match(/^(h(sl|wb)a?|lab|color|cmyk)\(/i)) {
                 throw new Error('Color expression not implemented yet')
             }
         }
@@ -428,7 +437,8 @@ class Color {
 
         hex = hex.trim().replace(/^(0x|&h|#)/i, '')
         if (hex.length === 3 || hex.length === 4) {
-            hex = hex.split('')
+            hex = hex
+                .split('')
                 .map((c) => c.repeat(2))
                 .join('')
         }
@@ -437,7 +447,8 @@ class Color {
             throw new Error('Incorrect Hex expression length')
         }
 
-        const chans = hex.split(/(..)/)
+        const chans = hex
+            .split(/(..)/)
             .filter((value) => value)
             .map((value) => Number.parseInt(value, 16))
         if (typeof chans[3] === 'number') {
@@ -450,7 +461,7 @@ class Color {
         const color = new Color()
 
         for (let i = 0; i < 4; i++) {
-            color[colorChannels[i]] = (value >> ((channels - i) * 8)) && 0xff
+            color[colorChannels[i]] = value >> ((channels - i) * 8) && 0xff
         }
 
         return color
@@ -481,20 +492,21 @@ class Color {
         alpha = Math.max(0, Math.min(1, alpha))
 
         const c = (1 - Math.abs(2 * lightness - 1)) * saturation
-        const x = c * (1 - Math.abs(hue / 60 % 2 - 1))
+        const x = c * (1 - Math.abs(((hue / 60) % 2) - 1))
         const m = lightness - c / 2
 
-        const [r, g, b] = hue < 60
-            ? [c, x, 0]
-            : hue < 120
-                ? [x, c, 0]
-                : hue < 180
+        const [r, g, b] =
+            hue < 60
+                ? [c, x, 0]
+                : hue < 120
+                  ? [x, c, 0]
+                  : hue < 180
                     ? [0, c, x]
                     : hue < 240
-                        ? [0, x, c]
-                        : hue < 300
-                            ? [x, 0, c]
-                            : [c, 0, x]
+                      ? [0, x, c]
+                      : hue < 300
+                        ? [x, 0, c]
+                        : [c, 0, x]
 
         return Color.fromRGB((r + m) * 255, (g + m) * 255, (b + m) * 255, alpha)
     }

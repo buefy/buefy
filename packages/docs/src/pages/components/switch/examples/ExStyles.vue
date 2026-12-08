@@ -47,8 +47,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BRadio, BSelect, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BRadio, BSelect, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -59,13 +59,13 @@ export default defineComponent({
     },
     data() {
         return {
-            size: "",
+            size: '',
             type: null,
             passiveType: null,
             isRounded: false,
             isOutlined: false,
             leftLabel: false,
-        };
+        }
     },
-});
+})
 </script>

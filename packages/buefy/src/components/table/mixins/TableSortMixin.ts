@@ -8,7 +8,7 @@ import type {
     ModifierKeys,
     TableColumnOrder,
     TableRow,
-    TableSortMixinHost
+    TableSortMixinHost,
 } from '../types'
 
 // Dummy column object that indicates there is no column present.
@@ -17,7 +17,7 @@ const BLANK_COLUMN = {
     tdAttrs: () => ({}),
     getRootClasses: () => [],
     getRootStyle: () => undefined,
-    $slots: {}
+    $slots: {},
 } as const
 
 export default defineComponent({
@@ -25,39 +25,36 @@ export default defineComponent({
         defaultSort: [String, Array<string>],
         defaultSortDirection: {
             type: String,
-            default: 'asc'
+            default: 'asc',
         },
         sortIcon: {
             type: String,
-            default: 'arrow-up'
+            default: 'arrow-up',
         },
         sortIconSize: {
             type: String,
-            default: 'is-small'
+            default: 'is-small',
         },
         sortMultiple: {
             type: Boolean,
-            default: false
+            default: false,
         },
         sortMultipleData: {
             type: Array as PropType<TableColumnOrder[]>,
-            default: () => []
+            default: () => [],
         },
         sortMultipleKey: {
             type: String as PropType<keyof ModifierKeys | null>,
-            default: null
+            default: null,
         },
         backendSorting: Boolean,
-        mobileSortPlaceholder: String
+        mobileSortPlaceholder: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        sort: (
-            _field: string | undefined,
-            _order: 'asc' | 'desc',
-            _event: ModifierKeys | null
-        ) => true,
-        'sorting-priority-removed': (_field: string | undefined) => true
+        sort: (_field: string | undefined, _order: 'asc' | 'desc', _event: ModifierKeys | null) =>
+            true,
+        'sorting-priority-removed': (_field: string | undefined) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -65,7 +62,7 @@ export default defineComponent({
             sortMultipleDataLocal: [] as TableColumnOrder[],
             currentSortColumn: {} as ITableColumn,
             isAsc: true,
-            firstTimeSort: true // Used by first time initSort
+            firstTimeSort: true, // Used by first time initSort
         }
     },
     computed: {
@@ -74,19 +71,19 @@ export default defineComponent({
         },
 
         /*
-        * Check if has any sortable column.
-        */
+         * Check if has any sortable column.
+         */
         hasSortablenewColumns() {
             return (this as unknown as TableSortMixinHost).newColumns.some((column) => {
                 return column.sortable
             })
-        }
+        },
     },
     methods: {
         /*
-        * Return the multi-sort priority entry for a column, if it is part
-        * of the current multi-sort selection.
-        */
+         * Return the multi-sort priority entry for a column, if it is part
+         * of the current multi-sort selection.
+         */
         getMultiSortEntry(column: ITableColumn) {
             return this.sortMultipleDataComputed.find((i) => i.field === column.field)
         },
@@ -101,7 +98,8 @@ export default defineComponent({
                 this.$emit('sorting-priority-removed', column.field)
             } else {
                 this.sortMultipleDataLocal = this.sortMultipleDataLocal.filter(
-                    (priority) => priority.field !== column.field)
+                    (priority) => priority.field !== column.field,
+                )
 
                 if (this.sortMultipleDataLocal.length === 0) {
                     this.resetMultiSorting()
@@ -120,14 +118,14 @@ export default defineComponent({
         },
 
         /*
-        * Sort an array by key without mutating original data.
-        * Call the user sort function if it was passed.
-        */
+         * Sort an array by key without mutating original data.
+         * Call the user sort function if it was passed.
+         */
         sortBy(
             array: TableRow[],
             key: string | undefined,
             fn: CustomSortFunction | undefined,
-            isAsc: boolean
+            isAsc: boolean,
         ) {
             let sorted: typeof array
             // Sorting without mutating original data
@@ -150,16 +148,10 @@ export default defineComponent({
                     if (!isNil(newA) && isNil(newB)) return isAsc ? -1 : 1
                     if (newA === newB) return 0
 
-                    newA = (typeof newA === 'string')
-                        ? newA.toUpperCase()
-                        : newA
-                    newB = (typeof newB === 'string')
-                        ? newB.toUpperCase()
-                        : newB
+                    newA = typeof newA === 'string' ? newA.toUpperCase() : newA
+                    newB = typeof newB === 'string' ? newB.toUpperCase() : newB
 
-                    return isAsc
-                        ? newA > newB ? 1 : -1
-                        : newA > newB ? -1 : 1
+                    return isAsc ? (newA > newB ? 1 : -1) : newA > newB ? -1 : 1
                 })
             }
 
@@ -169,15 +161,16 @@ export default defineComponent({
         sortMultiColumn(column: ITableColumn | TableColumnOrder) {
             this.currentSortColumn = BLANK_COLUMN
             if (!this.backendSorting) {
-                const existingPriority = this.sortMultipleDataLocal.filter((i) =>
-                    i.field === column.field)[0]
+                const existingPriority = this.sortMultipleDataLocal.filter(
+                    (i) => i.field === column.field,
+                )[0]
                 if (existingPriority) {
                     existingPriority.order = existingPriority.order === 'desc' ? 'asc' : 'desc'
                 } else {
                     this.sortMultipleDataLocal.push({
                         field: column.field,
                         order: this.isAsc ? 'asc' : 'desc',
-                        customSort: column.customSort
+                        customSort: column.customSort,
                     })
                 }
                 this.doSortMultiColumn()
@@ -190,14 +183,14 @@ export default defineComponent({
         },
 
         /*
-        * Sort the column.
-        * Toggle current direction on column if it's sortable
-        * and not just updating the prop.
-        */
+         * Sort the column.
+         * Toggle current direction on column if it's sortable
+         * and not just updating the prop.
+         */
         sort(
             column: ITableColumn | null | undefined,
             updatingData: boolean | null = false,
-            event: ModifierKeys | null = null
+            event: ModifierKeys | null = null,
         ) {
             if (!column || !column.sortable) return
             if (
@@ -219,9 +212,10 @@ export default defineComponent({
                 }
 
                 if (!updatingData) {
-                    this.isAsc = toRaw(column) === toRaw(this.currentSortColumn)
-                        ? !this.isAsc
-                        : (this.defaultSortDirection.toLowerCase() !== 'desc')
+                    this.isAsc =
+                        toRaw(column) === toRaw(this.currentSortColumn)
+                            ? !this.isAsc
+                            : this.defaultSortDirection.toLowerCase() !== 'desc'
                 }
                 if (!this.firstTimeSort) {
                     this.$emit('sort', column.field, this.isAsc ? 'asc' : 'desc', event)
@@ -235,17 +229,12 @@ export default defineComponent({
 
         doSortSingleColumn(column: ITableColumn) {
             const host = this as unknown as TableSortMixinHost
-            host.newData = this.sortBy(
-                host.newData,
-                column.field,
-                column.customSort,
-                this.isAsc
-            )
+            host.newData = this.sortBy(host.newData, column.field, column.customSort, this.isAsc)
         },
 
         /*
-        * Initial sorted column based on the default-sort prop.
-        */
+         * Initial sorted column based on the default-sort prop.
+         */
         initSort() {
             if (this.sortMultiple && this.sortMultipleData) {
                 this.sortMultipleData.forEach((column) => {
@@ -267,7 +256,8 @@ export default defineComponent({
                 }
 
                 const sortColumn = (this as unknown as TableSortMixinHost).newColumns.filter(
-                    (column) => (column.field === sortField))[0]
+                    (column) => column.field === sortField,
+                )[0]
                 if (sortColumn) {
                     this.isAsc = sortDirection.toLowerCase() !== 'desc'
                     this.sort(sortColumn, true)
@@ -276,8 +266,8 @@ export default defineComponent({
         },
 
         /*
-        * Call initSort only first time (For example async data).
-        */
+         * Call initSort only first time (For example async data).
+         */
         checkSort() {
             const newColumns = (this as unknown as TableSortMixinHost).newColumns
             if (newColumns.length && this.firstTimeSort) {
@@ -293,6 +283,6 @@ export default defineComponent({
                     }
                 }
             }
-        }
-    }
+        },
+    },
 })

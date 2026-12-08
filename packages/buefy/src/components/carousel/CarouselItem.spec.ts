@@ -11,21 +11,21 @@ type BCarouselItemInstance = InstanceType<typeof BCarouselItem>
 const WrapperComp = defineComponent({
     components: {
         BCarousel,
-        BCarouselItem
+        BCarouselItem,
     },
     props: {
         // to indirectly change BCarousel's animated prop
         animated: {
             type: String,
-            default: 'slide'
-        }
+            default: 'slide',
+        },
     },
     template: `
         <BCarousel ref="carousel" :animated="animated">
             <BCarouselItem value="item1"/>
             <BCarouselItem ref="testItem" value="item2"/>
             <BCarouselItem ref="testItem2" value="item3"/>
-        </BCarousel>`
+        </BCarousel>`,
 })
 
 let wrapper: VueWrapper<BCarouselItemInstance>
@@ -86,7 +86,7 @@ describe('BCarouselItem', () => {
                         <BCarouselItem :order="1" />
                         <BCarouselItem :order="3" />
                     </BCarousel>`,
-                components: { BCarousel, BCarouselItem }
+                components: { BCarousel, BCarouselItem },
             })
             wrapperCarousel = wrapper.findComponent<BCarouselInstance>({ ref: 'carousel' })
             wrapperTestItem = wrapper.findComponent<BCarouselItemInstance>({ ref: 'testItem' })

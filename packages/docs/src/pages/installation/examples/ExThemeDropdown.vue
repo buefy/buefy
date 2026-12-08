@@ -5,8 +5,7 @@
                 <template #trigger="{ active }">
                     <b-button
                         :icon-left="isDark ? 'moon-waning-crescent' : 'white-balance-sunny'"
-                        :icon-right="active ? 'chevron-up' : 'chevron-down'"
-                    >
+                        :icon-right="active ? 'chevron-up' : 'chevron-down'">
                         {{ isDark ? 'Dark' : 'Light' }}
                     </b-button>
                 </template>
@@ -38,7 +37,7 @@ export default defineComponent({
         const stored = localStorage.getItem('theme')
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         return {
-            isDark: stored === 'dark' || (!stored && prefersDark)
+            isDark: stored === 'dark' || (!stored && prefersDark),
         }
     },
     methods: {
@@ -46,7 +45,7 @@ export default defineComponent({
             this.isDark = theme === 'dark'
             localStorage.setItem('theme', theme)
             document.documentElement.setAttribute('data-theme', theme)
-        }
-    }
+        },
+    },
 })
 </script>

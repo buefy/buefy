@@ -10,7 +10,7 @@ describe('BDialog', () => {
     HTMLElement.prototype.focus = vi.fn()
     beforeEach(() => {
         wrapper = shallowMount(BDialog, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
@@ -25,10 +25,12 @@ describe('BDialog', () => {
     })
 
     it('manage default config props values', () => {
-        setOptions(Object.assign(config, {
-            defaultDialogConfirmText: 'foo',
-            defaultDialogCancelText: 'bar'
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultDialogConfirmText: 'foo',
+                defaultDialogCancelText: 'bar',
+            }),
+        )
         wrapper = shallowMount(BDialog)
 
         expect(wrapper.vm.confirmText).toEqual(config.defaultDialogConfirmText)
@@ -75,7 +77,7 @@ describe('BDialog', () => {
                 startLoading()
                 expect(wrapper.vm.isLoading).toBeTruthy()
             }),
-            closeOnConfirm: false
+            closeOnConfirm: false,
         })
         expect(wrapper.vm.isLoading).toBeFalsy()
         wrapper.vm.confirm()
@@ -90,7 +92,7 @@ describe('BDialog', () => {
                 expect(wrapper.vm.isLoading).toBeTruthy()
                 cancelLoading()
             }),
-            closeOnConfirm: false
+            closeOnConfirm: false,
         })
         expect(wrapper.vm.isLoading).toBeFalsy()
         wrapper.vm.confirm()

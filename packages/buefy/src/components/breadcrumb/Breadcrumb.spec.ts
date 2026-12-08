@@ -22,8 +22,8 @@ describe('BBreadcrumb', () => {
     it('should set align to right', () => {
         wrapper = mount(BBreadcrumb, {
             props: {
-                align: 'is-right'
-            }
+                align: 'is-right',
+            },
         })
 
         expect(wrapper.classes()).toContain('is-right')
@@ -32,8 +32,8 @@ describe('BBreadcrumb', () => {
     it('should set separator to arrow', () => {
         wrapper = mount(BBreadcrumb, {
             props: {
-                separator: 'has-arrow-separator'
-            }
+                separator: 'has-arrow-separator',
+            },
         })
 
         expect(wrapper.classes()).toContain('has-arrow-separator')
@@ -42,8 +42,8 @@ describe('BBreadcrumb', () => {
     it('should set size to large', () => {
         wrapper = mount(BBreadcrumb, {
             props: {
-                size: 'is-large'
-            }
+                size: 'is-large',
+            },
         })
 
         expect(wrapper.classes()).toContain('is-large')
@@ -54,8 +54,8 @@ describe('BBreadcrumb', () => {
             props: {
                 align: 'is-left',
                 separator: 'has-dot-separator',
-                size: 'is-medium'
-            }
+                size: 'is-medium',
+            },
         })
 
         expect(wrapper.classes()).toContain('is-left')

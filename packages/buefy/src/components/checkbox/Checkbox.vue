@@ -6,8 +6,7 @@
         :disabled="disabledOrUndefined"
         @click="focus"
         @keydown.prevent.enter="($refs.label as HTMLElement).click()"
-        @keydown.prevent.space="($refs.label as HTMLElement).click()"
-    >
+        @keydown.prevent.space="($refs.label as HTMLElement).click()">
         <!-- Checkbox needs to listen for a space event instead of a just a
              click and enter event so that that using the keyboard spacebar will also
              trigger the checkbox change in the b-table -->
@@ -25,15 +24,13 @@
             :value="nativeValue"
             :true-value="trueValue"
             :false-value="falseValue"
-            :aria-labelledby="ariaLabelledby"
-        >
+            :aria-labelledby="ariaLabelledby" />
         <span class="check" :class="type">
             <svg
                 v-if="isChecked || indeterminate"
                 :viewBox="checkmarkAlias.viewBox || '0 0 1 1'"
                 xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-            >
+                aria-hidden="true">
                 <path fill="currentColor" :d="checkmarkAlias.path" />
             </svg>
         </span>
@@ -55,20 +52,20 @@ export default defineComponent({
         ariaLabelledby: String,
         trueValue: {
             type: [String, Number, Boolean, Function, Object, Array],
-            default: true
+            default: true,
         },
         falseValue: {
             type: [String, Number, Boolean, Function, Object, Array],
-            default: false
+            default: false,
         },
         autocomplete: {
             type: String,
-            default: 'on'
+            default: 'on',
         },
         inputId: {
             type: String,
-            default: ''
-        }
+            default: '',
+        },
     },
     computed: {
         isChecked(): boolean {
@@ -81,7 +78,7 @@ export default defineComponent({
         checkmarkAlias(): SvgIconAlias {
             const key = this.indeterminate ? 'checkboxIndeterminate' : 'checkboxOn'
             return resolveAlias(key) as SvgIconAlias
-        }
-    }
+        },
+    },
 })
 </script>

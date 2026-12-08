@@ -11,11 +11,11 @@ const defaultProps = () => ({
     monthNames: config.defaultMonthNames,
     focused: {
         month: focusedDate.getMonth(),
-        year: focusedDate.getFullYear()
+        year: focusedDate.getFullYear(),
     },
     firstDayOfWeek: config.defaultFirstDayOfWeek,
     unselectableDaysOfWeek: config.defaultUnselectableDaysOfWeek,
-    events: []
+    events: [],
 })
 
 const newDate = (y: number, m: number, d: number) => {
@@ -26,22 +26,34 @@ const newDate = (y: number, m: number, d: number) => {
 
 describe('BDatepickerTable', () => {
     beforeEach(() => {
-        setOptions(Object.assign(config, {
-            defaultFirstDayOfWeek: 0,
-            defaultMonthNames: [
-                'January', 'February', 'March', 'April', 'May', 'June', 'July',
-                'August', 'September', 'October', 'November', 'December'
-            ],
-            defaultDayNames: ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'S'],
-            defaultUnselectableDaysOfWeek: []
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultFirstDayOfWeek: 0,
+                defaultMonthNames: [
+                    'January',
+                    'February',
+                    'March',
+                    'April',
+                    'May',
+                    'June',
+                    'July',
+                    'August',
+                    'September',
+                    'October',
+                    'November',
+                    'December',
+                ],
+                defaultDayNames: ['Su', 'M', 'Tu', 'W', 'Th', 'F', 'S'],
+                defaultUnselectableDaysOfWeek: [],
+            }),
+        )
     })
 
     it('is called', () => {
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
         expect(wrapper.vm).toBeTruthy()
         expect(wrapper.vm.$options.name).toBe('BDatepickerTable')
@@ -52,8 +64,8 @@ describe('BDatepickerTable', () => {
         vi.spyOn(BDatepickerTable.computed!, 'weeksInThisMonth').mockReturnValue([])
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
         expect(wrapper.html()).toMatchSnapshot()
         vi.mocked(BDatepickerTable.computed!.weeksInThisMonth).mockRestore()
@@ -67,10 +79,10 @@ describe('BDatepickerTable', () => {
                 events: [new Date('July 22, 2018 07:22:13'), new Date('July 23, 2018 00:00:00')],
                 focused: {
                     month: 6,
-                    year: 2018
+                    year: 2018,
                 },
-                showWeekNumber: true
-            }
+                showWeekNumber: true,
+            },
         })
         expect(wrapper.vm.eventsInThisWeek(wrapper.vm.weeksInThisMonth[3]).length).toEqual(2)
     })
@@ -78,17 +90,14 @@ describe('BDatepickerTable', () => {
     it('manage events as expected', () => {
         const monthEvent = {
             date: newDate(focusedDate.getFullYear(), focusedDate.getMonth(), 13),
-            type: 'is-primary'
+            type: 'is-primary',
         }
-        const events = [
-            newDate(2020, 3, 3),
-            monthEvent
-        ]
+        const events = [newDate(2020, 3, 3), monthEvent]
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
                 ...defaultProps(),
-                events
-            }
+                events,
+            },
         })
         expect(wrapper.vm.eventsInThisMonth).toEqual([monthEvent])
     })
@@ -96,8 +105,8 @@ describe('BDatepickerTable', () => {
     it('emit input event with selected date as payload when updateSelectedDate is called', () => {
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
         const newDate = new Date()
         wrapper.vm.updateSelectedDate(newDate)
@@ -109,29 +118,29 @@ describe('BDatepickerTable', () => {
         const day = newDate(2019, 7, 7)
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
 
         await wrapper.setProps({
-            minDate: newDate(2019, 7, 17)
+            minDate: newDate(2019, 7, 17),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
-            maxDate: newDate(2019, 7, 1)
+            maxDate: newDate(2019, 7, 1),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
         await wrapper.setProps({
             minDate: null,
             maxDate: null,
-            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)]
+            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
         await wrapper.setProps({
-            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2), day]
+            selectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2), day],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
 
@@ -139,11 +148,11 @@ describe('BDatepickerTable', () => {
             minDate: null,
             maxDate: null,
             selectableDates: null,
-            unselectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)]
+            unselectableDates: [newDate(2019, 7, 1), newDate(2019, 7, 2)],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
         await wrapper.setProps({
-            unselectableDates: [day]
+            unselectableDates: [day],
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
@@ -152,7 +161,7 @@ describe('BDatepickerTable', () => {
             maxDate: null,
             selectableDates: null,
             unselectableDates: null,
-            unselectableDaysOfWeek: [0, 1]
+            unselectableDaysOfWeek: [0, 1],
         })
         expect(wrapper.vm.selectableDate(day)).toBeTruthy()
     })
@@ -160,8 +169,8 @@ describe('BDatepickerTable', () => {
     it('emit focused date', () => {
         const wrapper = shallowMount(BDatepickerTable, {
             props: {
-                ...defaultProps()
-            }
+                ...defaultProps(),
+            },
         })
 
         const [y, m, d] = [2019, 4, 4]
@@ -169,7 +178,7 @@ describe('BDatepickerTable', () => {
         const expected = {
             day: day.getDate(),
             month: day.getMonth(),
-            year: day.getFullYear()
+            year: day.getFullYear(),
         }
 
         wrapper.vm.changeFocus(day)
@@ -186,8 +195,8 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: false
-                }
+                    range: false,
+                },
             })
             expect(wrapper.vm.hoveredDateRange).toEqual([])
         })
@@ -196,12 +205,12 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: true
-                }
+                    range: true,
+                },
             })
             await wrapper.setData({
                 selectedBeginDate,
-                selectedEndDate: threeDaysAfterBeginDate
+                selectedEndDate: threeDaysAfterBeginDate,
             })
             expect(wrapper.vm.hoveredDateRange).toEqual([])
         })
@@ -210,16 +219,16 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: true
-                }
+                    range: true,
+                },
             })
             await wrapper.setData({
                 selectedBeginDate,
-                hoveredEndDate: threeDaysAfterBeginDate
+                hoveredEndDate: threeDaysAfterBeginDate,
             })
             expect(wrapper.vm.hoveredDateRange).toEqual([
                 selectedBeginDate,
-                threeDaysAfterBeginDate
+                threeDaysAfterBeginDate,
             ])
         })
 
@@ -227,16 +236,16 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: true
-                }
+                    range: true,
+                },
             })
             await wrapper.setData({
                 selectedBeginDate,
-                hoveredEndDate: threeDaysBeforeBeginDate
+                hoveredEndDate: threeDaysBeforeBeginDate,
             })
             expect(wrapper.vm.hoveredDateRange).toEqual([
                 threeDaysBeforeBeginDate,
-                selectedBeginDate
+                selectedBeginDate,
             ])
         })
 
@@ -244,16 +253,14 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: true
-                }
+                    range: true,
+                },
             })
             await wrapper.setData({
                 selectedBeginDate,
-                hoveredEndDate: undefined
+                hoveredEndDate: undefined,
             })
-            expect(wrapper.vm.hoveredDateRange).toEqual([
-                selectedBeginDate
-            ])
+            expect(wrapper.vm.hoveredDateRange).toEqual([selectedBeginDate])
         })
 
         it('should mange date range update as expected', async () => {
@@ -262,8 +269,8 @@ describe('BDatepickerTable', () => {
             const wrapper = shallowMount(BDatepickerTable, {
                 props: {
                     ...defaultProps(),
-                    range: true
-                }
+                    range: true,
+                },
             })
 
             wrapper.vm.updateSelectedDate(begin)

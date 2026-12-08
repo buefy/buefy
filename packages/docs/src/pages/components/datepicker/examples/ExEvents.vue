@@ -8,17 +8,16 @@
             v-model="date"
             :events="events"
             :indicators="indicators"
-            :unselectable-dates="unselectableDates"
-        >
+            :unselectable-dates="unselectableDates">
         </b-datepicker>
     </span>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BDatepicker, BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BDatepicker, BField, BSwitch } from 'buefy'
 
-const thisMonth = new Date().getMonth();
+const thisMonth = new Date().getMonth()
 
 export default defineComponent({
     components: {
@@ -28,7 +27,7 @@ export default defineComponent({
     },
     computed: {
         indicators() {
-            return this.bars ? "bars" : "dots";
+            return this.bars ? 'bars' : 'dots'
         },
     },
     data() {
@@ -39,46 +38,46 @@ export default defineComponent({
                 new Date(2017, thisMonth, 6),
                 {
                     date: new Date(2017, thisMonth, 6),
-                    type: "is-info",
+                    type: 'is-info',
                 },
                 {
                     date: new Date(2017, thisMonth, 8),
-                    type: "is-danger",
+                    type: 'is-danger',
                 },
                 {
                     date: new Date(2017, thisMonth, 10),
-                    type: "is-success",
+                    type: 'is-success',
                 },
                 {
                     date: new Date(2017, thisMonth, 10),
-                    type: "is-link",
+                    type: 'is-link',
                 },
                 new Date(2017, thisMonth, 12),
                 {
                     date: new Date(2017, thisMonth, 12),
-                    type: "is-warning",
+                    type: 'is-warning',
                 },
                 {
                     date: new Date(2017, thisMonth, 16),
-                    type: "is-danger",
+                    type: 'is-danger',
                 },
                 new Date(2017, thisMonth, 20),
                 {
                     date: new Date(2017, thisMonth, 29),
-                    type: "is-success",
+                    type: 'is-success',
                 },
                 {
                     date: new Date(2017, thisMonth, 29),
-                    type: "is-warning",
+                    type: 'is-warning',
                 },
                 {
                     date: new Date(2017, thisMonth, 29),
-                    type: "is-info",
+                    type: 'is-info',
                 },
             ],
             unselectableDates: [new Date(2017, thisMonth, 29)],
             bars: false,
-        };
+        }
     },
-});
+})
 </script>

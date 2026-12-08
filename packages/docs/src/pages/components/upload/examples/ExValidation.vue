@@ -5,8 +5,7 @@
             class="file-label"
             accept=".tar.gz"
             required
-            validationMessage="Please select a file"
-        >
+            validationMessage="Please select a file">
             <span class="file-cta">
                 <b-icon class="file-icon" icon="upload"></b-icon>
                 <span class="file-label">Click to upload (Only .tar.gz)</span>
@@ -19,8 +18,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BIcon, BUpload } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BIcon, BUpload } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -31,7 +30,7 @@ export default defineComponent({
     data() {
         return {
             file: null as File | null,
-        };
+        }
     },
-});
+})
 </script>

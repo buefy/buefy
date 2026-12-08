@@ -20,9 +20,9 @@ describe('BPagination', () => {
             global: {
                 stubs: {
                     // to test if <b-icon>s are inserted
-                    'b-pagination-button': false
-                }
-            }
+                    'b-pagination-button': false,
+                },
+            },
         })
         expect(wrapper.html()).toMatchSnapshot()
     })
@@ -53,8 +53,8 @@ describe('BPagination', () => {
     it('should emit change with value of pageCount when calling last', async () => {
         const event = {
             target: {
-                focus: vi.fn()
-            }
+                focus: vi.fn(),
+            },
         }
 
         await wrapper.setProps({ modelValue: 5 })

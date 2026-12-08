@@ -3,7 +3,7 @@ import { h as createElement } from 'vue'
 import type { DefineComponent } from 'vue'
 
 const SKELETON_POSITIONS = ['', 'is-centered', 'is-right']
-type SkeletonPosition = typeof SKELETON_POSITIONS[number]
+type SkeletonPosition = (typeof SKELETON_POSITIONS)[number]
 
 export interface SkeletonProps {
     active: boolean
@@ -23,65 +23,55 @@ const BSkeleton = (props: SkeletonProps) => {
     const width = props.width
     const height = props.height
     for (let i = 0; i < props.count; i++) {
-        items.push(createElement('div', {
-            class: [
-                'b-skeleton-item',
-                { 'is-rounded': props.rounded }
-            ],
-            key: i,
-            style: {
-                height: height === undefined
-                    ? null
-                    : (isNaN(+height) ? height : height + 'px'),
-                width: width === undefined
-                    ? null
-                    : (isNaN(+width) ? width : width + 'px'),
-                borderRadius: props.circle ? '50%' : null
-            }
-        }))
+        items.push(
+            createElement('div', {
+                class: ['b-skeleton-item', { 'is-rounded': props.rounded }],
+                key: i,
+                style: {
+                    height: height === undefined ? null : isNaN(+height) ? height : height + 'px',
+                    width: width === undefined ? null : isNaN(+width) ? width : width + 'px',
+                    borderRadius: props.circle ? '50%' : null,
+                },
+            }),
+        )
     }
     return createElement(
         'div',
         {
-            class: [
-                'b-skeleton',
-                props.size,
-                props.position,
-                { 'is-animated': props.animated }
-            ]
+            class: ['b-skeleton', props.size, props.position, { 'is-animated': props.animated }],
         },
-        items
+        items,
     )
 }
 
 BSkeleton.props = {
     active: {
         type: Boolean,
-        default: true
+        default: true,
     },
     animated: {
         type: Boolean,
-        default: true
+        default: true,
     },
     width: [Number, String],
     height: [Number, String],
     circle: Boolean,
     rounded: {
         type: Boolean,
-        default: true
+        default: true,
     },
     count: {
         type: Number,
-        default: 1
+        default: 1,
     },
     position: {
         type: String,
         default: '',
         validator(value: SkeletonPosition) {
             return SKELETON_POSITIONS.indexOf(value) > -1
-        }
+        },
     },
-    size: String
+    size: String,
 }
 
 /* eslint-disable @typescript-eslint/no-empty-object-type */

@@ -4,7 +4,7 @@ import { merge } from './helpers'
 import { inject, type InjectionKey } from 'vue'
 
 interface ConfigComponent {
-    getOptions(): BuefyConfigOptions,
+    getOptions(): BuefyConfigOptions
     setOptions(options: BuefyConfigOptions): void
 }
 
@@ -20,5 +20,5 @@ export default {
     },
     setOptions(options: BuefyConfigOptions) {
         setOptions(merge(config, options, true))
-    }
+    },
 } as ConfigComponent

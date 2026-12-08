@@ -5,38 +5,35 @@
                 label="Launch image modal"
                 type="is-primary"
                 size="is-medium"
-                @click="launchImageModal"
-            />
+                @click="launchImageModal" />
 
             <b-button
                 label="Launch card modal (component)"
                 type="is-primary"
                 size="is-medium"
-                @click="launchCardModal"
-            />
+                @click="launchCardModal" />
         </div>
     </section>
 </template>
 <script setup>
-import { defineComponent, h } from "vue";
-import { BButton, useModal } from "buefy";
+import { defineComponent, h } from 'vue'
+import { BButton, useModal } from 'buefy'
 
-const Modal = useModal();
+const Modal = useModal()
 
 function launchImageModal() {
-    const vnode = h("p", { class: "image is-4by3" }, [
-        h("img", {
-            src: "https://buefy.org/static/img/placeholder-1280x960.png",
+    const vnode = h('p', { class: 'image is-4by3' }, [
+        h('img', {
+            src: 'https://buefy.org/static/img/placeholder-1280x960.png',
         }),
-    ]);
+    ])
     Modal.open({
         content: [vnode],
-    });
+    })
 }
 
-
 const ModalForm = defineComponent({
-    props: ["email", "password"],
+    props: ['email', 'password'],
     template: `
             <form action="">
                 <div class="modal-card" style="width: auto">
@@ -80,14 +77,14 @@ const ModalForm = defineComponent({
                 </div>
             </form>
         `,
-});
+})
 
 function launchCardModal() {
     Modal.open({
         component: ModalForm,
         hasModalCard: true,
-        customClass: "custom-class custom-class-2",
+        customClass: 'custom-class custom-class-2',
         trapFocus: true,
-    });
+    })
 }
 </script>

@@ -4,12 +4,12 @@ export default defineComponent({
     props: {
         modelValue: {
             type: Boolean,
-            default: true
+            default: true,
         },
         title: String,
         closable: {
             type: Boolean,
-            default: true
+            default: true,
         },
         message: String,
         type: String,
@@ -20,29 +20,29 @@ export default defineComponent({
         iconSize: String,
         autoClose: {
             type: Boolean,
-            default: false
+            default: false,
         },
         duration: {
             type: Number,
-            default: 2000
+            default: 2000,
         },
         progressBar: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         click: () => true,
         close: () => true,
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        'update:modelValue': (value: boolean) => true
+        'update:modelValue': (value: boolean) => true,
     },
     data() {
         return {
             isActive: this.modelValue,
             remainingTime: this.duration / 1000, // in seconds
             newIconSize: this.iconSize || this.size || 'is-large',
-            timer: undefined as ReturnType<typeof setTimeout> | undefined
+            timer: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -65,7 +65,7 @@ export default defineComponent({
                 default:
                     return null
             }
-        }
+        },
     },
     watch: {
         modelValue(value) {
@@ -80,7 +80,7 @@ export default defineComponent({
                     clearTimeout(this.timer)
                 }
             }
-        }
+        },
     },
     methods: {
         /*
@@ -130,9 +130,9 @@ export default defineComponent({
                 this.remainingTime = this.duration / 1000
                 clearInterval(this.$buefy.globalNoticeInterval)
             }, 100)
-        }
+        },
     },
     mounted() {
         this.setAutoClose()
-    }
+    },
 })

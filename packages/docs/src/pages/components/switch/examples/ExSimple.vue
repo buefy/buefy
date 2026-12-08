@@ -9,11 +9,7 @@
             </b-switch>
         </b-field>
         <b-field>
-            <b-switch
-                v-model="isSwitchedCustom"
-                true-value="Yes"
-                false-value="No"
-            >
+            <b-switch v-model="isSwitchedCustom" true-value="Yes" false-value="No">
                 {{ isSwitchedCustom }}
             </b-switch>
         </b-field>
@@ -24,8 +20,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSwitch } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSwitch } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -35,8 +31,8 @@ export default defineComponent({
     data() {
         return {
             isSwitched: false,
-            isSwitchedCustom: "Yes",
-        };
+            isSwitchedCustom: 'Yes',
+        }
     },
-});
+})
 </script>

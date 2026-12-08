@@ -5,21 +5,20 @@
                 label="Launch alert (default)"
                 type="is-primary"
                 size="is-medium"
-                @click="defaultAlert"
-            />
+                @click="defaultAlert" />
         </div>
     </section>
 </template>
 <script setup>
-import { useDialog } from "buefy";
+import { useDialog } from 'buefy'
 
-const Dialog = useDialog();
+const Dialog = useDialog()
 
 function defaultAlert() {
     Dialog.alert({
-        title: "Title Alert",
-        message: "I have a title, a custom button and <b>HTML</b>!",
-        confirmText: "Cool!",
-    });
+        title: 'Title Alert',
+        message: 'I have a title, a custom button and <b>HTML</b>!',
+        confirmText: 'Cool!',
+    })
 }
 </script>

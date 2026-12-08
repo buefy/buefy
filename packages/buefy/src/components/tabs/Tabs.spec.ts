@@ -11,16 +11,16 @@ describe('BTabs', () => {
     beforeEach(() => {
         wrapper = mount(BTabs, {
             props: {
-                modelValue: 'tab1'
+                modelValue: 'tab1',
             },
             slots: {
                 default: `
                     <BTabItem value="tab1"></BTabItem>
-                    <BTabItem value="tab2" :visible="false"></BTabItem>`
+                    <BTabItem value="tab2" :visible="false"></BTabItem>`,
             },
             global: {
-                components: { BTabItem }
-            }
+                components: { BTabItem },
+            },
         })
     })
 
@@ -37,7 +37,7 @@ describe('BTabs', () => {
         await wrapper.setProps({
             expanded: true,
             vertical: true,
-            position: 'is-centered'
+            position: 'is-centered',
         })
         expect(wrapper.vm.mainClasses['is-fullwidth']).toBeTruthy()
         expect(wrapper.vm.mainClasses['is-vertical']).toBeTruthy()
@@ -85,7 +85,7 @@ describe('BTabs', () => {
                     <BTabItem></BTabItem>
                     <BTabItem></BTabItem>
                 </div>`,
-            components: { BTabItem }
+            components: { BTabItem },
         }
 
         wrapper = mount({
@@ -96,15 +96,16 @@ describe('BTabs', () => {
             <test-cmp/>
         </BTabs>`,
             components: {
-                BTabs, testCmp
-            }
+                BTabs,
+                testCmp,
+            },
         }).findComponent(BTabs)
 
         expect(wrapper.vm.items.length).toBe(6)
         expect(wrapper.vm.items.map((i) => i.index)).toEqual([0, 1, 2, 3, 4, 5])
     })
 
-    it('doesn\'t show a tab if value is null', async () => {
+    it("doesn't show a tab if value is null", async () => {
         await wrapper.setProps({ modelValue: null })
 
         expect(wrapper.vm.activeId).toBeNull()
@@ -115,8 +116,8 @@ describe('BTabs', () => {
         wrapper = mount({
             template: '<BTabs model-value="tab1"></BTabs>',
             components: {
-                BTabs
-            }
+                BTabs,
+            },
         }).findComponent(BTabs)
         expect(wrapper.html()).toMatchSnapshot()
     })
@@ -130,7 +131,7 @@ describe('BTabs', () => {
             template: `
                 <BTabs>
                     <BTabItem v-for="t in tabs" :key="t" :value="t" />
-                </BTabs>`
+                </BTabs>`,
         })
 
         const root = mount(WrapperComp)

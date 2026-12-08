@@ -13,8 +13,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BIcon, BUpload } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BIcon, BUpload } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -25,7 +25,7 @@ export default defineComponent({
     data() {
         return {
             file: null as File | null,
-        };
+        }
     },
-});
+})
 </script>

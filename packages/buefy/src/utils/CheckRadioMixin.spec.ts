@@ -9,19 +9,19 @@ describe('CheckRadioMixin', () => {
 
     const component = defineComponent({
         mixins: [CheckRadioMixin],
-        template: '<div class="b-component"></div>'
+        template: '<div class="b-component"></div>',
     })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
         wrapper = shallowMount(component, {
-            attachTo: document.body
+            attachTo: document.body,
         })
     })
 
     it('set value prop', async () => {
         await wrapper.setProps({
-            modelValue: 'test'
+            modelValue: 'test',
         })
         expect(wrapper.vm.newValue).toEqual('test')
     })

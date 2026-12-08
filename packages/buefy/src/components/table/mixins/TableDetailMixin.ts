@@ -8,58 +8,58 @@ export default defineComponent({
         detailed: Boolean,
         showDetailIcon: {
             type: Boolean,
-            default: true
+            default: true,
         },
         detailIcon: {
             type: String,
-            default: 'chevron-right'
+            default: 'chevron-right',
         },
         openedDetailed: {
             type: Array<TableRow>,
-            default: () => []
+            default: () => [],
         },
         hasDetailedVisible: {
             type: Function as PropType<(row: TableRow) => boolean>,
-            default: () => true
+            default: () => true,
         },
         detailKey: {
             type: String,
-            default: ''
+            default: '',
         },
         detailTransition: {
             type: String,
-            default: ''
+            default: '',
         },
         customDetailRow: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'details-close': (_row: TableRow) => true,
         'details-open': (_row: TableRow) => true,
-        'update:openedDetailed': (_rows: TableRow[]) => true
+        'update:openedDetailed': (_rows: TableRow[]) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            visibleDetailRows: this.openedDetailed as TableRow[]
+            visibleDetailRows: this.openedDetailed as TableRow[],
         }
     },
     watch: {
         /*
-        * When the user wants to control the detailed rows via props.
-        * Or wants to open the details of certain row with the router for example.
-        */
+         * When the user wants to control the detailed rows via props.
+         * Or wants to open the details of certain row with the router for example.
+         */
         openedDetailed(expandedRows: TableRow[]) {
             this.visibleDetailRows = expandedRows
-        }
+        },
     },
     methods: {
         /*
-        * Toggle to show/hide details slot
-        */
+         * Toggle to show/hide details slot
+         */
         toggleDetails(obj: TableRow) {
             const found = this.isVisibleDetailRow(obj)
 
@@ -102,21 +102,21 @@ export default defineComponent({
         },
 
         /*
-        * When the detailKey is defined we use the object[detailKey] as index.
-        * If not, use the object reference by default.
-        */
+         * When the detailKey is defined we use the object[detailKey] as index.
+         * If not, use the object reference by default.
+         */
         handleDetailKey(index: TableRow) {
             const key = this.detailKey
-            return !key.length || !index
-                ? index
-                : index[key]
+            return !key.length || !index ? index : index[key]
         },
 
         checkPredefinedDetailedRows() {
             const defaultExpandedRowsDefined = this.openedDetailed.length > 0
             if (defaultExpandedRowsDefined && !this.detailKey.length) {
-                throw new Error('If you set a predefined opened-detailed, you must provide a unique key using the prop "detail-key"')
+                throw new Error(
+                    'If you set a predefined opened-detailed, you must provide a unique key using the prop "detail-key"',
+                )
             }
-        }
-    }
+        },
+    },
 })

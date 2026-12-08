@@ -24,8 +24,8 @@ describe('BButton', () => {
         const click = vi.fn()
         wrapper = shallowMount(BButton, {
             props: {
-                onClick: click
-            }
+                onClick: click,
+            },
         })
         wrapper.find('.button').trigger('click')
         expect(click).toHaveBeenCalledTimes(1)
@@ -34,15 +34,15 @@ describe('BButton', () => {
     it('should show icon', () => {
         wrapper = mount(BButton, {
             props: {
-                iconLeft: 'plus'
-            }
+                iconLeft: 'plus',
+            },
         })
         expect(wrapper.find('.icon').exists()).toBe(true)
     })
 
     it('should be medium', async () => {
         await wrapper.setProps({
-            size: 'is-medium'
+            size: 'is-medium',
         })
         expect(wrapper.classes()).toContain('is-medium')
     })
@@ -51,8 +51,8 @@ describe('BButton', () => {
         wrapper = mount(BButton, {
             propsData: {
                 size: 'is-small',
-                iconLeft: 'plus'
-            }
+                iconLeft: 'plus',
+            },
         })
         expect(wrapper.classes()).toContain('is-small')
         expect(wrapper.find('.icon').exists()).toBe(true)
@@ -62,47 +62,49 @@ describe('BButton', () => {
         wrapper = mount(BButton, {
             propsData: {
                 size: 'is-large',
-                iconLeft: 'plus'
-            }
+                iconLeft: 'plus',
+            },
         })
         expect(wrapper.classes()).toContain('is-large')
         expect(wrapper.find('.icon').exists()).toBe(true)
     })
 
     it('should be rounded when default config set to true', async () => {
-        setOptions(Object.assign(config, {
-            defaultButtonRounded: true
-        }))
+        setOptions(
+            Object.assign(config, {
+                defaultButtonRounded: true,
+            }),
+        )
         await wrapper.setProps({
-            rounded: config.defaultButtonRounded
+            rounded: config.defaultButtonRounded,
         })
         expect(wrapper.classes()).toContain('is-rounded')
     })
 
     it('should set tag to "button" if disabled', async () => {
         await wrapper.setProps({
-            tag: 'a'
+            tag: 'a',
         })
         expect(wrapper.vm.computedTag).toBe('a')
 
         wrapper = shallowMount(BButton, {
             attrs: {
-                disabled: true
-            }
+                disabled: true,
+            },
         })
         expect(wrapper.vm.computedTag).toBe('button')
     })
 
     it('should set type attribute', async () => {
         await wrapper.setProps({
-            nativeType: 'submit'
+            nativeType: 'submit',
         })
         expect((wrapper.element as HTMLButtonElement).type).toBe('submit')
     })
 
     it("shouldn't set type attribute unless the tag is button", async () => {
         await wrapper.setProps({
-            tag: 'a'
+            tag: 'a',
         })
         expect((wrapper.element as HTMLButtonElement).type).toBeFalsy()
     })
@@ -110,7 +112,7 @@ describe('BButton', () => {
     it('should set type attribute if the tag is input', async () => {
         await wrapper.setProps({
             tag: 'input',
-            nativeType: 'submit'
+            nativeType: 'submit',
         })
         expect((wrapper.element as HTMLButtonElement).type).toBe('submit')
     })

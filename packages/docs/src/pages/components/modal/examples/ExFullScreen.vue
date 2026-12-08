@@ -4,33 +4,30 @@
             label="Launch component modal"
             type="is-primary"
             size="is-medium"
-            @click="isComponentModalActive = true"
-        />
+            @click="isComponentModalActive = true" />
 
         <b-modal
             ref="modal"
             v-model="isComponentModalActive"
             has-modal-card
             full-screen
-            :can-cancel="false"
-        >
+            :can-cancel="false">
             <modal-form
                 v-bind="formProps"
-                @close="($refs.modal as BModalInstance).close()"
-            ></modal-form>
+                @close="($refs.modal as BModalInstance).close()"></modal-form>
         </b-modal>
     </section>
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BModal } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BModal } from 'buefy'
 
-type BModalInstance = InstanceType<typeof BModal>;
+type BModalInstance = InstanceType<typeof BModal>
 
 const ModalForm = defineComponent({
-    props: ["email", "password"],
-    emits: ["close"],
+    props: ['email', 'password'],
+    emits: ['close'],
     template: `
             <div class="modal-card" style="width: auto">
                 <header class="modal-card-head">
@@ -68,7 +65,7 @@ const ModalForm = defineComponent({
                 </footer>
             </div>
         `,
-});
+})
 
 export default defineComponent({
     components: {
@@ -80,10 +77,10 @@ export default defineComponent({
         return {
             isComponentModalActive: false,
             formProps: {
-                email: "evan@you.com",
-                password: "testing",
+                email: 'evan@you.com',
+                password: 'testing',
             },
-        };
+        }
     },
-});
+})
 </script>

@@ -1,6 +1,6 @@
 <template>
     <section class="datepicker-table">
-        <div class="datepicker-body" :class="{'has-events':hasEvents}">
+        <div class="datepicker-body" :class="{ 'has-events': hasEvents }">
             <div class="datepicker-months">
                 <template v-for="(date, index) in monthDates" :key="index">
                     <a
@@ -8,8 +8,8 @@
                         v-if="selectableDate(date) && !disabled"
                         :class="[
                             classObject(date),
-                            {'has-event': eventsDateMatch(date)},
-                            indicators
+                            { 'has-event': eventsDateMatch(date) },
+                            indicators,
                         ]"
                         class="datepicker-cell"
                         role="button"
@@ -18,23 +18,17 @@
                         @click.prevent="updateSelectedDate(date)"
                         @mouseenter="setRangeHoverEndDate(date)"
                         @keydown.prevent="manageKeydown($event, date)"
-                        :tabindex="focused!.month === date.getMonth() ? undefined : -1"
-                    >
+                        :tabindex="focused!.month === date.getMonth() ? undefined : -1">
                         {{ monthNames![date.getMonth()] }}
                         <div class="events" v-if="eventsDateMatch(date)">
                             <div
                                 class="event"
                                 :class="event.type"
                                 v-for="(event, evIdx) in eventsDateMatch(date) as DatepickerEvent[]"
-                                :key="evIdx"
-                            />
+                                :key="evIdx" />
                         </div>
                     </a>
-                    <div
-                        v-else
-                        :class="classObject(date)"
-                        class="datepicker-cell"
-                    >
+                    <div v-else :class="classObject(date)" class="datepicker-cell">
                         {{ monthNames![date.getMonth()] }}
                     </div>
                 </template>
@@ -54,7 +48,7 @@ export default defineComponent({
     name: 'BDatepickerMonth',
     props: {
         modelValue: {
-            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>
+            type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>,
         },
         monthNames: [Array<string>, null] as PropType<string[] | null>,
         events: Array<Date | DatepickerEvent>,
@@ -68,14 +62,14 @@ export default defineComponent({
         unselectableDaysOfWeek: [Array<number>, null] as PropType<number[] | null>,
         selectableDates: [Array, Function, null] as PropType<Date[] | DateSelector | null>,
         range: Boolean,
-        multiple: Boolean
+        multiple: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         'change-focus': (_date: Date) => true,
         'range-end': (_date: Date) => true,
         'range-start': (_date: Date) => true,
-        'update:modelValue': (_date: Date | Date[] | undefined) => true
+        'update:modelValue': (_date: Date | Date[] | undefined) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
@@ -83,7 +77,8 @@ export default defineComponent({
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
             hoveredEndDate: undefined as Date | undefined,
-            multipleSelectedDates: this.multiple && this.modelValue ? this.modelValue as Date[] : []
+            multipleSelectedDates:
+                this.multiple && this.modelValue ? (this.modelValue as Date[]) : [],
         }
     },
     computed: {
@@ -92,8 +87,8 @@ export default defineComponent({
         },
 
         /*
-        * Return array of all events in the specified month
-        */
+         * Return array of all events in the specified month
+         */
         eventsInThisYear(): DatepickerEvent[] {
             if (!this.events) return []
 
@@ -106,11 +101,9 @@ export default defineComponent({
                     event = { date: event as Date, type: 'is-primary' }
                 }
                 if (!Object.prototype.hasOwnProperty.call(event, 'type')) {
-                    (event as DatepickerEvent).type = 'is-primary'
+                    ;(event as DatepickerEvent).type = 'is-primary'
                 }
-                if (
-                    (event as DatepickerEvent).date.getFullYear() === this.focused!.year
-                ) {
+                if ((event as DatepickerEvent).date.getFullYear() === this.focused!.year) {
                     yearEvents.push(event as DatepickerEvent)
                 }
             }
@@ -149,7 +142,7 @@ export default defineComponent({
             // On Vue 3, setting a boolean attribute `false` does not remove it,
             // `null` or `undefined` has to be given to remove it.
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         focusedMonth(month) {
@@ -167,20 +160,22 @@ export default defineComponent({
                     cell.focus()
                 }
             }) // $nextTick needed when year is changed
-        }
+        },
     },
     methods: {
         selectMultipleDates(date: Date) {
-            const multipleSelect = this.multipleSelectedDates.filter((selectedDate) =>
-                selectedDate.getDate() === date.getDate() &&
-                selectedDate.getFullYear() === date.getFullYear() &&
-                selectedDate.getMonth() === date.getMonth()
+            const multipleSelect = this.multipleSelectedDates.filter(
+                (selectedDate) =>
+                    selectedDate.getDate() === date.getDate() &&
+                    selectedDate.getFullYear() === date.getFullYear() &&
+                    selectedDate.getMonth() === date.getMonth(),
             )
             if (multipleSelect.length) {
-                this.multipleSelectedDates = this.multipleSelectedDates.filter((selectedDate) =>
-                    selectedDate.getDate() !== date.getDate() ||
-                    selectedDate.getFullYear() !== date.getFullYear() ||
-                    selectedDate.getMonth() !== date.getMonth()
+                this.multipleSelectedDates = this.multipleSelectedDates.filter(
+                    (selectedDate) =>
+                        selectedDate.getDate() !== date.getDate() ||
+                        selectedDate.getFullYear() !== date.getFullYear() ||
+                        selectedDate.getMonth() !== date.getMonth(),
                 )
             } else {
                 this.multipleSelectedDates.push(date)
@@ -211,8 +206,10 @@ export default defineComponent({
                 } else {
                     for (let i = 0; i < this.selectableDates.length; i++) {
                         const enabledDate = this.selectableDates[i]
-                        if (day.getFullYear() === enabledDate.getFullYear() &&
-                            day.getMonth() === enabledDate.getMonth()) {
+                        if (
+                            day.getFullYear() === enabledDate.getFullYear() &&
+                            day.getMonth() === enabledDate.getMonth()
+                        ) {
                             return true
                         } else {
                             validity.push(false)
@@ -229,7 +226,7 @@ export default defineComponent({
                         const disabledDate = this.unselectableDates[i]
                         validity.push(
                             day.getFullYear() !== disabledDate.getFullYear() ||
-                                day.getMonth() !== disabledDate.getMonth()
+                                day.getMonth() !== disabledDate.getMonth(),
                         )
                     }
                 }
@@ -263,80 +260,86 @@ export default defineComponent({
             return monthEvents
         },
         /*
-        * Build classObject for cell using validations
-        */
+         * Build classObject for cell using validations
+         */
         classObject(day: Date) {
             function dateMatch(
                 dateOne: Date,
                 dateTwo: Date | Date[] | null | undefined,
-                multiple?: boolean
+                multiple?: boolean,
             ) {
                 // if either date is null or undefined, return false
                 if (!dateOne || !dateTwo || multiple) {
                     return false
                 }
                 if (Array.isArray(dateTwo)) {
-                    return dateTwo.some((date) => (
-                        dateOne.getFullYear() === date.getFullYear() &&
-                        dateOne.getMonth() === date.getMonth()
-                    ))
+                    return dateTwo.some(
+                        (date) =>
+                            dateOne.getFullYear() === date.getFullYear() &&
+                            dateOne.getMonth() === date.getMonth(),
+                    )
                 }
-                return (dateOne.getFullYear() === dateTwo.getFullYear() &&
-                    dateOne.getMonth() === dateTwo.getMonth())
+                return (
+                    dateOne.getFullYear() === dateTwo.getFullYear() &&
+                    dateOne.getMonth() === dateTwo.getMonth()
+                )
             }
             function dateWithin(
                 dateOne: Date,
                 dates: Date | Date[] | null | undefined,
-                multiple?: boolean
+                multiple?: boolean,
             ) {
-                if (!Array.isArray(dates) || multiple) { return false }
+                if (!Array.isArray(dates) || multiple) {
+                    return false
+                }
 
                 return dateOne > dates[0] && dateOne < dates[1]
             }
             function dateMultipleSelected(dateOne: Date, dates: Date[], multiple: boolean) {
-                if (!Array.isArray(dates) || !multiple) { return false }
-                return dates.some((date) => (
-                    dateOne.getDate() === date.getDate() &&
-                    dateOne.getFullYear() === date.getFullYear() &&
-                    dateOne.getMonth() === date.getMonth()
-                ))
+                if (!Array.isArray(dates) || !multiple) {
+                    return false
+                }
+                return dates.some(
+                    (date) =>
+                        dateOne.getDate() === date.getDate() &&
+                        dateOne.getFullYear() === date.getFullYear() &&
+                        dateOne.getMonth() === date.getMonth(),
+                )
             }
 
             return {
-                'is-selected': dateMatch(day, this.modelValue, this.multiple) ||
-                               dateWithin(day, this.modelValue, this.multiple) ||
-                               dateMultipleSelected(day, this.multipleSelectedDates, this.multiple),
-                'is-first-selected':
-                    dateMatch(
-                        day,
-                        Array.isArray(this.modelValue) ? this.modelValue[0] : undefined,
-                        this.multiple
-                    ),
-                'is-within-selected':
-                    dateWithin(day, this.modelValue, this.multiple),
-                'is-last-selected':
-                    dateMatch(
-                        day,
-                        Array.isArray(this.modelValue) ? this.modelValue[1] : undefined,
-                        this.multiple
-                    ),
+                'is-selected':
+                    dateMatch(day, this.modelValue, this.multiple) ||
+                    dateWithin(day, this.modelValue, this.multiple) ||
+                    dateMultipleSelected(day, this.multipleSelectedDates, this.multiple),
+                'is-first-selected': dateMatch(
+                    day,
+                    Array.isArray(this.modelValue) ? this.modelValue[0] : undefined,
+                    this.multiple,
+                ),
+                'is-within-selected': dateWithin(day, this.modelValue, this.multiple),
+                'is-last-selected': dateMatch(
+                    day,
+                    Array.isArray(this.modelValue) ? this.modelValue[1] : undefined,
+                    this.multiple,
+                ),
                 'is-within-hovered-range':
-                    this.hoveredDateRange && this.hoveredDateRange.length === 2 &&
+                    this.hoveredDateRange &&
+                    this.hoveredDateRange.length === 2 &&
                     (dateMatch(day, this.hoveredDateRange) ||
                         dateWithin(day, this.hoveredDateRange)),
                 'is-first-hovered': dateMatch(
                     day,
-                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[0] : undefined
+                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[0] : undefined,
                 ),
-                'is-within-hovered':
-                    dateWithin(day, this.hoveredDateRange),
+                'is-within-hovered': dateWithin(day, this.hoveredDateRange),
                 'is-last-hovered': dateMatch(
                     day,
-                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined
+                    Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined,
                 ),
                 'is-today': dateMatch(day, this.dateCreator!()),
                 'is-selectable': this.selectableDate(day) && !this.disabled,
-                'is-unselectable': !this.selectableDate(day) || this.disabled
+                'is-unselectable': !this.selectableDate(day) || this.disabled,
             }
         },
 
@@ -375,8 +378,8 @@ export default defineComponent({
         },
 
         /*
-        * Emit input event with selected date as payload for v-model in parent
-        */
+         * Emit input event with selected date as payload for v-model in parent
+         */
         updateSelectedDate(date: Date) {
             if (!this.range && !this.multiple) {
                 this.emitChosenDate(date)
@@ -403,10 +406,10 @@ export default defineComponent({
         },
 
         /*
-        * If both begin and end dates are set, reset the end date and set the begin date.
-        * If only begin date is selected, emit an array of the begin date and the new date.
-        * If not set, only set the begin date.
-        */
+         * If both begin and end dates are set, reset the end date and set the begin date.
+         * If only begin date is selected, emit an array of the begin date and the new date.
+         * If not set, only set the begin date.
+         */
         handleSelectRangeDate(date: Date) {
             if (this.disabled) return
             if (this.selectedBeginDate && this.selectedEndDate) {
@@ -438,7 +441,7 @@ export default defineComponent({
             const nextMonth = month
             nextMonth.setMonth(month.getMonth() + inc)
             this.$emit('change-focus', nextMonth)
-        }
-    }
+        },
+    },
 })
 </script>

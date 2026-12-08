@@ -10,20 +10,20 @@ import {
     computeRootClassesForRow,
     computeRootStyleForRow,
     computeThClasses,
-    computeThStyle
+    computeThStyle,
 } from './tableColumnHelpers'
 import type {
     CustomSearchFunction,
     CustomSortFunction,
     ITableColumn,
     TableColumnHost,
-    TableRow
+    TableRow,
 } from './types'
 
 export default defineComponent({
     name: 'BTableColumn',
     inject: {
-        $table: { name: '$table', default: false }
+        $table: { name: '$table', default: false },
     },
     props: {
         label: String,
@@ -37,7 +37,7 @@ export default defineComponent({
         sortable: Boolean,
         visible: {
             type: Boolean,
-            default: true
+            default: true,
         },
         subheading: [String, Number],
         customSort: Function as PropType<CustomSortFunction>,
@@ -48,17 +48,17 @@ export default defineComponent({
         cellClass: String,
         thAttrs: {
             type: Function as PropType<ITableColumn['thAttrs']>,
-            default: () => ({})
+            default: () => ({}),
         },
         tdAttrs: {
             type: Function as PropType<ITableColumn['tdAttrs']>,
-            default: () => ({})
-        }
+            default: () => ({}),
+        },
     },
     data() {
         return {
             newKey: this.customKey || this.label,
-            _isTableColumn: true
+            _isTableColumn: true,
         }
     },
     computed: {
@@ -92,7 +92,7 @@ export default defineComponent({
          */
         isHeaderUnSelectable() {
             return computeIsHeaderUnselectable(this as unknown as ITableColumn)
-        }
+        },
     },
     methods: {
         getRootClasses(row: TableRow) {
@@ -100,20 +100,20 @@ export default defineComponent({
         },
         getRootStyle(row: TableRow) {
             return computeRootStyleForRow(this as unknown as ITableColumn, row)
-        }
+        },
     },
     created() {
         if (!this.$table) {
             throw new Error('You should wrap bTableColumn on a bTable')
         }
-        (this.$table as TableColumnHost)._registerTableColumn(this)
+        ;(this.$table as TableColumnHost)._registerTableColumn(this)
     },
     beforeUnmount() {
-        (this.$table as TableColumnHost)._unregisterTableColumn(this)
+        ;(this.$table as TableColumnHost)._unregisterTableColumn(this)
     },
     render() {
         // renderless
         return null
-    }
+    },
 })
 </script>

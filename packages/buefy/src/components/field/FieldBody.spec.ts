@@ -8,8 +8,8 @@ describe('BFieldBody', () => {
     it('is called', () => {
         const wrapper = shallowMount(BFieldBody, {
             slots: {
-                default: 'content'
-            }
+                default: 'content',
+            },
         })
         expect(wrapper.vm).toBeTruthy()
         expect(wrapper.vm.$options.name).toBe('BFieldBody')
@@ -18,8 +18,8 @@ describe('BFieldBody', () => {
     it('render correctly', () => {
         const wrapper = shallowMount(BFieldBody, {
             slots: {
-                default: 'content'
-            }
+                default: 'content',
+            },
         })
         expect(wrapper.html()).toMatchSnapshot()
     })
@@ -28,8 +28,8 @@ describe('BFieldBody', () => {
         const text = 'text'
         const wrapper = shallowMount(BFieldBody, {
             slots: {
-                default: text
-            }
+                default: text,
+            },
         })
         expect(wrapper.text()).toBe(text)
     })
@@ -38,13 +38,13 @@ describe('BFieldBody', () => {
         it('should wrap the element in a b-field', () => {
             const wrapper = mount(BFieldBody, {
                 slots: {
-                    default: BInput
+                    default: BInput,
                 },
                 global: {
                     components: {
-                        'b-field': BField
-                    }
-                }
+                        'b-field': BField,
+                    },
+                },
             })
             expect(wrapper.findComponent(BField).exists()).toBe(true)
         })
@@ -53,16 +53,16 @@ describe('BFieldBody', () => {
             const type = 'is-success'
             const wrapper = mount(BFieldBody, {
                 slots: {
-                    default: BInput
+                    default: BInput,
                 },
                 props: {
-                    type
+                    type,
                 },
                 global: {
                     components: {
-                        'b-field': BField
-                    }
-                }
+                        'b-field': BField,
+                    },
+                },
             })
             expect(wrapper.findComponent(BField).find('input').classes()).toContain(type)
         })
@@ -72,17 +72,17 @@ describe('BFieldBody', () => {
             const type = 'is-danger'
             const wrapper = mount(BFieldBody, {
                 slots: {
-                    default: BInput
+                    default: BInput,
                 },
                 props: {
                     type,
-                    message
+                    message,
                 },
                 global: {
                     components: {
-                        'b-field': BField
-                    }
-                }
+                        'b-field': BField,
+                    },
+                },
             })
             expect(wrapper.find('p.help').classes()).toContain(type)
             expect(wrapper.find('p.help').text()).toBe(message)

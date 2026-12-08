@@ -18,8 +18,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSelect } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSelect } from 'buefy'
 
 export default {
     components: {
@@ -29,7 +29,7 @@ export default {
     data() {
         return {
             selectedOptions: [],
-        };
+        }
     },
-};
+}
 </script>

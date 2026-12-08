@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BField, BSwitch } from "buefy";
+import { BField, BSwitch } from 'buefy'
 </script>
 
 <template>

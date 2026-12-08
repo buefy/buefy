@@ -6,11 +6,9 @@ import { registerComponent } from '../../utils/plugins'
 const Plugin = {
     install(Vue: App) {
         registerComponent(Vue, Field)
-    }
+    },
 }
 
 export default Plugin
 
-export {
-    Field as BField
-}
+export { Field as BField }

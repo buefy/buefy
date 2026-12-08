@@ -40,8 +40,8 @@ describe('BNavbar', () => {
     it('should wrap the slots into a wrapper when we set the wrapperClass prop', () => {
         const navBar = mount(BNavbar, {
             props: {
-                wrapperClass: 'container'
-            }
+                wrapperClass: 'container',
+            },
         })
 
         expect(navBar.find('.container').exists()).toBe(true)
@@ -52,13 +52,13 @@ describe('BNavbar', () => {
 
         await wrapper.setProps({
             modelValue: true,
-            closeOnClick: false
+            closeOnClick: false,
         })
         wrapper.vm.closeMenu()
 
         await wrapper.setProps({
             modelValue: true,
-            closeOnClick: true
+            closeOnClick: true,
         })
         wrapper.vm.closeMenu()
 

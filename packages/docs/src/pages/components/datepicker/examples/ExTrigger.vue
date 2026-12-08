@@ -12,8 +12,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BButton, BDatepicker, BField, BInput } from "buefy";
+import { defineComponent } from 'vue'
+import { BButton, BDatepicker, BField, BInput } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -25,12 +25,12 @@ export default defineComponent({
     data() {
         return {
             selected: null as Date | null,
-        };
+        }
     },
     computed: {
         selectedString() {
-            return this.selected ? this.selected.toDateString() : "";
+            return this.selected ? this.selected.toDateString() : ''
         },
     },
-});
+})
 </script>

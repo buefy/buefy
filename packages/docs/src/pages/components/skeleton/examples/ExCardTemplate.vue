@@ -1,11 +1,7 @@
 <template>
     <section>
         <div class="card" aria-id="contentIdForA11y3">
-            <div
-                class="card-header"
-                role="button"
-                aria-controls="contentIdForA11y3"
-            >
+            <div class="card-header" role="button" aria-controls="contentIdForA11y3">
                 <p class="card-header-title">
                     <template v-if="!loading">Component</template>
                     <b-skeleton size="is-large" :active="loading"></b-skeleton>
@@ -14,15 +10,11 @@
             <div class="card-content">
                 <div class="content">
                     <template v-if="!loading">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                        Phasellus nec iaculis mauris.
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus nec
+                        iaculis mauris.
                         <a>#buefy</a>.
                     </template>
-                    <b-skeleton
-                        size="is-large"
-                        :active="loading"
-                        :count="2"
-                    ></b-skeleton>
+                    <b-skeleton size="is-large" :active="loading" :count="2"></b-skeleton>
                 </div>
             </div>
             <footer class="card-footer">
@@ -44,20 +36,20 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BSkeleton } from "buefy";
+import { defineComponent } from 'vue'
+import { BSkeleton } from 'buefy'
 
 export default defineComponent({
     components: { BSkeleton },
     data() {
         return {
             loading: true,
-        };
+        }
     },
     mounted() {
         setInterval(() => {
-            this.loading = !this.loading;
-        }, 3 * 1000);
+            this.loading = !this.loading
+        }, 3 * 1000)
     },
-});
+})
 </script>

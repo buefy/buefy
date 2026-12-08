@@ -2,8 +2,7 @@
     <label
         class="upload control"
         v-bind="rootAttrs"
-        :class="[{'is-expanded' : expanded, 'is-rounded' : rounded}]"
-    >
+        :class="[{ 'is-expanded': expanded, 'is-rounded': rounded }]">
         <template v-if="!dragDrop">
             <slot />
         </template>
@@ -11,19 +10,21 @@
         <div
             v-else
             class="upload-draggable"
-            :class="[type, {
-                'is-loading': loading,
-                'is-disabled': disabled,
-                'is-hovered': dragDropFocus,
-                'is-expanded': expanded,
-            }]"
+            :class="[
+                type,
+                {
+                    'is-loading': loading,
+                    'is-disabled': disabled,
+                    'is-hovered': dragDropFocus,
+                    'is-expanded': expanded,
+                },
+            ]"
             @dragenter.prevent="updateDragDropFocus(true)"
             @dragover.prevent="updateDragDropFocus(true)"
             @dragleave.prevent="updateDragDropFocus(false)"
             @mouseover.prevent="updateDragDropFocus(true)"
             @mouseout.prevent="updateDragDropFocus(false)"
-            @drop.prevent="onFileChange"
-        >
+            @drop.prevent="onFileChange">
             <slot />
         </div>
 
@@ -34,8 +35,7 @@
             :multiple="multiple"
             :accept="accept"
             :disabled="disabledOrUndefined"
-            @change="onFileChange"
-        >
+            @change="onFileChange" />
     </label>
 </template>
 
@@ -55,7 +55,7 @@ const Upload = defineComponent({
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
     props: {
         modelValue: {
-            type: [Object, Function, File, Array] as PropType<File | Array<File> | null>
+            type: [Object, Function, File, Array] as PropType<File | Array<File> | null>,
         },
         multiple: Boolean,
         disabled: Boolean,
@@ -63,55 +63,56 @@ const Upload = defineComponent({
         dragDrop: Boolean,
         type: {
             type: String,
-            default: 'is-primary'
+            default: 'is-primary',
         },
         native: {
             type: Boolean,
-            default: false
+            default: false,
         },
         expanded: {
             type: Boolean,
-            default: false
+            default: false,
         },
         rounded: {
             type: Boolean,
-            default: false
-        }
+            default: false,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         invalid: () => true,
-        'update:modelValue': (newValue: File | Array<File> | null) => true
+        'update:modelValue': (newValue: File | Array<File> | null) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             newValue: this.modelValue,
             dragDropFocus: false,
-            _elementRef: 'input'
+            _elementRef: 'input',
         }
     },
     computed: {
         disabledOrUndefined() {
             return this.disabled || undefined
-        }
+        },
     },
     watch: {
         modelValue(value) {
             this.newValue = value
             if (!value || (Array.isArray(value) && value.length === 0)) {
-                (this.$refs.input as HTMLInputElement).value = ''
+                ;(this.$refs.input as HTMLInputElement).value = ''
             }
             !this.isValid && !this.dragDrop && this.checkHtml5Validity()
-        }
+        },
     },
     methods: {
         onFileChange(event: Event) {
             if (this.disabled || this.loading) return
             if (this.dragDrop) this.updateDragDropFocus(false)
-            const value = (event.target as HTMLInputElement)!.files ??
-                            (event as DragEvent).dataTransfer!.files ??
-                            []
+            const value =
+                (event.target as HTMLInputElement)!.files ??
+                (event as DragEvent).dataTransfer!.files ??
+                []
 
             if (value.length === 0) {
                 if (!this.newValue) return
@@ -152,7 +153,7 @@ const Upload = defineComponent({
             !this.dragDrop && this.checkHtml5Validity()
         },
         clearInput() {
-            (this.$refs.input as HTMLInputElement).value = ''
+            ;(this.$refs.input as HTMLInputElement).value = ''
         },
         updateDragDropFocus(focus: boolean) {
             if (!this.disabled && !this.loading) {
@@ -183,8 +184,8 @@ const Upload = defineComponent({
             }
             if (!valid) this.$emit('invalid')
             return valid
-        }
-    }
+        },
+    },
 })
 
 export type UploadProps = ExtractComponentProps<typeof Upload>

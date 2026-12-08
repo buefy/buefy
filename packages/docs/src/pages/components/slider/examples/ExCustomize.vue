@@ -1,10 +1,7 @@
 <template>
     <section>
         <b-field label="Tooltip type">
-            <b-slider
-                v-model="sliderValue"
-                :tooltip-type="sliderType"
-            ></b-slider>
+            <b-slider v-model="sliderValue" :tooltip-type="sliderType"></b-slider>
         </b-field>
 
         <b-field label="Tooltip Always">
@@ -26,8 +23,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
-import { BField, BSlider } from "buefy";
+import { defineComponent } from 'vue'
+import { BField, BSlider } from 'buefy'
 
 export default defineComponent({
     components: {
@@ -37,17 +34,17 @@ export default defineComponent({
     data() {
         return {
             sliderValue: 0,
-        };
+        }
     },
     computed: {
         sliderType() {
             if (this.sliderValue > 25 && this.sliderValue < 75) {
-                return "is-warning";
+                return 'is-warning'
             } else if (this.sliderValue >= 75) {
-                return "is-success";
+                return 'is-success'
             }
-            return "is-danger";
+            return 'is-danger'
         },
     },
-});
+})
 </script>

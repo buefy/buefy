@@ -47,15 +47,15 @@ describe('BMenuItem', () => {
         const attrs = {
             class: 'fallthrough-class',
             style: 'font-size: 2rem;',
-            id: 'fallthrough-id'
+            id: 'fallthrough-id',
         }
 
         it('should apply class, style, and id to the root <li> element, if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BMenuItem, {
                 attrs,
                 props: {
-                    tag: 'a'
-                }
+                    tag: 'a',
+                },
             })
 
             const root = wrapper.find('li')
@@ -74,8 +74,8 @@ describe('BMenuItem', () => {
                 attrs,
                 props: {
                     tag: 'a',
-                    compatFallthrough: false
-                }
+                    compatFallthrough: false,
+                },
             })
 
             const root = wrapper.find('li')

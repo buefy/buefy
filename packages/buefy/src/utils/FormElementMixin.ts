@@ -2,10 +2,7 @@ import { defineComponent } from 'vue'
 
 import config from '../utils/config'
 import BField from '../components/field/Field.vue'
-import type {
-    FieldMessageProp,
-    FieldTypeProp
-} from '../components/field/Field.vue'
+import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
 
 type BFieldComponent = InstanceType<typeof BField>
 
@@ -37,27 +34,27 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             maxlength: [Number, String],
             useHtml5Validation: {
                 type: Boolean,
-                default: () => config.defaultUseHtml5Validation
+                default: () => config.defaultUseHtml5Validation,
             },
             validationMessage: String,
             locale: {
                 type: [String, Array<string>],
                 default: () => {
                     return config.defaultLocale
-                }
+                },
             },
             statusIcon: {
                 type: Boolean,
                 default: () => {
                     return config.defaultStatusIcon
-                }
-            }
+                },
+            },
         },
         emits: {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             blur: (event?: Event) => true,
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            focus: (event?: Event) => true
+            focus: (event?: Event) => true,
         },
         data() {
             return {
@@ -65,7 +62,7 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
                 isFocused: false,
                 newIconPack: this.iconPack || config.defaultIconPack,
                 // host component must override this
-                _elementRef: ''
+                _elementRef: '',
             }
         },
         computed: {
@@ -118,13 +115,13 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             iconSize() {
                 switch (this.size) {
                     case 'is-small':
-                    case 'is-medium': return this.size
-                    case 'is-large': return this.newIconPack === 'mdi'
-                        ? 'is-medium'
-                        : ''
+                    case 'is-medium':
+                        return this.size
+                    case 'is-large':
+                        return this.newIconPack === 'mdi' ? 'is-medium' : ''
                 }
                 return undefined
-            }
+            },
         },
         methods: {
             /*
@@ -208,13 +205,14 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
                 }
 
                 return this.isValid
-            }
-        }
+            },
+        },
     })
 }
 
-type FormElementMixinDef<T extends ConstraintValidationElement> =
-    ReturnType<typeof buildFormElementMixin<T>>
+type FormElementMixinDef<T extends ConstraintValidationElement> = ReturnType<
+    typeof buildFormElementMixin<T>
+>
 
 const FormElementMixin = buildFormElementMixin<ConstraintValidationElement>()
 
@@ -223,7 +221,7 @@ const FormElementMixin = buildFormElementMixin<ConstraintValidationElement>()
 // full ConstraintValidationElement union. Returns the same singleton mixin,
 // just reinterpreted under a more specific type.
 export function useFormElementMixin<
-    T extends ConstraintValidationElement = ConstraintValidationElement
+    T extends ConstraintValidationElement = ConstraintValidationElement,
 >(): FormElementMixinDef<T> {
     return FormElementMixin as unknown as FormElementMixinDef<T>
 }

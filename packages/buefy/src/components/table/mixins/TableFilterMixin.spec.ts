@@ -13,7 +13,7 @@ function makeColumn(overrides: Partial<ITableColumn> = {}): ITableColumn {
         getRootClasses: () => [],
         getRootStyle: () => undefined,
         $slots: {},
-        ...overrides
+        ...overrides,
     } as ITableColumn
 }
 
@@ -24,36 +24,36 @@ const HostComponent = defineComponent({
     props: {
         data: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
         newColumns: {
             type: Array,
-            default: () => []
+            default: () => [],
         },
         backendPagination: Boolean,
         backendSorting: Boolean,
-        sortMultiple: Boolean
+        sortMultiple: Boolean,
     },
     data() {
         return {
             newData: this.data,
             newDataTotal: this.data.length,
             sortMultipleDataLocal: [] as unknown[],
-            currentSortColumn: {} as ITableColumn
+            currentSortColumn: {} as ITableColumn,
         }
     },
     methods: {
         doSortMultiColumn() {},
-        doSortSingleColumn() {}
+        doSortSingleColumn() {},
     },
-    template: '<div></div>'
+    template: '<div></div>',
 })
 
 describe('TableFilterMixin', () => {
     const data = [
         { id: 1, name: 'Jesse' },
         { id: 2, name: 'João' },
-        { id: 3, name: 'Tina' }
+        { id: 3, name: 'Tina' },
     ]
     const nameColumn = makeColumn({ field: 'name', searchable: true })
     let wrapper: VueWrapper<InstanceType<typeof HostComponent>>
@@ -66,7 +66,7 @@ describe('TableFilterMixin', () => {
         spyOnDoSortMultiColumn = vi.spyOn(HostComponent.methods!, 'doSortMultiColumn')
         spyOnDoSortSingleColumn = vi.spyOn(HostComponent.methods!, 'doSortSingleColumn')
         wrapper = shallowMount(HostComponent, {
-            props: { data, newColumns: [nameColumn] }
+            props: { data, newColumns: [nameColumn] },
         })
     })
 
@@ -165,7 +165,7 @@ describe('TableFilterMixin', () => {
         wrapper.vm.onFiltersEvent(event)
 
         expect(wrapper.emitted('filters-event-change')![0]).toEqual([
-            { event, filters: wrapper.vm.filters }
+            { event, filters: wrapper.vm.filters },
         ])
     })
 })

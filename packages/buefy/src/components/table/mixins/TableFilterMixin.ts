@@ -1,6 +1,10 @@
 import { defineComponent } from 'vue'
 
-import { escapeRegExpChars, getValueByPath, removeDiacriticsFromString } from '../../../utils/helpers'
+import {
+    escapeRegExpChars,
+    getValueByPath,
+    removeDiacriticsFromString,
+} from '../../../utils/helpers'
 import debounce from '../../../utils/debounce'
 import type { TableFilterMixinHost, TableRow } from '../types'
 
@@ -12,37 +16,37 @@ export default defineComponent({
         backendFiltering: Boolean,
         filtersEvent: {
             type: String,
-            default: ''
+            default: '',
         },
-        debounceSearch: Number
+        debounceSearch: Number,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        'filters-change': (_value: Record<string, string | number>) => true
+        'filters-change': (_value: Record<string, string | number>) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
             filters: {} as Record<string, string | number>,
-            debouncedHandleFiltersChange: undefined as FiltersChangeHandler | undefined
+            debouncedHandleFiltersChange: undefined as FiltersChangeHandler | undefined,
         }
     },
     computed: {
         /*
-        * Check if has any searchable column.
-        */
+         * Check if has any searchable column.
+         */
         hasSearchablenewColumns() {
             return (this as unknown as TableFilterMixinHost).newColumns.some((column) => {
                 return column.searchable
             })
-        }
+        },
     },
     watch: {
         debounceSearch: {
             handler(value) {
                 this.debouncedHandleFiltersChange = debounce(this.handleFiltersChange, value)
             },
-            immediate: true
+            immediate: true,
         },
 
         filters: {
@@ -53,8 +57,8 @@ export default defineComponent({
                     this.handleFiltersChange(value)
                 }
             },
-            deep: true
-        }
+            deep: true,
+        },
     },
     methods: {
         onFiltersEvent(event: Event) {
@@ -67,14 +71,16 @@ export default defineComponent({
             if (this.backendFiltering) {
                 this.$emit('filters-change', value)
             } else {
-                host.newData = host.data.filter(
-                    (row) => this.isRowFiltered(row))
+                host.newData = host.data.filter((row) => this.isRowFiltered(row))
                 if (!host.backendPagination) {
                     host.newDataTotal = host.newData.length
                 }
                 if (!host.backendSorting) {
-                    if (host.sortMultiple &&
-                        host.sortMultipleDataLocal && host.sortMultipleDataLocal.length > 0) {
+                    if (
+                        host.sortMultiple &&
+                        host.sortMultipleDataLocal &&
+                        host.sortMultipleDataLocal.length > 0
+                    ) {
                         host.doSortMultiColumn()
                     } else if (Object.keys(host.currentSortColumn).length > 0) {
                         host.doSortSingleColumn(host.currentSortColumn)
@@ -114,6 +120,6 @@ export default defineComponent({
                 }
             }
             return true
-        }
-    }
+        },
+    },
 })

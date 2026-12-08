@@ -6,8 +6,7 @@
                     <li
                         v-if="routes[item]"
                         :key="item"
-                        :class="{ 'is-active': index === breadcrumb!.length - 1 }"
-                    >
+                        :class="{ 'is-active': index === breadcrumb!.length - 1 }">
                         <router-link :to="routes[item].path">
                             {{ routes[item].breadTitle || routes[item].title }}
                         </router-link>
@@ -36,12 +35,12 @@ export default defineComponent({
     props: {
         breadcrumb: Array<string>,
         title: String,
-        subtitle: String
+        subtitle: String,
     },
     data() {
         return {
-            routes
+            routes,
         }
-    }
+    },
 })
 </script>

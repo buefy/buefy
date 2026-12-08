@@ -1,6 +1,3 @@
 {
-    "include": [
-        "packages/buefy/src/**/*",
-        "packages/docs/src/**/*"
-    ]
+    "include": ["packages/buefy/src/**/*", "packages/docs/src/**/*"]
 }
