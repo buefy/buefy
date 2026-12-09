@@ -107,4 +107,52 @@ describe('DialogProgrammatic', () => {
 
         expect(callback).toHaveBeenCalledTimes(1)
     })
+
+    // A leave transition longer than 150 ms (e.g. slide-next) used to be cut short
+    // by the unmount, so after-leave never reached the caller
+    it.each(['onAfterLeave', 'onAfter-leave'])(
+        'unmounts after a longer leave transition and calls %s',
+        async (prop) => {
+            const getComputedStyle = window.getComputedStyle.bind(window)
+            vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+                const style = getComputedStyle(el)
+                if (!(el as Element).classList?.contains('dialog')) return style
+                return Object.assign(Object.create(style), {
+                    transitionDelay: '0s',
+                    transitionDuration: '0.25s',
+                    animationDelay: '0s',
+                    animationDuration: '0s',
+                })
+            })
+            const afterLeave = vi.fn()
+            const dialog = dialogs.confirm({
+                message: 'Sure?',
+                animation: 'slide-next',
+                [prop]: afterLeave,
+            }) as unknown as OpenedDialog
+            await nextTick()
+            vi.advanceTimersByTime(300) // let the enter transition finish
+            await nextTick()
+
+            dialog.close()
+            await nextTick()
+            vi.advanceTimersByTime(200)
+            await nextTick()
+            expect(dialog.$.isUnmounted).toBe(false)
+
+            vi.advanceTimersByTime(100)
+            await nextTick()
+            expect(afterLeave).toHaveBeenCalledTimes(1)
+            expect(dialog.$.isUnmounted).toBe(true)
+        },
+    )
+
+    it('unmounts a dialog closed right after opening', async () => {
+        const dialog = dialogs.alert('Hello') as unknown as OpenedDialog
+        dialog.close()
+        await settle()
+
+        expect(dialog.$.isUnmounted).toBe(true)
+        expect(document.querySelectorAll('.dialog').length).toBe(0)
+    })
 })
