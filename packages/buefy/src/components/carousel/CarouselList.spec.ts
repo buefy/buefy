@@ -231,3 +231,71 @@ describe('BCarouselList', () => {
         expect(wrapper.vm.translation).toBe(-100)
     })
 })
+
+// Regressions for #4414
+describe('BCarouselList press handling', () => {
+    function windowEvent(type: string, props: Record<string, unknown> = {}) {
+        window.dispatchEvent(Object.assign(new Event(type), props))
+    }
+
+    it.each([true, false])(
+        'switches on a short as-indicator click (has-drag: %s)',
+        async (hasDrag) => {
+            const list = shallowMount(BCarouselList, {
+                props: { data, asIndicator: true, hasDrag },
+            })
+            await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
+            await list.findAll('.carousel-slide')[2].trigger('mouseup', { clientX: 204 })
+
+            expect(list.emitted('switch')).toEqual([[2]])
+            list.unmount()
+        },
+    )
+
+    it('ignores an as-indicator long press', async () => {
+        const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
+        try {
+            const list = shallowMount(BCarouselList, { props: { data, asIndicator: true } })
+            await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
+            now.mockReturnValue(4000)
+            await list.findAll('.carousel-slide')[2].trigger('mouseup', { clientX: 200 })
+
+            expect(list.emitted('switch')).toBeUndefined()
+            list.unmount()
+        } finally {
+            now.mockRestore()
+        }
+    })
+
+    it('resets the hold time after a drag', async () => {
+        const list = shallowMount(BCarouselList, { props: { data } })
+        await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
+        windowEvent('mouseup')
+
+        expect(list.vm.hold).toBe(0)
+        list.unmount()
+    })
+
+    it('ends a touch drag on touchcancel', async () => {
+        const list = shallowMount(BCarouselList, { props: { data } })
+        await list.find('.carousel-list').trigger('touchstart', { touches: [{ clientX: 200 }] })
+        windowEvent('touchcancel', { touches: [], changedTouches: [{ clientX: 200 }] })
+
+        expect(list.vm.dragging).toBe(false)
+        list.unmount()
+    })
+
+    it('keeps dragging while another finger is still down', async () => {
+        const list = shallowMount(BCarouselList, { props: { data } })
+        await list.find('.carousel-list').trigger('touchstart', { touches: [{ clientX: 200 }] })
+        windowEvent('touchend', {
+            touches: [{ clientX: 200 }],
+            changedTouches: [{ clientX: 300 }],
+        })
+        expect(list.vm.dragging).toBe(true)
+
+        windowEvent('touchend', { touches: [], changedTouches: [{ clientX: 200 }] })
+        expect(list.vm.dragging).toBe(false)
+        list.unmount()
+    })
+})
