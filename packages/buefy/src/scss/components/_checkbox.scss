@@ -14,6 +14,7 @@ $checkbox-border-width: 2px !default;
 $checkbox-checkmark-color: cv.getVar("primary-invert") !default;
 $checkbox-size: 1.25em !default;
 $checkbox-colors: shared.$form-colors !default;
+$checkbox-no-palette-colors: ("white", "black", "light", "dark");
 
 .#{iv.$class-prefix}b-checkbox {
     @include cv.register-vars(
@@ -38,7 +39,11 @@ $checkbox-colors: shared.$form-colors !default;
                     (
                         "checkbox-active-background-color": #{cv.getVar($name)},
                         "checkbox-border-color": #{cv.getVar($name)},
-                        "checkbox-checkmark-color": #{cv.getVar($name, "", "-100")},
+                        "checkbox-checkmark-color": #{if(
+                                list.index($checkbox-no-palette-colors, $name),
+                                cv.getVar($name, "", "-invert"),
+                                cv.getVar($name, "", "-100")
+                            )},
                     )
                 );
             }
