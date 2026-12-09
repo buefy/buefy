@@ -104,6 +104,8 @@ export default defineComponent({
          */
         setAutoClose() {
             if (this.autoClose) {
+                // replace a pending timeout (e.g. from mounted), so unmount can clear it
+                if (this.timer) clearTimeout(this.timer)
                 this.timer = setTimeout(() => {
                     if (this.isActive) {
                         this.close()

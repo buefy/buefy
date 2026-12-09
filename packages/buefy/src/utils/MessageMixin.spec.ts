@@ -89,6 +89,16 @@ describe('MessageMixin progress timers', () => {
         expect(vi.getTimerCount()).toBe(0)
     })
 
+    it('clears the auto-close timeout when activated after mount', async () => {
+        const message = mountMessage({ autoClose: true, duration: 3000 }, {})
+        // mounted() and the isActive watcher both schedule an auto-close timeout
+        await message.setProps({ modelValue: true })
+        message.unmount()
+        vi.advanceTimersByTime(200)
+
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
     it('stops counting down when the duration is not a whole number of seconds', async () => {
         const message = mountMessage({ progressBar: true, duration: 2500 }, {})
         await message.setProps({ modelValue: true })
