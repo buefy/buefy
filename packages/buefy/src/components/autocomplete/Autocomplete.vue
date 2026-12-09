@@ -436,6 +436,11 @@ export default defineComponent({
             } else if (!newValue && oldValue) {
                 // Changing from true to false - need to clean up _bodyEl
                 if (this.$data._bodyEl) {
+                    // move the dropdown back first, or it is removed with _bodyEl (#4413);
+                    // it is the root's last child, and the body positioning no longer applies
+                    const dropdown = this.$refs.dropdown as Element | undefined
+                    if (dropdown) (this.$el as Element).appendChild(dropdown)
+                    this.style = {}
                     removeElement(this.$data._bodyEl)
                     this.$data._bodyEl = undefined
                 }

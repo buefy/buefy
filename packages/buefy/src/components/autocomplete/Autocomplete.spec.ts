@@ -653,6 +653,24 @@ describe('BAutocomplete', () => {
         wrapper.unmount()
     })
 
+    // Regression for #4413: removing the body container took the dropdown with it
+    it('moves the dropdown back when append-to-body is turned off', async () => {
+        const wrapper = mount(BAutocomplete, {
+            props: { data: ['Angular', 'Vue.js', 'React'], appendToBody: true, openOnFocus: true },
+            attachTo: document.body,
+        })
+        await wrapper.find('input').trigger('focus')
+        const dropdown = wrapper.vm.$refs.dropdown as HTMLElement
+        expect(wrapper.element.contains(dropdown)).toBe(false)
+
+        await wrapper.setProps({ appendToBody: false })
+
+        expect(dropdown.isConnected).toBe(true)
+        expect(dropdown.parentElement).toBe(wrapper.element)
+        expect(dropdown.style.position).toBe('')
+        wrapper.unmount()
+    })
+
     it('navigates correctly with infinite scroll)', async () => {
         interface MovieData {
             title: string
