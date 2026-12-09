@@ -142,3 +142,54 @@ describe('v-trap-focus updates (#4397)', () => {
         expect(keydownOn(removed)).toHaveLength(1)
     })
 })
+
+describe('v-trap-focus edge cases', () => {
+    afterEach(() => {
+        document.body.innerHTML = ''
+    })
+
+    it('keeps trapping after a re-render when used without a value', async () => {
+        // a bare `v-trap-focus` defaults to on, in `updated` as well as on mount
+        const Bare = defineComponent({
+            props: { label: { type: String, default: 'a' } },
+            render() {
+                return h('section', [
+                    withDirectives(
+                        h('div', [
+                            h('button', { class: 'first' }, this.label),
+                            h('button', { class: 'last' }, 'last'),
+                        ]),
+                        [[trapFocus]],
+                    ),
+                ])
+            },
+        })
+        const wrapper = mount(Bare, { attachTo: document.body })
+        await wrapper.setProps({ label: 'b' })
+
+        pressTab(wrapper.find<HTMLElement>('.last').element)
+        expect(document.activeElement).toBe(wrapper.find('.first').element)
+        wrapper.unmount()
+    })
+
+    it('lets Tab through when there are no tabbable elements', () => {
+        // only a programmatically focusable child: nothing to trap, so the key
+        // event must not be cancelled (and must not throw)
+        const NoTabbables = defineComponent({
+            render() {
+                return withDirectives(
+                    h('div', [h('span', { class: 'prog', tabindex: '-1' }, 'x')]),
+                    [[trapFocus, true]],
+                )
+            },
+        })
+        const wrapper = mount(NoTabbables, { attachTo: document.body })
+        const target = wrapper.find<HTMLElement>('.prog').element
+        target.focus()
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+
+        expect(() => target.dispatchEvent(event)).not.toThrow()
+        expect(event.defaultPrevented).toBe(false)
+        wrapper.unmount()
+    })
+})
