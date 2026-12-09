@@ -130,6 +130,7 @@ export default defineComponent({
         },
         /*
          * Stop the progress countdown (e.g. while a notice is paused on hover).
+         * Internal: used by NoticeMixin.pause(), not part of the public API.
          */
         stopDurationProgress() {
             if (this.progressInterval) {

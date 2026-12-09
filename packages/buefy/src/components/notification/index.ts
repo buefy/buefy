@@ -93,8 +93,8 @@ class NotificationProgrammatic {
         if (this.app) {
             copyAppContext(this.app, vueInstance)
         } else {
-            // workaround for an error that
-            // $buefy.globalNoticeInterval is not defined
+            // give the standalone app an empty $buefy global, as code running in it
+            // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
         }
