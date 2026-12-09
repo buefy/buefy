@@ -1016,4 +1016,22 @@ describe('BTable touch listeners', () => {
         expect(removed).toHaveLength(data.length * 3)
         wrapper.unmount()
     })
+
+    it("keeps a column's own touch handler from th-attrs when columns are draggable", async () => {
+        const userTouchStart = vi.fn()
+        const wrapper = shallowMount(BTable, {
+            props: {
+                data,
+                draggableColumn: true,
+                columns: [
+                    { field: 'id', label: 'ID', thAttrs: () => ({ onTouchstart: userTouchStart }) },
+                    { field: 'name', label: 'Name' },
+                ],
+            },
+        })
+
+        await wrapper.find('th').trigger('touchstart')
+        expect(userTouchStart).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+    })
 })

@@ -77,7 +77,7 @@
                         <th
                             v-for="(column, index) in visibleColumns"
                             :key="column.newKey + ':' + index + 'header'"
-                            v-bind="{ ...column.thAttrs(column), ...columnTouchListeners }"
+                            v-bind="withColumnTouchListeners(column.thAttrs(column))"
                             :class="[
                                 column.thClasses,
                                 {
@@ -227,6 +227,7 @@
                         v-for="(row, index) in visibleData"
                         :key="customRowKey ? row[customRowKey] : index">
                         <tr
+                            v-bind="rowTouchListeners(row)"
                             :class="[
                                 rowClass(row, index),
                                 {
@@ -244,8 +245,7 @@
                             @dragend="handleDragEnd($event, row, index)"
                             @drop="handleDrop($event, row, index)"
                             @dragover="handleDragOver($event, row, index)"
-                            @dragleave="handleDragLeave($event, row, index)"
-                            v-bind="rowTouchListeners(row)">
+                            @dragleave="handleDragLeave($event, row, index)">
                             <td v-if="showDetailRowIcon" class="chevron-cell">
                                 <a
                                     v-if="hasDetailedVisible(row)"

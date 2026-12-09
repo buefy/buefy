@@ -1,4 +1,4 @@
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 
 import {
     createAbsoluteElement,
@@ -72,6 +72,15 @@ export default defineComponent({
         },
     },
     methods: {
+        /*
+         * Merge a column's `thAttrs` with the header touch listeners. mergeProps
+         * concatenates handlers, so a user's own touch handler in `thAttrs` still
+         * runs alongside ours instead of being overridden.
+         */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        withColumnTouchListeners(attrs: Record<string, any> | null) {
+            return mergeProps(attrs ?? {}, this.columnTouchListeners)
+        },
         /*
          * Touch listeners for a row, bound only when rows are draggable (#4099).
          */
