@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BSidebar from '@components/sidebar/Sidebar.vue'
@@ -103,5 +103,28 @@ describe('BSidebar', () => {
 
         expect(document.removeEventListener).toBeCalledWith('click', expect.any(Function))
         expect(document.removeEventListener).toBeCalledWith('keyup', expect.any(Function))
+    })
+})
+
+describe('BSidebar scroll lock', () => {
+    afterEach(() => {
+        document.documentElement.className = ''
+    })
+
+    // Regression for #4403: unmounting a closed overlay sidebar removed a scroll
+    // lock it never applied
+    it('keeps is-clipped when a closed overlay sidebar unmounts under an open one', () => {
+        const open = shallowMount(BSidebar, {
+            props: { modelValue: true, overlay: true, scroll: 'clip' },
+        })
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        shallowMount(BSidebar, {
+            props: { modelValue: false, overlay: true, scroll: 'clip' },
+        }).unmount()
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        open.unmount()
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
     })
 })

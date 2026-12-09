@@ -105,9 +105,20 @@ export default defineComponent({
             // toggle body class only on update to handle multiple navbar
             this.setBodyFixedTopClass(isSet)
         },
-        bottomTop(isSet) {
+        fixedBottom(isSet) {
             // toggle body class only on update to handle multiple navbar
             this.setBodyFixedBottomClass(isSet)
+        },
+        spaced() {
+            // re-apply so the spaced body class follows the prop
+            if (this.fixedTop) {
+                this.setBodyFixedTopClass(false)
+                this.setBodyFixedTopClass(true)
+            }
+            if (this.fixedBottom) {
+                this.setBodyFixedBottomClass(false)
+                this.setBodyFixedBottomClass(true)
+            }
         },
     },
     methods: {
@@ -237,12 +248,16 @@ export default defineComponent({
         this.fixedBottom && this.setBodyFixedBottomClass(true)
     },
     beforeUnmount() {
+        // remove both classes for each fixed side; a spaced navbar adds two (#4403).
+        // Independent checks, so a navbar that ended up with both props set (which
+        // throws in its watchers) still cleans up both sides.
         if (this.fixedTop) {
-            const className = this.spaced ? BODY_SPACED_FIXED_TOP_CLASS : BODY_FIXED_TOP_CLASS
-            this.removeBodyClass(className)
-        } else if (this.fixedBottom) {
-            const className = this.spaced ? BODY_SPACED_FIXED_BOTTOM_CLASS : BODY_FIXED_BOTTOM_CLASS
-            this.removeBodyClass(className)
+            this.removeBodyClass(BODY_FIXED_TOP_CLASS)
+            this.removeBodyClass(BODY_SPACED_FIXED_TOP_CLASS)
+        }
+        if (this.fixedBottom) {
+            this.removeBodyClass(BODY_FIXED_BOTTOM_CLASS)
+            this.removeBodyClass(BODY_SPACED_FIXED_BOTTOM_CLASS)
         }
     },
     render() {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbar from '@components/navbar/Navbar.vue'
@@ -74,5 +74,67 @@ describe('BNavbar', () => {
 
         await wrapper.setProps({ fixedTop: false, fixedBottom: true })
         expect(wrapper.vm.setBodyClass).toHaveBeenCalled()
+    })
+})
+
+describe('BNavbar body classes', () => {
+    const bodyClasses = () => Array.from(document.body.classList)
+
+    afterEach(() => {
+        document.body.className = ''
+    })
+
+    // Regression for #4403: a spaced fixed navbar adds two body classes but only
+    // one was removed on unmount
+    it.each([
+        { side: 'fixedTop', classes: ['has-navbar-fixed-top', 'has-spaced-navbar-fixed-top'] },
+        {
+            side: 'fixedBottom',
+            classes: ['has-navbar-fixed-bottom', 'has-spaced-navbar-fixed-bottom'],
+        },
+    ])('removes every body class of a spaced $side navbar on unmount', ({ side, classes }) => {
+        const wrapper = mount(BNavbar, { props: { [side]: true, spaced: true } })
+        expect(bodyClasses()).toEqual(expect.arrayContaining(classes))
+
+        wrapper.unmount()
+        expect(bodyClasses()).toEqual([])
+    })
+
+    it('reacts to fixed-bottom changing after mount', async () => {
+        const wrapper = mount(BNavbar)
+        await wrapper.setProps({ fixedBottom: true })
+        expect(bodyClasses()).toContain('has-navbar-fixed-bottom')
+
+        await wrapper.setProps({ fixedBottom: false })
+        expect(bodyClasses()).not.toContain('has-navbar-fixed-bottom')
+        wrapper.unmount()
+    })
+
+    it('reacts to spaced changing after mount', async () => {
+        const wrapper = mount(BNavbar, { props: { fixedTop: true } })
+        await wrapper.setProps({ spaced: true })
+        expect(bodyClasses()).toContain('has-spaced-navbar-fixed-top')
+
+        await wrapper.setProps({ spaced: false })
+        expect(bodyClasses()).not.toContain('has-spaced-navbar-fixed-top')
+        wrapper.unmount()
+    })
+})
+
+describe('BNavbar invalid fixed-top + fixed-bottom', () => {
+    afterEach(() => {
+        document.body.className = ''
+    })
+
+    it('removes the classes of both sides on unmount', async () => {
+        const wrapper = mount(BNavbar, {
+            props: { fixedBottom: true, spaced: true },
+            global: { config: { errorHandler: () => {} } },
+        })
+        // setting both is invalid and throws in the watcher, but unmount must
+        // still clean up every class that was added
+        await wrapper.setProps({ fixedTop: true })
+        wrapper.unmount()
+        expect(Array.from(document.body.classList)).toEqual([])
     })
 })

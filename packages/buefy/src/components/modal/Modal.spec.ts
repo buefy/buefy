@@ -1,7 +1,7 @@
 import { transformVNodeArgs } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BModal, ModalProgrammatic } from '@components/modal'
 import config, { setOptions } from '@utils/config'
 import type { ModalCancellableOption } from '@utils/config'
@@ -168,5 +168,44 @@ describe('BModal', () => {
             },
         })
         expect(wrapper.find('.modal.is-active').exists()).toBeTruthy()
+    })
+})
+
+describe('BModal scroll lock', () => {
+    // reset before as well: the 'BModal' tests above leave an open modal's
+    // is-clipped on <html>, which would make the first assertions vacuous
+    const resetPageClasses = () => {
+        document.documentElement.className = ''
+        document.body.className = ''
+        document.body.style.top = ''
+    }
+    beforeEach(resetPageClasses)
+    afterEach(resetPageClasses)
+
+    // Regression for #4403: unmounting a closed modal removed the scroll lock that
+    // another, still open modal had applied
+    it('keeps is-clipped when a closed modal unmounts under an open one', () => {
+        const open = shallowMount(BModal, { props: { modelValue: true, scroll: 'clip' } })
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        shallowMount(BModal, { props: { modelValue: false, scroll: 'clip' } }).unmount()
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        open.unmount()
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
+    })
+
+    it('keeps is-noscroll when a closed modal unmounts under an open one (scroll: keep)', () => {
+        const open = shallowMount(BModal, { props: { modelValue: true, scroll: 'keep' } })
+        expect(document.body.classList.contains('is-noscroll')).toBe(true)
+        const top = document.body.style.top
+
+        shallowMount(BModal, { props: { modelValue: false, scroll: 'keep' } }).unmount()
+        expect(document.body.classList.contains('is-noscroll')).toBe(true)
+        expect(document.body.style.top).toBe(top)
+
+        open.unmount()
+        expect(document.body.classList.contains('is-noscroll')).toBe(false)
+        expect(document.body.style.top).toBe('')
     })
 })
