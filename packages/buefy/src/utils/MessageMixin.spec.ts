@@ -4,13 +4,14 @@ import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MessageMixin from '@utils/MessageMixin'
 
+const component = defineComponent({
+    mixins: [MessageMixin],
+    template: '<div class="b-component"></div>',
+})
+
 describe('MessageMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
 
-    const component = defineComponent({
-        mixins: [MessageMixin],
-        template: '<div class="b-component"></div>',
-    })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
@@ -51,11 +52,6 @@ describe('MessageMixin', () => {
 })
 
 describe('MessageMixin progress timers', () => {
-    const component = defineComponent({
-        mixins: [MessageMixin],
-        template: '<div class="b-component"></div>',
-    })
-
     function mountMessage(props: Record<string, unknown>, $buefy?: object) {
         return shallowMount(component, {
             // the progress interval only starts when the message becomes active
