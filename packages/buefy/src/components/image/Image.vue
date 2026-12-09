@@ -36,6 +36,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import config from '../../utils/config'
 import { isWebpSupported } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 // TODO: move to config
 // - BULMA_KNOWN_RATIO
@@ -341,6 +342,8 @@ export default defineComponent({
         }
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (this.lazy && this.observer) {
             this.observer.observe(this.$el)
         }
@@ -350,6 +353,7 @@ export default defineComponent({
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (this.observer) {
             this.observer.disconnect()
         }

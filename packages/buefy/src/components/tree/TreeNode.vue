@@ -100,6 +100,7 @@ import {
     nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export default defineComponent({
     name: 'BTreeNode',
@@ -266,12 +267,15 @@ export default defineComponent({
     },
 
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (this.myKey !== undefined && this.myKey !== null) {
             this.tree.registerNode(this.myKey, this.data)
         }
     },
 
     beforeUnmount() {
+        markUnmounting(this)
         if (this.myKey !== undefined && this.myKey !== null) {
             this.tree.unregisterNode(this.myKey)
         }

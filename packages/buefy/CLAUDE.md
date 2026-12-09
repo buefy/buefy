@@ -52,16 +52,17 @@ export { Button as BButton }
 
 ## Shared utilities (`src/utils/`)
 
-| File                                               | Purpose                        |
-| -------------------------------------------------- | ------------------------------ |
-| `CheckRadioMixin.ts`                               | Shared checkbox/radio behavior |
-| `FormElementMixin.ts`                              | Shared form input behavior     |
-| `MessageMixin.ts` / `NoticeMixin.ts`               | Alert/notification base        |
-| `TabbedMixin.ts` / `TabbedChildMixin.ts`           | Tab container behavior         |
-| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection         |
-| `config.ts`                                        | Global Buefy configuration     |
-| `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                      |
-| `ssr.ts`                                           | SSR guards                     |
+| File                                               | Purpose                                                                    |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| `CheckRadioMixin.ts`                               | Shared checkbox/radio behavior                                             |
+| `FormElementMixin.ts`                              | Shared form input behavior                                                 |
+| `MessageMixin.ts` / `NoticeMixin.ts`               | Alert/notification base                                                    |
+| `TabbedMixin.ts` / `TabbedChildMixin.ts`           | Tab container behavior                                                     |
+| `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection                                                     |
+| `unmountGuard.ts`                                  | Skip `mounted()` setup after `beforeUnmount()` (same-flush unmount, #4402) |
+| `config.ts`                                        | Global Buefy configuration                                                 |
+| `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
+| `ssr.ts`                                           | SSR guards                                                                 |
 
 ## SCSS conventions
 

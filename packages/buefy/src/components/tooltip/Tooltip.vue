@@ -35,6 +35,7 @@ import type { PropType } from 'vue'
 import config from '../../utils/config'
 import type { VueClassAttribute } from '../../utils/config'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export const TOOLTIP_POSITIONS = ['is-auto', 'is-top', 'is-bottom', 'is-left', 'is-right'] as const
 export type TooltipPosition = (typeof TOOLTIP_POSITIONS)[number]
@@ -403,6 +404,8 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (this.appendToBody) {
             this.setupAppendToBody()
         }
@@ -418,6 +421,7 @@ export default defineComponent({
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
             document.removeEventListener('keyup', this.keyPress)
