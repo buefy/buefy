@@ -1,5 +1,9 @@
 <template>
-    <transition :name="animation">
+    <transition
+        :name="animation"
+        @after-enter="afterEnter"
+        @before-leave="beforeLeave"
+        @after-leave="afterLeave">
         <div
             v-if="isActive"
             class="dialog modal is-active"
@@ -167,8 +171,12 @@ const Dialog = defineComponent({
         // second parameter is the dialog instance but typed any
         // because I was not able to figure out how to specify the "self" type here
         confirm: (value: string, dialog: any) => true,
+        'update:modelValue': (active: boolean) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
         close: () => true,
+        // emitted by the transition hooks inherited from BModal
+        'after-enter': () => true,
+        'after-leave': () => true,
     },
     data() {
         const prompt = this.hasInput ? this.inputAttrs.value || '' : ''
@@ -256,6 +264,7 @@ const Dialog = defineComponent({
             }, 150)
             // lets the programmatic API unmount its app on every close path (#4398)
             this.$emit('close')
+            this.$emit('update:modelValue', false)
         },
 
         /*
@@ -285,6 +294,8 @@ const Dialog = defineComponent({
         this.isActive = true
 
         this.$nextTick(() => {
+            // already closed (e.g. close() right after open()): the buttons are gone (#4416)
+            if (!this.isActive) return
             // Handle which element receives focus
             if (this.hasInput) {
                 ;(this.$refs.input as HTMLInputElement).focus()
