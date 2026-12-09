@@ -116,17 +116,22 @@ export default defineComponent({
         setDurationProgress() {
             if (this.progressBar || this.autoClose) {
                 this.stopDurationProgress()
+                // start from a full bar, also when reopened before the close reset ran
+                if (this.progressResetTimer) {
+                    clearTimeout(this.progressResetTimer)
+                    this.progressResetTimer = undefined
+                }
+                this.remainingTime = this.duration / 1000
                 /*
                  * Runs every one second to set the duration passed before
                  * the alert will auto close to show it in the progress bar (Remaining Time)
                  */
                 this.progressInterval = setInterval(() => {
-                    if (this.remainingTime > 0) {
-                        // clamp so durations that aren't whole seconds still reach 0
-                        this.remainingTime = Math.max(0, this.remainingTime - 1)
-                    } else {
-                        this.resetDurationProgress()
-                    }
+                    // clamp so durations that aren't whole seconds still reach 0
+                    this.remainingTime = Math.max(0, this.remainingTime - 1)
+                    // keep the bar empty while still open (no auto-close); it is
+                    // refilled when the message is closed or reopened
+                    if (this.remainingTime === 0) this.stopDurationProgress()
                 }, 1000)
             }
         },
@@ -153,7 +158,12 @@ export default defineComponent({
         },
     },
     mounted() {
-        this.setAutoClose()
+        // the isActive watcher only covers later changes, so start the countdown
+        // here for a message that is open from the start
+        if (this.isActive) {
+            this.setAutoClose()
+            this.setDurationProgress()
+        }
     },
     beforeUnmount() {
         if (this.timer) clearTimeout(this.timer)
