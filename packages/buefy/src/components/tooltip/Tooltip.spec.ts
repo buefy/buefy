@@ -97,3 +97,40 @@ describe('BTooltip', () => {
         bodyWrapper.unmount()
     })
 })
+
+describe('BTooltip timers (#4404)', () => {
+    it('replaces a pending delayed open', () => {
+        vi.useFakeTimers()
+        try {
+            const tooltip = shallowMount(BTooltip, { props: { label: 'tip', delay: 500 } })
+            tooltip.vm.open()
+            tooltip.vm.open()
+
+            expect(vi.getTimerCount()).toBe(1)
+            tooltip.unmount()
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('does not open after being unmounted right after a click', async () => {
+        vi.useFakeTimers()
+        try {
+            const errorHandler = vi.fn()
+            const tooltip = shallowMount(BTooltip, {
+                props: { label: 'tip', position: 'is-auto', triggers: ['click'] },
+                global: { config: { errorHandler } },
+            })
+            tooltip.vm.onClick()
+            tooltip.unmount()
+            await Promise.resolve()
+            await Promise.resolve()
+
+            expect(vi.getTimerCount()).toBe(0)
+            vi.runAllTimers()
+            expect(errorHandler).not.toHaveBeenCalled()
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})

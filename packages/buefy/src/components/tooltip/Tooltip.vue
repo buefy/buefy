@@ -318,6 +318,9 @@ export default defineComponent({
             // if not active, toggle after clickOutside event
             // this fixes toggling programmatic
             this.$nextTick(() => {
+                // unmounted meanwhile: beforeUnmount already cleared the timers (#4404)
+                if (isUnmounting(this)) return
+                clearTimeout(this.timeOutID)
                 this.timeOutID = setTimeout(() => this.open())
             })
         },
@@ -337,6 +340,8 @@ export default defineComponent({
         open() {
             this.dynamicPosition = this.computePosition()
             if (this.delay) {
+                // a repeated open (e.g. hover, then focus) replaces the pending one (#4404)
+                clearTimeout(this.timer)
                 this.timer = setTimeout(() => {
                     this.isActive = true
                     this.timer = undefined

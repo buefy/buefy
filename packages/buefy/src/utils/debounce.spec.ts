@@ -50,3 +50,21 @@ describe('debounce', () => {
         expect(func).toHaveBeenCalledTimes(1)
     })
 })
+
+describe('debounce cancel', () => {
+    it('drops a pending call', () => {
+        vi.useFakeTimers()
+        try {
+            const func = vi.fn()
+            const debouncedFunc = debounce(func, 1000)
+            debouncedFunc()
+            debouncedFunc.cancel()
+            vi.advanceTimersByTime(2000)
+
+            expect(func).not.toHaveBeenCalled()
+            expect(vi.getTimerCount()).toBe(0)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})

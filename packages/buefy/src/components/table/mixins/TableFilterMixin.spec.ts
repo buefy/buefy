@@ -169,3 +169,26 @@ describe('TableFilterMixin', () => {
         ])
     })
 })
+
+describe('TableFilterMixin debounced search (#4404)', () => {
+    it('drops a pending filter change on unmount', async () => {
+        vi.useFakeTimers()
+        try {
+            const host = shallowMount(HostComponent, {
+                props: {
+                    data: [{ id: 1, name: 'Jesse' }],
+                    newColumns: [makeColumn({ field: 'name', searchable: true })],
+                    debounceSearch: 500,
+                },
+            })
+            host.vm.filters = { name: 'J' }
+            await host.vm.$nextTick()
+            expect(vi.getTimerCount()).toBe(1)
+            host.unmount()
+
+            expect(vi.getTimerCount()).toBe(0)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})

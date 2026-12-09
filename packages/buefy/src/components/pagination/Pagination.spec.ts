@@ -92,3 +92,20 @@ describe('BPagination', () => {
         expect(wrapper.vm.pagesInRange).toBeUndefined()
     })
 })
+
+describe('BPagination debounced page input (#4404)', () => {
+    it('drops a pending page change on unmount', () => {
+        vi.useFakeTimers()
+        try {
+            const pagination = shallowMount(BPagination, {
+                props: { total: 100, perPage: 10, debouncePageInput: 500 },
+            })
+            pagination.vm.handleOnInputDebounce({ target: { value: '3' } } as unknown as Event)
+            pagination.unmount()
+
+            expect(vi.getTimerCount()).toBe(0)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})
