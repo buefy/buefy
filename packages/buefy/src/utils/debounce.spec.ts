@@ -68,3 +68,22 @@ describe('debounce cancel', () => {
         }
     })
 })
+
+describe('debounce flush', () => {
+    it('runs a pending call right away, once', () => {
+        vi.useFakeTimers()
+        try {
+            const func = vi.fn()
+            const debouncedFunc = debounce(func, 1000)
+            debouncedFunc('a')
+            debouncedFunc.flush()
+            expect(func).toHaveBeenCalledExactlyOnceWith('a')
+
+            vi.advanceTimersByTime(2000)
+            debouncedFunc.flush()
+            expect(func).toHaveBeenCalledTimes(1)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})

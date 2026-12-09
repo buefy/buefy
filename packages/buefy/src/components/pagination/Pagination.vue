@@ -157,7 +157,7 @@ export default defineComponent({
         return {
             inputValue: this.modelValue,
             debounceHandlePageInput: undefined as
-                (((event: Event) => void) & { cancel(): void }) | undefined,
+                (((event: Event) => void) & { cancel(): void; flush(): void }) | undefined,
         }
     },
     emits: {
@@ -282,7 +282,8 @@ export default defineComponent({
 
         debouncePageInput: {
             handler(value) {
-                this.debounceHandlePageInput?.cancel()
+                // apply a pending page change now rather than dropping it
+                this.debounceHandlePageInput?.flush()
                 this.debounceHandlePageInput = debounce(this.handleOnInputPageChange, value)
             },
             immediate: true,

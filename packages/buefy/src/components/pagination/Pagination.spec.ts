@@ -109,3 +109,23 @@ describe('BPagination debounced page input (#4404)', () => {
         }
     })
 })
+
+describe('BPagination debounce-page-input change', () => {
+    it('applies a pending page change when the delay changes', async () => {
+        vi.useFakeTimers()
+        try {
+            const pagination = shallowMount(BPagination, {
+                props: { total: 100, perPage: 10, debouncePageInput: 500 },
+            })
+            pagination.vm.handleOnInputValue({
+                target: { value: '3', focus: vi.fn() },
+            } as unknown as Event)
+            await pagination.setProps({ debouncePageInput: 0 })
+
+            expect(pagination.emitted('update:modelValue')).toEqual([[3]])
+            pagination.unmount()
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+})

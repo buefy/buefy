@@ -29,7 +29,7 @@ export default defineComponent({
         return {
             filters: {} as Record<string, string | number>,
             debouncedHandleFiltersChange: undefined as
-                (FiltersChangeHandler & { cancel(): void }) | undefined,
+                (FiltersChangeHandler & { cancel(): void; flush(): void }) | undefined,
         }
     },
     computed: {
@@ -45,7 +45,8 @@ export default defineComponent({
     watch: {
         debounceSearch: {
             handler(value) {
-                this.debouncedHandleFiltersChange?.cancel()
+                // apply a pending search now rather than dropping it
+                this.debouncedHandleFiltersChange?.flush()
                 this.debouncedHandleFiltersChange = debounce(this.handleFiltersChange, value)
             },
             immediate: true,
