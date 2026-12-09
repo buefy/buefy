@@ -925,3 +925,113 @@ describe('BTable', () => {
         })
     })
 })
+
+describe('BTable touch listeners', () => {
+    const columns = [
+        { field: 'id', label: 'ID' },
+        { field: 'name', label: 'Name' },
+    ]
+    const data = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}` }))
+
+    type Registration = { tag: string; type: string; passive: boolean }
+    let registrations: Registration[]
+
+    beforeEach(() => {
+        registrations = []
+        const add = HTMLElement.prototype.addEventListener
+        vi.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation(function (
+            this: HTMLElement,
+            type: string,
+            listener: EventListenerOrEventListenerObject,
+            options?: boolean | AddEventListenerOptions,
+        ) {
+            // ignore the listeners @vue/test-utils adds to its mount root
+            if (type.startsWith('touch') && (this.tagName === 'TH' || this.tagName === 'TR')) {
+                registrations.push({
+                    tag: this.tagName,
+                    type,
+                    passive: typeof options === 'object' && !!options.passive,
+                })
+            }
+            return add.call(this, type, listener, options)
+        })
+    })
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    // Regression for #4099: every <th> and <tr> got non-passive touch listeners
+    // even when the table isn't draggable
+    it('adds no touch listeners when neither rows nor columns are draggable', () => {
+        const wrapper = shallowMount(BTable, { props: { columns, data } })
+        expect(registrations).toEqual([])
+        wrapper.unmount()
+    })
+
+    it('adds row touch listeners, passive except touchstart, when draggable', () => {
+        const wrapper = shallowMount(BTable, { props: { columns, data, draggable: true } })
+        const rows = registrations.filter((r) => r.tag === 'TR')
+        expect(rows.filter((r) => r.type === 'touchstart' && !r.passive)).toHaveLength(data.length)
+        expect(rows.filter((r) => r.type === 'touchmove' && r.passive)).toHaveLength(data.length)
+        expect(rows.filter((r) => r.type === 'touchend' && r.passive)).toHaveLength(data.length)
+        expect(registrations.filter((r) => r.tag === 'TH')).toEqual([])
+        wrapper.unmount()
+    })
+
+    it('adds column touch listeners, passive except touchstart, when draggable-column', () => {
+        const wrapper = shallowMount(BTable, { props: { columns, data, draggableColumn: true } })
+        const headers = registrations.filter((r) => r.tag === 'TH')
+        expect(headers.filter((r) => r.type === 'touchstart' && !r.passive)).toHaveLength(
+            columns.length,
+        )
+        expect(headers.filter((r) => r.type === 'touchmove' && r.passive)).toHaveLength(
+            columns.length,
+        )
+        expect(headers.filter((r) => r.type === 'touchend' && r.passive)).toHaveLength(
+            columns.length,
+        )
+        expect(registrations.filter((r) => r.tag === 'TR')).toEqual([])
+        wrapper.unmount()
+    })
+
+    it('adds and removes row touch listeners when draggable is toggled', async () => {
+        const wrapper = shallowMount(BTable, { props: { columns, data } })
+        const removed: string[] = []
+        const remove = HTMLElement.prototype.removeEventListener
+        vi.spyOn(HTMLElement.prototype, 'removeEventListener').mockImplementation(function (
+            this: HTMLElement,
+            type: string,
+            listener: EventListenerOrEventListenerObject,
+            options?: boolean | EventListenerOptions,
+        ) {
+            if (type.startsWith('touch') && this.tagName === 'TR') removed.push(type)
+            return remove.call(this, type, listener, options)
+        })
+
+        await wrapper.setProps({ draggable: true })
+        expect(registrations.filter((r) => r.tag === 'TR')).toHaveLength(data.length * 3)
+
+        await wrapper.setProps({ draggable: false })
+        expect(removed).toHaveLength(data.length * 3)
+        wrapper.unmount()
+    })
+
+    it("keeps a column's own touch handler from th-attrs when columns are draggable", async () => {
+        const userTouchStart = vi.fn()
+        const wrapper = shallowMount(BTable, {
+            props: {
+                data,
+                draggableColumn: true,
+                columns: [
+                    { field: 'id', label: 'ID', thAttrs: () => ({ onTouchstart: userTouchStart }) },
+                    { field: 'name', label: 'Name' },
+                ],
+            },
+        })
+
+        await wrapper.find('th').trigger('touchstart')
+        expect(userTouchStart).toHaveBeenCalledTimes(1)
+        wrapper.unmount()
+    })
+})

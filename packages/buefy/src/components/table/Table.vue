@@ -77,7 +77,7 @@
                         <th
                             v-for="(column, index) in visibleColumns"
                             :key="column.newKey + ':' + index + 'header'"
-                            v-bind="column.thAttrs(column)"
+                            v-bind="withColumnTouchListeners(column.thAttrs(column))"
                             :class="[
                                 column.thClasses,
                                 {
@@ -92,10 +92,7 @@
                             @dragend="handleColumnDragEnd($event, column, index)"
                             @drop="handleColumnDrop($event, column, index)"
                             @dragover="handleColumnDragOver($event, column, index)"
-                            @dragleave="handleColumnDragLeave($event, column, index)"
-                            @touchstart="handleColumnTouchStart($event)"
-                            @touchmove="handleColumnTouchMove($event)"
-                            @touchend="handleColumnTouchEnd($event)">
+                            @dragleave="handleColumnDragLeave($event, column, index)">
                             <div
                                 class="th-wrap is-relative"
                                 :class="{
@@ -230,6 +227,7 @@
                         v-for="(row, index) in visibleData"
                         :key="customRowKey ? row[customRowKey] : index">
                         <tr
+                            v-bind="rowTouchListeners(row)"
                             :class="[
                                 rowClass(row, index),
                                 {
@@ -247,10 +245,7 @@
                             @dragend="handleDragEnd($event, row, index)"
                             @drop="handleDrop($event, row, index)"
                             @dragover="handleDragOver($event, row, index)"
-                            @dragleave="handleDragLeave($event, row, index)"
-                            @touchstart="handleTouchStart($event, row)"
-                            @touchmove="handleTouchMove($event)"
-                            @touchend="handleTouchEnd($event)">
+                            @dragleave="handleDragLeave($event, row, index)">
                             <td v-if="showDetailRowIcon" class="chevron-cell">
                                 <a
                                     v-if="hasDetailedVisible(row)"
