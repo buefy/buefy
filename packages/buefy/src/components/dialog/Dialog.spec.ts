@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BDialog from '@components/dialog/Dialog.vue'
@@ -106,5 +106,46 @@ describe('BDialog', () => {
         expect(wrapper.vm.isActive).toBeTruthy()
         expect(wrapper.vm.confirmCallback).toHaveBeenCalled()
         expect(wrapper.emitted<string[]>().confirm[0][0]).toEqual('')
+    })
+})
+
+describe('BDialog lifecycle (#4416)', () => {
+    it('does not throw when closed right after opening', async () => {
+        // the focus callback runs in $nextTick, so a throw there is an unhandled
+        // rejection rather than something Vue's errorHandler sees
+        const onRejection = vi.fn()
+        process.on('unhandledRejection', onRejection)
+        try {
+            const dialog = shallowMount(BDialog)
+            // before the focus callback runs on the next tick
+            dialog.vm.close()
+            await flushPromises()
+            await new Promise((resolve) => setTimeout(resolve))
+
+            expect(onRejection).not.toHaveBeenCalled()
+            dialog.unmount()
+        } finally {
+            process.off('unhandledRejection', onRejection)
+        }
+    })
+
+    it('emits update:modelValue when closed', () => {
+        const dialog = shallowMount(BDialog)
+        dialog.vm.close()
+
+        expect(dialog.emitted('update:modelValue')).toEqual([[false]])
+        dialog.unmount()
+    })
+
+    it('emits after-enter and after-leave', async () => {
+        const dialog = mount(BDialog, {
+            attachTo: document.body,
+            global: { stubs: { transition: false } },
+        })
+        await vi.waitFor(() => expect(dialog.emitted('after-enter')).toHaveLength(1))
+
+        dialog.vm.close()
+        await vi.waitFor(() => expect(dialog.emitted('after-leave')).toHaveLength(1))
+        dialog.unmount()
     })
 })

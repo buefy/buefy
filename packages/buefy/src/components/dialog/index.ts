@@ -45,6 +45,14 @@ function open(propsData: DialogProps, app?: App) {
         const container = document.createElement('div')
         // unmount only once, even if the dialog is closed more than once
         let closed = false
+        let unmounted = false
+        let fallback: ReturnType<typeof setTimeout> | undefined
+        const unmount = () => {
+            if (unmounted) return
+            unmounted = true
+            clearTimeout(fallback)
+            vueInstance.unmount()
+        }
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -92,12 +100,26 @@ function open(propsData: DialogProps, app?: App) {
                             }
                         },
                         // Dialog emits "close" on every close path (confirm, alert OK,
-                        // cancel and close()); unmount once its 150 ms leave transition
-                        // and element removal are done (#4398)
+                        // cancel and close()); unmount once its leave transition is
+                        // done, so "after-leave" still reaches the caller (#4398)
                         onClose: () => {
                             if (closed) return
                             closed = true
-                            setTimeout(() => vueInstance.unmount(), 150)
+                            const dialog = getComponentFromVNode(this.dialogVNode)
+                            // Never rendered (closed right after opening): no leave
+                            // transition runs, so there is no after-leave to wait for.
+                            // Otherwise this is only a safety net.
+                            const rendered = dialog?.$el instanceof Element
+                            fallback = setTimeout(unmount, rendered ? 1000 : 150)
+                        },
+                        // emit() looks this key up first, so it also calls a caller's
+                        // onAfterLeave, which it would otherwise shadow
+                        'onAfter-leave': () => {
+                            const userHandler =
+                                propsData['onAfter-leave'] ??
+                                (propsData as { onAfterLeave?: () => void }).onAfterLeave
+                            userHandler?.()
+                            unmount()
                         },
                         confirmCallback: (value: string, dialog: DialogInstance) => {
                             if (propsData.onConfirm != null) {
