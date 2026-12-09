@@ -20,7 +20,10 @@ const findFocusable = (element: Element | null | undefined, programmatic = false
                                      *[contenteditable]`)
 }
 
-let onKeyDown: (event: KeyboardEvent) => void
+// One handler per element, so each element removes its own handler on unmount.
+// A single module-level variable used to pin the most recently mounted element
+// (retaining it after unmount) and made earlier elements remove the wrong handler (#3846).
+const handlers = new WeakMap<HTMLElement, (event: KeyboardEvent) => void>()
 
 const beforeMount = (el: HTMLElement, { value = true }) => {
     if (value) {
@@ -28,7 +31,7 @@ const beforeMount = (el: HTMLElement, { value = true }) => {
         let focusableProg = findFocusable(el, true)
 
         if (focusable && focusable.length > 0) {
-            onKeyDown = (event) => {
+            const onKeyDown = (event: KeyboardEvent) => {
                 // Need to get focusable each time since it can change between key events
                 // ex. changing month in a datepicker
                 focusable = findFocusable(el)!
@@ -50,12 +53,17 @@ const beforeMount = (el: HTMLElement, { value = true }) => {
                 }
             }
             el.addEventListener('keydown', onKeyDown)
+            handlers.set(el, onKeyDown)
         }
     }
 }
 
 const unmounted = (el: HTMLElement) => {
-    el.removeEventListener('keydown', onKeyDown)
+    const onKeyDown = handlers.get(el)
+    if (onKeyDown) {
+        el.removeEventListener('keydown', onKeyDown)
+        handlers.delete(el)
+    }
 }
 
 const directive: Directive<HTMLElement, boolean | undefined> = {
