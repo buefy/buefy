@@ -3,15 +3,38 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, withDirectives } from 'vue'
 import trapFocus from './trapFocus'
 
+// A `.trapped` div with v-trap-focus, holding a `.first` and a `.last` button
 const Trapped = defineComponent({
+    props: {
+        // the directive value
+        on: { type: Boolean, default: true },
+        // use a bare `v-trap-focus` (no value) instead
+        bare: Boolean,
+        // false renders a placeholder instead of the buttons
+        show: { type: Boolean, default: true },
+        // false renders only a programmatically focusable (tabindex -1) child
+        tabbable: { type: Boolean, default: true },
+        label: { type: String, default: 'first' },
+    },
     render() {
-        return withDirectives(
-            h('div', [
-                h('button', { class: 'first' }, 'first'),
+        let children
+        if (!this.tabbable) {
+            children = [h('span', { class: 'prog', tabindex: '-1' }, 'x')]
+        } else if (this.show) {
+            children = [
+                h('button', { class: 'first' }, this.label),
                 h('button', { class: 'last' }, 'last'),
+            ]
+        } else {
+            children = [h('span', 'loading')]
+        }
+        // wrapped in a <section> so the trapped <div> is not the mount root,
+        // which @vue/test-utils decorates with its own listeners
+        return h('section', [
+            withDirectives(h('div', { class: 'trapped' }, children), [
+                this.bare ? [trapFocus] : [trapFocus, this.on],
             ]),
-            [[trapFocus, true]],
-        )
+        ])
     },
 })
 
@@ -66,32 +89,6 @@ describe('v-trap-focus', () => {
 })
 
 describe('v-trap-focus updates (#4397)', () => {
-    const Host = defineComponent({
-        props: {
-            on: { type: Boolean, default: true },
-            show: { type: Boolean, default: true },
-        },
-        render() {
-            // wrapped in a <section> so the trapped <div> is not the mount root,
-            // which @vue/test-utils decorates with its own listeners
-            return h('section', [
-                withDirectives(
-                    h(
-                        'div',
-                        { class: 'trapped' },
-                        this.show
-                            ? [
-                                  h('button', { class: 'first' }, 'first'),
-                                  h('button', { class: 'last' }, 'last'),
-                              ]
-                            : [h('span', 'loading')],
-                    ),
-                    [[trapFocus, this.on]],
-                ),
-            ])
-        },
-    })
-
     function tabFromLast(wrapper: ReturnType<typeof mount>) {
         const last = wrapper.find<HTMLElement>('.last').element
         pressTab(last)
@@ -104,21 +101,21 @@ describe('v-trap-focus updates (#4397)', () => {
     })
 
     it('starts trapping when the value changes from false to true', async () => {
-        const wrapper = mount(Host, { attachTo: document.body, props: { on: false } })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { on: false } })
         await wrapper.setProps({ on: true })
         expect(tabFromLast(wrapper)).toBe(wrapper.find('.first').element)
         wrapper.unmount()
     })
 
     it('stops trapping when the value changes from true to false', async () => {
-        const wrapper = mount(Host, { attachTo: document.body, props: { on: true } })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { on: true } })
         await wrapper.setProps({ on: false })
         expect(tabFromLast(wrapper)).toBe(wrapper.find('.last').element)
         wrapper.unmount()
     })
 
     it('traps focusable content rendered after mount', async () => {
-        const wrapper = mount(Host, { attachTo: document.body, props: { show: false } })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { show: false } })
         await wrapper.setProps({ show: true })
         expect(tabFromLast(wrapper)).toBe(wrapper.find('.first').element)
         wrapper.unmount()
@@ -127,7 +124,7 @@ describe('v-trap-focus updates (#4397)', () => {
     it('adds the keydown handler only once across re-renders and removes it on unmount', async () => {
         const added = vi.spyOn(HTMLElement.prototype, 'addEventListener')
         const removed = vi.spyOn(HTMLElement.prototype, 'removeEventListener')
-        const wrapper = mount(Host, { attachTo: document.body, props: { show: false } })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { show: false } })
         await wrapper.setProps({ show: true })
         await wrapper.setProps({ show: false })
         await wrapper.setProps({ show: true })
@@ -150,21 +147,7 @@ describe('v-trap-focus edge cases', () => {
 
     it('keeps trapping after a re-render when used without a value', async () => {
         // a bare `v-trap-focus` defaults to on, in `updated` as well as on mount
-        const Bare = defineComponent({
-            props: { label: { type: String, default: 'a' } },
-            render() {
-                return h('section', [
-                    withDirectives(
-                        h('div', [
-                            h('button', { class: 'first' }, this.label),
-                            h('button', { class: 'last' }, 'last'),
-                        ]),
-                        [[trapFocus]],
-                    ),
-                ])
-            },
-        })
-        const wrapper = mount(Bare, { attachTo: document.body })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { bare: true } })
         await wrapper.setProps({ label: 'b' })
 
         pressTab(wrapper.find<HTMLElement>('.last').element)
@@ -175,15 +158,7 @@ describe('v-trap-focus edge cases', () => {
     it('lets Tab through when there are no tabbable elements', () => {
         // only a programmatically focusable child: nothing to trap, so the key
         // event must not be cancelled (and must not throw)
-        const NoTabbables = defineComponent({
-            render() {
-                return withDirectives(
-                    h('div', [h('span', { class: 'prog', tabindex: '-1' }, 'x')]),
-                    [[trapFocus, true]],
-                )
-            },
-        })
-        const wrapper = mount(NoTabbables, { attachTo: document.body })
+        const wrapper = mount(Trapped, { attachTo: document.body, props: { tabbable: false } })
         const target = wrapper.find<HTMLElement>('.prog').element
         target.focus()
         const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
