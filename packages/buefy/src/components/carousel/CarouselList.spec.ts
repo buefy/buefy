@@ -142,48 +142,66 @@ describe('BCarouselList', () => {
         vi.mocked(window.removeEventListener).mockRestore()
     })
 
-    it('removes window drag listeners after an indicator click', async () => {
-        // Regression for #4400: the slide's mouseup (checkAsIndicator) reset the drag
-        // state before the window mouseup reached dragEnd, which then returned early
-        // without removing its listeners
-        // track what is actually attached: like the browser, removing a listener
-        // that isn't attached is a no-op
-        const attached = new Set<string>()
-        const ids = new Map<unknown, number>()
-        const key = (type: string, listener: unknown) => {
-            if (!ids.has(listener)) ids.set(listener, ids.size)
-            return `${type}#${ids.get(listener)}`
-        }
-        const add = window.addEventListener.bind(window)
-        const remove = window.removeEventListener.bind(window)
-        const addSpy = vi
-            .spyOn(window, 'addEventListener')
-            .mockImplementation((type, listener, ...rest) => {
-                if (type === 'mousemove' || type === 'mouseup') attached.add(key(type, listener))
-                return add(type, listener, ...rest)
-            })
-        const removeSpy = vi
-            .spyOn(window, 'removeEventListener')
-            .mockImplementation((type, listener, ...rest) => {
-                attached.delete(key(type, listener))
-                return remove(type, listener, ...rest)
-            })
+    // Regression for #4400: the slide's mouseup/touchend (checkAsIndicator) reset
+    // the drag state before the window event reached dragEnd, which then returned
+    // early without removing its listeners
+    it.each([
+        {
+            input: 'mouse',
+            start: ['mousedown', { button: 0 }],
+            end: ['mouseup', { button: 0 }],
+        },
+        {
+            input: 'touch',
+            start: ['touchstart', { touches: [{ clientX: 0 }] }],
+            end: ['touchend', { changedTouches: [{ clientX: 0 }] }],
+        },
+    ] as const)(
+        'removes window drag listeners after an indicator $input',
+        async ({ start, end }) => {
+            // track what is actually attached: like the browser, removing a listener
+            // that isn't attached is a no-op
+            const tracked = ['mousemove', 'mouseup', 'touchmove', 'touchend']
+            const attached = new Set<string>()
+            const ids = new Map<unknown, number>()
+            const key = (type: string, listener: unknown) => {
+                if (!ids.has(listener)) ids.set(listener, ids.size)
+                return `${type}#${ids.get(listener)}`
+            }
+            const add = window.addEventListener.bind(window)
+            const remove = window.removeEventListener.bind(window)
+            const addSpy = vi
+                .spyOn(window, 'addEventListener')
+                .mockImplementation((type, listener, ...rest) => {
+                    if (tracked.includes(type)) attached.add(key(type, listener))
+                    return add(type, listener, ...rest)
+                })
+            const removeSpy = vi
+                .spyOn(window, 'removeEventListener')
+                .mockImplementation((type, listener, ...rest) => {
+                    attached.delete(key(type, listener))
+                    return remove(type, listener, ...rest)
+                })
 
-        for (let i = 0; i < 5; i++) {
-            const indicator = shallowMount(BCarouselList, {
-                attachTo: document.body,
-                props: { data, asIndicator: true },
-            })
-            await indicator.find('.carousel-list').trigger('mousedown', { button: 0 })
-            await indicator.find('.carousel-slide').trigger('mouseup', { button: 0 })
-            window.dispatchEvent(new MouseEvent('mouseup'))
-            indicator.unmount()
-        }
+            try {
+                for (let i = 0; i < 5; i++) {
+                    const indicator = shallowMount(BCarouselList, {
+                        attachTo: document.body,
+                        props: { data, asIndicator: true },
+                    })
+                    await indicator.find('.carousel-list').trigger(start[0], start[1])
+                    // bubbles from the slide to window, like a real click
+                    await indicator.find('.carousel-slide').trigger(end[0], end[1])
+                    indicator.unmount()
+                }
 
-        expect([...attached]).toEqual([])
-        addSpy.mockRestore()
-        removeSpy.mockRestore()
-    })
+                expect([...attached]).toEqual([])
+            } finally {
+                addSpy.mockRestore()
+                removeSpy.mockRestore()
+            }
+        },
+    )
 
     it('drags correctly', async () => {
         wrapper.vm.$el.getBoundingClientRect = vi.fn(() => ({
