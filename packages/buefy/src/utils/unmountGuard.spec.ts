@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, provide } from 'vue'
+import { defineComponent, h } from 'vue'
 import type { Component, VNodeChild } from 'vue'
 import { isUnmounting, markUnmounting } from '@utils/unmountGuard'
 import BCarousel from '@components/carousel/Carousel.vue'
@@ -39,6 +39,7 @@ describe('unmountGuard', () => {
 function renderAndHideInSameFlush(
     child: (hide: { onVnodeBeforeMount: () => void }) => VNodeChild,
     wrap: (content: VNodeChild) => VNodeChild = (content) => h('div', [content]),
+    provide: Record<string, unknown> = {},
 ) {
     const Parent = defineComponent({
         data: () => ({ open: false }),
@@ -52,7 +53,10 @@ function renderAndHideInSameFlush(
         },
     })
     const errorHandler = vi.fn()
-    const parent = mount(Parent, { attachTo: document.body, global: { config: { errorHandler } } })
+    const parent = mount(Parent, {
+        attachTo: document.body,
+        global: { config: { errorHandler }, provide },
+    })
     return { parent, errorHandler }
 }
 
@@ -181,12 +185,6 @@ describe('unmounted in the same flush that rendered it (#4402)', () => {
     it("BTreeNode doesn't stay registered with its tree", async () => {
         // a real (empty) tree, provided to a node rendered outside of it
         const tree = mount(BTree, { props: { data: [] } })
-        const TreeProvider = defineComponent({
-            setup(_, { slots }) {
-                provide('BTree', tree.vm)
-                return () => slots.default?.()
-            },
-        })
         const { parent } = renderAndHideInSameFlush(
             (hide) =>
                 h(BTreeNode, {
@@ -196,7 +194,8 @@ describe('unmounted in the same flush that rendered it (#4402)', () => {
                     posinset: 1,
                     ...hide,
                 }),
-            (content) => h(TreeProvider, null, () => content),
+            undefined,
+            { BTree: tree.vm },
         )
 
         await parent.setData({ open: true })
