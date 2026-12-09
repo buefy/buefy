@@ -864,7 +864,7 @@ Lazy loading responsive images
 | placeholder | String | — | — | The image that will be displayed before the src load. Useful if you want to use lqip technique. Will use `webp-fallback` if only an extension is given. |
 | srcset | String | — | — | You can enter a valid `srcset` value (ex. `"image1.webp 400w,image2.webp 800w"`). Will use `webp-fallback` if only an extension is given. |
 | srcset-sizes | Array<Number> | — | — | It will generate a `srcset` string using those sizes. |
-| srcset-formatter | Function | — | `(src, size) => `${srcFilename}-${size}.${srcExt}`` | Function to format src according to a given size. |
+| srcset-formatter | Function | — | `` (src, size) => `${srcFilename}-${size}.${srcExt}` `` | Function to format src according to a given size. |
 | rounded | Boolean | — | `false` | Rounded image. |
 | custom-class | String | — | — | Add custom css class to the img tag. |
 | caption-first | Boolean | — | `false` | Controls the position of the caption. When true, caption is displayed before the image, when false, after the image. |
@@ -1778,7 +1778,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']` |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
 | sort-icon | String | - | `arrow-up` | Sets the header sorting icon |
-| sort-icon-size | String | `is-small`, ``, `is-medium`, `is-large` | `is-small` | Sets the size of the sorting icon |
+| sort-icon-size | String | `is-small`, `""`, `is-medium`, `is-large` | `is-small` | Sets the size of the sorting icon |
 | bordered | Boolean | — | `false` | Border to all cells |
 | striped | Boolean | — | `false` | Whether table is striped |
 | narrowed | Boolean | — | `false` | Makes the cells narrower |

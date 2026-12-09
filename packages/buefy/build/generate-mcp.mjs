@@ -52,6 +52,20 @@ function decodeEntities(str) {
 }
 
 /**
+ * Markdown code span for `code`. Per CommonMark, the fence must be longer than the
+ * longest run of backticks inside it, padded with spaces when the content contains
+ * backticks (e.g. a template-literal default). An empty `<code></code>` denotes the
+ * empty-string value, so it is rendered as `""` rather than a stray double backtick.
+ */
+function toCodeSpan(code) {
+    if (code === '') return '`""`'
+    const longestRun = Math.max(0, ...(code.match(/`+/g) ?? []).map((run) => run.length))
+    const fence = '`'.repeat(longestRun + 1)
+    const pad = longestRun > 0 ? ' ' : ''
+    return fence + pad + code + pad + fence
+}
+
+/**
  * Converts an API description fragment (a small subset of HTML) to a single-line
  * Markdown table cell: `<code>` becomes a code span, links keep their URL, bold stays
  * bold, other presentational tags are removed and `|` is escaped.
@@ -59,7 +73,7 @@ function decodeEntities(str) {
 function toCell(value) {
     if (typeof value !== 'string') return '—'
     let str = value
-        .replace(/<code>([\s\S]*?)<\/code>/gi, (_, code) => '`' + code.trim() + '`')
+        .replace(/<code>([\s\S]*?)<\/code>/gi, (_, code) => toCodeSpan(code.trim()))
         .replace(
             /<a\s[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,
             (_, href, text) => `[${text.trim()}](${href})`,

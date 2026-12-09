@@ -92,7 +92,7 @@ Metadata conventions:
 - Keep `breadcrumb` chains valid.
 - Use `isNew` and `isUpdated` flags intentionally.
 
-After changing a component's public API, regenerate `mcp.txt` with `npm -w buefy run generate:mcp` (never edit it by hand).
+After changing a component's public API, its docs `api/*.ts` table or its examples, and when bumping the version, regenerate `mcp.txt` and `mcp-examples.json` with `npm -w buefy run generate:mcp` (never edit them by hand). CI runs `npm -w buefy run test:mcp` and fails if they are stale.
 
 ## Vue 3 Implementation Rules
 

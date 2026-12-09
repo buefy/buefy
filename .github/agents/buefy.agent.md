@@ -29,7 +29,7 @@ If `packages/docs` changed, also run `npm run lint`, `npm run type-check` and `n
 
 **Tests:** Every component change needs a test update. Bug fixes need a regression test that fails without the fix.
 
-**Don't:** bump versions, edit `CHANGELOG.md` in contributor PRs, change the pinned `vue` version, use Vue 3.5+-only APIs, hand-edit `mcp.txt`, or reformat unrelated files.
+**Don't:** bump versions, edit `CHANGELOG.md` in contributor PRs, change the pinned `vue` version, use Vue 3.5+-only APIs, hand-edit `mcp.txt` / `mcp-examples.json` (regenerate them with `npm -w buefy run generate:mcp` after API, docs-table or example changes), or reformat unrelated files.
 
 ## Completed Work Report
 
