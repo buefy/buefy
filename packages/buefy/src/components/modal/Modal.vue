@@ -250,6 +250,8 @@ const Modal = defineComponent({
          * Close the Modal if canCancel and call the cancelCallback prop (function).
          */
         cancel(method: ModalCancellableOption) {
+            // ignore repeated cancels (e.g. a double click) while already closing
+            if (!this.isActive) return
             if (this.cancelOptions.indexOf(method) < 0) return
             this.$emit('cancel', method)
             this.cancelCallback.apply(null, [method])

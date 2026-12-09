@@ -1,5 +1,11 @@
 # Buefy Changelog
 
+## [3.1.2](https://github.com/buefy/buefy/compare/v3.1.1...v3.1.2)
+
+### Fixes
+
+- [#4398](https://github.com/buefy/buefy/issues/4398) Fix programmatic dialogs (`$buefy.dialog` / `DialogProgrammatic`) leaking their Vue app and a `document` `keyup` listener after confirm, alert OK or `close()`; only cancel used to unmount them. `BDialog` now emits `close` whenever it closes, like `BModal`. Cancelling a programmatic dialog now plays its closing animation instead of removing it instantly, and repeated confirm/cancel clicks while it closes are ignored.
+
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 
 ### Fixes

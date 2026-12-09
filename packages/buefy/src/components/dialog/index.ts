@@ -43,6 +43,8 @@ function open(propsData: DialogProps, app?: App) {
         onCancel?: (method: ModalCancellableOption) => void,
     ) {
         const container = document.createElement('div')
+        // unmount only once, even if the dialog is closed more than once
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -88,7 +90,14 @@ function open(propsData: DialogProps, app?: App) {
                             if (onCancel != null) {
                                 onCancel(method)
                             }
-                            vueInstance.unmount()
+                        },
+                        // Dialog emits "close" on every close path (confirm, alert OK,
+                        // cancel and close()); unmount once its 150 ms leave transition
+                        // and element removal are done (#4398)
+                        onClose: () => {
+                            if (closed) return
+                            closed = true
+                            setTimeout(() => vueInstance.unmount(), 150)
                         },
                         confirmCallback: (value: string, dialog: DialogInstance) => {
                             if (propsData.onConfirm != null) {
