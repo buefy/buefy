@@ -89,6 +89,36 @@ describe('BTaginput', () => {
         expect(firedFooter).toBeTruthy()
     })
 
+    it('adds a tag once when Tab confirms it and then blurs the input (#4378)', async () => {
+        const wrapper = mount(BTaginput, {
+            props: { allowDuplicates: true },
+            attachTo: document.body,
+        })
+        const input = wrapper.find('input')
+        await input.setValue('Auckland')
+        // In a browser, Tab fires keydown and then moves the focus (blur)
+        await input.trigger('keydown', { key: 'Tab' })
+        await input.trigger('blur')
+
+        expect(wrapper.vm.tags).toEqual(['Auckland'])
+        expect(wrapper.emitted('add')).toEqual([['Auckland']])
+        wrapper.unmount()
+    })
+
+    it('adds separated tags once when Tab confirms them and then blurs the input (#4378)', async () => {
+        const wrapper = mount(BTaginput, {
+            props: { allowDuplicates: true, onPasteSeparators: [';'] },
+            attachTo: document.body,
+        })
+        const input = wrapper.find('input')
+        await input.setValue('1;2;3')
+        await input.trigger('keydown', { key: 'Tab' })
+        await input.trigger('blur')
+
+        expect(wrapper.vm.tags).toEqual(['1', '2', '3'])
+        wrapper.unmount()
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',
