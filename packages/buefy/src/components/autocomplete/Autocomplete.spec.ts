@@ -1,6 +1,6 @@
 import { mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 
@@ -846,6 +846,11 @@ describe('BAutocomplete', () => {
 })
 
 describe('BAutocomplete window listeners', () => {
+    // restore the window spies even when an assertion fails
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     // track what is actually attached to `window`, like the browser does
     function trackWindowListeners() {
         const attached = new Map<string, Set<unknown>>()
@@ -879,7 +884,6 @@ describe('BAutocomplete window listeners', () => {
             wrapper.unmount()
         }
         expect(tracker.count('scroll')).toBe(0)
-        tracker.restore()
     })
 
     it('removes the resize listener after dropdown-position changes from auto', async () => {
@@ -890,7 +894,6 @@ describe('BAutocomplete window listeners', () => {
             wrapper.unmount()
         }
         expect(tracker.count('resize')).toBe(0)
-        tracker.restore()
     })
 
     it('adds the listeners when the props are turned on after mount', async () => {
@@ -908,6 +911,5 @@ describe('BAutocomplete window listeners', () => {
         wrapper.unmount()
         expect(tracker.count('scroll')).toBe(0)
         expect(tracker.count('resize')).toBe(0)
-        tracker.restore()
     })
 })
