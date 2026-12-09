@@ -1,16 +1,17 @@
 import { defineComponent } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MessageMixin from '@utils/MessageMixin'
+
+const component = defineComponent({
+    mixins: [MessageMixin],
+    template: '<div class="b-component"></div>',
+})
 
 describe('MessageMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
 
-    const component = defineComponent({
-        mixins: [MessageMixin],
-        template: '<div class="b-component"></div>',
-    })
     let wrapper: VueWrapper<InstanceType<typeof component>>
 
     beforeEach(() => {
@@ -47,5 +48,82 @@ describe('MessageMixin', () => {
         await wrapper.vm.$nextTick()
         expect(wrapper.vm.isActive).toBeFalsy()
         expect(wrapper.emitted().close).toBeTruthy()
+    })
+})
+
+describe('MessageMixin progress timers', () => {
+    function mountMessage(props: Record<string, unknown>, $buefy?: object) {
+        return shallowMount(component, {
+            // the progress interval only starts when the message becomes active
+            props: { modelValue: false, ...props },
+            global: $buefy ? { mocks: { $buefy } } : {},
+        })
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    // Regression for #4399: the interval id was stored in one shared
+    // `$buefy.globalNoticeInterval`, so overlapping messages lost track of all but
+    // the last interval, and nothing was cleared on unmount
+    it('clears every timer on unmount, even when messages overlap', async () => {
+        const shared$buefy = {}
+        const first = mountMessage({ progressBar: true, duration: 3000 }, shared$buefy)
+        const second = mountMessage({ progressBar: true, duration: 3000 }, shared$buefy)
+        await first.setProps({ modelValue: true })
+        await second.setProps({ modelValue: true })
+
+        first.unmount()
+        second.unmount()
+        vi.advanceTimersByTime(200)
+
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('clears the auto-close timeout when activated after mount', async () => {
+        const message = mountMessage({ autoClose: true, duration: 3000 }, {})
+        // mounted() and the isActive watcher both schedule an auto-close timeout
+        await message.setProps({ modelValue: true })
+        message.unmount()
+        vi.advanceTimersByTime(200)
+
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('stops counting down when the duration is not a whole number of seconds', async () => {
+        const message = mountMessage({ progressBar: true, duration: 2500 }, {})
+        await message.setProps({ modelValue: true })
+
+        vi.advanceTimersByTime(10000)
+
+        expect(vi.getTimerCount()).toBe(0)
+        message.unmount()
+    })
+
+    it('stops the progress interval when deactivated via v-model', async () => {
+        const message = mountMessage({ progressBar: true, duration: 5000 }, {})
+        await message.setProps({ modelValue: true })
+        await message.setProps({ modelValue: false })
+        vi.advanceTimersByTime(200)
+
+        expect(vi.getTimerCount()).toBe(0)
+        message.unmount()
+    })
+
+    it('does not need the global $buefy (e.g. app.use(Message) alone)', async () => {
+        const errorHandler = vi.fn()
+        const message = shallowMount(component, {
+            props: { modelValue: false, progressBar: true, duration: 3000 },
+            global: { config: { errorHandler } },
+        })
+        await message.setProps({ modelValue: true })
+
+        expect(errorHandler).not.toHaveBeenCalled()
+        message.unmount()
     })
 })

@@ -95,8 +95,8 @@ class SnackbarProgrammatic {
         if (this.app) {
             copyAppContext(this.app, vueInstance)
         } else {
-            // adds $buefy global property so that
-            // this.$buefy.globalNoticeInterval is available
+            // give the standalone app an empty $buefy global, as code running in it
+            // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
         }

@@ -97,8 +97,8 @@ class ToastProgrammatic {
         if (this.app) {
             copyAppContext(this.app, vueInstance)
         } else {
-            // adds $buefy global property
-            // so that $buefy.globalNoticeInterval is available on the new Vue app
+            // give the standalone app an empty $buefy global, as code running in it
+            // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
         }
