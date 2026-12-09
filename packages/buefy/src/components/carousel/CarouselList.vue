@@ -156,6 +156,9 @@ export default defineComponent({
             delta: 0,
             dragX: false as number | false,
             hold: 0,
+            // where and when the last press started, for as-indicator clicks
+            pressX: null as number | null,
+            pressTime: 0,
             windowWidth: 0,
             touch: false,
             observer: null as ResizeObserver | null,
@@ -268,7 +271,15 @@ export default defineComponent({
             const dragEndX = (event as TouchEvent).changedTouches
                 ? (event as TouchEvent).changedTouches[0].clientX
                 : (event as MouseEvent).clientX
-            if (this.hold - Date.now() > 2000 || Math.abs(+this.dragX - dragEndX) > 10) return
+            const { pressX, pressTime } = this
+            this.pressX = null
+            // only a short press that barely moved counts as a click (#4414)
+            if (
+                pressX === null ||
+                Date.now() - pressTime > 2000 ||
+                Math.abs(pressX - dragEndX) > 10
+            )
+                return
 
             this.dragX = false
             this.hold = 0
@@ -283,17 +294,28 @@ export default defineComponent({
         dragStart(event: MouseEvent | TouchEvent) {
             if (
                 this.dragging ||
-                !this.settings.hasDrag ||
                 ((event as MouseEvent).button !== 0 && event.type !== 'touchstart')
             )
                 return
-            this.hold = Date.now()
-            this.touch = !!(event as TouchEvent).touches
-            this.dragX = this.touch
+            const touch = !!(event as TouchEvent).touches
+            const startX = touch
                 ? (event as TouchEvent).touches[0].clientX
                 : (event as MouseEvent).clientX
-            window.addEventListener(this.touch ? 'touchmove' : 'mousemove', this.dragMove)
-            window.addEventListener(this.touch ? 'touchend' : 'mouseup', this.dragEnd)
+            // recorded even without drag, so as-indicator clicks still work (#4414)
+            this.pressX = startX
+            this.pressTime = Date.now()
+            if (!this.settings.hasDrag) return
+            this.hold = this.pressTime
+            this.touch = touch
+            this.dragX = startX
+            if (touch) {
+                window.addEventListener('touchmove', this.dragMove)
+                window.addEventListener('touchend', this.dragEnd)
+                window.addEventListener('touchcancel', this.dragEnd)
+            } else {
+                window.addEventListener('mousemove', this.dragMove)
+                window.addEventListener('mouseup', this.dragEnd)
+            }
         },
         dragMove(event: MouseEvent | TouchEvent) {
             if (!this.dragging) return
@@ -306,7 +328,9 @@ export default defineComponent({
                 event.preventDefault()
             }
         },
-        dragEnd() {
+        dragEnd(event?: MouseEvent | TouchEvent) {
+            // a finger lifting while others stay down doesn't end the drag (#4414)
+            if (event?.type === 'touchend' && (event as TouchEvent).touches?.length > 0) return
             // Remove the window listeners before the early return: an indicator click
             // (checkAsIndicator) resets the drag state first, which used to leave them
             // attached (#4400)
@@ -319,6 +343,7 @@ export default defineComponent({
             }
             this.delta = 0
             this.dragX = false
+            this.hold = 0
         },
         removeDragListeners() {
             // remove both pairs, in case the input type changed between gestures
@@ -326,6 +351,7 @@ export default defineComponent({
             window.removeEventListener('mouseup', this.dragEnd)
             window.removeEventListener('touchmove', this.dragMove)
             window.removeEventListener('touchend', this.dragEnd)
+            window.removeEventListener('touchcancel', this.dragEnd)
         },
         refresh() {
             this.$nextTick(() => {
