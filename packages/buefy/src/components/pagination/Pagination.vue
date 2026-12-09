@@ -156,7 +156,8 @@ export default defineComponent({
     data() {
         return {
             inputValue: this.modelValue,
-            debounceHandlePageInput: undefined as ((event: Event) => void) | undefined,
+            debounceHandlePageInput: undefined as
+                (((event: Event) => void) & { cancel(): void; flush(): void }) | undefined,
         }
     },
     emits: {
@@ -281,6 +282,8 @@ export default defineComponent({
 
         debouncePageInput: {
             handler(value) {
+                // apply a pending page change now rather than dropping it
+                this.debounceHandlePageInput?.flush()
                 this.debounceHandlePageInput = debounce(this.handleOnInputPageChange, value)
             },
             immediate: true,
@@ -393,6 +396,10 @@ export default defineComponent({
                 this.inputValue = this.modelValue
             }
         },
+    },
+    beforeUnmount() {
+        // drop a pending debounced page change (#4404)
+        this.debounceHandlePageInput?.cancel()
     },
 })
 </script>
