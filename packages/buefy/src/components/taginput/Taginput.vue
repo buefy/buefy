@@ -379,6 +379,9 @@ export default defineComponent({
                 if (key !== 'Tab') event.preventDefault()
                 if (key === 'Enter' && this.isComposing) return
                 this.addTag()
+                // Tab moves the focus right away, and the blur handler adds the
+                // input text again before addTag clears it on the next frame.
+                if (key === 'Tab' && !this.autocomplete) this.newTag = ''
             }
         },
 
