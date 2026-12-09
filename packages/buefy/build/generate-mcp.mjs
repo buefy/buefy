@@ -86,8 +86,12 @@ function toCell(value) {
         str = str.replace(PRESENTATIONAL_TAGS, ' ')
     } while (str !== previous)
     str = decodeEntities(str).replace(/\s+/g, ' ').trim()
+    if (!str) return '—'
     // Escape backslashes first so a cell ending in `\` cannot turn the next `|` literal.
-    return str ? str.replace(/\\/g, '\\\\').replace(/\|/g, '\\|') : '—'
+    str = str.replace(/\\/g, '\\\\').replace(/\|/g, '\\|')
+    // Outside code spans, escape `<`/`>` so plain types like Array<String> are not
+    // read as HTML tags (code spans already show them literally).
+    return str.replace(/(`+)[\s\S]*?\1|[<>]/g, (m) => (m === '<' || m === '>' ? `\\${m}` : m))
 }
 
 /** Name cells are identifiers: drop the code-span backticks. */
@@ -207,6 +211,7 @@ function renderSection(section, componentName, lines) {
  * `<Example :code="ExFooCode" title="...">` is matched to its
  * `import ExFooCode from './examples/ExFoo.vue?raw'`. An example without a `:code`
  * binding takes its source from a `<CodeView :code="preformat(foo)">` in its body.
+ * A `<CodeView>` outside any example counts too when its code is a `?raw` import.
  */
 function collectExamples(pageFile, componentName) {
     const page = fs.readFileSync(pageFile, 'utf-8').replace(/\r\n/g, '\n')
@@ -216,17 +221,34 @@ function collectExamples(pageFile, componentName) {
         rawImports.set(match[1], match[2])
     }
 
-    const examples = []
-    const ids = new Set()
+    // [position in the page, attributes, code binding] of every example to collect
+    const sources = []
+    const exampleRanges = []
     for (const match of page.matchAll(/<Example\b([^>]*?)(\/?)>/g)) {
         const attrs = match[1]
         const selfClosing = match[2] === '/'
         const bodyEnd = selfClosing ? -1 : page.indexOf('</Example>', match.index)
         const body = bodyEnd === -1 ? '' : page.slice(match.index + match[0].length, bodyEnd)
+        exampleRanges.push([match.index, bodyEnd === -1 ? match.index : bodyEnd])
         const codeRef =
             attrs.match(/:code="(\w+)"/)?.[1] ??
             body.match(/<CodeView\b[^>]*:code="preformat\((\w+)\)"/)?.[1]
         if (!codeRef) fail(`${componentName}: <Example> without a :code binding in ${pageFile}`)
+        sources.push([match.index, attrs, codeRef])
+    }
+    // A CodeView outside any Example (e.g. the usage snippets on the Icon page), when its
+    // code comes from a ?raw import. Inline strings and other bindings are not examples.
+    for (const match of page.matchAll(/<CodeView\b([^>]*?)\/?>/g)) {
+        if (exampleRanges.some(([start, end]) => match.index > start && match.index < end)) continue
+        const attrs = match[1]
+        const codeRef = attrs.match(/:code="(?:preformat\()?(\w+)\)?"/)?.[1]
+        if (codeRef && rawImports.has(codeRef)) sources.push([match.index, attrs, codeRef])
+    }
+    sources.sort((a, b) => a[0] - b[0])
+
+    const examples = []
+    const ids = new Set()
+    for (const [, attrs, codeRef] of sources) {
         const importPath = rawImports.get(codeRef)
         if (!importPath) fail(`${componentName}: cannot resolve example source ${codeRef}`)
 

@@ -46,7 +46,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | String, Number | — | — | Binding value |
-| data | Array<String>, Array<Number>, Array<Object> | — | — | Options / suggestions |
+| data | Array\<String\>, Array\<Number\>, Array\<Object\> | — | — | Options / suggestions |
 | field | String | — | `value` | Property of the object (if `data` is array of objects) to use as display text, and to keep track of selected option |
 | custom-formatter | Function | — | — | Function to format an option to a string for display in the input as alternative to `field` prop) |
 | group-field | String | — | — | Property of the object (if `data` is array of objects) to use as display text of group |
@@ -73,7 +73,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | select-on-click-outside | Boolean | — | `false` | Trigger the `@select` event for the first pre-selected option when clicking outside and `keep-first` is enabled |
 | selectable-header | Boolean | — | `false` | Allows the header in the autocomplete to be selectable |
 | selectable-footer | Boolean | — | `false` | Allows the footer in the autocomplete to be selectable |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying <b-input>. If `true`, they are applied to the root <div> element, which is compatible with Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<b-input\>. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. |
 | type | String | — | `text` | Input type |
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
 | Any native attribute | — | — | — | — |
@@ -153,7 +153,7 @@ Breadcrumb component for flexible navigation through the pages of your website!
 |---|---|---|---|---|
 | tag | String, Object | `router-link`, `a` | `a` | a, router-link and it's html attributes like href, to, etc... |
 | active | Boolean | `false`, `true` | `false` | is the current breadcrumb is actually the current page. |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <li> element or the underlying `tag`. If `true`, they are applied to the root <li> element, which is compatible with Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<li\> element or the underlying `tag`. If `true`, they are applied to the root \<li\> element, which is compatible with Vue 2. |
 
 #### Slots
 | Slot | Props | Description |
@@ -417,7 +417,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | minutes-label | String | — | `Min` | Label to show on minutes button |
 | append-to-body | Boolean | — | `false` | Append clockpicker calendar to body (prevents event bubbling) |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying input component. If `true`, they are applied to the root <div> element, which is compatible with Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying input component. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -585,7 +585,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | append-to-body | Boolean | — | `false` | Append datepicker calendar to body (prevents event bubbling) |
 | aria-next-label | String | — | — | Accessibility label for the next month button. |
 | aria-previous-label | String | — | — | Accessibility label for the previous month button. |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying <b-input> component. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<b-input\> component. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -692,7 +692,7 @@ Dialogs inform users about a specific task and may contain critical information 
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the confirm button (and the icon if `hasIcon`) |
 | title | String | — | — | Dialog title |
-| message | String, Array<VNode> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | hasIcon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` or `icon` |
 | icon | String | — | — | Icon name if `hasIcon`, optional |
 | iconPack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | — | Icon pack to use if `hasIcon`, optional |
@@ -817,7 +817,7 @@ Fields are used to add functionality to controls and to attach/group components 
 | label | String | — | — | Field label |
 | label-for | String | — | — | Same as native `for` set on the label |
 | custom-class | String | — | — | CSS classes to be applied on field label |
-| message | String, Object, Array<String>, Array<Object> | — | — | Help message text |
+| message | String, Object, Array\<String\>, Array\<Object\> | — | — | Help message text |
 | grouped | Boolean | — | `false` | Direct child components/elements of Field will be grouped horizontally (see which ones at the top of the page). Do not mix with `horizontal` because there is an issue that the validation error cannot be reset once it is set if combined with `horizontal`. |
 | group-multiline | Boolean | — | `false` | Allow controls to fill up multiple lines, making it responsive |
 | position | String | `is-centered`, `is-right` | — | Which position should the addons appear, optional |
@@ -863,7 +863,7 @@ Lazy loading responsive images
 | ratio | String | `1by1`, `5by4`, `4by3`, `3by2`, `5by3`, `16by9`, `2by1`, `3by1`, `4by5`, `3by4`, `2by3`, `3by5`, `9by16`, `1by2` `1by3` or any string having this format `{number}by{number}` | — | The space will be reserved. Prevent page jump when images are loading when using `responsive`. |
 | placeholder | String | — | — | The image that will be displayed before the src load. Useful if you want to use lqip technique. Will use `webp-fallback` if only an extension is given. |
 | srcset | String | — | — | You can enter a valid `srcset` value (ex. `"image1.webp 400w,image2.webp 800w"`). Will use `webp-fallback` if only an extension is given. |
-| srcset-sizes | Array<Number> | — | — | It will generate a `srcset` string using those sizes. |
+| srcset-sizes | Array\<Number\> | — | — | It will generate a `srcset` string using those sizes. |
 | srcset-formatter | Function | — | `` (src, size) => `${srcFilename}-${size}.${srcExt}` `` | Function to format src according to a given size. |
 | rounded | Boolean | — | `false` | Rounded image. |
 | custom-class | String | — | — | Add custom css class to the img tag. |
@@ -909,7 +909,7 @@ Get user Input. Use with **Field** to access all functionalities
 | has-counter | Boolean | — | `true` | Show character counter when `maxlength` prop is passed |
 | custom-class | String | — | — | CSS classes to be applied on input |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div>, or either of <input> or <textarea> element. If `true`, they are applied to the root <div> element, which is compatible with Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\>, or either of \<input\> or \<textarea\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1005,7 +1005,7 @@ A simple vertical menu
 | animation | String | — | `fade` | Custom animation (transition name) |
 | tag | String, Object | `a`, `router-link`, `nuxt-link` or other nuxt alias | `a` | Button tag name |
 | aria-role | String | `menuitem` | — | Role attribute to be passed to list item for better accessibility. Use `menuitem` only in situations where your menu item is really related to navigation. |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <li> element or the underlying tag. If `true`, they are applied to the root <li> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<li\> element or the underlying tag. If `true`, they are applied to the root \<li\> element, which is compatible with Buefy for Vue 2. |
 | size | String | `is-small`, `is-medium`, `is-large` | `is-small` | Icon size |
 | Any native attribute | — | — | — | — |
 
@@ -1071,7 +1071,7 @@ Classic modal overlay to include any content you may need
 | programmatic | Boolean | — | `false` | Indicates if the modal was created programmatically |
 | props | Object | — | — | Props to be binded to the injected component |
 | events | Object | — | — | Events to be binded to the injected component |
-| content | String, Array<VNode> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| content | String, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | width | Number, String | — | `960` | Width of the Modal |
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
@@ -1169,7 +1169,7 @@ A responsive horizontal navbar that can support images, links, buttons, and drop
 | boxed | Boolean | - | false | Show a boxed version of the dropdown |
 | collapsible | Boolean | — | false | Collapsible dropdown on mobile |
 | close-on-click | Boolean | — | `true` | Close dropdown when clicking inside |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying tag. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying tag. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 
 #### Events
 | Event | Parameters | Description |
@@ -1209,7 +1209,7 @@ Bold notification blocks to alert your users of something
 | icon | Boolean | — | — | Icon name to use with `has-icon` |
 | icon-size | String | `is-small`, `is-medium`, `is-large` | Depends on `size` prop | Size of the icon, optional |
 | aria-close-label | String | — | — | Label for the close button, to be read by accessibility screenreaders. |
-| message | String, Array<VNode> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top-right` | Which position the notification will appear when opened programmatically |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
 | indefinite | Boolean | — | `false` | Show the Notification indefinitely until it is dismissed when opened programmatically |
@@ -1267,7 +1267,7 @@ A simple number input with controls
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
 | status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying <b-input> component. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<b-input\> component. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1500,7 +1500,7 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
 | status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying <select> element. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1638,7 +1638,7 @@ When a Dialog seems a bit overkill for the task, Snackbars are good candidates
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-success` | Type (color) of the action button. Please notice that it is the name of the parent class also |
-| message | String, Array<VNode> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-bottom-right` | Which position the snackbar will appear |
 | duration | Number | — | `3500` | Visibility duration in miliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
@@ -1773,8 +1773,8 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| data | Array<Object> | — | — | Table data |
-| columns | Array<Object> (same as TableColumns props) | — | — | Table columns |
+| data | Array\<Object\> | — | — | Table data |
+| columns | Array\<Object\> (same as TableColumns props) | — | — | Table columns |
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']` |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
 | sort-icon | String | - | `arrow-up` | Sets the header sorting icon |
@@ -1788,7 +1788,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | checkable | Boolean | — | `false` | Rows can be checked (multiple), checked rows will have a `.is-checked` class if you want to style |
 | checkbox-position | String | `left` or `right` | `left` | Position of the checkbox (if `checkable` is true) |
 | sticky-checkbox | Boolean | — | `false` | Make the checkbox column sticky when `checkable` |
-| checked-rows | Array<Object> | — | — | Set which rows are checked, use the `.sync` modifier to make it two-way binding |
+| checked-rows | Array\<Object\> | — | — | Set which rows are checked, use the `.sync` modifier to make it two-way binding |
 | header-checkable | Boolean | — | `true` | Show check/uncheck all checkbox in table header when `checkable` |
 | checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
 | mobile-cards | Boolean | — | `true` | Rows appears as cards on mobile (collapse rows) |
@@ -1839,7 +1839,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | aria-page-label | String | — | — | Accessibility label for the page link. If passed, this text will be prepended to the number of the page (if `paginated`) |
 | aria-current-label | String | — | — | Accessibility label for the current page link. If passed, this text will be prepended to the current page (if `paginated`) |
 | debounce-search | Number | — | — | Sets the filtering debounce time (in milliseconds) |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying pagination components. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying pagination components. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 
 #### Events
 | Event | Parameters | Description |
@@ -2033,7 +2033,7 @@ A simple tag input field that can have autocomplete functionality
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | Array<String>, Array<Number>, Array<Object> | — | — | Binding value |
+| v-model | Array\<String\>, Array\<Number\>, Array\<Object\> | — | — | Binding value |
 | maxlength | String, Number | — | — | Limits the length of each tag, plus character counter |
 | maxtags | String, Number | — | — | Limits the number of tags, plus tag counter |
 | has-counter | Boolean | — | `true` | Show counter when `maxlength` or `maxtags` props are passed |
@@ -2063,7 +2063,7 @@ A simple tag input field that can have autocomplete functionality
 | readonly | Boolean | — | `false` | Disable input/typing |
 | check-infinite-scroll | Boolean | — | `false` | Makes the autocomplete component check if list reached scroll end and emit `infinite-scroll` event. |
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying <b-autocomplete> component. If `true`, they are applied to the root <div> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<b-autocomplete\> component. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. |
 | Any other native attribute | — | — | — | — |
 
 #### Events
@@ -2127,7 +2127,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | reset-on-meridian-change | Boolean | — | `false` | Reset timepicker values on meridian change |
 | tz-offset | Number | — | `0` | Timezone offset in minutes |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root <div> element or the underlying input component. If `true`, they are applied to the root <div> element, which is compatible with Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying input component. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -2154,7 +2154,7 @@ Toasts are simple text messages to inform the user
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-dark` | Type (color) of the toast |
-| message | String, Array<VNode> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top` | Which position the toast will appear |
 | duration | Number | — | `2000` | Visibility duration in milliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
@@ -2267,7 +2267,7 @@ Upload one or more files
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | File, Array<File> | — | [] | Binding value |
+| v-model | File, Array\<File\> | — | [] | Binding value |
 | drag-drop | Boolean | — | `false` | Accepts drag & drop and change its style |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the drag area when hovered |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
@@ -2279,7 +2279,7 @@ Upload one or more files
 | native | Boolean | — | `false` | Replace last chosen files every time (like native file input element) |
 | expanded | Boolean | — | `false` | Upload will be expanded (full-width) |
 | rounded | Boolean | — | `false` | Upload will be rounded |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root <label> element or the underlying <input> element. If `true`, they are applied to the root <label> element, which is compatible with Buefy for Vue 2. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. |
 
 #### Events
 | Event | Parameters | Description |
