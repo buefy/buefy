@@ -172,11 +172,15 @@ describe('BModal', () => {
 })
 
 describe('BModal scroll lock', () => {
-    afterEach(() => {
+    // reset before as well: the 'BModal' tests above leave an open modal's
+    // is-clipped on <html>, which would make the first assertions vacuous
+    const resetPageClasses = () => {
         document.documentElement.className = ''
         document.body.className = ''
         document.body.style.top = ''
-    })
+    }
+    beforeEach(resetPageClasses)
+    afterEach(resetPageClasses)
 
     // Regression for #4403: unmounting a closed modal removed the scroll lock that
     // another, still open modal had applied

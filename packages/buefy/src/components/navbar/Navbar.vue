@@ -248,11 +248,14 @@ export default defineComponent({
         this.fixedBottom && this.setBodyFixedBottomClass(true)
     },
     beforeUnmount() {
-        // remove both classes for the fixed side; a spaced navbar adds two (#4403)
+        // remove both classes for each fixed side; a spaced navbar adds two (#4403).
+        // Independent checks, so a navbar that ended up with both props set (which
+        // throws in its watchers) still cleans up both sides.
         if (this.fixedTop) {
             this.removeBodyClass(BODY_FIXED_TOP_CLASS)
             this.removeBodyClass(BODY_SPACED_FIXED_TOP_CLASS)
-        } else if (this.fixedBottom) {
+        }
+        if (this.fixedBottom) {
             this.removeBodyClass(BODY_FIXED_BOTTOM_CLASS)
             this.removeBodyClass(BODY_SPACED_FIXED_BOTTOM_CLASS)
         }

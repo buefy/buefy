@@ -120,3 +120,21 @@ describe('BNavbar body classes', () => {
         wrapper.unmount()
     })
 })
+
+describe('BNavbar invalid fixed-top + fixed-bottom', () => {
+    afterEach(() => {
+        document.body.className = ''
+    })
+
+    it('removes the classes of both sides on unmount', async () => {
+        const wrapper = mount(BNavbar, {
+            props: { fixedBottom: true, spaced: true },
+            global: { config: { errorHandler: () => {} } },
+        })
+        // setting both is invalid and throws in the watcher, but unmount must
+        // still clean up every class that was added
+        await wrapper.setProps({ fixedTop: true })
+        wrapper.unmount()
+        expect(Array.from(document.body.classList)).toEqual([])
+    })
+})
