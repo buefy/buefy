@@ -115,6 +115,44 @@ describe('MessageMixin progress timers', () => {
         message.unmount()
     })
 
+    // Regression for #4415: only the isActive watcher started the countdown, so a
+    // message open from the start never moved its progress bar
+    it('counts down when the message is open at mount', () => {
+        const message = mountMessage({ modelValue: true, progressBar: true, duration: 3000 })
+
+        vi.advanceTimersByTime(1000)
+
+        expect(message.vm.remainingTime).toBe(2)
+        message.unmount()
+    })
+
+    // Regression for #4415: reaching 0 reset remainingTime to the full duration,
+    // refilling the bar of a message that was still open
+    it('keeps the bar empty after the countdown ends while still open', async () => {
+        const message = mountMessage({ progressBar: true, duration: 2000 })
+        await message.setProps({ modelValue: true })
+
+        vi.advanceTimersByTime(10000)
+
+        expect(message.vm.remainingTime).toBe(0)
+        expect(vi.getTimerCount()).toBe(0)
+        message.unmount()
+    })
+
+    it('starts from a full bar when reopened', async () => {
+        const message = mountMessage({ progressBar: true, duration: 3000 })
+        await message.setProps({ modelValue: true })
+        vi.advanceTimersByTime(2000)
+        await message.setProps({ modelValue: false })
+        // reopen before the close reset has run
+        await message.setProps({ modelValue: true })
+
+        expect(message.vm.remainingTime).toBe(3)
+        vi.advanceTimersByTime(1000)
+        expect(message.vm.remainingTime).toBe(2)
+        message.unmount()
+    })
+
     it('does not need the global $buefy (e.g. app.use(Message) alone)', async () => {
         const errorHandler = vi.fn()
         const message = shallowMount(component, {
