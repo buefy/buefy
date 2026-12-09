@@ -2,6 +2,7 @@
 CHANGELOG.md
 package-lock.json
 mcp.txt
+mcp-examples.json
 **/dist/
 **/temp-dts/
 **/__snapshots__/

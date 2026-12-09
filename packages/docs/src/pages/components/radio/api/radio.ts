@@ -54,13 +54,6 @@ export default [
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
                 default: '—',
             },
-            {
-                name: '<code>required</code>',
-                description: 'Same as native <code>required</code>',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
         ],
         events: [
             {

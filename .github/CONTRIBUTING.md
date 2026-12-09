@@ -25,6 +25,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - Include **screenshots** or animated GIFs in your pull request whenever needed (if visual changes)
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
 - Make sure the library builds (`npm run build` in `packages/buefy`)
+- If you changed a component's docs API table (`packages/docs/src/pages/components/*/api/*.ts`) or its examples, regenerate `mcp.txt` and `mcp-examples.json` with `npm run generate:mcp` in `packages/buefy`; CI fails if they are out of date
 - Make sure lint and the unit tests pass by running `npm test` (lint, then unit tests) in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
 - For bug fixes, add a regression test that fails without the fix and passes with it
 - Make sure types check by running `npm run type-check` both in the library and documentation
@@ -251,8 +252,9 @@ Publishing to npm happens automatically via the `Publish buefy to NPM` GitHub Ac
 To cut a release:
 
 1. Bump the `version` field in the root `package.json`, `packages/buefy/package.json`, and `packages/docs/package.json` to the same value.
-2. Finalize the entry for this version in [`CHANGELOG.md`](../CHANGELOG.md). Maintainers may already have added it in earlier PRs. Make sure the heading and compare link match the new version, and that it covers everything merged since the last release.
-3. Merge these changes into `main`.
-4. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
+2. Regenerate `mcp.txt` and `mcp-examples.json` with `npm -w buefy run generate:mcp` and commit them with the version bump. Both files carry the version, so CI (`npm -w buefy run test:mcp`) fails until it is regenerated.
+3. Finalize the entry for this version in [`CHANGELOG.md`](../CHANGELOG.md). Maintainers may already have added it in earlier PRs. Make sure the heading and compare link match the new version, and that it covers everything merged since the last release.
+4. Merge these changes into `main`.
+5. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
 
 Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed.

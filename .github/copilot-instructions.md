@@ -26,7 +26,7 @@ If full execution is blocked, report which steps were skipped and why.
 - PRs target `main` and are squash-merged; merging does not publish to npm.
 - Contributors must not bump `package.json` versions or edit `CHANGELOG.md`; maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
 - Do not change the `vue` version (pinned to `3.4.13` as the minimum supported build target).
-- `mcp.txt` is generated (`npm run generate:mcp` in `packages/buefy`); never edit it by hand.
+- `mcp.txt` and `mcp-examples.json` are generated (`npm run generate:mcp` in `packages/buefy`); never edit them by hand. Regenerate them after changing a component's public API, its docs `api/*.ts` table or its examples, and when bumping the version; CI (`npm -w buefy run test:mcp`) fails if they are stale.
 
 ## Component Conventions
 

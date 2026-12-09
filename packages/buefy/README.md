@@ -92,7 +92,7 @@ If you want to customize the icons or the theme, refer to the [customization sec
 
 ```html
 <!-- Buefy CSS -->
-<link rel="stylesheet" href="https://unpkg.com/buefy/dist/buefy.min.css" />
+<link rel="stylesheet" href="https://unpkg.com/buefy/dist/css/buefy.min.css" />
 
 <!-- Buefy JavaScript -->
 <script src="https://unpkg.com/buefy/dist/buefy.min.js"></script>

@@ -86,6 +86,21 @@ jobs:
               if: ${{ steps.lint.outcome == 'failure' || steps.type-check.outcome == 'failure' }}
               run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }}" && exit 1
 
+    mcp-docs:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+
+            # The generator only uses Node built-ins, so no npm ci is needed.
+            - name: Check that mcp.txt is up to date
+              run: npm -w buefy run test:mcp
+
     format:
         runs-on: ubuntu-latest
 
