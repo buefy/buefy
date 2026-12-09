@@ -3,20 +3,24 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, withDirectives } from 'vue'
 import clickOutside, { instances } from './clickOutside'
 
-function makeComponent(handler: (event: Event) => void) {
-    return defineComponent({
-        render() {
-            return withDirectives(h('div', { class: 'inside' }, 'inside'), [
-                [clickOutside, handler],
-            ])
-        },
-    })
+// renders an element with v-click-outside bound to the `options` prop
+const Target = defineComponent({
+    props: { options: { type: [Function, Object], required: true } },
+    render() {
+        return withDirectives(h('div', { class: 'inside' }, 'inside'), [
+            [clickOutside, this.options],
+        ])
+    },
+})
+
+function mountTarget(options: object) {
+    return mount(Target, { attachTo: document.body, props: { options } })
 }
 
 describe('v-click-outside', () => {
     it('calls the handler only for clicks outside the element', () => {
         const handler = vi.fn()
-        const wrapper = mount(makeComponent(handler), { attachTo: document.body })
+        const wrapper = mountTarget(handler)
 
         wrapper.find('.inside').element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
         expect(handler).not.toHaveBeenCalled()
@@ -28,7 +32,7 @@ describe('v-click-outside', () => {
 
     it('stops calling the handler after unmount', () => {
         const handler = vi.fn()
-        const wrapper = mount(makeComponent(handler), { attachTo: document.body })
+        const wrapper = mountTarget(handler)
         wrapper.unmount()
 
         document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -36,22 +40,11 @@ describe('v-click-outside', () => {
     })
 
     it('swaps the handler on update (object form) and still cleans up on unmount', async () => {
-        const Dynamic = defineComponent({
-            props: { options: { type: [Function, Object], required: true } },
-            render() {
-                return withDirectives(h('div', { class: 'inside' }, 'inside'), [
-                    [clickOutside, this.options],
-                ])
-            },
-        })
         const before = instances.length
         const first = vi.fn()
         const second = vi.fn()
         const middleware = vi.fn(() => true)
-        const wrapper = mount(Dynamic, {
-            attachTo: document.body,
-            props: { options: first },
-        })
+        const wrapper = mountTarget(first)
 
         await wrapper.setProps({ options: { handler: second, middleware } })
         document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -70,7 +63,7 @@ describe('v-click-outside', () => {
         // module-level list, keeping every element and its handlers alive
         const before = instances.length
         for (let i = 0; i < 5; i++) {
-            mount(makeComponent(vi.fn()), { attachTo: document.body }).unmount()
+            mountTarget(vi.fn()).unmount()
         }
         expect(instances.length).toBe(before)
     })
