@@ -228,6 +228,8 @@ const Dialog = defineComponent({
          * Call the confirmCallback prop (function) and close the Dialog.
          */
         confirm() {
+            // ignore repeated clicks while the dialog is closing (leave transition)
+            if (!this.isActive) return
             const input = this.$refs.input as HTMLInputElement
             if (input != null) {
                 if (this.isCompositing) return

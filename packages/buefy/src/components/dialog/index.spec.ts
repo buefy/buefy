@@ -88,4 +88,23 @@ describe('DialogProgrammatic', () => {
         expect(keyupRemoved).toBe(keyupAdded)
         expect(document.querySelectorAll('.dialog').length).toBe(0)
     })
+
+    // The dialog now stays in the DOM during its 150 ms leave transition, so a
+    // double click must not fire the callbacks twice
+    it.each([
+        { name: 'cancel', index: () => 0, prop: 'onCancel' },
+        { name: 'confirm', index: () => footerButtons().length - 1, prop: 'onConfirm' },
+    ])('calls $prop once when $name is clicked twice while closing', async ({ index, prop }) => {
+        const callback = vi.fn()
+        dialogs.confirm({ message: 'Sure?', [prop]: callback })
+        await nextTick()
+
+        const button = footerButtons()[index()]
+        button.click()
+        await nextTick()
+        button.click()
+        await settle()
+
+        expect(callback).toHaveBeenCalledTimes(1)
+    })
 })
