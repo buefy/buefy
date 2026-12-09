@@ -46,6 +46,7 @@ import type { PropType } from 'vue'
 
 import Color from '../../utils/color'
 import type { Hsl } from '../../utils/color'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const precision = (strs: TemplateStringsArray, ...values: (number | string)[]) => {
     const tmp: (number | string)[] = []
@@ -346,12 +347,15 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         window.addEventListener('mousemove', this.trackMouse)
         window.addEventListener('touchmove', this.trackMouse, { passive: false })
         window.addEventListener('mouseup', this.stopMouseCapture)
         window.addEventListener('touchend', this.stopMouseCapture)
     },
     beforeUnmount() {
+        markUnmounting(this)
         window.removeEventListener('mousemove', this.trackMouse)
         window.removeEventListener('touchmove', this.trackMouse)
         window.removeEventListener('mouseup', this.stopMouseCapture)

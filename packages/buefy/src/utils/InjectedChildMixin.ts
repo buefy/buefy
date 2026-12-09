@@ -2,6 +2,7 @@ import type { ComponentPublicInstance, DefineComponent, ExtractPropTypes, PropTy
 
 import { hasFlag } from './helpers'
 import type { ProviderParent } from './ProvideInjectTypes'
+import { isUnmounting, markUnmounting } from './unmountGuard'
 
 const sorted = 1
 const optional = 2
@@ -97,6 +98,8 @@ export default <
             },
         } as ThisType<InjectedChildMixinInstance<FeatureFlags, Parent>>,
         mounted() {
+            // already unmounting: rendered and removed in the same flush (#4402)
+            if (isUnmounting(this)) return
             if (!this.parent) {
                 if (flags !== undefined && !hasFlag(flags, optional)) {
                     throw new Error(
@@ -108,6 +111,7 @@ export default <
             }
         },
         beforeUnmount() {
+            markUnmounting(this)
             if (this.parent && this.parent._unregisterItem) {
                 this.parent._unregisterItem(this)
             }

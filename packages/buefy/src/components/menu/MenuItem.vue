@@ -34,6 +34,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import BMenu from './Menu.vue'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
 import type { MenuItemContainer } from './MenuItemContainerMixin'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 type MenuInstance = InstanceType<typeof BMenu>
 
@@ -150,11 +151,14 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (this.parent) {
             ;(this.parent as MenuItemContainer).appendMenuItem(this)
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (this.parent) {
             ;(this.parent as MenuItemContainer).removeMenuItem(this)
         }

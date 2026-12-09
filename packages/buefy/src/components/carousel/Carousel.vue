@@ -76,6 +76,7 @@ import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
 
 import type { ICarouselItem } from './types'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export const INDICATOR_MODES = ['hover', 'click'] as const
 export type IndicatorMode = (typeof INDICATOR_MODES)[number]
@@ -354,9 +355,12 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         this.startTimer()
     },
     beforeUnmount() {
+        markUnmounting(this)
         this.pauseTimer()
     },
 })

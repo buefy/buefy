@@ -28,6 +28,7 @@ import { defineComponent } from 'vue'
 
 import Color from '../../utils/color'
 import BTooltip from '../tooltip/Tooltip.vue'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export default defineComponent({
     name: 'BColorpickerAlphaSlider',
@@ -183,12 +184,15 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         window.addEventListener('mousemove', this.trackMouse)
         window.addEventListener('touchmove', this.trackMouse, { passive: false })
         window.addEventListener('mouseup', this.stopMouseCapture)
         window.addEventListener('touchend', this.stopMouseCapture)
     },
     beforeUnmount() {
+        markUnmounting(this)
         window.removeEventListener('mousemove', this.trackMouse)
         window.removeEventListener('touchmove', this.trackMouse)
         window.removeEventListener('mouseup', this.stopMouseCapture)

@@ -13,6 +13,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const clickableWhiteList = ['div', 'span', 'input']
 
@@ -88,12 +89,15 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (typeof window !== 'undefined') {
             this.$el.addEventListener('click', this.handleClickEvent)
             document.addEventListener('keyup', this.keyPress)
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             this.$el.removeEventListener('click', this.handleClickEvent)
             document.removeEventListener('keyup', this.keyPress)
