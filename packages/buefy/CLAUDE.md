@@ -60,6 +60,7 @@ export { Button as BButton }
 | `TabbedMixin.ts` / `TabbedChildMixin.ts`           | Tab container behavior                                                     |
 | `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection                                                     |
 | `unmountGuard.ts`                                  | Skip `mounted()` setup after `beforeUnmount()` (same-flush unmount, #4402) |
+| `scrollLock.ts`                                    | Page scroll lock shared by overlays, reference counted (#4407)             |
 | `config.ts`                                        | Global Buefy configuration                                                 |
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |

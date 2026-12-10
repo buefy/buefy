@@ -1,12 +1,17 @@
 import { transformVNodeArgs } from 'vue'
-import { shallowMount } from '@vue/test-utils'
+import { enableAutoUnmount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BModal, ModalProgrammatic } from '@components/modal'
+import { BSidebar } from '@components/sidebar'
 import config, { setOptions } from '@utils/config'
 import type { ModalCancellableOption } from '@utils/config'
 
 let wrapper: VueWrapper<InstanceType<typeof BModal>>
+
+// the page scroll lock is shared (#4407): a modal left open by one test would
+// keep holding it in the next
+enableAutoUnmount(afterEach)
 
 describe('BModal', () => {
     beforeEach(() => {
@@ -192,6 +197,44 @@ describe('BModal scroll lock', () => {
         expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
 
         open.unmount()
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
+    })
+
+    // Regression for #4407: closing the top one of two open modals un-clipped
+    // the page under the other
+    it('keeps is-clipped until the last open modal closes', async () => {
+        const bottom = shallowMount(BModal, { props: { modelValue: true, scroll: 'clip' } })
+        const top = shallowMount(BModal, { props: { modelValue: true, scroll: 'clip' } })
+
+        await top.setProps({ modelValue: false })
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        await bottom.setProps({ modelValue: false })
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
+    })
+
+    it('keeps is-noscroll until the last open modal closes (scroll: keep)', async () => {
+        const bottom = shallowMount(BModal, { props: { modelValue: true, scroll: 'keep' } })
+        const top = shallowMount(BModal, { props: { modelValue: true, scroll: 'keep' } })
+
+        await top.setProps({ modelValue: false })
+        expect(document.body.classList.contains('is-noscroll')).toBe(true)
+
+        await bottom.setProps({ modelValue: false })
+        expect(document.body.classList.contains('is-noscroll')).toBe(false)
+        expect(document.body.style.top).toBe('')
+    })
+
+    it('keeps is-clipped while a sidebar is still open', async () => {
+        const sidebar = shallowMount(BSidebar, {
+            props: { modelValue: true, overlay: true, scroll: 'clip' },
+        })
+        const modal = shallowMount(BModal, { props: { modelValue: true, scroll: 'clip' } })
+
+        await modal.setProps({ modelValue: false })
+        expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+        await sidebar.setProps({ modelValue: false })
         expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
     })
 

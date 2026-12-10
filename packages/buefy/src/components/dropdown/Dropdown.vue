@@ -59,6 +59,7 @@ import {
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
@@ -254,20 +255,21 @@ export default defineComponent({
             if (typeof window === 'undefined') return
 
             if (this.isMobileModal && this.isActive) {
-                document.documentElement.classList.add('is-clipped-touch')
+                if (this.$data._hasClippedTouch) return
+                lockScroll('clip-touch')
                 this.$data._hasClippedTouch = true
             } else {
                 this.releaseClippedTouch()
             }
         },
         /*
-         * Remove is-clipped-touch only if this instance added it, so another open
-         * dropdown keeps the page locked.
+         * Release is-clipped-touch only if this instance holds it. The lock is
+         * shared, so another open dropdown keeps the page locked (#4407).
          */
         releaseClippedTouch() {
             if (!this.$data._hasClippedTouch) return
-            document.documentElement.classList.remove('is-clipped-touch')
             this.$data._hasClippedTouch = false
+            unlockScroll('clip-touch')
         },
 
         /*
