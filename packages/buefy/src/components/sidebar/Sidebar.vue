@@ -260,6 +260,8 @@ export default defineComponent({
         onHover() {
             if (this.delay) {
                 this.hasLeaved = false
+                // restart the delay rather than stacking timers (#4404)
+                clearTimeout(this.timer)
                 this.timer = setTimeout(() => {
                     if (!this.hasLeaved) {
                         this.isDelayOver = true
@@ -272,6 +274,7 @@ export default defineComponent({
         },
         onHoverLeave() {
             this.hasLeaved = true
+            clearTimeout(this.timer)
             this.timer = undefined
             this.isDelayOver = false
         },
