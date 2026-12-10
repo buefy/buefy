@@ -28,6 +28,7 @@ import type { PropType } from 'vue'
 import config from '../../utils/config'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export const SIDEBAR_POSITIONS = ['fixed', 'absolute', 'static'] as const
 export type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number]
@@ -293,6 +294,8 @@ export default defineComponent({
         }
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (typeof window !== 'undefined') {
             if (this.isFixed) {
                 document.body.appendChild(this.$el)
@@ -303,6 +306,7 @@ export default defineComponent({
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
             document.removeEventListener('click', this.clickedOutside)

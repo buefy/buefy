@@ -96,6 +96,7 @@ import {
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import BInput from '../input/Input.vue'
@@ -845,6 +846,8 @@ export default defineComponent({
         }
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (
             this.checkInfiniteScroll &&
             this.$refs.dropdown &&
@@ -859,6 +862,7 @@ export default defineComponent({
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
             // always remove: the props may have changed since the listeners were added

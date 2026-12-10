@@ -53,6 +53,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { sign, mod, bound } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import config from '../../utils/config'
 
 import BIcon from '../icon/Icon.vue'
@@ -360,6 +361,8 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (typeof window !== 'undefined') {
             if (window.ResizeObserver) {
                 this.observer = new ResizeObserver(this.refresh)
@@ -376,10 +379,10 @@ export default defineComponent({
         }
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
-            if (window.ResizeObserver) {
-                this.observer!.disconnect()
-            }
+            // may be unset if unmounted before mounted() ran (#4402)
+            this.observer?.disconnect()
             window.removeEventListener('resize', this.resized)
             document.removeEventListener('animationend', this.refresh)
             document.removeEventListener('transitionend', this.refresh)

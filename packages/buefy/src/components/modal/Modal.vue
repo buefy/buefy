@@ -49,6 +49,7 @@ import type { PropType, VNode } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 
@@ -309,6 +310,8 @@ const Modal = defineComponent({
         }
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         if (this.programmatic) {
             // Insert the Modal component in body tag
             // only if it's programmatic
@@ -319,6 +322,7 @@ const Modal = defineComponent({
         } else if (this.isActive) this.handleScroll()
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
             if (this.programmatic) {

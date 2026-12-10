@@ -3,19 +3,25 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import type { Component, VNodeChild } from 'vue'
 import { isUnmounting, markUnmounting } from '@utils/unmountGuard'
+import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BCarousel from '@components/carousel/Carousel.vue'
 import BCarouselItem from '@components/carousel/CarouselItem.vue'
+import BCarouselList from '@components/carousel/CarouselList.vue'
 import BColorpickerAlphaSlider from '@components/colorpicker/ColorpickerAlphaSlider.vue'
 import BColorpickerHSLRepresentationSquare from '@components/colorpicker/ColorpickerHSLRepresentationSquare.vue'
 import BColorpickerHSLRepresentationTriangle from '@components/colorpicker/ColorpickerHSLRepresentationTriangle.vue'
 import BImage from '@components/image/Image.vue'
 import BMenu from '@components/menu/Menu.vue'
 import BMenuItem from '@components/menu/MenuItem.vue'
+import BModal from '@components/modal/Modal.vue'
 import BNavbarItem from '@components/navbar/NavbarItem.vue'
+import BSidebar from '@components/sidebar/Sidebar.vue'
 import BStepItem from '@components/steps/StepItem.vue'
 import BSteps from '@components/steps/Steps.vue'
+import BTable from '@components/table/Table.vue'
 import BTabItem from '@components/tabs/TabItem.vue'
 import BTabs from '@components/tabs/Tabs.vue'
+import BTaginput from '@components/taginput/Taginput.vue'
 import BTooltip from '@components/tooltip/Tooltip.vue'
 import BTree from '@components/tree/Tree.vue'
 import BTreeNode from '@components/tree/TreeNode.vue'
@@ -115,9 +121,26 @@ describe('unmounted in the same flush that rendered it (#4402)', () => {
             BColorpickerHSLRepresentationTriangle,
             { value: color },
         ],
+        ['BAutocomplete with append-to-body', BAutocomplete, { data: ['a'], appendToBody: true }],
+        ['BTaginput with append-to-body', BTaginput, { autocomplete: true, appendToBody: true }],
+        ['BTable with draggable', BTable, { data: [{ id: 1 }], draggable: true }],
+        ['BCarouselList', BCarouselList, { data: [{ image: 'a.png' }] }],
+        ['BModal (active)', BModal, { modelValue: true }],
+        [
+            'BSidebar fixed with overlay (open)',
+            BSidebar,
+            { fullheight: true, overlay: true, modelValue: true },
+        ],
+        [
+            'BSidebar fixed with overlay, scroll keep (open)',
+            BSidebar,
+            { fullheight: true, overlay: true, modelValue: true, scroll: 'keep' },
+        ],
     ]
 
     it.each(leafCases)('%s leaves no listeners or body elements behind', async (_, comp, props) => {
+        const htmlClass = document.documentElement.className
+        const bodyClass = document.body.className
         const { parent, errorHandler } = renderAndHideInSameFlush((hide) =>
             h(comp, { ...props, ...hide }),
         )
@@ -128,8 +151,34 @@ describe('unmounted in the same flush that rendered it (#4402)', () => {
         expect(errorHandler).not.toHaveBeenCalled()
         expect([...windowListeners]).toEqual([])
         expect([...documentListeners]).toEqual([])
+        expect(document.body.childElementCount).toBe(bodyChildren + 1)
+        expect(document.documentElement.className).toBe(htmlClass)
+        expect(document.body.className).toBe(bodyClass)
         parent.unmount()
         expect(document.body.childElementCount).toBe(bodyChildren)
+    })
+
+    it('BCarouselList leaves no ResizeObserver behind', async () => {
+        const observe = vi.fn()
+        const disconnect = vi.fn()
+        vi.stubGlobal(
+            'ResizeObserver',
+            vi.fn(() => ({ observe, disconnect, unobserve: vi.fn() })),
+        )
+        try {
+            const { parent, errorHandler } = renderAndHideInSameFlush((hide) =>
+                h(BCarouselList, { data: [{ image: 'a.png' }], ...hide }),
+            )
+
+            await parent.setData({ open: true })
+
+            expect(parent.vm.open).toBe(false)
+            expect(errorHandler).not.toHaveBeenCalled()
+            expect(observe.mock.calls.length).toBe(disconnect.mock.calls.length)
+            parent.unmount()
+        } finally {
+            vi.unstubAllGlobals()
+        }
     })
 
     it('BCarousel with autoplay leaves no timer behind', async () => {
