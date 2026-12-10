@@ -13,7 +13,12 @@
                 @blur="onBlur"
                 @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
-                    <option v-if="computedValue == null" :value="null" disabled hidden>
+                    <option
+                        v-if="computedValue == null"
+                        :value="null"
+                        disabled
+                        hidden
+                        @vue:mounted="clearPlaceholderValue">
                         {{ placeholder }}
                     </option>
                 </template>
@@ -28,7 +33,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import type { PropType } from 'vue'
+import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -110,6 +115,17 @@ export default defineComponent({
         modelValue(value) {
             this.selected = value
             !this.isValid && this.checkHtml5Validity()
+        },
+    },
+    methods: {
+        /*
+         * Vue removes the value attribute of an option bound to null, so its value
+         * falls back to its text and a required select takes the placeholder as a
+         * choice. Give it the empty value of a placeholder option; v-model still
+         * matches it by the bound null (#4120).
+         */
+        clearPlaceholderValue({ el }: VNode) {
+            ;(el as HTMLOptionElement).value = ''
         },
     },
 })

@@ -72,3 +72,24 @@ describe('BSelect', () => {
         })
     })
 })
+
+// #4120: the placeholder option had no value attribute, so its value fell back
+// to its text and a required select counted the placeholder as a choice
+describe('BSelect required with a placeholder', () => {
+    it('is invalid until an option is chosen', async () => {
+        const wrapper = shallowMount(BSelect, {
+            props: { modelValue: null, placeholder: 'Pick one', required: true },
+            slots: { default: '<option value="a">A</option>' },
+        })
+        const select = wrapper.find('select').element as HTMLSelectElement
+        expect(select.value).toBe('')
+        expect(select.checkValidity()).toBe(false)
+
+        await wrapper.setProps({ modelValue: 'a' })
+        expect(select.checkValidity()).toBe(true)
+
+        await wrapper.setProps({ modelValue: null })
+        expect(select.value).toBe('')
+        expect(select.checkValidity()).toBe(false)
+    })
+})
