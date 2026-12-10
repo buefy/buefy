@@ -106,6 +106,40 @@ describe('BSidebar', () => {
     })
 })
 
+// Regression for #4404: leaving or re-entering the sidebar dropped the pending
+// expand timer without clearing it
+describe('BSidebar hover delay', () => {
+    beforeEach(() => {
+        vi.useFakeTimers()
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    it('clears the expand timer when the pointer leaves', () => {
+        const sidebar = shallowMount(BSidebar, { props: { delay: 500 } })
+
+        sidebar.vm.onHover()
+        sidebar.vm.onHoverLeave()
+        expect(vi.getTimerCount()).toBe(0)
+        sidebar.unmount()
+    })
+
+    it('restarts the expand timer when the pointer re-enters', () => {
+        const sidebar = shallowMount(BSidebar, { props: { delay: 500 } })
+
+        sidebar.vm.onHover()
+        vi.advanceTimersByTime(300)
+        sidebar.vm.onHover()
+        expect(vi.getTimerCount()).toBe(1)
+        vi.advanceTimersByTime(300)
+        expect(sidebar.vm.isDelayOver).toBe(false)
+        vi.advanceTimersByTime(200)
+        expect(sidebar.vm.isDelayOver).toBe(true)
+        sidebar.unmount()
+    })
+})
+
 describe('BSidebar scroll lock', () => {
     afterEach(() => {
         document.documentElement.className = ''

@@ -83,5 +83,66 @@ describe('BSnackbar', () => {
             new SnackbarProgrammatic().open({ message: 'second', indefinite: true, queue: true })
             expect(parent.childElementCount).toBe(1)
         })
+
+        // Regression for #4404: a displaced indefinite or hovered notice was only
+        // removed from the page, so it never closed and its app never unmounted
+        it.each([
+            ['an indefinite snackbar', { indefinite: true }],
+            ['a hovered pause-on-hover snackbar', { duration: 1000, pauseOnHover: true }],
+        ])('closes %s that a queued one replaces', (_, params) => {
+            vi.useFakeTimers()
+            try {
+                const onClose = vi.fn()
+                new SnackbarProgrammatic().open({
+                    message: 'first',
+                    onClose,
+                    ...params,
+                })
+                const parent = document.querySelector('body > .notices.is-bottom')!
+                parent.firstElementChild!.dispatchEvent(new MouseEvent('mouseenter'))
+
+                new SnackbarProgrammatic().open({
+                    message: 'second',
+                    indefinite: true,
+                    queue: true,
+                })
+                expect(parent.childElementCount).toBe(1)
+                expect(parent.textContent).toContain('second')
+                expect(onClose).toHaveBeenCalledTimes(1)
+
+                vi.advanceTimersByTime(1000)
+                expect(onClose).toHaveBeenCalledTimes(1)
+            } finally {
+                vi.useRealTimers()
+            }
+        })
+
+        // Regression for #4404: the .notices containers stayed in the page
+        it('removes the empty notice containers after the last notice closes', () => {
+            vi.useFakeTimers()
+            try {
+                const first = new SnackbarProgrammatic().open({
+                    message: 'first',
+                    indefinite: true,
+                })
+                const second = new SnackbarProgrammatic().open({
+                    message: 'second',
+                    indefinite: true,
+                    position: 'is-top',
+                    queue: false,
+                })
+                expect(document.querySelectorAll('body > .notices')).toHaveLength(2)
+
+                first.close()
+                vi.advanceTimersByTime(150)
+                expect(document.querySelectorAll('body > .notices')).toHaveLength(2)
+
+                second.close()
+                vi.advanceTimersByTime(150)
+                expect(document.querySelectorAll('body > .notices')).toHaveLength(0)
+            } finally {
+                vi.useRealTimers()
+            }
+        })
     })
 })

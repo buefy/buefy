@@ -4,6 +4,10 @@ import config, { NOTICE_POSITIONS } from './config'
 import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
 
+// the notice shown in each element, so a queued notice can close the ones it
+// replaces (#4404)
+const notices = new WeakMap<Element, { displace: () => void }>()
+
 export default defineComponent({
     props: {
         type: {
@@ -126,8 +130,33 @@ export default defineComponent({
                 // Timeout for the animation complete before destroying
                 setTimeout(() => {
                     removeElement(this.$el)
+                    this.removeEmptyContainers()
                 }, 150)
             }
+        },
+
+        /*
+         * Replaced by a queued notice: leave the page at once, and close even if
+         * indefinite or paused, so `close` is emitted and a programmatic notice
+         * is unmounted (#4404).
+         */
+        displace() {
+            removeElement(this.$el)
+            if (!this.isActive) return // already closing
+            this.isPaused = false
+            this.close()
+        },
+
+        /*
+         * Remove the notice containers once neither holds a notice (#4404).
+         */
+        removeEmptyContainers() {
+            const top = this.parentTop
+            const bottom = this.parentBottom
+            if (!top || !bottom) return
+            if (top.childElementCount > 0 || bottom.childElementCount > 0) return
+            removeElement(top)
+            removeElement(bottom)
         },
 
         timeoutCallback() {
@@ -135,8 +164,15 @@ export default defineComponent({
         },
 
         showNotice() {
-            if (this.shouldQueue()) this.correctParent.innerHTML = ''
+            if (this.shouldQueue()) {
+                for (const el of Array.from(this.correctParent.children)) {
+                    const notice = notices.get(el)
+                    if (notice) notice.displace()
+                    else removeElement(el)
+                }
+            }
             this.correctParent.insertAdjacentElement('afterbegin', this.$el)
+            notices.set(this.$el, this)
             this.isActive = true
 
             if (!this.indefinite) {
