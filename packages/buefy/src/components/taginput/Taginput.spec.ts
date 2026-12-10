@@ -119,6 +119,18 @@ describe('BTaginput', () => {
         wrapper.unmount()
     })
 
+    // #4123: the title rendered as the text "false" without ellipsis
+    it.each([
+        [false, null],
+        [true, 'Auckland'],
+    ])('sets the tag title only with ellipsis (ellipsis: %s)', (ellipsis, title) => {
+        const wrapper = mount(BTaginput, {
+            props: { modelValue: ['Auckland'], ellipsis },
+        })
+        expect(wrapper.findComponent(BTag).attributes('title') ?? null).toBe(title)
+        wrapper.unmount()
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',
