@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { lockScroll, unlockScroll } from '@utils/scrollLock'
 
 const html = document.documentElement
@@ -73,5 +73,23 @@ describe('scrollLock', () => {
         unlockScroll('keep')
         expect(scrollTop).toBe(120)
         expect(document.body.style.top).toBe('')
+    })
+
+    // each component's UMD bundle has its own copy of this module, e.g. a
+    // dialog and a modal installed as individual components
+    it('shares the lock between separately loaded copies of the module', async () => {
+        vi.resetModules()
+        const first = await import('@utils/scrollLock')
+        vi.resetModules()
+        const second = await import('@utils/scrollLock')
+        expect(second).not.toBe(first)
+
+        first.lockScroll('clip')
+        second.lockScroll('clip')
+        second.unlockScroll('clip')
+        expect(html.classList.contains('is-clipped')).toBe(true)
+
+        first.unlockScroll('clip')
+        expect(html.classList.contains('is-clipped')).toBe(false)
     })
 })
