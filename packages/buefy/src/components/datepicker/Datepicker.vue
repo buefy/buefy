@@ -29,7 +29,7 @@
                         :loading="loading"
                         :disabled="disabledOrUndefined"
                         :readonly="!editable"
-                        v-bind="fallthroughAttrs"
+                        v-bind="inputAttrs"
                         :use-html5-validation="false"
                         @click="onInputClick"
                         @icon-right-click="$emit('icon-right-click', $event)"
@@ -193,7 +193,7 @@
             :min="formatNative(minDate)"
             :disabled="disabledOrUndefined"
             :readonly="false"
-            v-bind="fallthroughAttrs"
+            v-bind="inputAttrs"
             :use-html5-validation="false"
             @change="onChangeNativePicker"
             @focus="onFocus"
@@ -289,7 +289,7 @@ const defaultDateParser: DateParser = (date, vm) => {
 export default defineComponent({
     name: 'BDatepicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
-    // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
+    // event listeners out of $attrs, breaking the v-bind="inputAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BDatepickerTable,
@@ -500,6 +500,13 @@ export default defineComponent({
         }
     },
     computed: {
+        // attributes for the input. `value` is not a prop; forwarded, it would
+        // replace the formatted value (e.g. a Vue 2 style `:value` with v-model, #4116)
+        inputAttrs() {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { value: _, ...rest } = this.fallthroughAttrs
+            return rest
+        },
         computedValue: {
             get() {
                 return this.dateSelected

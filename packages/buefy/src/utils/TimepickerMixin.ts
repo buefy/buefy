@@ -235,6 +235,13 @@ export default defineComponent({
         }
     },
     computed: {
+        // attributes for the input. `value` is not a prop; forwarded, it would
+        // replace the formatted value (e.g. a Vue 2 style `:value` with v-model, #4116)
+        inputAttrs() {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { value: _, ...rest } = this.fallthroughAttrs
+            return rest
+        },
         computedValue: {
             get() {
                 return this.dateSelected

@@ -27,7 +27,7 @@
                         :disabled="disabledOrUndefined"
                         :readonly="!editable"
                         :rounded="rounded"
-                        v-bind="fallthroughAttrs"
+                        v-bind="inputAttrs"
                         :use-html5-validation="useHtml5Validation"
                         @click="onInputClick"
                         @keyup.enter="toggle(true)"
@@ -153,7 +153,7 @@
             :min="formatHHMMSS(minTime)"
             :disabled="disabledOrUndefined"
             :readonly="false"
-            v-bind="fallthroughAttrs"
+            v-bind="inputAttrs"
             :use-html5-validation="useHtml5Validation"
             @click.stop="toggle(true)"
             @keyup.enter="toggle(true)"
@@ -181,7 +181,7 @@ const outerPadding = 12
 export default defineComponent({
     name: 'BClockpicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
-    // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
+    // event listeners out of $attrs, breaking the v-bind="inputAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BClockpickerFace,

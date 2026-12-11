@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDatepicker from '@components/datepicker/Datepicker.vue'
 
 import config, { setOptions } from '@utils/config'
+import { isMobile } from '@utils/helpers'
 
 let wrapper: VueWrapper<InstanceType<typeof BDatepicker>>
 
@@ -493,5 +494,36 @@ describe('BDatepicker', () => {
             expect(input.attributes('style')).toBe(attrs.style)
             expect(input.attributes('id')).toBe(attrs.id)
         })
+    })
+})
+
+// #4116: a `value` attribute (Vue 2 style v-model) fell through to the input
+// and replaced the formatted date
+describe('BDatepicker value attribute', () => {
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    // bound alongside v-model, the attribute is patched after v-model's update
+    it.each([
+        [false, 'formatted'],
+        [true, '2024-01-16'],
+    ])("doesn't forward value to the input (native picker: %s)", async (native, shown) => {
+        vi.spyOn(isMobile, 'any').mockReturnValue(native)
+        const first = new Date(2024, 0, 15)
+        const wrapper = mount(BDatepicker, {
+            props: {
+                modelValue: first,
+                dateFormatter: () => 'formatted',
+                mobileNative: native,
+            },
+            attrs: { value: first },
+        })
+
+        const second = new Date(2024, 0, 16)
+        await wrapper.setProps({ modelValue: second, value: second } as object)
+
+        expect(wrapper.find('input').element.value).toBe(shown)
+        wrapper.unmount()
     })
 })

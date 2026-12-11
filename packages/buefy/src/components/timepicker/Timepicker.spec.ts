@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTimepicker from '@components/timepicker/Timepicker.vue'
 
@@ -119,4 +119,19 @@ describe('BTimepicker', () => {
         add.mockRestore()
         remove.mockRestore()
     })
+})
+
+// #4116: a `value` attribute bound alongside v-model replaced the formatted time
+it("BTimepicker doesn't forward a value attribute to the input", async () => {
+    const first = new Date(2024, 0, 15, 10, 30)
+    const wrapper = mount(BTimepicker, {
+        props: { modelValue: first, timeFormatter: () => 'formatted' },
+        attrs: { value: first },
+    })
+
+    const second = new Date(2024, 0, 15, 11, 45)
+    await wrapper.setProps({ modelValue: second, value: second } as object)
+
+    expect(wrapper.find('input').element.value).toBe('formatted')
+    wrapper.unmount()
 })
