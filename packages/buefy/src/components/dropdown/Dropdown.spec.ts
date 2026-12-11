@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { mount, shallowMount } from '@vue/test-utils'
+import { enableAutoUnmount, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDropdown from '@components/dropdown/Dropdown.vue'
+
+// the page scroll lock is shared (#4407): a dropdown left open by one test
+// would keep holding it in the next
+enableAutoUnmount(afterEach)
 
 describe('BDropdown', () => {
     const val1 = 'val1'
@@ -320,5 +324,22 @@ describe('BDropdown is-clipped-touch', () => {
 
         open.unmount()
         expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(false)
+    })
+
+    // Regression for #4407: closing one of two open dropdowns unlocked the page
+    // under the other
+    it('keeps is-clipped-touch until the last open dropdown closes', async () => {
+        const first = shallowMount(BDropdown)
+        const second = shallowMount(BDropdown)
+        await first.setData({ isActive: true })
+        await second.setData({ isActive: true })
+
+        await second.setData({ isActive: false })
+        expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(true)
+
+        await first.setData({ isActive: false })
+        expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(false)
+        first.unmount()
+        second.unmount()
     })
 })

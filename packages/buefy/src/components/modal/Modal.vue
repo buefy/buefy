@@ -50,6 +50,8 @@ import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
+import { lockScroll, unlockScroll } from '../../utils/scrollLock'
+import type { ScrollLockMode } from '../../utils/scrollLock'
 import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 
@@ -159,12 +161,11 @@ const Modal = defineComponent({
     data() {
         return {
             isActive: this.modelValue || false,
-            savedScrollTop: null as number | null,
             newWidth: typeof this.width === 'number' ? this.width + 'px' : this.width,
             animating: !this.modelValue,
             destroyed: !(this.modelValue || this.renderOnMounted),
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
-            _scrollLock: null as 'clip' | 'keep' | null,
+            _scrollLock: null as ScrollLockMode | null,
         }
     },
     computed: {
@@ -212,39 +213,20 @@ const Modal = defineComponent({
 
         acquireScrollLock() {
             if (this.$data._scrollLock) return
-
-            if (this.scroll === 'clip') {
-                document.documentElement.classList.add('is-clipped')
-                this.$data._scrollLock = 'clip'
-                return
-            }
-
-            this.savedScrollTop = document.documentElement.scrollTop
-            document.body.classList.add('is-noscroll')
-            document.body.style.top = `-${this.savedScrollTop}px`
-            this.$data._scrollLock = 'keep'
+            const mode = this.scroll === 'clip' ? 'clip' : 'keep'
+            lockScroll(mode)
+            this.$data._scrollLock = mode
         },
 
         /*
-         * Release the scroll lock only if this instance applied it, so closing or
-         * unmounting a modal never un-clips the page for another open overlay.
+         * Release the scroll lock only if this instance holds it. The lock is
+         * shared, so the page stays locked while another overlay is open (#4407).
          */
         releaseScrollLock() {
             const lock = this.$data._scrollLock
             if (!lock) return
             this.$data._scrollLock = null
-
-            if (lock === 'clip') {
-                document.documentElement.classList.remove('is-clipped')
-                return
-            }
-
-            document.body.classList.remove('is-noscroll')
-            if (this.savedScrollTop != null) {
-                document.documentElement.scrollTop = this.savedScrollTop
-            }
-            document.body.style.top = ''
-            this.savedScrollTop = null
+            unlockScroll(lock)
         },
 
         /*
