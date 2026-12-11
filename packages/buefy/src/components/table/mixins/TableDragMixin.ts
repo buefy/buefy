@@ -5,6 +5,7 @@ import {
     removeElement,
     translateTouchAsDragEvent,
 } from '../../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../../utils/unmountGuard'
 import type {
     ITableColumn,
     TableColumnDragEvent,
@@ -329,6 +330,8 @@ export default defineComponent({
         },
     },
     mounted() {
+        // already unmounting: rendered and removed in the same flush (#4402)
+        if (isUnmounting(this)) return
         // appends `draggedCell` to the body whenever `draggable` or
         // `draggableColumn` becomes true
         // starts watching here to make sure the DOM is ready
@@ -343,6 +346,7 @@ export default defineComponent({
         this.$watch('draggableColumn', prepareDraggedCell, { immediate: true })
     },
     beforeUnmount() {
+        markUnmounting(this)
         if (this.$data._draggedCellEl) {
             removeElement(this.$data._draggedCellEl)
         }
