@@ -50,6 +50,21 @@ describe('DialogProgrammatic', () => {
         document.body.innerHTML = ''
     })
 
+    // #4246: the props were documented but ignored at one point
+    it('applies customClass and customContentClass', async () => {
+        const dialog = dialogs.confirm({
+            message: 'Sure?',
+            customClass: 'my-dialog',
+            customContentClass: 'my-content',
+        }) as unknown as OpenedDialog
+        await nextTick()
+
+        expect(document.querySelector('.dialog.modal.my-dialog')).not.toBeNull()
+        expect(document.querySelector('.modal-card.animation-content.my-content')).not.toBeNull()
+        dialog.close()
+        await settle()
+    })
+
     // Regression for #4398: only the cancel path used to unmount the dialog's app,
     // leaving it (and its document keyup listener) alive after confirm/OK/close()
     it.each([
