@@ -59,7 +59,7 @@
                             class="dropdown-item"
                             role="button"
                             tabindex="0"
-                            :class="{ 'is-hovered': option === hovered }"
+                            :class="{ 'is-hovered': isHovered(option) }"
                             @click.stop="setSelected(option, !keepOpen, $event)">
                             <slot v-if="hasDefaultSlot" :option="option" :index="index" />
                             <span v-else>
@@ -479,6 +479,15 @@ export default defineComponent({
             if (option === undefined) return
 
             this.hovered = option
+        },
+        /*
+         * Whether an option is the hovered one. Reading `hovered` gives a reactive
+         * proxy, while options from a computed or plain array are raw objects, so
+         * compare both sides raw (#4098).
+         */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        isHovered(option: any) {
+            return this.hovered != null && toRaw(option) === toRaw(this.hovered)
         },
 
         /*

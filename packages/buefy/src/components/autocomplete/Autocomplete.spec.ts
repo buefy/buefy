@@ -1,7 +1,7 @@
 import { mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 
 const findStringsStartingWith = (array: string[], value: string) =>
@@ -929,5 +929,41 @@ describe('BAutocomplete window listeners', () => {
         wrapper.unmount()
         expect(tracker.count('scroll')).toBe(0)
         expect(tracker.count('resize')).toBe(0)
+    })
+})
+
+// #4098: with object data from a computed (or a plain array), the options are raw
+// objects while `hovered` reads back as a reactive proxy, so no option matched it
+describe('BAutocomplete arrow keys with raw object data', () => {
+    const fruits = () => [
+        { name: 'Apple', id: 1 },
+        { name: 'Banana', id: 2 },
+        { name: 'Orange', id: 3 },
+    ]
+
+    it.each([
+        ['a computed', () => computed(fruits)],
+        ['a plain array', () => ({ value: fruits() })],
+        ['a ref', () => ref(fruits())],
+    ])('highlights the hovered option with %s', async (_, source) => {
+        const Parent = defineComponent({
+            setup() {
+                const data = source()
+                return () =>
+                    h(BAutocomplete, { data: data.value, field: 'name', openOnFocus: true })
+            },
+        })
+        const wrapper = mount(Parent, { attachTo: document.body })
+        const input = wrapper.find('input')
+        const hovered = () => wrapper.findAll('.dropdown-item.is-hovered').map((el) => el.text())
+
+        await input.trigger('focus')
+        await input.trigger('keydown.down')
+        expect(hovered()).toEqual(['Apple'])
+        await input.trigger('keydown.down')
+        expect(hovered()).toEqual(['Banana'])
+        await input.trigger('keydown.up')
+        expect(hovered()).toEqual(['Apple'])
+        wrapper.unmount()
     })
 })
