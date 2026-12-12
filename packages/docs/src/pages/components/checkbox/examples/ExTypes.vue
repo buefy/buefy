@@ -15,6 +15,9 @@
         <b-field>
             <b-checkbox :model-value="true" type="is-warning"> Warning </b-checkbox>
         </b-field>
+        <b-field>
+            <b-checkbox :model-value="true" type="is-dark"> Dark </b-checkbox>
+        </b-field>
     </section>
 </template>
 
