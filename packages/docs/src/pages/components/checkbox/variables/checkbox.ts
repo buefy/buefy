@@ -38,7 +38,8 @@ export default [
     {
         sass: '<code>$checkbox-checkmark-color</code>',
         css: '<code>--bulma-checkbox-checkmark-color</code>',
-        description: 'The color of the checkbox checkmark',
+        description:
+            'The color of the checkbox checkmark. With a <code>type</code>, it is the <code>-100</code> shade of that color, or its <code>-invert</code> color for <code>is-white</code>, <code>is-black</code>, <code>is-light</code>, and <code>is-dark</code>, which have no shades',
         default: '<code>$primary-invert</code>',
     },
     {
