@@ -73,7 +73,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | select-on-click-outside | Boolean | — | `false` | Trigger the `@select` event for the first pre-selected option when clicking outside and `keep-first` is enabled |
 | selectable-header | Boolean | — | `false` | Allows the header in the autocomplete to be selectable |
 | selectable-footer | Boolean | — | `false` | Allows the footer in the autocomplete to be selectable |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | type | String | — | `text` | Input type |
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
 | Any native attribute | — | — | — | — |
@@ -417,7 +417,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | minutes-label | String | — | `Min` | Label to show on minutes button |
 | append-to-body | Boolean | — | `false` | Append clockpicker calendar to body (prevents event bubbling) |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -585,7 +585,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | append-to-body | Boolean | — | `false` | Append datepicker calendar to body (prevents event bubbling) |
 | aria-next-label | String | — | — | Accessibility label for the next month button. |
 | aria-previous-label | String | — | — | Accessibility label for the previous month button. |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -815,7 +815,7 @@ Fields are used to add functionality to controls and to attach/group components 
 |---|---|---|---|---|
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the field and help message, also adds a matching icon, optional. Used by Input, Select and Autocomplete |
 | label | String | — | — | Field label |
-| label-for | String | — | — | Same as native `for` set on the label. A form control inside the field with this `id` receives it on its native input, even with `compat-fallthrough`. |
+| label-for | String | — | — | Same as native `for` set on the label. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
 | custom-class | String | — | — | CSS classes to be applied on field label |
 | message | String, Object, Array\<String\>, Array\<Object\> | — | — | Help message text |
 | grouped | Boolean | — | `false` | Direct child components/elements of Field will be grouped horizontally (see which ones at the top of the page). Do not mix with `horizontal` because there is an issue that the validation error cannot be reset once it is set if combined with `horizontal`. |
@@ -909,7 +909,7 @@ Get user Input. Use with **Field** to access all functionalities
 | has-counter | Boolean | — | `true` | Show character counter when `maxlength` prop is passed |
 | custom-class | String | — | — | CSS classes to be applied on input |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\>, or either of \<input\> or \<textarea\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\>, or either of \<input\> or \<textarea\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1267,7 +1267,7 @@ A simple number input with controls
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
 | status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1500,7 +1500,7 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
 | status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -2063,7 +2063,7 @@ A simple tag input field that can have autocomplete functionality
 | readonly | Boolean | — | `false` | Disable input/typing |
 | check-infinite-scroll | Boolean | — | `false` | Makes the autocomplete component check if list reached scroll end and emit `infinite-scroll` event. |
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any other native attribute | — | — | — | — |
 
 #### Events
@@ -2127,7 +2127,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | reset-on-meridian-change | Boolean | — | `false` | Reset timepicker values on meridian change |
 | tz-offset | Number | — | `0` | Timezone offset in minutes |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -2279,7 +2279,7 @@ Upload one or more files
 | native | Boolean | — | `false` | Replace last chosen files every time (like native file input element) |
 | expanded | Boolean | — | `false` | Upload will be expanded (full-width) |
 | rounded | Boolean | — | `false` | Upload will be rounded |
-| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at always goes to the native input, so the label is associated with it. |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 
 #### Events
 | Event | Parameters | Description |

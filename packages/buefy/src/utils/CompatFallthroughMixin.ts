@@ -68,6 +68,9 @@ export default defineComponent({
          * Whether `fallthroughAttrs` currently reach a rendered input.
          * Components that may render no input (e.g. inline pickers) override
          * this, so the `id` stays on the root element then.
+         * It runs inside the `isIdForInput` computed, so only reactive state
+         * is tracked: `$slots` is not, and a slot added or removed later
+         * takes effect when another dependency changes.
          */
         hasFallthroughInput(): boolean {
             return true

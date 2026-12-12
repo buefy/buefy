@@ -74,6 +74,48 @@ describe('BField label-for', () => {
         expect(wrapper.find('#target').classes()).toContain('control')
     })
 
+    // the inner Buefy control used to keep compat-fallthrough on, so these
+    // attributes landed on its wrapper rather than the native input
+    it.each(controls.filter(([, tagName]) => tagName === 'INPUT'))(
+        'applies attributes of <%s> to the native element without compat-fallthrough',
+        (control) => {
+            const wrapper = render(
+                `<${control} id="target" class="custom" style="color: red" :compat-fallthrough="false" />`,
+            )
+            const target = wrapper.find('#target')
+            expect(target.element.tagName).toBe('INPUT')
+            expect(target.classes()).toContain('custom')
+            expect(target.attributes('style')).toContain('color: red')
+        },
+    )
+
+    it('moves the id when a full taginput gets room for its input', async () => {
+        const wrapper = mount(
+            {
+                template: `
+                    <b-field label="Label" label-for="target">
+                        <b-taginput id="target" :maxtags="2" v-model="tags" />
+                    </b-field>`,
+                data: () => ({ tags: ['a', 'b'] }),
+            },
+            { global: { components } },
+        )
+        expect(wrapper.find('#target').element.tagName).toBe('DIV')
+        await wrapper.setData({ tags: ['a'] })
+        expect(wrapper.findAll('#target')).toHaveLength(1)
+        expect(wrapper.find('#target').element.tagName).toBe('INPUT')
+    })
+
+    it('looks through a nested field without label-for', () => {
+        const wrapper = render(`
+            <b-field label="Label" label-for="target">
+                <b-field>
+                    <b-input id="target" />
+                </b-field>
+            </b-field>`)
+        expect(wrapper.find('#target').element.tagName).toBe('INPUT')
+    })
+
     it('moves only the id of the targeted control', () => {
         const wrapper = render(`
             <b-field label="Label" label-for="second" grouped>

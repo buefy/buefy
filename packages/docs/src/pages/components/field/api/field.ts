@@ -22,7 +22,7 @@ export default [
             {
                 name: '<code>label-for</code>',
                 description:
-                    'Same as native <code>for</code> set on the label. A form control inside the field with this <code>id</code> receives it on its native input, even with <code>compat-fallthrough</code>.',
+                    'Same as native <code>for</code> set on the label. A form control inside the field with this <code>id</code> receives it on its native element (input, textarea, or select) whenever one is rendered, even with <code>compat-fallthrough</code>.',
                 type: 'String',
                 values: '—',
                 default: '—',
