@@ -5,8 +5,14 @@ import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
 
 // the notice shown in each element, so a queued notice can close the ones it
-// replaces (#4404)
-const notices = new WeakMap<Element, { displace: () => void }>()
+// replaces (#4404). Kept on `document` under a global symbol, so the separate
+// copies of this mixin in per-component bundles share it.
+type NoticeRegistry = WeakMap<Element, { displace: () => void }>
+const REGISTRY_KEY = Symbol.for('buefy.notices')
+function getNotices(): NoticeRegistry {
+    const holder = document as Document & { [REGISTRY_KEY]?: NoticeRegistry }
+    return (holder[REGISTRY_KEY] ??= new WeakMap())
+}
 
 export default defineComponent({
     props: {
@@ -164,19 +170,22 @@ export default defineComponent({
         },
 
         showNotice() {
-            if (this.shouldQueue()) {
-                for (const el of Array.from(this.correctParent.children)) {
-                    const notice = notices.get(el)
-                    if (notice) notice.displace()
-                    else removeElement(el)
-                }
-            }
+            const displaced = this.shouldQueue() ? Array.from(this.correctParent.children) : []
             this.correctParent.insertAdjacentElement('afterbegin', this.$el)
-            notices.set(this.$el, this)
+            getNotices().set(this.$el, this)
             this.isActive = true
 
             if (!this.indefinite) {
                 this.timer = setTimeout(() => this.timeoutCallback(), this.newDuration)
+            }
+
+            // displace only after this notice is shown: a displaced notice's
+            // `onClose` may open another queued notice, which must find and
+            // displace this one
+            for (const el of displaced) {
+                const notice = getNotices().get(el)
+                if (notice) notice.displace()
+                else removeElement(el)
             }
         },
 

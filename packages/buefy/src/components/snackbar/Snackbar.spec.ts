@@ -1,4 +1,4 @@
-import { transformVNodeArgs } from 'vue'
+import { nextTick, transformVNodeArgs } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -115,6 +115,48 @@ describe('BSnackbar', () => {
             } finally {
                 vi.useRealTimers()
             }
+        })
+
+        // the nested notice mounts at the end of the current flush; this keeps it the
+        // one left on screen however the displacement is ordered
+        it('shows only the notice opened from the onClose of a displaced one', async () => {
+            vi.useFakeTimers()
+            try {
+                new SnackbarProgrammatic().open({
+                    message: 'first',
+                    indefinite: true,
+                    onClose: () => {
+                        new SnackbarProgrammatic().open({
+                            message: 'third',
+                            indefinite: true,
+                            queue: true,
+                        })
+                    },
+                })
+                new SnackbarProgrammatic().open({
+                    message: 'second',
+                    indefinite: true,
+                    queue: true,
+                })
+                await nextTick()
+                const parent = document.querySelector('body > .notices.is-bottom')!
+                expect(parent.childElementCount).toBe(1)
+                expect(parent.textContent).toContain('third')
+            } finally {
+                vi.useRealTimers()
+            }
+        })
+
+        // per-component bundles each carry their own copy of NoticeMixin
+        it('closes a notice from another copy of the module it replaces', async () => {
+            const onClose = vi.fn()
+            new SnackbarProgrammatic().open({ message: 'first', indefinite: true, onClose })
+            vi.resetModules()
+            const { SnackbarProgrammatic: OtherCopy } = await import('@components/snackbar')
+            expect(OtherCopy).not.toBe(SnackbarProgrammatic)
+
+            new OtherCopy().open({ message: 'second', indefinite: true, queue: true })
+            expect(onClose).toHaveBeenCalledTimes(1)
         })
 
         // Regression for #4404: the .notices containers stayed in the page
