@@ -124,8 +124,10 @@ describe('BTaginput', () => {
         [false, null],
         [true, 'Auckland'],
     ])('sets the tag title only with ellipsis (ellipsis: %s)', (ellipsis, title) => {
-        const wrapper = mount(BTaginput, {
+        // shallow, so Autocomplete does not register its document listeners
+        const wrapper = shallowMount(BTaginput, {
             props: { modelValue: ['Auckland'], ellipsis },
+            global: { stubs: { BTag: false } },
         })
         expect(wrapper.findComponent(BTag).attributes('title') ?? null).toBe(title)
         wrapper.unmount()
