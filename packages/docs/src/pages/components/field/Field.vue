@@ -14,6 +14,13 @@
                 <li>Upload</li>
                 <li><code>.control</code> elements (html class)</li>
             </ul>
+            <p>
+                To associate the label with a control, set <code>label-for</code> to the
+                <code>id</code> of the control. That <code>id</code> is applied to the native input,
+                textarea, or select, so clicking the label focuses it and screen readers announce
+                the label, even with <code>compat-fallthrough</code>. Controls that render no input,
+                such as an inline Datepicker, keep the <code>id</code> on their root element.
+            </p>
         </div>
 
         <hr />

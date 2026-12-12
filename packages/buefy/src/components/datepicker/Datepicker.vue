@@ -30,6 +30,7 @@
                         :disabled="disabledOrUndefined"
                         :readonly="!editable"
                         v-bind="inputAttrs"
+                        :compat-fallthrough="false"
                         :use-html5-validation="false"
                         @click="onInputClick"
                         @icon-right-click="$emit('icon-right-click', $event)"
@@ -194,6 +195,7 @@
             :disabled="disabledOrUndefined"
             :readonly="false"
             v-bind="inputAttrs"
+            :compat-fallthrough="false"
             :use-html5-validation="false"
             @change="onChangeNativePicker"
             @focus="onFocus"
@@ -511,7 +513,7 @@ export default defineComponent({
             if (!this.compatFallthrough) return attrs
             const { style: _1, class: _2, id: _3, ...rest } = attrs
             /* eslint-enable @typescript-eslint/no-unused-vars */
-            return rest
+            return this.isIdForInput ? { ...rest, id: attrs.id } : rest
         },
         computedValue: {
             get() {
@@ -672,6 +674,11 @@ export default defineComponent({
         },
     },
     methods: {
+        // the default trigger, or the native input on mobile, renders an input
+        hasFallthroughInput(): boolean {
+            return !this.inline && (!!this.isMobile || !this.$slots.trigger)
+        },
+
         /*
          * Parse string into date
          */

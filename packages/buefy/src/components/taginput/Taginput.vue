@@ -32,6 +32,7 @@
                 v-if="hasInput"
                 v-model="newTag"
                 v-bind="fallthroughAttrs"
+                :compat-fallthrough="false"
                 :data="data"
                 :field="field"
                 :icon="icon"
@@ -289,6 +290,10 @@ export default defineComponent({
         },
     },
     methods: {
+        hasFallthroughInput(): boolean {
+            return this.hasInput
+        },
+
         addTag(tag?: U) {
             const tagToAdd: U = tag || this.newTag.trim()
 

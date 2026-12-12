@@ -246,7 +246,7 @@ export default defineComponent({
             if (!this.compatFallthrough) return attrs
             const { style: _1, class: _2, id: _3, ...rest } = attrs
             /* eslint-enable @typescript-eslint/no-unused-vars */
-            return rest
+            return this.isIdForInput ? { ...rest, id: attrs.id } : rest
         },
         computedValue: {
             get() {
@@ -447,6 +447,11 @@ export default defineComponent({
         },
     },
     methods: {
+        // the default trigger, or the native input on mobile, renders an input
+        hasFallthroughInput(): boolean {
+            return !this.inline && (!!this.isMobile || !this.$slots.trigger)
+        },
+
         onMeridienChange(value: string) {
             if (this.hoursSelected !== null && this.resetOnMeridianChange) {
                 this.hoursSelected = null
