@@ -19,7 +19,7 @@
                     :ellipsis="ellipsis"
                     :closable="closable"
                     :aria-close-label="ariaCloseLabel"
-                    :title="ellipsis && getNormalizedTagText(tag)"
+                    :title="ellipsis ? getNormalizedTagText(tag) : undefined"
                     @close="removeTag(index, $event as Event)">
                     <slot name="tag" :tag="tag">
                         {{ getNormalizedTagText(tag) }}
