@@ -526,4 +526,19 @@ describe('BDatepicker value attribute', () => {
         expect(wrapper.find('input').element.value).toBe(shown)
         wrapper.unmount()
     })
+
+    // the attributes forwarded to the input must follow updates in both modes
+    it.each([true, false])(
+        'forwards updated attributes (compat-fallthrough: %s)',
+        async (compat) => {
+            const wrapper = mount(BDatepicker, {
+                props: { compatFallthrough: compat },
+                attrs: { 'aria-label': 'first' },
+            })
+            await wrapper.setProps({ 'aria-label': 'second' } as object)
+
+            expect(wrapper.find('input').attributes('aria-label')).toBe('second')
+            wrapper.unmount()
+        },
+    )
 })

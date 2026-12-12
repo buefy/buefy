@@ -135,3 +135,17 @@ it("BTimepicker doesn't forward a value attribute to the input", async () => {
     expect(wrapper.find('input').element.value).toBe('formatted')
     wrapper.unmount()
 })
+
+it.each([true, false])(
+    'BTimepicker forwards updated attributes (compat-fallthrough: %s)',
+    async (compat) => {
+        const wrapper = mount(BTimepicker, {
+            props: { compatFallthrough: compat },
+            attrs: { 'aria-label': 'first' },
+        })
+        await wrapper.setProps({ 'aria-label': 'second' } as object)
+
+        expect(wrapper.find('input').attributes('aria-label')).toBe('second')
+        wrapper.unmount()
+    },
+)
