@@ -229,6 +229,14 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>defaultCompatFallthrough</code>',
+                description:
+                    'Default <code>compat-fallthrough</code> of form controls and other components. If <code>true</code>, <code>class</code>, <code>style</code>, and <code>id</code> attributes are applied to the root element, which is compatible with Buefy for Vue 2. An <code>id</code> that the <code>label-for</code> of the parent &lt;b-field&gt; points at always goes to the native input.',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
                 name: '<code>defaultTimepickerMobileNative</code>',
                 description: 'Default native timepicker on mobile',
                 type: 'Boolean',

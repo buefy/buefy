@@ -27,6 +27,7 @@
             ref="input"
             v-model="computedValue"
             v-bind="fallthroughAttrs"
+            :compat-fallthrough="false"
             :step="minStepNumber"
             :max="max"
             :min="min"

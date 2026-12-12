@@ -16,6 +16,7 @@
             :use-html5-validation="false"
             :aria-autocomplete="ariaAutocomplete"
             v-bind="fallthroughAttrs"
+            :compat-fallthrough="false"
             @update:model-value="onInput"
             @focus="focused"
             @blur="onBlur"
