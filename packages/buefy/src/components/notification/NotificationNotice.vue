@@ -59,12 +59,14 @@ const NotificationNotice = defineComponent({
         close() {
             if (!this.isPaused) {
                 clearTimeout(this.timer)
+                this.isActive = false
                 ;(this.$refs.notification as NotificationInstance).isActive = false
                 this.$emit('close')
 
                 // Timeout for the animation complete before destroying
                 setTimeout(() => {
                     removeElement(this.$el)
+                    this.removeEmptyContainers()
                 }, 150)
             }
         },

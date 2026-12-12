@@ -4,6 +4,16 @@ import config, { NOTICE_POSITIONS } from './config'
 import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
 
+// the notice shown in each element, so a queued notice can close the ones it
+// replaces (#4404). Kept on `document` under a global symbol, so the separate
+// copies of this mixin in per-component bundles share it.
+type NoticeRegistry = WeakMap<Element, { displace: () => void }>
+const REGISTRY_KEY = Symbol.for('buefy.notices')
+function getNotices(): NoticeRegistry {
+    const holder = document as Document & { [REGISTRY_KEY]?: NoticeRegistry }
+    return (holder[REGISTRY_KEY] ??= new WeakMap())
+}
+
 export default defineComponent({
     props: {
         type: {
@@ -126,8 +136,33 @@ export default defineComponent({
                 // Timeout for the animation complete before destroying
                 setTimeout(() => {
                     removeElement(this.$el)
+                    this.removeEmptyContainers()
                 }, 150)
             }
+        },
+
+        /*
+         * Replaced by a queued notice: leave the page at once, and close even if
+         * indefinite or paused, so `close` is emitted and a programmatic notice
+         * is unmounted (#4404).
+         */
+        displace() {
+            removeElement(this.$el)
+            if (!this.isActive) return // already closing
+            this.isPaused = false
+            this.close()
+        },
+
+        /*
+         * Remove the notice containers once neither holds a notice (#4404).
+         */
+        removeEmptyContainers() {
+            const top = this.parentTop
+            const bottom = this.parentBottom
+            if (!top || !bottom) return
+            if (top.childElementCount > 0 || bottom.childElementCount > 0) return
+            removeElement(top)
+            removeElement(bottom)
         },
 
         timeoutCallback() {
@@ -135,12 +170,22 @@ export default defineComponent({
         },
 
         showNotice() {
-            if (this.shouldQueue()) this.correctParent.innerHTML = ''
+            const displaced = this.shouldQueue() ? Array.from(this.correctParent.children) : []
             this.correctParent.insertAdjacentElement('afterbegin', this.$el)
+            getNotices().set(this.$el, this)
             this.isActive = true
 
             if (!this.indefinite) {
                 this.timer = setTimeout(() => this.timeoutCallback(), this.newDuration)
+            }
+
+            // displace only after this notice is shown: a displaced notice's
+            // `onClose` may open another queued notice, which must find and
+            // displace this one
+            for (const el of displaced) {
+                const notice = getNotices().get(el)
+                if (notice) notice.displace()
+                else removeElement(el)
             }
         },
 
