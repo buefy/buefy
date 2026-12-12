@@ -24,7 +24,7 @@
                         :disabled="disabledOrUndefined"
                         :readonly="!editable || undefined"
                         :rounded="rounded"
-                        v-bind="fallthroughAttrs"
+                        v-bind="inputAttrs"
                         :use-html5-validation="useHtml5Validation"
                         @keyup.enter="toggle(true)"
                         @change="onChange($event.target.value)"
@@ -112,7 +112,7 @@
             :min="formatHHMMSS(minTime)"
             :disabled="disabledOrUndefined"
             :readonly="false"
-            v-bind="fallthroughAttrs"
+            v-bind="inputAttrs"
             :use-html5-validation="useHtml5Validation"
             @change="onChange($event.target.value)"
             @focus="handleOnFocus"
@@ -133,7 +133,7 @@ import BSelect from '../select/Select.vue'
 export default defineComponent({
     name: 'BTimepicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
-    // event listeners out of $attrs, breaking the v-bind="fallthroughAttrs" forwarding below.
+    // event listeners out of $attrs, breaking the v-bind="inputAttrs" forwarding below.
     compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BInput,

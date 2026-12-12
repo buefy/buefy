@@ -235,6 +235,19 @@ export default defineComponent({
         }
     },
     computed: {
+        // attributes for the input. `value` is not a prop; forwarded, it would
+        // replace the formatted value (e.g. a Vue 2 style `:value` with v-model, #4116).
+        // Built from $attrs rather than the fallthroughAttrs computed: without
+        // compat-fallthrough that returns the same $attrs object, so Vue 3.4 would
+        // not recompute a copy of it when the attributes change.
+        inputAttrs() {
+            /* eslint-disable @typescript-eslint/no-unused-vars */
+            const { value: _, ...attrs } = this.$attrs
+            if (!this.compatFallthrough) return attrs
+            const { style: _1, class: _2, id: _3, ...rest } = attrs
+            /* eslint-enable @typescript-eslint/no-unused-vars */
+            return rest
+        },
         computedValue: {
             get() {
                 return this.dateSelected
