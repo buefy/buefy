@@ -43,7 +43,7 @@
     "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
     "unit:update": "vitest -u --run",
-    "coverage": "vitest --run --coverage",
+    "coverage": "vitest --run --coverage --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix && prettier --write src",
     "type-check": "vue-tsc --noEmit -p tsconfig.test.json --composite false",
@@ -67,6 +67,7 @@
   "devDependencies": {
     "@babel/plugin-transform-runtime": "^7.26.9",
     "@babel/preset-env": "^7.29.5",
+    "@codecov/rollup-plugin": "^2.0.1",
     "@microsoft/api-extractor": "^7.60.2",
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^28.0.2",

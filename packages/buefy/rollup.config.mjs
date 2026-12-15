@@ -4,6 +4,7 @@ import cjs from '@rollup/plugin-commonjs'
 import babel from '@rollup/plugin-babel'
 import terser from '@rollup/plugin-terser'
 import vue from '@vitejs/plugin-vue'
+import { codecovRollupPlugin } from '@codecov/rollup-plugin'
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -50,6 +51,16 @@ const vuePluginConfig = {
         },
     },
 }
+
+// Codecov bundle analysis. Uploads only when CODECOV_TOKEN is set (CI on
+// buefy/buefy), so local and fork builds are unaffected.
+const codecov = (bundleName) =>
+    codecovRollupPlugin({
+        enableBundleAnalysis: !!process.env.CODECOV_TOKEN,
+        bundleName,
+        uploadToken: process.env.CODECOV_TOKEN || undefined,
+        telemetry: false,
+    })
 
 const esbuildConfig = {
     sourceMap: false,
@@ -174,6 +185,13 @@ export default () => {
                 }),
             )
         })
+        // the minified UMD bundle is what CDN users load
+        config
+            .find((c) => c.output.file === 'dist/buefy.min.js')
+            .plugins.push(codecov('buefy-umd-min'))
+    } else {
+        // the ESM build with one entry per component is what bundlers consume
+        config[0].plugins.push(codecov('buefy-esm'))
     }
     return config
 }

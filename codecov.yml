@@ -11,3 +11,7 @@ coverage:
 comment:
     layout: 'condensed_header, diff, files'
     require_changes: true
+
+# Bundle size changes (uploaded by the Rollup config) are informational too.
+bundle_analysis:
+    status: 'informational'
