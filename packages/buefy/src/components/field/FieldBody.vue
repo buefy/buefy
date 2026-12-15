@@ -41,8 +41,12 @@ export default defineComponent({
                                 return element
                             }
                             let message
+                            // the message, and the message slot of the
+                            // horizontal field, go below the first control
+                            let messageSlot
                             if (first) {
                                 message = this.message
+                                messageSlot = this.$slots.message
                                 first = false
                             }
                             // Options API does not seem to provide a way to type injected values
@@ -57,7 +61,9 @@ export default defineComponent({
                                     type: this.type,
                                     message,
                                 },
-                                () => element,
+                                messageSlot
+                                    ? { default: () => element, message: messageSlot }
+                                    : () => element,
                             )
                         })
                     )
