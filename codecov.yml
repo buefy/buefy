@@ -1,0 +1,17 @@
+# Coverage is reported for information only; it never blocks a PR.
+coverage:
+    status:
+        project:
+            default:
+                informational: true
+        patch:
+            default:
+                informational: true
+
+comment:
+    layout: 'condensed_header, diff, files'
+    require_changes: true
+
+# Bundle size changes (uploaded by the Rollup config) are informational too.
+bundle_analysis:
+    status: 'informational'

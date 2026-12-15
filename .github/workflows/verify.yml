@@ -53,6 +53,54 @@ jobs:
               if: ${{ steps.lint.outcome == 'failure' || steps.type-check.outcome == 'failure' || steps.unit.outcome == 'failure' }}
               run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }} Unit=${{ steps.unit.outcome }}" && exit 1
 
+    # Coverage, test results, and bundle analysis for Codecov. Uploads use the
+    # CODECOV_TOKEN organization secret; fork PRs don't receive it, so their
+    # coverage and test results upload tokenless and bundle analysis is skipped.
+    codecov:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            - name: Unit test with coverage and JUnit report
+              run: npm -w buefy run coverage
+
+            - name: Upload coverage to Codecov
+              if: ${{ !cancelled() }}
+              uses: codecov/codecov-action@v7
+              with:
+                  token: ${{ secrets.CODECOV_TOKEN }}
+                  slug: buefy/buefy
+                  files: packages/buefy/coverage/lcov.info
+                  disable_search: true
+                  fail_ci_if_error: false
+
+            # also runs when tests fail, so failures show up in Test Analytics
+            - name: Upload test results to Codecov
+              if: ${{ !cancelled() }}
+              uses: codecov/codecov-action@v7
+              with:
+                  token: ${{ secrets.CODECOV_TOKEN }}
+                  slug: buefy/buefy
+                  report_type: test_results
+                  files: packages/buefy/coverage/junit.xml
+                  disable_search: true
+                  fail_ci_if_error: false
+
+            # the Rollup config uploads bundle stats when CODECOV_TOKEN is set
+            - name: Build for bundle analysis
+              run: npm -w buefy run build
+              env:
+                  CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
     verify-docs:
         strategy:
             matrix:
