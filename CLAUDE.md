@@ -27,6 +27,7 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 - Single component: `npm run unit -- src/components/<name>/`
 - Single test by name: `npm run unit -- src/components/<name>/ -t "<test name>"`
 - Update snapshots on purpose: `npm run unit:update`
+- Coverage report (`coverage/lcov-report/index.html`): `npm run coverage`. CI uploads it to Codecov; the status is informational and never fails a PR.
 - Lint and unit tests together: `npm test`
 
 ### Docs site

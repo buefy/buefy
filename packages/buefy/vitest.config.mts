@@ -15,5 +15,12 @@ export default defineConfig({
         include: ['src/**/*.spec.ts'],
         exclude: [...configDefaults.exclude, 'src/types/*'],
         environment: 'jsdom',
+        // used by `npm run coverage` (CI uploads lcov to Codecov)
+        coverage: {
+            provider: 'v8',
+            include: ['src/**/*.{ts,vue}'],
+            exclude: ['src/**/*.spec.ts', 'src/types/**'],
+            reporter: ['text-summary', 'lcov'],
+        },
     },
 })
