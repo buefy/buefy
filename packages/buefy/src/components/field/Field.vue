@@ -17,6 +17,9 @@
             :message="newMessage ? formattedMessage : ''"
             :type="newType">
             <slot />
+            <template v-if="$slots.message" #message>
+                <slot name="message" :messages="formattedMessage" />
+            </template>
         </b-field-body>
         <div v-else-if="hasInnerField" class="field-body">
             <b-field :addons="false" :type="type" :class="innerFieldClasses">

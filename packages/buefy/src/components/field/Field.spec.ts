@@ -277,6 +277,49 @@ describe('BField', () => {
             expect(helpWrapper.isVisible()).toBe(true)
             expect(helpWrapper.text()).toEqual(message)
         })
+
+        // #4107
+        const renderWithMessageSlot = (template: string) =>
+            mount(
+                {
+                    components: { BField, BInput },
+                    template,
+                },
+                { global: { components } },
+            )
+
+        it('renders the "message" slot instead of the "message" prop', () => {
+            const wrapper = renderWithMessageSlot(`
+                <b-field label="Label" message="From the prop" horizontal>
+                    <b-input />
+                    <template #message="{ messages }">From the slot: {{ messages.join(', ') }}</template>
+                </b-field>`)
+            const helps = wrapper.findAll('.field-body .help')
+            expect(helps.length).toBe(1)
+            expect(helps[0].text()).toBe('From the slot: From the prop')
+        })
+
+        it('renders the "message" slot without a "message" prop', () => {
+            const wrapper = renderWithMessageSlot(`
+                <b-field label="Label" horizontal>
+                    <b-input />
+                    <template #message>Only the slot</template>
+                </b-field>`)
+            expect(wrapper.find('.field-body .help').text()).toBe('Only the slot')
+        })
+
+        it('renders the "message" slot once, below the first control', () => {
+            const wrapper = renderWithMessageSlot(`
+                <b-field label="Label" horizontal>
+                    <b-input />
+                    <b-input />
+                    <template #message>Slot message</template>
+                </b-field>`)
+            const innerFields = wrapper.findAll('.field-body > .field')
+            expect(innerFields.length).toBe(2)
+            expect(innerFields[0].find('.help').text()).toBe('Slot message')
+            expect(innerFields[1].find('.help').exists()).toBe(false)
+        })
     })
 
     describe('hasAddons with dynamic slot children', () => {
