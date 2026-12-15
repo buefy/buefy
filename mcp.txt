@@ -182,7 +182,7 @@ The classic button, in different colors, sizes, and states
 | icon-right | String | — | — | Icon name to show on the right |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | native-type | String | `button`, `submit`, `reset` | `button` | Button type, like native |
-| tag | String, Object | `button`, `a`, `input`, `router-link`, `nuxt-link` or other nuxt alias | `button` | Button tag name |
+| tag | String, Object | `button`, `a`, `input`, `router-link`, `nuxt-link` or other nuxt alias | `button` | Button tag name. A `disabled` button always renders a native \<button\>, so a disabled link cannot be followed. When `disabled` is `false`, `null` or `undefined`, the given tag is kept and no `disabled` attribute is rendered on it. |
 | Any native attribute | — | — | — | — |
 
 #### Events

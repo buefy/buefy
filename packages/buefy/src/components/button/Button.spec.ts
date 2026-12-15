@@ -95,6 +95,47 @@ describe('BButton', () => {
         expect(wrapper.vm.computedTag).toBe('button')
     })
 
+    it.each([null, false])('keeps the custom tag when disabled is %s', (disabled) => {
+        wrapper = shallowMount(BButton, {
+            props: { tag: 'a' },
+            attrs: { disabled, href: '/somewhere' },
+        })
+        expect(wrapper.vm.computedTag).toBe('a')
+        expect(wrapper.element.tagName).toBe('A')
+        expect(wrapper.attributes('disabled')).toBeUndefined()
+        expect(wrapper.attributes('href')).toBe('/somewhere')
+    })
+
+    it('does not pass disabled false to a custom tag component', () => {
+        const Link = { name: 'MyLink', template: '<a><slot /></a>' }
+        wrapper = mount(BButton, {
+            props: { tag: Link },
+            attrs: { disabled: false },
+        })
+        expect(wrapper.element.tagName).toBe('A')
+        expect(wrapper.attributes('disabled')).toBeUndefined()
+    })
+
+    it('follows disabled changing from null to true and back', async () => {
+        wrapper = shallowMount(BButton, {
+            props: { tag: 'a' },
+            attrs: { disabled: null },
+        })
+        expect(wrapper.element.tagName).toBe('A')
+        await wrapper.setProps({ disabled: true } as never)
+        expect(wrapper.element.tagName).toBe('BUTTON')
+        expect((wrapper.element as HTMLButtonElement).disabled).toBe(true)
+        await wrapper.setProps({ disabled: false } as never)
+        expect(wrapper.element.tagName).toBe('A')
+        expect(wrapper.attributes('disabled')).toBeUndefined()
+    })
+
+    it('keeps disabled false working on a native button', () => {
+        wrapper = shallowMount(BButton, { attrs: { disabled: false } })
+        expect(wrapper.element.tagName).toBe('BUTTON')
+        expect((wrapper.element as HTMLButtonElement).disabled).toBe(false)
+    })
+
     it('should set type attribute', async () => {
         await wrapper.setProps({
             nativeType: 'submit',

@@ -118,7 +118,8 @@ export default [
             },
             {
                 name: '<code>tag</code>',
-                description: 'Button tag name',
+                description:
+                    'Button tag name. A <code>disabled</code> button always renders a native &lt;button&gt;, so a disabled link cannot be followed. When <code>disabled</code> is <code>false</code>, <code>null</code> or <code>undefined</code>, the given tag is kept and no <code>disabled</code> attribute is rendered on it.',
                 type: 'String, Object',
                 values: '<code>button</code>, <code>a</code>, <code>input</code>, <code>router-link</code>, <code>nuxt-link</code> or other nuxt alias',
                 default: '<code>button</code>',
