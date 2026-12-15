@@ -3,11 +3,8 @@
         :is="computedTag"
         class="button"
         v-bind="$attrs"
-        :type="
-            typeof computedTag === 'string' && ['button', 'input'].includes(computedTag)
-                ? nativeType
-                : undefined
-        "
+        :type="isNativeControl ? nativeType : undefined"
+        :disabled="isNativeControl ? $attrs.disabled : undefined"
         :class="[
             size,
             type,
@@ -90,10 +87,19 @@ export default defineComponent({
     },
     computed: {
         computedTag() {
-            if (this.$attrs.disabled !== undefined && this.$attrs.disabled !== false) {
+            if (this.$attrs.disabled != null && this.$attrs.disabled !== false) {
                 return 'button'
             }
             return this.tag
+        },
+        /*
+         * Whether the rendered tag is a native button or input, the only tags
+         * that understand `type` and `disabled`. Elsewhere `disabled: false`
+         * would render a `disabled="false"` attribute that looks disabled.
+         */
+        isNativeControl(): boolean {
+            const tag = this.computedTag
+            return typeof tag === 'string' && ['button', 'input'].includes(tag)
         },
         iconSize() {
             if (!this.size || this.size === 'is-medium') {
