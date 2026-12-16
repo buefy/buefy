@@ -103,7 +103,8 @@ export default [
         events: [
             {
                 name: '<code>update:modelValue</code>',
-                description: 'Triggers when the file list is changed',
+                description:
+                    'Triggers when the file list is changed, by the file dialog or by a drop with <code>drag-drop</code>. Listen to this event (or use <code>v-model</code>) instead of <code>input</code>, which is the native event of the underlying &lt;input&gt; element and does not fire on a drop.',
                 parameters: '<code>value: File</code> or <code>File[]</code>',
             },
             {
