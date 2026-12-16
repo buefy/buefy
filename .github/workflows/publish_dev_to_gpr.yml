@@ -6,34 +6,22 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         permissions:
             contents: read
             packages: write
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
-            - name: Get commit SHA
-              run: echo "GITHUB_SHA=${GITHUB_SHA}" >> $GITHUB_ENV
-
-            - name: Extract information from buefy/package.json
-              id: package_info
-              # uses the exact commit to prevent harmful updates
-              uses: jaywcjlove/github-action-package@4c0fcaf1440887bf51b501d7ccadd0a15caa7c81
-              with:
-                  path: packages/buefy/package.json
-
-            - name: Add scope to package name and append GITHUB_SHA to the version in buefy/package.json
-              # uses the exact commit to prevent harmful updates
-              uses: jaywcjlove/github-action-package@4c0fcaf1440887bf51b501d7ccadd0a15caa7c81
-              with:
-                  path: packages/buefy/package.json
-                  rename: '@buefy/buefy'
-                  version: '${{ steps.package_info.outputs.version }}-${{ env.GITHUB_SHA }}'
-
-            - uses: actions/setup-node@v4
+            - uses: actions/setup-node@v7
               with:
                   node-version: '22.x'
                   registry-url: 'https://npm.pkg.github.com'
+
+            - name: Add scope to the package name and append the commit SHA to the version
+              run: |
+                  version="$(node -p "require('./packages/buefy/package.json').version")"
+                  npm pkg set -w packages/buefy name=@buefy/buefy version="${version}-${GITHUB_SHA}"
 
             # npm ci won't work due to the package name change
             - run: npm install
