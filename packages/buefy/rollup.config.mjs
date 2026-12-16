@@ -1,7 +1,6 @@
 import esbuild from 'rollup-plugin-esbuild'
 import node from '@rollup/plugin-node-resolve'
 import cjs from '@rollup/plugin-commonjs'
-import babel from '@rollup/plugin-babel'
 import terser from '@rollup/plugin-terser'
 import vue from '@vitejs/plugin-vue'
 import { codecovRollupPlugin } from '@codecov/rollup-plugin'
@@ -10,14 +9,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import pack from '../../package.json' with { type: 'json' }
-
-const babelConfig = {
-    exclude: 'node_modules/**',
-    babelHelpers: 'runtime',
-    babelrc: false,
-    presets: [['@babel/preset-env', { modules: false }]],
-    plugins: ['@babel/plugin-transform-runtime'],
-}
 
 const bannerTxt = `/*! Buefy v${pack.version} | MIT License | github.com/buefy/buefy */`
 

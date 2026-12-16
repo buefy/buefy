@@ -26,8 +26,6 @@ export default withVueTs(
         'CHANGELOG.md',
         '**/temp-dts/**',
         'packages/buefy/build/**',
-        'packages/buefy/jest-setup.js',
-        'packages/buefy/jest.config.js',
         'packages/buefy/rollup.config.mjs',
         'packages/buefy/vitest.config.mts',
         'packages/buefy/src/types/**',
