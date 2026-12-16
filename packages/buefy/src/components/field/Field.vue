@@ -145,7 +145,9 @@ const Field = defineComponent({
             ]
         },
         hasInnerField() {
-            return this.grouped || this.groupMultiline || this.hasAddons()
+            // A horizontal field renders its own field body (see the template),
+            // so `grouped` and addons don't add an inner field there (#4031).
+            return !this.horizontal && (this.grouped || this.groupMultiline || this.hasAddons())
         },
         /*
          * Correct Bulma class for the side of the addon or group.
