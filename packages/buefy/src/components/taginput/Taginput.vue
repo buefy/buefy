@@ -383,6 +383,10 @@ export default defineComponent({
                 // Allow Tab to advance to next field regardless
                 if (key !== 'Tab') event.preventDefault()
                 if (key === 'Enter' && this.isComposing) return
+                // The autocomplete adds the hovered option itself (through
+                // `select`), so adding the typed text too would add two tags.
+                const autocomplete = this.$refs.autocomplete as BAutocompleteInstance | undefined
+                if (this.autocomplete && autocomplete && autocomplete.hovered != null) return
                 this.addTag()
                 // Tab moves the focus right away, and the blur handler adds the
                 // input text again before addTag clears it on the next frame.

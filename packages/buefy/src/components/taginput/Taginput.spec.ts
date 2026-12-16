@@ -1,5 +1,6 @@
 import { shallowMount, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import BTaginput from '@components/taginput/Taginput.vue'
 import BTag from '@components/tag/Tag.vue'
 
@@ -103,6 +104,64 @@ describe('BTaginput', () => {
         expect(wrapper.vm.tags).toEqual(['Auckland'])
         expect(wrapper.emitted('add')).toEqual([['Auckland']])
         wrapper.unmount()
+    })
+
+    // #4097: with autocomplete and allow-new, a confirm key added both the
+    // typed text and the hovered option
+    describe('with autocomplete and allow-new', () => {
+        const mountTaginput = (props = {}) =>
+            mount(BTaginput, {
+                props: {
+                    data: ['Andrew', 'Anna'],
+                    autocomplete: true,
+                    allowNew: true,
+                    ...props,
+                },
+                attachTo: document.body,
+            })
+
+        it.each(['Enter', 'Tab', ','])(
+            'adds only the hovered option when %s confirms it',
+            async (key) => {
+                const wrapper = mountTaginput()
+                const input = wrapper.find('input')
+                await input.trigger('focus')
+                await input.setValue('An')
+                await input.trigger('keydown', { key: 'ArrowDown' })
+                await input.trigger('keydown', { key })
+
+                expect(wrapper.vm.tags).toEqual(['Andrew'])
+                expect(wrapper.emitted('add')).toEqual([['Andrew']])
+                wrapper.unmount()
+            },
+        )
+
+        it('adds the typed text when no option is hovered', async () => {
+            const wrapper = mountTaginput()
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('An')
+            await input.trigger('keydown', { key: 'Enter' })
+
+            expect(wrapper.vm.tags).toEqual(['An'])
+            wrapper.unmount()
+        })
+
+        it('adds only the first option with keep-first', async () => {
+            const wrapper = mountTaginput({ keepFirst: true, data: [] })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('An')
+            // keep-first hovers the first option once the filtered data arrives
+            await wrapper.setProps({ data: ['Andrew', 'Anna'] })
+            // the data watcher and selectFirstOption each wait a tick
+            await nextTick()
+            await nextTick()
+            await input.trigger('keydown', { key: 'Enter' })
+
+            expect(wrapper.vm.tags).toEqual(['Andrew'])
+            wrapper.unmount()
+        })
     })
 
     it('adds separated tags once when Tab confirms them and then blurs the input (#4378)', async () => {
