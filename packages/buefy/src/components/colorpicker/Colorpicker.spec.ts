@@ -5,6 +5,7 @@ import BColorpicker from '@components/colorpicker/Colorpicker.vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
 import Palette from './ColorpickerHSLRepresentationTriangle.vue'
 import Color from '../../utils/color'
+import { isMobile } from '@utils/helpers'
 
 describe('BColorpicker', () => {
     it('ignores palette input after the open color picker is disabled', async () => {
@@ -115,6 +116,23 @@ describe('BColorpicker', () => {
             expect(isOpen()).toBe(true)
         })
 
+        it('ignores a press inside the picker, so trigger focus still opens it', async () => {
+            render()
+            wrapper.vm.togglePicker(true)
+            await wrapper.vm.$nextTick()
+            await wrapper.find('.dropdown-menu input').trigger('mousedown')
+            wrapper.vm.togglePicker(false)
+            await wrapper.vm.$nextTick()
+            await wrapper.find('.dropdown-trigger button').trigger('focus')
+            expect(isOpen()).toBe(true)
+        })
+
+        it('ignores a press on the trigger without open-on-focus', async () => {
+            render({ openOnFocus: false })
+            await wrapper.find('.dropdown-trigger button').trigger('mousedown')
+            expect(wrapper.vm.isPointerFocus).toBe(false)
+        })
+
         it('does not reopen on focus inside the picker', async () => {
             render()
             wrapper.vm.togglePicker(true)
@@ -150,6 +168,34 @@ describe('BColorpicker', () => {
             await wrapper.vm.$nextTick()
             expect(wrapper.findComponent(BDropdown).vm.isActive).toBe(false)
             wrapper.unmount()
+        })
+
+        it('toggles with togglePicker() without an argument', async () => {
+            const wrapper = mount(BColorpicker, { props: { modelValue: '#ff0000' } })
+            const dropdown = wrapper.findComponent(BDropdown)
+            wrapper.vm.togglePicker()
+            await wrapper.vm.$nextTick()
+            expect(dropdown.vm.isActive).toBe(true)
+            wrapper.vm.togglePicker()
+            await wrapper.vm.$nextTick()
+            expect(dropdown.vm.isActive).toBe(false)
+            wrapper.unmount()
+        })
+
+        // mobile-native on a mobile device renders no dropdown
+        it('ignores togglePicker and focus without a dropdown', async () => {
+            vi.spyOn(isMobile, 'any').mockReturnValue(true)
+            try {
+                const wrapper = mount(BColorpicker, {
+                    props: { modelValue: '#ff0000', mobileNative: true, openOnFocus: true },
+                })
+                expect(wrapper.findComponent(BDropdown).exists()).toBe(false)
+                expect(() => wrapper.vm.togglePicker(true)).not.toThrow()
+                expect(wrapper.vm.isTriggerEvent(new Event('focus'))).toBe(false)
+                wrapper.unmount()
+            } finally {
+                vi.restoreAllMocks()
+            }
         })
 
         // #4104: close-on-click is deprecated and has no effect
