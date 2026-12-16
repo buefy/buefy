@@ -1,5 +1,6 @@
 import { shallowMount, mount } from '@vue/test-utils'
 import type { ComponentMountingOptions, VueWrapper } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it } from 'vitest'
 import BField from '@components/field/Field.vue'
 import type { FieldMessageProp } from '@components/field/Field.vue'
@@ -333,6 +334,50 @@ describe('BField', () => {
             )
             expect(wrapper.findComponent(BField).vm.hasAddons()).toBe(true)
             expect(wrapper.find('.field-body').find('.field').classes()).toContain('has-addons')
+        })
+    })
+
+    // #4031: the error went up to the outer field and back down as props,
+    // which an input can't overwrite, so it never cleared
+    describe('HTML5 validation of a horizontal field', () => {
+        const renderForm = (grouped: boolean) =>
+            mount(
+                {
+                    components: { BField, BInput },
+                    data: () => ({ grouped }),
+                    template: `
+                        <b-field label="Name" horizontal :grouped="grouped">
+                            <b-input required validation-message="Required" />
+                            <b-input />
+                        </b-field>`,
+                },
+                { global: { components }, attachTo: document.body },
+            )
+        const settle = async () => {
+            // setValidity writes on the next tick, then the props update
+            await nextTick()
+            await nextTick()
+        }
+
+        it.each([true, false])('clears the error once fixed (grouped: %s)', async (grouped) => {
+            const wrapper = renderForm(grouped)
+            const inputs = wrapper.findAll('input')
+            const innerFields = () => wrapper.findAll('.field-body > .field')
+
+            await inputs[0].setValue('')
+            await inputs[0].trigger('blur')
+            await settle()
+            expect(inputs[0].classes()).toContain('is-danger')
+            expect(innerFields()[0].find('.help').text()).toBe('Required')
+            // the other control isn't marked invalid
+            expect(inputs[1].classes()).not.toContain('is-danger')
+
+            await inputs[0].setValue('Ada')
+            await inputs[0].trigger('blur')
+            await settle()
+            expect(inputs[0].classes()).not.toContain('is-danger')
+            expect(innerFields()[0].find('.help').exists()).toBe(false)
+            wrapper.unmount()
         })
     })
 
