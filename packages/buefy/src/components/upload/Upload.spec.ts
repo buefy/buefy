@@ -19,6 +19,42 @@ describe('BUpload', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
 
+    // #4124: the drop target is often an element inside the slot, not the input
+    describe('with drag-drop', () => {
+        const dropOn = async (target: ReturnType<VueWrapper['find']>, files: File[]) => {
+            await target.trigger('drop', { dataTransfer: { files } })
+        }
+
+        it('emits update:modelValue when a file is dropped on slot content', async () => {
+            const file = new File(['solid'], 'mesh.stl')
+            const wrapper = shallowMount(BUpload, {
+                props: { dragDrop: true, accept: '.stl' },
+                slots: { default: '<p class="drop-hint"><span class="icon">icon</span></p>' },
+            })
+            await dropOn(wrapper.find('.drop-hint .icon'), [file])
+            expect(wrapper.emitted('update:modelValue')).toEqual([[file]])
+        })
+
+        it('emits all dropped files when multiple', async () => {
+            const files = [new File(['a'], 'a.stl'), new File(['b'], 'b.stl')]
+            const wrapper = shallowMount(BUpload, {
+                props: { dragDrop: true, multiple: true },
+                slots: { default: '<span class="icon">icon</span>' },
+            })
+            await dropOn(wrapper.find('.icon'), files)
+            expect(wrapper.emitted('update:modelValue')).toEqual([[files]])
+        })
+
+        it('ignores a file that does not match accept', async () => {
+            const wrapper = shallowMount(BUpload, {
+                props: { dragDrop: true, accept: '.stl' },
+                slots: { default: '<span class="icon">icon</span>' },
+            })
+            await dropOn(wrapper.find('.icon'), [new File(['x'], 'photo.png')])
+            expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+        })
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',

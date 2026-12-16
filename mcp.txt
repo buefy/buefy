@@ -2284,7 +2284,7 @@ Upload one or more files
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| update:modelValue | `value: File` or `File[]` | Triggers when the file list is changed |
+| update:modelValue | `value: File` or `File[]` | Triggers when the file list is changed, by the file dialog or by a drop with `drag-drop`. Listen to this event (or use `v-model`) instead of `input`, which is the native event of the underlying \<input\> element and does not fire on a drop. |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
 | invalid | — | Triggers when a file is rejected due to type validation |
 
