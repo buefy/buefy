@@ -57,8 +57,6 @@
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^15.4.3",
     "prettier": "^3.10.2",
     "rollup": "^4.59.0",
     "sass": "^1.85.0",
@@ -81,17 +79,8 @@
     "lint": "npm run lint:eslint && npm run lint:prettier",
     "lint:eslint": "eslint . --fix --cache --cache-location node_modules/.cache/eslint/",
     "lint:prettier": "prettier --write .",
-    "lint:staged": "lint-staged",
     "test:lint": "npm run test:eslint && npm run test:prettier",
     "test:eslint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
-    "test:prettier": "prettier --check .",
-    "prepare": "husky"
-  },
-  "lint-staged": {
-    "*.{js,mjs,ts,vue}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "!(*.js|*.mjs|*.ts|*.vue)": "prettier --write --ignore-unknown"
+    "test:prettier": "prettier --check ."
   }
 }
