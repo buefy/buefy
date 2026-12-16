@@ -140,9 +140,60 @@ describe('BModal', () => {
         expect(wrapper.emitted()['after-enter']).toBeTruthy()
     })
 
-    it('emit event on transition after-leave hook.', () => {
+    it('emit event on transition after-leave hook.', async () => {
+        await wrapper.setProps({ modelValue: false })
         wrapper.vm.afterLeave()
         expect(wrapper.emitted()['after-leave']).toBeTruthy()
+    })
+
+    // #4274: the root has v-if and v-show, so closing runs two leaves. The
+    // second ends early when the modal reopens; JSDOM has no transitions, so
+    // the hooks are called by hand in the order a browser runs them.
+    describe('reopened while its leave transition runs', () => {
+        beforeEach(() => {
+            // an explicit scroll mode: an earlier test changes the default
+            wrapper = shallowMount(BModal, {
+                props: { modelValue: true, scroll: 'clip' },
+                global: { stubs: { transition: true } },
+            })
+        })
+
+        it('stays open and keeps the page scroll lock', async () => {
+            await wrapper.setProps({ modelValue: false })
+            wrapper.vm.afterLeave() // v-show leave ends
+            await wrapper.setProps({ modelValue: true })
+            wrapper.vm.afterLeave() // the v-if leave is finished by the reopen
+            await wrapper.vm.$nextTick()
+
+            expect(wrapper.vm.isActive).toBe(true)
+            expect(wrapper.vm.destroyed).toBe(false)
+            expect(wrapper.find('.modal').exists()).toBe(true)
+            expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
+
+            await wrapper.setProps({ modelValue: false })
+            expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
+        })
+
+        it('emits after-leave once per close', async () => {
+            await wrapper.setProps({ modelValue: false })
+            wrapper.vm.afterLeave()
+            wrapper.vm.afterLeave()
+            expect(wrapper.emitted('after-leave')).toHaveLength(1)
+        })
+
+        it('is destroyed after closing again', async () => {
+            await wrapper.setProps({ modelValue: false })
+            wrapper.vm.afterLeave()
+            await wrapper.setProps({ modelValue: true })
+            wrapper.vm.afterLeave()
+            await wrapper.setProps({ modelValue: false })
+            wrapper.vm.afterLeave()
+            await wrapper.vm.$nextTick()
+
+            expect(wrapper.vm.destroyed).toBe(true)
+            expect(wrapper.find('.modal').exists()).toBe(false)
+            expect(wrapper.emitted('after-leave')).toHaveLength(2)
+        })
     })
 
     it('should not be rendered on mounted if active and renderOnMounted are false', () => {

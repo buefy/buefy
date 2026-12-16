@@ -280,6 +280,12 @@ const Modal = defineComponent({
          * Transition after-leave hook
          */
         afterLeave() {
+            // The root has both v-if and v-show, so closing runs a second
+            // leave for the v-if removal. Vue finishes it early when the modal
+            // reopens, so ignore a leave that ends after reopening, which would
+            // otherwise destroy the open modal and keep the page scroll locked
+            // (#4274), and the repeated leave after the modal is destroyed.
+            if (this.isActive || this.destroyed) return
             if (this.destroyOnHide) {
                 this.destroyed = true
             }
