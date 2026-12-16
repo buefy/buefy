@@ -59,7 +59,8 @@ export default [
             },
             {
                 name: '<code>open-on-focus</code>',
-                description: 'Open colorpicker on button focus',
+                description:
+                    'Open the colorpicker when its trigger (the default button or the <code>trigger</code> slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -80,10 +81,11 @@ export default [
             },
             {
                 name: '<code>close-on-click</code>',
-                description: 'Choose whether the Colorpicker should close after selecting a color',
+                description:
+                    '<em>Deprecated:</em> has no effect. The colorpicker stays open while a color is picked and closes on a click outside or <kbd>Escape</kbd>.',
                 type: 'Boolean',
-                values: '-',
-                default: '<code>true</code>',
+                values: '—',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>append-to-body</code>',
