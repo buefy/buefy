@@ -484,10 +484,10 @@ An Input that lets a user specify a color
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the colorpicker relative to the button |
-| open-on-focus | Boolean | — | `false` | Open colorpicker on button focus |
+| open-on-focus | Boolean | — | `false` | Open the colorpicker when its trigger (the default button or the `trigger` slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual. |
 | focusable | Boolean | — | `true` | Colorpicker container can be focused |
 | trap-focus | Boolean | — | `true` | Trap focus inside the colorpicker. |
-| close-on-click | Boolean | - | `true` | Choose whether the Colorpicker should close after selecting a color |
+| close-on-click | Boolean | — | `false` | Deprecated: has no effect. The colorpicker stays open while a color is picked and closes on a click outside or \<kbd\>Escape\</kbd\>. |
 | append-to-body | Boolean | — | `false` | Append colorpicker dropdown to body (prevents event bubbling) |
 | mobile-native | Boolean | — | `false` | Use native mobile color picker |
 | disabled | Boolean | — | `false` | Disable the colorpicker |

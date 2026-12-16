@@ -12,7 +12,9 @@
             :aria-role="ariaRole"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
-            @active-change="onActiveChange">
+            @active-change="onActiveChange"
+            @mousedown.capture="onTriggerMousedown"
+            @focus.capture="onTriggerFocus">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
                     <b-button :style="triggerStyle" :expanded="expanded" :disabled="disabled">
@@ -241,6 +243,8 @@ export default defineComponent({
     data() {
         return {
             color: this.parseColor(this.modelValue),
+            isPointerFocus: false,
+            pointerFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
@@ -307,6 +311,7 @@ export default defineComponent({
             this.computedValue = new Color(value)
         },
     },
+
     methods: {
         parseColor(color: string | Rgb | Color) {
             try {
@@ -339,65 +344,46 @@ export default defineComponent({
         },
 
         /*
-         * Toggle datepicker
+         * Open, close, or toggle the picker
          */
-        togglePicker(active: boolean) {
-            if (this.$refs.dropdown) {
-                const isActive =
-                    typeof active === 'boolean'
-                        ? active
-                        : !(this.$refs.dropdown as BDropdownInstance).isActive
-                if (isActive) {
-                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
-                } else if (this.closeOnClick) {
-                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
-                }
-            }
+        togglePicker(active?: boolean) {
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            if (!dropdown) return
+            dropdown.isActive = typeof active === 'boolean' ? active : !dropdown.isActive
         },
 
         /*
-         * Call default onFocus method and show datepicker
+         * Whether the event comes from the trigger, the default button or
+         * the `trigger` slot, rather than from the picker itself.
          */
-        handleOnFocus(event: Event) {
-            this.onFocus(event)
-            if (this.openOnFocus) {
-                this.togglePicker(true)
-            }
+        isTriggerEvent(event: Event) {
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            const trigger = dropdown?.$refs.trigger as Element | undefined
+            return !!trigger && event.target instanceof Node && trigger.contains(event.target)
         },
 
         /*
-         * Toggle dropdown
+         * A press focuses the trigger before its click, and the click already
+         * toggles the dropdown, so opening on that focus would let the click
+         * close the picker right away. Only keyboard or programmatic focus
+         * opens it.
          */
-        // I decided to comment out the following unused method until we come
-        // back to deal with the `open-on-focus` and `close-on-click` props
-        /*
-        toggle() {
-            if (this.mobileNative && this.isMobile) {
-                const input = this.$refs.input.$refs.input
-                input.focus()
-                input.click()
-                return
-            }
-            (this.$refs.dropdown as BDropdownInstance).toggle()
-        }, */
-
-        /*
-         * Avoid dropdown toggle when is already visible
-         */
-        onInputClick(event: Event) {
-            if ((this.$refs.dropdown as BDropdownInstance).isActive) {
-                event.stopPropagation()
-            }
+        onTriggerMousedown(event: Event) {
+            if (!this.openOnFocus || !this.isTriggerEvent(event)) return
+            this.isPointerFocus = true
+            clearTimeout(this.pointerFocusTimer)
+            this.pointerFocusTimer = setTimeout(() => {
+                this.isPointerFocus = false
+            })
         },
 
         /*
-         * Keypress event that is bound to the document.
+         * Open the picker when the trigger gets focus with `open-on-focus`
          */
-        keyPress({ key }: KeyboardEvent) {
-            const dropdown = this.$refs.dropdown as BDropdownInstance
-            if (dropdown && dropdown.isActive && (key === 'Escape' || key === 'Esc')) {
-                this.togglePicker(false)
-            }
+        onTriggerFocus(event: Event) {
+            if (!this.openOnFocus || this.disabled || this.isPointerFocus) return
+            if (!this.isTriggerEvent(event)) return
+            this.togglePicker(true)
         },
 
         /*
@@ -412,6 +398,9 @@ export default defineComponent({
              */
             this.$emit('active-change', value)
         },
+    },
+    beforeUnmount() {
+        clearTimeout(this.pointerFocusTimer)
     },
 })
 </script>
