@@ -4,7 +4,6 @@ import { createDocsRouter } from './router'
 import { TinyEmitter } from 'tiny-emitter' // https://github.com/scottcorgan/tiny-emitter/issues/47#issuecomment-1551817340
 
 import Buefy, { createNewEvent } from 'buefy'
-import Axios from 'axios'
 // TODO: use vue3-progressbar?
 // import VueProgressBar from 'vue-progressbar'
 // TODO: use vue-gtag-next?
@@ -33,13 +32,11 @@ vueApp.use(router)
 // https://stackoverflow.com/a/73208485
 window.global ||= window
 
-vueApp.config.globalProperties.$http = Axios
 vueApp.config.globalProperties.$eventHub = new TinyEmitter()
 
-// allows access to `$http` and `$eventHub` in all components
+// allows access to `$eventHub` in all components
 declare module 'vue' {
     interface ComponentCustomProperties {
-        $http: typeof Axios
         $eventHub: TinyEmitter
     }
 }
