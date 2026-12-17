@@ -289,6 +289,19 @@ export function toCssWidth(width: number | string | undefined): string | null {
     return width === undefined ? null : isNaN(+width) ? `${width}` : width + 'px'
 }
 
+const STATUS_COLORS = ['is-info', 'is-success', 'is-warning', 'is-danger']
+
+/**
+ * Returns the status color (`is-info`, `is-success`, `is-warning` or `is-danger`)
+ * in a space-separated type such as `is-danger is-light` (#4059).
+ *
+ * @internal
+ */
+export function findStatusColor(type: unknown): string | undefined {
+    if (typeof type !== 'string') return undefined
+    return type.split(/\s+/).find((c) => STATUS_COLORS.includes(c))
+}
+
 /*
  * Return month names according to a specified locale
  * @param  {String} locale A bcp47 localerouter. undefined will use the user browser locale

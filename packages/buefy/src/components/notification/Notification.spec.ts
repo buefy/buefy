@@ -18,4 +18,15 @@ describe('BNotification', () => {
     it('render correctly', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
+
+    // #4059: a light variant such as `is-danger is-light` lost its icon
+    it.each([
+        ['is-danger', 'alert-circle'],
+        ['is-danger is-light', 'alert-circle'],
+        ['is-success is-light', 'check-circle'],
+        ['is-primary is-light', null],
+    ])('picks the icon for type %s', (type, icon) => {
+        wrapper = shallowMount(BNotification, { props: { type, hasIcon: true } })
+        expect(wrapper.vm.computedIcon).toBe(icon)
+    })
 })

@@ -94,7 +94,7 @@ import BIcon from '../icon/Icon.vue'
 import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import config from '../../utils/config'
-import { removeElement } from '../../utils/helpers'
+import { findStatusColor, removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
 type BButtonInstance = InstanceType<typeof BButton>
@@ -213,7 +213,7 @@ const Dialog = defineComponent({
          * Icon name (MDI) based on the type.
          */
         iconByType() {
-            switch (this.type) {
+            switch (findStatusColor(this.type)) {
                 case 'is-info':
                     return 'information'
                 case 'is-success':

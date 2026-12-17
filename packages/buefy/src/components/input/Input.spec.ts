@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
 import BInput from '@components/input/Input.vue'
 import BIcon from '@components/icon/Icon.vue'
+import BField from '@components/field/Field.vue'
 import FormElementMixin from '@utils/FormElementMixin'
 import type { ExtractComponentData } from '@utils/helpers'
 
@@ -392,5 +393,23 @@ describe('BInput', () => {
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
         })
+    })
+})
+
+// #4059: a light field type such as `is-danger is-light` lost its status icon
+describe('BInput status icon by type', () => {
+    it.each([
+        ['is-danger', 'alert-circle'],
+        ['is-danger is-light', 'alert-circle'],
+        ['is-primary', undefined],
+    ])('picks the icon for field type %s', (type, icon) => {
+        const wrapper = mount(
+            defineComponent({
+                components: { BField, BInput },
+                template: `<b-field type="${type}"><b-input /></b-field>`,
+            }),
+        )
+        expect(wrapper.findComponent(BInput).vm.statusTypeIcon).toBe(icon)
+        wrapper.unmount()
     })
 })

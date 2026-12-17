@@ -6,6 +6,7 @@ import {
     matchWithGroups,
     merge,
     removeElement,
+    findStatusColor,
     toCssWidth,
 } from './helpers'
 
@@ -260,6 +261,21 @@ describe('helpers', () => {
             it('should throw Error for "2024/02/14"', () => {
                 expect(() => matchWithGroups(pattern, '2024/02/14')).toThrow()
             })
+        })
+    })
+
+    // #4059
+    describe('findStatusColor', () => {
+        it.each([
+            ['is-danger', 'is-danger'],
+            ['is-danger is-light', 'is-danger'],
+            ['is-light  is-info', 'is-info'],
+            ['is-primary', undefined],
+            ['', undefined],
+            [undefined, undefined],
+            [{ 'is-danger': true }, undefined],
+        ])('finds the status color in %o', (type, expected) => {
+            expect(findStatusColor(type)).toBe(expected)
         })
     })
 })
