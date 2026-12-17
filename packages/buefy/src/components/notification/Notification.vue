@@ -1,6 +1,6 @@
 <template>
     <transition :name="animation">
-        <article v-show="isActive" class="notification" :class="[type, position]" @click="click">
+        <article v-show="isActive" class="notification" :class="[type, position]">
             <button
                 v-if="closable"
                 class="delete"
