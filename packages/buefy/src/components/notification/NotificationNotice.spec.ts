@@ -55,4 +55,13 @@ describe('BNotificationNotice', () => {
         vi.advanceTimersByTime(150)
         expect(document.querySelectorAll('body > .notices')).toHaveLength(0)
     })
+
+    // #4117: the notice listens to the inner notification's native click
+    it('emits click once when the programmatic notification is clicked', () => {
+        const onClick = vi.fn()
+        new NotificationProgrammatic().open({ message: 'Hello', indefinite: true, onClick })
+        const article = document.querySelector<HTMLElement>('.notices .notification')!
+        article.click()
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
 })

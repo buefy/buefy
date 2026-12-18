@@ -165,8 +165,8 @@ export default [
             },
             {
                 name: '<code>click</code>',
-                description: 'Triggers when user clicks the notification',
-                parameters: '—',
+                description: 'Native click on the notification',
+                parameters: '<code>event: MouseEvent</code>',
             },
         ],
         slots: [

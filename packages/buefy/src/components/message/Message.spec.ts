@@ -1,7 +1,7 @@
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BMessage from '@components/message/Message.vue'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 let wrapper: VueWrapper<InstanceType<typeof BMessage>>
 
@@ -26,5 +26,19 @@ describe('BMessage', () => {
             },
         })
         expect(wrapper.find('a').exists()).toBeTruthy()
+    })
+
+    // #4110: `click` was declared in `emits` but never emitted, so a `@click`
+    // listener never reached the root element
+    it('passes a click listener through to the root element', async () => {
+        const onClick = vi.fn()
+        wrapper = shallowMount(BMessage, {
+            attrs: { onClick },
+            slots: { default: 'Message' },
+            global: { stubs: { transition: false } },
+        })
+        await wrapper.find('article').trigger('click')
+        expect(onClick).toHaveBeenCalledTimes(1)
+        expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
     })
 })
