@@ -149,3 +149,17 @@ describe('BDialog lifecycle (#4416)', () => {
         dialog.unmount()
     })
 })
+
+// #4059: a light variant such as `is-danger is-light` lost its icon
+describe('BDialog icon by type', () => {
+    it.each([
+        ['is-danger', 'alert-circle'],
+        ['is-danger is-light', 'alert-circle'],
+        ['is-primary', null],
+    ])('picks the icon for type %s', async (type, icon) => {
+        const dialog = shallowMount(BDialog, { props: { type, hasIcon: true } })
+        expect(dialog.vm.iconByType).toBe(icon)
+        await flushPromises()
+        dialog.unmount()
+    })
+})
