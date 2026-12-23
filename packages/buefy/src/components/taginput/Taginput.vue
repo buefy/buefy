@@ -59,6 +59,7 @@
                 @compositionstart="isComposing = true"
                 @compositionend="isComposing = false"
                 @select="onSelect"
+                @click-outside="onClickOutside"
                 @infinite-scroll="emitInfiniteScroll">
                 <template v-if="hasHeaderSlot" #header>
                     <slot name="header" />
@@ -352,6 +353,21 @@ export default defineComponent({
             this.$nextTick(() => {
                 this.newTag = ''
             })
+        },
+
+        /*
+         * The Autocomplete selects the pre-selected option itself. With
+         * nothing to pre-select, add the typed text instead (#4063).
+         */
+        onClickOutside() {
+            // `select-on-click-outside` reaches the Autocomplete through $attrs
+            const attrs = this.$attrs
+            const value = attrs.selectOnClickOutside ?? attrs['select-on-click-outside']
+            // a valueless attribute arrives as an empty string
+            const selectOnClickOutside = value === '' || !!value
+            if (this.autocomplete && this.allowNew && this.keepFirst && selectOnClickOutside) {
+                this.addTag()
+            }
         },
 
         removeTag(index: number, event?: Event) {

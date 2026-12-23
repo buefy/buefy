@@ -164,6 +164,55 @@ describe('BTaginput', () => {
         })
     })
 
+    // #4063: with nothing to pre-select, clicking outside lost the typed text
+    describe('when clicking outside', () => {
+        const typeAndClickOutside = async (props = {}, text = 'Zed') => {
+            const wrapper = mount(BTaginput, {
+                props: {
+                    data: [],
+                    autocomplete: true,
+                    allowNew: true,
+                    keepFirst: true,
+                    ...props,
+                },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue(text)
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+            return wrapper
+        }
+
+        it('adds the typed text when no option matches', async () => {
+            const wrapper = await typeAndClickOutside()
+
+            expect(wrapper.vm.tags).toEqual(['Zed'])
+            expect(wrapper.emitted('add')).toEqual([['Zed']])
+            wrapper.unmount()
+        })
+
+        it.each([
+            ['without allow-new', { allowNew: false }],
+            ['without keep-first', { keepFirst: false }],
+        ])('adds nothing %s', async (_, props) => {
+            const wrapper = await typeAndClickOutside(props)
+
+            expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+        })
+
+        it('adds nothing for blank text', async () => {
+            const wrapper = await typeAndClickOutside({}, '   ')
+
+            expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+        })
+    })
+
     it('adds separated tags once when Tab confirms them and then blurs the input (#4378)', async () => {
         const wrapper = mount(BTaginput, {
             props: { allowDuplicates: true, onPasteSeparators: [';'] },

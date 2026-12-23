@@ -155,6 +155,14 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>select-on-click-outside</code>',
+                description:
+                    'Add the first pre-selected option when clicking outside and <code>keep-first</code> is enabled. With <code>allow-new</code>, the typed text is added if no option matches',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>native-autocomplete</code>',
                 description:
                     'Same as native <code>autocomplete</code> options to use in HTML5 validation',

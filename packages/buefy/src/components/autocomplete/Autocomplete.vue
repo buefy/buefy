@@ -170,6 +170,8 @@ export default defineComponent({
         /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
         active: (active: boolean) => true,
         blur: (event: Event) => true,
+        // internal: used by Taginput, not part of the public API
+        'click-outside': () => true,
         focus: (event?: Event) => true,
         'icon-click': (event: MouseEvent) => true,
         'icon-right-click': (event: MouseEvent) => true,
@@ -631,6 +633,7 @@ export default defineComponent({
                     this.setSelected(this.hovered, true)
                 } else {
                     this.isActive = false
+                    this.$emit('click-outside')
                 }
             }
         },
