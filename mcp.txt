@@ -1047,7 +1047,7 @@ Colored message blocks, to draw attention of your user
 |---|---|---|
 | close | — | Triggers when user closes the message |
 | update:modelValue | `value: Boolean` | Triggers when the message visibility changes |
-| click | — | Triggers when the message is clicked |
+| click | `event: MouseEvent` | Native click on the message |
 
 #### Slots
 | Slot | Props | Description |
@@ -1221,7 +1221,7 @@ Bold notification blocks to alert your users of something
 |---|---|---|
 | update:modelValue | `value: Boolean` | Triggers when the notification visibility changes |
 | close | — | Triggers when user closes the notification |
-| click | — | Triggers when user clicks the notification |
+| click | `event: MouseEvent` | Native click on the notification |
 
 #### Slots
 | Slot | Props | Description |

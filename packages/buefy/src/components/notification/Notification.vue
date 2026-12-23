@@ -1,6 +1,6 @@
 <template>
     <transition :name="animation">
-        <article v-show="isActive" class="notification" :class="[type, position]" @click="click">
+        <article v-show="isActive" class="notification" :class="[type, position]">
             <button
                 v-if="closable"
                 class="delete"
@@ -46,6 +46,9 @@ import MessageMixin from '../../utils/MessageMixin'
 
 const Notification = defineComponent({
     name: 'BNotification',
+    // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
+    // event listeners out of $attrs, so `@click` would not reach the root element.
+    compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BIcon,
         // directly registers Progress
