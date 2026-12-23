@@ -32,6 +32,8 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 - Export with the `B` prefix: `export { Button as BButton }`.
 - Only use Vue APIs available in `3.4.13` (the pinned minimum). No `useId()`, `useTemplateRef()` or other 3.5+ APIs.
 - When matching objects users pass in (rows, options, selections), compare with `toRaw()` on both sides, not `===` or `indexOf`. Props can arrive as raw objects while copies in component state are reactive proxies (see `BTable` `isRowSelected` / `pressedArrow`).
+- A component that relies on `@event` listeners falling through `$attrs` needs `compatConfig: { INSTANCE_LISTENERS: false }`, or `@vue/compat` strips them. Don't declare a native event in `emits` unless the component emits it: declaring it stops the fallthrough.
+- Components that wrap a native input use `CompatFallthroughMixin`: `rootAttrs` (`class`, `style`, `id`) go on the root and `fallthroughAttrs` on the input. `compatFallthrough: false` sends everything to the input.
 
 Plugin registration pattern (`index.ts`):
 
@@ -69,6 +71,7 @@ export { Button as BButton }
 
 - Files: `src/scss/components/_componentname.scss` (lowercase, underscore prefix)
 - Use Bulma CSS variables: `cv.getVar('primary')`, `cv.getVar('primary-invert')`
+- Use only classes as selectors, and `rem`/`em` for `padding`, `margin` and `font-size`. Animate only `transform`, `opacity` and `filter`.
 - Three CSS output variants are built: full (with Bulma reset), standalone, no-reset
 
 ## Testing conventions
