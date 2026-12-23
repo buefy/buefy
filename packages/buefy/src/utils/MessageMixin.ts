@@ -1,4 +1,5 @@
 import { defineComponent } from 'vue'
+import { findStatusColor } from './helpers'
 
 export default defineComponent({
     props: {
@@ -55,7 +56,7 @@ export default defineComponent({
             if (this.icon) {
                 return this.icon
             }
-            switch (this.type) {
+            switch (findStatusColor(this.type)) {
                 case 'is-info':
                     return 'information'
                 case 'is-success':

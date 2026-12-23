@@ -19,6 +19,17 @@ describe('BNotification', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
 
+    // #4059: a light variant such as `is-danger is-light` lost its icon
+    it.each([
+        ['is-danger', 'alert-circle'],
+        ['is-danger is-light', 'alert-circle'],
+        ['is-success is-light', 'check-circle'],
+        ['is-primary is-light', null],
+    ])('picks the icon for type %s', (type, icon) => {
+        wrapper = shallowMount(BNotification, { props: { type, hasIcon: true } })
+        expect(wrapper.vm.computedIcon).toBe(icon)
+    })
+
     // #4110 / #4117: the click listener reaches the root element directly,
     // so it fires once and receives the native event
     it('passes a click listener through to the root element', async () => {

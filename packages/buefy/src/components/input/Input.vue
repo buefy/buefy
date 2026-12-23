@@ -96,6 +96,7 @@ import BIcon from '../icon/Icon.vue'
 import config from '../../utils/config'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { findStatusColor } from '../../utils/helpers'
 
 export default defineComponent({
     name: 'BInput',
@@ -218,7 +219,7 @@ export default defineComponent({
          * Icon name (MDI) based on the type.
          */
         statusTypeIcon() {
-            switch (this.statusType) {
+            switch (findStatusColor(this.statusType)) {
                 case 'is-success':
                     return 'check'
                 case 'is-danger':
