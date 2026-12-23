@@ -46,6 +46,9 @@ import MessageMixin from '../../utils/MessageMixin'
 
 const Notification = defineComponent({
     name: 'BNotification',
+    // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
+    // event listeners out of $attrs, so `@click` would not reach the root element.
+    compatConfig: { INSTANCE_LISTENERS: false },
     components: {
         BIcon,
         // directly registers Progress

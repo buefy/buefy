@@ -41,4 +41,10 @@ describe('BMessage', () => {
         expect(onClick).toHaveBeenCalledTimes(1)
         expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
     })
+
+    // Under vue/compat, INSTANCE_LISTENERS defaults to true and strips event
+    // listeners out of $attrs, so the click listener would be lost
+    it('disables INSTANCE_LISTENERS compat so the click listener falls through', () => {
+        expect(BMessage.compatConfig).toEqual({ INSTANCE_LISTENERS: false })
+    })
 })
