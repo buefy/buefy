@@ -59,36 +59,6 @@ jobs:
               if: ${{ steps.lint.outcome == 'failure' || steps.type-check.outcome == 'failure' || steps.unit.outcome == 'failure' }}
               run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }} Unit=${{ steps.unit.outcome }}" && exit 1
 
-    # GitHub's macOS runners are short on capacity: jobs can sit queued until
-    # GitHub cancels them (~15 min), which used to fail PRs. Windows and Ubuntu
-    # cover the platform differences that matter for this library, so macOS
-    # only runs a non-blocking smoke test on pushes to main.
-    verify-macos:
-        if: github.event_name == 'push'
-        runs-on: macos-latest
-        continue-on-error: true
-        timeout-minutes: 15
-
-        steps:
-            - uses: actions/checkout@v7
-
-            - name: Install Node.js 24
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
-
-            - run: npm ci --prefer-offline
-
-            - name: Lint
-              run: npm -w buefy run lint
-
-            - name: Type check
-              run: npm -w buefy run type-check
-
-            - name: Unit test
-              run: npm -w buefy run unit
-
     # Coverage, test results, and bundle analysis for Codecov. Uploads use the
     # CODECOV_TOKEN organization secret; fork PRs don't receive it, so their
     # coverage and test results upload tokenless and bundle analysis is skipped.
