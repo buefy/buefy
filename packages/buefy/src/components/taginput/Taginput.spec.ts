@@ -195,6 +195,35 @@ describe('BTaginput', () => {
             wrapper.unmount()
         })
 
+        // a click on a label also fires a click on its control, before addTag
+        // clears the input text on the next frame
+        it('adds the typed text once when a label is clicked', async () => {
+            const label = document.createElement('label')
+            label.innerHTML = '<input type="checkbox">'
+            document.body.appendChild(label)
+            const wrapper = mount(BTaginput, {
+                props: {
+                    autocomplete: true,
+                    allowNew: true,
+                    keepFirst: true,
+                    allowDuplicates: true,
+                },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Zed')
+            await input.trigger('blur')
+            label.click()
+            await nextTick()
+
+            expect(wrapper.vm.tags).toEqual(['Zed'])
+            expect(wrapper.emitted('add')).toEqual([['Zed']])
+            wrapper.unmount()
+            label.remove()
+        })
+
         // templates usually write the attribute hyphenated and without a value
         it('accepts a valueless select-on-click-outside attribute', async () => {
             const wrapper = mount(

@@ -367,6 +367,9 @@ export default defineComponent({
             const selectOnClickOutside = value === '' || !!value
             if (this.autocomplete && this.allowNew && this.keepFirst && selectOnClickOutside) {
                 this.addTag()
+                // clicking a label also clicks its control, which would add the
+                // text again before addTag clears it on the next frame
+                this.newTag = ''
             }
         },
 
