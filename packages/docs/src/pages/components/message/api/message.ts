@@ -130,8 +130,8 @@ export default [
             },
             {
                 name: '<code>click</code>',
-                description: 'Triggers when the message is clicked',
-                parameters: '—',
+                description: 'Native click on the message',
+                parameters: '<code>event: MouseEvent</code>',
             },
         ],
         methods: [
