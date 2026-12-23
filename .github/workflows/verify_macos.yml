@@ -1,0 +1,42 @@
+name: 'macOS smoke test'
+
+# Kept out of verify.yml on purpose. GitHub's hosted macOS runners are short on
+# capacity: a job that gets no runner within about 15 minutes is cancelled, and
+# that fails the whole run, even with `continue-on-error`. Windows and Ubuntu
+# cover the platform differences that matter for this library, so macOS only
+# runs weekly and on demand. If a run was cancelled without running any step,
+# it's the runner shortage: re-run it later.
+# https://github.com/orgs/community/discussions/211885
+on:
+    schedule:
+        # Mondays, off the hour to avoid the busiest times
+        - cron: '23 6 * * 1'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    verify-macos:
+        runs-on: macos-latest
+        timeout-minutes: 15
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            - name: Lint
+              run: npm -w buefy run lint
+
+            - name: Type check
+              run: npm -w buefy run type-check
+
+            - name: Unit test
+              run: npm -w buefy run unit
