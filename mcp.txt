@@ -2053,6 +2053,7 @@ A simple tag input field that can have autocomplete functionality
 | open-on-focus | Boolean | — | `false` | Opens a dropdown with choices when the input field is focused |
 | keep-open | Boolean | — | `true` | Keep the dropdown list open after selecting |
 | keep-first | Boolean | — | `false` | Keep the first option selected |
+| select-on-click-outside | Boolean | — | `false` | Add the first pre-selected option when clicking outside and `keep-first` is enabled. With `allow-new`, the typed text is added if no option matches |
 | native-autocomplete | String | — | — | Same as native `autocomplete` options to use in HTML5 validation |
 | remove-on-keys | Array | — | `["Backspace"]` | Allow removing last tag when pressing given keys, if input is empty |
 | confirm-keys | Array | — | `[",", "Tab", "Enter"]` | Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will add a tag when typing (default comma, tab and enter) |

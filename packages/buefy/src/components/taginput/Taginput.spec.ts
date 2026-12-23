@@ -164,6 +164,105 @@ describe('BTaginput', () => {
         })
     })
 
+    // #4063: with nothing to pre-select, clicking outside lost the typed text
+    describe('when clicking outside', () => {
+        const typeAndClickOutside = async (props = {}, text = 'Zed') => {
+            const wrapper = mount(BTaginput, {
+                props: {
+                    data: [],
+                    autocomplete: true,
+                    allowNew: true,
+                    keepFirst: true,
+                    ...props,
+                },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue(text)
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+            return wrapper
+        }
+
+        it('adds the typed text when no option matches', async () => {
+            const wrapper = await typeAndClickOutside()
+
+            expect(wrapper.vm.tags).toEqual(['Zed'])
+            expect(wrapper.emitted('add')).toEqual([['Zed']])
+            wrapper.unmount()
+        })
+
+        // a click on a label also fires a click on its control, before addTag
+        // clears the input text on the next frame
+        it('adds the typed text once when a label is clicked', async () => {
+            const label = document.createElement('label')
+            label.innerHTML = '<input type="checkbox">'
+            document.body.appendChild(label)
+            const wrapper = mount(BTaginput, {
+                props: {
+                    autocomplete: true,
+                    allowNew: true,
+                    keepFirst: true,
+                    allowDuplicates: true,
+                },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Zed')
+            await input.trigger('blur')
+            label.click()
+            await nextTick()
+
+            expect(wrapper.vm.tags).toEqual(['Zed'])
+            expect(wrapper.emitted('add')).toEqual([['Zed']])
+            wrapper.unmount()
+            label.remove()
+        })
+
+        // templates usually write the attribute hyphenated and without a value
+        it('accepts a valueless select-on-click-outside attribute', async () => {
+            const wrapper = mount(
+                {
+                    components: { BTaginput },
+                    template: `<b-taginput
+                        autocomplete allow-new keep-first select-on-click-outside />`,
+                },
+                { attachTo: document.body },
+            )
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Zed')
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+
+            expect(wrapper.findComponent(BTaginput).vm.tags).toEqual(['Zed'])
+            wrapper.unmount()
+        })
+
+        it.each([
+            ['without allow-new', { allowNew: false }],
+            ['without keep-first', { keepFirst: false }],
+        ])('adds nothing %s', async (_, props) => {
+            const wrapper = await typeAndClickOutside(props)
+
+            expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+        })
+
+        it('adds nothing for blank text', async () => {
+            const wrapper = await typeAndClickOutside({}, '   ')
+
+            expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+        })
+    })
+
     it('adds separated tags once when Tab confirms them and then blurs the input (#4378)', async () => {
         const wrapper = mount(BTaginput, {
             props: { allowDuplicates: true, onPasteSeparators: [';'] },
