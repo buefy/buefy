@@ -195,6 +195,27 @@ describe('BTaginput', () => {
             wrapper.unmount()
         })
 
+        // templates usually write the attribute hyphenated and without a value
+        it('accepts a valueless select-on-click-outside attribute', async () => {
+            const wrapper = mount(
+                {
+                    components: { BTaginput },
+                    template: `<b-taginput
+                        autocomplete allow-new keep-first select-on-click-outside />`,
+                },
+                { attachTo: document.body },
+            )
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Zed')
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+
+            expect(wrapper.findComponent(BTaginput).vm.tags).toEqual(['Zed'])
+            wrapper.unmount()
+        })
+
         it.each([
             ['without allow-new', { allowNew: false }],
             ['without keep-first', { keepFirst: false }],
