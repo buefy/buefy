@@ -1,6 +1,6 @@
 <template>
     <section>
-        <b-pagination :total="200" v-model="current" :per-page="10">
+        <b-pagination :total="200" v-model="current" :per-page="10" aria-label="Custom pagination">
             <template #default="props">
                 <b-pagination-button
                     :page="props.page"

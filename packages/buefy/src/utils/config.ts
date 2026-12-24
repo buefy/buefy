@@ -357,6 +357,19 @@ export interface BuefyConfig {
      */
     defaultClockpickerMinutesLabel?: string | null
     /*
+     * Default accessible name of `Pagination`. Not set by default, because the
+     * text depends on the language of the app.
+     */
+    defaultPaginationAriaLabel?: string | null
+    /*
+     * Default accessible name of the next page button on `Pagination`.
+     */
+    defaultPaginationAriaNextLabel?: string | null
+    /*
+     * Default accessible name of the previous page button on `Pagination`.
+     */
+    defaultPaginationAriaPreviousLabel?: string | null
+    /*
      * Default color formatter.
      * Default function that the `colorFormatter` prop of `Colorpicker` calls.
      * Buefy provides a default implementation if omitted.
@@ -651,6 +664,9 @@ let config: BuefyConfig = {
     defaultDatetimeCreator: null,
     defaultClockpickerHoursLabel: null,
     defaultClockpickerMinutesLabel: null,
+    defaultPaginationAriaLabel: null,
+    defaultPaginationAriaNextLabel: null,
+    defaultPaginationAriaPreviousLabel: null,
     defaultColorFormatter: null,
     defaultColorParser: null,
     defaultModalCanCancel: ['escape', 'x', 'outside', 'button'],

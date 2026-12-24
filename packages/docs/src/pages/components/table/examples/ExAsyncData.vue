@@ -8,6 +8,7 @@
             :total="total"
             :per-page="perPage"
             @page-change="onPageChange"
+            aria-pagination-label="Async table pagination"
             aria-next-label="Next page"
             aria-previous-label="Previous page"
             aria-page-label="Page"

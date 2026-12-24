@@ -75,6 +75,7 @@
             :sort-icon="sortIcon"
             :sort-icon-size="sortIconSize"
             default-sort="user.first_name"
+            aria-pagination-label="Sorted table pagination"
             aria-next-label="Next page"
             aria-previous-label="Previous page"
             aria-page-label="Page"

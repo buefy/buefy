@@ -78,6 +78,7 @@
             :per-page="perPage"
             :icon-prev="prevIcon"
             :icon-next="nextIcon"
+            aria-label="Pagination example"
             aria-next-label="Next page"
             aria-previous-label="Previous page"
             aria-page-label="Page"
