@@ -24,6 +24,30 @@ describe('Color', () => {
         expect(color.$channels).toEqual(new Uint8Array([12, 34, 56, 40]))
     })
 
+    it('parses numbers', () => {
+        expect(Color.parse(0x336699).toString('hexa')).toBe('#336699ff')
+        expect(Color.parse(0).toString('hexa')).toBe('#000000ff')
+        expect(Color.parse(0xaa669980).toString('hexa')).toBe('#aa669980')
+        expect(() => Color.parse(-1)).toThrow('Invalid color expression')
+        expect(() => Color.parse(2 ** 32)).toThrow('Invalid color expression')
+    })
+    it('parses separate channels', () => {
+        expect(Color.parse(1, 2, 3).$channels).toEqual(new Uint8Array([1, 2, 3, 255]))
+        expect(Color.parse(1, 2, 3, 4).$channels).toEqual(new Uint8Array([1, 2, 3, 4]))
+        expect(new Color(1, 2, 3, 0).$channels).toEqual(new Uint8Array([1, 2, 3, 0]))
+    })
+    it.each(['336699', '0x336699', '#336699'])('parses the digits of "%s" as hex', (text) => {
+        expect(Color.parse(text).toString('hexa')).toBe('#336699ff')
+    })
+    it('parses an empty string as transparent', () => {
+        expect(Color.parse('').$channels).toEqual(new Uint8Array(4))
+    })
+    it('keeps the saturation when the lightness is set', () => {
+        const color = Color.fromHSL(120, 1, 0.5)
+        color.lightness = 0.25
+        expect(color.toString('hsl')).toBe('hsl(120deg, 100%, 25%)')
+    })
+
     it('RGB getters', () => {
         const color = Color.parse('#1234')
 

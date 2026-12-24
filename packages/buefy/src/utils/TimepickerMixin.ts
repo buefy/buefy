@@ -37,6 +37,10 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
+// ignores the case, e.g. "am" is the same as "AM"
+const isDayPeriod = (text: string | null | undefined, ...names: string[]) =>
+    !!text && names.some((name) => name.toLowerCase() === text.toLowerCase())
+
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -73,18 +77,15 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
                 timeGroups.hour &&
                 timeGroups.hour >= 0 &&
                 timeGroups.hour < 24 &&
-                timeGroups.minute &&
+                timeGroups.minute !== null &&
                 timeGroups.minute >= 0 &&
-                timeGroups.minute < 59
+                timeGroups.minute <= 59
             ) {
-                const dayPeriod = timeGroups.dayPeriod
-                if (
-                    dayPeriod &&
-                    ((dayPeriod as string).toLowerCase() === vm.pmString.toLowerCase() ||
-                        (dayPeriod as string).toLowerCase() === PM.toLowerCase()) &&
-                    timeGroups.hour < 12
-                ) {
+                const dayPeriod = timeGroups.dayPeriod as string | null
+                if (isDayPeriod(dayPeriod, vm.pmString, PM) && timeGroups.hour < 12) {
                     timeGroups.hour += 12
+                } else if (isDayPeriod(dayPeriod, vm.amString, AM) && timeGroups.hour === 12) {
+                    timeGroups.hour = 0
                 }
                 d.setHours(timeGroups.hour)
                 d.setMinutes(timeGroups.minute)
@@ -98,7 +99,7 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         if (vm.hourFormat === HOUR_FORMAT_12) {
             const dateString12 = timeString.split(' ')
             timeString = dateString12[0]
-            am = dateString12[1] === vm.amString || dateString12[1] === AM
+            am = isDayPeriod(dateString12[1], vm.amString, AM)
         }
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)
