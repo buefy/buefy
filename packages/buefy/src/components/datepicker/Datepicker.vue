@@ -288,6 +288,13 @@ const defaultDateParser: DateParser = (date, vm) => {
     return null
 }
 
+/** Splits a date up, after moving it into the given limits. */
+function toFocusedDate(date: Date, min?: Date | null, max?: Date | null): FocusedDate {
+    if (max && date > max) date = max
+    if (min && date < min) date = min
+    return { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() }
+}
+
 export default defineComponent({
     name: 'BDatepicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -477,26 +484,13 @@ export default defineComponent({
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
-        const focusedDate =
-            (Array.isArray(this.modelValue) ? this.modelValue[0] : this.modelValue) ||
-            this.focusedDate ||
-            this.dateCreator()
-
-        if (
-            !this.modelValue &&
-            this.maxDate &&
-            this.maxDate.getFullYear() < focusedDate.getFullYear()
-        ) {
-            focusedDate.setFullYear(this.maxDate.getFullYear())
-        }
+        const value = Array.isArray(this.modelValue) ? this.modelValue[0] : this.modelValue
 
         return {
             dateSelected: this.modelValue,
-            focusedDateData: {
-                day: focusedDate.getDate(),
-                month: focusedDate.getMonth(),
-                year: focusedDate.getFullYear(),
-            } as FocusedDate,
+            focusedDateData: value
+                ? toFocusedDate(value)
+                : toFocusedDate(this.focusedDate || this.dateCreator(), this.minDate, this.maxDate),
             _elementRef: 'input',
             _isDatepicker: true,
         }
@@ -655,12 +649,16 @@ export default defineComponent({
 
         focusedDate(value) {
             if (value) {
-                this.focusedDateData = {
-                    day: value.getDate(),
-                    month: value.getMonth(),
-                    year: value.getFullYear(),
-                }
+                this.focusedDateData = toFocusedDate(value)
             }
+        },
+
+        minDate() {
+            this.keepFocusInRange()
+        },
+
+        maxDate() {
+            this.keepFocusInRange()
         },
 
         /*
@@ -819,13 +817,25 @@ export default defineComponent({
                 !isArray ||
                 (this.dateSelected && value.length > (this.dateSelected as Date[]).length)
             ) {
-                this.focusedDateData = {
-                    day: currentDate.getDate(),
-                    month: currentDate.getMonth(),
-                    year: currentDate.getFullYear(),
-                }
+                this.focusedDateData = value
+                    ? toFocusedDate(currentDate)
+                    : toFocusedDate(currentDate, this.minDate, this.maxDate)
             }
             this.dateSelected = value
+        },
+
+        /*
+         * Without a value, moves to the nearest month with selectable dates
+         */
+        keepFocusInRange() {
+            const value = this.modelValue
+            if (Array.isArray(value) ? value.length : value) return
+            const { year, month, day } = this.focusedDateData
+            this.focusedDateData = toFocusedDate(
+                new Date(year, month, day),
+                this.minDate,
+                this.maxDate,
+            )
         },
 
         /*
