@@ -1,7 +1,7 @@
 <template>
     <div
         class="carousel carousel-list"
-        :class="{ 'has-shadow': scrollIndex > 0 }"
+        :class="{ 'has-shadow': scrollIndex > 0, 'has-drag': settings.hasDrag }"
         @mousedown.prevent="dragStart"
         @touchstart="dragStart"
         @click.capture="cancelClickAfterDrag">

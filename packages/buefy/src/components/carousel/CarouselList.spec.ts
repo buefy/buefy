@@ -277,6 +277,17 @@ describe('BCarouselList press handling', () => {
         list.unmount()
     })
 
+    // The styles use this class to stop the browser from panning the page sideways
+    // during a touch drag, which holds back most touchmove events
+    it('marks the list as draggable only while dragging is enabled', async () => {
+        const list = shallowMount(BCarouselList, { props: { data } })
+        expect(list.classes()).toContain('has-drag')
+
+        await list.setProps({ hasDrag: false })
+        expect(list.classes()).not.toContain('has-drag')
+        list.unmount()
+    })
+
     it('ends a touch drag on touchcancel', async () => {
         const list = shallowMount(BCarouselList, { props: { data } })
         await list.find('.carousel-list').trigger('touchstart', { touches: [{ clientX: 200 }] })
