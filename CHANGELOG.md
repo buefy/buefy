@@ -1,6 +1,6 @@
 # Buefy Changelog
 
-## [3.1.2](https://github.com/buefy/buefy/compare/v3.1.1...v3.1.2)
+## [3.2.0](https://github.com/buefy/buefy/compare/v3.1.1...v3.2.0)
 
 ### Features
 
@@ -46,6 +46,21 @@
 - Fix dragging a `BCarouselList` by touch, which lagged or did not move the slides in Chromium because the browser treated it as panning the page. Vertical scrolling and pinch zoom still work over the list.
 - [#3972](https://github.com/buefy/buefy/issues/3972) Fix `BTooltip` with `append-to-body` inside a scrolling container, such as a `BTable` with `sticky-header`. The tooltip now follows its trigger when the container scrolls, and is hidden while the trigger is scrolled out of view, so it no longer makes the page taller.
 - [#4474](https://github.com/buefy/buefy/pull/4474) Fix `BTabs` announcing an extra, unnamed navigation landmark to screen readers. The `<nav>` around the tab list now has `role="presentation"`, so snapshots, and tests that find tabs by their `navigation` role, need updating.
+
+### Chores & Dependency Updates (docs)
+
+- [#4478](https://github.com/buefy/buefy/pull/4478) Announce the 2027 developer survey in a dismissible bar above the navigation and in the footer, until January 31, 2027.
+- [#4473](https://github.com/buefy/buefy/pull/4473), [#4476](https://github.com/buefy/buefy/pull/4476) List sponsors, backers and one-time contributors from Open Collective on the sponsors page. The list is read when the site is built, and refreshed about every two weeks.
+- [#4466](https://github.com/buefy/buefy/pull/4466), [#4472](https://github.com/buefy/buefy/pull/4472) Load ads only after the visitor allows them, and describe ads, stored data and analytics in the privacy policy, which is still a draft.
+- [#4469](https://github.com/buefy/buefy/pull/4469), [#4471](https://github.com/buefy/buefy/pull/4471), [#4474](https://github.com/buefy/buefy/pull/4474) Improve the accessibility of the docs site: skip links, named navigation areas, heading order and text contrast.
+- [#4465](https://github.com/buefy/buefy/pull/4465), [#4467](https://github.com/buefy/buefy/pull/4467), [#4468](https://github.com/buefy/buefy/pull/4468), [#4470](https://github.com/buefy/buefy/pull/4470) Remove dead and hijacked Expo links, add security headers, correct size, sponsor and support claims, and add the font licences.
+
+### Chores & Dependency Updates
+
+- [#4463](https://github.com/buefy/buefy/pull/4463), [#4479](https://github.com/buefy/buefy/pull/4479) Add the npm tag `stable` for the newest release that has proven itself. A maintainer moves it by hand; `latest` stays the newest release.
+- [#4394](https://github.com/buefy/buefy/pull/4394) Regenerate `mcp.txt` with every component, add `mcp-examples.json` with the docs examples, and check in CI that both are current.
+- [#4437](https://github.com/buefy/buefy/pull/4437), [#4443](https://github.com/buefy/buefy/pull/4443), [#4453](https://github.com/buefy/buefy/pull/4453) Report test coverage and bundle size to Codecov, and move the macOS tests to a weekly workflow.
+- [#4445](https://github.com/buefy/buefy/pull/4445), [#4446](https://github.com/buefy/buefy/pull/4446) Remove unused dev dependencies and the unused husky and lint-staged setup.
 
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 
