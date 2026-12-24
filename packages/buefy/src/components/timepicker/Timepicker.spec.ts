@@ -62,6 +62,9 @@ describe('BTimepicker', () => {
         ['9:00 am', 9, 0],
         ['9:00am', 9, 0],
         ['9:00 pm', 21, 0],
+        // narrow no-break space, as some engines write it
+        ['9:00\u202fAM', 9, 0],
+        ['9:30\u202fPM', 21, 30],
         ['9:59 PM', 21, 59],
         // the hour 0 doesn't exist in this format
         ['0:30 AM', null, null],

@@ -56,7 +56,8 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
                 .formatToParts(d)
                 .map((part) => {
                     if (part.type === 'literal') {
-                        return part.value.replace(/ /g, '\\s?')
+                        // some engines write a narrow no-break space before AM or PM
+                        return part.value.replace(/\s/g, '\\s?')
                     } else if (part.type === 'dayPeriod') {
                         return `((?!=<${part.type}>)(${vm.amString}|${vm.pmString}|${AM}|${PM}|${AM.toLowerCase()}|${PM.toLowerCase()})?)`
                     }
@@ -97,7 +98,7 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         // Fallback if formatToParts is not supported or if we were not able to parse a valid date
         let am = false
         if (vm.hourFormat === HOUR_FORMAT_12) {
-            const dateString12 = timeString.split(' ')
+            const dateString12 = timeString.split(/\s+/)
             timeString = dateString12[0]
             am = isDayPeriod(dateString12[1], vm.amString, AM)
         }
