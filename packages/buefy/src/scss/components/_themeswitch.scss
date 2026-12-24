@@ -1,0 +1,112 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+
+$theme-switch-background: cv.getVar("scheme-main") !default;
+$theme-switch-border-color: cv.getVar("border") !default;
+$theme-switch-radius: cv.getVar("radius-rounded") !default;
+$theme-switch-padding: 0.125rem !default;
+$theme-switch-gap: 0.125rem !default;
+$theme-switch-option-size: 2em !default;
+$theme-switch-color: cv.getVar("text") !default;
+$theme-switch-hover-background: cv.getVar("background") !default;
+$theme-switch-selected-background: cv.getVar("primary") !default;
+$theme-switch-selected-color: cv.getVar("primary-invert") !default;
+$theme-switch-focus-color: cv.getVar("link-text") !default;
+
+.#{iv.$class-prefix}b-theme-switch {
+    @include cv.register-vars(
+        (
+            "theme-switch-background": #{$theme-switch-background},
+            "theme-switch-border-color": #{$theme-switch-border-color},
+            "theme-switch-radius": #{$theme-switch-radius},
+            "theme-switch-padding": #{$theme-switch-padding},
+            "theme-switch-gap": #{$theme-switch-gap},
+            "theme-switch-option-size": #{$theme-switch-option-size},
+            "theme-switch-color": #{$theme-switch-color},
+            "theme-switch-hover-background": #{$theme-switch-hover-background},
+            "theme-switch-selected-background": #{$theme-switch-selected-background},
+            "theme-switch-selected-color": #{$theme-switch-selected-color},
+            "theme-switch-focus-color": #{$theme-switch-focus-color},
+        )
+    );
+}
+
+.#{iv.$class-prefix}b-theme-switch {
+    display: inline-flex;
+    align-items: center;
+    // Keeps its size as a flex or grid item
+    width: fit-content;
+    gap: cv.getVar("theme-switch-gap");
+    padding: cv.getVar("theme-switch-padding");
+    border: cv.getVar("control-border-width") solid cv.getVar("theme-switch-border-color");
+    border-radius: cv.getVar("theme-switch-radius");
+    background-color: cv.getVar("theme-switch-background");
+    font-size: cv.getVar("size-normal");
+    line-height: 1;
+    vertical-align: top;
+    .b-theme-switch-option {
+        display: inline-flex;
+        position: relative;
+    }
+    .b-theme-switch-input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .b-theme-switch-icon.#{iv.$class-prefix}icon {
+        // The icon box is the visible button, so size only what is inside it
+        #{cv.buildVarName("icon-svg-width")}: 50%;
+        width: cv.getVar("theme-switch-option-size");
+        height: cv.getVar("theme-switch-option-size");
+    }
+    .b-theme-switch-icon {
+        border-radius: cv.getVar("theme-switch-radius");
+        color: cv.getVar("theme-switch-color");
+    }
+    .b-theme-switch-input:hover + .b-theme-switch-icon {
+        background-color: cv.getVar("theme-switch-hover-background");
+    }
+    .b-theme-switch-input:checked + .b-theme-switch-icon {
+        background-color: cv.getVar("theme-switch-selected-background");
+        // Marks the choice without relying on the color of the background
+        box-shadow: inset 0 0 0 0.125em cv.getVar("theme-switch-color");
+        color: cv.getVar("theme-switch-selected-color");
+    }
+    .b-theme-switch-input:focus-visible + .b-theme-switch-icon {
+        outline: cv.getVar("focus-width") cv.getVar("focus-style")
+            cv.getVar("theme-switch-focus-color");
+        outline-offset: cv.getVar("focus-offset");
+    }
+    &.is-small {
+        font-size: cv.getVar("size-small");
+    }
+    &.is-medium {
+        font-size: cv.getVar("size-medium");
+    }
+    &.is-large {
+        font-size: cv.getVar("size-large");
+    }
+    &.is-disabled {
+        opacity: 0.5;
+        .b-theme-switch-input {
+            cursor: not-allowed;
+        }
+        .b-theme-switch-input:hover:not(:checked) + .b-theme-switch-icon {
+            background-color: transparent;
+        }
+    }
+    // Forced colors drop backgrounds and shadows, so use the system's selection colors
+    @media (forced-colors: active) {
+        .b-theme-switch-input:checked + .b-theme-switch-icon {
+            forced-color-adjust: none;
+            outline-color: CanvasText;
+            background-color: SelectedItem;
+            color: SelectedItemText;
+        }
+    }
+}

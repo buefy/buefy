@@ -7,6 +7,11 @@
                 light and dark modes. A small composable handles persistence in
                 <code>localStorage</code> and reads the user's OS preference on first visit.
             </p>
+            <p>
+                For a ready-made control with light, dark and system options, use the
+                <router-link to="/documentation/themeswitch">Theme Switch</router-link> component.
+                This page shows how to build your own.
+            </p>
         </div>
 
         <div class="media">

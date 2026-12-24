@@ -46,7 +46,8 @@ export default [
                     <code>chevronLeft</code>, <code>chevronRight</code>, <code>chevronDown</code>, <code>chevronUp</code>,
                     <code>menuDown</code>, <code>menuUp</code>, <code>check</code>, <code>alertCircle</code>,
                     <code>alert</code>, <code>information</code>, <code>close</code>, <code>closeCircle</code>,
-                    <code>eye</code>, <code>eyeOff</code>, or any custom key added via <code>iconAliases</code>`,
+                    <code>eye</code>, <code>eyeOff</code>, <code>themeLight</code>, <code>themeDark</code>,
+                    <code>themeSystem</code>, or any custom key added via <code>iconAliases</code>`,
                 default: '—',
             },
             {

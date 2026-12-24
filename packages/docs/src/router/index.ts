@@ -169,6 +169,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/components/taginput/Taginput.vue'),
                     ),
                     route(
+                        'documentation/themeswitch',
+                        () => import('@/pages/components/themeswitch/ThemeSwitch.vue'),
+                    ),
+                    route(
                         'documentation/upload',
                         () => import('@/pages/components/upload/Upload.vue'),
                     ),

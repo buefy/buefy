@@ -933,6 +933,21 @@ Multi-tag input (comma-separated tag entry with autocomplete).
 
 ---
 
+### b-theme-switch
+
+Lets the user choose the light theme, the dark theme or the one of the operating system. Sets Bulma's `data-theme` on `<html>`, or removes it for the system theme, and remembers the choice in `localStorage`. Works without `v-model`.
+
+**Key props:** `v-model` (`"light"` | `"dark"` | `"system"`), `storage-key` (default `"theme"`, empty string turns storage off), `size`, `disabled`, `label`, `light-label`, `dark-label`, `system-label`, `light-icon`, `dark-icon`, `system-icon`, `icon-pack`
+
+**Events:** `change` (only when the user picks an option)
+
+```vue
+<b-theme-switch />
+<b-theme-switch v-model="theme" size="is-small" />
+```
+
+---
+
 ### b-timepicker
 
 Time picker with select-based dropdowns.

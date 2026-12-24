@@ -843,7 +843,7 @@ Icons take an important role of any application
 | component | String | — | Uses global config `defaultIconComponent` or `<i>` tag | Component to be used instead of default `<i>` tag. Useful for custom icon components like FontAwesome Vue components |
 | pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | icon | String | — | — | Icon name |
-| alias | String | Any key defined in `IconAliases`: `checkboxOn`, `checkboxIndeterminate`, `chevronLeft`, `chevronRight`, `chevronDown`, `chevronUp`, `menuDown`, `menuUp`, `check`, `alertCircle`, `alert`, `information`, `close`, `closeCircle`, `eye`, `eyeOff`, or any custom key added via `iconAliases` | — | Named icon alias from the global `iconAliases` config (e.g. `"chevronLeft"`, `"check"`). When set, renders an inline SVG or delegated component instead of a CSS-class icon. Takes precedence over `icon` and `pack`. |
+| alias | String | Any key defined in `IconAliases`: `checkboxOn`, `checkboxIndeterminate`, `chevronLeft`, `chevronRight`, `chevronDown`, `chevronUp`, `menuDown`, `menuUp`, `check`, `alertCircle`, `alert`, `information`, `close`, `closeCircle`, `eye`, `eyeOff`, `themeLight`, `themeDark`, `themeSystem`, or any custom key added via `iconAliases` | — | Named icon alias from the global `iconAliases` config (e.g. `"chevronLeft"`, `"check"`). When set, renders an inline SVG or delegated component instead of a CSS-class icon. Takes precedence over `icon` and `pack`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Icon size, optional |
 | custom-size | String | Depends on library: `null` (smallest), `fa-lg`, `fa-2x`, `fa-3x`, `fa-4x`, `fa-5x`, `mdi-18px`, `mdi-24px`, `mdi-36px`, `mdi-48px` | Depends on `size` prop | Overrides icon font size, optional |
 | custom-class | String | — | — | Add class to icon font (`<i>` tag), optional. See [here for MDI](https://materialdesignicons.com/getting-started), [here for FontAwesome 4](http://fontawesome.io/examples/) and [here for FontAwesome 5](https://fontawesome.com/how-to-use/on-the-web/using-with/vuejs) custom classes |
@@ -2092,6 +2092,31 @@ A simple tag input field that can have autocomplete functionality
 | addTag | `tag?: String\|Object` | void | Add a tag programmatically |
 | removeTag | `index: Number, event?: Event` | String\|Object | Remove tag at specific index |
 | removeLastTag | — | void | Remove the last tag |
+
+### BThemeSwitch
+Let visitors choose the light theme, the dark theme or the one of their system
+
+#### Props
+| Prop | Type | Values | Default | Description |
+|---|---|---|---|---|
+| v-model | String | `light`, `dark`, `system` | — | Selected theme, optional. Without it, the component manages the choice itself. When the page loads, a stored choice wins over this value. |
+| storage-key | String | — | `theme` | Key in `localStorage` that holds the choice. Only `light` and `dark` are stored: choosing the system theme removes the key. An empty string turns storage off. |
+| label | String | — | `Color theme` | Accessible name of the group |
+| light-label | String | — | `Light theme` | Accessible name and tooltip of the light option |
+| dark-label | String | — | `Dark theme` | Accessible name and tooltip of the dark option |
+| system-label | String | — | `Match system theme` | Accessible name and tooltip of the system option |
+| light-icon | String | — | — | Icon of the light option. Without it, the built-in `themeLight` alias is used, which needs no icon font. |
+| dark-icon | String | — | — | Icon of the dark option. Without it, the built-in `themeDark` alias is used. |
+| system-icon | String | — | — | Icon of the system option. Without it, the built-in `themeSystem` alias is used. |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal`, or a custom one | `mdi` | Icon pack of the icons that you set |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
+| disabled | Boolean | — | `false` | Disable the control |
+
+#### Events
+| Event | Parameters | Description |
+|---|---|---|
+| change | `value: 'light' \| 'dark' \| 'system'` | Triggers when the user picks an option |
+| update:modelValue | `value: 'light' \| 'dark' \| 'system'` | Triggers whenever the choice changes, also when a stored choice is restored or another switch is used |
 
 ### BTimepicker
 An input with a simple dropdown/modal for selecting a time, uses native timepicker for mobile

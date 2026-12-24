@@ -352,6 +352,37 @@ export default [
                 default: '—',
             },
             {
+                name: '<code>defaultThemeSwitchLabel</code>',
+                description: 'Default <code>label</code> attribute of <code>ThemeSwitch</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Color theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitchLightLabel</code>',
+                description:
+                    'Default <code>light-label</code> attribute of <code>ThemeSwitch</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Light theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitchDarkLabel</code>',
+                description:
+                    'Default <code>dark-label</code> attribute of <code>ThemeSwitch</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Dark theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitchSystemLabel</code>',
+                description:
+                    'Default <code>system-label</code> attribute of <code>ThemeSwitch</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Match system theme</code>',
+            },
+            {
                 name: '<code>defaultTrapFocus</code>',
                 description:
                     'Default config to trap focus inside components (Dialog, Dropdown and Modal).',
