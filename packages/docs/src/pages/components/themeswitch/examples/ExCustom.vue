@@ -1,6 +1,6 @@
 <template>
     <section>
-        <b-theme-switch variant="buttons" label="Farbschema" :themes="themes" />
+        <b-theme-switch variant="buttons" label="Tema" :themes="themes" />
     </section>
 </template>
 
@@ -8,8 +8,8 @@
 import { BThemeSwitch } from 'buefy'
 
 const themes = [
-    { value: 'light', label: 'Hell', icon: 'lightbulb-on' },
-    { value: 'dark', label: 'Dunkel', icon: 'weather-night' },
-    { value: 'system', label: 'Wie das System', icon: 'laptop' },
+    { value: 'light', label: 'Claro', icon: 'lightbulb-on' },
+    { value: 'dark', label: 'Oscuro', icon: 'weather-night' },
+    { value: 'system', label: 'Igual que el sistema', icon: 'laptop' },
 ]
 </script>

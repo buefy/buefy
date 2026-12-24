@@ -314,6 +314,13 @@ export default [
                 default: '—',
             },
             {
+                name: '<code>iconAliases</code>',
+                description: `Replaces icons that Buefy shows by name, see <code>alias</code> of <code>Icon</code>. An alias is an inline SVG (<code>type: 'svg'</code>), an icon of a pack (<code>type: 'css'</code>), or a component (<code>type: 'component'</code>).`,
+                type: 'Object',
+                values: '—',
+                default: '—',
+            },
+            {
                 name: '<code>defaultClockpickerHoursLabel</code>',
                 description: `Default clockpicker <code>hours-label</code> attribute`,
                 type: 'String',
@@ -381,6 +388,14 @@ export default [
                 type: 'String',
                 values: '—',
                 default: '<code>Match system theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitchThemes</code>',
+                description:
+                    'Default <code>themes</code> of <code>ThemeSwitch</code>: names, or objects with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>',
+                type: 'Array&lt;String | Object&gt;',
+                values: '—',
+                default: `<code>['light', 'dark', 'system']</code>`,
             },
             {
                 name: '<code>defaultTrapFocus</code>',

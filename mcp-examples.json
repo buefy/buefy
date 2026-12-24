@@ -1554,13 +1554,25 @@
         "id": "custom",
         "title": "Custom labels and icons",
         "file": "packages/docs/src/pages/components/themeswitch/examples/ExCustom.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"buttons\" label=\"Farbschema\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    { value: 'light', label: 'Hell', icon: 'lightbulb-on' },\n    { value: 'dark', label: 'Dunkel', icon: 'weather-night' },\n    { value: 'system', label: 'Wie das System', icon: 'laptop' },\n]\n</script>\n"
+        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"buttons\" label=\"Tema\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    { value: 'light', label: 'Claro', icon: 'lightbulb-on' },\n    { value: 'dark', label: 'Oscuro', icon: 'weather-night' },\n    { value: 'system', label: 'Igual que el sistema', icon: 'laptop' },\n]\n</script>\n"
+      },
+      {
+        "id": "icon-pack",
+        "title": "Icons of another pack",
+        "file": "packages/docs/src/pages/components/themeswitch/examples/ExIconPack.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"buttons\" icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitch } from 'buefy'\n\nconst themes = [\n    { value: 'light', icon: 'sun' },\n    { value: 'dark', icon: 'moon' },\n    { value: 'ocean', label: 'Ocean', icon: 'water' },\n    // A single icon can come from another pack\n    { value: 'night', label: 'Night', icon: 'star', iconPack: 'far' },\n    { value: 'system', icon: 'desktop' },\n]\n</script>\n"
+      },
+      {
+        "id": "icon-slot",
+        "title": "Icon slot",
+        "file": "packages/docs/src/pages/components/themeswitch/examples/ExIconSlot.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switch>\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"dropdown\" :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switch>\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitch } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean' },\n    { value: 'night', label: 'Night' },\n    'system',\n]\n\nconst colors: Record<string, string> = {\n    light: '#fff',\n    dark: '#14161a',\n    ocean: '#086391',\n    night: '#e68ae6',\n    system: 'linear-gradient(135deg, #fff 50%, #14161a 50%)',\n}\n\nconst swatch = {\n    flex: 'none',\n    width: '1em',\n    height: '1em',\n    border: '1px solid #888',\n    borderRadius: '50%',\n}\n</script>\n"
       },
       {
         "id": "themes",
         "title": "Your own themes",
         "file": "packages/docs/src/pages/components/themeswitch/examples/ExThemes.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"dropdown\" :themes=\"themes\" storage-key=\"\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean', icon: 'waves' },\n    { value: 'night', label: 'Night', icon: 'star' },\n    'system',\n]\n</script>\n"
+        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"dropdown\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean', icon: 'waves' },\n    { value: 'night', label: 'Night', icon: 'star' },\n    'system',\n]\n</script>\n"
       },
       {
         "id": "slot",

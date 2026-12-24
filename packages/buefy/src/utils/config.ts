@@ -127,6 +127,22 @@ export type CssIconAlias = {
 export type IconAlias = SvgIconAlias | ComponentIconAlias | CssIconAlias
 
 /*
+ * A theme that `ThemeSwitch` offers.
+ *
+ * @public
+ */
+export interface ThemeSwitchTheme {
+    /* Value of `data-theme`, or "system" to follow the operating system. */
+    value: string
+    /* Name shown to the user. The built-in themes have one, others show `value`. */
+    label?: string
+    /* Icon name in `iconPack`. Without it, the theme shows its icon alias. */
+    icon?: string
+    /* Icon pack of `icon`. The `iconPack` prop of `ThemeSwitch` by default. */
+    iconPack?: string
+}
+
+/*
  * Named icon aliases used by Buefy components.
  * Override any entry via the `iconAliases` config option.
  *
@@ -398,6 +414,11 @@ export interface BuefyConfig {
      * "Match system theme" by default.
      */
     defaultThemeSwitchSystemLabel: string
+    /*
+     * Default themes of `ThemeSwitch`: names, or objects with a label and an icon.
+     * `['light', 'dark', 'system']` by default.
+     */
+    defaultThemeSwitchThemes: (string | ThemeSwitchTheme)[]
     /*
      * Default color formatter.
      * Default function that the `colorFormatter` prop of `Colorpicker` calls.
@@ -700,6 +721,7 @@ let config: BuefyConfig = {
     defaultThemeSwitchLightLabel: 'Light theme',
     defaultThemeSwitchDarkLabel: 'Dark theme',
     defaultThemeSwitchSystemLabel: 'Match system theme',
+    defaultThemeSwitchThemes: ['light', 'dark', 'system'],
     defaultColorFormatter: null,
     defaultColorParser: null,
     defaultModalCanCancel: ['escape', 'x', 'outside', 'button'],

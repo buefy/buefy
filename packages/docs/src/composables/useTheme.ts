@@ -1,31 +1,27 @@
 import { ref } from 'vue'
-import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
 
-type Theme = 'light' | 'dark'
-export type ThemePreference = Theme | 'system'
+// Also change public/js/theme-init.js when you add a theme
+export const siteThemes = [
+    'light',
+    'dark',
+    { value: 'ocean', label: 'Ocean', icon: 'waves' },
+    { value: 'night', label: 'Night', icon: 'star' },
+    'system',
+]
+const darkThemes = ['dark', 'night']
 
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+const isLight = ref(isLightShown())
 
-// Nothing stored means "system", also for public/js/theme-init.js
-function readPreference(): ThemePreference {
-    const stored = readStorage('theme')
-    return stored === 'light' || stored === 'dark' ? stored : 'system'
+function isLightShown(): boolean {
+    const theme = document.documentElement.getAttribute('data-theme')
+    return theme ? !darkThemes.includes(theme) : !systemDark.matches
 }
 
-// Shared by every page. Also keeps the choice until a reload when storage is blocked.
-const preference = ref(readPreference())
-const isLight = ref(getTheme() === 'light')
-
-/** The theme to show: the visitor's choice, or else the one of the system. */
-function getTheme(): Theme {
-    if (preference.value !== 'system') return preference.value
-    return systemDark.matches ? 'dark' : 'light'
-}
-
-function applyTheme(theme: Theme): void {
-    isLight.value = theme === 'light'
+/** Call this when a theme switch has set another theme. */
+function onThemeChange(): void {
+    isLight.value = isLightShown()
     document.documentElement.classList.add('no-transition')
-    document.documentElement.setAttribute('data-theme', theme)
     requestAnimationFrame(() =>
         requestAnimationFrame(() => {
             document.documentElement.classList.remove('no-transition')
@@ -33,19 +29,9 @@ function applyTheme(theme: Theme): void {
     )
 }
 
-// Stores the choice, so only call this when the visitor picks one.
-function setPreference(value: ThemePreference): void {
-    preference.value = value
-    if (value === 'system') removeStorage('theme')
-    else writeStorage('theme', value)
-    applyTheme(getTheme())
-}
-
 // Never removed: this module lives as long as the page
-systemDark.addEventListener('change', () => {
-    if (preference.value === 'system') applyTheme(getTheme())
-})
+systemDark.addEventListener('change', onThemeChange)
 
 export function useTheme() {
-    return { preference, isLight, getTheme, applyTheme, setPreference }
+    return { isLight, onThemeChange }
 }

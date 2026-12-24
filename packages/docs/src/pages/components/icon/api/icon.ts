@@ -38,7 +38,7 @@ export default [
                 name: '<code>alias</code>',
                 description: `Named icon alias from the global <code>iconAliases</code> config
                     (e.g. <code>"chevronLeft"</code>, <code>"check"</code>).
-                    When set, renders an inline SVG or delegated component instead of a CSS-class icon.
+                    When set, renders what the alias defines: an inline SVG, a delegated component, or the icon of a pack.
                     Takes precedence over <code>icon</code> and <code>pack</code>.`,
                 type: 'String',
                 values: `Any key defined in <code>IconAliases</code>:

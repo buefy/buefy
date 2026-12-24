@@ -24,16 +24,15 @@
                     :disabled="disabled || undefined"
                     :aria-label="option.label"
                     :title="option.label" />
-                <b-icon
+                <theme-switch-icon
                     class="b-theme-switch-icon"
-                    aria-hidden="true"
-                    v-bind="option.iconProps"
-                    size="is-small" />
+                    :option="option"
+                    :content="$slots.icon" />
             </span>
         </template>
 
-        <template v-else-if="variant === 'toggle' && pair">
-            <b-icon v-bind="pair[0].iconProps" size="is-small" aria-hidden="true" />
+        <template v-else-if="variant === 'toggle' && pair.length > 1">
+            <theme-switch-icon :option="pair[0]" :content="$slots.icon" />
             <b-switch
                 :model-value="shownInPair"
                 :false-value="pair[0].value"
@@ -43,13 +42,13 @@
                 :disabled="disabled"
                 :title="pair[1].label"
                 @update:model-value="pick">
-                <b-icon v-bind="pair[1].iconProps" size="is-small" aria-hidden="true" />
+                <theme-switch-icon :option="pair[1]" :content="$slots.icon" />
                 <span class="is-sr-only">{{ pair[1].label }}</span>
             </b-switch>
         </template>
 
         <b-button
-            v-else-if="variant === 'swap' && pair"
+            v-else-if="variant === 'swap' && pair.length > 1"
             :type="type"
             :size="size"
             :disabled="disabled"
@@ -57,7 +56,7 @@
             :aria-pressed="isSwapped ? 'true' : 'false'"
             :title="pair[1].label"
             @click="pick(pair[isSwapped ? 0 : 1].value)">
-            <b-icon v-bind="pair[isSwapped ? 1 : 0].iconProps" size="is-small" aria-hidden="true" />
+            <theme-switch-icon :option="pair[isSwapped ? 1 : 0]" :content="$slots.icon" />
         </b-button>
 
         <div v-else-if="variant === 'buttons'" class="field has-addons">
@@ -70,7 +69,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                <theme-switch-icon :option="option" :content="$slots.icon" />
                 <span>{{ option.label }}</span>
             </b-radio-button>
         </div>
@@ -85,7 +84,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                <theme-switch-icon :option="option" :content="$slots.icon" />
                 <span>{{ option.label }}</span>
             </b-radio>
         </template>
@@ -107,7 +106,7 @@
                     :disabled="disabled"
                     :aria-label="`${label}: ${shownOption.label}`"
                     :aria-expanded="active ? 'true' : 'false'">
-                    <b-icon v-bind="shownOption.iconProps" size="is-small" aria-hidden="true" />
+                    <theme-switch-icon :option="shownOption" :content="$slots.icon" />
                     <span>{{ shownOption.label }}</span>
                     <b-icon alias="menuDown" size="is-small" aria-hidden="true" />
                 </b-button>
@@ -128,7 +127,7 @@
                     :type="type"
                     :size="size"
                     :disabled="disabled">
-                    <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                    <theme-switch-icon :option="option" :content="$slots.icon" />
                     <span>{{ option.label }}</span>
                 </b-radio>
             </div>
@@ -139,7 +138,7 @@
 <script lang="ts">
 import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
-import config from '../../utils/config'
+import config, { type ThemeSwitchTheme } from '../../utils/config'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import BButton from '../button/Button.vue'
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -147,19 +146,14 @@ import BIcon from '../icon/Icon.vue'
 import BRadio from '../radio/Radio.vue'
 import BRadioButton from '../radio/RadioButton.vue'
 import BSwitch from '../switch/Switch.vue'
+import ThemeSwitchIcon, { type ThemeSwitchOption } from './ThemeSwitchIcon'
 import { applyTheme, currentTheme, readTheme, storeTheme, SYSTEM } from './themeState'
 
 const VARIANTS = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
 
 export type ThemeSwitchVariant = (typeof VARIANTS)[number]
 
-export interface ThemeSwitchTheme {
-    /* Value of `data-theme`, or "system" to follow the operating system */
-    value: string
-    label?: string
-    icon?: string
-    iconPack?: string
-}
+export type { ThemeSwitchTheme }
 
 /*
  * About the `icons` variant: the invisible input covers the whole option, so that it
@@ -177,12 +171,12 @@ let unknownKey: string | undefined
 
 export default defineComponent({
     name: 'BThemeSwitch',
-    components: { BButton, BDropdown, BIcon, BRadio, BRadioButton, BSwitch },
+    components: { BButton, BDropdown, BIcon, BRadio, BRadioButton, BSwitch, ThemeSwitchIcon },
     props: {
         modelValue: String,
         themes: {
             type: Array as PropType<(string | ThemeSwitchTheme)[]>,
-            default: () => ['light', 'dark', SYSTEM],
+            default: () => config.defaultThemeSwitchThemes,
             validator: (themes: unknown[]) => themes.length > 1,
         },
         variant: {
@@ -225,7 +219,7 @@ export default defineComponent({
             if (this.isReady && currentTheme.value) return currentTheme.value
             return this.isKnown(this.modelValue) ? this.modelValue! : SYSTEM
         },
-        options() {
+        options(): ThemeSwitchOption[] {
             const builtIn: Record<string, { label: string; alias: string }> = {
                 light: { label: config.defaultThemeSwitchLightLabel, alias: 'themeLight' },
                 dark: { label: config.defaultThemeSwitchDarkLabel, alias: 'themeDark' },
@@ -247,18 +241,17 @@ export default defineComponent({
          * The two themes of `toggle` and `swap`. The system theme only takes part
          * if there is no other second one.
          */
-        pair() {
+        pair(): ThemeSwitchOption[] {
             const own = this.options.filter(({ value }) => value !== SYSTEM)
-            const pair = own.length > 1 ? own : this.options
-            return pair.length > 1 ? pair.slice(0, 2) : undefined
+            return (own.length > 1 ? own : this.options).slice(0, 2)
         },
         shownInPair(): string {
-            return this.shownIn(this.pair ?? [])
+            return this.shownIn(this.pair)
         },
         isSwapped(): boolean {
-            return this.shownInPair === this.pair?.[1].value
+            return this.shownInPair === this.pair[1].value
         },
-        shownOption() {
+        shownOption(): ThemeSwitchOption {
             const shown = this.shownIn(this.options)
             return (
                 this.options.find(({ value }) => value === shown) ?? {
@@ -375,8 +368,8 @@ export default defineComponent({
             this.isSystemDark = !!this.systemDark?.matches
         },
         closeMenu() {
-            const dropdown = this.$refs.dropdown as InstanceType<typeof BDropdown> | undefined
-            if (dropdown) dropdown.isActive = false
+            // Only called from inside the dropdown
+            ;(this.$refs.dropdown as InstanceType<typeof BDropdown>).isActive = false
         },
         /*
          * Arrow keys only click the input. `BRadio` stops that, so the menu stays open for them.
