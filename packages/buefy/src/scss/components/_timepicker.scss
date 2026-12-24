@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/controls" as controls;
+@use "../utils/functions" as fn;
 
 .#{iv.$class-prefix}timepicker {
     .dropdown-menu {
@@ -37,7 +38,7 @@
                     border: 0;
                     option {
                         &:disabled {
-                            color: cv.getRgbaVar("grey", 0.7);
+                            color: fn.fade("grey", 0.7);
                         }
                     }
                 }

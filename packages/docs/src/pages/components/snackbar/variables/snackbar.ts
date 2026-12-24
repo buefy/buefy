@@ -3,8 +3,7 @@ export default [
         sass: '<code>$notices-box-shadow</code>',
         css: '<code>--bulma-notices-box-shadow</code>',
         description: 'The box shadow for notices (snackbar, toast, notification)',
-        default:
-            '<code>0 1px 4px rgba($scheme-main, 0.12), 0 0 6px rgba($scheme-main, 0.04)</code>',
+        default: '<code>0 1px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04)</code>',
     },
     {
         sass: '<code>$snackbar-background-color</code>',

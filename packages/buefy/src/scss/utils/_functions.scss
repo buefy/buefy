@@ -1,5 +1,6 @@
 @use "sass:math";
 @use "sass:string";
+@use "bulma/sass/utilities/css-variables" as cv;
 
 // Helper function to replace characters in a string
 @function str-replace($string, $search, $replace: "") {
@@ -10,6 +11,13 @@
             str-replace(string.slice($string, $index + string.length($search)), $search, $replace),
         $string
     );
+}
+
+// Translucent version of a Bulma color variable, e.g. `fade("link", 0.25)`.
+// The variable holds a complete color, not RGB channels, so passing it to
+// `rgba()` (or Bulma's `cv.getRgbaVar()`) makes browsers ignore the declaration.
+@function fade($name, $alpha) {
+    @return color-mix(in srgb, #{cv.getVar($name)} #{math.percentage($alpha)}, transparent);
 }
 
 // Encode svg function by http://codepen.io/jakob-e/pen/doMoML
