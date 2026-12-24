@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount, RouterLinkStub } from '@vue/test-utils'
 
 import type { Announcement } from '@/data/announcement'
@@ -36,6 +36,12 @@ async function openSite(changes: Partial<Announcement> = {}) {
 }
 
 enableAutoUnmount(afterEach)
+
+// The first import compiles the whole library, which can take longer than a test may on a
+// busy machine
+beforeAll(async () => {
+    await import('./TheFooter.vue')
+}, 60_000)
 
 beforeEach(() => {
     vi.useFakeTimers()
