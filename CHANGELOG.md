@@ -39,6 +39,7 @@
 - [#4047](https://github.com/buefy/buefy/issues/4047) Fix `BDatepicker` with `type="month"` setting its value to `null` when a month is picked in the native mobile picker. The value is now the first day of that month.
 - [#4275](https://github.com/buefy/buefy/issues/4275) Fix input icons, and the search row of sticky columns, showing over the header of a `BTable` with `sticky-header`. Icons no longer show over sticky columns either. Sticky cells now use a `z-index` of 6 to 8 instead of 1 to 3.
 - [#3873](https://github.com/buefy/buefy/issues/3873) Fix clickable icons of `BInput`, including the clear icon of `BAutocomplete` and `password-reveal`, taking the focus from the input and firing `blur` and `focus`. Clearing a `BAutocomplete` now also closes its list, unless `open-on-focus` is set.
+- Fix dragging a `BCarouselList` by touch, which lagged or did not move the slides in Chromium because the browser treated it as panning the page. Vertical scrolling and pinch zoom still work over the list.
 
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 

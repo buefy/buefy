@@ -47,4 +47,8 @@ describe('buefy.scss', () => {
         expect(css).toMatch(/\.dropdown\.is-bottom-left > \.dropdown-menu\b/)
         expect(css).not.toMatch(/\.dropdown\.is-(top|bottom)-(left|right) \.dropdown-menu\b/)
     })
+
+    it('leaves sideways touch drags to a draggable carousel list', () => {
+        expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
+    })
 })
