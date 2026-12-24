@@ -9,7 +9,7 @@
 
         <blockquote>
             You can explore the full documentation for Buefy v0.9.x (Vue 2)
-            <a href="https://buefy.org/documentation" target="_blank">here</a>.
+            <a href="https://v2.buefy.org/documentation" target="_blank">here</a>.
         </blockquote>
 
         <p>
