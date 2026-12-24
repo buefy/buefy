@@ -2,8 +2,8 @@
     <div class="content">
         <b-message v-if="isDraft" type="is-warning" has-icon>
             <strong>Draft, pending legal review.</strong>
-            This page describes what the site does today. The operator's legal name and a private
-            contact for privacy requests still have to be confirmed.
+            This page describes what the site does today. It has no effective date until the review
+            is done.
         </b-message>
 
         <p>
@@ -24,7 +24,10 @@
         <h2>In short</h2>
         <ul>
             <li>There are no accounts, contact forms, newsletters or payments on this site.</li>
-            <li>The site's code contains no analytics.</li>
+            <li>
+                Cloudflare measures page visits and loading speed, without cookies. See
+                <a href="#analytics">Analytics</a>.
+            </li>
             <li>Ads load only if you allow them, and you can change your mind at any time.</li>
         </ul>
 
@@ -54,6 +57,31 @@
             >
             signal, ads stay off and we don't ask. We don't respond to the older Do Not Track
             signal, but ads are off for everyone until they are allowed.
+        </p>
+
+        <h2 id="analytics">Analytics</h2>
+        <p>
+            We use
+            <a
+                href="https://www.cloudflare.com/web-analytics/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Cloudflare Web Analytics</a
+            >
+            to see which pages are visited and how fast they load. Cloudflare adds a small script to
+            every page. The script loads from static.cloudflareinsights.com and sends its
+            measurements to Cloudflare through buefy.org.
+        </p>
+        <p>
+            It reports the page address, the page that linked to it, loading times and basic browser
+            details. Cloudflare also shows us visitors' countries, device types, browsers and
+            operating systems. As with any request, Cloudflare receives your IP address.
+        </p>
+        <p>
+            Cloudflare says it uses no cookies or local storage for this and doesn't fingerprint
+            visitors. It keeps the full data for 7 days, then a sample of about 10%. This script
+            doesn't depend on your ad choice. A content blocker can stop it, and the site works
+            without it.
         </p>
 
         <h2>What is stored in your browser</h2>
