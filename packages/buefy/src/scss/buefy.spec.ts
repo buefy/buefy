@@ -17,6 +17,24 @@ describe('buefy.scss', () => {
         expect([...new Set(invalid)]).toEqual([])
     })
 
+    // Regression for #4275: Bulma gives control icons `z-index: 4`, so icons in a
+    // table showed through its sticky header and columns
+    it('stacks sticky table cells above form controls', () => {
+        const zIndex = (selector: string) => {
+            const start = css.indexOf(`\n${selector} {`)
+            expect(start).toBeGreaterThan(-1)
+            const rule = css.slice(start, css.indexOf('}', start))
+            return Number(/z-index: (\d+);/.exec(rule)?.[1])
+        }
+        const header = '.b-table .table-wrapper.has-sticky-header tr:first-child th'
+        const column = zIndex('.b-table .table td.is-sticky')
+
+        expect(column).toBeGreaterThan(5)
+        expect(zIndex('.b-table .table th.is-sticky')).toBe(column)
+        expect(zIndex(header)).toBeGreaterThan(column)
+        expect(zIndex(`${header}.is-sticky`)).toBeGreaterThan(zIndex(header))
+    })
+
     it('fades a color variable', () => {
         expect(css).toContain(
             '0 0 0 0.125em color-mix(in srgb, var(--bulma-link) 25%, transparent)',

@@ -6,6 +6,10 @@
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
 
+// Above Bulma's control icons (4) and Buefy's floating labels (5), so controls scroll
+// under sticky cells (#4275). The sticky header uses the next two values.
+$sticky-column-z: 6;
+
 .#{iv.$class-prefix}b-table {
     @include cv.register-vars(
         (
@@ -193,7 +197,7 @@ $table-checkbox-cell-width: 40px !default;
                 // sets an inline `left` for columns whose width can be
                 // summed, which overrides this. Not dead code.
                 left: 0;
-                z-index: 3 !important;
+                z-index: $sticky-column-z;
                 background: cv.getVar("table-head-background-color");
             }
         }
@@ -259,7 +263,7 @@ $table-checkbox-cell-width: 40px !default;
                 // sets an inline `left` for columns whose width can be
                 // summed, which overrides this. Not dead code.
                 left: 0;
-                z-index: 1;
+                z-index: $sticky-column-z;
                 background: cv.getVar("table-background-color");
             }
         }
@@ -299,8 +303,11 @@ $table-checkbox-cell-width: 40px !default;
                     position: -webkit-sticky;
                     position: sticky;
                     top: 0;
-                    z-index: 2;
+                    z-index: $sticky-column-z + 1;
                     background: cv.getVar("table-background-color");
+                    &.is-sticky {
+                        z-index: $sticky-column-z + 2;
+                    }
                 }
             }
         }
