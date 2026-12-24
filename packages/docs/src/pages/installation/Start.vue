@@ -27,6 +27,39 @@
 
                 <hr />
 
+                <p :id="slugifyTitle('Latest or stable')" class="title is-4">
+                    <router-link :to="`#${slugifyTitle('Latest or stable')}`">#</router-link>
+                    Latest or stable
+                </p>
+                <div class="content">
+                    <p>Buefy has two npm tags for full releases:</p>
+                    <ul>
+                        <li>
+                            <code>latest</code> is the newest release, with the newest features and
+                            fixes. <code>npm install buefy</code> uses it.
+                        </li>
+                        <li>
+                            <code>stable</code> is the newest release that has proven itself in real
+                            apps. The maintainers choose it, so it can be older than
+                            <code>latest</code>, or the same version.
+                        </li>
+                    </ul>
+                    <p>
+                        Use <code>latest</code> for most projects. Use <code>stable</code> if you
+                        prefer to wait until others have tried a release:
+                    </p>
+                </div>
+                <CodeView code="npm install buefy@stable --save-exact" lang="bash" expanded />
+                <div class="content">
+                    <p>
+                        <code>--save-exact</code> keeps you on that version. Without it,
+                        <code>npm update</code> can move you to a newer release that isn't marked as
+                        stable yet. To move to a newer stable release, run the command again.
+                    </p>
+                </div>
+
+                <hr />
+
                 <p :id="slugifyTitle('Full bundle')" class="title is-4">
                     <router-link :to="`#${slugifyTitle('Full bundle')}`">#</router-link>
                     Full bundle
