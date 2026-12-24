@@ -139,9 +139,14 @@ jobs:
               id: type-check
               continue-on-error: true
 
+            - name: Unit test docs
+              run: npm -w docs run unit
+              id: unit
+              continue-on-error: true
+
             - name: Fail if any of the previous steps failed
-              if: ${{ steps.lint.outcome == 'failure' || steps.type-check.outcome == 'failure' }}
-              run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }}" && exit 1
+              if: ${{ steps.lint.outcome == 'failure' || steps.type-check.outcome == 'failure' || steps.unit.outcome == 'failure' }}
+              run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }} Unit=${{ steps.unit.outcome }}" && exit 1
 
     mcp-docs:
         runs-on: ubuntu-latest

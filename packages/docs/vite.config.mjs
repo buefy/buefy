@@ -4,6 +4,8 @@ import * as util from 'node:util'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+import { supportersPlugin } from './src/supporters/vitePlugin'
+
 const readFile = util.promisify(fs.readFile)
 
 // Plugin to copy font files to public directory
@@ -40,6 +42,7 @@ export default defineConfig({
     plugins: [
         vue(),
         copyFontsPlugin(),
+        supportersPlugin(),
         {
             // replaces `buefy` with the path to the source code so that we do not
             // have to run `npm run build` every time we edit Buefy code during

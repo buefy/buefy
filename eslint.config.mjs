@@ -28,6 +28,7 @@ export default withVueTs(
         'packages/buefy/build/**',
         'packages/buefy/rollup.config.mjs',
         'packages/buefy/vitest.config.mts',
+        'packages/docs/vitest.config.mts',
         'packages/buefy/src/types/**',
         'packages/docs/public/**',
         'packages/docs/src/pages/**',

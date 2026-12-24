@@ -1,0 +1,144 @@
+@use "bulma/sass/utilities/mixins" as mixins;
+
+.supporter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+
+    .supporter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--color-text);
+        font-weight: 500;
+    }
+
+    a.supporter:hover .supporter-name {
+        color: var(--color-link-text);
+        text-decoration: underline;
+    }
+
+    .supporter-name {
+        overflow-wrap: anywhere;
+    }
+
+    .supporter-image {
+        --size: 3rem;
+
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: var(--color-bg-subtle);
+        color: var(--color-link-text);
+        font-weight: 600;
+        object-fit: cover;
+    }
+
+    &.is-sponsors {
+        gap: 1.5rem 3rem;
+
+        .supporter {
+            font-size: var(--text-h3);
+        }
+
+        // Logos are shown whole, and stay readable in the dark theme
+        .supporter-image {
+            --size: 5rem;
+
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        img.supporter-image {
+            background: #fff;
+        }
+    }
+
+    &.is-names {
+        gap: 0.75rem 1.5rem;
+
+        .supporter {
+            gap: 0.5rem;
+            font-size: var(--text-sm);
+        }
+
+        .supporter-image {
+            --size: 1.75rem;
+
+            font-size: var(--text-xs);
+        }
+    }
+}
+
+.sponsors-page {
+    > p,
+    section > p,
+    .sponsor-invitation > p {
+        max-width: 44rem;
+    }
+
+    section {
+        margin-top: 3rem;
+    }
+
+    // Bulma's list styles are meant for running text
+    .supporter-list,
+    .support-options {
+        margin: 1.25rem 0;
+        padding: 0;
+        list-style: none;
+
+        li + li {
+            margin-top: 0;
+        }
+    }
+
+    section > p a:not(.button) {
+        text-decoration: underline;
+    }
+
+    .sponsor-invitation {
+        padding-left: 1.25rem;
+        border-left: 3px solid var(--color-brand);
+    }
+
+    .supporters-note {
+        margin-top: 2rem;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .support-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+
+        @include mixins.mobile {
+            grid-template-columns: 1fr;
+        }
+
+        li {
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-border-strong);
+        }
+
+        h3 {
+            margin-bottom: 0.25rem;
+        }
+
+        .support-amount {
+            margin-bottom: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        a {
+            color: var(--color-link-text);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+    }
+}

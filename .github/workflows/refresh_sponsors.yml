@@ -1,0 +1,30 @@
+name: 'Refresh sponsors page'
+
+# buefy.org reads its supporters from Open Collective when it is built (see
+# packages/docs/src/supporters). This rebuilds the site once a day so that the
+# list stays current between merges.
+on:
+    schedule:
+        - cron: '41 5 * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    rebuild:
+        # forks don't have the build hook
+        if: github.repository == 'buefy/buefy'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - name: Trigger a Netlify build
+              env:
+                  BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+              run: |
+                  if [ -z "$BUILD_HOOK" ]; then
+                      echo "::notice::NETLIFY_BUILD_HOOK is not set, so there is nothing to do."
+                      exit 0
+                  fi
+                  curl --fail --silent --show-error --retry 3 --max-time 30 \
+                      --request POST --data '{}' "$BUILD_HOOK?trigger_title=Refresh+sponsors"

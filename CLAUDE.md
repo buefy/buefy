@@ -34,7 +34,7 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 
 - `npm run dev` (in `packages/docs/`) serves at localhost:5173 against library **source**, so you don't need to rebuild.
 - `npm run build` in docs needs the library built first. Also run `npm run build:type-check`, because some type errors only show up in the production build.
-- If you changed `packages/docs`, run `npm run lint`, `npm run type-check` and `npm run build:type-check` there too.
+- If you changed `packages/docs`, run `npm run lint`, `npm run type-check`, `npm run build:type-check` and `npm run unit` there too.
 
 ### Generated files
 
