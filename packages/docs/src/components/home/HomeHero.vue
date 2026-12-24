@@ -52,7 +52,7 @@
                 </a>
             </div>
 
-            <small class="home-hero">v{{ version }}</small>
+            <small class="hero-version home-hero">v{{ version }}</small>
         </div>
     </section>
 </template>

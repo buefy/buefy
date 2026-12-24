@@ -1,7 +1,8 @@
 <template>
     <section class="home">
+        <SkipLink />
         <TheNavbar />
-        <main>
+        <main id="main-content" tabindex="-1">
             <HomeHero :version="version" />
             <HomeStats />
             <HomeFeatures />
@@ -18,6 +19,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import SkipLink from '../components/SkipLink.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
 import HomeHero from '../components/home/HomeHero.vue'
@@ -33,6 +35,7 @@ import Package from '../../../../package.json'
 export default defineComponent({
     name: 'HomePage',
     components: {
+        SkipLink,
         TheNavbar,
         TheFooter,
         HomeHero,
