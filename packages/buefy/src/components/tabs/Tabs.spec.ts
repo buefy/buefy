@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -149,5 +149,72 @@ describe('BTabs', () => {
         await root.setData({ tabs: ['tab0', 'tab1', 'tab2'] })
 
         expect(tabsVm.items.map((i) => i.uniqueValue)).toEqual(['tab0', 'tab1', 'tab2'])
+    })
+
+    describe('keyboard', () => {
+        let root: VueWrapper
+
+        const mountTabs = async (attrs = '') => {
+            root = mount(
+                {
+                    components: { BTabs, BTabItem },
+                    template: `
+                        <BTabs model-value="one" ${attrs}>
+                            <BTabItem value="one" label="One" />
+                            <BTabItem value="hidden" label="Hidden" :visible="false" />
+                            <BTabItem value="two" label="Two" icon="home" />
+                            <BTabItem value="three"><template #header>Three</template></BTabItem>
+                        </BTabs>`,
+                },
+                { attachTo: document.body },
+            )
+            // the tabs are registered after the first render
+            await root.vm.$nextTick()
+            root.find<HTMLElement>('[role="tab"]').element.focus()
+        }
+
+        const press = async (key: string) => {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+            document.activeElement!.dispatchEvent(event)
+            await root.vm.$nextTick()
+            return event
+        }
+        const focused = () => document.activeElement!.textContent!.trim()
+
+        afterEach(() => root.unmount())
+
+        it.each([
+            ['', 'ArrowRight', 'ArrowLeft'],
+            ['vertical', 'ArrowDown', 'ArrowUp'],
+        ])('moves the focus with the arrow keys (%s)', async (attrs, next, previous) => {
+            await mountTabs(attrs)
+
+            const order = [focused()]
+            for (const key of [next, next, next, previous, previous]) {
+                expect((await press(key)).defaultPrevented).toBe(true)
+                order.push(focused())
+            }
+
+            // skips the hidden tab and wraps around at both ends
+            expect(order).toEqual(['One', 'Two', 'Three', 'One', 'Three', 'Two'])
+        })
+
+        it('leaves the arrow keys of the other direction to the page', async () => {
+            await mountTabs()
+
+            expect((await press('ArrowDown')).defaultPrevented).toBe(false)
+            expect(focused()).toBe('One')
+        })
+
+        it.each(['Enter', ' '])('opens the focused tab with "%s"', async (key) => {
+            await mountTabs()
+
+            await press('ArrowRight')
+            // moving the focus alone doesn't open the tab
+            expect(root.find('[aria-selected="true"]').text()).toBe('One')
+
+            await press(key)
+            expect(root.find('[aria-selected="true"]').text()).toBe('Two')
+        })
     })
 })

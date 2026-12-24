@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
 import {
@@ -470,5 +471,123 @@ describe('BTreeNode', () => {
             children: [{ id: '1-1', label: 'Child', isLeaf: true }],
         })
         expect(node.attributes('aria-expanded')).toBeDefined()
+    })
+})
+
+// ---------------------------------------------------------------------------
+// Keyboard
+// ---------------------------------------------------------------------------
+
+describe('BTree keyboard', () => {
+    let wrapper: VueWrapper
+
+    const mountTree = (props: object = {}) => {
+        wrapper = mount(BTree, {
+            props: { data: simpleData, ...props },
+            attachTo: document.body,
+        })
+        wrapper.find<HTMLElement>('[role="treeitem"]').element.focus()
+    }
+    const press = async (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        document.activeElement!.dispatchEvent(event)
+        await wrapper.vm.$nextTick()
+        return event
+    }
+    const focused = () => document.activeElement!.getAttribute('data-node-key')
+
+    afterEach(() => wrapper.unmount())
+
+    it('moves between the visible nodes and stops at both ends', async () => {
+        mountTree({ expandedKeys: ['1'] })
+
+        const order = []
+        for (const key of ['ArrowUp', 'ArrowDown', 'ArrowDown', 'End', 'ArrowDown', 'ArrowUp']) {
+            expect((await press(key)).defaultPrevented).toBe(true)
+            order.push(focused())
+        }
+        expect(order).toEqual(['1', '1-1', '1-2', '2', '2', '1-2'])
+
+        await press('Home')
+        expect(focused()).toBe('1')
+    })
+
+    it('expands with the right arrow, then moves to the first child', async () => {
+        mountTree()
+
+        await press('ArrowRight')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('true')
+        expect(focused()).toBe('1')
+
+        await press('ArrowRight')
+        expect(focused()).toBe('1-1')
+    })
+
+    it('moves to the parent with the left arrow, then collapses it', async () => {
+        mountTree({ expandedKeys: ['1'] })
+        await press('ArrowDown')
+        await press('ArrowDown')
+        expect(focused()).toBe('1-2')
+
+        await press('ArrowLeft')
+        expect(focused()).toBe('1')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('true')
+
+        await press('ArrowLeft')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it.each(['Enter', ' '])('selects the focused node with "%s"', async (key) => {
+        mountTree({ selectionMode: 'single', expandOnClickNode: false })
+        await press('ArrowDown')
+
+        await press(key)
+
+        expect(wrapper.emitted()['update:selected']).toEqual([['2']])
+    })
+
+    it('leaves other keys alone', async () => {
+        mountTree()
+
+        expect((await press('Tab')).defaultPrevented).toBe(false)
+    })
+
+    it('ignores keys when there are no nodes', async () => {
+        wrapper = mount(BTree, { props: { data: [] } })
+        const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+
+        wrapper.element.dispatchEvent(event)
+
+        expect(event.defaultPrevented).toBe(false)
+    })
+})
+
+describe('BTree controlled props', () => {
+    it('follows expanded-keys, checked-keys and selected', async () => {
+        const wrapper = mount(BTree, { props: { data: simpleData, selectionMode: 'single' } })
+        const node = (key: string) => wrapper.find(`[data-node-key="${key}"]`)
+
+        await wrapper.setProps({ expandedKeys: ['1'], selected: '1-2' })
+        expect(node('1-2').attributes('aria-selected')).toBe('true')
+        expect(node('1-1').attributes('aria-selected')).toBe('false')
+
+        await wrapper.setProps({ selectionMode: 'multiple', selected: ['1-1', '2'] })
+        expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(2)
+
+        await wrapper.setProps({ selected: null })
+        expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(0)
+
+        await wrapper.setProps({ selectionMode: 'checkbox', checkedKeys: ['1-1'] })
+        expect(node('1').attributes('aria-checked')).toBe('mixed')
+    })
+
+    it('removes a node from a multiple selection on the second click', async () => {
+        const wrapper = mount(BTree, {
+            props: { data: simpleData, selectionMode: 'multiple', selected: ['1', '2'] },
+        })
+
+        await wrapper.find('[data-node-key="1"]').trigger('click')
+
+        expect(wrapper.emitted()['update:selected']).toEqual([[['2']]])
     })
 })

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { shallowMount, type VueWrapper } from '@vue/test-utils'
+import { mount, shallowMount, type VueWrapper } from '@vue/test-utils'
 import BTag from '@components/tag/Tag.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof BTag>>
@@ -34,5 +34,69 @@ describe('BTag', () => {
         await wrapper.setProps({ closable: true, closeType: 'is-danger' })
 
         expect(wrapper.find('.delete').classes()).toContain('is-danger')
+    })
+
+    describe.each([true, false])('closable, attached: %s', (attached) => {
+        const mountTag = (props: object = {}) =>
+            mount(BTag, {
+                props: { closable: true, attached, ariaCloseLabel: 'Remove', ...props },
+                slots: { default: 'Label' },
+            })
+
+        it('emits close on click and with the delete key', async () => {
+            const tag = mountTag()
+            const button = tag.find('[role="button"]')
+            expect(button.attributes('aria-label')).toBe('Remove')
+
+            await button.trigger('click')
+            await button.trigger('keyup', { key: 'Delete' })
+
+            expect(tag.emitted().close).toHaveLength(2)
+            expect(tag.emitted().click).toBeUndefined()
+        })
+
+        it('emits click for the label', async () => {
+            const tag = mountTag()
+
+            await tag
+                .findAll('span')
+                .find((s) => s.element.innerHTML === 'Label')!
+                .trigger('click')
+
+            expect(tag.emitted().click).toHaveLength(1)
+            expect(tag.emitted().close).toBeUndefined()
+        })
+
+        it('emits nothing when disabled', async () => {
+            const tag = mountTag({ disabled: true })
+
+            for (const element of tag.findAll('span, a')) await element.trigger('click')
+
+            expect(tag.emitted().click).toBeUndefined()
+            expect(tag.emitted().close).toBeUndefined()
+        })
+
+        it('can be taken out of the tab order', () => {
+            expect(mountTag().find('a').attributes('tabindex')).toBe('0')
+            expect(mountTag({ tabstop: false }).find('a').attributes('tabindex')).toBeUndefined()
+        })
+    })
+
+    it('shows the icon and, when attached, the close icon', () => {
+        const tag = mount(BTag, {
+            props: {
+                attached: true,
+                closable: true,
+                rounded: true,
+                icon: 'account',
+                closeIcon: 'close-circle',
+            },
+        })
+
+        expect(tag.find('span.tag .mdi-account').exists()).toBe(true)
+        expect(tag.find('a.tag .mdi-close-circle').exists()).toBe(true)
+        expect(tag.findAll('.tag.is-rounded')).toHaveLength(2)
+        expect(tag.find('a').classes()).toContain('has-delete-icon')
+        expect(tag.find('a').classes()).not.toContain('is-delete')
     })
 })
