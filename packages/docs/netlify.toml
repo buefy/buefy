@@ -21,6 +21,15 @@
   status = 200
   force = false
 
+# Baseline security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
 # CORS is open so the examples also work from StackBlitz and other sites.
 [[headers]]
   for = "/api/*"
