@@ -24,7 +24,7 @@
         <Example :component="ExDropdown" :code="ExDropdownCode" title="Dropdown" vertical>
             <p>
                 Set <code>variant</code> to change the look. Every variant is made of other Buefy
-                components, and all switches on a page stay in sync.
+                components, and all switchers on a page stay in sync.
             </p>
         </Example>
 
@@ -108,25 +108,13 @@
         <Example :component="ExThemes" :code="ExThemesCode" title="Your own themes" vertical>
             <p>
                 Add the names of your own Bulma themes to <code>themes</code>. Buefy doesn't include
-                any: Ocean and Night belong to this website. The code that creates them is below.
+                any: Ocean and Night belong to this website. The
+                <router-link to="/documentation/theme-switching#your-own-themes"
+                    >Theme Switching</router-link
+                >
+                guide shows how to create them.
             </p>
         </Example>
-
-        <div class="content">
-            <p>
-                With Sass, start from Bulma's <code>light-theme</code> or <code>dark-theme</code>
-                and then set the variables that you want to change. Don't leave the first step out:
-                on a dark system, the colors that you don't set would come from Bulma's dark theme.
-            </p>
-        </div>
-        <CodeView :code="preformat(themeSass)" lang="scss" expanded />
-        <div class="content">
-            <p>
-                Without Sass, set the same variables yourself, after Buefy's stylesheet. These are
-                all the ones that differ between Bulma's light and dark themes:
-            </p>
-        </div>
-        <CodeView :code="preformat(themeCss)" lang="css" />
 
         <Example :component="ExSlot" :code="ExSlotCode" title="Your own control" vertical>
             <p>
@@ -135,43 +123,38 @@
             </p>
         </Example>
 
-        <Example :component="ExNavbar" :code="ExNavbarCode" title="Navbar" vertical>
-            <p>
-                Put it in a plain <code>div</code> with the class <code>navbar-item</code>. A
-                <code>b-navbar-item</code> closes the mobile menu when a button inside it is
-                clicked. At the end of the navbar, set <code>position</code> so that the menu opens
-                towards the middle of the page.
-            </p>
-        </Example>
-
         <div class="content">
-            <h2 class="title is-4">Avoid a flash of the wrong theme</h2>
+            <h2 class="title is-4">In your app</h2>
             <p>
-                The component can only restore the choice once Vue has loaded. Add this script to
-                the
-                <code>&lt;head&gt;</code> of your page, before the stylesheets, to apply it before
-                anything is shown. List the names of your themes, and use your own key if you set
-                <code>storage-key</code>. With a strict Content Security Policy, inline scripts need
-                a nonce or a hash.
+                The
+                <router-link to="/documentation/theme-switching">Theme Switching</router-link>
+                guide shows how to
+                <router-link to="/documentation/theme-switching#in-a-navbar"
+                    >put the switcher in a navbar</router-link
+                >,
+                <router-link to="/documentation/theme-switching#avoid-a-flash-of-the-wrong-theme"
+                    >avoid a flash of the wrong theme</router-link
+                >
+                when the page loads,
+                <router-link to="/documentation/theme-switching#your-own-css"
+                    >write your own CSS</router-link
+                >
+                for each theme, and
+                <router-link to="/documentation/theme-switching#read-the-theme-in-your-code"
+                    >read the theme in your code</router-link
+                >.
             </p>
         </div>
-        <CodeView :code="preformat(headScript)" lang="html" expanded />
-
-        <div class="content">
-            <h2 class="title is-4">Your own CSS</h2>
-            <p>
-                Rules for <code>[data-theme="dark"]</code> alone don't apply while the system option
-                is selected. Use Bulma's variables, or add a rule for the system theme too.
-            </p>
-        </div>
-        <CodeView :code="preformat(ownCss)" lang="css" expanded />
 
         <div class="content">
             <h2 class="title is-4">Server-side rendering</h2>
             <p>
                 The server renders the value of <code>v-model</code>, or the system option without
                 one. The stored choice is restored after the component is mounted, so there is no
-                hydration mismatch.
+                hydration mismatch. For Nuxt, see the
+                <router-link to="/documentation/theme-switching#server-side-rendering-and-nuxt"
+                    >guide</router-link
+                >.
             </p>
             <h2 class="title is-4">A default other than the system theme</h2>
             <p>
@@ -199,7 +182,7 @@ import VariablesView from '@/components/VariablesView.vue'
 
 import api from './api/themeswitcher'
 import variables from './variables/themeswitcher'
-import { appWide, headScript, ownCss, themeCss, themeSass } from './usageThemeSwitcher'
+import { appWide } from './usageThemeSwitcher'
 
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'
@@ -240,9 +223,6 @@ import ExThemesCode from './examples/ExThemes.vue?raw'
 import ExSlot from './examples/ExSlot.vue'
 import ExSlotCode from './examples/ExSlot.vue?raw'
 
-import ExNavbar from './examples/ExNavbar.vue'
-import ExNavbarCode from './examples/ExNavbar.vue?raw'
-
 export default defineComponent({
     components: { ApiView, BMessage, CodeView, Example, VariablesView },
     data() {
@@ -250,10 +230,6 @@ export default defineComponent({
             api,
             variables,
             appWide,
-            headScript,
-            ownCss,
-            themeCss,
-            themeSass,
             ...shallowFields({
                 ExSimple,
                 ExDropdown,
@@ -268,7 +244,6 @@ export default defineComponent({
                 ExIconSlot,
                 ExThemes,
                 ExSlot,
-                ExNavbar,
             }),
             ExSimpleCode,
             ExDropdownCode,
@@ -283,7 +258,6 @@ export default defineComponent({
             ExIconSlotCode,
             ExThemesCode,
             ExSlotCode,
-            ExNavbarCode,
         }
     },
     methods: { preformat },

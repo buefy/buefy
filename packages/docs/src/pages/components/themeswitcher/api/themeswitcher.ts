@@ -97,7 +97,7 @@ export default [
             {
                 name: '<code>update:modelValue</code>',
                 description:
-                    'Triggers whenever the choice changes, also when a stored choice is restored or another switch is used',
+                    'Triggers whenever the choice changes, also when a stored choice is restored or another switcher is used',
                 parameters: `<code>value: string</code>`,
             },
         ],

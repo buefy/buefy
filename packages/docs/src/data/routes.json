@@ -45,12 +45,12 @@
     },
     "documentation/theme-switching": {
         "title": "Theme Switching",
-        "subtitle": "Add light/dark mode to your app using Buefy components and a shared composable.",
+        "subtitle": "Let users choose a light, dark or custom theme with the Theme Switcher and Bulma's themes",
         "path": "/documentation/theme-switching",
         "githubPath": "pages/installation/ThemeSwitching.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/theme-switching"],
-        "isNew": true
+        "isUpdated": true
     },
     "documentation/typography": {
         "title": "Typography",

@@ -1579,12 +1579,6 @@
         "title": "Your own control",
         "file": "packages/docs/src/pages/components/themeswitcher/examples/ExSlot.vue",
         "code": "<template>\n    <section>\n        <b-theme-switcher v-slot=\"{ theme, setTheme, themes }\" label=\"Select a theme\">\n            <b-select\n                :model-value=\"theme\"\n                aria-label=\"Theme\"\n                icon=\"palette\"\n                @update:model-value=\"setTheme\">\n                <option v-for=\"{ value, label } in themes\" :key=\"value\" :value=\"value\">\n                    {{ label }}\n                </option>\n            </b-select>\n        </b-theme-switcher>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BSelect, BThemeSwitcher } from 'buefy'\n</script>\n"
-      },
-      {
-        "id": "navbar",
-        "title": "Navbar",
-        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExNavbar.vue",
-        "code": "<template>\n    <section>\n        <b-navbar>\n            <template #brand>\n                <b-navbar-item href=\"#navbar\"> My app </b-navbar-item>\n            </template>\n            <template #start>\n                <b-navbar-item href=\"#navbar\"> Home </b-navbar-item>\n                <b-navbar-item href=\"#navbar\"> Documentation </b-navbar-item>\n            </template>\n            <template #end>\n                <div class=\"navbar-item\">\n                    <b-theme-switcher variant=\"dropdown\" position=\"is-bottom-left\" />\n                </div>\n            </template>\n        </b-navbar>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BNavbar, BNavbarItem, BThemeSwitcher } from 'buefy'\n</script>\n"
       }
     ],
     "BTimepicker": [

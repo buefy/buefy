@@ -2114,7 +2114,7 @@ Let users choose a light, dark or custom theme, or the one of their system
 | Event | Parameters | Description |
 |---|---|---|
 | change | `value: string` | Triggers when the user picks a theme |
-| update:modelValue | `value: string` | Triggers whenever the choice changes, also when a stored choice is restored or another switch is used |
+| update:modelValue | `value: string` | Triggers whenever the choice changes, also when a stored choice is restored or another switcher is used |
 
 #### Slots
 | Slot | Props | Description |

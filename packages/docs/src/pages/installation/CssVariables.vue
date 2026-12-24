@@ -160,9 +160,10 @@
                 </p>
                 <CodeView :code="preformat(darkModeExample)" lang="css" expanded />
                 <p class="content mt-4">
-                    <strong>JavaScript to toggle dark mode:</strong>
+                    To let users switch between themes, see the
+                    <router-link to="/documentation/theme-switching">Theme Switching</router-link>
+                    guide.
                 </p>
-                <CodeView :code="preformat(jsToggle)" lang="javascript" expanded />
                 <b-message type="is-info">
                     <div class="content">
                         <p>
@@ -340,7 +341,6 @@ import {
     advancedExample,
     componentExample,
     darkModeExample,
-    jsToggle,
     vueUsage,
     sassComparisonExample,
     howVariablesWorkExample,
@@ -379,7 +379,6 @@ export default defineComponent({
             advancedExample,
             componentExample,
             darkModeExample,
-            jsToggle,
             vueUsage,
             sassComparisonExample,
             howVariablesWorkExample,
