@@ -1305,8 +1305,9 @@ A responsive and flexible pagination
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | icon-prev | String | — | `chevron-left` | Icon to use for previous button |
 | icon-next | String | — | `chevron-right` | Icon to use for next button |
-| aria-next-label | String | — | — | Accessibility label for the next page link. |
-| aria-previous-label | String | — | — | Accessibility label for the previous page link. |
+| aria-label | String | — | `defaultPaginationAriaLabel` | Accessible name of the pagination. Set it so that screen reader users can tell it apart from other navigation areas. |
+| aria-next-label | String | — | `defaultPaginationAriaNextLabel` | Accessibility label for the next page link. |
+| aria-previous-label | String | — | `defaultPaginationAriaPreviousLabel` | Accessibility label for the previous page link. |
 | aria-page-label | String | — | — | Accessibility label for the page link. If passed, this text will be prepended to the number of the page. |
 | aria-current-label | String | — | — | Accessibility label for the current page link. If passed, this text will be prepended to the current page. |
 | page-input | Boolean | — | false | Include page number input. |
@@ -1832,8 +1833,9 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | filters-event | String | — | — | Add a native event to filter |
 | card-layout | Boolean | — | `false` | Rows appears as cards (collapse rows) |
 | show-header | Boolean | — | `true` | Show table column header |
-| aria-next-label | String | — | — | Accessibility label for the next page link (if `paginated`) |
-| aria-previous-label | String | — | — | Accessibility label for the previous page link (if `paginated`) |
+| aria-pagination-label | String | — | `defaultPaginationAriaLabel` | Accessible name of the pagination (if `paginated`) |
+| aria-next-label | String | — | `defaultPaginationAriaNextLabel` | Accessibility label for the next page link (if `paginated`) |
+| aria-previous-label | String | — | `defaultPaginationAriaPreviousLabel` | Accessibility label for the previous page link (if `paginated`) |
 | aria-page-label | String | — | — | Accessibility label for the page link. If passed, this text will be prepended to the number of the page (if `paginated`) |
 | aria-current-label | String | — | — | Accessibility label for the current page link. If passed, this text will be prepended to the current page (if `paginated`) |
 | debounce-search | Number | — | — | Sets the filtering debounce time (in milliseconds) |

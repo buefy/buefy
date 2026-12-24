@@ -19,6 +19,20 @@
             </b-message>
         </Example>
 
+        <section class="content">
+            <h2>Accessibility</h2>
+            <p>
+                The pagination, and the buttons that only show an icon, need a name for screen
+                readers. Buefy sets none by default, because the text depends on your language. Set
+                them once for the whole app, including paginated tables:
+            </p>
+            <CodeView :code="labelsCode" lang="javascript" expanded />
+            <p>
+                Use <code>aria-label</code>, <code>aria-next-label</code> and
+                <code>aria-previous-label</code> to change them for a single pagination.
+            </p>
+        </section>
+
         <ApiView :data="api" />
         <VariablesView
             :data="variables"
@@ -43,6 +57,12 @@ import ExSimpleCode from './examples/ExSimple.vue?raw'
 import ExSlot from './examples/ExSlot.vue'
 import ExSlotCode from './examples/ExSlot.vue?raw'
 
+const labelsCode = `app.use(Buefy, {
+    defaultPaginationAriaLabel: 'Pagination',
+    defaultPaginationAriaNextLabel: 'Next page',
+    defaultPaginationAriaPreviousLabel: 'Previous page',
+})`
+
 export default defineComponent({
     components: {
         ApiView,
@@ -53,6 +73,7 @@ export default defineComponent({
         return {
             api,
             variables,
+            labelsCode,
             ...shallowFields({
                 ExSimple,
                 ExSlot,

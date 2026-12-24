@@ -27,6 +27,7 @@
                     :icon-pack="iconPack"
                     :total="newDataTotal"
                     v-model:current-page="newCurrentPage"
+                    :aria-pagination-label="ariaPaginationLabel"
                     :aria-next-label="ariaNextLabel"
                     :aria-previous-label="ariaPreviousLabel"
                     :aria-page-label="ariaPageLabel"
@@ -364,6 +365,7 @@
                     :icon-pack="iconPack"
                     :total="newDataTotal"
                     v-model:current-page="newCurrentPage"
+                    :aria-pagination-label="ariaPaginationLabel"
                     :aria-next-label="ariaNextLabel"
                     :aria-previous-label="ariaPreviousLabel"
                     :aria-page-label="ariaPageLabel"
@@ -492,6 +494,7 @@ export default defineComponent({
         iconPack: String,
         customRowKey: String,
         scrollable: Boolean,
+        ariaPaginationLabel: String,
         ariaNextLabel: String,
         ariaPreviousLabel: String,
         ariaPageLabel: String,

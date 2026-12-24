@@ -1,5 +1,5 @@
 <template>
-    <nav class="pagination" :class="rootClasses">
+    <nav class="pagination" :class="rootClasses" :aria-label="ariaLabel">
         <slot
             v-if="$slots.previous"
             name="previous"
@@ -142,8 +142,18 @@ export default defineComponent({
                 return config.defaultIconNext
             },
         },
-        ariaNextLabel: String,
-        ariaPreviousLabel: String,
+        ariaLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaLabel || undefined,
+        },
+        ariaNextLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaNextLabel || undefined,
+        },
+        ariaPreviousLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaPreviousLabel || undefined,
+        },
         ariaPageLabel: String,
         ariaCurrentLabel: String,
         pageInput: {

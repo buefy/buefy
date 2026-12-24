@@ -328,6 +328,30 @@ export default [
                 default: `<code>Min</code>`,
             },
             {
+                name: '<code>defaultPaginationAriaLabel</code>',
+                description:
+                    'Default accessible name of <code>Pagination</code>, including the one in <code>Table</code>. Set it in the language of your app.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultPaginationAriaNextLabel</code>',
+                description:
+                    'Default <code>aria-next-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultPaginationAriaPreviousLabel</code>',
+                description:
+                    'Default <code>aria-previous-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
                 name: '<code>defaultTrapFocus</code>',
                 description:
                     'Default config to trap focus inside components (Dialog, Dropdown and Modal).',

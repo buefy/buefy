@@ -447,12 +447,19 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>aria-pagination-label</code>',
+                description: 'Accessible name of the pagination (if <code>paginated</code>)',
+                type: 'String',
+                values: '—',
+                default: '<code>defaultPaginationAriaLabel</code>',
+            },
+            {
                 name: '<code>aria-next-label</code>',
                 description:
                     'Accessibility label for the next page link (if <code>paginated</code>)',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaNextLabel</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
@@ -460,7 +467,7 @@ export default [
                     'Accessibility label for the previous page link (if <code>paginated</code>)',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaPreviousLabel</code>',
             },
             {
                 name: '<code>aria-page-label</code>',
