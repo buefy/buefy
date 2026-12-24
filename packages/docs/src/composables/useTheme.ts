@@ -1,16 +1,26 @@
 import { ref } from 'vue'
-import { readStorage, writeStorage } from '@/utils/storage'
+import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
 
 type Theme = 'light' | 'dark'
+export type ThemePreference = Theme | 'system'
 
-function getTheme(): Theme {
-    const stored = readStorage('theme') as Theme | null
-    if (stored === 'light' || stored === 'dark') return stored
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
-    return 'light'
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+
+// Nothing stored means "system", also for public/js/theme-init.js
+function readPreference(): ThemePreference {
+    const stored = readStorage('theme')
+    return stored === 'light' || stored === 'dark' ? stored : 'system'
 }
 
+// Shared by every page. Also keeps the choice until a reload when storage is blocked.
+const preference = ref(readPreference())
 const isLight = ref(getTheme() === 'light')
+
+/** The theme to show: the visitor's choice, or else the one of the system. */
+function getTheme(): Theme {
+    if (preference.value !== 'system') return preference.value
+    return systemDark.matches ? 'dark' : 'light'
+}
 
 function applyTheme(theme: Theme): void {
     isLight.value = theme === 'light'
@@ -23,16 +33,19 @@ function applyTheme(theme: Theme): void {
     )
 }
 
-// Stores the theme, so only call this when the visitor picks one.
-function setTheme(theme: Theme): void {
-    writeStorage('theme', theme)
-    applyTheme(theme)
+// Stores the choice, so only call this when the visitor picks one.
+function setPreference(value: ThemePreference): void {
+    preference.value = value
+    if (value === 'system') removeStorage('theme')
+    else writeStorage('theme', value)
+    applyTheme(getTheme())
 }
 
-function toggleTheme(): void {
-    setTheme(isLight.value ? 'dark' : 'light')
-}
+// Never removed: this module lives as long as the page
+systemDark.addEventListener('change', () => {
+    if (preference.value === 'system') applyTheme(getTheme())
+})
 
 export function useTheme() {
-    return { isLight, getTheme, applyTheme, setTheme, toggleTheme }
+    return { preference, isLight, getTheme, applyTheme, setPreference }
 }
