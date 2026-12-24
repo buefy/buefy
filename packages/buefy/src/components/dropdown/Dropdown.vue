@@ -102,9 +102,14 @@ export default defineComponent({
             type: String,
             validator(value) {
                 return (
-                    ['is-top-right', 'is-top-left', 'is-bottom-left', 'is-bottom-right'].indexOf(
-                        value as string,
-                    ) > -1
+                    [
+                        'is-top-right',
+                        'is-top-left',
+                        'is-bottom-left',
+                        'is-bottom-right',
+                        'is-auto-right',
+                        'is-auto-left',
+                    ].indexOf(value as string) > -1
                 )
             },
         },
@@ -167,8 +172,10 @@ export default defineComponent({
             isHoverable: false,
             maybeTap: false,
             isTouchEnabled: false,
+            opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
+            _menuObserver: undefined as ResizeObserver | undefined,
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -177,7 +184,7 @@ export default defineComponent({
     computed: {
         rootClasses() {
             return [
-                this.position,
+                this.actualPosition,
                 {
                     'is-disabled': this.disabled,
                     'is-hoverable': this.hoverable,
@@ -188,6 +195,19 @@ export default defineComponent({
                     'is-touch-enabled': this.isTouchEnabled,
                 } as Record<string, boolean | undefined>,
             ]
+        },
+        isAutoPosition() {
+            return this.position === 'is-auto-right' || this.position === 'is-auto-left'
+        },
+        /*
+         * `position` with an automatic side replaced by the chosen one
+         */
+        actualPosition() {
+            if (!this.isAutoPosition) return this.position
+            return this.position!.replace('auto', this.opensUpward ? 'top' : 'bottom')
+        },
+        isOpen() {
+            return !this.inline && !this.disabled && (this.isActive || this.isHoverable)
         },
         isMobileModal() {
             return this.mobileModal && !this.inline
@@ -247,6 +267,13 @@ export default defineComponent({
         isHoverable(value) {
             if (this.hoverable) {
                 this.$emit('active-change', value)
+            }
+        },
+
+        isOpen(value) {
+            this.stopAutoPosition()
+            if (value && this.isAutoPosition) {
+                this.$nextTick(this.startAutoPosition)
             }
         },
     },
@@ -416,6 +443,36 @@ export default defineComponent({
             }
         },
 
+        startAutoPosition() {
+            // it may have closed or unmounted in the meantime
+            if (!this.isOpen || this.$data._isUnmounting) return
+            this.chooseSide()
+            window.addEventListener('resize', this.chooseSide)
+            // a menu appended to the body doesn't follow its own size
+            if (this.appendToBody && typeof ResizeObserver !== 'undefined') {
+                this.$data._menuObserver = new ResizeObserver(() => this.updateAppendToBody())
+                this.$data._menuObserver.observe(this.$refs.dropdownMenu as Element)
+            }
+        },
+        stopAutoPosition() {
+            if (typeof window === 'undefined') return
+            window.removeEventListener('resize', this.chooseSide)
+            this.$data._menuObserver?.disconnect()
+            this.$data._menuObserver = undefined
+        },
+        /*
+         * Opens upward if the menu doesn't fit below and there is more room above (#3037)
+         */
+        chooseSide() {
+            const trigger = this.$refs.trigger as Element | undefined
+            const menu = this.$refs.dropdownMenu as HTMLElement | undefined
+            if (!trigger || !menu) return
+            const { top, bottom } = trigger.getBoundingClientRect()
+            const roomBelow = window.innerHeight - bottom
+            this.opensUpward = menu.offsetHeight > roomBelow && top > roomBelow
+            if (this.appendToBody) this.updateAppendToBody()
+        },
+
         updateAppendToBody() {
             // _bodyEl does not exist before mounted() or after beforeUnmount()
             const bodyEl = this.$data._bodyEl
@@ -459,12 +516,12 @@ export default defineComponent({
                 const rect = trigger.getBoundingClientRect()
                 let top = rect.top + window.scrollY
                 let left = rect.left + window.scrollX
-                if (!this.position || this.position.indexOf('bottom') >= 0) {
+                if (!this.actualPosition || this.actualPosition.indexOf('bottom') >= 0) {
                     top += trigger.clientHeight
                 } else {
                     top -= dropdownMenu.clientHeight
                 }
-                if (this.position && this.position.indexOf('left') >= 0) {
+                if (this.actualPosition && this.actualPosition.indexOf('left') >= 0) {
                     left -= dropdownMenu.clientWidth - trigger.clientWidth
                 }
                 this.style = {
@@ -493,6 +550,7 @@ export default defineComponent({
     },
     beforeUnmount() {
         this.$data._isUnmounting = true
+        this.stopAutoPosition()
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
             document.removeEventListener('keyup', this.keyPress)

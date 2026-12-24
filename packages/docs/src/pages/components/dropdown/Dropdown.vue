@@ -26,6 +26,19 @@
             </p>
         </Example>
 
+        <Example :component="ExAutoPosition" :code="ExAutoPositionCode" title="Automatic position">
+            <p>
+                With <code>is-auto-right</code> or <code>is-auto-left</code>, the dropdown opens
+                upward when it doesn't fit below its trigger and there is more room above. Scroll
+                the buttons to the bottom of the window to see it. The date, time and color pickers
+                accept the same positions.
+            </p>
+            <p>
+                Inside a modal or another container that scrolls, also add
+                <code>append-to-body</code>, so that the container doesn't cut the dropdown off.
+            </p>
+        </Example>
+
         <Example
             :component="ExHasLinkDisabled"
             :code="ExHasLinkDisabledCode"
@@ -93,6 +106,9 @@ import variables from './variables/dropdown'
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'
 
+import ExAutoPosition from './examples/ExAutoPosition.vue'
+import ExAutoPositionCode from './examples/ExAutoPosition.vue?raw'
+
 import ExContentPosition from './examples/ExContentPosition.vue'
 import ExContentPositionCode from './examples/ExContentPosition.vue?raw'
 
@@ -124,6 +140,7 @@ export default defineComponent({
             ...shallowFields({
                 ExSimple,
                 ExContentPosition,
+                ExAutoPosition,
                 ExHasLinkDisabled,
                 ExCustomize,
                 ExListbox,
@@ -132,6 +149,7 @@ export default defineComponent({
             }),
             ExSimpleCode,
             ExContentPositionCode,
+            ExAutoPositionCode,
             ExHasLinkDisabledCode,
             ExCustomizeCode,
             ExListboxCode,

@@ -18,9 +18,10 @@ export default [
             },
             {
                 name: '<code>position</code>',
-                description: 'Optional, position of the dropdown relative to the trigger',
+                description:
+                    'Optional, position of the dropdown relative to the trigger. The <code>is-auto-*</code> positions open upward when there is not enough room below',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {

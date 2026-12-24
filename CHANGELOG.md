@@ -1,5 +1,16 @@
 # Buefy Changelog
 
+## [3.3.0](https://github.com/buefy/buefy/compare/v3.2.0...v3.3.0)
+
+### Features
+
+- [#3037](https://github.com/buefy/buefy/issues/3037) Add the positions `is-auto-right` and `is-auto-left` to `BDropdown`, `BDatepicker`, `BDatetimepicker`, `BTimepicker`, `BClockpicker` and `BColorpicker`. They open the dropdown upward when it doesn't fit below and there is more room above.
+- [#4381](https://github.com/buefy/buefy/issues/4381) Export a type for the props of every component, such as `BTableProps` and `BTreeProps`, the `ComponentProps` helper, and the types for the data of `BTree`.
+
+### Fixes
+
+- [#4285](https://github.com/buefy/buefy/issues/4285) Fix a `BDatepicker` without a value opening on a month with no selectable dates. It now opens on the nearest month allowed by `min-date` and `max-date`, also after a limit changes or the value is cleared.
+
 ## [3.2.0](https://github.com/buefy/buefy/compare/v3.1.1...v3.2.0)
 
 ### Features

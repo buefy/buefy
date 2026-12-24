@@ -410,7 +410,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
 | mobile-native | Boolean | `true`, `false` | `true` | Enable native timepicker on mobile |
 | mobile-modal | Boolean | `true`, `false` | `true` | Clockpicker is shown into a modal on mobile |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | `Bottom Right` | Optional, position of the timepicker relative to the input |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | `Bottom Right` | Optional, position of the timepicker relative to the input |
 | auto-switch | Boolean | `true`, `false` | `true` | Automatically switches between hour and minutes selection after click |
 | open-on-focus | Boolean | — | `false` | Open clockpicker on input focus |
 | hours-label | String | — | `Hours` | Label to show on hour button |
@@ -483,7 +483,7 @@ An Input that lets a user specify a color
 | color-parser | Function | — | `(color) => Color.parse(color)` | Function to parse value to a color |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the colorpicker relative to the button |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the colorpicker relative to the button |
 | open-on-focus | Boolean | — | `false` | Open the colorpicker when its trigger (the default button or the `trigger` slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual. |
 | focusable | Boolean | — | `true` | Colorpicker container can be focused |
 | trap-focus | Boolean | — | `true` | Trap focus inside the colorpicker. |
@@ -568,7 +568,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
 | mobile-native | Boolean | `true`, `false` | `true` | Enable native datepicker on mobile |
 | mobile-modal | Boolean | `true`, `false` | `true` | Datepicker is shown into a modal on mobile |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the datepicker relative to the input |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the datepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open datepicker on input focus |
 | type | String | `month` | - | Type of picker |
 | years-range | Array | - | `[-100, 3]` | Years range relative to selected year |
@@ -650,7 +650,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | icon-right-clickable | Boolean | — | `false` | Make the right icon clickable |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | mobile-native | Boolean | — | `true` | Enable native datetimepicker on mobile |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the timepicker relative to the input |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
 | datepicker | Object | — | — | Any datepicker props |
 | timepicker | Object | — | — | Any timepicker props |
@@ -748,7 +748,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 |---|---|---|---|---|
 | v-model | Any | — | `null` | Binding value |
 | triggers | Array | `click`,`hover`,`contextmenu`,`focus` | `['click']` | Dropdown will be triggered by any events |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the dropdown relative to the trigger |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the dropdown relative to the trigger. The `is-auto-*` positions open upward when there is not enough room below |
 | disabled | Boolean | — | `false` | Disables dropdown |
 | animation | String | — | `fade` | Custom animation (transition name) |
 | inline | Boolean | — | `false` | Dropdown content (items) are shown inline, trigger is removed |
@@ -2117,7 +2117,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
 | mobile-native | Boolean | — | `true` | Enable native timepicker on mobile. The native picker follows the settings of the device and ignores `hour-format` |
 | mobile-modal | Boolean | `true`, `false` | `true` | Timepicker is shown into a modal on mobile |
-| position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the timepicker relative to the input |
+| position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
 | enable-seconds | Boolean | - | `false` | Show seconds picker |
 | default-minutes | Number | - | - | Default value when hours change |
