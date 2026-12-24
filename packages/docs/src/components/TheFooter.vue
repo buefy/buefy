@@ -93,6 +93,15 @@
                                 GitHub Discussions
                             </a>
                         </li>
+                        <li v-if="isActive">
+                            <a
+                                :href="announcement.url"
+                                class="footer-link"
+                                target="_blank"
+                                rel="noopener noreferrer">
+                                {{ announcement.footerLabel }}
+                            </a>
+                        </li>
                         <li>
                             <a
                                 href="https://github.com/buefy/buefy/issues/new?template=BUG_REPORT.md"
@@ -224,8 +233,10 @@
 
 <script setup lang="ts">
 import { BIcon } from 'buefy'
+import { useAnnouncement } from '@/composables/useAnnouncement'
 import Package from '../../../../package.json'
 
+const { announcement, isActive } = useAnnouncement()
 const version = Package.version
 const currentYear = new Date().getFullYear()
 </script>

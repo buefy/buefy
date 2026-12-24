@@ -112,7 +112,8 @@ export default defineComponent({
         },
         onScroll() {
             const navEl = (this.$refs.navbar as InstanceType<typeof BNavbar>).$el as HTMLElement
-            navEl.classList.toggle('is-scrolled', window.scrollY > 60)
+            // From the navbar's own top, because an announcement can sit above it
+            navEl.classList.toggle('is-scrolled', navEl.getBoundingClientRect().top < -60)
         },
     },
     mounted() {

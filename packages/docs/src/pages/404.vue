@@ -1,6 +1,7 @@
 <template>
     <section>
         <SkipLink />
+        <SiteAnnouncement />
         <TheNavbar />
 
         <main id="main-content" class="hero is-medium is-light" tabindex="-1">
@@ -26,6 +27,7 @@
 import { defineComponent } from 'vue'
 import { BButton, BIcon } from 'buefy'
 import SkipLink from '../components/SkipLink.vue'
+import SiteAnnouncement from '../components/SiteAnnouncement.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
 
@@ -35,6 +37,7 @@ export default defineComponent({
         BButton,
         BIcon,
         SkipLink,
+        SiteAnnouncement,
         TheNavbar,
         TheFooter,
     },

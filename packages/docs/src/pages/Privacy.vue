@@ -111,6 +111,11 @@
                         <td>Until you clear it, or until we need to ask again</td>
                     </tr>
                     <tr>
+                        <td><code>buefy:announcement:…:dismissed</code> (local storage)</td>
+                        <td>Remembers that you closed an announcement, so it stays closed</td>
+                        <td>Until you clear it</td>
+                    </tr>
+                    <tr>
                         <td><code>_bsap_daycap</code> (cookie, only with ads)</td>
                         <td>Limits how often Carbon Ads shows you the same ad</td>
                         <td>About 1 hour</td>
