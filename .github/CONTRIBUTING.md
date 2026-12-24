@@ -259,11 +259,23 @@ To cut a release:
 
 The workflow picks the npm tag from the version:
 
-| Version                          | npm tags                                          |
+| Version                          | npm tag                                           |
 | -------------------------------- | ------------------------------------------------- |
-| Full release, such as `3.2.0`    | `latest` and `stable`                             |
+| Full release, such as `3.2.0`    | `latest`                                          |
 | Prerelease, such as `3.2.0-rc.0` | Named after the prerelease (`rc`); never `latest` |
 
-If publishing works but the `stable` step fails, fix the cause and re-run the workflow. It skips a version that is already on npm.
+If a run fails, fix the cause and re-run it. It skips a version that is already on npm.
 
-Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed. It must also have **Allow npm dist-tag** turned on, or the `stable` step fails.
+Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed. It must also have **Allow npm dist-tag** turned on, or marking a release as stable fails.
+
+## Marking a release as stable
+
+`latest` is the newest release. `stable` is the newest release that has proven itself in real apps, for people who prefer to wait (`npm install buefy@stable`). Publishing never moves `stable`.
+
+To move it, run the `Publish buefy to NPM` workflow by hand and enter the version, or use the command line:
+
+```bash
+gh workflow run npm_deploy.yml --repo buefy/buefy -f stable=3.2.0
+```
+
+The same command with an older version moves `stable` back.

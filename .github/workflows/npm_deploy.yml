@@ -3,10 +3,17 @@ on:
     release:
         types: [published]
     workflow_dispatch:
+        inputs:
+            stable:
+                description: 'Mark this published version as stable, such as 3.2.0. Leave empty to publish instead.'
+                type: string
+# npm trusts this workflow file only, so publishing and `stable` share it
 jobs:
     build:
         # Only publish releases tagged from main; workflow_dispatch allows manual runs
-        if: github.event_name == 'workflow_dispatch' || github.event.release.target_commitish == 'main'
+        if: >-
+            (github.event_name == 'workflow_dispatch' && inputs.stable == '') ||
+            github.event.release.target_commitish == 'main'
         runs-on: ubuntu-latest
         environment: npm-publish
         permissions:
@@ -37,8 +44,7 @@ jobs:
                   fi
                   echo "version=$version" >> "$GITHUB_OUTPUT"
                   echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            # Skips a version that is already on npm, so a run that failed on the
-            # `stable` step can be run again
+            # Skips a version that is already on npm, so a failed run can be run again
             - name: Publish
               env:
                   VERSION: ${{ steps.npm.outputs.version }}
@@ -49,9 +55,32 @@ jobs:
                   else
                       npm -w buefy publish --access public --tag "$TAG"
                   fi
+
+    # `latest` is the newest release. `stable` is a release that has proven itself, so a
+    # maintainer moves it by hand.
+    promote:
+        if: github.event_name == 'workflow_dispatch' && inputs.stable != ''
+        runs-on: ubuntu-latest
+        environment: npm-publish
+        permissions:
+            id-token: write
+        steps:
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '22.x'
+                  registry-url: 'https://registry.npmjs.org/'
+            - run: npm install -g npm@latest
             # Needs "Allow npm dist-tag" in the package's Trusted Publisher settings
-            - name: Point `stable` at this release
-              if: steps.npm.outputs.tag == 'latest'
+            - name: Point `stable` at the version
               env:
-                  VERSION: ${{ steps.npm.outputs.version }}
-              run: npm dist-tag add "buefy@$VERSION" stable
+                  VERSION: ${{ inputs.stable }}
+              run: |
+                  if [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                      echo "::error::Enter a full release, such as 3.2.0"
+                      exit 1
+                  fi
+                  if [[ $(npm view "buefy@$VERSION" version) != "$VERSION" ]]; then
+                      echo "::error::buefy@$VERSION is not on npm"
+                      exit 1
+                  fi
+                  npm dist-tag add "buefy@$VERSION" stable
