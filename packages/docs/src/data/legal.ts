@@ -14,8 +14,8 @@ export interface LegalInfo {
 // The privacy policy is marked as a draft until the first three values are filled in and
 // `reviewed` is true. Only fill in values that the project owner has confirmed.
 const legal: LegalInfo = {
-    operator: '',
-    privacyEmail: '',
+    operator: 'Buefy',
+    privacyEmail: 'wes+buefy@wesdevpro.com',
     effectiveDate: '',
     reviewed: false,
     lastUpdated: 'December 24, 2026',
