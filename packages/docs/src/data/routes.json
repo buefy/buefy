@@ -546,8 +546,9 @@
         "hideSidebar": true
     },
     "sponsors": {
-        "title": "Sponsors",
-        "subtitle": "Organizations and individuals supporting Buefy",
+        "title": "Support Buefy",
+        "subtitle": "Sponsors, backers and ways to contribute",
+        "breadTitle": "Sponsors",
         "path": "/sponsors",
         "githubPath": "pages/Sponsors.vue",
         "breadcrumb": ["/", "sponsors"],

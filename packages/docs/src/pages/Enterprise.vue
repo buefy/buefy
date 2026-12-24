@@ -29,17 +29,11 @@
 
         <h2>Sponsors</h2>
         <p>
-            Sustained enterprise use of Buefy is best supported by sponsoring the project.
-            Sponsorship helps fund ongoing maintenance, Vue 3 migration work, and new features.
+            If your organization relies on Buefy, sponsoring the project helps fund its maintenance.
+            Sponsors are listed on the sponsors page. Sponsorship doesn't include priority support.
         </p>
         <p>
-            <a
-                class="button is-primary"
-                href="https://opencollective.com/buefy"
-                target="_blank"
-                rel="noopener noreferrer">
-                Become a sponsor on Open Collective
-            </a>
+            <router-link class="button is-primary" to="/sponsors">See how to sponsor</router-link>
         </p>
     </div>
 </template>
