@@ -109,6 +109,8 @@ export default defineComponent({
             _bodyEl: undefined as HTMLElement | undefined, // Used to append to body
             resizeObserver: undefined as ResizeObserver | undefined,
             resizeListener: undefined as (() => void) | undefined,
+            scrollListener: undefined as ((event: Event) => void) | undefined,
+            visibilityObserver: undefined as IntersectionObserver | undefined,
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             controller: undefined as AbortController | undefined,
             dynamicPosition: undefined as TooltipPosition | undefined, // Computed once opened
@@ -209,11 +211,6 @@ export default defineComponent({
                     }
                 })
 
-                const rect = trigger.getBoundingClientRect()
-
-                const top = rect.top + window.scrollY
-                const left = rect.left + window.scrollX
-
                 // `tooltipEl` will be placed relative to `wrapper`
                 // because `wrapper` should create a stacking context
                 // as its z-index is non-auto
@@ -249,14 +246,22 @@ export default defineComponent({
 
                 const wrapper = this.$data._bodyEl!
                 wrapper.style.position = 'absolute'
-                wrapper.style.top = `${top}px`
-                wrapper.style.left = `${left}px`
+                this.moveToTrigger()
                 wrapper.style.width = '0px'
                 wrapper.style.zIndex = this.isActive || this.always ? '99' : '-1'
                 this.triggerStyle = {
                     zIndex: this.isActive || this.always ? '100' : undefined,
                 }
             }
+        },
+        /*
+         * Place the body element over the trigger
+         */
+        moveToTrigger() {
+            const rect = (this.$refs.trigger as Element).getBoundingClientRect()
+            const wrapper = this.$data._bodyEl!
+            wrapper.style.top = `${rect.top + window.scrollY}px`
+            wrapper.style.left = `${rect.left + window.scrollX}px`
         },
         /*
          * Create the body element and set up the listeners needed
@@ -291,6 +296,30 @@ export default defineComponent({
                     this.resizeObserver.observe(parentNode)
                 }
             }
+            // The body element does not move with a scrolling container around the
+            // trigger, such as a sticky-header table, so follow it (#3972). Scroll
+            // events don't bubble, so they have to be captured.
+            this.scrollListener = ({ target }) => {
+                if (!this.isActive && !this.always) return
+                // scrolling the page moves the body element too
+                if (target === document || !(target as Node).contains(this.$el)) return
+                this.moveToTrigger()
+            }
+            window.addEventListener('scroll', this.scrollListener, true)
+            // Hide the tooltip while its trigger is scrolled out of such a container.
+            // Otherwise it floats outside, and can make the page taller. The margin
+            // leaves out triggers that are only outside the viewport.
+            if (window.IntersectionObserver) {
+                this.visibilityObserver = new IntersectionObserver(
+                    (entries) => {
+                        const { isIntersecting } = entries[entries.length - 1]
+                        this.$data._bodyEl!.style.display = isIntersecting ? '' : 'none'
+                        if (isIntersecting) this.moveToTrigger()
+                    },
+                    { rootMargin: '1000000px' },
+                )
+                this.visibilityObserver.observe(this.$refs.trigger as Element)
+            }
         },
         /*
          * Remove the body element and tear down its associated listeners
@@ -303,6 +332,14 @@ export default defineComponent({
             if (this.resizeObserver != null) {
                 this.resizeObserver.disconnect()
                 this.resizeObserver = undefined
+            }
+            if (this.scrollListener != null) {
+                window.removeEventListener('scroll', this.scrollListener, true)
+                this.scrollListener = undefined
+            }
+            if (this.visibilityObserver != null) {
+                this.visibilityObserver.disconnect()
+                this.visibilityObserver = undefined
             }
             if (this.controller != null) {
                 this.controller.abort()
