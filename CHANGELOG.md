@@ -4,17 +4,19 @@
 
 ### Features
 
-- [#4487](https://github.com/buefy/buefy/pull/4487), [#4488](https://github.com/buefy/buefy/pull/4488) Add `BThemeSwitch`, a control to choose a Bulma theme: light, dark, the one of the operating system, or your own named themes. It can look like a row of icons, a dropdown, buttons, a radio list, a toggle or a single button, or use your own control through its default slot. It remembers the choice in `localStorage`, and works with or without `v-model`. The labels of the built-in themes can be set with the new `defaultThemeSwitch*Label` options. The new icon aliases are `themeLight`, `themeDark`, `themeSystem` and `themeCustom`.
+- [#4487](https://github.com/buefy/buefy/pull/4487), [#4488](https://github.com/buefy/buefy/pull/4488), [#4491](https://github.com/buefy/buefy/pull/4491) Add `BThemeSwitch`, a control to choose a Bulma theme: light, dark, the one of the operating system, or your own named themes. It can look like a row of icons, a dropdown, buttons, a radio list, a toggle or a single button, or use your own control through its default slot. It remembers the choice in `localStorage`, and works with or without `v-model`. Icons can come from any icon pack or from the `icon` slot. The new option `defaultThemeSwitchThemes` sets the themes for the whole app, and the `defaultThemeSwitch*Label` options the labels of the built-in ones. The new icon aliases are `themeLight`, `themeDark`, `themeSystem` and `themeCustom`.
 - [#3037](https://github.com/buefy/buefy/issues/3037) Add the positions `is-auto-right` and `is-auto-left` to `BDropdown`, `BDatepicker`, `BDatetimepicker`, `BTimepicker`, `BClockpicker` and `BColorpicker`. They open the dropdown upward when it doesn't fit below and there is more room above.
 - [#4381](https://github.com/buefy/buefy/issues/4381) Export a type for the props of every component, such as `BTableProps` and `BTreeProps`, the `ComponentProps` helper, and the types for the data of `BTree`.
 
 ### Fixes
 
 - [#4285](https://github.com/buefy/buefy/issues/4285) Fix a `BDatepicker` without a value opening on a month with no selectable dates. It now opens on the nearest month allowed by `min-date` and `max-date`, also after a limit changes or the value is cleared.
+- [#4491](https://github.com/buefy/buefy/pull/4491) Fix `BIcon` showing an empty icon for `iconAliases` of `type: 'css'`. The built-in icons can now be replaced with those of an icon pack, such as Font Awesome.
 
 ### Chores & Dependency Updates (docs)
 
-- [#4486](https://github.com/buefy/buefy/pull/4486) Add a "Match system" option to the theme switcher of the docs site.
+- [#4486](https://github.com/buefy/buefy/pull/4486), [#4491](https://github.com/buefy/buefy/pull/4491) Add a "Match system" option and the themes Ocean and Night to the theme switcher of the docs site.
+- [#4491](https://github.com/buefy/buefy/pull/4491) Include the styles of the named themes in the StackBlitz projects that use them.
 
 ## [3.2.0](https://github.com/buefy/buefy/compare/v3.1.1...v3.2.0)
 

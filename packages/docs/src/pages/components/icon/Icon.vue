@@ -72,7 +72,9 @@
             <a href="https://www.npmjs.com/package/@fortawesome/vue-fontawesome" target="_blank"
                 >vue-fontawesome</a
             >
-            or any other icon component via <code>ComponentIconAlias</code>.
+            or any other icon component via <code>ComponentIconAlias</code>. To use an icon of a
+            pack, such as Font Awesome's CSS classes or your custom icon pack, give the alias as
+            <code>{ type: 'css', pack: 'fas', icon: 'check' }</code>.
         </b-message>
 
         <div class="example is-paddingless">

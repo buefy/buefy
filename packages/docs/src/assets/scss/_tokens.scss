@@ -4,6 +4,7 @@
     --color-brand-light: #9b7ae8;
     --color-brand-dark: #5c3dc7;
     --color-brand-glow: rgba(121, 87, 213, 0.15);
+    --color-brand-on-dark: #c4b5fd;
 
     // --- Backgrounds ---
     --color-bg: #ffffff;
@@ -11,6 +12,9 @@
     --color-bg-subtle: #efecfb;
     --color-bg-invert: #1a1523;
     --color-bg-invert-card: #231d30;
+    --color-bg-invert-accent: #3d2d60;
+    --color-bg-card: #ffffff;
+    --color-bg-blur: rgba(255, 255, 255, 0.85);
 
     // --- Text ---
     --color-text: #1a1523;
@@ -68,7 +72,7 @@
     --text-xs: 0.75rem;
 }
 
-// Dark mode — explicit attribute, and the dark example theme (see _themes.scss)
+// Dark mode — explicit attribute. Night starts from it and changes the colors below.
 [data-theme="dark"],
 [data-theme="night"] {
     --color-bg: #1c1728;
@@ -76,6 +80,8 @@
     --color-bg-subtle: rgba(121, 87, 213, 0.18);
     --color-bg-invert: #100c18;
     --color-bg-invert-card: #1a1523;
+    --color-bg-card: #261f36;
+    --color-bg-blur: rgba(28, 23, 40, 0.88);
 
     --color-text: #f0edff;
     --color-text-muted: #bdb9cc;
@@ -106,6 +112,8 @@
         --color-bg-subtle: rgba(121, 87, 213, 0.18);
         --color-bg-invert: #100c18;
         --color-bg-invert-card: #1a1523;
+        --color-bg-card: #261f36;
+        --color-bg-blur: rgba(28, 23, 40, 0.88);
 
         --color-text: #f0edff;
         --color-text-muted: #bdb9cc;
@@ -127,6 +135,84 @@
         --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35);
         --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 4px 8px rgba(0, 0, 0, 0.4);
     }
+}
+
+// Named themes. Their Bulma colors are in _themes.scss.
+[data-theme="ocean"] {
+    --color-brand: hsl(200 90% 30%);
+    --color-brand-light: hsl(200 75% 42%);
+    --color-brand-dark: hsl(200 90% 22%);
+    --color-brand-glow: hsl(200 90% 30% / 0.15);
+    --color-brand-on-dark: hsl(200 85% 78%);
+    --color-bg-raised: hsl(200 60% 97%);
+    --color-bg-subtle: hsl(200 60% 93%);
+    --color-bg-invert: hsl(205 55% 11%);
+    --color-bg-invert-card: hsl(205 45% 16%);
+    --color-bg-invert-accent: hsl(200 55% 28%);
+    --color-text: hsl(205 55% 12%);
+    --color-text-muted: hsl(203 20% 38%);
+    --color-text-faint: hsl(203 15% 60%);
+    --color-link-text: hsl(200 90% 26%);
+    --color-border-subtle: hsl(200 90% 30% / 0.12);
+    --color-border: hsl(200 90% 30% / 0.2);
+    --color-border-strong: hsl(200 90% 30% / 0.4);
+    --gradient-hero: linear-gradient(
+        135deg,
+        hsl(205 55% 11%) 0%,
+        hsl(202 55% 20%) 50%,
+        hsl(205 55% 11%) 100%
+    );
+    --gradient-brand: linear-gradient(
+        135deg,
+        var(--color-brand-light) 0%,
+        var(--color-brand-on-dark) 100%
+    );
+    --gradient-card-hover: linear-gradient(
+        135deg,
+        hsl(200 90% 30% / 0.08) 0%,
+        hsl(200 90% 30% / 0.04) 100%
+    );
+    --shadow-brand: 0 4px 20px hsl(200 90% 30% / 0.3);
+}
+
+[data-theme="night"] {
+    --color-brand: hsl(300 50% 38%);
+    --color-brand-light: hsl(300 55% 55%);
+    --color-brand-dark: hsl(300 50% 30%);
+    --color-brand-glow: hsl(300 80% 75% / 0.15);
+    --color-brand-on-dark: hsl(300 80% 75%);
+    --color-bg: hsl(270 40% 9%);
+    --color-bg-raised: hsl(270 40% 13%);
+    --color-bg-subtle: hsl(300 80% 75% / 0.14);
+    --color-bg-invert: hsl(270 45% 6%);
+    --color-bg-invert-card: hsl(270 40% 11%);
+    --color-bg-invert-accent: hsl(290 45% 26%);
+    --color-bg-card: hsl(270 40% 13%);
+    --color-bg-blur: hsl(270 40% 9% / 0.88);
+    --color-text: hsl(280 60% 95%);
+    --color-text-muted: hsl(275 20% 75%);
+    --color-text-faint: hsl(275 12% 52%);
+    --color-link-text: hsl(300 80% 75%);
+    --color-border-subtle: hsl(300 80% 75% / 0.16);
+    --color-border: hsl(300 80% 75% / 0.28);
+    --color-border-strong: hsl(300 80% 75% / 0.48);
+    --gradient-hero: linear-gradient(
+        135deg,
+        hsl(270 45% 6%) 0%,
+        hsl(285 45% 16%) 50%,
+        hsl(270 45% 6%) 100%
+    );
+    --gradient-brand: linear-gradient(
+        135deg,
+        var(--color-brand-light) 0%,
+        var(--color-brand-on-dark) 100%
+    );
+    --gradient-card-hover: linear-gradient(
+        135deg,
+        hsl(300 80% 75% / 0.14) 0%,
+        hsl(300 80% 75% / 0.07) 100%
+    );
+    --shadow-brand: 0 4px 20px hsl(300 80% 75% / 0.3);
 }
 
 // Theme-switch transition suppressor

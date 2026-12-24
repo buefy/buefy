@@ -80,9 +80,9 @@
                 </router-link>
             </b-navbar-item>
 
-            <b-navbar-item tag="div">
+            <div class="navbar-item">
                 <ThemeSwitcher />
-            </b-navbar-item>
+            </div>
         </template>
     </b-navbar>
 </template>
@@ -124,8 +124,6 @@ export default defineComponent({
         const navEl = (this.$refs.navbar as InstanceType<typeof BNavbar>).$el as HTMLElement
         navEl.classList.add('docs-navbar')
         window.addEventListener('scroll', this.onScroll, { passive: true })
-
-        useTheme().applyTheme(useTheme().getTheme())
     },
     beforeUnmount() {
         this.$eventHub.off('navigate', this.closeMenu)

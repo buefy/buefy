@@ -369,7 +369,7 @@ export default defineComponent({
             margin-bottom: 0.5rem;
 
             &.is-active {
-                background: #7957d5;
+                background: var(--color-brand);
                 color: #fff;
 
                 em {

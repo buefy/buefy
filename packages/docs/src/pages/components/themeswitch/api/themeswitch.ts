@@ -25,7 +25,7 @@ export default [
             },
             {
                 name: '<code>themes</code>',
-                description: `Themes to choose from, at least two. An item is a name, or an object with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>. The name is the value of <code>data-theme</code>, except for <code>system</code>, which follows the operating system. A theme without a label shows its name, and one without an icon a palette.`,
+                description: `Themes to choose from, at least two. An item is a name, or an object with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>. The name is the value of <code>data-theme</code>, except for <code>system</code>, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set <code>defaultThemeSwitchThemes</code> in the constructor options to change the default for your whole app.`,
                 type: 'Array&lt;String | Object&gt;',
                 values: `—`,
                 default: `<code>['light', 'dark', 'system']</code>`,
@@ -56,10 +56,10 @@ export default [
             },
             {
                 name: '<code>icon-pack</code>',
-                description: `Icon pack of the icons in <code>themes</code>`,
+                description: `Icon pack of the icons in <code>themes</code>. An item can set its own with <code>iconPack</code>.`,
                 type: 'String',
                 values: `<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>, or a custom one`,
-                default: `<code>mdi</code>`,
+                default: `Your default icon pack, <code>mdi</code> unless you changed it`,
             },
             {
                 name: '<code>size</code>',
@@ -77,6 +77,11 @@ export default [
             },
         ],
         slots: [
+            {
+                name: '<code>icon</code>',
+                description: `Your own icon for each theme, in every variant. It replaces the icons in <code>themes</code> and the built-in ones, but not the caret of the dropdown.`,
+                props: `<code>value: string</code>, <code>label: string</code>`,
+            },
             {
                 name: '<code>default</code>',
                 description: `Your own control instead of a variant. Call <code>setTheme</code> with the name of the theme that the user picks.`,

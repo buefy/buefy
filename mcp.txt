@@ -843,7 +843,7 @@ Icons take an important role of any application
 | component | String | — | Uses global config `defaultIconComponent` or `<i>` tag | Component to be used instead of default `<i>` tag. Useful for custom icon components like FontAwesome Vue components |
 | pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | icon | String | — | — | Icon name |
-| alias | String | Any key defined in `IconAliases`: `checkboxOn`, `checkboxIndeterminate`, `chevronLeft`, `chevronRight`, `chevronDown`, `chevronUp`, `menuDown`, `menuUp`, `check`, `alertCircle`, `alert`, `information`, `close`, `closeCircle`, `eye`, `eyeOff`, `themeLight`, `themeDark`, `themeSystem`, `themeCustom`, or any custom key added via `iconAliases` | — | Named icon alias from the global `iconAliases` config (e.g. `"chevronLeft"`, `"check"`). When set, renders an inline SVG or delegated component instead of a CSS-class icon. Takes precedence over `icon` and `pack`. |
+| alias | String | Any key defined in `IconAliases`: `checkboxOn`, `checkboxIndeterminate`, `chevronLeft`, `chevronRight`, `chevronDown`, `chevronUp`, `menuDown`, `menuUp`, `check`, `alertCircle`, `alert`, `information`, `close`, `closeCircle`, `eye`, `eyeOff`, `themeLight`, `themeDark`, `themeSystem`, `themeCustom`, or any custom key added via `iconAliases` | — | Named icon alias from the global `iconAliases` config (e.g. `"chevronLeft"`, `"check"`). When set, renders what the alias defines: an inline SVG, a delegated component, or the icon of a pack. Takes precedence over `icon` and `pack`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Icon size, optional |
 | custom-size | String | Depends on library: `null` (smallest), `fa-lg`, `fa-2x`, `fa-3x`, `fa-4x`, `fa-5x`, `mdi-18px`, `mdi-24px`, `mdi-36px`, `mdi-48px` | Depends on `size` prop | Overrides icon font size, optional |
 | custom-class | String | — | — | Add class to icon font (`<i>` tag), optional. See [here for MDI](https://materialdesignicons.com/getting-started), [here for FontAwesome 4](http://fontawesome.io/examples/) and [here for FontAwesome 5](https://fontawesome.com/how-to-use/on-the-web/using-with/vuejs) custom classes |
@@ -2094,7 +2094,7 @@ A simple tag input field that can have autocomplete functionality
 | removeLastTag | — | void | Remove the last tag |
 
 ### BThemeSwitch
-Let visitors choose the light theme, the dark theme or the one of their system
+Let users choose a light, dark or custom theme, or the one of their system
 
 #### Props
 | Prop | Type | Values | Default | Description |
@@ -2102,11 +2102,11 @@ Let visitors choose the light theme, the dark theme or the one of their system
 | v-model | String | A name in `themes`, or `system` | — | Selected theme, optional. Without it, the component manages the choice itself. When the page loads, a stored choice wins over this value. |
 | storage-key | String | — | `theme` | Key in `localStorage` that holds the choice. The system theme is not stored: choosing it removes the key. An empty string turns storage off. |
 | label | String | — | `Color theme` | Accessible name of the control. The `toggle` and `swap` variants use the label of their second theme instead. |
-| themes | Array\<String \| Object\> | — | `['light', 'dark', 'system']` | Themes to choose from, at least two. An item is a name, or an object with a `value` and optionally a `label`, `icon` and `iconPack`. The name is the value of `data-theme`, except for `system`, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. |
+| themes | Array\<String \| Object\> | — | `['light', 'dark', 'system']` | Themes to choose from, at least two. An item is a name, or an object with a `value` and optionally a `label`, `icon` and `iconPack`. The name is the value of `data-theme`, except for `system`, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set `defaultThemeSwitchThemes` in the constructor options to change the default for your whole app. |
 | variant | String | `icons`, `dropdown`, `buttons`, `radio`, `toggle`, `swap` | `icons` | Look of the control. `toggle` and `swap` switch between the first two themes other than `system`. |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
 | position | String | Same as `position` of `Dropdown` | Bottom right | Position of the menu of the `dropdown` variant |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal`, or a custom one | `mdi` | Icon pack of the icons in `themes` |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal`, or a custom one | Your default icon pack, `mdi` unless you changed it | Icon pack of the icons in `themes`. An item can set its own with `iconPack`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
 | disabled | Boolean | — | `false` | Disable the control |
 
@@ -2119,6 +2119,7 @@ Let visitors choose the light theme, the dark theme or the one of their system
 #### Slots
 | Slot | Props | Description |
 |---|---|---|
+| icon | `value: string`, `label: string` | Your own icon for each theme, in every variant. It replaces the icons in `themes` and the built-in ones, but not the caret of the dropdown. |
 | default | `theme: string`, `setTheme: (value: string) => void`, `themes: { value, label }[]`, `disabled: boolean` | Your own control instead of a variant. Call `setTheme` with the name of the theme that the user picks. |
 
 ### BTimepicker
