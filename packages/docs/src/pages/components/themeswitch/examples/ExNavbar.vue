@@ -9,9 +9,9 @@
                 <b-navbar-item href="#navbar"> Documentation </b-navbar-item>
             </template>
             <template #end>
-                <b-navbar-item tag="div">
-                    <b-theme-switch />
-                </b-navbar-item>
+                <div class="navbar-item">
+                    <b-theme-switch variant="dropdown" position="is-bottom-left" />
+                </div>
             </template>
         </b-navbar>
     </section>

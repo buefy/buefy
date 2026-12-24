@@ -171,6 +171,8 @@ export interface IconAliases {
     themeDark: IconAlias
     /* Icon for matching the theme of the operating system (monitor). */
     themeSystem: IconAlias
+    /* Icon for a theme of your own (palette). */
+    themeCustom: IconAlias
     /* Additional user-defined aliases. */
     [key: string]: IconAlias
 }
