@@ -48,10 +48,10 @@
             </template>
         </div>
         <sidebar-ads />
-        <a class="sidebar-btt" role="button" @click="backToTop">
+        <button type="button" class="sidebar-btt" @click="backToTop">
             <b-icon icon="arrow-expand-up" size="is-small" />
             <span>Back to top</span>
-        </a>
+        </button>
     </aside>
 </template>
 
@@ -87,7 +87,9 @@ export default defineComponent({
         backToTop() {
             window.scroll({
                 top: 0,
-                behavior: 'smooth',
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    ? 'auto'
+                    : 'smooth',
             })
         },
     },

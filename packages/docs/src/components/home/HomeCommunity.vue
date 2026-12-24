@@ -25,7 +25,9 @@
             <div class="community-expo">
                 <p class="community-intro">
                     Websites and apps
-                    <a class="community-link" @click="tweet">#MadeWithBuefy</a>
+                    <button type="button" class="community-link" @click="tweet">
+                        #MadeWithBuefy
+                    </button>
                     from the
                     <router-link to="/expo" class="community-link"> Expo page </router-link>
                 </p>

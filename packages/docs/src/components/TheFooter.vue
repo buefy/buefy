@@ -14,8 +14,7 @@
                             href="https://github.com/buefy/buefy"
                             class="button is-small is-dark"
                             target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Star Buefy on GitHub">
+                            rel="noopener noreferrer">
                             <b-icon icon="github" size="is-small" />
                             <span>Star on GitHub</span>
                         </a>
@@ -32,7 +31,7 @@
 
                 <!-- Resources -->
                 <nav aria-label="Resources navigation">
-                    <h5 class="footer-heading">Resources</h5>
+                    <h2 class="footer-heading">Resources</h2>
                     <ul>
                         <li>
                             <router-link to="/" exact class="footer-link"> Home </router-link>
@@ -65,7 +64,7 @@
 
                 <!-- Community -->
                 <nav aria-label="Community navigation">
-                    <h5 class="footer-heading">Community</h5>
+                    <h2 class="footer-heading">Community</h2>
                     <ul>
                         <li>
                             <a
@@ -75,11 +74,6 @@
                                 rel="noopener noreferrer">
                                 Open Collective
                             </a>
-                        </li>
-                        <li>
-                            <router-link to="/events" class="footer-link">
-                                Events &amp; Meetups
-                            </router-link>
                         </li>
                         <li>
                             <a
@@ -113,7 +107,7 @@
 
                 <!-- Partners -->
                 <nav aria-label="Partners navigation">
-                    <h5 class="footer-heading">Partners</h5>
+                    <h2 class="footer-heading">Partners</h2>
                     <ul>
                         <li>
                             <router-link to="/sponsors" class="footer-link"> Sponsors </router-link>
@@ -133,11 +127,11 @@
 
                 <!-- Legal -->
                 <nav aria-label="Legal navigation">
-                    <h5 class="footer-heading">Legal</h5>
+                    <h2 class="footer-heading">Legal</h2>
                     <ul>
                         <li>
                             <a
-                                href="http://opensource.org/licenses/mit-license.php"
+                                href="https://opensource.org/license/mit"
                                 class="footer-link"
                                 target="_blank"
                                 rel="noopener noreferrer">
@@ -175,8 +169,8 @@
                         <p>
                             Buefy &copy; 2017&ndash;{{ currentYear }}
                             <a
-                                href="http://opensource.org/licenses/mit-license.php"
-                                class="has-text-primary"
+                                href="https://opensource.org/license/mit"
+                                class="footer-text-link"
                                 target="_blank">
                                 MIT License </a
                             ><br />
@@ -188,12 +182,12 @@
                         Website content licensed
                         <a
                             href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-                            class="has-text-primary"
+                            class="footer-text-link"
                             target="_blank">
                             CC BY-NC-SA 4.0 </a
                         ><br />
                         Powered by
-                        <a href="https://www.netlify.com" class="has-text-primary"> Netlify </a>
+                        <a href="https://www.netlify.com" class="footer-text-link"> Netlify </a>
                     </p>
                 </div>
 
@@ -203,19 +197,22 @@
                         <a
                             class="button is-small"
                             href="https://github.com/buefy/buefy"
-                            target="_blank">
+                            target="_blank"
+                            aria-label="Buefy on GitHub">
                             <b-icon icon="github" />
                         </a>
                         <a
                             class="button is-small is-discord ml-1"
                             href="https://discord.buefy.org"
-                            target="_blank">
+                            target="_blank"
+                            aria-label="Buefy on Discord">
                             <b-icon icon="discord" />
                         </a>
                         <a
                             class="button is-small is-twitter ml-1"
                             href="https://twitter.com/buefycss"
-                            target="_blank">
+                            target="_blank"
+                            aria-label="Buefy on X">
                             <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
                         </a>
                     </div>

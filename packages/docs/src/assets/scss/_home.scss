@@ -176,10 +176,6 @@
     justify-content: center;
     align-items: center;
     margin-bottom: 12px;
-
-    iframe {
-        height: 30px;
-    }
 }
 
 // --- Stats Bar ---
@@ -342,7 +338,7 @@
     }
 
     a {
-        color: var(--color-brand);
+        color: var(--color-link-text);
         font-weight: 500;
         margin-left: 4px;
 
@@ -475,7 +471,7 @@
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--color-text-faint);
+        color: var(--color-text-muted);
         margin-bottom: 10px;
     }
 
@@ -534,6 +530,10 @@
 }
 
 .faq-header {
+    width: 100%;
+    border: none;
+    font-family: inherit;
+    text-align: left;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -588,7 +588,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--color-text-faint);
+    color: var(--color-text-muted);
     margin-bottom: 16px;
 }
 
@@ -600,7 +600,12 @@
 }
 
 .community-link {
-    color: var(--color-brand);
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--color-link-text);
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
