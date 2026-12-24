@@ -554,6 +554,20 @@ describe('BThemeSwitch', () => {
             expect(checked(wrapper)).toEqual(['dark'])
         })
 
+        it('colors the default variant itself', async () => {
+            const wrapper = await mountVariant('icons', { type: 'is-link', size: 'is-small' })
+            expect(wrapper.classes()).toEqual(expect.arrayContaining(['is-link', 'is-small']))
+        })
+
+        it.each(['toggle', 'swap'] as const)('%s needs two themes', async (variant) => {
+            // Vue warns about the short list
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            const wrapper = await mountVariant(variant, { themes: ['light'] })
+            expect(wrapper.find('input, button').exists()).toBe(false)
+            expect(warn).toHaveBeenCalled()
+            warn.mockRestore()
+        })
+
         describe('dropdown', () => {
             it('passes the position on', async () => {
                 const wrapper = await mountVariant('dropdown', { position: 'is-bottom-left' })
@@ -562,8 +576,8 @@ describe('BThemeSwitch', () => {
 
             const isOpen = (wrapper: Wrapper) =>
                 wrapper.get('button').attributes('aria-expanded') === 'true'
-            const open = async () => {
-                const wrapper = await mountVariant('dropdown')
+            const open = async (props = {}) => {
+                const wrapper = await mountVariant('dropdown', props)
                 await wrapper.get('button').trigger('click')
                 await new Promise((resolve) => setTimeout(resolve))
                 await flushPromises()
@@ -575,6 +589,24 @@ describe('BThemeSwitch', () => {
             it('focuses the selected theme when it opens', async () => {
                 await open()
                 expect(focused().value).toBe('system')
+            })
+
+            it('shows the name of a theme that only another switch lists', async () => {
+                const other = mount(ThemeSwitch, { props: { themes: ['light', 'ocean'] } })
+                await nextTick()
+                await choose(other, 'ocean')
+                const wrapper = await open()
+                expect(wrapper.get('button').text()).toBe('ocean')
+                expect(checked(wrapper)).toEqual([])
+                // Nothing is selected, so the first theme gets the focus
+                expect(focused().value).toBe('light')
+            })
+
+            it('stays open when the space around the options is clicked', async () => {
+                const wrapper = await open()
+                await wrapper.get('.b-theme-switch-menu').trigger('click')
+                await flushPromises()
+                expect(isOpen(wrapper)).toBe(true)
             })
 
             it('stays open for arrow keys, and closes with Enter', async () => {
