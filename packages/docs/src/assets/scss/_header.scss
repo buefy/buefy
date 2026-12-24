@@ -21,7 +21,7 @@
     .subtitle {
         &,
         strong {
-            color: cv.getVar("grey");
+            color: var(--color-text-muted);
         }
     }
 }

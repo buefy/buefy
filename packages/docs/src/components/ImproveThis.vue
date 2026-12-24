@@ -1,10 +1,7 @@
 <template>
     <div class="hero docs-improve-this">
         <div class="hero-body">
-            <p class="has-text-grey">
-                This page is <strong class="has-text-grey-dark">open source</strong>. Noticed a typo
-                or something's unclear?
-            </p>
+            <p>This page is <strong>open source</strong>. Noticed a typo or something's unclear?</p>
             <p>
                 <a
                     :href="`https://github.com/buefy/buefy/blob/main/packages/docs/src/${githubPath}`"

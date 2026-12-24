@@ -1,10 +1,9 @@
 <template>
     <div class="sidebar-search">
-        <div
-            role="button"
+        <button
+            type="button"
             class="sidebar-search-button"
             :aria-keyshortcuts="isMacOS ? 'Meta+K' : 'Control+K'"
-            :tabindex="0"
             @click="open">
             <span class="sidebar-menu-text">
                 <b-icon icon="magnify" aria-hidden="true" style="vertical-align: middle" />
@@ -13,7 +12,7 @@
             <b-tag type="is-primary is-light is-hidden-touch" aria-hidden="true">
                 {{ isMacOS ? '⌘' : 'Ctrl' }} K
             </b-tag>
-        </div>
+        </button>
 
         <b-modal v-model="isActive" @after-enter="focus" :width="560">
             <article class="panel is-primary">
@@ -339,7 +338,9 @@ export default defineComponent({
 .sidebar-search-button {
     cursor: pointer;
     display: flex;
+    width: 100%;
     margin-bottom: 1em;
+    text-align: left;
 
     .sidebar-menu-text {
         flex-grow: 1;

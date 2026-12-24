@@ -1,14 +1,16 @@
 <template>
     <section class="home">
         <TheNavbar />
-        <HomeHero :version="version" />
-        <HomeStats />
-        <HomeFeatures />
-        <HomeCompat />
-        <HomeInstall />
-        <HomeComponentBrowser />
-        <HomeFaq />
-        <HomeCommunity />
+        <main>
+            <HomeHero :version="version" />
+            <HomeStats />
+            <HomeFeatures />
+            <HomeCompat />
+            <HomeInstall />
+            <HomeComponentBrowser />
+            <HomeFaq />
+            <HomeCommunity />
+        </main>
         <TheFooter />
     </section>
 </template>

@@ -1,5 +1,6 @@
 <template>
-    <main>
+    <div>
+        <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
         <TheNavbar />
 
         <section class="documentation">
@@ -7,7 +8,7 @@
 
             <div class="container is-fullhd docs-template-horizontal">
                 <TheSidebar v-if="!meta.hideSidebar" :data="menu" />
-                <div class="docs-main">
+                <main id="main-content" ref="main" class="docs-main" tabindex="-1">
                     <div class="docs-main-container">
                         <TheHeader v-bind="meta" />
 
@@ -19,13 +20,13 @@
                             <ImproveThis v-bind="meta" />
                         </template>
                     </div>
-                </div>
+                </main>
             </div>
         </section>
 
         <TheFooter />
         <TheCustomizer />
-    </main>
+    </div>
 </template>
 
 <script lang="ts">
@@ -66,6 +67,9 @@ export default defineComponent({
         setMeta(meta: Route) {
             this.meta = meta
             this.menu = menuData[this.meta.menu!]
+        },
+        skipToContent() {
+            ;(this.$refs.main as HTMLElement).focus()
         },
         scrollTo(hash: string) {
             location.href = hash
