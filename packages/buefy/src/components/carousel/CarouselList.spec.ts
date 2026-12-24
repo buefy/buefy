@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { shallowMount } from '@vue/test-utils'
-import type { VueWrapper } from '@vue/test-utils'
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof BCarouselList>>
@@ -296,6 +297,102 @@ describe('BCarouselList press handling', () => {
 
         windowEvent('touchend', { touches: [], changedTouches: [{ clientX: 200 }] })
         expect(list.vm.dragging).toBe(false)
+        list.unmount()
+    })
+})
+
+// Regression for #4122: releasing the mouse after a drag also clicked the item
+// under the pointer
+describe('BCarouselList click after a drag', () => {
+    function mountWithLink(props: Record<string, unknown> = {}) {
+        const onClick = vi.fn()
+        const list = shallowMount(BCarouselList, {
+            attachTo: document.body,
+            props: { data, ...props },
+            slots: { item: () => h('a', { class: 'link', href: '#item', onClick }) },
+        })
+        return { list, link: list.find('.link'), onClick }
+    }
+
+    // the events a browser fires for a press at 200 that visits each x position
+    function press(link: DOMWrapper<Element>, ...path: number[]) {
+        const fire = (type: string, clientX: number) => {
+            const event = new MouseEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                detail: 1,
+                clientX,
+            })
+            link.element.dispatchEvent(event)
+            return event
+        }
+        fire('mousedown', 200)
+        path.forEach((x) => fire('mousemove', x))
+        const end = path[path.length - 1] ?? 200
+        fire('mouseup', end)
+        return fire('click', end)
+    }
+
+    it.each([
+        ['a drag', [150, 100]],
+        ['a drag back to where it started', [100, 200]],
+    ])('does not click an item after %s', (_name, path) => {
+        const { list, link, onClick } = mountWithLink()
+        const click = press(link, ...path)
+
+        expect(onClick).not.toHaveBeenCalled()
+        expect(click.defaultPrevented).toBe(true)
+        list.unmount()
+    })
+
+    it.each([
+        ['without moving', []],
+        ['that barely moved', [205]],
+    ])('clicks an item on a press %s', (_name, path) => {
+        const { list, link, onClick } = mountWithLink()
+        const click = press(link, ...path)
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+        expect(click.defaultPrevented).toBe(false)
+        list.unmount()
+    })
+
+    it('does not switch as-indicator after a drag back to where it started', () => {
+        const { list, link } = mountWithLink({ asIndicator: true })
+        press(link, 100, 200)
+
+        expect(list.emitted('switch')).toBeUndefined()
+        list.unmount()
+    })
+
+    it('clicks an item when dragging is disabled', () => {
+        const { list, link, onClick } = mountWithLink({ hasDrag: false })
+        press(link, 100)
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+        list.unmount()
+    })
+
+    it('clicks an item on the next press after a drag', () => {
+        const { list, link, onClick } = mountWithLink()
+        press(link, 100)
+        press(link)
+
+        expect(onClick).toHaveBeenCalledTimes(1)
+        list.unmount()
+    })
+
+    it('keeps keyboard clicks after a drag released outside', () => {
+        const { list, link, onClick } = mountWithLink()
+        link.element.dispatchEvent(
+            new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 200 }),
+        )
+        window.dispatchEvent(new MouseEvent('mousemove', { clientX: 100 }))
+        window.dispatchEvent(new MouseEvent('mouseup', { clientX: 100 }))
+        // Enter on a focused link fires a click whose detail is 0
+        ;(link.element as HTMLElement).click()
+
+        expect(onClick).toHaveBeenCalledTimes(1)
         list.unmount()
     })
 })
