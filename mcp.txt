@@ -2093,7 +2093,7 @@ A simple tag input field that can have autocomplete functionality
 | removeTag | `index: Number, event?: Event` | String\|Object | Remove tag at specific index |
 | removeLastTag | — | void | Remove the last tag |
 
-### BThemeSwitch
+### BThemeSwitcher
 Let users choose a light, dark or custom theme, or the one of their system
 
 #### Props
@@ -2102,7 +2102,7 @@ Let users choose a light, dark or custom theme, or the one of their system
 | v-model | String | A name in `themes`, or `system` | — | Selected theme, optional. Without it, the component manages the choice itself. When the page loads, a stored choice wins over this value. |
 | storage-key | String | — | `theme` | Key in `localStorage` that holds the choice. The system theme is not stored: choosing it removes the key. An empty string turns storage off. |
 | label | String | — | `Color theme` | Accessible name of the control. The `toggle` and `swap` variants use the label of their second theme instead. |
-| themes | Array\<String \| Object\> | — | `['light', 'dark', 'system']` | Themes to choose from, at least two. An item is a name, or an object with a `value` and optionally a `label`, `icon` and `iconPack`. The name is the value of `data-theme`, except for `system`, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set `defaultThemeSwitchThemes` in the constructor options to change the default for your whole app. |
+| themes | Array\<String \| Object\> | — | `['light', 'dark', 'system']` | Themes to choose from, at least two. An item is a name, or an object with a `value` and optionally a `label`, `icon` and `iconPack`. The name is the value of `data-theme`, except for `system`, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set `defaultThemeSwitcherThemes` in the constructor options to change the default for your whole app. |
 | variant | String | `icons`, `dropdown`, `buttons`, `radio`, `toggle`, `swap` | `icons` | Look of the control. `toggle` and `swap` switch between the first two themes other than `system`. |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
 | position | String | Same as `position` of `Dropdown` | Bottom right | Position of the menu of the `dropdown` variant |
@@ -2114,7 +2114,7 @@ Let users choose a light, dark or custom theme, or the one of their system
 | Event | Parameters | Description |
 |---|---|---|
 | change | `value: string` | Triggers when the user picks a theme |
-| update:modelValue | `value: string` | Triggers whenever the choice changes, also when a stored choice is restored or another switch is used |
+| update:modelValue | `value: string` | Triggers whenever the choice changes, also when a stored choice is restored or another switcher is used |
 
 #### Slots
 | Slot | Props | Description |

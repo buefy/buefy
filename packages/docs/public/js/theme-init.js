@@ -15,13 +15,13 @@
  * which both Bulma and src/assets/scss/_tokens.scss use. Without a stored theme the
  * attribute stays unset, and the CSS follows the operating system.
  *
- * After that, the BThemeSwitch in src/components/ThemeSwitcher.vue takes over. This
+ * After that, the BThemeSwitcher in src/components/ThemeSwitcher.vue takes over. This
  * script is intentionally kept dependency-free and minimal — its only job is to set
  * the attribute as early as possible.
  *
  * Maintenance notes
  * -----------------
- * - localStorage key:  "theme"  (the default of BThemeSwitch)
+ * - localStorage key:  "theme"  (the default of BThemeSwitcher)
  * - Attribute name:    "data-theme"  (must match _tokens.scss selectors)
  * - Valid values:      must match siteThemes in useTheme.ts, except "system"
  */

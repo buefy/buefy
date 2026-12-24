@@ -1501,90 +1501,84 @@
         "code": "<template>\n    <section>\n        <b-field label=\"Tags with 3 characters\">\n            <b-taginput v-model=\"tags\" :before-adding=\"beforeAdding\"> </b-taginput>\n        </b-field>\n    </section>\n</template>\n\n<script lang=\"ts\">\nimport { defineComponent } from 'vue'\nimport { BField, BTaginput } from 'buefy'\n\nexport default defineComponent({\n    components: {\n        BField,\n        BTaginput,\n    },\n    data() {\n        return {\n            tags: ['123', '456', '789'],\n        }\n    },\n    methods: {\n        beforeAdding(tag: string) {\n            return tag.length === 3\n        },\n    },\n})\n</script>\n"
       }
     ],
-    "BThemeSwitch": [
+    "BThemeSwitcher": [
       {
         "id": "simple",
         "title": null,
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExSimple.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExSimple.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "dropdown",
         "title": "Dropdown",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExDropdown.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"dropdown\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExDropdown.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"dropdown\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "buttons",
         "title": "Buttons",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExButtons.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"buttons\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExButtons.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"buttons\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "radio",
         "title": "Radio",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExRadio.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"radio\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExRadio.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"radio\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "toggle",
         "title": "Toggle",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExToggle.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"toggle\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExToggle.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"toggle\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "swap",
         "title": "Swap",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExSwap.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"swap\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExSwap.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"swap\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "model",
         "title": "With v-model",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExModel.vue",
-        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch v-model=\"theme\" />\n        </b-field>\n        <p>\n            Selected: <strong>{{ theme }}</strong>\n        </p>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BThemeSwitch } from 'buefy'\n\nconst theme = ref('system')\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExModel.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switcher v-model=\"theme\" />\n        </b-field>\n        <p>\n            Selected: <strong>{{ theme }}</strong>\n        </p>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BThemeSwitcher } from 'buefy'\n\nconst theme = ref('system')\n</script>\n"
       },
       {
         "id": "sizes",
         "title": "Sizes and types",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExSizes.vue",
-        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch size=\"is-small\" type=\"is-link\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch />\n        </b-field>\n        <b-field>\n            <b-theme-switch size=\"is-medium\" type=\"is-info\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch size=\"is-large\" type=\"is-success\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"buttons\" size=\"is-small\" type=\"is-info\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"toggle\" size=\"is-medium\" type=\"is-success\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch disabled />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExSizes.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switcher size=\"is-small\" type=\"is-link\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher />\n        </b-field>\n        <b-field>\n            <b-theme-switcher size=\"is-medium\" type=\"is-info\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher size=\"is-large\" type=\"is-success\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher variant=\"buttons\" size=\"is-small\" type=\"is-info\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher variant=\"toggle\" size=\"is-medium\" type=\"is-success\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher disabled />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitcher } from 'buefy'\n</script>\n"
       },
       {
         "id": "custom",
         "title": "Custom labels and icons",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExCustom.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"buttons\" label=\"Tema\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    { value: 'light', label: 'Claro', icon: 'lightbulb-on' },\n    { value: 'dark', label: 'Oscuro', icon: 'weather-night' },\n    { value: 'system', label: 'Igual que el sistema', icon: 'laptop' },\n]\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExCustom.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"buttons\" label=\"Tema\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n\nconst themes = [\n    { value: 'light', label: 'Claro', icon: 'lightbulb-on' },\n    { value: 'dark', label: 'Oscuro', icon: 'weather-night' },\n    { value: 'system', label: 'Igual que el sistema', icon: 'laptop' },\n]\n</script>\n"
       },
       {
         "id": "icon-pack",
         "title": "Icons of another pack",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExIconPack.vue",
-        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"buttons\" icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitch } from 'buefy'\n\nconst themes = [\n    { value: 'light', icon: 'sun' },\n    { value: 'dark', icon: 'moon' },\n    { value: 'ocean', label: 'Ocean', icon: 'water' },\n    // A single icon can come from another pack\n    { value: 'night', label: 'Night', icon: 'star', iconPack: 'far' },\n    { value: 'system', icon: 'desktop' },\n]\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExIconPack.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switcher icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n        <b-field>\n            <b-theme-switcher variant=\"buttons\" icon-pack=\"fas\" :themes=\"themes\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitcher } from 'buefy'\n\nconst themes = [\n    { value: 'light', icon: 'sun' },\n    { value: 'dark', icon: 'moon' },\n    { value: 'ocean', label: 'Ocean', icon: 'water' },\n    // A single icon can come from another pack\n    { value: 'night', label: 'Night', icon: 'star', iconPack: 'far' },\n    { value: 'system', icon: 'desktop' },\n]\n</script>\n"
       },
       {
         "id": "icon-slot",
         "title": "Icon slot",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExIconSlot.vue",
-        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switch :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switch>\n        </b-field>\n        <b-field>\n            <b-theme-switch variant=\"dropdown\" :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switch>\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitch } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean' },\n    { value: 'night', label: 'Night' },\n    'system',\n]\n\nconst colors: Record<string, string> = {\n    light: '#fff',\n    dark: '#14161a',\n    ocean: '#086391',\n    night: '#e68ae6',\n    system: 'linear-gradient(135deg, #fff 50%, #14161a 50%)',\n}\n\nconst swatch = {\n    flex: 'none',\n    width: '1em',\n    height: '1em',\n    border: '1px solid #888',\n    borderRadius: '50%',\n}\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExIconSlot.vue",
+        "code": "<template>\n    <section>\n        <b-field>\n            <b-theme-switcher :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switcher>\n        </b-field>\n        <b-field>\n            <b-theme-switcher variant=\"dropdown\" :themes=\"themes\">\n                <template #icon=\"{ value }\">\n                    <span :style=\"{ ...swatch, background: colors[value] }\" />\n                </template>\n            </b-theme-switcher>\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BField, BThemeSwitcher } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean' },\n    { value: 'night', label: 'Night' },\n    'system',\n]\n\nconst colors: Record<string, string> = {\n    light: '#fff',\n    dark: '#14161a',\n    ocean: '#086391',\n    night: '#e68ae6',\n    system: 'linear-gradient(135deg, #fff 50%, #14161a 50%)',\n}\n\nconst swatch = {\n    flex: 'none',\n    width: '1em',\n    height: '1em',\n    border: '1px solid #888',\n    borderRadius: '50%',\n}\n</script>\n"
       },
       {
         "id": "themes",
         "title": "Your own themes",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExThemes.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch variant=\"dropdown\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitch } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean', icon: 'waves' },\n    { value: 'night', label: 'Night', icon: 'star' },\n    'system',\n]\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExThemes.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher variant=\"dropdown\" :themes=\"themes\" />\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BThemeSwitcher } from 'buefy'\n\nconst themes = [\n    'light',\n    'dark',\n    { value: 'ocean', label: 'Ocean', icon: 'waves' },\n    { value: 'night', label: 'Night', icon: 'star' },\n    'system',\n]\n</script>\n"
       },
       {
         "id": "slot",
         "title": "Your own control",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExSlot.vue",
-        "code": "<template>\n    <section>\n        <b-theme-switch v-slot=\"{ theme, setTheme, themes }\" label=\"Select a theme\">\n            <b-select\n                :model-value=\"theme\"\n                aria-label=\"Theme\"\n                icon=\"palette\"\n                @update:model-value=\"setTheme\">\n                <option v-for=\"{ value, label } in themes\" :key=\"value\" :value=\"value\">\n                    {{ label }}\n                </option>\n            </b-select>\n        </b-theme-switch>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BSelect, BThemeSwitch } from 'buefy'\n</script>\n"
-      },
-      {
-        "id": "navbar",
-        "title": "Navbar",
-        "file": "packages/docs/src/pages/components/themeswitch/examples/ExNavbar.vue",
-        "code": "<template>\n    <section>\n        <b-navbar>\n            <template #brand>\n                <b-navbar-item href=\"#navbar\"> My app </b-navbar-item>\n            </template>\n            <template #start>\n                <b-navbar-item href=\"#navbar\"> Home </b-navbar-item>\n                <b-navbar-item href=\"#navbar\"> Documentation </b-navbar-item>\n            </template>\n            <template #end>\n                <div class=\"navbar-item\">\n                    <b-theme-switch variant=\"dropdown\" position=\"is-bottom-left\" />\n                </div>\n            </template>\n        </b-navbar>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BNavbar, BNavbarItem, BThemeSwitch } from 'buefy'\n</script>\n"
+        "file": "packages/docs/src/pages/components/themeswitcher/examples/ExSlot.vue",
+        "code": "<template>\n    <section>\n        <b-theme-switcher v-slot=\"{ theme, setTheme, themes }\" label=\"Select a theme\">\n            <b-select\n                :model-value=\"theme\"\n                aria-label=\"Theme\"\n                icon=\"palette\"\n                @update:model-value=\"setTheme\">\n                <option v-for=\"{ value, label } in themes\" :key=\"value\" :value=\"value\">\n                    {{ label }}\n                </option>\n            </b-select>\n        </b-theme-switcher>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BSelect, BThemeSwitcher } from 'buefy'\n</script>\n"
       }
     ],
     "BTimepicker": [

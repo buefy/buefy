@@ -127,18 +127,18 @@ export type CssIconAlias = {
 export type IconAlias = SvgIconAlias | ComponentIconAlias | CssIconAlias
 
 /*
- * A theme that `ThemeSwitch` offers.
+ * A theme that `ThemeSwitcher` offers.
  *
  * @public
  */
-export interface ThemeSwitchTheme {
+export interface ThemeSwitcherTheme {
     /* Value of `data-theme`, or "system" to follow the operating system. */
     value: string
     /* Name shown to the user. The built-in themes have one, others show `value`. */
     label?: string
     /* Icon name in `iconPack`. Without it, the theme shows its icon alias. */
     icon?: string
-    /* Icon pack of `icon`. The `iconPack` prop of `ThemeSwitch` by default. */
+    /* Icon pack of `icon`. The `iconPack` prop of `ThemeSwitcher` by default. */
     iconPack?: string
 }
 
@@ -394,31 +394,31 @@ export interface BuefyConfig {
      */
     defaultPaginationAriaPreviousLabel?: string | null
     /*
-     * Default accessible name of `ThemeSwitch`.
+     * Default accessible name of `ThemeSwitcher`.
      * "Color theme" by default.
      */
-    defaultThemeSwitchLabel: string
+    defaultThemeSwitcherLabel: string
     /*
-     * Default accessible name of the light option on `ThemeSwitch`.
+     * Default accessible name of the light option on `ThemeSwitcher`.
      * "Light theme" by default.
      */
-    defaultThemeSwitchLightLabel: string
+    defaultThemeSwitcherLightLabel: string
     /*
-     * Default accessible name of the dark option on `ThemeSwitch`.
+     * Default accessible name of the dark option on `ThemeSwitcher`.
      * "Dark theme" by default.
      */
-    defaultThemeSwitchDarkLabel: string
+    defaultThemeSwitcherDarkLabel: string
     /*
-     * Default accessible name of the option on `ThemeSwitch` that follows the
+     * Default accessible name of the option on `ThemeSwitcher` that follows the
      * operating system.
      * "Match system theme" by default.
      */
-    defaultThemeSwitchSystemLabel: string
+    defaultThemeSwitcherSystemLabel: string
     /*
-     * Default themes of `ThemeSwitch`: names, or objects with a label and an icon.
+     * Default themes of `ThemeSwitcher`: names, or objects with a label and an icon.
      * `['light', 'dark', 'system']` by default.
      */
-    defaultThemeSwitchThemes: (string | ThemeSwitchTheme)[]
+    defaultThemeSwitcherThemes: (string | ThemeSwitcherTheme)[]
     /*
      * Default color formatter.
      * Default function that the `colorFormatter` prop of `Colorpicker` calls.
@@ -717,11 +717,11 @@ let config: BuefyConfig = {
     defaultPaginationAriaLabel: null,
     defaultPaginationAriaNextLabel: null,
     defaultPaginationAriaPreviousLabel: null,
-    defaultThemeSwitchLabel: 'Color theme',
-    defaultThemeSwitchLightLabel: 'Light theme',
-    defaultThemeSwitchDarkLabel: 'Dark theme',
-    defaultThemeSwitchSystemLabel: 'Match system theme',
-    defaultThemeSwitchThemes: ['light', 'dark', 'system'],
+    defaultThemeSwitcherLabel: 'Color theme',
+    defaultThemeSwitcherLightLabel: 'Light theme',
+    defaultThemeSwitcherDarkLabel: 'Dark theme',
+    defaultThemeSwitcherSystemLabel: 'Match system theme',
+    defaultThemeSwitcherThemes: ['light', 'dark', 'system'],
     defaultColorFormatter: null,
     defaultColorParser: null,
     defaultModalCanCancel: ['escape', 'x', 'outside', 'button'],

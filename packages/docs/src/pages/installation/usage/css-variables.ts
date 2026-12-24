@@ -232,23 +232,6 @@ export const darkModeExample = `
   --bulma-border-hover: #b5b5b5;
 }`
 
-export const jsToggle = `
-// JavaScript to toggle dark mode
-function toggleDarkMode() {
-  const html = document.documentElement;
-  const currentTheme = html.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  
-  html.setAttribute('data-theme', newTheme);
-  localStorage.setItem('theme', newTheme);
-}
-
-// Apply saved theme on page load
-document.addEventListener('DOMContentLoaded', () => {
-  const savedTheme = localStorage.getItem('theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-});`
-
 export const vueUsage = `
 import { createApp } from 'vue'
 import Buefy from 'buefy'
