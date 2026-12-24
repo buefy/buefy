@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -132,5 +132,95 @@ describe('BTooltip timers (#4404)', () => {
         } finally {
             vi.useRealTimers()
         }
+    })
+})
+
+// Regressions for #3972: tooltips appended to the body kept the place their trigger
+// had before a container was scrolled, and those out of view made the page taller
+describe('BTooltip appended to the body in a scrolling container', () => {
+    let notify: (isIntersecting: boolean) => void
+    const observe = vi.fn()
+    const disconnect = vi.fn()
+    let top = 100
+    let container: HTMLElement
+    let wrapper: VueWrapper<InstanceType<typeof BTooltip>>
+
+    const mountTooltip = (props: Record<string, unknown> = {}) => {
+        wrapper = shallowMount(BTooltip, {
+            attachTo: container,
+            props: { label: 'Tip', appendToBody: true, always: true, ...props },
+        })
+        const trigger = wrapper.find('.tooltip-trigger').element
+        trigger.getBoundingClientRect = () => ({ top, left: 20 }) as DOMRect
+        wrapper.vm.updateAppendToBody()
+        return wrapper.vm.$data._bodyEl!
+    }
+
+    beforeEach(() => {
+        top = 100
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+                    notify = (isIntersecting) => callback([{ isIntersecting }])
+                }
+                observe = observe
+                disconnect = disconnect
+            },
+        )
+        container = document.createElement('div')
+        document.body.appendChild(container)
+    })
+
+    afterEach(() => {
+        wrapper.unmount()
+        container.remove()
+        vi.unstubAllGlobals()
+        vi.clearAllMocks()
+    })
+
+    it('is hidden while its trigger is scrolled out of view', () => {
+        const bodyEl = mountTooltip()
+        expect(observe).toHaveBeenCalledWith(wrapper.find('.tooltip-trigger').element)
+
+        notify(false)
+        expect(bodyEl.style.display).toBe('none')
+
+        top = 60
+        notify(true)
+        expect(bodyEl.style.display).toBe('')
+        expect(bodyEl.style.top).toBe('60px')
+    })
+
+    it('follows its trigger when the container scrolls', () => {
+        const bodyEl = mountTooltip()
+        expect(bodyEl.style.top).toBe('100px')
+
+        top = 40
+        container.dispatchEvent(new Event('scroll'))
+        expect(bodyEl.style.top).toBe('40px')
+    })
+
+    it('ignores scrolling elsewhere, and while it is closed', async () => {
+        const bodyEl = mountTooltip()
+        const other = document.body.appendChild(document.createElement('div'))
+        top = 40
+        other.dispatchEvent(new Event('scroll'))
+        other.remove()
+        expect(bodyEl.style.top).toBe('100px')
+
+        await wrapper.setProps({ always: false })
+        container.dispatchEvent(new Event('scroll'))
+        expect(bodyEl.style.top).toBe('100px')
+    })
+
+    it('stops observing when append-to-body is turned off', async () => {
+        const remove = vi.spyOn(window, 'removeEventListener')
+        mountTooltip()
+        await wrapper.setProps({ appendToBody: false })
+
+        expect(disconnect).toHaveBeenCalledTimes(1)
+        expect(remove).toHaveBeenCalledWith('scroll', expect.any(Function), true)
+        remove.mockRestore()
     })
 })
