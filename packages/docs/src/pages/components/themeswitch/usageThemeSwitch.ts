@@ -1,5 +1,28 @@
 // Kept in a separate file, so that Vite doesn't compile the code as project source
 
+import siteThemesScss from '@/assets/scss/_themes.scss?raw'
+
+export const appWide = `
+import Buefy from 'buefy'
+
+app.use(Buefy, {
+    defaultIconPack: 'fas',
+    // The themes of every switch that has no themes prop
+    defaultThemeSwitchThemes: [
+        { value: 'light', icon: 'sun' },
+        { value: 'dark', icon: 'moon' },
+        { value: 'ocean', label: 'Ocean', icon: 'water' },
+        { value: 'system', icon: 'desktop' },
+    ],
+    iconAliases: {
+        // The caret of the dropdown variant
+        menuDown: { type: 'css', pack: 'fas', icon: 'angle-down' },
+        // Themes that have no icon of their own
+        themeCustom: { type: 'css', pack: 'fas', icon: 'palette' },
+    },
+})
+`
+
 export const headScript = `
 <script>
     try {
@@ -31,43 +54,8 @@ export const ownCss = `
 }
 `
 
-export const themeSass = `
-@use "bulma/sass/utilities/css-variables" as cv;
-@use "bulma/sass/themes/light";
-@use "bulma/sass/themes/dark";
-
-@include cv.bulma-theme("ocean") {
-    @include light.light-theme;
-    @include cv.register-vars(
-        (
-            "scheme-h": 200,
-            "scheme-s": 60%,
-            "text-h": 200deg,
-            "text-s": 40%,
-            "primary-h": 200deg,
-            "primary-s": 90%,
-            "primary-l": 30%,
-            "primary-invert-l": 100%,
-        )
-    );
-}
-
-@include cv.bulma-theme("night") {
-    @include dark.dark-theme;
-    @include cv.register-vars(
-        (
-            "scheme-h": 270,
-            "scheme-s": 40%,
-            "text-h": 270deg,
-            "text-s": 30%,
-            "primary-h": 300deg,
-            "primary-s": 80%,
-            "primary-l": 75%,
-            "primary-invert-l": 10%,
-        )
-    );
-}
-`
+// Without the comments for this website
+export const themeSass = siteThemesScss.replace(/^(\/\/.*\n)+/, '')
 
 export const themeCss = `
 /* A light theme */

@@ -83,7 +83,10 @@ afterEach(() => {
 
 describe('BThemeSwitch', () => {
     it('render correctly', async () => {
-        const wrapper = shallowMount(ThemeSwitch)
+        // The icons are part of the snapshot
+        const wrapper = shallowMount(ThemeSwitch, {
+            global: { stubs: { ThemeSwitchIcon: false } },
+        })
         await nextTick()
         expect(wrapper.vm.$options.name).toBe('BThemeSwitch')
         expect(wrapper.html()).toMatchSnapshot()
@@ -299,17 +302,17 @@ describe('BThemeSwitch', () => {
             const original = config.defaultThemeSwitchDarkLabel
             // `config` of the freshly loaded component, not the imported one
             return import('../../utils/config').then(({ default: fresh }) => {
-                fresh.defaultThemeSwitchDarkLabel = 'Dunkel'
+                fresh.defaultThemeSwitchDarkLabel = 'Oscuro'
                 const wrapper = mount(ThemeSwitch, {
                     props: {
-                        label: 'Farbschema',
-                        themes: [{ value: 'light', label: 'Hell' }, 'dark', 'system'],
+                        label: 'Tema de color',
+                        themes: [{ value: 'light', label: 'Claro' }, 'dark', 'system'],
                     },
                 })
-                expect(wrapper.attributes('aria-label')).toBe('Farbschema')
+                expect(wrapper.attributes('aria-label')).toBe('Tema de color')
                 expect(inputs(wrapper).map((input) => input.attributes('aria-label'))).toEqual([
-                    'Hell',
-                    'Dunkel',
+                    'Claro',
+                    'Oscuro',
                     'Match system theme',
                 ])
                 expect(config.defaultThemeSwitchDarkLabel).toBe(original)
@@ -356,6 +359,96 @@ describe('BThemeSwitch', () => {
         expect(icons.map((icon) => icon.find('svg').exists())).toEqual([true, false, true])
         expect(icons[1].get('i').classes()).toEqual(['fas', 'fa-moon'])
         expect(wrapper.classes()).toContain('is-large')
+    })
+
+    describe('icons of another pack', () => {
+        const variants = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
+        const themes = ['light', 'dark', 'ocean', 'system']
+        const freshConfig = async () => (await import('../../utils/config')).default
+
+        it.each(variants)('%s shows icon aliases of a pack', async (variant) => {
+            const fresh = await freshConfig()
+            const css = (icon: string) => ({ type: 'css', pack: 'fas', icon }) as const
+            fresh.iconAliases = {
+                themeLight: css('sun'),
+                themeDark: css('moon'),
+                themeSystem: css('desktop'),
+                themeCustom: css('palette'),
+                menuDown: css('angle-down'),
+            }
+            const wrapper = mount(ThemeSwitch, { props: { variant, themes } })
+            await nextTick()
+            expect(wrapper.find('svg').exists()).toBe(false)
+            const shownIcons = wrapper.findAll('.icon > i').map((icon) => icon.classes())
+            const all = ['sun', 'moon', 'palette', 'desktop'].map((icon) => ['fas', `fa-${icon}`])
+            expect(shownIcons).toEqual(
+                {
+                    icons: all,
+                    toggle: all.slice(0, 2),
+                    swap: all.slice(0, 1),
+                    buttons: all,
+                    radio: all,
+                    dropdown: [all[3], ['fas', 'fa-angle-down'], ...all],
+                }[variant],
+            )
+        })
+
+        it.each(variants)('%s shows the icon slot instead, for every theme', async (variant) => {
+            const wrapper = mount(ThemeSwitch, {
+                props: { variant, themes: ['light', { value: 'ocean', label: 'Ocean' }, 'system'] },
+                slots: {
+                    icon: `<template #icon="{ value, label }"><b>{{ value }}:{{ label }}</b></template>`,
+                },
+            })
+            await nextTick()
+            const own = wrapper.findAll('.icon').filter((icon) => icon.find('b').exists())
+            const all = ['light:Light theme', 'ocean:Ocean', 'system:Match system theme']
+            expect(own.map((icon) => icon.text())).toEqual(
+                {
+                    icons: all,
+                    toggle: all.slice(0, 2),
+                    swap: all.slice(0, 1),
+                    buttons: all,
+                    radio: all,
+                    dropdown: [all[2], ...all],
+                }[variant],
+            )
+            // In the box of an icon, and not read out next to the label
+            expect(own.every((icon) => icon.classes('is-small'))).toBe(true)
+            expect(own.every((icon) => icon.attributes('aria-hidden') === 'true')).toBe(true)
+            // Only the caret of the dropdown is left
+            expect(wrapper.findAll('svg')).toHaveLength(variant === 'dropdown' ? 1 : 0)
+            expect(wrapper.findAll('.b-theme-switch-icon')).toHaveLength(
+                variant === 'icons' ? 3 : 0,
+            )
+        })
+
+        it('takes the themes of the whole app from the config', async () => {
+            const fresh = await freshConfig()
+            fresh.defaultIconPack = 'fas'
+            fresh.defaultThemeSwitchThemes = [
+                'light',
+                { value: 'ocean', label: 'Ocean', icon: 'water' },
+                { value: 'night', label: 'Night', icon: 'star', iconPack: 'mdi' },
+            ]
+            const wrapper = mount(ThemeSwitch)
+            await nextTick()
+            expect(inputs(wrapper).map((input) => input.attributes('aria-label'))).toEqual([
+                'Light theme',
+                'Ocean',
+                'Night',
+            ])
+            expect(wrapper.findAll('.icon > i').map((icon) => icon.classes())).toEqual([
+                ['fas', 'fa-water'],
+                ['mdi', 'mdi-star'],
+            ])
+            await choose(wrapper, 'night')
+            expect(shown()).toBe('night')
+            // The prop still wins
+            const other = mount(ThemeSwitch, { props: { themes: ['dark', 'system'] } })
+            expect(inputs(other).map((input) => input.element.value)).toEqual(['dark', 'system'])
+            expect(config.defaultThemeSwitchThemes).toEqual(['light', 'dark', 'system'])
+        })
     })
 
     describe('custom themes', () => {
@@ -539,6 +632,30 @@ describe('BThemeSwitch', () => {
             wrapper.unmount()
             expect(osListeners.size).toBe(0)
         })
+
+        it.each(['toggle', 'swap', 'radio'] as const)(
+            '%s works in a browser without matchMedia',
+            async (variant) => {
+                vi.stubGlobal('matchMedia', undefined)
+                const wrapper = await mountVariant(variant, { themes: ['light', 'dark'] })
+                // Nothing tells what the system uses, so light is shown
+                const control = wrapper.get('input, button')
+                expect(
+                    variant === 'swap'
+                        ? control.attributes('aria-pressed')
+                        : String((control.element as HTMLInputElement).checked),
+                ).toBe(variant === 'radio' ? 'true' : 'false')
+                expect(shown()).toBeNull()
+                await (variant === 'swap'
+                    ? control.trigger('click')
+                    : variant === 'toggle'
+                      ? control.setValue(true)
+                      : choose(wrapper, 'dark'))
+                expect(shown()).toBe('dark')
+                expect(stored.get('theme')).toBe('dark')
+                expect(() => wrapper.unmount()).not.toThrow()
+            },
+        )
 
         it('toggle can use the system theme if there is no other', async () => {
             const wrapper = await mountVariant('toggle', { themes: ['system', 'ocean'] })

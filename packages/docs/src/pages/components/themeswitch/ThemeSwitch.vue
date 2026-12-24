@@ -14,18 +14,10 @@
                 <code>localStorage</code>.
             </p>
             <b-message type="is-info">
-                The examples control this website: if you choose light, dark or system here, that is
-                remembered as its theme.
+                The examples control this website: your choice here is remembered as its theme, like
+                in the navbar.
             </b-message>
         </div>
-
-        <!-- Learns about every choice in the examples, and tells them about the navbar's -->
-        <b-theme-switch
-            v-show="false"
-            :model-value="preference"
-            @update:model-value="followExample">
-            <template #default />
-        </b-theme-switch>
 
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
@@ -77,11 +69,46 @@
             </p>
         </Example>
 
+        <Example
+            :component="ExIconPack"
+            :code="ExIconPackCode"
+            title="Icons of another pack"
+            vertical>
+            <p>
+                The icons in <code>themes</code> come from your default icon pack, or from the one
+                in <code>icon-pack</code>. This works with Font Awesome, with a
+                <router-link to="/documentation/icon">custom icon pack</router-link>, and with a
+                default icon component. The example uses Font Awesome.
+            </p>
+        </Example>
+
+        <div class="content">
+            <p>
+                To set this up once for your whole app, use the
+                <router-link to="/documentation/constructor-options"
+                    >constructor options</router-link
+                >. <code>defaultThemeSwitchThemes</code> is the default of <code>themes</code>, so
+                it also holds the labels and icons of your own themes. The remaining icons are
+                <router-link to="/documentation/icon">icon aliases</router-link>:
+                <code>menuDown</code> is the caret of the dropdown, and <code>themeLight</code>,
+                <code>themeDark</code>, <code>themeSystem</code> and <code>themeCustom</code> are
+                the icons of themes without an <code>icon</code>.
+            </p>
+        </div>
+        <CodeView :code="preformat(appWide)" lang="javascript" expanded />
+
+        <Example :component="ExIconSlot" :code="ExIconSlotCode" title="Icon slot" vertical>
+            <p>
+                Use the <code>icon</code> slot to show anything else as the icon of a theme, in
+                every variant: an icon component, an image, or a color of the theme. The slot is
+                hidden from screen readers, because the theme already has a label.
+            </p>
+        </Example>
+
         <Example :component="ExThemes" :code="ExThemesCode" title="Your own themes" vertical>
             <p>
                 Add the names of your own Bulma themes to <code>themes</code>. Buefy doesn't include
-                any: Ocean and Night are examples, and this website drops them when you leave the
-                page. The code that creates them is below.
+                any: Ocean and Night belong to this website. The code that creates them is below.
             </p>
         </Example>
 
@@ -162,18 +189,17 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BMessage, BThemeSwitch } from 'buefy'
+import { BMessage } from 'buefy'
 
 import { preformat, shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
-import { useTheme, type ThemePreference } from '@/composables/useTheme'
 
 import api from './api/themeswitch'
 import variables from './variables/themeswitch'
-import { headScript, ownCss, themeCss, themeSass } from './usageThemeSwitch'
+import { appWide, headScript, ownCss, themeCss, themeSass } from './usageThemeSwitch'
 
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'
@@ -202,6 +228,12 @@ import ExSizesCode from './examples/ExSizes.vue?raw'
 import ExCustom from './examples/ExCustom.vue'
 import ExCustomCode from './examples/ExCustom.vue?raw'
 
+import ExIconPack from './examples/ExIconPack.vue'
+import ExIconPackCode from './examples/ExIconPack.vue?raw'
+
+import ExIconSlot from './examples/ExIconSlot.vue'
+import ExIconSlotCode from './examples/ExIconSlot.vue?raw'
+
 import ExThemes from './examples/ExThemes.vue'
 import ExThemesCode from './examples/ExThemes.vue?raw'
 
@@ -212,16 +244,16 @@ import ExNavbar from './examples/ExNavbar.vue'
 import ExNavbarCode from './examples/ExNavbar.vue?raw'
 
 export default defineComponent({
-    components: { ApiView, BMessage, BThemeSwitch, CodeView, Example, VariablesView },
+    components: { ApiView, BMessage, CodeView, Example, VariablesView },
     data() {
         return {
             api,
             variables,
+            appWide,
             headScript,
             ownCss,
             themeCss,
             themeSass,
-            preference: useTheme().preference,
             ...shallowFields({
                 ExSimple,
                 ExDropdown,
@@ -232,6 +264,8 @@ export default defineComponent({
                 ExModel,
                 ExSizes,
                 ExCustom,
+                ExIconPack,
+                ExIconSlot,
                 ExThemes,
                 ExSlot,
                 ExNavbar,
@@ -245,33 +279,13 @@ export default defineComponent({
             ExModelCode,
             ExSizesCode,
             ExCustomCode,
+            ExIconPackCode,
+            ExIconSlotCode,
             ExThemesCode,
             ExSlotCode,
             ExNavbarCode,
         }
     },
-    mounted() {
-        this.keepSiteTheme()
-    },
-    beforeUnmount() {
-        // Drops the example themes
-        this.keepSiteTheme()
-    },
-    methods: {
-        preformat,
-        followExample(value: string) {
-            if (['light', 'dark', 'system'].includes(value)) {
-                useTheme().setPreference(value as ThemePreference)
-            } else {
-                // An example theme. The navbar needs to know whether it is light.
-                useTheme().isLight.value = value !== 'night'
-            }
-        },
-        // This site always sets `data-theme`, and the examples remove it for the system theme
-        keepSiteTheme() {
-            const { applyTheme, getTheme } = useTheme()
-            applyTheme(getTheme())
-        },
-    },
+    methods: { preformat },
 })
 </script>

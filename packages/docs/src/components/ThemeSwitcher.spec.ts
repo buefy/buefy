@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 
@@ -15,30 +16,27 @@ const blocked = () => {
 // jsdom has no `matchMedia`
 let system: EventTarget & { matches: boolean }
 
-function setSystemTheme(theme: 'light' | 'dark') {
-    system.matches = theme === 'dark'
-    system.dispatchEvent(new Event('change'))
-}
+const themeInit = fs.readFileSync('public/js/theme-init.js', 'utf8')
+const getShownTheme = () => document.documentElement.getAttribute('data-theme')
 
 /** Loads the site afresh, like opening a page: only what is stored carries over. */
 async function openSite() {
     vi.resetModules()
+    document.documentElement.removeAttribute('data-theme')
+    new Function(themeInit)()
+    const themeBeforeVue = getShownTheme()
     const { default: ThemeSwitcher } = await import('./ThemeSwitcher.vue')
-    const { useTheme } = await import('@/composables/useTheme')
+    const { siteThemes, useTheme } = await import('@/composables/useTheme')
     const wrapper = mount(ThemeSwitcher, { attachTo: document.body })
-    const get = (label: string) => wrapper.get<HTMLButtonElement>(`[aria-label="${label}"]`)
+    await wrapper.vm.$nextTick()
     return {
         wrapper,
-        light: get('Light theme'),
-        dark: get('Dark theme'),
-        system: get('Match system theme'),
+        themeBeforeVue,
+        names: siteThemes.map((theme) => (typeof theme === 'string' ? theme : theme.value)),
         isLight: useTheme().isLight,
-        getChecked: () =>
-            wrapper.findAll('[aria-checked="true"]').map((button) => button.attributes('title')),
+        choose: (theme: string) => wrapper.get(`[value="${theme}"]`).setValue(),
     }
 }
-
-const getShownTheme = () => document.documentElement.getAttribute('data-theme')
 
 enableAutoUnmount(afterEach)
 
@@ -52,8 +50,8 @@ beforeAll(async () => {
 beforeEach(() => {
     stored.clear()
     system = Object.assign(new EventTarget(), { matches: false })
-    vi.stubGlobal('localStorage', storage)
     vi.stubGlobal('matchMedia', () => system)
+    vi.stubGlobal('localStorage', storage)
 })
 
 afterEach(() => {
@@ -62,143 +60,62 @@ afterEach(() => {
 })
 
 describe('ThemeSwitcher', () => {
-    it('is a named group of radio buttons', async () => {
-        const { wrapper } = await openSite()
-
-        expect(wrapper.attributes()).toMatchObject({
-            role: 'radiogroup',
-            'aria-label': 'Color theme',
-        })
-        const buttons = wrapper.findAll('button')
-        expect(buttons.map((button) => button.attributes('title'))).toEqual([
-            'Light theme',
-            'Dark theme',
-            'Match system theme',
-        ])
-        buttons.forEach((button) =>
-            expect(button.attributes()).toMatchObject({ type: 'button', role: 'radio' }),
-        )
-    })
-
     it.each([
         ['light', true],
         ['dark', false],
-    ] as const)('matches a %s system by default', async (theme, expected) => {
-        system.matches = theme === 'dark'
-        const { getChecked, isLight } = await openSite()
-
-        expect(getChecked()).toEqual(['Match system theme'])
+        ['ocean', true],
+        ['night', false],
+    ])('applies and remembers %s, also before Vue loads', async (theme, expected) => {
+        const { choose, isLight } = await openSite()
+        await choose(theme)
+        expect(getShownTheme()).toBe(theme)
         expect(isLight.value).toBe(expected)
+
+        const next = await openSite()
+        expect(next.themeBeforeVue).toBe(theme)
+        expect(getShownTheme()).toBe(theme)
+        expect(next.isLight.value).toBe(expected)
+    })
+
+    it('offers no theme that theme-init.js does not know', async () => {
+        const { names } = await openSite()
+        for (const name of names.filter((name) => name !== 'system')) {
+            stored.set('theme', name)
+            expect((await openSite()).themeBeforeVue).toBe(name)
+        }
+    })
+
+    it('follows the system by default, and again after Match system', async () => {
+        system.matches = true
+        const { choose, isLight } = await openSite()
+        expect(getShownTheme()).toBeNull()
+        expect(isLight.value).toBe(false)
+
+        await choose('ocean')
+        expect(isLight.value).toBe(true)
+        await choose('system')
+        expect(getShownTheme()).toBeNull()
         expect(stored.size).toBe(0)
-    })
+        expect(isLight.value).toBe(false)
 
-    it('uses the stored choice instead of the system theme', async () => {
-        stored.set('theme', 'light')
-        system.matches = true
-        const { getChecked, isLight } = await openSite()
-
-        expect(getChecked()).toEqual(['Light theme'])
+        system.matches = false
+        system.dispatchEvent(new Event('change'))
         expect(isLight.value).toBe(true)
     })
 
-    it('matches the system when the stored value is unknown', async () => {
-        stored.set('theme', 'system')
-        const { getChecked } = await openSite()
-
-        expect(getChecked()).toEqual(['Match system theme'])
-    })
-
-    it('stores and shows Light and Dark', async () => {
-        const { dark, light, getChecked, isLight } = await openSite()
-
-        await dark.trigger('click')
-        expect(stored.get('theme')).toBe('dark')
-        expect(getShownTheme()).toBe('dark')
-        expect(isLight.value).toBe(false)
-        expect(getChecked()).toEqual(['Dark theme'])
-
-        await light.trigger('click')
-        expect(stored.get('theme')).toBe('light')
-        expect(getShownTheme()).toBe('light')
+    it('ignores an unknown stored value', async () => {
+        stored.set('theme', 'purple')
+        const { themeBeforeVue, isLight } = await openSite()
+        expect(themeBeforeVue).toBeNull()
+        expect(getShownTheme()).toBeNull()
         expect(isLight.value).toBe(true)
-        expect(getChecked()).toEqual(['Light theme'])
-    })
-
-    it('removes the stored choice with Match system', async () => {
-        stored.set('theme', 'light')
-        system.matches = true
-        const { system: matchSystem, getChecked } = await openSite()
-
-        await matchSystem.trigger('click')
-        expect(stored.has('theme')).toBe(false)
-        expect(getShownTheme()).toBe('dark')
-        expect(getChecked()).toEqual(['Match system theme'])
-    })
-
-    it('follows the system while on Match system', async () => {
-        const { isLight } = await openSite()
-
-        setSystemTheme('dark')
-        expect(getShownTheme()).toBe('dark')
-        expect(isLight.value).toBe(false)
-
-        setSystemTheme('light')
-        expect(getShownTheme()).toBe('light')
-        expect(isLight.value).toBe(true)
-        expect(stored.size).toBe(0)
-    })
-
-    it('ignores the system on Dark', async () => {
-        system.matches = true
-        const { dark, isLight } = await openSite()
-        await dark.trigger('click')
-
-        setSystemTheme('light')
-        expect(getShownTheme()).toBe('dark')
-        expect(isLight.value).toBe(false)
     })
 
     it('works when storage is blocked', async () => {
         vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked })
-        const { dark, system: matchSystem, getChecked } = await openSite()
-        const { useTheme } = await import('@/composables/useTheme')
-        expect(getChecked()).toEqual(['Match system theme'])
-
-        await dark.trigger('click')
-        expect(getShownTheme()).toBe('dark')
-        // What the navbar of the next page applies
-        expect(useTheme().getTheme()).toBe('dark')
-
-        await matchSystem.trigger('click')
-        expect(getShownTheme()).toBe('light')
-        expect(getChecked()).toEqual(['Match system theme'])
-    })
-
-    it('moves, selects and wraps around with the arrow keys', async () => {
-        const { wrapper, light, dark, system: matchSystem, getChecked } = await openSite()
-        const tabStops = () =>
-            wrapper.findAll('[tabindex="0"]').map((button) => button.attributes('title'))
-        matchSystem.element.focus()
-
-        for (const [key, from, to] of [
-            ['ArrowRight', matchSystem, light],
-            ['ArrowDown', light, dark],
-            ['ArrowUp', dark, light],
-            ['ArrowLeft', light, matchSystem],
-        ] as const) {
-            await from.trigger('keydown', { key })
-            expect(document.activeElement).toBe(to.element)
-            expect(getChecked()).toEqual([to.attributes('title')])
-            expect(tabStops()).toEqual([to.attributes('title')])
-        }
-        expect(stored.size).toBe(0)
-    })
-
-    it('leaves other keys and browser shortcuts alone', async () => {
-        const { system: matchSystem, getChecked } = await openSite()
-
-        await matchSystem.trigger('keydown', { key: 'ArrowLeft', altKey: true })
-        await matchSystem.trigger('keydown', { key: 'Tab' })
-        expect(getChecked()).toEqual(['Match system theme'])
+        const { choose, isLight } = await openSite()
+        await choose('night')
+        expect(getShownTheme()).toBe('night')
+        expect(isLight.value).toBe(false)
     })
 })

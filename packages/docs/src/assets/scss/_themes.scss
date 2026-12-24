@@ -1,4 +1,5 @@
-// Example themes of the ThemeSwitch page. Its "Your own themes" section shows the same code.
+// The site's named themes. The ThemeSwitch page shows this code, and StackBlitz projects use it.
+// _tokens.scss holds the colors of the site itself.
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/themes/light";
 @use "bulma/sass/themes/dark";

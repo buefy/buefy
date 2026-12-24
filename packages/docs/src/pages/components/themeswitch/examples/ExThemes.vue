@@ -1,6 +1,6 @@
 <template>
     <section>
-        <b-theme-switch variant="dropdown" :themes="themes" storage-key="" />
+        <b-theme-switch variant="dropdown" :themes="themes" />
     </section>
 </template>
 

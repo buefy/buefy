@@ -15,5 +15,7 @@ export default defineConfig({
     test: {
         include: ['src/**/*.spec.ts'],
         environment: 'jsdom',
+        // Vitest empties stylesheets, but the StackBlitz projects need their source
+        css: { include: /\?raw$/ },
     },
 })

@@ -97,8 +97,8 @@
                 <tbody>
                     <tr>
                         <td><code>theme</code> (local storage)</td>
-                        <td>Remembers light or dark mode after you use the switch</td>
-                        <td>Until you clear it</td>
+                        <td>Remembers the theme that you choose</td>
+                        <td>Until you choose “Match system theme” or clear it</td>
                     </tr>
                     <tr>
                         <td><code>buefy-customizer</code> (local storage)</td>

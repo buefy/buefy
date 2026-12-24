@@ -1,5 +1,5 @@
-import { shallowMount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { mount, shallowMount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
 import BIcon from '@components/icon/Icon.vue'
 import type { ComponentIconAlias } from '@utils/config'
 import config from '@utils/config'
@@ -205,5 +205,45 @@ describe('BIcon', () => {
         // Should render SVG (from alias), not <i> (from pack)
         expect(wrapper.find('svg').exists()).toBe(true)
         expect(wrapper.find('i').exists()).toBe(false)
+    })
+
+    describe('alias for an icon of a pack (CssIconAlias)', () => {
+        const original = { ...config }
+        afterEach(() => {
+            Object.assign(config, original)
+        })
+
+        it('renders the icon of the pack, with its prefix and sizes', () => {
+            config.iconAliases = {
+                themeDark: { type: 'css', pack: 'fas', icon: 'moon' },
+                star: { type: 'css', pack: 'mdi', icon: 'star' },
+            }
+            const fa = shallowMount(BIcon, { props: { alias: 'themeDark', size: 'is-large' } })
+            expect(fa.find('svg').exists()).toBe(false)
+            expect(fa.get('i').classes()).toEqual(['fas', 'fa-moon', 'fa-2x'])
+            expect(fa.classes()).toEqual(['icon', 'is-large'])
+            const mdi = shallowMount(BIcon, { props: { alias: 'star' } })
+            expect(mdi.get('i').classes()).toEqual(['mdi', 'mdi-star', 'mdi-24px'])
+        })
+
+        it('uses a custom pack, and wins over icon and pack', () => {
+            config.customIconPacks = { xi: { iconPrefix: 'xi-', sizes: { default: 'xi-1x' } } }
+            config.iconAliases = { menuDown: { type: 'css', pack: 'xi', icon: 'down' } }
+            const wrapper = shallowMount(BIcon, {
+                props: { alias: 'menuDown', icon: 'eye', pack: 'mdi', both: true },
+            })
+            expect(wrapper.get('i').classes()).toEqual(['xi', 'xi-down', 'xi-1x'])
+        })
+
+        it('is passed to the default icon component', () => {
+            const FakeIcon = { name: 'FakeIcon', props: ['icon'], template: '<span />' }
+            config.defaultIconComponent = 'fake-icon'
+            config.iconAliases = { check: { type: 'css', pack: 'fas', icon: 'check' } }
+            const wrapper = mount(BIcon, {
+                props: { alias: 'check' },
+                global: { components: { FakeIcon } },
+            })
+            expect(wrapper.getComponent(FakeIcon).props('icon')).toEqual(['fas', 'check'])
+        })
     })
 })
