@@ -51,6 +51,14 @@ You need [Vue.js](https://vuejs.org/) **version 3.0+**. (Vue 2 is not supported)
 npm install buefy
 ```
 
+This installs `latest`, the newest release. If you prefer a release that has already proven itself in real apps, install `stable`:
+
+```bash
+npm install buefy@stable --save-exact
+```
+
+See [Latest or stable](https://buefy.org/documentation/start#latest-or-stable) for the difference.
+
 ### 2 Import and use Buefy
 
 Bundle
