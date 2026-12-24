@@ -541,7 +541,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | max-date | Date | — | — | Latest date available for selection |
 | events | Array | — | — | Dates to display indicators |
 | indicators | String | `dots`, `bars` | `dots` | Shape to use when showing event indicators |
-| focused-date | Date | — | `new Date()` | Date that should be initially focused upon |
+| focused-date | Date | — | `new Date()` | Date that should be initially focused upon when there is no value. Moved to `min-date` or `max-date` when it is outside them |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Datepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom date parser** |

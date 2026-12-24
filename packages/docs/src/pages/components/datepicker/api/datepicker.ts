@@ -62,7 +62,8 @@ export default [
             },
             {
                 name: '<code>focused-date</code>',
-                description: 'Date that should be initially focused upon',
+                description:
+                    'Date that should be initially focused upon when there is no value. Moved to <code>min-date</code> or <code>max-date</code> when it is outside them',
                 type: 'Date',
                 values: '—',
                 default: '<code>new Date()</code>',

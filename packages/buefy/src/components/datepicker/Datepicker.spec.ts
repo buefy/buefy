@@ -39,6 +39,73 @@ const defaultProps = () => ({
 })
 
 describe('BDatepicker', () => {
+    describe('month shown without a value (#4285)', () => {
+        const today = new Date(2026, 11, 24)
+        const mountPicker = (props = {}) =>
+            shallowMount(BDatepicker, { props: { dateCreator: () => new Date(today), ...props } })
+
+        it.each([
+            ['today without limits', {}, [2026, 11, 24]],
+            ['today within the limits', { minDate: new Date(2026, 0, 1) }, [2026, 11, 24]],
+            ['min-date when it is later', { minDate: new Date(2028, 2, 5) }, [2028, 2, 5]],
+            ['max-date when it is earlier', { maxDate: new Date(2026, 5, 10) }, [2026, 5, 10]],
+            [
+                'min-date when focused-date is earlier',
+                { focusedDate: new Date(2027, 0, 1), minDate: new Date(2028, 2, 5) },
+                [2028, 2, 5],
+            ],
+            [
+                'min-date for an empty range',
+                { range: true, modelValue: [], minDate: new Date(2028, 2, 5) },
+                [2028, 2, 5],
+            ],
+        ])('is %s', (_, props, [year, month, day]) => {
+            expect(mountPicker(props).vm.focusedDateData).toEqual({ year, month, day })
+        })
+
+        it('keeps showing a value outside the limits', () => {
+            const picker = mountPicker({
+                modelValue: new Date(2025, 4, 6),
+                minDate: new Date(2028, 2, 5),
+            })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2025, month: 4, day: 6 })
+        })
+
+        it('follows limits that change, unless there is a value', async () => {
+            const picker = mountPicker()
+            await picker.setProps({ minDate: new Date(2028, 2, 5) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2028, month: 2, day: 5 })
+            await picker.setProps({ minDate: null, maxDate: new Date(2027, 5, 10) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2027, month: 5, day: 10 })
+
+            await picker.setProps({ modelValue: new Date(2027, 1, 1) })
+            await picker.setProps({ minDate: new Date(2027, 3, 1) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2027, month: 1, day: 1 })
+        })
+
+        it('stays on the month the user moved to when a limit changes around it', async () => {
+            const picker = mountPicker({ minDate: new Date(2026, 0, 1) })
+            picker.vm.next()
+            await picker.setProps({ minDate: new Date(2026, 1, 1) })
+            expect(picker.vm.focusedDateData).toMatchObject({ year: 2027, month: 0 })
+        })
+
+        it('returns to min-date after clearing the value', async () => {
+            const picker = mountPicker({
+                modelValue: new Date(2029, 0, 1),
+                minDate: new Date(2028, 2, 5),
+            })
+            await picker.setProps({ modelValue: null })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2028, month: 2, day: 5 })
+        })
+
+        it('does not change the dates it is given', () => {
+            const focusedDate = new Date(2026, 11, 24)
+            mountPicker({ focusedDate, maxDate: new Date(2025, 5, 10) })
+            expect(focusedDate).toEqual(new Date(2026, 11, 24))
+        })
+    })
+
     describe('with invalid value from config config', () => {
         beforeEach(() => {
             setOptions(
