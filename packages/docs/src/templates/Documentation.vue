@@ -1,6 +1,6 @@
 <template>
     <div>
-        <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
+        <SkipLink />
         <TheNavbar />
 
         <section class="documentation">
@@ -8,7 +8,7 @@
 
             <div class="container is-fullhd docs-template-horizontal">
                 <TheSidebar v-if="!meta.hideSidebar" :data="menu" />
-                <main id="main-content" ref="main" class="docs-main" tabindex="-1">
+                <main id="main-content" class="docs-main" tabindex="-1">
                     <div class="docs-main-container">
                         <TheHeader v-bind="meta" />
 
@@ -32,6 +32,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import SkipLink from '@/components/SkipLink.vue'
 import TheHeader from '@/components/TheHeader.vue'
 import TheNavbar from '@/components/TheNavbar.vue'
 import TheFooter from '@/components/TheFooter.vue'
@@ -46,6 +47,7 @@ export default defineComponent({
     // eslint-disable-next-line vue/multi-word-component-names
     name: 'Documentation',
     components: {
+        SkipLink,
         TheHeader,
         TheNavbar,
         TheFooter,
@@ -67,9 +69,6 @@ export default defineComponent({
         setMeta(meta: Route) {
             this.meta = meta
             this.menu = menuData[this.meta.menu!]
-        },
-        skipToContent() {
-            ;(this.$refs.main as HTMLElement).focus()
         },
         scrollTo(hash: string) {
             location.href = hash

@@ -1,8 +1,9 @@
 <template>
     <section>
+        <SkipLink />
         <TheNavbar />
 
-        <main class="hero is-medium is-light">
+        <main id="main-content" class="hero is-medium is-light" tabindex="-1">
             <div class="hero-body">
                 <div class="container has-text-centered">
                     <b-icon icon="emoticon-sad" size="is-large" type="is-primary" />
@@ -24,6 +25,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { BButton, BIcon } from 'buefy'
+import SkipLink from '../components/SkipLink.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
 
@@ -32,6 +34,7 @@ export default defineComponent({
     components: {
         BButton,
         BIcon,
+        SkipLink,
         TheNavbar,
         TheFooter,
     },
