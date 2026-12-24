@@ -28,6 +28,8 @@ export default Buefy
 
 // export all components as vue plugin
 export * from './components'
+// export the props type of every component
+export type * from './components/props'
 // export programmatic component
 export { DialogProgrammatic, useDialog } from './components/dialog'
 export { LoadingProgrammatic, useLoading } from './components/loading'

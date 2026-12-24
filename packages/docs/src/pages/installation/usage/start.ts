@@ -82,6 +82,16 @@ export const importingCDNHtml = `
 </body>
 </html>`
 
+export const typescriptProps = `
+import { BTree } from 'buefy'
+import type { BTreeProps, TreeNodeData } from 'buefy'
+
+const files: TreeNodeData[] = [{ id: 1, label: 'README.md' }]
+const treeProps: BTreeProps = { data: files, selectionMode: 'multiple' }
+
+// <b-tree v-bind="treeProps" />
+`
+
 export const githubPackagesNpmrc = `
 @buefy:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT

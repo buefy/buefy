@@ -111,6 +111,21 @@
                     To include per-component styles, see the
                     <router-link to="/documentation/sass">Customization</router-link> section.
                 </b-message>
+
+                <hr />
+
+                <p :id="slugifyTitle('TypeScript')" class="title is-4">
+                    <router-link :to="`#${slugifyTitle('TypeScript')}`">#</router-link>
+                    TypeScript
+                </p>
+                <div class="content">
+                    <p>
+                        Types are included. Each component has a type for its props and events,
+                        named after the component, such as <code>BTableProps</code> or
+                        <code>BTreeProps</code>:
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptProps)" lang="typescript" expanded />
             </b-tab-item>
 
             <!-- ── Tab 2: CDN ───────────────────────────────────────────── -->
@@ -487,6 +502,7 @@ import {
     githubPackagesInstall,
     githubPackagesNpmrc,
     githubPackagesUsage,
+    typescriptProps,
     importingBundle,
     importingCDNHtml,
     importingComponentsAsVuePlugins,
@@ -524,6 +540,7 @@ export default defineComponent({
             githubPackagesNpmrc,
             githubPackagesInstall,
             githubPackagesUsage,
+            typescriptProps,
             materialIcons,
             fontAwesome6,
             stackblitzNpmExample,
