@@ -31,7 +31,12 @@
  * - Valid values:      "light" | "dark"
  */
 (function () {
-    var stored = localStorage.getItem('theme');
+    var stored = null;
+    try {
+        stored = localStorage.getItem('theme');
+    } catch (e) {
+        // The browser blocks site data: use the OS preference below
+    }
 
     // Fall back to OS/browser color-scheme preference when no stored choice exists
     if (!stored) {

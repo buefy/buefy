@@ -22,7 +22,8 @@
                 tag="a"
                 href="https://github.com/buefy/buefy"
                 target="_blank"
-                title="Github">
+                title="GitHub"
+                aria-label="Buefy on GitHub">
                 <b-icon icon="github" />
             </b-navbar-item>
 
@@ -30,11 +31,17 @@
                 tag="a"
                 href="https://discord.buefy.org/"
                 target="_blank"
-                title="Discord">
+                title="Discord"
+                aria-label="Buefy on Discord">
                 <b-icon icon="discord" />
             </b-navbar-item>
 
-            <b-navbar-item tag="a" href="https://x.com/buefycss" target="_blank" title="Twitter">
+            <b-navbar-item
+                tag="a"
+                href="https://x.com/buefycss"
+                target="_blank"
+                title="X"
+                aria-label="Buefy on X">
                 <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
             </b-navbar-item>
         </template>
@@ -117,7 +124,7 @@ export default defineComponent({
         navEl.classList.add('docs-navbar')
         window.addEventListener('scroll', this.onScroll, { passive: true })
 
-        useTheme().setTheme(useTheme().getTheme())
+        useTheme().applyTheme(useTheme().getTheme())
     },
     beforeUnmount() {
         this.$eventHub.off('navigate', this.closeMenu)

@@ -158,6 +158,11 @@
                                 Privacy Policy
                             </router-link>
                         </li>
+                        <li>
+                            <router-link to="/privacy#ad-choices" class="footer-link">
+                                Ad &amp; cookie choices
+                            </router-link>
+                        </li>
                     </ul>
                 </nav>
             </div>

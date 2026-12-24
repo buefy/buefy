@@ -31,10 +31,27 @@
 import { defineComponent } from 'vue'
 import { BButton, BDropdown, BDropdownItem, BIcon } from 'buefy'
 
+// localStorage throws when the browser blocks site data
+function readTheme() {
+    try {
+        return localStorage.getItem('theme')
+    } catch {
+        return null
+    }
+}
+
+function saveTheme(theme) {
+    try {
+        localStorage.setItem('theme', theme)
+    } catch {
+        // the theme lasts until the page is reloaded
+    }
+}
+
 export default defineComponent({
     components: { BButton, BDropdown, BDropdownItem, BIcon },
     data() {
-        const stored = localStorage.getItem('theme')
+        const stored = readTheme()
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         return {
             isDark: stored === 'dark' || (!stored && prefersDark),
@@ -43,7 +60,7 @@ export default defineComponent({
     methods: {
         onSelect(theme) {
             this.isDark = theme === 'dark'
-            localStorage.setItem('theme', theme)
+            saveTheme(theme)
             document.documentElement.setAttribute('data-theme', theme)
         },
     },

@@ -1,8 +1,8 @@
 <template>
     <section>
-        <TheNavbar :light="isLightTheme" @theme-changed="handleThemeChange" />
+        <TheNavbar />
 
-        <section class="hero is-medium is-light">
+        <main class="hero is-medium is-light">
             <div class="hero-body">
                 <div class="container has-text-centered">
                     <b-icon icon="emoticon-sad" size="is-large" type="is-primary" />
@@ -15,7 +15,7 @@
                     <b-button tag="router-link" to="/" type="is-primary"> Go to Homepage </b-button>
                 </div>
             </div>
-        </section>
+        </main>
 
         <TheFooter />
     </section>
@@ -34,25 +34,6 @@ export default defineComponent({
         BIcon,
         TheNavbar,
         TheFooter,
-    },
-    data() {
-        return {
-            isLightTheme:
-                localStorage.getItem('theme') === 'light' || localStorage.getItem('theme') === null,
-        }
-    },
-    methods: {
-        handleThemeChange(isLight: boolean) {
-            this.isLightTheme = isLight
-            const theme = isLight ? 'light' : 'dark'
-            localStorage.setItem('theme', theme)
-            document.documentElement.classList.toggle('theme-dark', !isLight)
-            document.documentElement.classList.toggle('theme-light', isLight)
-        },
-    },
-    mounted() {
-        // Apply initial theme
-        this.handleThemeChange(this.isLightTheme)
     },
 })
 </script>
