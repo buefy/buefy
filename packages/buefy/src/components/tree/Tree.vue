@@ -275,8 +275,9 @@ export default defineComponent({
             const items = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'))
             if (!items.length) return
 
-            const active = document.activeElement as HTMLElement
-            let currentIdx = items.indexOf(active)
+            // the focus can also be on the checkbox of a node
+            const active = document.activeElement?.closest<HTMLElement>('[role="treeitem"]')
+            let currentIdx = active ? items.indexOf(active) : -1
             if (currentIdx < 0) currentIdx = items.findIndex((i) => i.tabIndex === 0)
             if (currentIdx < 0) currentIdx = 0
 
@@ -307,7 +308,13 @@ export default defineComponent({
                         const keyStr = cur.getAttribute('data-node-key')
                         if (keyStr !== null) {
                             const nodeData = this.nodeDataMap[keyStr]
-                            if (nodeData) this.toggleExpand(keyStr, nodeData)
+                            if (nodeData) {
+                                // the attribute is a string, but the key can be a number
+                                this.toggleExpand(
+                                    getNodeKey(nodeData, this.resolvedFields),
+                                    nodeData,
+                                )
+                            }
                         }
                     } else if (cur.getAttribute('aria-expanded') === 'true') {
                         nextIdx = Math.min(currentIdx + 1, items.length - 1)
@@ -322,7 +329,13 @@ export default defineComponent({
                         const keyStr = cur.getAttribute('data-node-key')
                         if (keyStr !== null) {
                             const nodeData = this.nodeDataMap[keyStr]
-                            if (nodeData) this.toggleExpand(keyStr, nodeData)
+                            if (nodeData) {
+                                // the attribute is a string, but the key can be a number
+                                this.toggleExpand(
+                                    getNodeKey(nodeData, this.resolvedFields),
+                                    nodeData,
+                                )
+                            }
                         }
                     } else {
                         let parent = cur.parentElement

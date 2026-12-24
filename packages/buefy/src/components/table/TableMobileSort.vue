@@ -92,7 +92,10 @@ export default defineComponent({
             sortMultipleSelect: null as ITableColumn | null,
             sortMultipleSelectIndex: -1,
             mobileSort: this.currentSortColumn,
-            mobileSortIndex: this.columns ? this.columns.indexOf(this.currentSortColumn!) : -1,
+            // index in `sortableColumns`, like the options
+            mobileSortIndex: this.columns
+                ? this.columns.filter((column) => column.sortable).indexOf(this.currentSortColumn!)
+                : -1,
             defaultEvent: {
                 shiftKey: true,
                 altKey: true,
@@ -119,7 +122,7 @@ export default defineComponent({
         },
         sortMultipleSelectIndex(index) {
             if (index !== -1) {
-                this.sortMultipleSelect = this.columns![index]
+                this.sortMultipleSelect = this.sortableColumns![index]
             } else {
                 this.sortMultipleSelect = null
             }
@@ -131,7 +134,7 @@ export default defineComponent({
         },
         mobileSortIndex(index) {
             if (index !== -1) {
-                this.mobileSort = this.columns![index]
+                this.mobileSort = this.sortableColumns![index]
             }
             // `index` becomes -1 if `currentSortColumn` is not in `columns`
             // never resets to null but retains `mobileSort` in that case
@@ -139,9 +142,9 @@ export default defineComponent({
         currentSortColumn(column) {
             // replaces `mobileSort` whether `column` is in `columns` or not
             this.mobileSort = column
-            this.mobileSortIndex = this.columns ? this.columns.indexOf(column) : -1
+            this.mobileSortIndex = this.sortableColumns ? this.sortableColumns.indexOf(column) : -1
         },
-        columns(newColumns) {
+        sortableColumns(newColumns) {
             if (this.sortMultiple) {
                 this.sortMultipleSelectIndex = newColumns.indexOf(this.sortMultipleSelect)
             } else {
@@ -160,7 +163,7 @@ export default defineComponent({
             const remainingFields = this.sortMultipleData!.filter(
                 (data) => data.field !== this.sortMultipleSelect!.field,
             ).map((data) => data.field)
-            this.sortMultipleSelectIndex = this.columns!.findIndex((column) =>
+            this.sortMultipleSelectIndex = this.sortableColumns!.findIndex((column) =>
                 remainingFields.includes(column.field!),
             )
         },

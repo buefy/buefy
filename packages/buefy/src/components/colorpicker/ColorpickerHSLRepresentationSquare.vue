@@ -12,8 +12,10 @@
                 tabindex="0"
                 aria-label="Hue"
                 aria-valuemin="0"
+                :aria-valuenow="hue"
                 aria-valuemax="359"
-                :style="hueThumbStyle" />
+                :style="hueThumbStyle"
+                @keydown="hueKeyPress" />
         </div>
         <div
             class="colorpicker-square-slider-sl"
@@ -223,7 +225,7 @@ export default defineComponent({
                     handled = true
                     break
                 case 'PageDown':
-                    this.decreaseHue(60 + (this.hue % 60))
+                    this.decreaseHue(this.hue % 60 || 60)
                     handled = true
                     break
             }
@@ -336,7 +338,7 @@ export default defineComponent({
                 this.saturation = Math.round(Math.min(1, Math.max(0, saturation)) * 1000) / 1000
                 this.lightness = 1 - Math.round(Math.min(1, Math.max(0, lightness)) * 1000) / 1000
             } else {
-                this.hue = Math.round((angle / Math.PI) * 180 + 90) % 360
+                this.hue = Math.round((angle / Math.PI) * 180 + 90 + 360) % 360
             }
             this.emitColor()
         },

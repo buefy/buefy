@@ -53,6 +53,34 @@ describe('BTimepicker', () => {
         expect(wrapper.find('option[value="12"]').attributes().disabled).toBeUndefined()
     })
 
+    it.each([
+        ['12:30 AM', 0, 30],
+        ['12:30 am', 0, 30],
+        ['12:30 PM', 12, 30],
+        ['12:00 AM', 0, 0],
+        ['12:00 PM', 12, 0],
+        ['9:00 am', 9, 0],
+        ['9:00am', 9, 0],
+        ['9:00 pm', 21, 0],
+        // narrow no-break space, as some engines write it
+        ['9:00\u202fAM', 9, 0],
+        ['9:30\u202fPM', 21, 30],
+        ['9:59 PM', 21, 59],
+        // the hour 0 doesn't exist in this format
+        ['0:30 AM', null, null],
+    ])('parses "%s" with the 12 hour format', async (text, hours, minutes) => {
+        const wrapper = mount(BTimepicker, {
+            props: { locale: 'en-US', hourFormat: '12', editable: true },
+        })
+
+        await wrapper.find('input').setValue(text)
+        await wrapper.find('input').trigger('change')
+
+        const [[value]] = wrapper.emitted<(Date | null)[]>()['update:modelValue'].slice(-1)
+        expect(value?.getHours() ?? null).toBe(hours)
+        expect(value?.getMinutes() ?? null).toBe(minutes)
+    })
+
     describe('with compat fallthrough', () => {
         const attrs = {
             class: 'fallthrough-class',

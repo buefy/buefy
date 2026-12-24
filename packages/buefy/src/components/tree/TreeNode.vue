@@ -44,7 +44,9 @@
             <span
                 v-if="tree.selectionMode === 'checkbox'"
                 class="b-tree-node-checkbox"
-                @click.stop="onCheckboxClick">
+                @click.stop
+                @keydown.enter.stop
+                @keydown.space.stop>
                 <b-checkbox
                     :model-value="checkState === 'checked'"
                     :indeterminate="checkState === 'indeterminate'"

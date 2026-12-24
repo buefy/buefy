@@ -286,6 +286,66 @@ describe('BTree checkbox mode', () => {
 // Lazy load tests
 // ---------------------------------------------------------------------------
 
+describe('BTree checkbox and keyboard', () => {
+    // ids are often numbers
+    const data = [
+        { id: 1, label: 'A', children: [{ id: 2, label: 'A1', isLeaf: true }] },
+        { id: 3, label: 'B', isLeaf: true },
+    ]
+    const mountTree = (props: object = {}) =>
+        mount(BTree, { props: { data, ...props }, attachTo: document.body })
+
+    it.each(['.check', 'input'])('toggles once when "%s" is clicked', async (selector) => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const node = wrapper.find('[role="treeitem"]')
+
+        node.find<HTMLElement>(selector).element.click()
+        await wrapper.vm.$nextTick()
+        expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[1, 2]]])
+        expect(node.attributes('aria-checked')).toBe('true')
+
+        node.find<HTMLElement>(selector).element.click()
+        await wrapper.vm.$nextTick()
+        expect(node.attributes('aria-checked')).toBe('false')
+        expect(node.attributes('aria-expanded')).toBe('false')
+        wrapper.unmount()
+    })
+
+    it.each(['Enter', ' '])('toggles only its own node with "%s"', async (key) => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const input = wrapper.find('[data-node-key="3"] input')
+
+        await input.trigger('keydown', { key })
+
+        expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[3]]])
+        wrapper.unmount()
+    })
+
+    it('moves on from the node whose checkbox has the focus', async () => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const input = wrapper.find<HTMLElement>('[data-node-key="3"] input')
+        input.element.focus()
+
+        await input.trigger('keydown', { key: 'ArrowUp' })
+
+        expect(document.activeElement).toBe(wrapper.find('[data-node-key="1"]').element)
+        wrapper.unmount()
+    })
+
+    it('expands and collapses nodes with numeric ids', async () => {
+        const wrapper = mountTree()
+        const node = wrapper.find('[role="treeitem"]')
+
+        await node.trigger('keydown', { key: 'ArrowRight' })
+        expect(node.attributes('aria-expanded')).toBe('true')
+        expect(wrapper.emitted()['update:expandedKeys']).toEqual([[[1]]])
+
+        await node.trigger('keydown', { key: 'ArrowLeft' })
+        expect(node.attributes('aria-expanded')).toBe('false')
+        wrapper.unmount()
+    })
+})
+
 describe('BTree lazy loading', () => {
     it('shows expand toggle for lazy leaf-less node', () => {
         const roots = [{ id: 'root', label: 'Root' }]

@@ -270,7 +270,7 @@ export default defineComponent({
                     handled = true
                     break
                 case 'PageDown':
-                    this.decreaseHue(60 + (this.hue % 60))
+                    this.decreaseHue(this.hue % 60 || 60)
                     handled = true
                     break
             }
@@ -374,7 +374,7 @@ export default defineComponent({
                 this.saturation = Math.round(saturation * 1000) / 1000
                 this.lightness = 1 - Math.round(lightness * 1000) / 1000
             } else {
-                this.hue = Math.round((angle / Math.PI) * 180 + 90) % 360
+                this.hue = Math.round((angle / Math.PI) * 180 + 90 + 360) % 360
             }
             this.emitColor()
         },
