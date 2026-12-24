@@ -152,6 +152,15 @@ describe('BDatepicker', () => {
         expect(wrapper.emitted()['update:modelValue']).toEqual([[null]])
     })
 
+    // Regression for #4047: `<input type="month">` has no day in its value, so
+    // picking a month on mobile cleared the datepicker
+    it('handles the native month picker', async () => {
+        await wrapper.setProps({ type: 'month' })
+        wrapper.vm.onChangeNativePicker({ target: { value: '2020-03' } })
+        wrapper.vm.onChangeNativePicker({ target: { value: '' } })
+        expect(wrapper.emitted()['update:modelValue']).toEqual([[new Date(2020, 2, 1)], [null]])
+    })
+
     it('react accordingly when changing v-model', async () => {
         const date = new Date()
         await wrapper.setProps({

@@ -795,10 +795,11 @@ export default defineComponent({
         onChangeNativePicker(event: { target?: { value: string } }) {
             const date = event.target!.value
             const s = date ? date.split('-') : []
-            if (s.length === 3) {
+            // a month input has no day: 'YYYY-MM' (#4047)
+            if (s.length === (this.isTypeMonth ? 2 : 3)) {
                 const year = parseInt(s[0], 10)
-                const month = parseInt(s[1]) - 1
-                const day = parseInt(s[2])
+                const month = parseInt(s[1], 10) - 1
+                const day = this.isTypeMonth ? 1 : parseInt(s[2], 10)
                 this.computedValue = new Date(year, month, day)
             } else {
                 this.computedValue = null
