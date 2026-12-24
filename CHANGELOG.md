@@ -5,6 +5,10 @@
 ### Fixes
 
 - [#4398](https://github.com/buefy/buefy/issues/4398) Fix programmatic dialogs (`$buefy.dialog` / `DialogProgrammatic`) leaking their Vue app and a `document` `keyup` listener after confirm, alert OK or `close()`; only cancel used to unmount them. `BDialog` now emits `close` whenever it closes, like `BModal`. Cancelling a programmatic dialog now plays its closing animation instead of removing it instantly, and repeated confirm/cancel clicks while it closes are ignored.
+- [#4110](https://github.com/buefy/buefy/issues/4110), [#4117](https://github.com/buefy/buefy/issues/4117) Fix `@click` on `BMessage` never firing. On `BMessage` and `BNotification`, `@click` is now a native listener on the root element, so handlers receive the `MouseEvent`; `BNotification` used to call them without an argument. Because `click` is no longer a declared event, projects using `strictTemplates` get a type error for `@click` on these components.
+- [#4059](https://github.com/buefy/buefy/issues/4059) Fix the icon missing from `BNotification`, `BMessage`, `BDialog` and the `BInput` status icon when the type combines a color with a modifier, such as `is-danger is-light`.
+- [#4063](https://github.com/buefy/buefy/issues/4063) Fix `BTaginput` dropping the typed text on a click outside when no option matches and `autocomplete`, `allow-new`, `keep-first` and `select-on-click-outside` are set. The text is now added as a tag.
+- [#4454](https://github.com/buefy/buefy/pull/4454) Fix translucent colors that browsers ignored because of invalid CSS. **This changes how some components look:** focus rings (table, colorpicker), focus glows (switch, colored radio), shadows (toast, snackbar, table card rows), carousel overlay and indicator backgrounds, and the lighter placeholder color of `BSelect` are visible again. Hovering a switch now fades its background. These styles need a browser that supports `color-mix()`.
 
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 
