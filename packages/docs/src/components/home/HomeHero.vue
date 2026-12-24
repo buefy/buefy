@@ -12,8 +12,8 @@
             </h1>
 
             <p class="hero-sub home-hero">
-                40+ accessible, responsive components based on Bulma. Drop into any Buefy Vue 3
-                project in minutes.
+                40+ responsive components based on Bulma. Drop into any Buefy Vue 3 project in
+                minutes.
             </p>
 
             <div class="hero-ctas home-hero">
@@ -34,18 +34,22 @@
             </div>
 
             <div class="hero-gh-buttons home-hero">
-                <iframe
-                    src="https://ghbtns.com/github-btn.html?user=buefy&repo=buefy&type=star&count=true&size=large"
-                    frameborder="0"
-                    scrolling="0"
-                    width="160px"
-                    height="30px" />
-                <iframe
-                    src="https://ghbtns.com/github-btn.html?user=buefy&repo=buefy&type=fork&count=false&size=large"
-                    frameborder="0"
-                    scrolling="0"
-                    width="80px"
-                    height="30px" />
+                <a
+                    href="https://github.com/buefy/buefy"
+                    class="button is-small"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    <b-icon icon="github" size="is-small" />
+                    <span>Star on GitHub</span>
+                </a>
+                <a
+                    href="https://github.com/buefy/buefy/fork"
+                    class="button is-small"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    <b-icon icon="source-fork" size="is-small" />
+                    <span>Fork</span>
+                </a>
             </div>
 
             <small class="home-hero">v{{ version }}</small>
@@ -55,9 +59,11 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BIcon } from 'buefy'
 
 export default defineComponent({
     name: 'HomeHero',
+    components: { BIcon },
     props: {
         version: {
             type: String,

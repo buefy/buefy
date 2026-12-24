@@ -24,10 +24,27 @@
 import { defineComponent } from 'vue'
 import { BNavbar, BNavbarItem, BSwitch } from 'buefy'
 
+// localStorage throws when the browser blocks site data
+function readTheme() {
+    try {
+        return localStorage.getItem('theme')
+    } catch {
+        return null
+    }
+}
+
+function saveTheme(theme) {
+    try {
+        localStorage.setItem('theme', theme)
+    } catch {
+        // the theme lasts until the page is reloaded
+    }
+}
+
 export default defineComponent({
     components: { BNavbar, BNavbarItem, BSwitch },
     data() {
-        const stored = localStorage.getItem('theme')
+        const stored = readTheme()
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         return {
             isDark: stored === 'dark' || (!stored && prefersDark),
@@ -36,7 +53,7 @@ export default defineComponent({
     methods: {
         onToggle(isDark) {
             const theme = isDark ? 'dark' : 'light'
-            localStorage.setItem('theme', theme)
+            saveTheme(theme)
             document.documentElement.setAttribute('data-theme', theme)
         },
     },

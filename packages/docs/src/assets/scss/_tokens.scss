@@ -16,6 +16,7 @@
     --color-text: #1a1523;
     --color-text-muted: #6b6880;
     --color-text-faint: #9d9aad;
+    --color-link-text: #5c3dc7; // readable on tinted backgrounds, unlike --color-brand
     --color-text-on-dark: #f0edff;
     --color-text-on-dark-muted: #9d9aad;
 
@@ -78,6 +79,7 @@
     --color-text: #f0edff;
     --color-text-muted: #bdb9cc;
     --color-text-faint: #7a7888;
+    --color-link-text: #b8a4f2;
 
     --color-border-subtle: rgba(121, 87, 213, 0.18);
     --color-border: rgba(121, 87, 213, 0.3);
@@ -107,6 +109,7 @@
         --color-text: #f0edff;
         --color-text-muted: #bdb9cc;
         --color-text-faint: #7a7888;
+        --color-link-text: #b8a4f2;
 
         --color-border-subtle: rgba(121, 87, 213, 0.18);
         --color-border: rgba(121, 87, 213, 0.3);

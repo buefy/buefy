@@ -54,9 +54,12 @@ export default defineComponent({
         TheCustomizer,
     },
     data() {
+        // Start from the current route, so that the sidebar and its ad slot
+        // never mount on pages that hide them.
+        const meta = this.$router.currentRoute.value.meta as unknown as Route
         return {
-            menu: [] as PageTree[],
-            meta: {} as Partial<Route>,
+            menu: (menuData[meta.menu!] ?? []) as PageTree[],
+            meta: meta as Partial<Route>,
         }
     },
     methods: {
