@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/functions" as fn;
 
 $carousel-min-height: 120px !default;
 
@@ -9,12 +10,12 @@ $carousel-arrow-color: cv.getVar("primary") !default;
 $carousel-arrow-icon-spaced: 1.5rem !default;
 $carousel-arrow-top: 50% !default;
 
-$carousel-indicator-background: rgba(cv.getVar("scheme-invert"), 0.5) !default;
+$carousel-indicator-background: fn.fade("scheme-invert", 0.5) !default;
 $carousel-indicator-border: cv.getVar("scheme-main") !default;
 $carousel-indicator-color: cv.getVar("primary") !default;
 $carousel-indicator-spaced: 0.5rem !default;
 
-$carousel-overlay-background: rgba(cv.getVar("scheme-invert"), 0.86) !default;
+$carousel-overlay-background: fn.fade("scheme-invert", 0.86) !default;
 $carousel-overlay-z: 40 !default;
 
 .#{iv.$class-prefix}carousel {

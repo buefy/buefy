@@ -2,10 +2,11 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/functions" as fn;
 
 $notices-box-shadow:
-    0 1px 4px cv.getRgbaVar("scheme-main", 0.12),
-    0 0 6px cv.getRgbaVar("scheme-main", 0.04) !default;
+    0 1px 4px rgba(0, 0, 0, 0.12),
+    0 0 6px rgba(0, 0, 0, 0.04) !default;
 
 $toast-border-radius: 2em !default;
 $toast-opacity: 0.92 !default;
@@ -120,7 +121,7 @@ $snackbar-box-shadow: $notices-box-shadow !default;
                 background: transparent;
                 &:hover,
                 &:active {
-                    background: cv.getRgbaVar("notice-background-color", 0.1);
+                    background: fn.fade("snackbar-color", 0.1);
                 }
             }
         }
