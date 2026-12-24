@@ -9,8 +9,8 @@
             </p>
             <p>
                 For a ready-made control with light, dark and system options, use the
-                <router-link to="/documentation/themeswitch">Theme Switch</router-link> component.
-                This page shows how to build your own.
+                <router-link to="/documentation/themeswitcher">Theme Switcher</router-link>
+                component. This page shows how to build your own.
             </p>
         </div>
 
@@ -35,7 +35,10 @@
             </div>
         </div>
 
-        <Example :component="ExThemeSwitch" :code="ExThemeSwitchCode" title="Toggle with b-switch">
+        <Example
+            :component="ExThemeSwitch"
+            :code="ExThemeSwitchCode"
+            title="Toggle with b-switch">
             <p>
                 Bind <code>:model-value</code> to the inverse of <code>isLight</code> so the switch
                 reads "on&nbsp;=&nbsp;dark&nbsp;mode", and call <code>setTheme</code>

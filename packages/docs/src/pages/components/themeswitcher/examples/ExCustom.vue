@@ -1,11 +1,11 @@
 <template>
     <section>
-        <b-theme-switch variant="buttons" label="Tema" :themes="themes" />
+        <b-theme-switcher variant="buttons" label="Tema" :themes="themes" />
     </section>
 </template>
 
 <script setup lang="ts">
-import { BThemeSwitch } from 'buefy'
+import { BThemeSwitcher } from 'buefy'
 
 const themes = [
     { value: 'light', label: 'Claro', icon: 'lightbulb-on' },

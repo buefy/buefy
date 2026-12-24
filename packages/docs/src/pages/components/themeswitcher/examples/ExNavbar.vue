@@ -10,7 +10,7 @@
             </template>
             <template #end>
                 <div class="navbar-item">
-                    <b-theme-switch variant="dropdown" position="is-bottom-left" />
+                    <b-theme-switcher variant="dropdown" position="is-bottom-left" />
                 </div>
             </template>
         </b-navbar>
@@ -18,5 +18,5 @@
 </template>
 
 <script setup lang="ts">
-import { BNavbar, BNavbarItem, BThemeSwitch } from 'buefy'
+import { BNavbar, BNavbarItem, BThemeSwitcher } from 'buefy'
 </script>

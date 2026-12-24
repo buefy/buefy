@@ -1,24 +1,24 @@
 <template>
     <section>
         <b-field>
-            <b-theme-switch :themes="themes">
+            <b-theme-switcher :themes="themes">
                 <template #icon="{ value }">
                     <span :style="{ ...swatch, background: colors[value] }" />
                 </template>
-            </b-theme-switch>
+            </b-theme-switcher>
         </b-field>
         <b-field>
-            <b-theme-switch variant="dropdown" :themes="themes">
+            <b-theme-switcher variant="dropdown" :themes="themes">
                 <template #icon="{ value }">
                     <span :style="{ ...swatch, background: colors[value] }" />
                 </template>
-            </b-theme-switch>
+            </b-theme-switcher>
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BField, BThemeSwitch } from 'buefy'
+import { BField, BThemeSwitcher } from 'buefy'
 
 const themes = [
     'light',

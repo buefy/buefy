@@ -2,7 +2,7 @@
     <div>
         <div class="content">
             <p>
-                <code>b-theme-switch</code> lets users choose one of Bulma's
+                <code>b-theme-switcher</code> lets users choose one of Bulma's
                 <a
                     href="https://bulma.io/documentation/features/themes/"
                     target="_blank"
@@ -87,7 +87,7 @@
                 To set this up once for your whole app, use the
                 <router-link to="/documentation/constructor-options"
                     >constructor options</router-link
-                >. <code>defaultThemeSwitchThemes</code> is the default of <code>themes</code>, so
+                >. <code>defaultThemeSwitcherThemes</code> is the default of <code>themes</code>, so
                 it also holds the labels and icons of your own themes. The remaining icons are
                 <router-link to="/documentation/icon">icon aliases</router-link>:
                 <code>menuDown</code> is the caret of the dropdown, and <code>themeLight</code>,
@@ -197,9 +197,9 @@ import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
 
-import api from './api/themeswitch'
-import variables from './variables/themeswitch'
-import { appWide, headScript, ownCss, themeCss, themeSass } from './usageThemeSwitch'
+import api from './api/themeswitcher'
+import variables from './variables/themeswitcher'
+import { appWide, headScript, ownCss, themeCss, themeSass } from './usageThemeSwitcher'
 
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'

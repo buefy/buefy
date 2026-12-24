@@ -1,11 +1,11 @@
 <template>
     <section>
-        <b-theme-switch variant="dropdown" :themes="themes" />
+        <b-theme-switcher variant="dropdown" :themes="themes" />
     </section>
 </template>
 
 <script setup lang="ts">
-import { BThemeSwitch } from 'buefy'
+import { BThemeSwitcher } from 'buefy'
 
 const themes = [
     'light',

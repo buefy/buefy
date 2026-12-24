@@ -1,9 +1,9 @@
 <template>
     <section>
-        <b-theme-switch variant="swap" />
+        <b-theme-switcher variant="toggle" />
     </section>
 </template>
 
 <script setup lang="ts">
-import { BThemeSwitch } from 'buefy'
+import { BThemeSwitcher } from 'buefy'
 </script>

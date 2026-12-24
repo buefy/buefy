@@ -76,8 +76,8 @@ import Tag from './tag'
 export * from './tag'
 import Taginput from './taginput'
 export * from './taginput'
-import ThemeSwitch from './themeswitch'
-export * from './themeswitch'
+import ThemeSwitcher from './themeswitcher'
+export * from './themeswitcher'
 import Timepicker from './timepicker'
 export * from './timepicker'
 import Toast from './toast'
@@ -130,7 +130,7 @@ export {
     Tabs,
     Tag,
     Taginput,
-    ThemeSwitch,
+    ThemeSwitcher,
     Timepicker,
     Toast,
     Tooltip,
@@ -179,7 +179,7 @@ const allComponents = [
     Tabs,
     Tag,
     Taginput,
-    ThemeSwitch,
+    ThemeSwitcher,
     Timepicker,
     Toast,
     Tooltip,

@@ -2,49 +2,49 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "../utils/shared";
 
-$theme-switch-background: cv.getVar("scheme-main") !default;
-$theme-switch-border-color: cv.getVar("border") !default;
-$theme-switch-radius: cv.getVar("radius-rounded") !default;
-$theme-switch-padding: 0.125rem !default;
-$theme-switch-gap: 0.125rem !default;
-$theme-switch-option-size: 2em !default;
-$theme-switch-color: cv.getVar("text") !default;
-$theme-switch-hover-background: cv.getVar("background") !default;
-$theme-switch-selected-background: cv.getVar("primary") !default;
-$theme-switch-selected-color: cv.getVar("primary-invert") !default;
-$theme-switch-colors: shared.$form-colors !default;
-$theme-switch-focus-color: cv.getVar("link-text") !default;
+$theme-switcher-background: cv.getVar("scheme-main") !default;
+$theme-switcher-border-color: cv.getVar("border") !default;
+$theme-switcher-radius: cv.getVar("radius-rounded") !default;
+$theme-switcher-padding: 0.125rem !default;
+$theme-switcher-gap: 0.125rem !default;
+$theme-switcher-option-size: 2em !default;
+$theme-switcher-color: cv.getVar("text") !default;
+$theme-switcher-hover-background: cv.getVar("background") !default;
+$theme-switcher-selected-background: cv.getVar("primary") !default;
+$theme-switcher-selected-color: cv.getVar("primary-invert") !default;
+$theme-switcher-colors: shared.$form-colors !default;
+$theme-switcher-focus-color: cv.getVar("link-text") !default;
 
-.#{iv.$class-prefix}b-theme-switch {
+.#{iv.$class-prefix}b-theme-switcher {
     @include cv.register-vars(
         (
-            "theme-switch-background": #{$theme-switch-background},
-            "theme-switch-border-color": #{$theme-switch-border-color},
-            "theme-switch-radius": #{$theme-switch-radius},
-            "theme-switch-padding": #{$theme-switch-padding},
-            "theme-switch-gap": #{$theme-switch-gap},
-            "theme-switch-option-size": #{$theme-switch-option-size},
-            "theme-switch-color": #{$theme-switch-color},
-            "theme-switch-hover-background": #{$theme-switch-hover-background},
-            "theme-switch-selected-background": #{$theme-switch-selected-background},
-            "theme-switch-selected-color": #{$theme-switch-selected-color},
-            "theme-switch-focus-color": #{$theme-switch-focus-color},
+            "theme-switcher-background": #{$theme-switcher-background},
+            "theme-switcher-border-color": #{$theme-switcher-border-color},
+            "theme-switcher-radius": #{$theme-switcher-radius},
+            "theme-switcher-padding": #{$theme-switcher-padding},
+            "theme-switcher-gap": #{$theme-switcher-gap},
+            "theme-switcher-option-size": #{$theme-switcher-option-size},
+            "theme-switcher-color": #{$theme-switcher-color},
+            "theme-switcher-hover-background": #{$theme-switcher-hover-background},
+            "theme-switcher-selected-background": #{$theme-switcher-selected-background},
+            "theme-switcher-selected-color": #{$theme-switcher-selected-color},
+            "theme-switcher-focus-color": #{$theme-switcher-focus-color},
         )
     );
 
-    @each $name, $pair in $theme-switch-colors {
+    @each $name, $pair in $theme-switcher-colors {
         &.#{iv.$class-prefix}is-#{$name} {
             @include cv.register-vars(
                 (
-                    "theme-switch-selected-background": #{cv.getVar($name)},
-                    "theme-switch-selected-color": #{cv.getVar("#{$name}-invert")},
+                    "theme-switcher-selected-background": #{cv.getVar($name)},
+                    "theme-switcher-selected-color": #{cv.getVar("#{$name}-invert")},
                 )
             );
         }
     }
 }
 
-.#{iv.$class-prefix}b-theme-switch {
+.#{iv.$class-prefix}b-theme-switcher {
     display: inline-flex;
     align-items: center;
     // Keeps its size as a flex or grid item
@@ -66,13 +66,13 @@ $theme-switch-focus-color: cv.getVar("link-text") !default;
         align-items: center;
         gap: 0.5em;
     }
-    .b-theme-switch-menu {
+    .b-theme-switcher-menu {
         // Labels stay on one line, as wide as the menu may become
         width: max-content;
         max-width: 20rem;
         padding: 0.5rem 1rem;
     }
-    .b-theme-switch-menu,
+    .b-theme-switcher-menu,
     &.is-radio {
         display: inline-flex;
         flex-direction: column;
@@ -87,7 +87,7 @@ $theme-switch-focus-color: cv.getVar("link-text") !default;
     }
     input:focus-visible + .check {
         outline: cv.getVar("focus-width") cv.getVar("focus-style")
-            cv.getVar("theme-switch-focus-color");
+            cv.getVar("theme-switcher-focus-color");
         outline-offset: cv.getVar("focus-offset");
     }
     @media (prefers-reduced-motion: reduce) {
@@ -119,19 +119,19 @@ $theme-switch-focus-color: cv.getVar("link-text") !default;
     }
 }
 
-.#{iv.$class-prefix}b-theme-switch.is-icons {
-    gap: cv.getVar("theme-switch-gap");
-    padding: cv.getVar("theme-switch-padding");
-    border: cv.getVar("control-border-width") solid cv.getVar("theme-switch-border-color");
-    border-radius: cv.getVar("theme-switch-radius");
-    background-color: cv.getVar("theme-switch-background");
+.#{iv.$class-prefix}b-theme-switcher.is-icons {
+    gap: cv.getVar("theme-switcher-gap");
+    padding: cv.getVar("theme-switcher-padding");
+    border: cv.getVar("control-border-width") solid cv.getVar("theme-switcher-border-color");
+    border-radius: cv.getVar("theme-switcher-radius");
+    background-color: cv.getVar("theme-switcher-background");
     font-size: cv.getVar("size-normal");
     line-height: 1;
-    .b-theme-switch-option {
+    .b-theme-switcher-option {
         display: inline-flex;
         position: relative;
     }
-    .b-theme-switch-input {
+    .b-theme-switcher-input {
         position: absolute;
         inset: 0;
         z-index: 1;
@@ -141,28 +141,28 @@ $theme-switch-focus-color: cv.getVar("link-text") !default;
         opacity: 0;
         cursor: pointer;
     }
-    .b-theme-switch-icon.#{iv.$class-prefix}icon {
+    .b-theme-switcher-icon.#{iv.$class-prefix}icon {
         // The icon box is the visible button, so size only what is inside it
         #{cv.buildVarName("icon-svg-width")}: 50%;
-        width: cv.getVar("theme-switch-option-size");
-        height: cv.getVar("theme-switch-option-size");
+        width: cv.getVar("theme-switcher-option-size");
+        height: cv.getVar("theme-switcher-option-size");
     }
-    .b-theme-switch-icon {
-        border-radius: cv.getVar("theme-switch-radius");
-        color: cv.getVar("theme-switch-color");
+    .b-theme-switcher-icon {
+        border-radius: cv.getVar("theme-switcher-radius");
+        color: cv.getVar("theme-switcher-color");
     }
-    .b-theme-switch-input:hover + .b-theme-switch-icon {
-        background-color: cv.getVar("theme-switch-hover-background");
+    .b-theme-switcher-input:hover + .b-theme-switcher-icon {
+        background-color: cv.getVar("theme-switcher-hover-background");
     }
-    .b-theme-switch-input:checked + .b-theme-switch-icon {
-        background-color: cv.getVar("theme-switch-selected-background");
+    .b-theme-switcher-input:checked + .b-theme-switcher-icon {
+        background-color: cv.getVar("theme-switcher-selected-background");
         // Marks the choice without relying on the color of the background
-        box-shadow: inset 0 0 0 0.125em cv.getVar("theme-switch-color");
-        color: cv.getVar("theme-switch-selected-color");
+        box-shadow: inset 0 0 0 0.125em cv.getVar("theme-switcher-color");
+        color: cv.getVar("theme-switcher-selected-color");
     }
-    .b-theme-switch-input:focus-visible + .b-theme-switch-icon {
+    .b-theme-switcher-input:focus-visible + .b-theme-switcher-icon {
         outline: cv.getVar("focus-width") cv.getVar("focus-style")
-            cv.getVar("theme-switch-focus-color");
+            cv.getVar("theme-switcher-focus-color");
         outline-offset: cv.getVar("focus-offset");
     }
     &.is-small {
@@ -176,16 +176,16 @@ $theme-switch-focus-color: cv.getVar("link-text") !default;
     }
     &.is-disabled {
         opacity: 0.5;
-        .b-theme-switch-input {
+        .b-theme-switcher-input {
             cursor: not-allowed;
         }
-        .b-theme-switch-input:hover:not(:checked) + .b-theme-switch-icon {
+        .b-theme-switcher-input:hover:not(:checked) + .b-theme-switcher-icon {
             background-color: transparent;
         }
     }
     // Forced colors drop backgrounds and shadows, so use the system's selection colors
     @media (forced-colors: active) {
-        .b-theme-switch-input:checked + .b-theme-switch-icon {
+        .b-theme-switcher-input:checked + .b-theme-switcher-icon {
             forced-color-adjust: none;
             outline-color: CanvasText;
             background-color: SelectedItem;

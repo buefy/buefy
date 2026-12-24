@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-import ThemeSwitch from './ThemeSwitch.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
-describe('BThemeSwitch on a server', () => {
+describe('BThemeSwitcher on a server', () => {
     it('renders without `window`, `document` or `localStorage`', async () => {
         expect(typeof window).toBe('undefined')
         const checkedIn = async (props: Record<string, unknown>) => {
-            const html = await renderToString(createSSRApp(ThemeSwitch, props))
+            const html = await renderToString(createSSRApp(ThemeSwitcher, props))
             const input = html.match(/<input[^>]*>/g)!.filter((tag) => / checked/.test(tag))
             return input.map((tag) => /value="(\w+)"/.exec(tag)![1])
         }
@@ -23,8 +23,8 @@ describe('BThemeSwitch on a server', () => {
     const variants = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
 
     it.each(variants)('renders the %s variant with its icons', async (variant) => {
-        const html = await renderToString(createSSRApp(ThemeSwitch, { variant, themes }))
-        expect(html).toContain(`b-theme-switch is-${variant}`)
+        const html = await renderToString(createSSRApp(ThemeSwitcher, { variant, themes }))
+        expect(html).toContain(`b-theme-switcher is-${variant}`)
         // The pair of `toggle` and `swap` is light and dark
         const hasAll = variant !== 'toggle' && variant !== 'swap'
         expect(html.includes('mdi-waves')).toBe(hasAll)
@@ -35,7 +35,7 @@ describe('BThemeSwitch on a server', () => {
     it.each(variants)('renders the icon slot in the %s variant', async (variant) => {
         const app = createSSRApp(() =>
             h(
-                ThemeSwitch,
+                ThemeSwitcher,
                 { variant, themes },
                 { icon: ({ value }: { value: string }) => h('b', `${value}!`) },
             ),
@@ -48,7 +48,7 @@ describe('BThemeSwitch on a server', () => {
     it.each(['toggle', 'swap'] as const)(
         'renders nothing for %s with one theme',
         async (variant) => {
-            const app = createSSRApp(ThemeSwitch, { variant, themes: ['light'] })
+            const app = createSSRApp(ThemeSwitcher, { variant, themes: ['light'] })
             app.config.warnHandler = () => {}
             expect(await renderToString(app)).not.toMatch(/<(input|button)/)
         },
@@ -56,7 +56,7 @@ describe('BThemeSwitch on a server', () => {
 
     it('renders the default slot', async () => {
         const app = createSSRApp(() =>
-            h(ThemeSwitch, null, {
+            h(ThemeSwitcher, null, {
                 default: ({ theme }: { theme: string }) => h('output', theme),
             }),
         )

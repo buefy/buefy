@@ -359,40 +359,40 @@ export default [
                 default: '—',
             },
             {
-                name: '<code>defaultThemeSwitchLabel</code>',
-                description: 'Default <code>label</code> attribute of <code>ThemeSwitch</code>',
+                name: '<code>defaultThemeSwitcherLabel</code>',
+                description: 'Default <code>label</code> attribute of <code>ThemeSwitcher</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Color theme</code>',
             },
             {
-                name: '<code>defaultThemeSwitchLightLabel</code>',
+                name: '<code>defaultThemeSwitcherLightLabel</code>',
                 description:
-                    'Default label of the <code>light</code> theme in <code>ThemeSwitch</code>',
+                    'Default label of the <code>light</code> theme in <code>ThemeSwitcher</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Light theme</code>',
             },
             {
-                name: '<code>defaultThemeSwitchDarkLabel</code>',
+                name: '<code>defaultThemeSwitcherDarkLabel</code>',
                 description:
-                    'Default label of the <code>dark</code> theme in <code>ThemeSwitch</code>',
+                    'Default label of the <code>dark</code> theme in <code>ThemeSwitcher</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Dark theme</code>',
             },
             {
-                name: '<code>defaultThemeSwitchSystemLabel</code>',
+                name: '<code>defaultThemeSwitcherSystemLabel</code>',
                 description:
-                    'Default label of the <code>system</code> theme in <code>ThemeSwitch</code>',
+                    'Default label of the <code>system</code> theme in <code>ThemeSwitcher</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Match system theme</code>',
             },
             {
-                name: '<code>defaultThemeSwitchThemes</code>',
+                name: '<code>defaultThemeSwitcherThemes</code>',
                 description:
-                    'Default <code>themes</code> of <code>ThemeSwitch</code>: names, or objects with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>',
+                    'Default <code>themes</code> of <code>ThemeSwitcher</code>: names, or objects with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>',
                 type: 'Array&lt;String | Object&gt;',
                 values: '—',
                 default: `<code>['light', 'dark', 'system']</code>`,

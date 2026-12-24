@@ -8,7 +8,7 @@ import Buefy from 'buefy'
 app.use(Buefy, {
     defaultIconPack: 'fas',
     // The themes of every switch that has no themes prop
-    defaultThemeSwitchThemes: [
+    defaultThemeSwitcherThemes: [
         { value: 'light', icon: 'sun' },
         { value: 'dark', icon: 'moon' },
         { value: 'ocean', label: 'Ocean', icon: 'water' },

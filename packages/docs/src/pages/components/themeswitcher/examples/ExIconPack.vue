@@ -1,16 +1,16 @@
 <template>
     <section>
         <b-field>
-            <b-theme-switch icon-pack="fas" :themes="themes" />
+            <b-theme-switcher icon-pack="fas" :themes="themes" />
         </b-field>
         <b-field>
-            <b-theme-switch variant="buttons" icon-pack="fas" :themes="themes" />
+            <b-theme-switcher variant="buttons" icon-pack="fas" :themes="themes" />
         </b-field>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BField, BThemeSwitch } from 'buefy'
+import { BField, BThemeSwitcher } from 'buefy'
 
 const themes = [
     { value: 'light', icon: 'sun' },

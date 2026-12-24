@@ -18,7 +18,7 @@ function isLightShown(): boolean {
     return theme ? !darkThemes.includes(theme) : !systemDark.matches
 }
 
-/** Call this when a theme switch has set another theme. */
+/** Call this when a theme switcher has set another theme. */
 function onThemeChange(): void {
     isLight.value = isLightShown()
     document.documentElement.classList.add('no-transition')

@@ -1,5 +1,5 @@
 <template>
-    <b-theme-switch
+    <b-theme-switcher
         class="theme-switcher"
         variant="dropdown"
         position="is-bottom-left"
@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { BThemeSwitch } from 'buefy'
+import { BThemeSwitcher } from 'buefy'
 
 import { siteThemes, useTheme } from '@/composables/useTheme'
 

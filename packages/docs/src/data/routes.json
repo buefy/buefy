@@ -287,13 +287,13 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/switch"]
     },
-    "documentation/themeswitch": {
-        "title": "Theme Switch",
+    "documentation/themeswitcher": {
+        "title": "Theme Switcher",
         "subtitle": "Let users choose a light, dark or custom theme, or the one of their system",
-        "path": "/documentation/themeswitch",
-        "githubPath": "pages/components/themeswitch/ThemeSwitch.vue",
+        "path": "/documentation/themeswitcher",
+        "githubPath": "pages/components/themeswitcher/ThemeSwitcher.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/themeswitch"],
+        "breadcrumb": ["/", "documentation", "documentation/themeswitcher"],
         "isNew": true
     },
     "documentation/datepicker": {

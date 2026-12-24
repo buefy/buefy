@@ -169,8 +169,8 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/components/taginput/Taginput.vue'),
                     ),
                     route(
-                        'documentation/themeswitch',
-                        () => import('@/pages/components/themeswitch/ThemeSwitch.vue'),
+                        'documentation/themeswitcher',
+                        () => import('@/pages/components/themeswitcher/ThemeSwitcher.vue'),
                     ),
                     route(
                         'documentation/upload',
@@ -264,6 +264,11 @@ export function createDocsRouter(vueApp: App) {
                     route('sponsors', () => import('@/pages/Sponsors.vue')),
                     route('support', () => import('@/pages/Support.vue')),
                 ],
+            },
+            // The page's address before the component was renamed
+            {
+                path: '/documentation/themeswitch',
+                redirect: '/documentation/themeswitcher',
             },
             // Global redirect
             // { path: '*', redirect: '404' }

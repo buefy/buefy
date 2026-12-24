@@ -1,6 +1,6 @@
 <template>
     <section>
-        <b-theme-switch v-slot="{ theme, setTheme, themes }" label="Select a theme">
+        <b-theme-switcher v-slot="{ theme, setTheme, themes }" label="Select a theme">
             <b-select
                 :model-value="theme"
                 aria-label="Theme"
@@ -10,10 +10,10 @@
                     {{ label }}
                 </option>
             </b-select>
-        </b-theme-switch>
+        </b-theme-switcher>
     </section>
 </template>
 
 <script setup lang="ts">
-import { BSelect, BThemeSwitch } from 'buefy'
+import { BSelect, BThemeSwitcher } from 'buefy'
 </script>

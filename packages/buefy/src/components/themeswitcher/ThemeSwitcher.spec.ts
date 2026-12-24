@@ -5,9 +5,9 @@ import { renderToString } from 'vue/server-renderer'
 
 import config from '@utils/config'
 
-type ThemeSwitchComponent = typeof import('./ThemeSwitch.vue').default
+type ThemeSwitcherComponent = typeof import('./ThemeSwitcher.vue').default
 
-let ThemeSwitch: ThemeSwitchComponent
+let ThemeSwitcher: ThemeSwitcherComponent
 let stored: Map<string, string>
 
 const root = document.documentElement
@@ -21,7 +21,7 @@ function setOs(theme: 'light' | 'dark') {
 
 const shown = () => root.getAttribute('data-theme')
 
-type Wrapper = ReturnType<typeof mount<ThemeSwitchComponent>>
+type Wrapper = ReturnType<typeof mount<ThemeSwitcherComponent>>
 const inputs = (wrapper: Wrapper) => wrapper.findAll<HTMLInputElement>('input')
 const checked = (wrapper: Wrapper) =>
     inputs(wrapper)
@@ -39,7 +39,7 @@ function blockStorage() {
 /** Mounts a switcher with `v-model` on a ref. */
 async function mountWithModel(initial: string, props = {}) {
     const model = ref<string>(initial)
-    const wrapper = mount(ThemeSwitch, {
+    const wrapper = mount(ThemeSwitcher, {
         props: {
             modelValue: initial,
             'onUpdate:modelValue': (value: string) => void (model.value = value),
@@ -56,7 +56,7 @@ enableAutoUnmount(afterEach)
 beforeEach(async () => {
     // The choice lives in the module, so load a new one, as a new page would
     vi.resetModules()
-    ThemeSwitch = (await import('./ThemeSwitch.vue')).default
+    ThemeSwitcher = (await import('./ThemeSwitcher.vue')).default
     stored = new Map()
     // Not every supported Node version gives jsdom a working `localStorage`
     vi.stubGlobal('localStorage', {
@@ -81,20 +81,20 @@ afterEach(() => {
     vi.restoreAllMocks()
 })
 
-describe('BThemeSwitch', () => {
+describe('BThemeSwitcher', () => {
     it('render correctly', async () => {
         // The icons are part of the snapshot
-        const wrapper = shallowMount(ThemeSwitch, {
-            global: { stubs: { ThemeSwitchIcon: false } },
+        const wrapper = shallowMount(ThemeSwitcher, {
+            global: { stubs: { ThemeSwitcherIcon: false } },
         })
         await nextTick()
-        expect(wrapper.vm.$options.name).toBe('BThemeSwitch')
+        expect(wrapper.vm.$options.name).toBe('BThemeSwitcher')
         expect(wrapper.html()).toMatchSnapshot()
     })
 
     describe('choices', () => {
         it('matches the system by default, without touching the page', async () => {
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await nextTick()
             expect(checked(wrapper)).toEqual(['system'])
             expect(shown()).toBeNull()
@@ -103,7 +103,7 @@ describe('BThemeSwitch', () => {
         })
 
         it.each(['light', 'dark'] as const)('applies and stores %s', async (theme) => {
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await choose(wrapper, theme)
             expect(checked(wrapper)).toEqual([theme])
             expect(shown()).toBe(theme)
@@ -114,7 +114,7 @@ describe('BThemeSwitch', () => {
 
         it('removes the key and `data-theme` for Match system', async () => {
             stored.set('theme', 'dark')
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await nextTick()
             expect(shown()).toBe('dark')
             await choose(wrapper, 'system')
@@ -125,7 +125,7 @@ describe('BThemeSwitch', () => {
 
         it('leaves a theme that the app has set alone until something is chosen', async () => {
             root.setAttribute('data-theme', 'dark')
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await nextTick()
             expect(shown()).toBe('dark')
             await choose(wrapper, 'light')
@@ -182,7 +182,7 @@ describe('BThemeSwitch', () => {
         it('uses the given key', async () => {
             stored.set('theme', 'light')
             stored.set('my-theme', 'dark')
-            const wrapper = mount(ThemeSwitch, { props: { storageKey: 'my-theme' } })
+            const wrapper = mount(ThemeSwitcher, { props: { storageKey: 'my-theme' } })
             await nextTick()
             expect(checked(wrapper)).toEqual(['dark'])
             await choose(wrapper, 'system')
@@ -200,7 +200,7 @@ describe('BThemeSwitch', () => {
 
         it.each(['purple', 'system', ''])('treats a stored "%s" as system', async (value) => {
             stored.set('theme', value)
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await nextTick()
             expect(checked(wrapper)).toEqual(['system'])
             expect(shown()).toBeNull()
@@ -208,10 +208,10 @@ describe('BThemeSwitch', () => {
 
         it('keeps the choice for the next page when it is blocked', async () => {
             blockStorage()
-            const first = mount(ThemeSwitch)
+            const first = mount(ThemeSwitcher)
             await choose(first, 'dark')
             first.unmount()
-            const second = mount(ThemeSwitch)
+            const second = mount(ThemeSwitcher)
             await nextTick()
             expect(checked(second)).toEqual(['dark'])
             await choose(second, 'system')
@@ -219,11 +219,11 @@ describe('BThemeSwitch', () => {
         })
 
         it('does not bring back a choice that was cleared from storage', async () => {
-            const first = mount(ThemeSwitch)
+            const first = mount(ThemeSwitcher)
             await choose(first, 'dark')
             first.unmount()
             stored.clear()
-            const second = mount(ThemeSwitch)
+            const second = mount(ThemeSwitcher)
             await nextTick()
             expect(checked(second)).toEqual(['system'])
             expect(shown()).toBeNull()
@@ -232,8 +232,8 @@ describe('BThemeSwitch', () => {
 
     describe('several switchers', () => {
         it('stay in sync, and only the used one emits `change`', async () => {
-            const first = mount(ThemeSwitch)
-            const second = mount(ThemeSwitch, { props: { storageKey: '' } })
+            const first = mount(ThemeSwitcher)
+            const second = mount(ThemeSwitcher, { props: { storageKey: '' } })
             await choose(first, 'dark')
             expect([checked(first), checked(second)]).toEqual([['dark'], ['dark']])
             expect(second.emitted('update:modelValue')).toEqual([['dark']])
@@ -241,7 +241,7 @@ describe('BThemeSwitch', () => {
         })
 
         it('share the current choice with one that is added later', async () => {
-            const first = mount(ThemeSwitch)
+            const first = mount(ThemeSwitcher)
             await choose(first, 'dark')
             const { wrapper, model } = await mountWithModel('light', { storageKey: '' })
             expect(model.value).toBe('dark')
@@ -250,7 +250,7 @@ describe('BThemeSwitch', () => {
         })
 
         it('have separate radio groups', async () => {
-            const wrappers = [mount(ThemeSwitch), mount(ThemeSwitch)]
+            const wrappers = [mount(ThemeSwitcher), mount(ThemeSwitcher)]
             await nextTick()
             const groups = wrappers.map((wrapper) => [
                 ...new Set(inputs(wrapper).map((input) => input.element.name)),
@@ -262,7 +262,7 @@ describe('BThemeSwitch', () => {
     })
 
     it('keeps the theme of the page when unmounted', async () => {
-        const wrapper = mount(ThemeSwitch)
+        const wrapper = mount(ThemeSwitcher)
         await choose(wrapper, 'dark')
         wrapper.unmount()
         expect(shown()).toBe('dark')
@@ -273,20 +273,20 @@ describe('BThemeSwitch', () => {
         stored.set('theme', 'dark')
         const show = ref(false)
         const hide = () => void (show.value = false)
-        mount(() => (show.value ? h(ThemeSwitch, { onVnodeBeforeMount: hide }) : null))
+        mount(() => (show.value ? h(ThemeSwitcher, { onVnodeBeforeMount: hide }) : null))
         show.value = true
         await flushPromises()
         expect(shown()).toBeNull()
 
         // A leftover count would stop the next switcher from reading storage
-        const wrapper = mount(ThemeSwitch)
+        const wrapper = mount(ThemeSwitcher)
         await nextTick()
         expect(checked(wrapper)).toEqual(['dark'])
     })
 
     describe('accessibility', () => {
         it('is a labelled group of native radio inputs', async () => {
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             expect(wrapper.attributes()).toMatchObject({
                 role: 'radiogroup',
                 'aria-label': 'Color theme',
@@ -299,11 +299,11 @@ describe('BThemeSwitch', () => {
         })
 
         it('takes labels from the props, and else from the config', () => {
-            const original = config.defaultThemeSwitchDarkLabel
+            const original = config.defaultThemeSwitcherDarkLabel
             // `config` of the freshly loaded component, not the imported one
             return import('../../utils/config').then(({ default: fresh }) => {
-                fresh.defaultThemeSwitchDarkLabel = 'Oscuro'
-                const wrapper = mount(ThemeSwitch, {
+                fresh.defaultThemeSwitcherDarkLabel = 'Oscuro'
+                const wrapper = mount(ThemeSwitcher, {
                     props: {
                         label: 'Tema de color',
                         themes: [{ value: 'light', label: 'Claro' }, 'dark', 'system'],
@@ -315,12 +315,12 @@ describe('BThemeSwitch', () => {
                     'Oscuro',
                     'Match system theme',
                 ])
-                expect(config.defaultThemeSwitchDarkLabel).toBe(original)
+                expect(config.defaultThemeSwitcherDarkLabel).toBe(original)
             })
         })
 
         it('can be disabled', async () => {
-            const wrapper = mount(ThemeSwitch, { props: { disabled: true } })
+            const wrapper = mount(ThemeSwitcher, { props: { disabled: true } })
             expect(wrapper.classes()).toContain('is-disabled')
             expect(inputs(wrapper).every((input) => input.element.disabled)).toBe(true)
             await wrapper.setProps({ disabled: false })
@@ -330,7 +330,7 @@ describe('BThemeSwitch', () => {
         // jsdom has no arrow key support: browsers move within inputs of one name
         it('can get focus on the selected option', async () => {
             stored.set('theme', 'dark')
-            const wrapper = mount(ThemeSwitch, { attachTo: document.body })
+            const wrapper = mount(ThemeSwitcher, { attachTo: document.body })
             await nextTick()
             const input = wrapper.get<HTMLInputElement>('input:checked').element
             input.focus()
@@ -340,7 +340,7 @@ describe('BThemeSwitch', () => {
     })
 
     it('is not part of the data of a surrounding form', async () => {
-        const form = mount(() => h('form', [h(ThemeSwitch)]), {
+        const form = mount(() => h('form', [h(ThemeSwitcher)]), {
             attachTo: document.body,
         })
         await form.get('[value="dark"]').setValue()
@@ -348,14 +348,14 @@ describe('BThemeSwitch', () => {
     })
 
     it('uses inline icons unless custom ones are given', () => {
-        const wrapper = mount(ThemeSwitch, {
+        const wrapper = mount(ThemeSwitcher, {
             props: {
                 themes: ['light', { value: 'dark', icon: 'moon' }, 'system'],
                 iconPack: 'fas',
                 size: 'is-large',
             },
         })
-        const icons = wrapper.findAll('.b-theme-switch-icon')
+        const icons = wrapper.findAll('.b-theme-switcher-icon')
         expect(icons.map((icon) => icon.find('svg').exists())).toEqual([true, false, true])
         expect(icons[1].get('i').classes()).toEqual(['fas', 'fa-moon'])
         expect(wrapper.classes()).toContain('is-large')
@@ -376,7 +376,7 @@ describe('BThemeSwitch', () => {
                 themeCustom: css('palette'),
                 menuDown: css('angle-down'),
             }
-            const wrapper = mount(ThemeSwitch, { props: { variant, themes } })
+            const wrapper = mount(ThemeSwitcher, { props: { variant, themes } })
             await nextTick()
             expect(wrapper.find('svg').exists()).toBe(false)
             const shownIcons = wrapper.findAll('.icon > i').map((icon) => icon.classes())
@@ -394,7 +394,7 @@ describe('BThemeSwitch', () => {
         })
 
         it.each(variants)('%s shows the icon slot instead, for every theme', async (variant) => {
-            const wrapper = mount(ThemeSwitch, {
+            const wrapper = mount(ThemeSwitcher, {
                 props: { variant, themes: ['light', { value: 'ocean', label: 'Ocean' }, 'system'] },
                 slots: {
                     icon: `<template #icon="{ value, label }"><b>{{ value }}:{{ label }}</b></template>`,
@@ -418,7 +418,7 @@ describe('BThemeSwitch', () => {
             expect(own.every((icon) => icon.attributes('aria-hidden') === 'true')).toBe(true)
             // Only the caret of the dropdown is left
             expect(wrapper.findAll('svg')).toHaveLength(variant === 'dropdown' ? 1 : 0)
-            expect(wrapper.findAll('.b-theme-switch-icon')).toHaveLength(
+            expect(wrapper.findAll('.b-theme-switcher-icon')).toHaveLength(
                 variant === 'icons' ? 3 : 0,
             )
         })
@@ -426,12 +426,12 @@ describe('BThemeSwitch', () => {
         it('takes the themes of the whole app from the config', async () => {
             const fresh = await freshConfig()
             fresh.defaultIconPack = 'fas'
-            fresh.defaultThemeSwitchThemes = [
+            fresh.defaultThemeSwitcherThemes = [
                 'light',
                 { value: 'ocean', label: 'Ocean', icon: 'water' },
                 { value: 'night', label: 'Night', icon: 'star', iconPack: 'mdi' },
             ]
-            const wrapper = mount(ThemeSwitch)
+            const wrapper = mount(ThemeSwitcher)
             await nextTick()
             expect(inputs(wrapper).map((input) => input.attributes('aria-label'))).toEqual([
                 'Light theme',
@@ -445,9 +445,9 @@ describe('BThemeSwitch', () => {
             await choose(wrapper, 'night')
             expect(shown()).toBe('night')
             // The prop still wins
-            const other = mount(ThemeSwitch, { props: { themes: ['dark', 'system'] } })
+            const other = mount(ThemeSwitcher, { props: { themes: ['dark', 'system'] } })
             expect(inputs(other).map((input) => input.element.value)).toEqual(['dark', 'system'])
-            expect(config.defaultThemeSwitchThemes).toEqual(['light', 'dark', 'system'])
+            expect(config.defaultThemeSwitcherThemes).toEqual(['light', 'dark', 'system'])
         })
     })
 
@@ -455,21 +455,21 @@ describe('BThemeSwitch', () => {
         const themes = ['light', { value: 'ocean', label: 'Ocean' }, 'forest', 'system']
 
         it('are applied, stored and restored by name', async () => {
-            const first = mount(ThemeSwitch, { props: { themes } })
+            const first = mount(ThemeSwitcher, { props: { themes } })
             await choose(first, 'ocean')
             expect(shown()).toBe('ocean')
             expect(stored.get('theme')).toBe('ocean')
             first.unmount()
             root.removeAttribute('data-theme')
 
-            const second = mount(ThemeSwitch, { props: { themes } })
+            const second = mount(ThemeSwitcher, { props: { themes } })
             await nextTick()
             expect(checked(second)).toEqual(['ocean'])
             expect(shown()).toBe('ocean')
         })
 
         it('are named by their label, and else by their value', () => {
-            const wrapper = mount(ThemeSwitch, { props: { themes } })
+            const wrapper = mount(ThemeSwitcher, { props: { themes } })
             expect(inputs(wrapper).map((input) => input.attributes('aria-label'))).toEqual([
                 'Light theme',
                 'Ocean',
@@ -489,10 +489,10 @@ describe('BThemeSwitch', () => {
 
         it('are restored by a later switch if the first one does not list them', async () => {
             stored.set('theme', 'ocean')
-            const first = mount(ThemeSwitch)
+            const first = mount(ThemeSwitcher)
             await nextTick()
             expect(shown()).toBeNull()
-            const second = mount(ThemeSwitch, { props: { themes } })
+            const second = mount(ThemeSwitcher, { props: { themes } })
             await nextTick()
             expect(checked(second)).toEqual(['ocean'])
             expect(checked(first)).toEqual([])
@@ -501,11 +501,11 @@ describe('BThemeSwitch', () => {
 
         it('do not come back after another choice', async () => {
             stored.set('theme', 'ocean')
-            const first = mount(ThemeSwitch)
+            const first = mount(ThemeSwitcher)
             await choose(first, 'dark')
             await choose(first, 'system')
             stored.set('theme', 'ocean')
-            mount(ThemeSwitch, { props: { themes } })
+            mount(ThemeSwitcher, { props: { themes } })
             await nextTick()
             expect(shown()).toBeNull()
         })
@@ -515,7 +515,7 @@ describe('BThemeSwitch', () => {
         const variants = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
         type Variant = (typeof variants)[number]
         const mountVariant = async (variant: Variant, props = {}) => {
-            const wrapper = mount(ThemeSwitch, {
+            const wrapper = mount(ThemeSwitcher, {
                 props: { variant, ...props },
                 attachTo: document.body,
             })
@@ -553,7 +553,7 @@ describe('BThemeSwitch', () => {
         it.each(variants)('%s stays out of the data of a form', async (variant) => {
             const themes = ref(['light', 'dark', 'system'])
             const form = mount(
-                () => h('form', [h(ThemeSwitch, { variant, themes: themes.value })]),
+                () => h('form', [h(ThemeSwitcher, { variant, themes: themes.value })]),
                 {
                     attachTo: document.body,
                 },
@@ -570,10 +570,10 @@ describe('BThemeSwitch', () => {
             stored.set('theme', 'dark')
             isOsDark = true
             const container = document.createElement('div')
-            container.innerHTML = await renderToString(createSSRApp(ThemeSwitch, { variant }))
+            container.innerHTML = await renderToString(createSSRApp(ThemeSwitcher, { variant }))
             const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
             const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-            const app = createSSRApp(ThemeSwitch, { variant })
+            const app = createSSRApp(ThemeSwitcher, { variant })
             app.mount(container)
             await flushPromises()
             expect(warn).not.toHaveBeenCalled()
@@ -709,7 +709,7 @@ describe('BThemeSwitch', () => {
             })
 
             it('shows the name of a theme that only another switch lists', async () => {
-                const other = mount(ThemeSwitch, { props: { themes: ['light', 'ocean'] } })
+                const other = mount(ThemeSwitcher, { props: { themes: ['light', 'ocean'] } })
                 await nextTick()
                 await choose(other, 'ocean')
                 const wrapper = await open()
@@ -721,7 +721,7 @@ describe('BThemeSwitch', () => {
 
             it('stays open when the space around the options is clicked', async () => {
                 const wrapper = await open()
-                await wrapper.get('.b-theme-switch-menu').trigger('click')
+                await wrapper.get('.b-theme-switcher-menu').trigger('click')
                 await flushPromises()
                 expect(isOpen(wrapper)).toBe(true)
             })
@@ -765,7 +765,7 @@ describe('BThemeSwitch', () => {
 
     describe('default slot', () => {
         it('lets any component control the theme', async () => {
-            const wrapper = mount(ThemeSwitch, {
+            const wrapper = mount(ThemeSwitcher, {
                 props: { themes: ['light', 'ocean'] },
                 slots: {
                     default: `<template #default="{ theme, setTheme, themes, disabled }">
@@ -790,7 +790,7 @@ describe('BThemeSwitch', () => {
         })
 
         it('ignores choices while disabled', async () => {
-            const wrapper = mount(ThemeSwitch, {
+            const wrapper = mount(ThemeSwitcher, {
                 props: { disabled: true },
                 slots: {
                     default: `<template #default="{ setTheme }">
@@ -808,7 +808,7 @@ describe('BThemeSwitch', () => {
     describe('server rendering', () => {
         it('hydrates without a mismatch, then restores the stored choice', async () => {
             stored.set('theme', 'dark')
-            const html = await renderToString(createSSRApp(ThemeSwitch))
+            const html = await renderToString(createSSRApp(ThemeSwitcher))
             expect(html).toMatch(/value="system"[^>]*checked|checked[^>]*value="system"/)
             expect(shown()).toBeNull()
 
@@ -817,7 +817,7 @@ describe('BThemeSwitch', () => {
             const container = document.createElement('div')
             container.innerHTML = html
             document.body.append(container)
-            const app = createSSRApp(ThemeSwitch)
+            const app = createSSRApp(ThemeSwitcher)
             app.mount(container)
             await nextTick()
             expect(warn).not.toHaveBeenCalled()

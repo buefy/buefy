@@ -1,6 +1,6 @@
 <template>
     <div
-        class="b-theme-switch"
+        class="b-theme-switcher"
         :class="rootClasses"
         :role="rootRole"
         :aria-label="rootRole ? label : undefined">
@@ -12,10 +12,10 @@
             :disabled="disabled" />
 
         <template v-else-if="variant === 'icons'">
-            <span v-for="option in options" :key="option.value" class="b-theme-switch-option">
+            <span v-for="option in options" :key="option.value" class="b-theme-switcher-option">
                 <input
                     v-model="checkedTheme"
-                    class="b-theme-switch-input"
+                    class="b-theme-switcher-input"
                     type="radio"
                     form=""
                     autocomplete="off"
@@ -24,15 +24,15 @@
                     :disabled="disabled || undefined"
                     :aria-label="option.label"
                     :title="option.label" />
-                <theme-switch-icon
-                    class="b-theme-switch-icon"
+                <theme-switcher-icon
+                    class="b-theme-switcher-icon"
                     :option="option"
                     :content="$slots.icon" />
             </span>
         </template>
 
         <template v-else-if="variant === 'toggle' && pair.length > 1">
-            <theme-switch-icon :option="pair[0]" :content="$slots.icon" />
+            <theme-switcher-icon :option="pair[0]" :content="$slots.icon" />
             <b-switch
                 :model-value="shownInPair"
                 :false-value="pair[0].value"
@@ -42,7 +42,7 @@
                 :disabled="disabled"
                 :title="pair[1].label"
                 @update:model-value="pick">
-                <theme-switch-icon :option="pair[1]" :content="$slots.icon" />
+                <theme-switcher-icon :option="pair[1]" :content="$slots.icon" />
                 <span class="is-sr-only">{{ pair[1].label }}</span>
             </b-switch>
         </template>
@@ -56,7 +56,7 @@
             :aria-pressed="isSwapped ? 'true' : 'false'"
             :title="pair[1].label"
             @click="pick(pair[isSwapped ? 0 : 1].value)">
-            <theme-switch-icon :option="pair[isSwapped ? 1 : 0]" :content="$slots.icon" />
+            <theme-switcher-icon :option="pair[isSwapped ? 1 : 0]" :content="$slots.icon" />
         </b-button>
 
         <div v-else-if="variant === 'buttons'" class="field has-addons">
@@ -69,7 +69,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <theme-switch-icon :option="option" :content="$slots.icon" />
+                <theme-switcher-icon :option="option" :content="$slots.icon" />
                 <span>{{ option.label }}</span>
             </b-radio-button>
         </div>
@@ -84,7 +84,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <theme-switch-icon :option="option" :content="$slots.icon" />
+                <theme-switcher-icon :option="option" :content="$slots.icon" />
                 <span>{{ option.label }}</span>
             </b-radio>
         </template>
@@ -106,14 +106,14 @@
                     :disabled="disabled"
                     :aria-label="`${label}: ${shownOption.label}`"
                     :aria-expanded="active ? 'true' : 'false'">
-                    <theme-switch-icon :option="shownOption" :content="$slots.icon" />
+                    <theme-switcher-icon :option="shownOption" :content="$slots.icon" />
                     <span>{{ shownOption.label }}</span>
                     <b-icon alias="menuDown" size="is-small" aria-hidden="true" />
                 </b-button>
             </template>
             <div
                 ref="menu"
-                class="b-theme-switch-menu"
+                class="b-theme-switcher-menu"
                 role="radiogroup"
                 :aria-label="label"
                 @click="closeOnClick"
@@ -127,7 +127,7 @@
                     :type="type"
                     :size="size"
                     :disabled="disabled">
-                    <theme-switch-icon :option="option" :content="$slots.icon" />
+                    <theme-switcher-icon :option="option" :content="$slots.icon" />
                     <span>{{ option.label }}</span>
                 </b-radio>
             </div>
@@ -138,7 +138,7 @@
 <script lang="ts">
 import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
-import config, { type ThemeSwitchTheme } from '../../utils/config'
+import config, { type ThemeSwitcherTheme } from '../../utils/config'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import BButton from '../button/Button.vue'
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -146,14 +146,14 @@ import BIcon from '../icon/Icon.vue'
 import BRadio from '../radio/Radio.vue'
 import BRadioButton from '../radio/RadioButton.vue'
 import BSwitch from '../switch/Switch.vue'
-import ThemeSwitchIcon, { type ThemeSwitchOption } from './ThemeSwitchIcon'
+import ThemeSwitcherIcon, { type ThemeSwitcherOption } from './ThemeSwitcherIcon'
 import { applyTheme, currentTheme, readTheme, storeTheme, SYSTEM } from './themeState'
 
 const VARIANTS = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
 
-export type ThemeSwitchVariant = (typeof VARIANTS)[number]
+export type ThemeSwitcherVariant = (typeof VARIANTS)[number]
 
-export type { ThemeSwitchTheme }
+export type { ThemeSwitcherTheme }
 
 /*
  * About the `icons` variant: the invisible input covers the whole option, so that it
@@ -170,19 +170,19 @@ let lastId = 0
 let unknownKey: string | undefined
 
 export default defineComponent({
-    name: 'BThemeSwitch',
-    components: { BButton, BDropdown, BIcon, BRadio, BRadioButton, BSwitch, ThemeSwitchIcon },
+    name: 'BThemeSwitcher',
+    components: { BButton, BDropdown, BIcon, BRadio, BRadioButton, BSwitch, ThemeSwitcherIcon },
     props: {
         modelValue: String,
         themes: {
-            type: Array as PropType<(string | ThemeSwitchTheme)[]>,
-            default: () => config.defaultThemeSwitchThemes,
+            type: Array as PropType<(string | ThemeSwitcherTheme)[]>,
+            default: () => config.defaultThemeSwitcherThemes,
             validator: (themes: unknown[]) => themes.length > 1,
         },
         variant: {
-            type: String as PropType<ThemeSwitchVariant>,
+            type: String as PropType<ThemeSwitcherVariant>,
             default: 'icons',
-            validator: (value: ThemeSwitchVariant) => VARIANTS.indexOf(value) >= 0,
+            validator: (value: ThemeSwitcherVariant) => VARIANTS.indexOf(value) >= 0,
         },
         storageKey: {
             type: String,
@@ -190,7 +190,7 @@ export default defineComponent({
         },
         label: {
             type: String,
-            default: () => config.defaultThemeSwitchLabel,
+            default: () => config.defaultThemeSwitcherLabel,
         },
         iconPack: String,
         type: String,
@@ -219,14 +219,14 @@ export default defineComponent({
             if (this.isReady && currentTheme.value) return currentTheme.value
             return this.isKnown(this.modelValue) ? this.modelValue! : SYSTEM
         },
-        options(): ThemeSwitchOption[] {
+        options(): ThemeSwitcherOption[] {
             const builtIn: Record<string, { label: string; alias: string }> = {
-                light: { label: config.defaultThemeSwitchLightLabel, alias: 'themeLight' },
-                dark: { label: config.defaultThemeSwitchDarkLabel, alias: 'themeDark' },
-                [SYSTEM]: { label: config.defaultThemeSwitchSystemLabel, alias: 'themeSystem' },
+                light: { label: config.defaultThemeSwitcherLightLabel, alias: 'themeLight' },
+                dark: { label: config.defaultThemeSwitcherDarkLabel, alias: 'themeDark' },
+                [SYSTEM]: { label: config.defaultThemeSwitcherSystemLabel, alias: 'themeSystem' },
             }
             return this.themes.map((theme) => {
-                const { value, label, icon, iconPack }: ThemeSwitchTheme =
+                const { value, label, icon, iconPack }: ThemeSwitcherTheme =
                     typeof theme === 'string' ? { value: theme } : theme
                 return {
                     value,
@@ -241,7 +241,7 @@ export default defineComponent({
          * The two themes of `toggle` and `swap`. The system theme only takes part
          * if there is no other second one.
          */
-        pair(): ThemeSwitchOption[] {
+        pair(): ThemeSwitcherOption[] {
             const own = this.options.filter(({ value }) => value !== SYSTEM)
             return (own.length > 1 ? own : this.options).slice(0, 2)
         },
@@ -251,7 +251,7 @@ export default defineComponent({
         isSwapped(): boolean {
             return this.shownInPair === this.pair[1].value
         },
-        shownOption(): ThemeSwitchOption {
+        shownOption(): ThemeSwitcherOption {
             const shown = this.shownIn(this.options)
             return (
                 this.options.find(({ value }) => value === shown) ?? {
@@ -404,7 +404,7 @@ export default defineComponent({
             this.systemDark.addEventListener('change', this.updateSystemDark)
             this.updateSystemDark()
         }
-        this.name = `b-theme-switch-${++lastId}`
+        this.name = `b-theme-switcher-${++lastId}`
         this.isReady = true
     },
     beforeUnmount() {

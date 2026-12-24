@@ -1,13 +1,13 @@
 import type { App } from 'vue'
-import ThemeSwitch from './ThemeSwitch.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 import { registerComponent } from '../../utils/plugins'
 
 const Plugin = {
     install(Vue: App) {
-        registerComponent(Vue, ThemeSwitch)
+        registerComponent(Vue, ThemeSwitcher)
     },
 }
 
 export default Plugin
 
-export { ThemeSwitch as BThemeSwitch }
+export { ThemeSwitcher as BThemeSwitcher }

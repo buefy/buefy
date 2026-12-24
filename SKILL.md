@@ -933,7 +933,7 @@ Multi-tag input (comma-separated tag entry with autocomplete).
 
 ---
 
-### b-theme-switch
+### b-theme-switcher
 
 Lets the user choose a Bulma theme. Sets Bulma's `data-theme` on `<html>`, or removes it for `"system"`, and remembers the choice in `localStorage`. Works without `v-model`.
 
@@ -945,28 +945,28 @@ Lets the user choose a Bulma theme. Sets Bulma's `data-theme` on `<html>`, or re
 
 Buefy ships no named themes. Create them with Bulma's `bulma-theme` mixin (`light-theme` or `dark-theme` first, then your variables). `toggle` and `swap` have no way back to the system theme. In a navbar, wrap it in a plain `<div class="navbar-item">`, not in `b-navbar-item`.
 
-Icons: the built-in ones are inline SVGs and need no icon pack. With another pack (Font Awesome, a custom pack), give each theme an `icon`. For the whole app, set the constructor options `defaultThemeSwitchThemes` (default of `themes`, with labels and icons of your own themes) and `iconAliases` (`menuDown` is the dropdown caret; `themeLight`, `themeDark`, `themeSystem`, `themeCustom` are the icons of themes without an `icon`), e.g. `{ type: 'css', pack: 'fas', icon: 'angle-down' }`.
+Icons: the built-in ones are inline SVGs and need no icon pack. With another pack (Font Awesome, a custom pack), give each theme an `icon`. For the whole app, set the constructor options `defaultThemeSwitcherThemes` (default of `themes`, with labels and icons of your own themes) and `iconAliases` (`menuDown` is the dropdown caret; `themeLight`, `themeDark`, `themeSystem`, `themeCustom` are the icons of themes without an `icon`), e.g. `{ type: 'css', pack: 'fas', icon: 'angle-down' }`.
 
 ```vue
-<b-theme-switch />
-<b-theme-switch
+<b-theme-switcher />
+<b-theme-switcher
     v-model="theme"
     variant="dropdown"
     :themes="['light', 'dark', { value: 'ocean', label: 'Ocean' }, 'system']" />
-<b-theme-switch
+<b-theme-switcher
     icon-pack="fas"
     :themes="[
         { value: 'light', icon: 'sun' },
         { value: 'dark', icon: 'moon' },
     ]" />
-<b-theme-switch>
+<b-theme-switcher>
   <template #icon="{ value }"><my-theme-icon :name="value" /></template>
-</b-theme-switch>
-<b-theme-switch v-slot="{ theme, setTheme, themes }">
+</b-theme-switcher>
+<b-theme-switcher v-slot="{ theme, setTheme, themes }">
   <b-select :model-value="theme" aria-label="Theme" @update:model-value="setTheme">
     <option v-for="{ value, label } in themes" :key="value" :value="value">{{ label }}</option>
   </b-select>
-</b-theme-switch>
+</b-theme-switcher>
 ```
 
 ---
