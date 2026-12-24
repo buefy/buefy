@@ -81,7 +81,7 @@
             </b-navbar-item>
 
             <b-navbar-item tag="div">
-                <ThemeToggle />
+                <ThemeSwitcher />
             </b-navbar-item>
         </template>
     </b-navbar>
@@ -91,13 +91,13 @@
 import { defineComponent } from 'vue'
 import { BNavbar, BNavbarItem, BNavbarDropdown, BIcon } from 'buefy'
 
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import buefyPackage from '../../../../package.json'
 import bulmaPackage from 'bulma/package.json'
 import { useTheme } from '@/composables/useTheme'
 
 export default defineComponent({
-    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeToggle },
+    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeSwitcher },
     data() {
         return {
             isMenuOpen: false,

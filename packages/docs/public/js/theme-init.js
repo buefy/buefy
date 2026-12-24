@@ -19,7 +19,7 @@
  * <html> (e.g. <html data-theme="dark">). The CSS custom properties in
  * src/assets/scss/_tokens.scss use the [data-theme="dark"] selector.
  *
- * The full interactive theme management (toggle button, localStorage writes,
+ * The full interactive theme management (theme switcher, localStorage writes,
  * reactive Vue state) lives in src/composables/useTheme.ts. This script is
  * intentionally kept dependency-free and minimal — its only job is to set
  * the attribute as early as possible.
