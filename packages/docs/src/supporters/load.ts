@@ -4,7 +4,8 @@ import type { Supporter, Supporters } from './types'
 export const PUBLISHED_FILE = 'supporters.json'
 
 const PUBLISHED_URL = `https://buefy.org/${PUBLISHED_FILE}`
-const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
+// The site is rebuilt about every two weeks, so this survives two failed refreshes.
+const MAX_AGE_MS = 50 * 24 * 60 * 60 * 1000
 
 function isSupporter(value: Supporter): boolean {
     return (

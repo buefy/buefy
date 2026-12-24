@@ -1,11 +1,13 @@
 name: 'Refresh sponsors page'
 
 # buefy.org reads its supporters from Open Collective when it is built (see
-# packages/docs/src/supporters). This rebuilds the site once a day so that the
-# list stays current between merges.
+# packages/docs/src/supporters). This rebuilds the site about every two weeks so
+# that the list stays current between merges. The sponsors page mentions this
+# interval, and `MAX_AGE_MS` in load.ts must stay well above it.
 on:
     schedule:
-        - cron: '41 5 * * *'
+        # cron has no "every two weeks", so the 1st and 15th of each month
+        - cron: '41 5 1,15 * *'
     workflow_dispatch:
 
 permissions: {}

@@ -43,6 +43,12 @@ describe('Sponsors page', () => {
         expect(page.text()).not.toMatch(/first sponsor/i)
     })
 
+    it('says how often the list is updated, and when it last was', async () => {
+        const note = (await mountPage(base)).get('.supporters-note').text()
+        expect(note).toContain('updated about every two weeks')
+        expect(note).toContain('Last updated on December 24, 2026')
+    })
+
     it('handles no contributors at all', async () => {
         const page = await mountPage(base)
         expect(page.find('.supporter-list').exists()).toBe(false)
