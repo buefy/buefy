@@ -38,14 +38,6 @@ export default [
                 default: '<code>1</code>',
             },
             {
-                name: '<code>current</code>',
-                description:
-                    'Current page number, use the <code>.sync</code> modifier to make it two-way binding',
-                type: 'Number',
-                values: '—',
-                default: '<code>1</code>',
-            },
-            {
                 name: '<code>order</code>',
                 description: 'Buttons order, optional',
                 type: 'String',

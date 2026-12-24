@@ -34,6 +34,11 @@
 - [#4059](https://github.com/buefy/buefy/issues/4059) Fix the icon missing from `BNotification`, `BMessage`, `BDialog` and the `BInput` status icon when the type combines a color with a modifier, such as `is-danger is-light`.
 - [#4063](https://github.com/buefy/buefy/issues/4063) Fix `BTaginput` dropping the typed text on a click outside when no option matches and `autocomplete`, `allow-new`, `keep-first` and `select-on-click-outside` are set. The text is now added as a tag.
 - [#4454](https://github.com/buefy/buefy/pull/4454) Fix translucent colors that browsers ignored because of invalid CSS. **This changes how some components look:** focus rings (table, colorpicker), focus glows (switch, colored radio), shadows (toast, snackbar, table card rows), carousel overlay and indicator backgrounds, and the lighter placeholder color of `BSelect` are visible again. Hovering a switch now fades its background. These styles need a browser that supports `color-mix()`.
+- [#4122](https://github.com/buefy/buefy/issues/4122) Fix dragging a `BCarouselList` also clicking the item under the pointer when the mouse is released. A press that moves 10 pixels or less still counts as a click.
+- [#4041](https://github.com/buefy/buefy/issues/4041) Fix the `position` of a `BDropdown` also moving the menus of dropdowns nested inside it, such as a `BDatepicker` with its own `position`.
+- [#4047](https://github.com/buefy/buefy/issues/4047) Fix `BDatepicker` with `type="month"` setting its value to `null` when a month is picked in the native mobile picker. The value is now the first day of that month.
+- [#4275](https://github.com/buefy/buefy/issues/4275) Fix input icons, and the search row of sticky columns, showing over the header of a `BTable` with `sticky-header`. Icons no longer show over sticky columns either. Sticky cells now use a `z-index` of 6 to 8 instead of 1 to 3.
+- [#3873](https://github.com/buefy/buefy/issues/3873) Fix clickable icons of `BInput`, including the clear icon of `BAutocomplete` and `password-reveal`, taking the focus from the input and firing `blur` and `focus`. Clearing a `BAutocomplete` now also closes its list, unless `open-on-focus` is set.
 
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 

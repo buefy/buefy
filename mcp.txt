@@ -1298,7 +1298,6 @@ A responsive and flexible pagination
 | range-before | Number | — | `1` | Number of pagination items to show before current page |
 | range-after | Number | — | `1` | Items to paginatation items to show after current page |
 | v-model | Number, String | — | `1` | Current page number (two-way binding) |
-| current | Number | — | `1` | Current page number, use the `.sync` modifier to make it two-way binding |
 | order | String | `is-centered`, `is-right` | — | Buttons order, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Pagination size, optional |
 | simple | Boolean | — | `false` | Simpler style |
@@ -1530,10 +1529,9 @@ A sidebar to use as left/right overlay or static
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Boolean | — | `false` | To control the behaviour of the sidebar programmatically (two-way binding) |
-| open | Boolean | — | `false` | To control the behaviour of the sidebar programmatically, use the `.sync` modifier to make it two-way binding |
 | position | String | `fixed`,`static`,`absolute` | `fixed` | Set display position of sidebar |
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
-| can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside |
+| can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside. Only applies when `position` is `fixed` |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | fullwidth | Boolean | - | `false` | Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar. |
 | fullheight | Boolean | - | `false` | Show sidebar in fullheight. |
@@ -1782,13 +1780,13 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | bordered | Boolean | — | `false` | Border to all cells |
 | striped | Boolean | — | `false` | Whether table is striped |
 | narrowed | Boolean | — | `false` | Makes the cells narrower |
-| selected | Object | — | — | Set which row is selected, use the `.sync` modifier to make it two-way binding |
-| focusable | Boolean | — | `false` | Table can be focused and user can navigate with keyboard arrows (require `selected.sync`) and rows are highlighted when hovering |
+| selected | Object | — | — | Set which row is selected, use `v-model:selected` to make it two-way binding |
+| focusable | Boolean | — | `false` | Table can be focused and user can navigate with keyboard arrows (require `v-model:selected`) and rows are highlighted when hovering |
 | hoverable | Boolean | — | `false` | Rows are highlighted when hovering |
 | checkable | Boolean | — | `false` | Rows can be checked (multiple), checked rows will have a `.is-checked` class if you want to style |
 | checkbox-position | String | `left` or `right` | `left` | Position of the checkbox (if `checkable` is true) |
 | sticky-checkbox | Boolean | — | `false` | Make the checkbox column sticky when `checkable` |
-| checked-rows | Array\<Object\> | — | — | Set which rows are checked, use the `.sync` modifier to make it two-way binding |
+| checked-rows | Array\<Object\> | — | — | Set which rows are checked, use `v-model:checked-rows` to make it two-way binding |
 | header-checkable | Boolean | — | `true` | Show check/uncheck all checkbox in table header when `checkable` |
 | checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
 | mobile-cards | Boolean | — | `true` | Rows appears as cards on mobile (collapse rows) |
@@ -1905,7 +1903,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 |---|---|---|---|---|
 | label | String | — | — | Column header text, also used to identify column if `custom-key` prop is missing |
 | custom-key | String, Number | — | `this.label` | Unique identifier, use when `label` is missing or there are duplicate `label` names |
-| field | String | — | — | Property of the object the column is attributed, used for sorting |
+| field | String | — | — | Property of the row object the column displays, also used for sorting and searching. Use a dot-separated path to access a nested property, e.g. `geo.coords.longitude` |
 | meta | Any | — | — | Meta prop to add anything, useful when creating custom headers |
 | width | Number, String | — | — | Column fixed width in any unit, or pixels when none is provided |
 | numeric | Boolean | — | `false` | Align the cell content to the right, sort icon on left |
@@ -2115,7 +2113,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
-| mobile-native | Boolean | — | `true` | Enable native timepicker on mobile |
+| mobile-native | Boolean | — | `true` | Enable native timepicker on mobile. The native picker follows the settings of the device and ignores `hour-format` |
 | mobile-modal | Boolean | `true`, `false` | `true` | Timepicker is shown into a modal on mobile |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
@@ -2186,7 +2184,7 @@ Display a brief helper text to your user
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the tooltip |
-| active | Boolean | — | `true` | Whether tooltip is active or not |
+| active | Boolean | — | `true` | Whether the tooltip is enabled. Set it to `false` to never show it. This is not a `v-model` |
 | auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close |
 | label | String | — | — | Tooltip text |
 | triggers | Array | `click`,`hover`,`focus`,`contextmenu` | `['hover']` | Tooltip will be triggered by any events |
@@ -2199,7 +2197,7 @@ Display a brief helper text to your user
 | size | String | `is-small`, `is-medium`, `is-large` | `is-medium` | Tooltip multiline size (only works for multilined tooltips) |
 | delay | Number | — | `0` | Tooltip delay before it appears (number in ms) |
 | close-delay | Number | — | `0` | Tooltip delay before it disappears (number in ms) |
-| append-to-body | Boolean | — | `false` | Append tooltip content to body (prevents event bubbling) |
+| append-to-body | Boolean | — | `false` | Append tooltip content to body (prevents event bubbling). Use it when a scrolling container, such as a `scrollable` table, cuts the tooltip off |
 | animation | String | — | `fade` | Custom animation name for tooltip appearance |
 | content-class | String | — | — | CSS class to apply to the tooltip content |
 

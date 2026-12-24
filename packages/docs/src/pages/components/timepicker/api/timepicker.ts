@@ -119,7 +119,8 @@ export default [
             },
             {
                 name: '<code>mobile-native</code>',
-                description: 'Enable native timepicker on mobile',
+                description:
+                    'Enable native timepicker on mobile. The native picker follows the settings of the device and ignores <code>hour-format</code>',
                 type: 'Boolean',
                 values: '',
                 default: '<code>true</code>',

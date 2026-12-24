@@ -68,7 +68,7 @@ export default [
             {
                 name: '<code>selected</code>',
                 description:
-                    'Set which row is selected, use the <code>.sync</code> modifier to make it two-way binding',
+                    'Set which row is selected, use <code>v-model:selected</code> to make it two-way binding',
                 type: 'Object',
                 values: '—',
                 default: '—',
@@ -76,7 +76,7 @@ export default [
             {
                 name: '<code>focusable</code>',
                 description:
-                    'Table can be focused and user can navigate with keyboard arrows (require <code>selected.sync</code>) and rows are highlighted when hovering',
+                    'Table can be focused and user can navigate with keyboard arrows (require <code>v-model:selected</code>) and rows are highlighted when hovering',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -113,7 +113,7 @@ export default [
             {
                 name: '<code>checked-rows</code>',
                 description:
-                    'Set which rows are checked, use the <code>.sync</code> modifier to make it two-way binding',
+                    'Set which rows are checked, use <code>v-model:checked-rows</code> to make it two-way binding',
                 type: 'Array<Object>',
                 values: '—',
                 default: '—',
@@ -762,7 +762,8 @@ export default [
             },
             {
                 name: '<code>field</code>',
-                description: 'Property of the object the column is attributed, used for sorting',
+                description:
+                    'Property of the row object the column displays, also used for sorting and searching. Use a dot-separated path to access a nested property, e.g. <code>geo.coords.longitude</code>',
                 type: 'String',
                 values: '—',
                 default: '—',
