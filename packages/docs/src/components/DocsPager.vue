@@ -1,5 +1,5 @@
 <template>
-    <nav v-if="prevPage || nextPage" class="docs-pager">
+    <nav v-if="prevPage || nextPage" class="docs-pager" aria-label="Previous and next pages">
         <router-link v-if="prevPage" :to="prevPage.path" class="docs-pager-btn docs-pager-prev">
             <b-icon icon="chevron-left" />
             <span class="docs-pager-label">

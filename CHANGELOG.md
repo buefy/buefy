@@ -41,6 +41,7 @@
 - [#3873](https://github.com/buefy/buefy/issues/3873) Fix clickable icons of `BInput`, including the clear icon of `BAutocomplete` and `password-reveal`, taking the focus from the input and firing `blur` and `focus`. Clearing a `BAutocomplete` now also closes its list, unless `open-on-focus` is set.
 - Fix dragging a `BCarouselList` by touch, which lagged or did not move the slides in Chromium because the browser treated it as panning the page. Vertical scrolling and pinch zoom still work over the list.
 - [#3972](https://github.com/buefy/buefy/issues/3972) Fix `BTooltip` with `append-to-body` inside a scrolling container, such as a `BTable` with `sticky-header`. The tooltip now follows its trigger when the container scrolls, and is hidden while the trigger is scrolled out of view, so it no longer makes the page taller.
+- [#4474](https://github.com/buefy/buefy/pull/4474) Fix `BTabs` announcing an extra, unnamed navigation landmark to screen readers. The `<nav>` around the tab list now has `role="presentation"`, so snapshots, and tests that find tabs by their `navigation` role, need updating.
 
 ## [3.1.1](https://github.com/buefy/buefy/compare/v3.1.0...v3.1.1)
 

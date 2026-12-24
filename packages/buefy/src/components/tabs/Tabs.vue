@@ -1,6 +1,6 @@
 <template>
     <div class="b-tabs" :class="mainClasses">
-        <nav class="tabs" :class="navClasses" @keydown="manageTablistKeydown">
+        <nav class="tabs" :class="navClasses" role="presentation" @keydown="manageTablistKeydown">
             <slot name="start" />
             <ul :aria-orientation="vertical ? 'vertical' : 'horizontal'" role="tablist">
                 <li
