@@ -22,4 +22,11 @@ describe('buefy.scss', () => {
             '0 0 0 0.125em color-mix(in srgb, var(--bulma-link) 25%, transparent)',
         )
     })
+
+    // Regression for #4041: a dropdown's position also moved the menus of
+    // dropdowns nested inside it, such as a datepicker's
+    it('does not position nested dropdown menus', () => {
+        expect(css).toMatch(/\.dropdown\.is-bottom-left > \.dropdown-menu\b/)
+        expect(css).not.toMatch(/\.dropdown\.is-(top|bottom)-(left|right) \.dropdown-menu\b/)
+    })
 })
