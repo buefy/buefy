@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import { enableAutoUnmount, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDropdown from '@components/dropdown/Dropdown.vue'
@@ -341,5 +341,110 @@ describe('BDropdown is-clipped-touch', () => {
         expect(document.documentElement.classList.contains('is-clipped-touch')).toBe(false)
         first.unmount()
         second.unmount()
+    })
+})
+
+describe('BDropdown automatic position (#3037)', () => {
+    let wrapper: VueWrapper<InstanceType<typeof BDropdown>>
+    let resizeMenu: () => void
+
+    /** Places a 40px trigger `top` pixels from the top of a 600px window. */
+    async function open(top: number, menuHeight: number, props = {}) {
+        wrapper = mount(BDropdown, { attachTo: document.body, props })
+        const { trigger, dropdownMenu } = wrapper.vm.$refs as Record<string, HTMLElement>
+        vi.spyOn(trigger, 'getBoundingClientRect').mockImplementation(
+            () => ({ top, bottom: top + 40, left: 0 }) as DOMRect,
+        )
+        vi.spyOn(dropdownMenu, 'offsetHeight', 'get').mockImplementation(() => menuHeight)
+        vi.spyOn(dropdownMenu, 'clientHeight', 'get').mockImplementation(() => menuHeight)
+        wrapper.vm.isActive = true
+        await nextTick()
+        await nextTick()
+        return {
+            classes: () => wrapper.classes(),
+            menuTop: () => dropdownMenu.style.top,
+            setMenuHeight: (value: number) => (menuHeight = value),
+            setTop: (value: number) => (top = value),
+        }
+    }
+
+    beforeEach(() => {
+        vi.stubGlobal('innerHeight', 600)
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                constructor(callback: () => void) {
+                    resizeMenu = callback
+                }
+                observe() {}
+                disconnect() {
+                    resizeMenu = () => {}
+                }
+            },
+        )
+    })
+
+    afterEach(() => {
+        wrapper.unmount()
+        vi.unstubAllGlobals()
+        vi.restoreAllMocks()
+    })
+
+    it.each([
+        ['down when it fits below', 100, 300, 'bottom'],
+        ['up when it only fits above', 500, 300, 'top'],
+        ['up when it fits nowhere but there is more room above', 400, 1000, 'top'],
+        ['down when it fits nowhere and there is more room below', 200, 1000, 'bottom'],
+    ])('opens %s', async (_, top, height, side) => {
+        const right = await open(top, height, { position: 'is-auto-right' })
+        expect(right.classes()).toContain(`is-${side}-right`)
+        wrapper.unmount()
+        const left = await open(top, height, { position: 'is-auto-left' })
+        expect(left.classes()).toContain(`is-${side}-left`)
+        expect(left.classes()).not.toContain('is-auto-left')
+    })
+
+    it.each([undefined, 'is-bottom-left', 'is-top-right'])('leaves %s alone', async (position) => {
+        const { classes } = await open(500, 300, { position })
+        const sides = classes().filter((name) => /^is-(top|bottom)/.test(name))
+        expect(sides).toEqual(position ? [position] : [])
+    })
+
+    it('places a menu appended to the body on the chosen side', async () => {
+        const props = { position: 'is-auto-right', appendToBody: true }
+        expect((await open(500, 300, props)).menuTop()).toBe('200px')
+        wrapper.unmount()
+        expect((await open(100, 300, props)).menuTop()).not.toBe('-200px')
+    })
+
+    it('keeps its side but stays attached when its content grows', async () => {
+        const menu = await open(500, 300, { position: 'is-auto-right', appendToBody: true })
+        menu.setMenuHeight(340)
+        resizeMenu()
+        await nextTick()
+        expect(menu.menuTop()).toBe('160px')
+        expect(menu.classes()).toContain('is-top-right')
+    })
+
+    it('chooses again when the window is resized, but only while open', async () => {
+        const menu = await open(100, 300, { position: 'is-auto-right' })
+        menu.setTop(500)
+        window.dispatchEvent(new Event('resize'))
+        await nextTick()
+        expect(menu.classes()).toContain('is-top-right')
+
+        wrapper.vm.isActive = false
+        await nextTick()
+        menu.setTop(100)
+        window.dispatchEvent(new Event('resize'))
+        await nextTick()
+        expect(menu.classes()).toContain('is-top-right')
+    })
+
+    it('stops listening when it is unmounted while open', async () => {
+        await open(100, 300, { position: 'is-auto-right' })
+        const remove = vi.spyOn(window, 'removeEventListener')
+        wrapper.unmount()
+        expect(remove).toHaveBeenCalledWith('resize', expect.any(Function))
     })
 })

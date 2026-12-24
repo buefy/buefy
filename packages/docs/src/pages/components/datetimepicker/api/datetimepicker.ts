@@ -199,7 +199,7 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the timepicker relative to the input',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {
