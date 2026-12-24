@@ -768,14 +768,21 @@ export default defineComponent({
                 this.$el.querySelector('input').select()
             }
             if (this.openOnFocus) {
-                this.isActive = true
-                if (this.keepFirst) {
-                    // If open on focus, update the hovered
-                    this.selectFirstOption(this.computedData)
-                }
+                this.openList()
             }
             this.hasFocus = true
             this.$emit('focus', event)
+        },
+
+        /*
+         * Open the list for open-on-focus.
+         */
+        openList() {
+            this.isActive = true
+            if (this.keepFirst) {
+                // If open on focus, update the hovered
+                this.selectFirstOption(this.computedData)
+            }
         },
 
         /*
@@ -801,8 +808,9 @@ export default defineComponent({
             if (this.clearable) {
                 this.newValue = ''
                 this.setSelected(null, false)
-                if (this.openOnFocus) {
-                    ;(this.$refs.input as BInputComponent).$el.focus()
+                // an input that already has the focus gets no focus event to open the list
+                if (this.openOnFocus && this.hasFocus && !this.getElement()?.matches(':disabled')) {
+                    this.openList()
                 }
             } else {
                 this.$emit('icon-right-click', event)

@@ -66,6 +66,7 @@
             :icon="icon"
             :pack="iconPack"
             :size="iconSize"
+            @mousedown="keepFocus($event, iconClickable)"
             @click="iconClick('icon-click', $event)" />
 
         <b-icon
@@ -77,6 +78,7 @@
             :size="iconSize"
             :type="rightIconType"
             both
+            @mousedown="keepFocus($event, passwordReveal || iconRightClickable)"
             @click="rightIconClick" />
 
         <small
@@ -291,6 +293,14 @@ export default defineComponent({
             this.$nextTick(() => {
                 this.focus()
             })
+        },
+
+        /*
+         * Pressing a clickable icon would take the focus from the input, firing
+         * `blur` and then `focus` once the click hands it back (#3873).
+         */
+        keepFocus(event: MouseEvent, isClickable: boolean) {
+            if (isClickable) event.preventDefault()
         },
 
         iconClick(emit: 'icon-click' | 'icon-right-click', event: MouseEvent) {
