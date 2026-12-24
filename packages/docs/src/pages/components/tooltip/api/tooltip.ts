@@ -13,7 +13,8 @@ export default [
             },
             {
                 name: '<code>active</code>',
-                description: 'Whether tooltip is active or not',
+                description:
+                    'Whether the tooltip is enabled. Set it to <code>false</code> to never show it. This is not a <code>v-model</code>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
@@ -105,7 +106,8 @@ export default [
             },
             {
                 name: '<code>append-to-body</code>',
-                description: 'Append tooltip content to body (prevents event bubbling)',
+                description:
+                    'Append tooltip content to body (prevents event bubbling). Use it when a scrolling container, such as a <code>scrollable</code> table, cuts the tooltip off',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

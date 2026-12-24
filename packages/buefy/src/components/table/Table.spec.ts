@@ -310,6 +310,23 @@ describe('BTable', () => {
             expect(bodyRows).toHaveLength(1) // João
         })
 
+        // Regression for #4008: decimals and arrays have no `normalize` method
+        it.each([
+            ['a decimal', '2.5', [1.25, 2.5, 3]],
+            ['an array', 'joao', [['Ana'], ['Ana', 'João'], []]],
+        ])('searches a column holding %s', async (_name, search, values) => {
+            await wrapper.setProps({
+                columns: [
+                    { label: 'Value', field: 'nested.value', numeric: true, searchable: true },
+                ],
+                data: values.map((value, id) => ({ id, nested: { value } })),
+            })
+            wrapper.findComponent(BInput).vm.$emit('update:modelValue', search)
+            await wrapper.vm.$nextTick()
+
+            expect(wrapper.vm.newData.map((row) => row.id)).toEqual([1])
+        })
+
         it('displays filtered data when searching and updating data', async () => {
             searchInput.vm.$emit('update:modelValue', 'J')
             await wrapper.setProps({

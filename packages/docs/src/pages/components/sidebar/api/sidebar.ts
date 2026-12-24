@@ -11,14 +11,6 @@ export default [
                 default: '<code>false</code>',
             },
             {
-                name: '<code>open</code>',
-                description:
-                    'To control the behaviour of the sidebar programmatically, use the <code>.sync</code> modifier to make it two-way binding',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
                 name: '<code>position</code>',
                 description: 'Set display position of sidebar',
                 type: 'String',
@@ -37,7 +29,7 @@ export default [
             },
             {
                 name: '<code>can-cancel</code>',
-                description: `Can close Sidebar pressing escape or clicking outside`,
+                description: `Can close Sidebar pressing escape or clicking outside. Only applies when <code>position</code> is <code>fixed</code>`,
                 type: 'Boolean, Array',
                 values: '<code>escape</code>, <code>outside</code>',
                 default: `<code>['escape', 'outside']</code>`,
