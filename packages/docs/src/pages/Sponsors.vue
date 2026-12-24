@@ -57,8 +57,9 @@
             </section>
 
             <p class="supporters-note">
-                Names and pictures come from public Open Collective profiles, last checked on
-                {{ checkedOn }}. Anonymous contributions are not listed.
+                This list is updated about every two weeks, so new supporters may not appear right
+                away. Last updated on {{ checkedOn }}. Names and pictures come from public Open
+                Collective profiles. Anonymous contributions are not listed.
             </p>
         </template>
         <section v-else aria-labelledby="our-supporters">

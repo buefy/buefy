@@ -174,7 +174,7 @@ describe('loadSupporters', () => {
 
     it.each([
         ['is missing', () => new Response('<html>')],
-        ['is too old', () => json(published(15))],
+        ['is too old', () => json(published(51))],
         ['is incomplete', () => json({ ...published(), backers: undefined })],
     ])('returns null, not empty lists, when the copy %s', async (_, site) => {
         respond(() => json({}, 500), site)
@@ -183,6 +183,10 @@ describe('loadSupporters', () => {
 })
 
 describe('isUsable', () => {
+    it('accepts a copy from before two missed refreshes', () => {
+        expect(isUsable(published(48))).toBe(true)
+    })
+
     it('rejects links that leave Open Collective', () => {
         const data = published()
         data.sponsors[0].url = 'javascript:alert(1)'
