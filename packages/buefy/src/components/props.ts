@@ -57,6 +57,7 @@ import type {
     BTag,
     BTaglist,
     BTaginput,
+    BThemeSwitch,
     BTimepicker,
     BToast,
     BTooltip,
@@ -132,6 +133,7 @@ export type BTabItemProps = ComponentProps<typeof BTabItem>
 export type BTagProps = ComponentProps<typeof BTag>
 export type BTaglistProps = ComponentProps<typeof BTaglist>
 export type BTaginputProps = ComponentProps<typeof BTaginput>
+export type BThemeSwitchProps = ComponentProps<typeof BThemeSwitch>
 export type BTimepickerProps = ComponentProps<typeof BTimepicker>
 export type BToastProps = ComponentProps<typeof BToast>
 export type BTooltipProps = ComponentProps<typeof BTooltip>

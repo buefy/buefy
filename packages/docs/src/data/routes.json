@@ -287,6 +287,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/switch"]
     },
+    "documentation/themeswitch": {
+        "title": "Theme Switch",
+        "subtitle": "Let visitors choose the light theme, the dark theme or the one of their system",
+        "path": "/documentation/themeswitch",
+        "githubPath": "pages/components/themeswitch/ThemeSwitch.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/themeswitch"],
+        "isNew": true
+    },
     "documentation/datepicker": {
         "title": "Datepicker",
         "subtitle": "An input with a simple dropdown/modal for selecting a date, uses native datepicker for mobile",

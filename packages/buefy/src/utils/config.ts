@@ -165,6 +165,12 @@ export interface IconAliases {
     eye: IconAlias
     /* Eye-off / hide-password icon. */
     eyeOff: IconAlias
+    /* Light theme icon (sun). */
+    themeLight: IconAlias
+    /* Dark theme icon (moon). */
+    themeDark: IconAlias
+    /* Icon for matching the theme of the operating system (monitor). */
+    themeSystem: IconAlias
     /* Additional user-defined aliases. */
     [key: string]: IconAlias
 }
@@ -369,6 +375,27 @@ export interface BuefyConfig {
      * Default accessible name of the previous page button on `Pagination`.
      */
     defaultPaginationAriaPreviousLabel?: string | null
+    /*
+     * Default accessible name of `ThemeSwitch`.
+     * "Color theme" by default.
+     */
+    defaultThemeSwitchLabel: string
+    /*
+     * Default accessible name of the light option on `ThemeSwitch`.
+     * "Light theme" by default.
+     */
+    defaultThemeSwitchLightLabel: string
+    /*
+     * Default accessible name of the dark option on `ThemeSwitch`.
+     * "Dark theme" by default.
+     */
+    defaultThemeSwitchDarkLabel: string
+    /*
+     * Default accessible name of the option on `ThemeSwitch` that follows the
+     * operating system.
+     * "Match system theme" by default.
+     */
+    defaultThemeSwitchSystemLabel: string
     /*
      * Default color formatter.
      * Default function that the `colorFormatter` prop of `Colorpicker` calls.
@@ -667,6 +694,10 @@ let config: BuefyConfig = {
     defaultPaginationAriaLabel: null,
     defaultPaginationAriaNextLabel: null,
     defaultPaginationAriaPreviousLabel: null,
+    defaultThemeSwitchLabel: 'Color theme',
+    defaultThemeSwitchLightLabel: 'Light theme',
+    defaultThemeSwitchDarkLabel: 'Dark theme',
+    defaultThemeSwitchSystemLabel: 'Match system theme',
     defaultColorFormatter: null,
     defaultColorParser: null,
     defaultModalCanCancel: ['escape', 'x', 'outside', 'button'],

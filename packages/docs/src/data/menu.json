@@ -84,6 +84,7 @@
                 "documentation/slider",
                 "documentation/switch",
                 "documentation/taginput",
+                "documentation/themeswitch",
                 "documentation/timepicker",
                 "documentation/upload"
             ]

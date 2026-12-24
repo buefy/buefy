@@ -56,6 +56,7 @@ const categories: ComponentCategory[] = [
             { name: 'Slider', route: '/documentation/slider' },
             { name: 'Switch', route: '/documentation/switch' },
             { name: 'Taginput', route: '/documentation/taginput' },
+            { name: 'Theme Switch', route: '/documentation/themeswitch' },
             { name: 'Timepicker', route: '/documentation/timepicker' },
             { name: 'Upload', route: '/documentation/upload' },
         ],
