@@ -1,0 +1,36 @@
+// Example themes of the ThemeSwitch page. Its "Your own themes" section shows the same code.
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/themes/light";
+@use "bulma/sass/themes/dark";
+
+@include cv.bulma-theme("ocean") {
+    @include light.light-theme;
+    @include cv.register-vars(
+        (
+            "scheme-h": 200,
+            "scheme-s": 60%,
+            "text-h": 200deg,
+            "text-s": 40%,
+            "primary-h": 200deg,
+            "primary-s": 90%,
+            "primary-l": 30%,
+            "primary-invert-l": 100%,
+        )
+    );
+}
+
+@include cv.bulma-theme("night") {
+    @include dark.dark-theme;
+    @include cv.register-vars(
+        (
+            "scheme-h": 270,
+            "scheme-s": 40%,
+            "text-h": 270deg,
+            "text-s": 30%,
+            "primary-h": 300deg,
+            "primary-s": 80%,
+            "primary-l": 75%,
+            "primary-invert-l": 10%,
+        )
+    );
+}

@@ -62,7 +62,8 @@ export default [
     {
         sass: '<code>$theme-switch-focus-color</code>',
         css: '<code>--bulma-theme-switch-focus-color</code>',
-        description: 'Outline color of the focused option',
+        description:
+            'Outline color of the focused option, also of the <code>radio</code>, <code>dropdown</code> and <code>toggle</code> variants',
         default: '<code>$link-text</code>',
     },
 ]

@@ -935,15 +935,27 @@ Multi-tag input (comma-separated tag entry with autocomplete).
 
 ### b-theme-switch
 
-Lets the user choose the light theme, the dark theme or the one of the operating system. Sets Bulma's `data-theme` on `<html>`, or removes it for the system theme, and remembers the choice in `localStorage`. Works without `v-model`.
+Lets the user choose a Bulma theme. Sets Bulma's `data-theme` on `<html>`, or removes it for `"system"`, and remembers the choice in `localStorage`. Works without `v-model`.
 
-**Key props:** `v-model` (`"light"` | `"dark"` | `"system"`), `storage-key` (default `"theme"`, empty string turns storage off), `size`, `disabled`, `label`, `light-label`, `dark-label`, `system-label`, `light-icon`, `dark-icon`, `system-icon`, `icon-pack`
+**Key props:** `themes` (default `['light', 'dark', 'system']`; items are names or `{ value, label, icon, iconPack }`), `variant` (`"icons"` default | `"dropdown"` | `"buttons"` | `"radio"` | `"toggle"` | `"swap"`), `v-model` (theme name or `"system"`), `storage-key` (default `"theme"`, empty string turns storage off), `type`, `size`, `disabled`, `label`, `icon-pack`, `position` (dropdown menu)
 
-**Events:** `change` (only when the user picks an option)
+**Slots:** `default` (`{ theme, setTheme, themes, disabled }`) for your own control
+
+**Events:** `change` (only when the user picks a theme)
+
+Buefy ships no named themes. Create them with Bulma's `bulma-theme` mixin (`light-theme` or `dark-theme` first, then your variables). `toggle` and `swap` have no way back to the system theme. In a navbar, wrap it in a plain `<div class="navbar-item">`, not in `b-navbar-item`.
 
 ```vue
 <b-theme-switch />
-<b-theme-switch v-model="theme" size="is-small" />
+<b-theme-switch
+    v-model="theme"
+    variant="dropdown"
+    :themes="['light', 'dark', { value: 'ocean', label: 'Ocean' }, 'system']" />
+<b-theme-switch v-slot="{ theme, setTheme, themes }">
+  <b-select :model-value="theme" aria-label="Theme" @update:model-value="setTheme">
+    <option v-for="{ value, label } in themes" :key="value" :value="value">{{ label }}</option>
+  </b-select>
+</b-theme-switch>
 ```
 
 ---

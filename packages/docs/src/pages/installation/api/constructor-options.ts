@@ -361,7 +361,7 @@ export default [
             {
                 name: '<code>defaultThemeSwitchLightLabel</code>',
                 description:
-                    'Default <code>light-label</code> attribute of <code>ThemeSwitch</code>',
+                    'Default label of the <code>light</code> theme in <code>ThemeSwitch</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Light theme</code>',
@@ -369,7 +369,7 @@ export default [
             {
                 name: '<code>defaultThemeSwitchDarkLabel</code>',
                 description:
-                    'Default <code>dark-label</code> attribute of <code>ThemeSwitch</code>',
+                    'Default label of the <code>dark</code> theme in <code>ThemeSwitch</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Dark theme</code>',
@@ -377,7 +377,7 @@ export default [
             {
                 name: '<code>defaultThemeSwitchSystemLabel</code>',
                 description:
-                    'Default <code>system-label</code> attribute of <code>ThemeSwitch</code>',
+                    'Default label of the <code>system</code> theme in <code>ThemeSwitch</code>',
                 type: 'String',
                 values: '—',
                 default: '<code>Match system theme</code>',

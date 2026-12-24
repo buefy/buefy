@@ -1,56 +1,194 @@
 <template>
     <div
         class="b-theme-switch"
-        :class="[size, { 'is-disabled': disabled }]"
-        role="radiogroup"
-        :aria-label="label">
-        <span v-for="option in options" :key="option.value" class="b-theme-switch-option">
-            <input
+        :class="rootClasses"
+        :role="rootRole"
+        :aria-label="rootRole ? label : undefined">
+        <slot
+            v-if="$slots.default"
+            :theme="theme"
+            :set-theme="pick"
+            :themes="options"
+            :disabled="disabled" />
+
+        <template v-else-if="variant === 'icons'">
+            <span v-for="option in options" :key="option.value" class="b-theme-switch-option">
+                <input
+                    v-model="checkedTheme"
+                    class="b-theme-switch-input"
+                    type="radio"
+                    form=""
+                    autocomplete="off"
+                    :name="name"
+                    :value="option.value"
+                    :disabled="disabled || undefined"
+                    :aria-label="option.label"
+                    :title="option.label" />
+                <b-icon
+                    class="b-theme-switch-icon"
+                    aria-hidden="true"
+                    v-bind="option.iconProps"
+                    size="is-small" />
+            </span>
+        </template>
+
+        <template v-else-if="variant === 'toggle' && pair">
+            <b-icon v-bind="pair[0].iconProps" size="is-small" aria-hidden="true" />
+            <b-switch
+                :model-value="shownInPair"
+                :false-value="pair[0].value"
+                :true-value="pair[1].value"
+                :type="type"
+                :size="size"
+                :disabled="disabled"
+                :title="pair[1].label"
+                @update:model-value="pick">
+                <b-icon v-bind="pair[1].iconProps" size="is-small" aria-hidden="true" />
+                <span class="is-sr-only">{{ pair[1].label }}</span>
+            </b-switch>
+        </template>
+
+        <b-button
+            v-else-if="variant === 'swap' && pair"
+            :type="type"
+            :size="size"
+            :disabled="disabled"
+            :aria-label="pair[1].label"
+            :aria-pressed="isSwapped ? 'true' : 'false'"
+            :title="pair[1].label"
+            @click="pick(pair[isSwapped ? 0 : 1].value)">
+            <b-icon v-bind="pair[isSwapped ? 1 : 0].iconProps" size="is-small" aria-hidden="true" />
+        </b-button>
+
+        <div v-else-if="variant === 'buttons'" class="field has-addons">
+            <b-radio-button
+                v-for="option in options"
+                :key="option.value"
                 v-model="checkedTheme"
-                class="b-theme-switch-input"
-                type="radio"
-                form=""
-                autocomplete="off"
+                :native-value="option.value"
                 :name="name"
-                :value="option.value"
-                :disabled="disabled || undefined"
-                :aria-label="option.label"
-                :title="option.label" />
-            <b-icon
-                class="b-theme-switch-icon"
-                aria-hidden="true"
-                :alias="option.icon ? undefined : option.alias"
-                :icon="option.icon"
-                :pack="iconPack"
-                size="is-small" />
-        </span>
+                :type="type"
+                :size="size"
+                :disabled="disabled">
+                <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                <span>{{ option.label }}</span>
+            </b-radio-button>
+        </div>
+
+        <template v-else-if="variant === 'radio'">
+            <b-radio
+                v-for="option in options"
+                :key="option.value"
+                v-model="checkedTheme"
+                :native-value="option.value"
+                :name="name"
+                :type="type"
+                :size="size"
+                :disabled="disabled">
+                <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                <span>{{ option.label }}</span>
+            </b-radio>
+        </template>
+
+        <b-dropdown
+            v-else-if="variant === 'dropdown'"
+            ref="dropdown"
+            :position="position"
+            :disabled="disabled"
+            :trap-focus="false"
+            :trigger-tabindex="-1"
+            @active-change="moveFocus"
+            @focusout="closeOnLeave">
+            <template #trigger="{ active }">
+                <b-button
+                    ref="trigger"
+                    :type="type"
+                    :size="size"
+                    :disabled="disabled"
+                    :aria-label="`${label}: ${shownOption.label}`"
+                    :aria-expanded="active ? 'true' : 'false'">
+                    <b-icon v-bind="shownOption.iconProps" size="is-small" aria-hidden="true" />
+                    <span>{{ shownOption.label }}</span>
+                    <b-icon alias="menuDown" size="is-small" aria-hidden="true" />
+                </b-button>
+            </template>
+            <div
+                ref="menu"
+                class="b-theme-switch-menu"
+                role="radiogroup"
+                :aria-label="label"
+                @click="closeOnClick"
+                @keydown.enter="closeMenu">
+                <b-radio
+                    v-for="option in options"
+                    :key="option.value"
+                    v-model="checkedTheme"
+                    :native-value="option.value"
+                    :name="name"
+                    :type="type"
+                    :size="size"
+                    :disabled="disabled">
+                    <b-icon v-bind="option.iconProps" size="is-small" aria-hidden="true" />
+                    <span>{{ option.label }}</span>
+                </b-radio>
+            </div>
+        </b-dropdown>
     </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue'
+import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
 import config from '../../utils/config'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
+import BButton from '../button/Button.vue'
+import BDropdown from '../dropdown/Dropdown.vue'
 import BIcon from '../icon/Icon.vue'
-import { applyTheme, currentTheme, isTheme, readTheme, storeTheme, type Theme } from './themeState'
+import BRadio from '../radio/Radio.vue'
+import BRadioButton from '../radio/RadioButton.vue'
+import BSwitch from '../switch/Switch.vue'
+import { applyTheme, currentTheme, readTheme, storeTheme, SYSTEM } from './themeState'
+
+const VARIANTS = ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const
+
+export type ThemeSwitchVariant = (typeof VARIANTS)[number]
+
+export interface ThemeSwitchTheme {
+    /* Value of `data-theme`, or "system" to follow the operating system */
+    value: string
+    label?: string
+    icon?: string
+    iconPack?: string
+}
 
 /*
- * About the template: the invisible input covers the whole option, so that it gets
- * the clicks. `BNavbarItem` closes the mobile menu when most other elements are
+ * About the `icons` variant: the invisible input covers the whole option, so that it
+ * gets the clicks. `BNavbarItem` closes the mobile menu when most other elements are
  * clicked. The empty `form` keeps the input out of the data of a surrounding form.
+ *
+ * About the `dropdown` variant: the keyboard can't pick a `BDropdownItem`, so the menu
+ * holds radio inputs.
  */
 
 let mountedSwitches = 0
 let lastId = 0
+// Key with a stored name that no switch on the page has listed so far
+let unknownKey: string | undefined
 
 export default defineComponent({
     name: 'BThemeSwitch',
-    components: { BIcon },
+    components: { BButton, BDropdown, BIcon, BRadio, BRadioButton, BSwitch },
     props: {
-        modelValue: {
-            type: String as PropType<Theme>,
-            validator: isTheme,
+        modelValue: String,
+        themes: {
+            type: Array as PropType<(string | ThemeSwitchTheme)[]>,
+            default: () => ['light', 'dark', SYSTEM],
+            validator: (themes: unknown[]) => themes.length > 1,
+        },
+        variant: {
+            type: String as PropType<ThemeSwitchVariant>,
+            default: 'icons',
+            validator: (value: ThemeSwitchVariant) => VARIANTS.indexOf(value) >= 0,
         },
         storageKey: {
             type: String,
@@ -60,81 +198,118 @@ export default defineComponent({
             type: String,
             default: () => config.defaultThemeSwitchLabel,
         },
-        lightLabel: {
-            type: String,
-            default: () => config.defaultThemeSwitchLightLabel,
-        },
-        darkLabel: {
-            type: String,
-            default: () => config.defaultThemeSwitchDarkLabel,
-        },
-        systemLabel: {
-            type: String,
-            default: () => config.defaultThemeSwitchSystemLabel,
-        },
-        lightIcon: String,
-        darkIcon: String,
-        systemIcon: String,
         iconPack: String,
+        type: String,
         size: String,
+        /* Side of the menu of the `dropdown` variant, see `BDropdown` */
+        position: String,
         disabled: Boolean,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
-        'update:modelValue': (value: Theme) => true,
-        change: (value: Theme) => true,
+        'update:modelValue': (value: string) => true,
+        change: (value: string) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
-            // Both are set in `mounted()`, so that the first render matches the server's
+            // All are set in `mounted()`, so that the first render matches the server's
             isReady: false,
             name: undefined as string | undefined,
+            isSystemDark: false,
+            systemDark: undefined as MediaQueryList | undefined,
         }
     },
     computed: {
-        theme(): Theme {
+        theme(): string {
             if (this.isReady && currentTheme.value) return currentTheme.value
-            return isTheme(this.modelValue) ? this.modelValue : 'system'
-        },
-        checkedTheme: {
-            get(): Theme {
-                return this.theme
-            },
-            set(value: Theme) {
-                this.setTheme(value)
-                this.$emit('change', value)
-            },
+            return this.isKnown(this.modelValue) ? this.modelValue! : SYSTEM
         },
         options() {
-            return [
-                {
-                    value: 'light',
-                    label: this.lightLabel,
-                    icon: this.lightIcon,
-                    alias: 'themeLight',
-                },
-                {
-                    value: 'dark',
-                    label: this.darkLabel,
-                    icon: this.darkIcon,
-                    alias: 'themeDark',
-                },
-                {
-                    value: 'system',
-                    label: this.systemLabel,
-                    icon: this.systemIcon,
-                    alias: 'themeSystem',
-                },
-            ]
+            const builtIn: Record<string, { label: string; alias: string }> = {
+                light: { label: config.defaultThemeSwitchLightLabel, alias: 'themeLight' },
+                dark: { label: config.defaultThemeSwitchDarkLabel, alias: 'themeDark' },
+                [SYSTEM]: { label: config.defaultThemeSwitchSystemLabel, alias: 'themeSystem' },
+            }
+            return this.themes.map((theme) => {
+                const { value, label, icon, iconPack }: ThemeSwitchTheme =
+                    typeof theme === 'string' ? { value: theme } : theme
+                return {
+                    value,
+                    label: label ?? builtIn[value]?.label ?? value,
+                    iconProps: icon
+                        ? { icon, pack: iconPack ?? this.iconPack }
+                        : { alias: builtIn[value]?.alias ?? 'themeCustom' },
+                }
+            })
+        },
+        /*
+         * The two themes of `toggle` and `swap`. The system theme only takes part
+         * if there is no other second one.
+         */
+        pair() {
+            const own = this.options.filter(({ value }) => value !== SYSTEM)
+            const pair = own.length > 1 ? own : this.options
+            return pair.length > 1 ? pair.slice(0, 2) : undefined
+        },
+        shownInPair(): string {
+            return this.shownIn(this.pair ?? [])
+        },
+        isSwapped(): boolean {
+            return this.shownInPair === this.pair?.[1].value
+        },
+        shownOption() {
+            const shown = this.shownIn(this.options)
+            return (
+                this.options.find(({ value }) => value === shown) ?? {
+                    value: shown,
+                    label: shown,
+                    iconProps: { alias: 'themeCustom' },
+                }
+            )
+        },
+        checkedTheme: {
+            get(): string {
+                return this.shownIn(this.options)
+            },
+            set(value: string) {
+                this.pick(value)
+            },
+        },
+        /*
+         * Everything that causes new radio inputs or a new name
+         */
+        radios(): unknown[] {
+            return [this.name, this.variant, this.options]
+        },
+        rootRole() {
+            if (this.$slots.default) return 'group'
+            return ['icons', 'buttons', 'radio'].indexOf(this.variant) >= 0
+                ? 'radiogroup'
+                : undefined
+        },
+        rootClasses() {
+            if (this.$slots.default) return undefined
+            const classes = [`is-${this.variant}`]
+            // The parts of the other variants have their own colors and sizes
+            if (this.variant === 'icons') {
+                if (this.type) classes.push(this.type)
+                if (this.size) classes.push(this.size)
+                if (this.disabled) classes.push('is-disabled')
+            }
+            return classes
         },
     },
     watch: {
+        radios: {
+            handler: 'detachRadios',
+            flush: 'post',
+        },
         modelValue(value: unknown) {
-            if (isTheme(value) && value !== this.theme) this.setTheme(value)
+            if (this.isKnown(value) && value !== this.theme) this.setTheme(value as string)
         },
         theme: {
-            handler(value: Theme) {
+            handler(value: string) {
                 if (value !== this.modelValue) this.$emit('update:modelValue', value)
             },
             // So that `v-model` is up to date when `change` is emitted
@@ -142,40 +317,108 @@ export default defineComponent({
         },
     },
     methods: {
-        setTheme(value: Theme) {
+        isKnown(value: unknown): boolean {
+            return value === SYSTEM || this.options.some((option) => option.value === value)
+        },
+        /*
+         * The theme to mark as selected in a list. If the list lacks the system theme,
+         * that is the one the system resolves to.
+         */
+        shownIn(list: { value: string }[]): string {
+            if (this.theme !== SYSTEM || list.some(({ value }) => value === SYSTEM)) {
+                return this.theme
+            }
+            return this.isSystemDark ? 'dark' : 'light'
+        },
+        /*
+         * A choice of the user.
+         */
+        pick(value: string) {
+            if (this.disabled || !this.isKnown(value) || value === this.theme) return
+            this.setTheme(value)
+            this.$emit('change', value)
+        },
+        setTheme(value: string) {
             applyTheme(value)
             storeTheme(this.storageKey, value)
+            unknownKey = undefined
             currentTheme.value = value
         },
         /*
-         * Decides which choice wins when the page has no other switcher yet.
+         * Decides which choice wins when the page has no other switch yet.
          */
         restoreTheme() {
-            const storage = readTheme(this.storageKey)
+            const stored = readTheme(this.storageKey)
             const previous = currentTheme.value
-            const theme =
-                storage?.stored ??
-                (isTheme(this.modelValue) ? this.modelValue : undefined) ??
+            const theme = [
+                stored,
+                this.modelValue,
                 // Working storage without a choice means that there is none
-                (storage ? undefined : previous) ??
-                'system'
+                stored === undefined ? previous : undefined,
+            ].find((value) => value != null && this.isKnown(value))
 
-            // The app may have set `data-theme` itself, so remove only what a switcher set
-            if (theme !== 'system' || (previous && previous !== 'system')) applyTheme(theme)
-            currentTheme.value = theme
+            unknownKey = stored && !this.isKnown(stored) ? this.storageKey : undefined
+            // The app may have set `data-theme` itself, so remove only what a switch set
+            const isSetBySwitch = previous != null && previous !== SYSTEM
+            if ((theme && theme !== SYSTEM) || isSetBySwitch) applyTheme(theme ?? SYSTEM)
+            currentTheme.value = theme ?? SYSTEM
+        },
+        /*
+         * Keeps the inputs of `BRadio`, which can't pass `form` on, out of the data of a form.
+         */
+        detachRadios() {
+            this.$el
+                .querySelectorAll(`input[name="${this.name}"]:not([form])`)
+                .forEach((input: Element) => input.setAttribute('form', ''))
+        },
+        updateSystemDark() {
+            this.isSystemDark = !!this.systemDark?.matches
+        },
+        closeMenu() {
+            const dropdown = this.$refs.dropdown as InstanceType<typeof BDropdown> | undefined
+            if (dropdown) dropdown.isActive = false
+        },
+        /*
+         * Arrow keys only click the input. `BRadio` stops that, so the menu stays open for them.
+         */
+        closeOnClick(event: MouseEvent) {
+            if ((event.target as Element).closest('.radio')) this.closeMenu()
+        },
+        closeOnLeave(event: FocusEvent) {
+            const next = event.relatedTarget as Node | null
+            if (next && !this.$el.contains(next)) this.closeMenu()
+        },
+        async moveFocus(isOpen: boolean) {
+            const menu = this.$refs.menu as HTMLElement
+            if (isOpen) {
+                await this.$nextTick()
+                const input = menu.querySelector('input:checked') ?? menu.querySelector('input')
+                ;(input as HTMLElement | null)?.focus()
+            } else if (menu.contains(document.activeElement)) {
+                ;((this.$refs.trigger as ComponentPublicInstance).$el as HTMLElement).focus()
+            }
         },
     },
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
         if (isUnmounting(this)) return
-        if (mountedSwitches === 0) this.restoreTheme()
+        // A stored name that the switches before this one didn't list
+        const isUnknown = !!unknownKey && unknownKey === this.storageKey
+        if (mountedSwitches === 0 || isUnknown) this.restoreTheme()
         mountedSwitches++
+        if (typeof window.matchMedia === 'function') {
+            this.systemDark = markRaw(window.matchMedia('(prefers-color-scheme: dark)'))
+            this.systemDark.addEventListener('change', this.updateSystemDark)
+            this.updateSystemDark()
+        }
         this.name = `b-theme-switch-${++lastId}`
         this.isReady = true
     },
     beforeUnmount() {
         markUnmounting(this)
-        if (this.isReady) mountedSwitches--
+        if (!this.isReady) return
+        mountedSwitches--
+        this.systemDark?.removeEventListener('change', this.updateSystemDark)
     },
 })
 </script>

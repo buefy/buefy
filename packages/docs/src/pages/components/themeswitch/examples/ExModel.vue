@@ -13,5 +13,5 @@
 import { ref } from 'vue'
 import { BField, BThemeSwitch } from 'buefy'
 
-const theme = ref<'light' | 'dark' | 'system'>('system')
+const theme = ref('system')
 </script>
