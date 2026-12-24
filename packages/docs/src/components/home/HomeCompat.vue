@@ -5,8 +5,8 @@
                 <b-icon icon="alert-circle-outline" class="callout-icon" />
                 <div>
                     <strong>Vue 3 only.</strong>
-                    Buefy v1.x requires Vue 3.0+. Vue 2 support ended with v0.x and will not receive
-                    further updates.
+                    Buefy v1 and later require Vue 3. Vue 2 support ended with v0.x and will not
+                    receive further updates.
                     <a href="https://v2.buefy.org" target="_blank" rel="noopener"
                         >View Vue 2 docs →</a
                     >

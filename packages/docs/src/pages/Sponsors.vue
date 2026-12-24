@@ -20,8 +20,6 @@
         <ul>
             <li>Sustain an actively maintained Vue UI component library.</li>
             <li>Accelerate the Vue 3 migration for all users.</li>
-            <li>Get your logo and link on this site (Gold tier and above).</li>
-            <li>Priority issue attention for your organization's bug reports.</li>
         </ul>
 
         <h2>Current sponsors</h2>
@@ -34,7 +32,7 @@
 
         <hr />
 
-        <p class="is-size-7 has-text-grey">
+        <p class="is-size-7">
             For enterprise sponsorship inquiries, see the
             <router-link to="/enterprise">Enterprise page</router-link>.
         </p>

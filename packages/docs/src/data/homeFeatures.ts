@@ -8,7 +8,7 @@ const features: HomeFeature[] = [
     {
         icon: 'puzzle-outline',
         title: 'Vue 3 Native',
-        description: 'Built from the ground up for Vue 3.',
+        description: 'Written for Vue 3, with a plugin or individual component imports.',
     },
     {
         icon: 'palette-outline',
@@ -20,19 +20,19 @@ const features: HomeFeature[] = [
         icon: 'lightning-bolt-outline',
         title: 'Lightweight',
         description:
-            '~88KB min+gzip including Bulma. Tree-shake individual components for even less.',
+            'About 180KB min+gzip including Bulma. Tree-shake individual components for even less.',
     },
     {
         icon: 'check-circle-outline',
         title: 'Accessible',
         description:
-            'ARIA labels, keyboard navigation, and focus management built into every component.',
+            'Many components include ARIA attributes, keyboard navigation, and focus management.',
     },
     {
         icon: 'responsive',
         title: 'Responsive',
         description:
-            'Every component works across mobile, tablet, and desktop without extra configuration.',
+            'Components adapt to mobile, tablet, and desktop, with native pickers on mobile.',
     },
     {
         icon: 'code-braces',

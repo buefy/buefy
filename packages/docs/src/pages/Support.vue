@@ -52,9 +52,9 @@
 
         <h2>Enterprise support</h2>
         <p>
-            Need a higher level of support for a commercial project? See the
+            Using Buefy in a commercial project? See the
             <router-link to="/enterprise">Enterprise page</router-link>
-            for consulting and priority support options.
+            for how to reach the maintainers.
         </p>
     </div>
 </template>

@@ -5,24 +5,13 @@
             community provides best-effort support via GitHub and Discord.
         </p>
 
-        <h2>What enterprise teams typically need</h2>
+        <h2>Topics teams often ask about</h2>
+        <p>You can raise topics like these with the community:</p>
         <ul>
-            <li>
-                <strong>Migration assistance</strong> — help upgrading from Vue 2 (v0.9.x) to Vue 3
-                (v1.x)
-            </li>
-            <li>
-                <strong>Custom component development</strong> — extending or theming Buefy to match
-                your design system
-            </li>
-            <li>
-                <strong>Priority bug fixes</strong> — expedited attention on issues that block your
-                release
-            </li>
-            <li>
-                <strong>Consulting &amp; code review</strong> — architectural guidance for large
-                Buefy-based applications
-            </li>
+            <li>Upgrading from Vue 2 (v0.9.x) to Vue 3 (v1 and later)</li>
+            <li>Extending or theming Buefy to match your design system</li>
+            <li>Bugs that block your release</li>
+            <li>Structuring large applications that use Buefy</li>
         </ul>
 
         <h2>How to reach us</h2>

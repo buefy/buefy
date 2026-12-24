@@ -531,7 +531,7 @@
     },
     "enterprise": {
         "title": "Enterprise",
-        "subtitle": "Enterprise support, licensing, and consulting for Buefy",
+        "subtitle": "Using Buefy in commercial projects, and how to reach the maintainers",
         "path": "/enterprise",
         "githubPath": "pages/Enterprise.vue",
         "breadcrumb": ["/", "enterprise"],
