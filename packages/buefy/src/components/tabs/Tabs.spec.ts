@@ -33,6 +33,12 @@ describe('BTabs', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
 
+    // the tabs switch panels, so the wrapping `nav` must not count as navigation
+    it('exposes a tab list without a navigation landmark around it', () => {
+        expect(wrapper.find('nav:not([role="presentation"])').exists()).toBe(false)
+        expect(wrapper.find('.tabs > [role="tablist"]').exists()).toBe(true)
+    })
+
     it('manage main classes accordingly', async () => {
         await wrapper.setProps({
             expanded: true,
