@@ -257,4 +257,13 @@ To cut a release:
 4. Merge these changes into `main`.
 5. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
 
-Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed.
+The workflow picks the npm tag from the version:
+
+| Version                          | npm tags                                          |
+| -------------------------------- | ------------------------------------------------- |
+| Full release, such as `3.2.0`    | `latest` and `stable`                             |
+| Prerelease, such as `3.2.0-rc.0` | Named after the prerelease (`rc`); never `latest` |
+
+If publishing works but the `stable` step fails, fix the cause and re-run the workflow. It skips a version that is already on npm.
+
+Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed. It must also have **Allow npm dist-tag** turned on, or the `stable` step fails.

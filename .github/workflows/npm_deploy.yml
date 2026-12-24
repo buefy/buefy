@@ -18,9 +18,40 @@ jobs:
               with:
                   node-version: '22.x'
                   registry-url: 'https://registry.npmjs.org/'
-            # Trusted Publishing (OIDC) requires npm >= 11.5.1
+            # Trusted Publishing (OIDC) requires npm >= 11.5.1, and >= 12.2.0 to manage dist-tags
             - run: npm install -g npm@latest
             - run: npm ci
             - run: npm -w buefy run test:mcp
             - run: npm -w buefy run build
-            - run: npm -w buefy publish --access public
+            # A full release goes to `latest`. A prerelease such as 3.2.0-rc.0 goes to a tag
+            # named after its kind (`rc`), so `npm install buefy` never picks it up.
+            - name: Choose the npm tag
+              id: npm
+              run: |
+                  version=$(node -p "require('./packages/buefy/package.json').version")
+                  tag=latest
+                  if [[ $version == *-* ]]; then
+                      tag=${version#*-}
+                      tag=${tag%%.*}
+                      [[ $tag =~ ^[a-z]+$ ]] || tag=next
+                  fi
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+                  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            # Skips a version that is already on npm, so a run that failed on the
+            # `stable` step can be run again
+            - name: Publish
+              env:
+                  VERSION: ${{ steps.npm.outputs.version }}
+                  TAG: ${{ steps.npm.outputs.tag }}
+              run: |
+                  if [[ $(npm view "buefy@$VERSION" version 2>/dev/null) == "$VERSION" ]]; then
+                      echo "buefy@$VERSION is already on npm"
+                  else
+                      npm -w buefy publish --access public --tag "$TAG"
+                  fi
+            # Needs "Allow npm dist-tag" in the package's Trusted Publisher settings
+            - name: Point `stable` at this release
+              if: steps.npm.outputs.tag == 'latest'
+              env:
+                  VERSION: ${{ steps.npm.outputs.version }}
+              run: npm dist-tag add "buefy@$VERSION" stable
