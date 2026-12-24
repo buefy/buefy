@@ -1,6 +1,7 @@
 <template>
     <div>
         <SkipLink />
+        <SiteAnnouncement />
         <TheNavbar />
 
         <section class="documentation">
@@ -33,6 +34,7 @@
 import { defineComponent } from 'vue'
 
 import SkipLink from '@/components/SkipLink.vue'
+import SiteAnnouncement from '@/components/SiteAnnouncement.vue'
 import TheHeader from '@/components/TheHeader.vue'
 import TheNavbar from '@/components/TheNavbar.vue'
 import TheFooter from '@/components/TheFooter.vue'
@@ -48,6 +50,7 @@ export default defineComponent({
     name: 'Documentation',
     components: {
         SkipLink,
+        SiteAnnouncement,
         TheHeader,
         TheNavbar,
         TheFooter,
