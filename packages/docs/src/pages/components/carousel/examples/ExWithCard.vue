@@ -16,7 +16,7 @@
                         <p class="subtitle is-7">@johnsmith</p>
                         <b-field grouped>
                             <p class="control" v-if="list.rating">
-                                <b-rate :value="list.rating" show-score disabled />
+                                <b-rate :model-value="list.rating" show-score disabled />
                             </p>
                             <p class="control" style="margin-left: auto">
                                 <b-button

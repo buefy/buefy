@@ -10,6 +10,17 @@
             </a>
         </div>
 
+        <b-message type="is-warning">
+            The author of Cleave.js
+            <a href="https://github.com/nosir/cleave.js/issues/723" target="_blank"
+                >deprecated it</a
+            >
+            in 2023 and no longer fixes bugs in it. The example below still works with Vue 3. For a
+            new project, look at its successor,
+            <a href="https://github.com/nosir/cleave-zen" target="_blank">cleave-zen</a>, which only
+            has the functions that format the text.
+        </b-message>
+
         <Example :component="ExFormat" :code="ExFormatCode" vertical>
             <b-message type="is-info">
                 <p><strong>Cleave.js is not included in Buefy</strong>, you have to install it:</p>

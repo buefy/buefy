@@ -120,9 +120,10 @@ export default [
                 parameters: '<code>event: Event</code>',
             },
             {
-                name: '<code>[any].native</code>',
-                description: 'Listen to any event using this syntax, e.g <code>click.native</code>',
-                parameters: '<code>event: $event</code>',
+                name: 'Any native event',
+                description:
+                    'Listeners such as <code>@click</code> are added to the root &lt;label&gt; element',
+                parameters: '<code>event: Event</code>',
             },
         ],
         slots: [

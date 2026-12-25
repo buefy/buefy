@@ -69,7 +69,7 @@ And here is one about the FLIP technique (which `<transition-group>` uses intern
 - Code quality is checked by [ESLint](https://eslint.org) (`eslint.config.mjs`) and formatting is handled by [Prettier](https://prettier.io) (`prettier.config.mjs`: single quotes, no semicolons, trailing commas, 100-character lines, 4-space indentation). Don't format by hand. Run `npm run lint:fix`.
 - Keep `eslint-disable` comments as narrow as possible. A disable comment that no longer suppresses anything is reported as an error, so remove it.
 - Components use `defineComponent()` with the Options API, and share behavior through the mixins in `packages/buefy/src/utils/`.
-- Add comments if method is too complex and/or whenever you judge necessary.
+- Comments explain why the code is the way it is, not what it does. See [Code comments](CODE_COMMENTS.md).
 
 ## Buefy Sass styleguide
 

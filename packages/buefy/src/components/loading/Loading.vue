@@ -19,6 +19,7 @@ import type { PropType } from 'vue'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { HTMLElement } from '../../utils/ssr'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const Loading = defineComponent({
     name: 'BLoading',
@@ -121,7 +122,18 @@ const Loading = defineComponent({
             this.isActive = true
         }
     },
+    activated() {
+        // it also runs after beforeUnmount() when a parent removes the component while the
+        // page returns
+        if (isUnmounting(this)) return
+        // does nothing after the first mounted(), because created() has added it already
+        document.addEventListener('keyup', this.keyPress)
+    },
+    deactivated() {
+        document.removeEventListener('keyup', this.keyPress)
+    },
     beforeUnmount() {
+        markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('keyup', this.keyPress)
         }

@@ -88,7 +88,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | blur | `event: $event` | Triggers when input has lost focus |
 | typing | `value: String` | Triggers when user is typing |
 | active | `value: Boolean` | Triggers when dropdown is active |
-| [any].native | `event: $event` | Listen to any native event, e.g. `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the underlying input element, not to the list or the icons |
 | infinite-scroll | — | Triggers when `.dropdown-list` has reached scroll end |
 | select-header | `event: $event` | Triggers when the header slot is selected |
 | select-footer | `event: $event` | Triggers when the footer slot is selected |
@@ -189,7 +189,7 @@ The classic button, in different colors, sizes, and states
 | Event | Parameters | Description |
 |---|---|---|
 | click | `event: $event` | Triggers on click |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `mousedown.native` |
+| Any native event | `event: Event` | Listeners such as `@mousedown` are added to the root element |
 
 ### BCarousel
 A Slideshow for cycling images in confined spaces
@@ -231,8 +231,8 @@ A Slideshow for cycling images in confined spaces
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| change | `value: Boolean`, `value: String` | Triggers when carousel item value is changed |
-| input | `value: Boolean`, `value: String` | Triggers when `indicator-mode` value is changed |
+| update:modelValue | `index: Number` | Triggers when the active item changes (v-model event) |
+| change | `index: Number` | Triggers when carousel item value is changed |
 | click | — | Non-native click event, will trigger only when clicking an element that should normally not be clickable/focusable |
 
 #### Slots
@@ -259,7 +259,7 @@ A Slideshow for cycling images in confined spaces
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| click | — | Non-native click event, will trigger only on an element that should normally not be clickable/focusable |
+| click | `event: MouseEvent \| undefined` | Click on the item. A press on something draggable, such as an image, can also call the listener without an event |
 
 #### BCarouselList
 
@@ -330,7 +330,7 @@ Select a single or grouped options
 |---|---|---|
 | update:modelValue | `value: Boolean` | Triggers when the value of checkbox is changed (Vue 3 v-model event) |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `@click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the root \<label\> element |
 
 #### Slots
 | Slot | Props | Description |
@@ -361,7 +361,7 @@ Select a single or grouped options
 |---|---|---|
 | update:modelValue | `value: Any` | Triggers when the value of checkbox button is changed (Vue 3 v-model event) |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `@click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the root \<div\> element |
 
 #### Slots
 | Slot | Props | Description |
@@ -415,7 +415,6 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | mobile-native | Boolean | `true`, `false` | `true` | Enable native timepicker on mobile |
 | mobile-modal | Boolean | `true`, `false` | `true` | Clockpicker is shown into a modal on mobile |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | `Bottom Right` | Optional, position of the timepicker relative to the input |
-| auto-switch | Boolean | `true`, `false` | `true` | Automatically switches between hour and minutes selection after click |
 | open-on-focus | Boolean | — | `false` | Open clockpicker on input focus |
 | hours-label | String | — | `Hours` | Label to show on hour button |
 | minutes-label | String | — | `Min` | Label to show on minutes button |
@@ -780,8 +779,8 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 #### Slots
 | Slot | Props | Description |
 |---|---|---|
-| default | `slot-scope="{ active }"` *Only works when not hoverable. | — |
-| trigger | `active: Boolean` | Trigger content for the dropdown |
+| default | — | Items of the dropdown |
+| trigger | `active: Boolean` | Trigger content for the dropdown. `active` stays `false` while the dropdown is only open because of the `hover` trigger |
 
 #### Methods
 | Method | Parameters | Return | Description |
@@ -927,7 +926,7 @@ Get user Input. Use with **Field** to access all functionalities
 | blur | `event: $event` | Triggers when input has lost focus |
 | icon-click | `event: $event` | Triggers when the icon is clickable and have been clicked |
 | icon-right-click | `event: $event` | Triggers when the right icon is clickable and have been clicked |
-| [any].native | `event: $event` | Listen to any native event, e.g. `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the underlying \<input\> or \<textarea\> element, not to the icons |
 
 #### Methods
 | Method | Parameters | Return | Description |
@@ -1279,10 +1278,10 @@ A simple number input with controls
 | Event | Parameters | Description |
 |---|---|---|
 | update:modelValue | `value: Number\|null` | Triggers when value is changed |
-| input | `value: String\|Number` | Triggers when value is changed |
+| input | `event: Event` | Native input event of the underlying \<input\> element. The plus and minus buttons do not trigger it, `update:modelValue` covers both |
 | focus | `event: $event` | Triggers when input has received focus |
 | blur | `event: $event` | Triggers when input has lost focus |
-| [any].native | `event: $event` | Listen to any native event, e.g. `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the underlying \<input\> element, not to the plus and minus buttons |
 
 #### Methods
 | Method | Parameters | Return | Description |
@@ -1415,7 +1414,7 @@ Select an option from a set
 |---|---|---|
 | update:modelValue | `value: Any` | Triggers when the value of radio is changed |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the root \<label\> element |
 
 #### Slots
 | Slot | Props | Description |
@@ -1446,7 +1445,7 @@ Select an option from a set
 |---|---|---|
 | update:modelValue | `value: Any` | Triggers when the value of radio button is changed |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the root \<div\> element |
 
 #### Slots
 | Slot | Props | Description |
@@ -1515,7 +1514,7 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | change | `event: Event` | Native change event that bubbles up from the underlying select element |
 | focus | `event: $event` | Triggers when input has received focus |
 | blur | `event: $event` | Triggers when input has lost focus |
-| [any].native | `event: $event` | Listen to any native event, e.g. `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the underlying \<select\> element, not to the icon |
 
 #### Slots
 | Slot | Props | Description |
@@ -1759,7 +1758,7 @@ Switch between two opposing states
 |---|---|---|
 | update:modelValue | `value: Boolean` | Triggers when the value of the switch is changed |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
-| [any].native | `event: $event` | Listen to any event using this syntax, e.g `click.native` |
+| Any native event | `event: Event` | Listeners such as `@click` are added to the root \<label\> element |
 
 #### Slots
 | Slot | Props | Description |
@@ -1878,7 +1877,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | update:currentPage | `page: Number` | Triggers when current page is updated (Vue 3 v-model for currentPage) |
 | update:openedDetailed | `rows: Array` | Triggers when opened detailed rows are updated (Vue 3 v-model for openedDetailed) |
 | update:selected | `row: Object` | Triggers when selected row is updated (Vue 3 v-model for selected) |
-| filters-event-[filters-event] | `event: Event`, `filter: Object` | Triggers `filters-event` event from filter (it works only with Vue 2.6.x) |
+| filters-event-[filters-event] | `{ event: Event, filters: Object }` | Triggers when the native event set in `filters-event` happens in a filter, e.g. `filters-event-keyup` |
 
 #### Slots
 | Slot | Props | Description |
