@@ -225,6 +225,24 @@ jobs:
                       exit 1
                   fi
 
+    format:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            - name: Check formatting (Prettier)
+              run: npm run test:prettier
+
     # Uses the Chrome that is installed on the runner
     browser:
         runs-on: ubuntu-latest
@@ -243,21 +261,3 @@ jobs:
 
             - name: Test in Chrome
               run: npm -w buefy run test:browser
-
-    format:
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-
-        steps:
-            - uses: actions/checkout@v7
-
-            - name: Install Node.js 24
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
-
-            - run: npm ci --prefer-offline
-
-            - name: Check formatting (Prettier)
-              run: npm run test:prettier

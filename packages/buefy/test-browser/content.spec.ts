@@ -1,5 +1,5 @@
 import { page, userEvent } from 'vitest/browser'
-import { expect, it } from 'vitest'
+import { expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 
@@ -37,11 +37,11 @@ it('shows the burger menu of a navbar only on small screens', async () => {
     const burger = page.getByRole('button', { name: 'menu' })
     const link = page.getByText('Docs')
     await expect.element(link).toBeVisible()
+    onTestFinished(() => page.viewport(1200, 800))
     await page.viewport(400, 800)
     await expect.element(link).not.toBeVisible()
     await burger.click()
     await expect.element(link).toBeVisible()
-    await page.viewport(1200, 800)
 })
 
 it('opens and closes a collapse', async () => {
