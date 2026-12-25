@@ -42,7 +42,7 @@ export const templates: Record<string, string> = {
     BProgressBar: `<b-progress><template #bar><b-progress-bar aria-label="Done" :value="40" show-value /></template></b-progress>`,
     BRadio: `<b-radio model-value="a" native-value="a">A</b-radio>`,
     BRadioButton: `<b-radio-button model-value="a" native-value="a">A</b-radio-button>`,
-    BRate: `<b-rate :model-value="3" show-score />`,
+    BRate: `<b-rate aria-label="Rating" :model-value="3" show-score />`,
     BSelect: `<b-select aria-label="Letter" model-value="a" placeholder="Pick"><option value="a">A</option></b-select>`,
     BSidebar: `<b-sidebar model-value position="static">Content</b-sidebar>`,
     BSkeleton: `<b-skeleton :count="2" />`,
