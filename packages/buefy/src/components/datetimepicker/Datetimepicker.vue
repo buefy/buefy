@@ -123,31 +123,26 @@ const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
         })
         .join('')
 
-// also removes the separator before the seconds, and the text after them, such as " s"
-const withoutSeconds = (parts: Intl.DateTimeFormatPart[]) => {
-    const second = parts.findIndex((part) => part.type === 'second')
-    if (second < 0) return parts
-    const rest = parts.slice(second + 1)
-    const hasDayPeriod = rest.some((part) => part.type === 'dayPeriod')
-    return [...parts.slice(0, second - 1), ...(hasDayPeriod ? rest : [])]
-}
-
 // reads only the date, which some languages end with a letter
 const toDatePattern = (parts: Intl.DateTimeFormatPart[]) => {
     const isDate = parts.map(({ type }) => ['year', 'month', 'day'].includes(type))
     const end = isDate.lastIndexOf(true) + 1
+    const date = toPattern(parts.slice(isDate.indexOf(true), end))
     const letters = (parts[end]?.value ?? '').replace(/[^\p{L}]/gu, '')
-    return `^\\s*${toPattern(parts.slice(isDate.indexOf(true), end))}[\\s.,${letters}]*$`
+    return `^\\s*${date}[\\s.,${letters}]*$`
 }
 
 // Date.parse reads 07/06/2020 as July 6, also where the day comes first
 const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
     const position = (type: string) => parts.findIndex((part) => part.type === type)
     if (position('day') > position('month')) return false
-    // 2020-06-07 is the same everywhere
-    const withoutYearFirst = text.replace(/\d{4}([./-])\d{1,2}\1\d{1,2}/, '')
-    // two short numbers that aren't a part of a time
-    return /(?:^|[^\d:])\d{1,2}(?:\s*[./-]\s*|\s+)\d{1,2}(?![\d:])/.test(withoutYearFirst)
+    const pairs = text
+        // 2020-06-07 is the same everywhere
+        .replace(/\d{4}[\s./-]+\d{1,2}[\s./-]+\d{1,2}/, '')
+        // two short numbers that aren't a part of a time
+        .matchAll(/(?:^|[^\d:])(\d{1,2})[\s.,;/-]+(\d{1,2})(?![\d:])/g)
+    const isMonth = (value: number) => value >= 1 && value <= 12
+    return [...pairs].some(([, a, b]) => +a !== +b && isMonth(+a) && isMonth(+b))
 }
 
 export default defineComponent({
@@ -437,11 +432,16 @@ export default defineComponent({
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                     const parts = this.dtf.formatToParts(new Date())
                     // the seconds and the time can be left out
-                    const pattern = [
-                        toPattern(parts),
-                        `^\\s*${toPattern(withoutSeconds(parts))}[^\\d:]*$`,
-                        toDatePattern(parts),
-                    ].find((pattern) => date.match(pattern))
+                    const patterns = [toPattern(parts), toDatePattern(parts)]
+                    // Date.parse knows these time zones
+                    if (this.enableSeconds() && !/\dZ|GMT|UTC/i.test(date)) {
+                        const format = new Intl.DateTimeFormat(this.locale, {
+                            ...this.dtf.resolvedOptions(),
+                            second: undefined,
+                        } as Intl.DateTimeFormatOptions)
+                        patterns.push(`^\\s*${toPattern(format.formatToParts(new Date()))}\\s*$`)
+                    }
+                    const pattern = patterns.find((pattern) => date.match(pattern))
                     const datetimeGroups = pattern ? matchWithGroups(pattern, date) : {}
 
                     // We do a simple validation for the group.

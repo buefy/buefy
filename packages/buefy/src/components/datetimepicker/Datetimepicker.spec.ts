@@ -149,7 +149,10 @@ describe('Datetimepicker', () => {
             ['de-DE', '7.6.2020, 21:30'],
             ['da-DK', '7.6.2020 21.30'],
             ['fr-CA', '2020-06-07 21 h 30'],
-            ['bg-BG', '7.06.2020 г., 21:30 ч.'],
+            ['bg-BG', '7.06.2020 г., 21:30'],
+            ['vi', '21:30 7/6/2020'],
+            // not in the format of the locale
+            ['sv-SE', '2020-06-07 9:30 PM'],
             ['en-US', '6/7/2020, 9:30 PM'],
         ])('can leave out the seconds in %s', async (locale, text) => {
             expect(await type(text, { locale, timepicker: enableSeconds })).toEqual(
@@ -172,6 +175,23 @@ describe('Datetimepicker', () => {
             )
         })
 
+        it.each(['sv-SE', 'en-CA', 'en-US'])(
+            'does not ignore a time zone in %s',
+            async (locale) => {
+                const value = await type('2020-06-07 21:30 GMT', {
+                    locale,
+                    timepicker: enableSeconds,
+                })
+                expect(value).toEqual(new Date(Date.UTC(2020, 5, 7, 21, 30)))
+            },
+        )
+
+        it('reads a date that only makes sense with the month first', async () => {
+            expect(await type('12/25/2020, 21:30', { locale: 'en-GB' })).toEqual(
+                new Date(2020, 11, 25, 21, 30),
+            )
+        })
+
         it('still reads the seconds', async () => {
             const props = { locale: 'en-GB', timepicker: enableSeconds }
             expect(await type('07/06/2020, 21:30:45', props)).toEqual(
@@ -182,9 +202,10 @@ describe('Datetimepicker', () => {
         it.each([
             '07/06/2020, 21:',
             '07/06/2020, 25:30',
-            '07/13/2020',
             '7.6.2020',
             '7/6',
+            '7;6;2020',
+            '7, 6, 2020',
             '0/6/2020',
             '21:30 07/06/2020',
             'Sun 07/06/2020',
@@ -201,6 +222,8 @@ describe('Datetimepicker', () => {
             '7 Jun 20, 21:30',
             '21:30 7 June 2020',
             'June 7, 2020 21:30',
+            '2020. 6. 7. 21:30',
+            'June 7 20 21:30',
             '2020-06-07T21:30:00',
         ])('can have another unambiguous format, such as "%s"', async (text) => {
             expect(await type(text, { locale: 'en-GB' })).toEqual(new Date(2020, 5, 7, 21, 30))
