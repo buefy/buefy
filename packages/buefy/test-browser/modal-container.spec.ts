@@ -92,18 +92,49 @@ describe('a modal in a container', () => {
         }
     })
 
-    it.each([
-        ['content', { content: tall }],
-        ['a card', { content: `<div class="modal-card">${tall}</div>`, hasModalCard: true }],
-    ])('scrolls %s that is higher than a small container', async (_name, params) => {
+    it('scrolls content that is higher than a small container', async () => {
         const open = mountLayout('height: 200px')
-        await open(params)
+        await open({ content: tall })
         const main = rect('#main')
         const content = rect('.animation-content')
         expect(content.top).toBeGreaterThanOrEqual(main.top)
         expect(content.bottom).toBeLessThanOrEqual(main.bottom)
         const element = find('.animation-content')!
         expect(element.scrollHeight).toBeGreaterThan(element.clientHeight)
+    })
+
+    const card = `<div class="modal-card">
+        <header class="modal-card-head">Title</header>
+        <section class="modal-card-body">${tall}</section>
+        <footer class="modal-card-foot"><button>Save</button></footer>
+    </div>`
+
+    it.each([
+        ['a card', card, false],
+        ['a card in a form', `<form>${card}</form>`, false],
+        ['a card that fills the container', card, true],
+    ])('keeps the footer of %s in view', async (_name, content, fullScreen) => {
+        const open = mountLayout('height: 350px')
+        await open({ content, fullScreen, hasModalCard: true })
+        const main = rect('#main')
+        if (fullScreen) expect(rect('.animation-content')).toEqual(main)
+        expect(rect('.modal-card-head').top).toBeGreaterThanOrEqual(main.top)
+        expect(rect('.modal-card-foot').bottom).toBeLessThanOrEqual(main.bottom)
+        // only the body scrolls
+        const wrapper = find('.animation-content')!
+        expect(wrapper.scrollHeight).toBe(wrapper.clientHeight)
+        const body = find('.modal-card-body')!
+        expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
+    })
+
+    it('fills the container with a card and `full-screen`', async () => {
+        const open = mountLayout('height: 350px')
+        await open({
+            component: markRaw({ template: card }),
+            fullScreen: true,
+            hasModalCard: true,
+        })
+        expect(rect('.modal-card')).toEqual(rect('#main'))
     })
 
     it('fills the container with `full-screen`', async () => {
