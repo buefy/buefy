@@ -306,6 +306,12 @@ const Dialog = defineComponent({
             }
         })
     },
+    unmounted() {
+        // Vue only removes an element from the parent that it rendered it in, and this
+        // one is in another container. Waits for the leave animation, as in `close()`.
+        const el = this.$el
+        setTimeout(() => removeElement(el), 150)
+    },
 })
 
 export type DialogProps = ExtractComponentProps<typeof Dialog>

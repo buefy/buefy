@@ -1,6 +1,7 @@
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import config, { setOptions } from '@utils/config'
 
@@ -151,6 +152,35 @@ describe('BDialog lifecycle (#4416)', () => {
 })
 
 // #4059: a light variant such as `is-danger is-light` lost its icon
+describe('BDialog in a template (#4533)', () => {
+    const dialogs = () => document.querySelectorAll('.dialog')
+
+    beforeEach(() => {
+        document.body.replaceChildren()
+        vi.useFakeTimers()
+    })
+
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    it.each([
+        ['its parent', '<div v-if="show"><b-dialog message="Sure?" /></div>'],
+        ['the dialog', '<div><b-dialog v-if="show" message="Sure?" /></div>'],
+    ])('disappears when %s is removed', async (_, template) => {
+        const wrapper = mount(
+            { components: { BDialog }, props: { show: Boolean }, template },
+            { props: { show: true }, attachTo: document.body },
+        )
+        await nextTick()
+        expect(dialogs()).toHaveLength(1)
+        await wrapper.setProps({ show: false })
+        vi.advanceTimersByTime(150)
+        expect(dialogs()).toHaveLength(0)
+        wrapper.unmount()
+    })
+})
+
 describe('BDialog icon by type', () => {
     it.each([
         ['is-danger', 'alert-circle'],
