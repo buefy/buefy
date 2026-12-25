@@ -148,6 +148,8 @@ describe('Datetimepicker', () => {
             ['fr-FR', '07/06/2020 21:30'],
             ['de-DE', '7.6.2020, 21:30'],
             ['da-DK', '7.6.2020 21.30'],
+            ['fr-CA', '2020-06-07 21 h 30'],
+            ['bg-BG', '7.06.2020 г., 21:30 ч.'],
             ['en-US', '6/7/2020, 9:30 PM'],
         ])('can leave out the seconds in %s', async (locale, text) => {
             expect(await type(text, { locale, timepicker: enableSeconds })).toEqual(
@@ -159,6 +161,7 @@ describe('Datetimepicker', () => {
             ['en-GB', '07/06/2020', undefined],
             ['en-GB', '07/06/2020', enableSeconds],
             ['de-DE', '7.6.2020', undefined],
+            ['bg-BG', '7.06.2020 г.', undefined],
             ['sv-SE', '2020-06-07', undefined],
             ['en-US', '6/7/2020', undefined],
             // writes the time first
@@ -183,16 +186,25 @@ describe('Datetimepicker', () => {
             '7.6.2020',
             '7/6',
             '0/6/2020',
+            '21:30 07/06/2020',
+            'Sun 07/06/2020',
+            '07/06/2020 abc',
+            '31/06/2020',
+            '31/06/2020, 21:30',
         ])('is cleared for "%s" instead of swapping day and month', async (text) => {
             expect(await type(text, { locale: 'en-GB' })).toBe(null)
         })
 
-        it.each(['7 June 2020 21:30', '2020-06-07 21:30', '7 Jun 20, 21:30', '21:30 7 June 2020'])(
-            'can have another unambiguous format, such as "%s"',
-            async (text) => {
-                expect(await type(text, { locale: 'en-GB' })).toEqual(new Date(2020, 5, 7, 21, 30))
-            },
-        )
+        it.each([
+            '7 June 2020 21:30',
+            '2020-06-07 21:30',
+            '7 Jun 20, 21:30',
+            '21:30 7 June 2020',
+            'June 7, 2020 21:30',
+            '2020-06-07T21:30:00',
+        ])('can have another unambiguous format, such as "%s"', async (text) => {
+            expect(await type(text, { locale: 'en-GB' })).toEqual(new Date(2020, 5, 7, 21, 30))
+        })
     })
 
     it('forwards native attributes to the underlying input, like Datepicker does', () => {

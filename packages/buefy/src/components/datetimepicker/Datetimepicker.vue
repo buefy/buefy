@@ -123,16 +123,31 @@ const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
         })
         .join('')
 
-// also removes the separator before the seconds
+// also removes the separator before the seconds, and the text after them, such as " s"
 const withoutSeconds = (parts: Intl.DateTimeFormatPart[]) => {
     const second = parts.findIndex((part) => part.type === 'second')
-    return second < 0 ? parts : [...parts.slice(0, second - 1), ...parts.slice(second + 1)]
+    if (second < 0) return parts
+    const rest = parts.slice(second + 1)
+    const hasDayPeriod = rest.some((part) => part.type === 'dayPeriod')
+    return [...parts.slice(0, second - 1), ...(hasDayPeriod ? rest : [])]
 }
 
-// keeps the parts from the first to the last one of the date
-const withoutTime = (parts: Intl.DateTimeFormatPart[]) => {
+// reads only the date, which some languages end with a letter
+const toDatePattern = (parts: Intl.DateTimeFormatPart[]) => {
     const isDate = parts.map(({ type }) => ['year', 'month', 'day'].includes(type))
-    return parts.slice(isDate.indexOf(true), isDate.lastIndexOf(true) + 1)
+    const end = isDate.lastIndexOf(true) + 1
+    const letters = (parts[end]?.value ?? '').replace(/[^\p{L}]/gu, '')
+    return `^\\s*${toPattern(parts.slice(isDate.indexOf(true), end))}[\\s.,${letters}]*$`
+}
+
+// Date.parse reads 07/06/2020 as July 6, also where the day comes first
+const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
+    const position = (type: string) => parts.findIndex((part) => part.type === type)
+    if (position('day') > position('month')) return false
+    // 2020-06-07 is the same everywhere
+    const withoutYearFirst = text.replace(/\d{4}([./-])\d{1,2}\1\d{1,2}/, '')
+    // two short numbers that aren't a part of a time
+    return /(?:^|[^\d:])\d{1,2}(?:\s*[./-]\s*|\s+)\d{1,2}(?![\d:])/.test(withoutYearFirst)
 }
 
 export default defineComponent({
@@ -424,8 +439,8 @@ export default defineComponent({
                     // the seconds and the time can be left out
                     const pattern = [
                         toPattern(parts),
-                        `^\\s*${toPattern(withoutSeconds(parts))}\\s*$`,
-                        `^\\s*${toPattern(withoutTime(parts))}\\D*$`,
+                        `^\\s*${toPattern(withoutSeconds(parts))}[^\\d:]*$`,
+                        toDatePattern(parts),
                     ].find((pattern) => date.match(pattern))
                     const datetimeGroups = pattern ? matchWithGroups(pattern, date) : {}
 
@@ -459,15 +474,11 @@ export default defineComponent({
                             +(datetimeGroups.minute ?? 0),
                             +(datetimeGroups.second || 0),
                         )
-                        return d
+                        // new Date() turns June 31 into July 1
+                        return d.getDate() === +datetimeGroups.day ? d : null
                     }
 
-                    // Date.parse reads 07/06/2020 as July 6, also where the day comes first
-                    const position = (type: string) => parts.findIndex((part) => part.type === type)
-                    if (
-                        position('day') < position('month') &&
-                        /^\s*\d{1,2}[^\d\p{L}:]+\d{1,2}(?!\d)/u.test(date)
-                    ) {
+                    if (canSwapDayAndMonth(date, parts)) {
                         return null
                     }
                 }
