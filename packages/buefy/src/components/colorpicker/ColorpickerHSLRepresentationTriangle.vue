@@ -2,7 +2,7 @@
     <svg :viewBox="viewBox" class="b-colorpicker-triangle">
         <defs>
             <linearGradient
-                :id="`cp-triangle-gradient-ligthness-${id}`"
+                :id="`cp-triangle-gradient-ligthness-${idSuffix}`"
                 x1="0"
                 y1="0"
                 x2="1"
@@ -11,7 +11,7 @@
                 <stop offset="100%" stop-color="#000" />
             </linearGradient>
             <linearGradient
-                :id="`cp-triangle-gradient-saturation-${id}`"
+                :id="`cp-triangle-gradient-saturation-${idSuffix}`"
                 x1="0"
                 y1="0"
                 x2="0"
@@ -19,7 +19,7 @@
                 <stop offset="0%" :stop-color="`hsl(${hue}deg, 100%, 50%)`" stop-opacity="1" />
                 <stop offset="100%" :stop-color="`hsl(${hue}deg, 100%, 50%)`" stop-opacity="0" />
             </linearGradient>
-            <clipPath :id="`cp-triangle-clip-${id}`">
+            <clipPath :id="`cp-triangle-clip-${idSuffix}`">
                 <path :d="haloPath" />
             </clipPath>
         </defs>
@@ -29,7 +29,7 @@
                 :y="0"
                 :width="size"
                 :height="size"
-                :clip-path="`url(#cp-triangle-clip-${id})`">
+                :clip-path="`url(#cp-triangle-clip-${idSuffix})`">
                 <div
                     class="colorpicker-triangle-hue"
                     @click="clickHue"
@@ -58,10 +58,10 @@
         <g
             class="colorpicker-triangle-slider-sl"
             :style="`transform: rotate(${hue}deg) translate(50%, 50%)`">
-            <path :d="trianglePath" :fill="`url(#cp-triangle-gradient-ligthness-${id})`" />
+            <path :d="trianglePath" :fill="`url(#cp-triangle-gradient-ligthness-${idSuffix})`" />
             <path
                 :d="trianglePath"
-                :fill="`url(#cp-triangle-gradient-saturation-${id})`"
+                :fill="`url(#cp-triangle-gradient-saturation-${idSuffix})`"
                 style="mix-blend-mode: overlay"
                 @click="clickSL"
                 @mousedown.prevent="startMouseCapture"
@@ -106,6 +106,10 @@ const sin30 = 0.5
 
 let id = 0
 
+// The number of triangles created in each app. Starts again for each request on a server.
+// The keys are app contexts, because the app itself is null in a custom element.
+const createdIn = new WeakMap<object, number>()
+
 export default defineComponent({
     name: 'BColorpickerHSLRepresentationTriangle',
     props: {
@@ -135,7 +139,10 @@ export default defineComponent({
     },
     data() {
         return {
-            id: id++,
+            // set when mounted, because this counter differs between the server and the browser
+            id: null as number | null,
+            // the same on both, but not unique if a page has several apps
+            order: 0,
             hue: this.value.hue,
             saturation: this.value.saturation,
             lightness: this.value.lightness,
@@ -153,6 +160,15 @@ export default defineComponent({
         }
     },
     computed: {
+        /*
+         * Ends in the hue and size before mounting. If the order differs in the
+         * browser, for example with lazy hydration, a triangle can then only
+         * use the colors of another one if they are the same.
+         */
+        idSuffix(): string {
+            const { id, order, hue, size, thickness } = this
+            return id !== null ? `${id}` : `${order}-${hue}-${size}-${thickness}`
+        },
         viewBox() {
             const { size } = this
             return `0 0 ${size} ${size}`
@@ -407,9 +423,15 @@ export default defineComponent({
             window.clearTimeout(this.debounce)
         },
     },
+    created() {
+        const { appContext } = this.$
+        this.order = createdIn.get(appContext) ?? 0
+        createdIn.set(appContext, this.order + 1)
+    },
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
         if (isUnmounting(this)) return
+        this.id = id++
         window.addEventListener('mousemove', this.trackMouse)
         window.addEventListener('touchmove', this.trackMouse, { passive: false })
         window.addEventListener('mouseup', this.stopMouseCapture)
