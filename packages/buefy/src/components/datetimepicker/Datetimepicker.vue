@@ -200,7 +200,7 @@ export default defineComponent({
     data() {
         return {
             newValue: this.adjustValue(this.modelValue),
-            // the last typed text that included a time, even if that was midnight
+            // the last typed value that included a time, even if that was midnight
             typedTime: undefined as number | undefined,
         }
     },
@@ -391,7 +391,7 @@ export default defineComponent({
         parseTypedText(text: string) {
             const value = this.defaultDatetimeParser(text)
             // a date alone has at most three numbers
-            const hasTime = (text.match(/\d+/g) ?? []).length > 3
+            const hasTime = (text.match(/\p{Nd}+/gu) ?? []).length > 3
             this.typedTime = hasTime ? value?.getTime() : undefined
             return value
         },
@@ -484,7 +484,10 @@ export default defineComponent({
                 const minutes = parseInt(s[4], 10)
                 // Seconds are omitted intentionally; they are unsupported by input
                 // type=datetime-local and cause the control to fail native validation
-                this.computedValue = new Date(year, month, day, hours, minutes)
+                const value = new Date(year, month, day, hours, minutes)
+                // this field always has a time
+                this.typedTime = value.getTime()
+                this.computedValue = value
             } else {
                 this.computedValue = null
             }

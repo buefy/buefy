@@ -89,6 +89,12 @@ describe('Datetimepicker', () => {
             expect(await type(picker, '2020/06/08 0h00')).toEqual(new Date(2020, 5, 8, 0, 0))
         })
 
+        it('can be midnight in the native picker', () => {
+            const picker = mountPicker()
+            picker.vm.onChangeNativePicker({ target: { value: '2020-06-08T00:00' } })
+            expect(picker.emitted('update:modelValue')).toEqual([[new Date(2020, 5, 8, 0, 0)]])
+        })
+
         it('stays the same when only a date is typed', async () => {
             expect(await type(mountPicker(), '6/8/2020')).toEqual(new Date(2020, 5, 8, 21, 30))
         })
