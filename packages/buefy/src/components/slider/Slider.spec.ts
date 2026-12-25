@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import BSlider from '@components/slider/Slider.vue'
 import BSliderThumb from '@components/slider/SliderThumb.vue'
 
@@ -20,6 +22,39 @@ describe('BSlider', () => {
 
     it('render correctly', () => {
         expect(wrapper.html()).toMatchSnapshot()
+    })
+
+    // #4529
+    it.each([
+        { modelValue: 20, bar: ['20%', '0%'], thumbs: ['20%'] },
+        { modelValue: [60, 20], bar: ['40%', '20%'], thumbs: ['60%', '20%'] },
+    ])('renders $modelValue on the server and hydrates it', async ({ modelValue, bar, thumbs }) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const onUpdate = vi.fn()
+        const createApp = () =>
+            createSSRApp(BSlider, { modelValue, 'onUpdate:modelValue': onUpdate })
+        const host = document.createElement('div')
+        const expectPositions = () => {
+            const { width, left } = host.querySelector<HTMLElement>('.b-slider-fill')!.style
+            expect([width, left]).toEqual(bar)
+            const wrappers = host.querySelectorAll<HTMLElement>('.b-slider-thumb-wrapper')
+            expect(Array.from(wrappers, (el) => el.style.left)).toEqual(thumbs)
+        }
+
+        host.innerHTML = await renderToString(createApp())
+        expectPositions()
+
+        const app = createApp()
+        app.mount(host)
+        await nextTick()
+        expectPositions()
+        expect(onUpdate).not.toHaveBeenCalled()
+        expect(warn).not.toHaveBeenCalled()
+        expect(error).not.toHaveBeenCalled()
+        app.unmount()
+        warn.mockRestore()
+        error.mockRestore()
     })
 
     it('manage props correctly', async () => {

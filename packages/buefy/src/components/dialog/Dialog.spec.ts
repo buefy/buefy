@@ -1,6 +1,7 @@
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import config, { setOptions } from '@utils/config'
 
@@ -161,5 +162,37 @@ describe('BDialog icon by type', () => {
         expect(dialog.vm.iconByType).toBe(icon)
         await flushPromises()
         dialog.unmount()
+    })
+})
+
+describe('BDialog in a template (#4533)', () => {
+    const dialogs = () => document.querySelectorAll('.dialog')
+    const mountIn = (template: string) =>
+        mount(
+            { components: { BDialog }, props: { show: Boolean }, template },
+            { props: { show: true }, attachTo: document.body },
+        )
+
+    beforeEach(() => {
+        document.body.replaceChildren()
+    })
+
+    it.each([
+        ['its parent', '<div v-if="show"><b-dialog message="Sure?" /></div>'],
+        ['the dialog', '<div><b-dialog v-if="show" message="Sure?" /></div>'],
+    ])('disappears when %s is removed', async (_, template) => {
+        const wrapper = mountIn(template)
+        await nextTick()
+        expect(dialogs()).toHaveLength(1)
+        await wrapper.setProps({ show: false })
+        expect(dialogs()).toHaveLength(0)
+        wrapper.unmount()
+    })
+
+    it('leaves nothing behind when it is removed right after rendering', async () => {
+        const wrapper = mountIn('<div v-if="show"><b-dialog message="Sure?" /></div>')
+        wrapper.unmount()
+        await flushPromises()
+        expect(document.body.innerHTML).toBe('')
     })
 })

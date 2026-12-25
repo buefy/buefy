@@ -568,7 +568,7 @@ export default [
             },
             {
                 name: '<code>sort</code>',
-                description: 'Triggers when a sortable column is clicked',
+                description: 'Triggers when a column is sorted, with the mouse or the keyboard',
                 parameters: '<code>field: String</code>, <code>order: String</code>',
             },
             {

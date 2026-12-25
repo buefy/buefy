@@ -2,392 +2,405 @@
     <div class="b-table" v-bind="rootAttrs">
         <slot />
 
-        <b-table-mobile-sort
-            v-if="mobileCards && hasSortablenewColumns"
-            :current-sort-column="currentSortColumn"
-            :sort-multiple="sortMultiple"
-            :sort-multiple-data="sortMultipleDataComputed"
-            :is-asc="isAsc"
-            :columns="newColumns"
-            :placeholder="mobileSortPlaceholder"
-            :icon-pack="iconPack"
-            :sort-icon="sortIcon"
-            :sort-icon-size="sortIconSize"
-            @sort="(column, event) => sort(column, null, event)"
-            @remove-priority="(column) => removeSortingPriority(column)" />
+        <b-table-content :update="Object()">
+            <b-table-mobile-sort
+                v-if="mobileCards && hasSortablenewColumns"
+                :current-sort-column="currentSortColumn"
+                :sort-multiple="sortMultiple"
+                :sort-multiple-data="sortMultipleDataComputed"
+                :is-asc="isAsc"
+                :columns="newColumns"
+                :placeholder="mobileSortPlaceholder"
+                :icon-pack="iconPack"
+                :sort-icon="sortIcon"
+                :sort-icon-size="sortIconSize"
+                @sort="(column, event) => sort(column, null, event)"
+                @remove-priority="(column) => removeSortingPriority(column)" />
 
-        <template
-            v-if="paginated && (paginationPosition === 'top' || paginationPosition === 'both')">
-            <slot name="pagination">
-                <b-table-pagination
-                    v-bind="fallthroughAttrs"
-                    :per-page="perPage"
-                    :paginated="paginated"
-                    :rounded="paginationRounded"
-                    :icon-pack="iconPack"
-                    :total="newDataTotal"
-                    v-model:current-page="newCurrentPage"
-                    :aria-pagination-label="ariaPaginationLabel"
-                    :aria-next-label="ariaNextLabel"
-                    :aria-previous-label="ariaPreviousLabel"
-                    :aria-page-label="ariaPageLabel"
-                    :aria-current-label="ariaCurrentLabel"
-                    @page-change="(event) => $emit('page-change', event)"
-                    :page-input="pageInput"
-                    :pagination-order="paginationOrder"
-                    :page-input-position="pageInputPosition"
-                    :debounce-page-input="debouncePageInput">
-                    <slot name="top-left" />
-                </b-table-pagination>
-            </slot>
-        </template>
-
-        <div class="table-wrapper" :class="tableWrapperClasses" :style="tableStyle">
-            <table
-                class="table"
-                :class="tableClasses"
-                :tabindex="!focusable ? undefined : 0"
-                @keydown.self.prevent.up="pressedArrow(-1)"
-                @keydown.self.prevent.down="pressedArrow(1)">
-                <caption v-show="showCaption" v-if="caption">
-                    {{
-                        caption
-                    }}
-                </caption>
-                <thead v-if="newColumns.length && showHeader">
-                    <tr>
-                        <th v-if="showDetailRowIcon" width="40px" />
-                        <th
-                            :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                            v-if="checkable && checkboxPosition === 'left'">
-                            <template v-if="headerCheckable">
-                                <slot
-                                    name="check-all"
-                                    :is-all-checked="isAllChecked"
-                                    :is-all-uncheckable="isAllUncheckable"
-                                    :check-all="checkAll">
-                                    <b-checkbox
-                                        autocomplete="off"
-                                        :model-value="isAllChecked"
-                                        :type="checkboxType"
-                                        :disabled="isAllUncheckable"
-                                        @change="checkAll" />
-                                </slot>
-                            </template>
-                        </th>
-                        <th
-                            v-for="(column, index) in visibleColumns"
-                            :key="column.newKey + ':' + index + 'header'"
-                            v-bind="withColumnTouchListeners(column.thAttrs(column))"
-                            :class="[
-                                column.thClasses,
-                                {
-                                    'is-current-sort':
-                                        !sortMultiple && currentSortColumn === column,
-                                },
-                            ]"
-                            :style="[column.thStyle, stickyLeftStyles[index]]"
-                            @click.stop="sort(column, null, $event)"
-                            :draggable="canDragColumn"
-                            @dragstart="handleColumnDragStart($event, column, index)"
-                            @dragend="handleColumnDragEnd($event, column, index)"
-                            @drop="handleColumnDrop($event, column, index)"
-                            @dragover="handleColumnDragOver($event, column, index)"
-                            @dragleave="handleColumnDragLeave($event, column, index)">
-                            <div
-                                class="th-wrap is-relative"
-                                :class="{
-                                    'is-numeric': column.numeric,
-                                    'is-centered': column.centered,
-                                }"
-                                :style="column.thWrapStyle">
-                                <template v-if="column.$slots.header">
-                                    <b-slot-component
-                                        :component="column"
-                                        scoped
-                                        name="header"
-                                        tag="span"
-                                        :props="{ column, index }" />
-                                </template>
-                                <template v-else>
-                                    {{ column.label }}
-                                </template>
-
-                                <template v-if="sortMultiple && getMultiSortEntry(column)">
-                                    <span class="multi-sort-icons">
-                                        <b-icon
-                                            :icon="sortIcon"
-                                            :pack="iconPack"
-                                            both
-                                            :size="sortIconSize"
-                                            :class="{
-                                                'is-desc':
-                                                    getMultiSortEntry(column)!.order === 'desc',
-                                            }" />
-                                        {{ findIndexOfSortData(column) }}
-                                        <button
-                                            class="delete is-small multi-sort-cancel-icon"
-                                            type="button"
-                                            @click.stop="removeSortingPriority(column)" />
-                                    </span>
-                                </template>
-                                <b-icon
-                                    v-else
-                                    :icon="sortIcon"
-                                    :pack="iconPack"
-                                    both
-                                    :size="sortIconSize"
-                                    class="sort-icon"
-                                    :class="{
-                                        'is-desc': !isAsc,
-                                        'is-invisible': currentSortColumn !== column,
-                                    }" />
-                            </div>
-                        </th>
-                        <th
-                            :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                            v-if="checkable && checkboxPosition === 'right'">
-                            <template v-if="headerCheckable">
-                                <slot
-                                    name="check-all"
-                                    :is-all-checked="isAllChecked"
-                                    :is-all-uncheckable="isAllUncheckable"
-                                    :check-all="checkAll">
-                                    <b-checkbox
-                                        autocomplete="off"
-                                        :model-value="isAllChecked"
-                                        :type="checkboxType"
-                                        :disabled="isAllUncheckable"
-                                        @change="checkAll" />
-                                </slot>
-                            </template>
-                        </th>
-                    </tr>
-                    <tr v-if="hasCustomSubheadings" class="is-subheading">
-                        <th v-if="showDetailRowIcon" width="40px" />
-                        <th v-if="checkable && checkboxPosition === 'left'" />
-                        <th
-                            v-for="(column, index) in visibleColumns"
-                            :key="column.newKey + ':' + index + 'subheading'"
-                            :style="[column.style, stickyLeftStyles[index]]"
-                            :class="{ 'is-sticky': column.sticky }">
-                            <div
-                                class="th-wrap"
-                                :class="{
-                                    'is-numeric': column.numeric,
-                                    'is-centered': column.centered,
-                                }"
-                                :style="column.thWrapStyle">
-                                <template v-if="column.$slots.subheading">
-                                    <b-slot-component
-                                        :component="column"
-                                        scoped
-                                        name="subheading"
-                                        tag="span"
-                                        :props="{ column, index }" />
-                                </template>
-                                <template v-else>
-                                    {{ column.subheading }}
-                                </template>
-                            </div>
-                        </th>
-                        <th v-if="checkable && checkboxPosition === 'right'" />
-                    </tr>
-                    <tr v-if="hasSearchablenewColumns">
-                        <th v-if="showDetailRowIcon" width="40px" />
-                        <th v-if="checkable && checkboxPosition === 'left'" />
-                        <th
-                            v-for="(column, index) in visibleColumns"
-                            :key="column.newKey + ':' + index + 'searchable'"
-                            v-bind="column.thAttrs(column)"
-                            :style="[column.thStyle, stickyLeftStyles[index]]"
-                            :class="{ 'is-sticky': column.sticky }">
-                            <div class="th-wrap" :style="column.thWrapStyle">
-                                <template v-if="column.searchable">
-                                    <template v-if="column.$slots.searchable">
-                                        <b-slot-component
-                                            :component="column"
-                                            :scoped="true"
-                                            name="searchable"
-                                            tag="span"
-                                            :props="{ column, filters }" />
-                                    </template>
-                                    <b-input
-                                        v-else
-                                        @[filtersEvent]="onFiltersEvent"
-                                        v-model="filters[column.field!]"
-                                        :type="column.numeric ? 'number' : 'text'" />
-                                </template>
-                            </div>
-                        </th>
-                        <th v-if="checkable && checkboxPosition === 'right'" />
-                    </tr>
-                </thead>
-                <tbody>
-                    <template
-                        v-for="(row, index) in visibleData"
-                        :key="customRowKey ? row[customRowKey] : index">
-                        <tr
-                            v-bind="rowTouchListeners(row)"
-                            :class="[
-                                rowClass(row, index),
-                                {
-                                    'is-selected': isRowSelected(row, selected),
-                                    'is-checked': isRowChecked(row),
-                                },
-                            ]"
-                            @click="selectRow(row)"
-                            @dblclick="$emit('dblclick', row)"
-                            @mouseenter="emitEventForRow('mouseenter', $event, row)"
-                            @mouseleave="emitEventForRow('mouseleave', $event, row)"
-                            @contextmenu="$emit('contextmenu', row, $event)"
-                            :draggable="canDragRow"
-                            @dragstart="handleDragStart($event, row, index)"
-                            @dragend="handleDragEnd($event, row, index)"
-                            @drop="handleDrop($event, row, index)"
-                            @dragover="handleDragOver($event, row, index)"
-                            @dragleave="handleDragLeave($event, row, index)">
-                            <td v-if="showDetailRowIcon" class="chevron-cell">
-                                <a
-                                    v-if="hasDetailedVisible(row)"
-                                    role="button"
-                                    @click.stop="toggleDetails(row)">
-                                    <b-icon
-                                        :icon="detailIcon"
-                                        :pack="iconPack"
-                                        both
-                                        :class="{ 'is-expanded': isVisibleDetailRow(row) }" />
-                                </a>
-                            </td>
-
-                            <td
-                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                                v-if="checkable && checkboxPosition === 'left'">
-                                <b-checkbox
-                                    autocomplete="off"
-                                    :model-value="isRowChecked(row)"
-                                    :type="checkboxType"
-                                    :disabled="!isRowCheckable(row)"
-                                    @click.prevent.stop="checkRow(row, index, $event)" />
-                            </td>
-
-                            <template
-                                v-for="(column, colindex) in visibleColumns"
-                                :key="column.newKey + ':' + index + ':' + colindex">
-                                <template v-if="column.$slots.default">
-                                    <b-slot-component
-                                        :component="column"
-                                        v-bind="column.tdAttrs(row, column)"
-                                        scoped
-                                        name="default"
-                                        tag="td"
-                                        :class="column.getRootClasses(row)"
-                                        :style="[
-                                            column.getRootStyle(row),
-                                            stickyLeftStyles[colindex],
-                                        ]"
-                                        :data-label="column.label"
-                                        :props="{
-                                            row,
-                                            column,
-                                            index,
-                                            colindex,
-                                            toggleDetails,
-                                            isActiveDetailRow,
-                                        }"
-                                        @click="$emit('cellclick', row, column, index, colindex)" />
-                                </template>
-                            </template>
-
-                            <td
-                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                                v-if="checkable && checkboxPosition === 'right'">
-                                <b-checkbox
-                                    autocomplete="off"
-                                    :model-value="isRowChecked(row)"
-                                    :type="checkboxType"
-                                    :disabled="!isRowCheckable(row)"
-                                    @click.prevent.stop="checkRow(row, index, $event)" />
-                            </td>
-                        </tr>
-
-                        <transition :name="detailTransition">
-                            <tr v-if="isActiveDetailRow(row)" class="detail">
-                                <td :colspan="columnCount">
-                                    <div class="detail-container">
-                                        <slot name="detail" :row="row" :index="index" />
-                                    </div>
-                                </td>
-                            </tr>
-                        </transition>
-                        <slot
-                            v-if="isActiveCustomDetailRow(row)"
-                            name="detail"
-                            :row="row"
-                            :index="index" />
-                    </template>
-
-                    <tr v-if="!visibleData.length" class="is-empty">
-                        <td :colspan="columnCount">
-                            <slot name="empty" />
-                        </td>
-                    </tr>
-                </tbody>
-
-                <tfoot v-if="$slots.footer !== undefined">
-                    <tr class="table-footer">
-                        <slot name="footer" v-if="hasCustomFooterSlot()" />
-                        <th :colspan="columnCount" v-else>
-                            <slot name="footer" />
-                        </th>
-                    </tr>
-                </tfoot>
-            </table>
-
-            <template v-if="loading">
-                <slot name="loading">
-                    <b-loading :is-full-page="false" :model-value="loading" />
+            <template
+                v-if="paginated && (paginationPosition === 'top' || paginationPosition === 'both')">
+                <slot name="pagination">
+                    <b-table-pagination
+                        v-bind="fallthroughAttrs"
+                        :per-page="perPage"
+                        :paginated="paginated"
+                        :rounded="paginationRounded"
+                        :icon-pack="iconPack"
+                        :total="newDataTotal"
+                        v-model:current-page="newCurrentPage"
+                        :aria-pagination-label="ariaPaginationLabel"
+                        :aria-next-label="ariaNextLabel"
+                        :aria-previous-label="ariaPreviousLabel"
+                        :aria-page-label="ariaPageLabel"
+                        :aria-current-label="ariaCurrentLabel"
+                        @page-change="(event) => $emit('page-change', event)"
+                        :page-input="pageInput"
+                        :pagination-order="paginationOrder"
+                        :page-input-position="pageInputPosition"
+                        :debounce-page-input="debouncePageInput">
+                        <slot name="top-left" />
+                    </b-table-pagination>
                 </slot>
             </template>
-        </div>
 
-        <template
-            v-if="
-                (checkable && hasBottomLeftSlot()) ||
-                (paginated && (paginationPosition === 'bottom' || paginationPosition === 'both'))
-            ">
-            <slot name="pagination">
-                <b-table-pagination
-                    v-bind="fallthroughAttrs"
-                    :per-page="perPage"
-                    :paginated="paginated"
-                    :rounded="paginationRounded"
-                    :icon-pack="iconPack"
-                    :total="newDataTotal"
-                    v-model:current-page="newCurrentPage"
-                    :aria-pagination-label="ariaPaginationLabel"
-                    :aria-next-label="ariaNextLabel"
-                    :aria-previous-label="ariaPreviousLabel"
-                    :aria-page-label="ariaPageLabel"
-                    :aria-current-label="ariaCurrentLabel"
-                    @page-change="(event) => $emit('page-change', event)"
-                    :page-input="pageInput"
-                    :pagination-order="paginationOrder"
-                    :page-input-position="pageInputPosition"
-                    :debounce-page-input="debouncePageInput">
-                    <slot name="bottom-left" />
-                </b-table-pagination>
-            </slot>
-        </template>
+            <div class="table-wrapper" :class="tableWrapperClasses" :style="tableStyle">
+                <table
+                    class="table"
+                    :class="tableClasses"
+                    :tabindex="!focusable ? undefined : 0"
+                    @keydown.up="onArrowKey($event, -1)"
+                    @keydown.down="onArrowKey($event, 1)">
+                    <caption v-show="showCaption" v-if="caption">
+                        {{
+                            caption
+                        }}
+                    </caption>
+                    <thead v-if="newColumns.length && showHeader">
+                        <tr>
+                            <th v-if="showDetailRowIcon" width="40px" />
+                            <th
+                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                v-if="checkable && checkboxPosition === 'left'">
+                                <template v-if="headerCheckable">
+                                    <slot
+                                        name="check-all"
+                                        :is-all-checked="isAllChecked"
+                                        :is-all-uncheckable="isAllUncheckable"
+                                        :check-all="checkAll">
+                                        <b-checkbox
+                                            autocomplete="off"
+                                            :model-value="isAllChecked"
+                                            :type="checkboxType"
+                                            :disabled="isAllUncheckable"
+                                            @change="checkAll" />
+                                    </slot>
+                                </template>
+                            </th>
+                            <th
+                                v-for="(column, index) in visibleColumns"
+                                :key="column.newKey + ':' + index + 'header'"
+                                :tabindex="column.sortable ? 0 : undefined"
+                                :aria-sort="getAriaSort(column)"
+                                v-bind="withColumnTouchListeners(column.thAttrs(column))"
+                                :class="[
+                                    column.thClasses,
+                                    {
+                                        'is-current-sort':
+                                            !sortMultiple && currentSortColumn === column,
+                                    },
+                                ]"
+                                :style="[column.thStyle, stickyLeftStyles[index]]"
+                                @click.stop="sort(column, null, $event)"
+                                @keydown.enter.self="sort(column, null, $event)"
+                                @keydown.space.self.prevent="sort(column, null, $event)"
+                                :draggable="canDragColumn"
+                                @dragstart="handleColumnDragStart($event, column, index)"
+                                @dragend="handleColumnDragEnd($event, column, index)"
+                                @drop="handleColumnDrop($event, column, index)"
+                                @dragover="handleColumnDragOver($event, column, index)"
+                                @dragleave="handleColumnDragLeave($event, column, index)">
+                                <div
+                                    class="th-wrap is-relative"
+                                    :class="{
+                                        'is-numeric': column.numeric,
+                                        'is-centered': column.centered,
+                                    }"
+                                    :style="column.thWrapStyle">
+                                    <template v-if="column.$slots.header">
+                                        <b-slot-component
+                                            :component="column"
+                                            scoped
+                                            name="header"
+                                            tag="span"
+                                            :props="{ column, index }" />
+                                    </template>
+                                    <template v-else>
+                                        {{ column.label }}
+                                    </template>
 
-        <!-- eslint-disable vue/no-v-html -->
-        <div
-            v-show="mayBeTouchDragging && (isDraggingRow || isDraggingColumn)"
-            ref="draggedCell"
-            class="touch-dragged-cell"
-            :class="touchDraggedCellClasses"
-            v-html="draggedCellContent" />
-        <!-- eslint-enable vue/no-v-html -->
+                                    <template v-if="sortMultiple && getMultiSortEntry(column)">
+                                        <span class="multi-sort-icons">
+                                            <b-icon
+                                                :icon="sortIcon"
+                                                :pack="iconPack"
+                                                both
+                                                :size="sortIconSize"
+                                                :class="{
+                                                    'is-desc':
+                                                        getMultiSortEntry(column)!.order === 'desc',
+                                                }" />
+                                            {{ findIndexOfSortData(column) }}
+                                            <button
+                                                class="delete is-small multi-sort-cancel-icon"
+                                                type="button"
+                                                @click.stop="removeSortingPriority(column)" />
+                                        </span>
+                                    </template>
+                                    <b-icon
+                                        v-else
+                                        :icon="sortIcon"
+                                        :pack="iconPack"
+                                        both
+                                        :size="sortIconSize"
+                                        class="sort-icon"
+                                        :class="{
+                                            'is-desc': !isAsc,
+                                            'is-invisible': currentSortColumn !== column,
+                                        }" />
+                                </div>
+                            </th>
+                            <th
+                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                v-if="checkable && checkboxPosition === 'right'">
+                                <template v-if="headerCheckable">
+                                    <slot
+                                        name="check-all"
+                                        :is-all-checked="isAllChecked"
+                                        :is-all-uncheckable="isAllUncheckable"
+                                        :check-all="checkAll">
+                                        <b-checkbox
+                                            autocomplete="off"
+                                            :model-value="isAllChecked"
+                                            :type="checkboxType"
+                                            :disabled="isAllUncheckable"
+                                            @change="checkAll" />
+                                    </slot>
+                                </template>
+                            </th>
+                        </tr>
+                        <tr v-if="hasCustomSubheadings" class="is-subheading">
+                            <th v-if="showDetailRowIcon" width="40px" />
+                            <th v-if="checkable && checkboxPosition === 'left'" />
+                            <th
+                                v-for="(column, index) in visibleColumns"
+                                :key="column.newKey + ':' + index + 'subheading'"
+                                :style="[column.style, stickyLeftStyles[index]]"
+                                :class="{ 'is-sticky': column.sticky }">
+                                <div
+                                    class="th-wrap"
+                                    :class="{
+                                        'is-numeric': column.numeric,
+                                        'is-centered': column.centered,
+                                    }"
+                                    :style="column.thWrapStyle">
+                                    <template v-if="column.$slots.subheading">
+                                        <b-slot-component
+                                            :component="column"
+                                            scoped
+                                            name="subheading"
+                                            tag="span"
+                                            :props="{ column, index }" />
+                                    </template>
+                                    <template v-else>
+                                        {{ column.subheading }}
+                                    </template>
+                                </div>
+                            </th>
+                            <th v-if="checkable && checkboxPosition === 'right'" />
+                        </tr>
+                        <tr v-if="hasSearchablenewColumns">
+                            <th v-if="showDetailRowIcon" width="40px" />
+                            <th v-if="checkable && checkboxPosition === 'left'" />
+                            <th
+                                v-for="(column, index) in visibleColumns"
+                                :key="column.newKey + ':' + index + 'searchable'"
+                                v-bind="column.thAttrs(column)"
+                                :style="[column.thStyle, stickyLeftStyles[index]]"
+                                :class="{ 'is-sticky': column.sticky }">
+                                <div class="th-wrap" :style="column.thWrapStyle">
+                                    <template v-if="column.searchable">
+                                        <template v-if="column.$slots.searchable">
+                                            <b-slot-component
+                                                :component="column"
+                                                :scoped="true"
+                                                name="searchable"
+                                                tag="span"
+                                                :props="{ column, filters }" />
+                                        </template>
+                                        <b-input
+                                            v-else
+                                            @[filtersEvent]="onFiltersEvent"
+                                            v-model="filters[column.field!]"
+                                            :type="column.numeric ? 'number' : 'text'" />
+                                    </template>
+                                </div>
+                            </th>
+                            <th v-if="checkable && checkboxPosition === 'right'" />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template
+                            v-for="(row, index) in visibleData"
+                            :key="customRowKey ? row[customRowKey] : index">
+                            <tr
+                                v-bind="rowTouchListeners(row)"
+                                :class="[
+                                    rowClass(row, index),
+                                    {
+                                        'is-selected': isRowSelected(row, selected),
+                                        'is-checked': isRowChecked(row),
+                                    },
+                                ]"
+                                @click="selectRow(row)"
+                                @dblclick="$emit('dblclick', row)"
+                                @mouseenter="emitEventForRow('mouseenter', $event, row)"
+                                @mouseleave="emitEventForRow('mouseleave', $event, row)"
+                                @contextmenu="$emit('contextmenu', row, $event)"
+                                :draggable="canDragRow"
+                                @dragstart="handleDragStart($event, row, index)"
+                                @dragend="handleDragEnd($event, row, index)"
+                                @drop="handleDrop($event, row, index)"
+                                @dragover="handleDragOver($event, row, index)"
+                                @dragleave="handleDragLeave($event, row, index)">
+                                <td v-if="showDetailRowIcon" class="chevron-cell">
+                                    <a
+                                        v-if="hasDetailedVisible(row)"
+                                        role="button"
+                                        tabindex="0"
+                                        :aria-expanded="isVisibleDetailRow(row)"
+                                        @click.stop="toggleDetails(row)"
+                                        @keydown.enter.stop="toggleDetails(row)"
+                                        @keydown.space.prevent.stop="toggleDetails(row)">
+                                        <b-icon
+                                            :icon="detailIcon"
+                                            :pack="iconPack"
+                                            both
+                                            :class="{ 'is-expanded': isVisibleDetailRow(row) }" />
+                                    </a>
+                                </td>
+
+                                <td
+                                    :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                    v-if="checkable && checkboxPosition === 'left'">
+                                    <b-checkbox
+                                        autocomplete="off"
+                                        :model-value="isRowChecked(row)"
+                                        :type="checkboxType"
+                                        :disabled="!isRowCheckable(row)"
+                                        @click.prevent.stop="checkRow(row, index, $event)" />
+                                </td>
+
+                                <template
+                                    v-for="(column, colindex) in visibleColumns"
+                                    :key="column.newKey + ':' + index + ':' + colindex">
+                                    <template v-if="column.$slots.default">
+                                        <b-slot-component
+                                            :component="column"
+                                            v-bind="column.tdAttrs(row, column)"
+                                            scoped
+                                            name="default"
+                                            tag="td"
+                                            :class="column.getRootClasses(row)"
+                                            :style="[
+                                                column.getRootStyle(row),
+                                                stickyLeftStyles[colindex],
+                                            ]"
+                                            :data-label="column.label"
+                                            :props="{
+                                                row,
+                                                column,
+                                                index,
+                                                colindex,
+                                                toggleDetails,
+                                                isActiveDetailRow,
+                                            }"
+                                            @click="
+                                                $emit('cellclick', row, column, index, colindex)
+                                            " />
+                                    </template>
+                                </template>
+
+                                <td
+                                    :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                    v-if="checkable && checkboxPosition === 'right'">
+                                    <b-checkbox
+                                        autocomplete="off"
+                                        :model-value="isRowChecked(row)"
+                                        :type="checkboxType"
+                                        :disabled="!isRowCheckable(row)"
+                                        @click.prevent.stop="checkRow(row, index, $event)" />
+                                </td>
+                            </tr>
+
+                            <transition :name="detailTransition">
+                                <tr v-if="isActiveDetailRow(row)" class="detail">
+                                    <td :colspan="columnCount">
+                                        <div class="detail-container">
+                                            <slot name="detail" :row="row" :index="index" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </transition>
+                            <slot
+                                v-if="isActiveCustomDetailRow(row)"
+                                name="detail"
+                                :row="row"
+                                :index="index" />
+                        </template>
+
+                        <tr v-if="!visibleData.length" class="is-empty">
+                            <td :colspan="columnCount">
+                                <slot name="empty" />
+                            </td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot v-if="$slots.footer !== undefined">
+                        <tr class="table-footer">
+                            <slot name="footer" v-if="hasCustomFooterSlot()" />
+                            <th :colspan="columnCount" v-else>
+                                <slot name="footer" />
+                            </th>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <template v-if="loading">
+                    <slot name="loading">
+                        <b-loading :is-full-page="false" :model-value="loading" />
+                    </slot>
+                </template>
+            </div>
+
+            <template
+                v-if="
+                    (checkable && hasBottomLeftSlot()) ||
+                    (paginated &&
+                        (paginationPosition === 'bottom' || paginationPosition === 'both'))
+                ">
+                <slot name="pagination">
+                    <b-table-pagination
+                        v-bind="fallthroughAttrs"
+                        :per-page="perPage"
+                        :paginated="paginated"
+                        :rounded="paginationRounded"
+                        :icon-pack="iconPack"
+                        :total="newDataTotal"
+                        v-model:current-page="newCurrentPage"
+                        :aria-pagination-label="ariaPaginationLabel"
+                        :aria-next-label="ariaNextLabel"
+                        :aria-previous-label="ariaPreviousLabel"
+                        :aria-page-label="ariaPageLabel"
+                        :aria-current-label="ariaCurrentLabel"
+                        @page-change="(event) => $emit('page-change', event)"
+                        :page-input="pageInput"
+                        :pagination-order="paginationOrder"
+                        :page-input-position="pageInputPosition"
+                        :debounce-page-input="debouncePageInput">
+                        <slot name="bottom-left" />
+                    </b-table-pagination>
+                </slot>
+            </template>
+
+            <!-- eslint-disable vue/no-v-html -->
+            <div
+                v-show="mayBeTouchDragging && (isDraggingRow || isDraggingColumn)"
+                ref="draggedCell"
+                class="touch-dragged-cell"
+                :class="touchDraggedCellClasses"
+                v-html="draggedCellContent" />
+            <!-- eslint-enable vue/no-v-html -->
+        </b-table-content>
     </div>
 </template>
 
@@ -408,6 +421,7 @@ import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import BLoading from '../loading/Loading.vue'
 import BSlotComponent from '../../utils/SlotComponent'
+import BTableContent from './TableContent'
 import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
 import mockTableColumn from './mockTableColumn'
@@ -425,6 +439,7 @@ export default defineComponent({
         BInput,
         BLoading,
         BSlotComponent,
+        BTableContent,
         BTableMobileSort,
         BTablePagination,
     },
@@ -758,6 +773,19 @@ export default defineComponent({
         /*
          * Table arrow keys listener, change selection.
          */
+        onArrowKey(event: KeyboardEvent, pos: number) {
+            const table = event.currentTarget
+            const target = event.target as HTMLElement
+            // a click on a header or a chevron moves the focus there, instead of to the table
+            const isControl =
+                this.focusable &&
+                target.matches('th, .chevron-cell > a') &&
+                target.closest('table') === table
+            if (target !== table && !isControl) return
+            event.preventDefault()
+            this.pressedArrow(pos)
+        },
+
         pressedArrow(pos: number) {
             if (!this.visibleData.length) return
 

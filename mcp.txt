@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.3.2
+version: 3.3.3
 ---
 
 # Buefy 3
@@ -1847,7 +1847,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | click | `row: Object` | Triggers when a row is clicked |
 | dblclick | `row: Object` | Triggers when a row is double clicked |
 | cellclick | `row: Object`, `column: Vue Object`, `rowIndex: Number`, `columnIndex: Number`, | Triggers when a cell is clicked |
-| sort | `field: String`, `order: String` | Triggers when a sortable column is clicked |
+| sort | `field: String`, `order: String` | Triggers when a column is sorted, with the mouse or the keyboard |
 | sorting-priority-removed | `field: String` | Triggers when a multiselect sortable column remove button has been clicked |
 | select | `row: Object`, `oldRow: Object` | Triggers when a row is selected |
 | check | `checkedList: Array`, `row: Object` | Triggers when the checkbox in a row is clicked and/or when the header checkbox is clicked |
@@ -2216,7 +2216,7 @@ Display a brief helper text to your user
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the tooltip |
 | active | Boolean | — | `true` | Whether the tooltip is enabled. Set it to `false` to never show it. This is not a `v-model` |
-| auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close |
+| auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close. With `true`, it closes when the pointer or the focus leaves. With `false`, it stays open. |
 | label | String | — | — | Tooltip text |
 | triggers | Array | `click`,`hover`,`focus`,`contextmenu` | `['hover']` | Tooltip will be triggered by any events |
 | position | String | `is-auto`, `is-top`, `is-bottom`, `is-left`, `is-right` | `is-auto` | Tooltip position in relation to the element. By default, it places itself away from the nearest window border. |
