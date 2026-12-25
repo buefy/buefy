@@ -8736,10 +8736,12 @@ sortMultipleDataLocal: TableColumnOrder[];
 currentSortColumn: ITableColumn;
 isAsc: boolean;
 firstTimeSort: boolean;
+isDefaultOrder: boolean;
 }, {
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;
 }, {
+isCurrentSortColumn(column: ITableColumn): boolean;
 getAriaSort(column: ITableColumn): "none" | "ascending" | "descending" | undefined;
 getMultiSortEntry(column: ITableColumn): TableColumnOrder | undefined;
 findIndexOfSortData(column: ITableColumn): number;

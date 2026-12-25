@@ -1,4 +1,4 @@
-import { h as createElement } from 'vue'
+import { h as createElement, toRaw } from 'vue'
 import type { Slots } from 'vue'
 
 import { getValueByPath } from '../../utils/helpers'
@@ -21,6 +21,22 @@ import type {
     TableColumnSlotProps,
     TableRow,
 } from './types'
+
+// The object in the `columns` prop that a column was made from.
+const sources = new WeakMap<object, object>()
+
+/*
+ * Whether two objects stand for the same column. Vue may wrap one in a proxy, and the table
+ * makes new objects from the `columns` prop when Vue computes them again. On a server, Vue 3.5
+ * does that even if they haven't changed.
+ */
+export function isSameColumn(a: object | null | undefined, b: object | null | undefined) {
+    const [first, second] = [a, b].map((column) => {
+        const raw = toRaw(column)
+        return (raw && sources.get(raw)) ?? raw
+    })
+    return first === second
+}
 
 export default function mockTableColumn(table: TableColumnHost, column: TableColumnProps) {
     const defaultProps = {
@@ -45,7 +61,7 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         tdAttrs: () => ({}) as Record<string, any>,
         /* eslint-enable @typescript-eslint/no-explicit-any */
     }
-    return {
+    const mock = {
         // props
         ...defaultProps,
         ...column,
@@ -92,4 +108,6 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
             return computeIsHeaderUnselectable(this as unknown as ITableColumn)
         },
     }
+    sources.set(mock, toRaw(column))
+    return mock
 }

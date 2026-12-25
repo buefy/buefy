@@ -5,6 +5,13 @@ import { commands } from 'vitest/browser'
 import { createTestApp } from './app'
 import { templates } from './templates'
 
+const cases: Record<string, string> = {
+    ...templates,
+    'BTable with columns and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" :default-sort="['name', 'desc']" />`,
+    'BTableColumn with default-sort': `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
+    'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,
+}
+
 // Vue doesn't compare these
 const accessibility = (host: Element) =>
     Array.from(host.querySelectorAll('*'), (el) => [
@@ -14,13 +21,13 @@ const accessibility = (host: Element) =>
             .sort(),
     ])
 
-it.each(Object.keys(templates))('%s takes over the HTML of the server', async (name) => {
+it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name) => {
     const host = document.createElement('div')
-    host.innerHTML = await commands.renderOnServer(templates[name])
+    host.innerHTML = await commands.renderOnServer(cases[name])
     document.body.append(host)
 
     const problems: string[] = []
-    const app = createTestApp(templates[name])
+    const app = createTestApp(cases[name])
     app.config.warnHandler = (message) => {
         problems.push(message)
     }
@@ -38,11 +45,11 @@ it.each(Object.keys(templates))('%s takes over the HTML of the server', async (n
     expect(problems).toEqual([])
 })
 
-it.each(Object.keys(templates))('%s has the same ARIA attributes on a server', async (name) => {
+it.each(Object.keys(cases))('%s has the same ARIA attributes on a server', async (name) => {
     const server = document.createElement('div')
-    server.innerHTML = await commands.renderOnServer(templates[name])
+    server.innerHTML = await commands.renderOnServer(cases[name])
     const browser = document.createElement('div')
-    const app = createTestApp(templates[name], createApp)
+    const app = createTestApp(cases[name], createApp)
     onTestFinished(() => app.unmount())
     app.mount(browser)
     // before Vue updates what changed in mounted()

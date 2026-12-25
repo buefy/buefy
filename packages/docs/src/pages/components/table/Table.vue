@@ -75,7 +75,8 @@
             </p>
             <p>
                 You can also use the <code>default-sort</code> prop to determine the default sort
-                column and order. The column must be <code>sortable</code> to work.
+                column and order. The column must be <code>sortable</code> to work. It also applies
+                with <code>sort-multiple</code>, unless <code>sort-multiple-data</code> is set.
             </p>
             <p>
                 The <code>default-sort-direction</code> prop can be set to determine the default

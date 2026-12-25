@@ -18,7 +18,7 @@ export default [
             },
             {
                 name: '<code>default-sort</code>',
-                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>`,
+                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>. Also applies with <code>sort-multiple</code>, unless <code>sort-multiple-data</code> is set`,
                 type: 'String, Array',
                 values: '—',
                 default: 'order: <code>default-sort-direction</code> prop',

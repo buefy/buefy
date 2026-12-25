@@ -2,6 +2,7 @@ import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import { compareValues, getValueByPath, multiColumnSort } from '../../../utils/helpers'
+import { isSameColumn } from '../mockTableColumn'
 import type {
     CustomSortFunction,
     ITableColumn,
@@ -63,6 +64,8 @@ export default defineComponent({
             currentSortColumn: {} as ITableColumn,
             isAsc: true,
             firstTimeSort: true, // Used by first time initSort
+            // whether `isAsc` comes from `default-sort` with `sort-multiple`, not from a click
+            isDefaultOrder: false,
         }
     },
     computed: {
@@ -80,12 +83,16 @@ export default defineComponent({
         },
     },
     methods: {
+        isCurrentSortColumn(column: ITableColumn) {
+            return isSameColumn(column, this.currentSortColumn)
+        },
+
         /*
          * The value of `aria-sort` for the header of a column.
          */
         getAriaSort(column: ITableColumn) {
             if (!column.sortable) return undefined
-            let isSorted = toRaw(column) === toRaw(this.currentSortColumn)
+            let isSorted = this.isCurrentSortColumn(column)
             let isAsc = this.isAsc
             if (this.sortMultiple && this.sortMultipleDataComputed.length) {
                 const entry = this.getMultiSortEntry(column)
@@ -167,6 +174,9 @@ export default defineComponent({
                 const existingPriority = this.sortMultipleDataLocal.filter(
                     (i) => i.field === column.field,
                 )[0]
+                // the order of the default doesn't apply to other columns
+                if (this.isDefaultOrder) this.isAsc = true
+                this.isDefaultOrder = false
                 if (existingPriority) {
                     existingPriority.order = existingPriority.order === 'desc' ? 'asc' : 'desc'
                 } else {
@@ -215,10 +225,10 @@ export default defineComponent({
                 }
 
                 if (!updatingData) {
-                    this.isAsc =
-                        toRaw(column) === toRaw(this.currentSortColumn)
-                            ? !this.isAsc
-                            : this.defaultSortDirection.toLowerCase() !== 'desc'
+                    this.isDefaultOrder = false
+                    this.isAsc = this.isCurrentSortColumn(column)
+                        ? !this.isAsc
+                        : this.defaultSortDirection.toLowerCase() !== 'desc'
                 }
                 if (!this.firstTimeSort) {
                     this.$emit('sort', column.field, this.isAsc ? 'asc' : 'desc', event)
@@ -239,7 +249,7 @@ export default defineComponent({
          * Initial sorted column based on the default-sort prop.
          */
         initSort() {
-            if (this.sortMultiple && this.sortMultipleData) {
+            if (this.sortMultiple && this.sortMultipleData?.length) {
                 this.sortMultipleData.forEach((column) => {
                     this.sortMultiColumn(column)
                 })
@@ -261,8 +271,24 @@ export default defineComponent({
                 const sortColumn = (this as unknown as TableSortMixinHost).newColumns.filter(
                     (column) => column.field === sortField,
                 )[0]
-                if (sortColumn) {
-                    this.isAsc = sortDirection.toLowerCase() !== 'desc'
+                if (!sortColumn) return
+
+                const isAsc = sortDirection.toLowerCase() !== 'desc'
+                if (this.sortMultiple && !this.sortMultipleKey && !this.backendSorting) {
+                    if (!sortColumn.sortable) return
+                    // `isAsc` stays, because it is the order of the columns that are added later
+                    this.currentSortColumn = BLANK_COLUMN
+                    this.sortMultipleDataLocal = [
+                        {
+                            field: sortColumn.field,
+                            order: isAsc ? 'asc' : 'desc',
+                            customSort: sortColumn.customSort,
+                        },
+                    ]
+                    this.doSortMultiColumn()
+                } else {
+                    this.isAsc = isAsc
+                    this.isDefaultOrder = this.sortMultiple
                     this.sort(sortColumn, true)
                 }
             }
