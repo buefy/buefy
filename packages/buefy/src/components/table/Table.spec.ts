@@ -421,6 +421,45 @@ describe('BTable', () => {
         })
     })
 
+    describe('Sorted by default', () => {
+        const mountSorted = (props: object) =>
+            mount(BTable, {
+                props: {
+                    data: ['b', 'c', 'a'].map((name) => ({ name })),
+                    columns: [{ field: 'name', label: 'Name', sortable: true }] as ITableColumn[],
+                    defaultSort: ['name', 'desc'],
+                    ...props,
+                },
+            })
+        const names = (table: ReturnType<typeof mountSorted>) =>
+            table.findAll('tbody tr').map((row) => row.text())
+
+        it('is sorted from the first render, without an event', async () => {
+            const table = mountSorted({})
+            expect(names(table)).toEqual(['c', 'b', 'a'])
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['c', 'b', 'a'])
+            expect(table.emitted('sort')).toBeUndefined()
+
+            await table.find('th').trigger('click')
+            expect(names(table)).toEqual(['a', 'b', 'c'])
+            expect(table.emitted('sort')).toHaveLength(1)
+            expect(table.emitted('sort')![0].slice(0, 2)).toEqual(['name', 'asc'])
+        })
+
+        it('leaves the rows to the backend', async () => {
+            const table = mountSorted({ backendSorting: true })
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['b', 'c', 'a'])
+            expect(table.find('th').attributes('aria-sort')).toBe('descending')
+            expect(table.emitted('sort')).toBeUndefined()
+
+            await table.find('th').trigger('click')
+            expect(names(table)).toEqual(['b', 'c', 'a'])
+            expect(table.emitted('sort')![0].slice(0, 2)).toEqual(['name', 'asc'])
+        })
+    })
+
     describe('Multi-sortable', () => {
         let wrapper: VueWrapper<InstanceType<typeof BTable>>
         const data = [

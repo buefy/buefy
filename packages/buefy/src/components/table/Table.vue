@@ -2,7 +2,7 @@
     <div class="b-table" v-bind="rootAttrs">
         <slot />
 
-        <b-table-content :update="Object()">
+        <b-table-content :update="Object()" @columns-ready="checkSort">
             <b-table-mobile-sort
                 v-if="mobileCards && hasSortablenewColumns"
                 :current-sort-column="currentSortColumn"
@@ -869,7 +869,6 @@ export default defineComponent({
     },
     mounted() {
         this.checkPredefinedDetailedRows()
-        this.checkSort()
     },
 })
 </script>

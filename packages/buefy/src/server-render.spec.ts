@@ -46,6 +46,23 @@ describe('on a server', () => {
         expect(logged.mock.calls).toEqual([])
     })
 
+    it.each([
+        [
+            'columns',
+            `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" default-sort="name" default-sort-direction="desc" />`,
+        ],
+        [
+            '<b-table-column>',
+            `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
+        ],
+    ])('sorts BTable by default-sort with %s', async (_, template) => {
+        const html = await render(template)
+        const text = html.slice(html.indexOf('<tbody')).replace(/<[^>]*>/g, '')
+        expect(text.trim()).toMatch(/^Alan\s*Ada$/)
+        expect(html).toContain('aria-sort="descending"')
+        expect(logged.mock.calls).toEqual([])
+    })
+
     describe.each(Object.keys(templates))('%s', (name) => {
         it('is the same for each request', async () => {
             vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 0, 15, 12) })

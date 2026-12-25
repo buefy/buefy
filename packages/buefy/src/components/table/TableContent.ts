@@ -14,6 +14,10 @@ export default defineComponent({
         // a slot of a column has changed
         update: Object,
     },
+    emits: ['columnsReady'],
+    created() {
+        this.$emit('columnsReady')
+    },
     render() {
         return this.$slots.default?.()
     },
