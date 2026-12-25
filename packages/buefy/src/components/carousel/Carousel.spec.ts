@@ -331,14 +331,14 @@ describe('BCarousel', () => {
     })
 
     describe('without items', () => {
-        const mountWithItems = (items: number[], value = 0) =>
+        const mountWithItems = (items: number[], value = 0, repeat = true) =>
             mount(
                 // eslint-disable-next-line vue/one-component-per-file
                 defineComponent({
                     components: { BCarousel, BCarouselItem },
-                    data: () => ({ items, value }),
+                    data: () => ({ items, value, repeat }),
                     template: `
-                        <BCarousel v-model="value" :interval="1000">
+                        <BCarousel v-model="value" :interval="1000" :repeat="repeat">
                             <BCarouselItem v-for="item in items" :key="item">{{ item }}</BCarouselItem>
                         </BCarousel>`,
                 }),
@@ -356,6 +356,22 @@ describe('BCarousel', () => {
             vi.advanceTimersByTime(1000)
             await root.vm.$nextTick()
             expect(root.vm.value).toBe(1)
+        })
+
+        it('should play items that arrive after the interval without repeat', async () => {
+            vi.useFakeTimers()
+            const root = mountWithItems([], 0, false)
+            vi.advanceTimersByTime(3000)
+            await root.setData({ items: [1, 2] })
+
+            vi.advanceTimersByTime(1000)
+            await root.vm.$nextTick()
+            expect(root.vm.value).toBe(1)
+
+            // stops at the last item
+            vi.advanceTimersByTime(3000)
+            expect(root.vm.value).toBe(1)
+            expect(root.findComponent(BCarousel).vm.isPause).toBe(true)
         })
 
         it('should keep working when all items are replaced', async () => {

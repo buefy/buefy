@@ -264,7 +264,9 @@ export default defineComponent({
             if (!this.autoplay || this.timer) return
             this.isPause = false
             this.timer = setInterval(() => {
-                if (!this.repeat && this.activeChild >= this.childItems.length - 1) {
+                const { length } = this.childItems
+                // keep waiting for items that arrive later
+                if (!this.repeat && length > 0 && this.activeChild >= length - 1) {
                     this.pauseTimer()
                 } else {
                     this.next()
