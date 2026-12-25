@@ -206,36 +206,14 @@ describe('BDatepickerMonth', () => {
     })
 
     it('emit focused date', () => {
-        const [y, m, d] = [2019, 4, 4]
-        const day = newDate(y, m, d)
+        const month = new Date(2019, 4, 1)
+        const increments = [1, -1, 3, -3]
+        increments.forEach((inc) => wrapper.vm.changeFocus(month, inc))
 
-        let inc = 1
-        let expected = day
-        expected.setMonth(day.getMonth() + inc)
-        wrapper.vm.changeFocus(day, inc)
-        let valueEmitted = wrapper.emitted()['change-focus'][0]
-        expect(valueEmitted).toContainEqual(expected)
-
-        inc = -1
-        expected = day
-        expected.setMonth(day.getMonth() + inc)
-        wrapper.vm.changeFocus(day, inc)
-        valueEmitted = wrapper.emitted()['change-focus'][0]
-        expect(valueEmitted).toContainEqual(expected)
-
-        inc = 3
-        expected = day
-        expected.setMonth(day.getMonth() + inc)
-        wrapper.vm.changeFocus(day, inc)
-        valueEmitted = wrapper.emitted()['change-focus'][0]
-        expect(valueEmitted).toContainEqual(expected)
-
-        inc = -3
-        expected = day
-        expected.setMonth(day.getMonth() + inc)
-        wrapper.vm.changeFocus(day, inc)
-        valueEmitted = wrapper.emitted()['change-focus'][0]
-        expect(valueEmitted).toContainEqual(expected)
+        expect(wrapper.emitted()['change-focus']).toEqual(
+            increments.map((inc) => [new Date(2019, 4 + inc, 1)]),
+        )
+        expect(month).toEqual(new Date(2019, 4, 1))
     })
 
     describe('Multiple dates', () => {
