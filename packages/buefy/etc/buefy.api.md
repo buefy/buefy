@@ -11343,7 +11343,7 @@ export const BClockpicker: typeof __VLS_Clockpicker;
 // @public (undocumented)
 export type BClockpickerProps = ComponentProps<typeof BClockpicker>;
 
-// @public (undocumented)
+// @public
 export const BCollapse: typeof __VLS_Collapse;
 
 // @public (undocumented)
@@ -13636,7 +13636,7 @@ type Rgba = {
 // @public (undocumented)
 type ScrollBehavior_2 = ModalScrollOption;
 
-// @public (undocumented)
+// @public
 type ScrollLockMode = 'clip' | 'clip-touch' | 'keep';
 
 // @public (undocumented)
