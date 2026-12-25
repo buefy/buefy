@@ -25,13 +25,13 @@ If full execution is blocked, report which steps were skipped and why.
 
 - PRs target `main` and are squash-merged; merging does not publish to npm.
 - Contributors must not bump `package.json` versions or edit `CHANGELOG.md`; maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
-- Do not change the `vue` version (pinned to `3.4.13` as the minimum supported build target).
+- Do not change the `vue` version (pinned to `3.4.13`, the version Buefy is built with; apps can use 3.2 or later).
 - `mcp.txt` and `mcp-examples.json` are generated (`npm run generate:mcp` in `packages/buefy`); never edit them by hand. Regenerate them after changing a component's public API, its docs `api/*.ts` table or its examples, and when bumping the version; CI (`npm -w buefy run test:mcp`) fails if they are stale.
 
 ## Component Conventions
 
 - `defineComponent()` + Options API (not Composition API).
-- Only Vue APIs available in `3.4.13`; no 3.5+ APIs such as `useId()` or `useTemplateRef()`.
+- Only Vue APIs available in Vue 3.2; no newer APIs such as `defineModel()`, `useId()` or `useTemplateRef()`.
 - Shared behavior via mixins in `src/utils/` (`CheckRadioMixin`, `FormElementMixin`, etc.).
 - Compare user-supplied objects (rows, options, selections) with `toRaw()` on both sides, not `===`/`indexOf`: props may be raw while component state holds reactive proxies.
 - Exports use `B` prefix: `export { Button as BButton }`.
