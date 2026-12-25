@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import BDatepicker from '@components/datepicker/Datepicker.vue'
 import BDatepickerMonth from '@components/datepicker/DatepickerMonth.vue'
 
 import config, { setOptions } from '@utils/config'
@@ -232,11 +233,11 @@ describe('BDatepickerMonth', () => {
 
             wrapper.vm.emitChosenDate(date2)
             expect(wrapper.vm.multipleSelectedDates).toContainEqual(date2)
-            expect(wrapper.emitted()['update:modelValue'][0]).toContainEqual([date1, date2])
+            expect(wrapper.emitted()['update:modelValue'][1]).toContainEqual([date1, date2])
 
             wrapper.vm.emitChosenDate(date3)
             expect(wrapper.vm.multipleSelectedDates).toContainEqual(date3)
-            expect(wrapper.emitted()['update:modelValue'][0]).toContainEqual([date1, date2, date3])
+            expect(wrapper.emitted()['update:modelValue'][2]).toContainEqual([date1, date2, date3])
 
             wrapper.vm.emitChosenDate(date1)
             expect(wrapper.vm.multipleSelectedDates).toEqual([date2, date3])
@@ -347,6 +348,53 @@ describe('BDatepickerMonth', () => {
             })
             await wrapper.vm.$nextTick()
             expect(cellToFocus.focus).toHaveBeenCalled()
+        })
+    })
+
+    describe('in a month picker', () => {
+        const months = (picker: VueWrapper) =>
+            picker.findAll('.datepicker-months .is-selected').map((month) => month.text())
+        const mountPicker = (props: object) =>
+            mount(BDatepicker, {
+                props: { type: 'month', inline: true, locale: 'en-US', ...props },
+            })
+
+        it('should follow the value of multiple months', async () => {
+            const picker = mountPicker({ multiple: true, modelValue: [new Date(2020, 1, 1)] })
+            expect(months(picker)).toEqual(['February'])
+
+            await picker.setProps({ modelValue: [new Date(2020, 2, 1), new Date(2020, 3, 1)] })
+            expect(months(picker)).toEqual(['March', 'April'])
+
+            await picker.setProps({ modelValue: [] })
+            expect(months(picker)).toEqual([])
+        })
+
+        it('should not change the given array', async () => {
+            const modelValue = [new Date(2020, 1, 1)]
+            const picker = mountPicker({ multiple: true, modelValue })
+            await picker.findAll('.datepicker-months a')[4].trigger('click')
+
+            expect(modelValue).toEqual([new Date(2020, 1, 1)])
+            expect(picker.emitted('update:modelValue')).toEqual([
+                [[new Date(2020, 1, 1), new Date(2020, 4, 1)]],
+            ])
+        })
+
+        it('should show the events of the focused year', () => {
+            const picker = mountPicker({
+                modelValue: new Date(2020, 1, 1),
+                events: [
+                    { date: new Date(2019, 5, 1), type: 'is-danger' },
+                    { date: new Date(2020, 5, 1), type: 'is-info' },
+                    new Date(2020, 5, 2),
+                ],
+            })
+            const events = picker.findAll('.datepicker-months .event')
+            expect(events.map((event) => event.classes())).toEqual([
+                ['event', 'is-info'],
+                ['event', 'is-primary'],
+            ])
         })
     })
 })

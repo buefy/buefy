@@ -84,8 +84,9 @@ export default defineComponent({
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
             hoveredEndDate: undefined as Date | undefined,
+            // a copy, because the array belongs to the parent
             multipleSelectedDates:
-                this.multiple && this.modelValue ? (this.modelValue as Date[]) : [],
+                this.multiple && this.modelValue ? [...(this.modelValue as Date[])] : [],
         }
     },
     computed: {
@@ -152,6 +153,12 @@ export default defineComponent({
         },
     },
     watch: {
+        modelValue(value) {
+            if (this.multiple) {
+                this.multipleSelectedDates = value ? [...value] : []
+            }
+        },
+
         focusedMonth(month) {
             const refName = `month-${month}`
             this.$nextTick(() => {
@@ -185,7 +192,7 @@ export default defineComponent({
                         selectedDate.getMonth() !== date.getMonth(),
                 )
             } else {
-                this.multipleSelectedDates.push(date)
+                this.multipleSelectedDates = [...this.multipleSelectedDates, date]
             }
             this.$emit('update:modelValue', this.multipleSelectedDates)
         },
@@ -256,7 +263,7 @@ export default defineComponent({
 
             for (let i = 0; i < this.eventsInThisYear.length; i++) {
                 if (this.eventsInThisYear[i].date.getMonth() === day.getMonth()) {
-                    monthEvents.push(this.events![i])
+                    monthEvents.push(this.eventsInThisYear[i])
                 }
             }
 
