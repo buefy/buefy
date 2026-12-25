@@ -80,11 +80,9 @@ for (const [bundler, build] of Object.entries(bundlers)) {
             assert.equal(document.querySelector('#app button.is-primary')?.textContent, 'Save')
         })
 
-        const todo = bundler === 'webpack' && 'fix #4515'
-        it('leaves out unused components', { todo }, async () => {
-            // Vue itself is about 25 KB
-            const size = kilobytes(await build('single'))
-            assert.ok(size < 40, `an app with one BButton has ${size.toFixed(1)} KB`)
+        it('leaves out unused components', async () => {
+            const size = kilobytes(await build('single')) - kilobytes(await build('vue'))
+            assert.ok(size < 7, `one BButton adds ${size.toFixed(1)} KB`)
         })
     })
 }
@@ -132,6 +130,7 @@ describe('files', () => {
         for (const file of [
             'dist/css/buefy.css',
             'dist/css/buefy.min.css',
+            'dist/buefy.esm.js',
             'dist/buefy.min.js',
             'dist/components/collapse/index.js',
             'dist/css/versions/buefy-no-reset.css',
