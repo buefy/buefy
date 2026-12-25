@@ -118,8 +118,7 @@ describe('on a server', () => {
     })
 
     describe.each(Object.keys(templates))('%s', (name) => {
-        // fix #4517, then remove this exception
-        it('is the same for each request', { fails: name === 'BColorpicker' }, async () => {
+        it('is the same for each request', async () => {
             expect(await render(templates[name])).toBe(await render(templates[name]))
         })
     })

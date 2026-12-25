@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
+import { createSSRApp, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import Color from '@utils/color'
 import BColorpickerHSLRepresentationTriangle from '@components/colorpicker/ColorpickerHSLRepresentationTriangle.vue'
 
@@ -11,14 +13,50 @@ describe('BColorpickerHSLRepresentationTriangle', () => {
             value: Color.parse('#123456'),
         })
     })
-    it('render correctly', () => {
+    it('render correctly', async () => {
         const wrapper = shallowMount(BColorpickerHSLRepresentationTriangle, {
             props: {
                 ...defaultProps(),
             },
         })
 
+        await nextTick()
         expect(wrapper.html()).toMatchSnapshot()
+    })
+
+    // #4517
+    it('hydrates with its colors, then gets ids of its own', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const createApp = () =>
+            createSSRApp(() =>
+                [90, 90, 200].map((hue) =>
+                    h(BColorpickerHSLRepresentationTriangle, {
+                        value: { hue, saturation: 0.5, lightness: 0.5 },
+                    }),
+                ),
+            )
+        const host = document.createElement('div')
+        const ids = () => Array.from(host.querySelectorAll('[id]'), (el) => el.id)
+        const usedIds = () =>
+            Array.from(host.innerHTML.matchAll(/url\(#([^)]+)\)/g), ([, id]) => id)
+
+        host.innerHTML = await renderToString(createApp())
+        // the same id is fine here only for the same color
+        expect(ids().slice(0, 3)).toEqual(ids().slice(3, 6))
+        expect(new Set(ids()).size).toBe(6)
+        expect(new Set(usedIds())).toEqual(new Set(ids()))
+
+        const app = createApp()
+        app.mount(host)
+        await nextTick()
+        expect(new Set(ids()).size).toBe(9)
+        expect(new Set(usedIds())).toEqual(new Set(ids()))
+        expect(warn).not.toHaveBeenCalled()
+        expect(error).not.toHaveBeenCalled()
+        app.unmount()
+        warn.mockRestore()
+        error.mockRestore()
     })
 
     describe('interaction', () => {
