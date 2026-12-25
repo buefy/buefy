@@ -635,6 +635,28 @@ describe('BTree controlled props', () => {
             tree.unmount()
         })
 
+        it('should work with keys that every object has', async () => {
+            const load = () => Promise.resolve([{ id: 'toString', label: 'Child', isLeaf: true }])
+            const tree = mountTree({
+                data: [
+                    { id: 'constructor', label: 'Parent' },
+                    { id: 'valueOf', label: 'Other' },
+                ],
+                expandedKeys: [],
+                lazy: true,
+                load,
+                filter: 'parent',
+            })
+            expect(labels(tree)).toEqual(['Parent'])
+
+            await tree.setProps({ filter: '' })
+            await tree.get('.b-tree-node-toggle').trigger('click')
+            await flushPromises()
+            await tree.setProps({ filter: 'child' })
+            expect(labels(tree)).toEqual(['Parent', 'Child'])
+            tree.unmount()
+        })
+
         it('should not offer to expand a node whose children are hidden', async () => {
             const tree = mountTree({ filter: 'veg' })
             expect(labels(tree)).toEqual(['Vegetable'])

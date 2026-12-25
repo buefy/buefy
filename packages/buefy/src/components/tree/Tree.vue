@@ -129,7 +129,8 @@ export default defineComponent({
                     : []
                 : (this.selected ?? null)) as unknown,
             focusedKey: null as unknown,
-            lazyChildrenCache: {} as Record<string, TreeNodeData[]>,
+            // without a prototype, so a key such as `constructor` isn't found in it
+            lazyChildrenCache: Object.create(null) as Record<string, TreeNodeData[]>,
             loadingKeys: [] as unknown[],
             loadErrorKeys: [] as unknown[],
             nodeDataMap: {} as Record<string, TreeNodeData>,
@@ -227,10 +228,11 @@ export default defineComponent({
             this.$emit('load-start', nodeData, key)
             try {
                 const children = await this.load(nodeData)
-                this.lazyChildrenCache = {
-                    ...this.lazyChildrenCache,
-                    [String(key)]: children,
-                }
+                this.lazyChildrenCache = Object.assign(
+                    Object.create(null),
+                    this.lazyChildrenCache,
+                    { [String(key)]: children },
+                )
                 this.loadingKeys = this.loadingKeys.filter((k) => k !== key)
                 this.loadErrorKeys = this.loadErrorKeys.filter((k) => k !== key)
             } catch (err) {
