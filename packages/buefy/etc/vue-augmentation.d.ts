@@ -5,11 +5,11 @@ import type { ModalProgrammatic } from '../components/modal';
 import type { NotificationProgrammatic } from '../components/notification';
 import type { SnackbarProgrammatic } from '../components/snackbar';
 import type { ToastProgrammatic } from '../components/toast';
-import ConfigComponent from './ConfigComponent';
+import type ConfigProgrammatic from './ConfigComponent';
 declare module 'vue' {
     interface ComponentCustomProperties {
         $buefy: {
-            config: typeof ConfigComponent;
+            config: typeof ConfigProgrammatic;
             /**
              * @deprecated No longer used. Message and notification progress intervals
              * are tracked per component instance (#4399).
