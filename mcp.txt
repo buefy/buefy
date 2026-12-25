@@ -259,7 +259,7 @@ A Slideshow for cycling images in confined spaces
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| click | `event: MouseEvent \| undefined` | Click on the item. A press on something draggable, such as an image, can also call the listener without an event |
+| click | `event: MouseEvent` | Native click on the item |
 
 #### BCarouselList
 
