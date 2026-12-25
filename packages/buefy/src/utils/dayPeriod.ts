@@ -21,6 +21,31 @@ export function findDayPeriod(text: string, amString: string, pmString: string):
 }
 
 /*
+ * Like `findDayPeriod`, but for a language that doesn't write AM or PM, where they can be a
+ * part of another word or a word of their own. The text between two numbers, or after the
+ * last one, has to be just AM or PM. "am 7.6.2020 um 12:30" is German for "on 7.6.2020".
+ *
+ * @internal
+ */
+export function findUnusualDayPeriod(
+    text: string,
+    locale: string | string[] | undefined,
+): DayPeriod | null {
+    const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true })
+    const getName = (hour: number) =>
+        format.formatToParts(new Date(2020, 0, 1, hour)).find(({ type }) => type === 'dayPeriod')
+            ?.value ?? ''
+    const words = text
+        .split(/\p{Nd}+/u)
+        .slice(1)
+        .map((word) => simplify(word).replace(/,/g, ''))
+    const includes = (name: string) => name !== '' && words.includes(simplify(name))
+    if (includes('PM') || includes(getName(20))) return 'PM'
+    if (includes('AM') || includes(getName(10))) return 'AM'
+    return null
+}
+
+/*
  * Converts an hour to the 24 hour clock. An hour without AM or PM stays as it is.
  *
  * @internal

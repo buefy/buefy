@@ -90,7 +90,12 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import FormElementMixin from '../../utils/FormElementMixin'
-import { findDayPeriod, literalToPattern, toHour24 } from '../../utils/dayPeriod'
+import {
+    findDayPeriod,
+    findUnusualDayPeriod,
+    literalToPattern,
+    toHour24,
+} from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
@@ -476,7 +481,7 @@ export default defineComponent({
                                   timepicker?.amString ?? AM,
                                   timepicker?.pmString ?? PM,
                               )
-                            : null
+                            : findUnusualDayPeriod(date, this.locale)
                         const d = new Date(
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
