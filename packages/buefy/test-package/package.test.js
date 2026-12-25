@@ -89,6 +89,18 @@ for (const [bundler, build] of Object.entries(bundlers)) {
     })
 }
 
+describe('script tag', () => {
+    it('adds the plugin to the page', async () => {
+        const files = ['vue/dist/vue.global.prod.js', 'buefy/dist/buefy.min.js']
+        const scripts = files.map((file) => readFileSync(join(root, 'node_modules', file), 'utf-8'))
+        const app = `Vue.createApp({ template: '<b-button type="is-primary">Save</b-button>' })
+            .use(Buefy.default ?? Buefy)
+            .mount('#app')`
+        const document = await run([...scripts, app].join('\n'))
+        assert.equal(document.querySelector('#app button.is-primary')?.textContent, 'Save')
+    })
+})
+
 describe('node', () => {
     it('imports named exports', async () => {
         const { BButton, useToast } = await import('buefy')
@@ -122,6 +134,8 @@ describe('files', () => {
             'dist/css/buefy.min.css',
             'dist/buefy.min.js',
             'dist/components/collapse/index.js',
+            'dist/css/versions/buefy-no-reset.css',
+            'dist/esm/index.js',
         ]) {
             assert.ok(existsSync(join(packageDir, file)), file)
         }

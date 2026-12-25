@@ -18,13 +18,15 @@ if (!fs.existsSync(path.join(packageDir, 'dist/buefy.d.ts'))) {
 const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'buefy-test-package-'))
 try {
     fs.cpSync(path.join(packageDir, 'test-package'), appDir, { recursive: true })
-    const [{ filename }] = JSON.parse(
+    // npm 11 gives an array, and npm 12 an object with the package names as keys
+    const packed = JSON.parse(
         npm(`pack --json --pack-destination "${appDir}"`, packageDir, [
             'ignore',
             'pipe',
             'inherit',
         ]),
     )
+    const [{ filename }] = Object.values(packed)
     npm(`install --no-audit --no-fund --no-package-lock "./${filename}"`, appDir)
     execFileSync(process.execPath, ['--test', 'package.test.js'], { cwd: appDir, stdio: 'inherit' })
 } catch (error) {
