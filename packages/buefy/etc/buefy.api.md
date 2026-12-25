@@ -2717,6 +2717,7 @@ value: string;
 };
 }): void;
 updateInternalState(value: Date | Date[] | null | undefined): void;
+focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;
 togglePicker(active: boolean): void;
 handleOnFocus(event?: Event): void;
