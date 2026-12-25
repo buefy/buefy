@@ -31,9 +31,9 @@ function getState(): ScrollLockState {
  * Keeps the page from scrolling while an overlay is open.
  *
  * @remarks
- * Each mode is counted, so closing one of two open overlays keeps the page locked until the last
- * one releases it (#4407). Release only a lock that you acquired, once per acquire. Does nothing
- * on a server.
+ * Modal, Sidebar and Dropdown share the locks. Each mode is counted, so closing one of two open
+ * overlays keeps the page locked until the last one releases it (#4407). Release only a lock
+ * that you acquired, once per acquire. Does nothing on a server.
  */
 export function lockScroll(mode: ScrollLockMode) {
     if (typeof window === 'undefined') return

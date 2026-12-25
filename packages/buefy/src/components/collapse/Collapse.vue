@@ -57,7 +57,7 @@ export default defineComponent({
         },
     },
     methods: {
-        /** Changes its own state before it emits, so that a collapse without `v-model` works too. */
+        /** Also changes its own state, so that a collapse without `v-model` works. */
         toggle() {
             this.isOpen = !this.isOpen
             this.$emit('update:modelValue', this.isOpen)

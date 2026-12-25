@@ -5,7 +5,8 @@
 const unmounting = new WeakSet<object>()
 
 /**
- * Call it at the start of `beforeUnmount()`, so that {@link isUnmounting} knows about it.
+ * Call it at the start of `beforeUnmount()`, so that {@link isUnmounting} knows about it. Vue has
+ * no public way to ask for this (#4402).
  */
 export function markUnmounting(vm: object) {
     unmounting.add(vm)
@@ -15,8 +16,8 @@ export function markUnmounting(vm: object) {
  * Whether `beforeUnmount()` has already run.
  *
  * @remarks
- * Return early from `mounted()` and `activated()` when it has. Both can still run afterwards, and
- * nothing would undo what they set up.
+ * Return early from `mounted()` and `activated()` when it has. Vue can still call both afterwards,
+ * and nothing would undo what they set up (#4402).
  */
 export function isUnmounting(vm: object): boolean {
     return unmounting.has(vm)

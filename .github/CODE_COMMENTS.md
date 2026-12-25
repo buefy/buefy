@@ -15,7 +15,7 @@ toggle() {
 
 // Yes: says what you would otherwise have to find out
 /**
- * Changes its own state before it emits, so that a collapse without `v-model` works too.
+ * Also changes its own state, so that a collapse without `v-model` works.
  */
 toggle() {
 ```
@@ -40,7 +40,7 @@ Answer the questions that apply. Most code needs one or two of them, and simple 
 
 **`//` inside a function** is for people who change it. Put it right above the surprising line.
 
-**In a template,** use `<!-- … -->` in the same way, for example for an attribute that is only there for screen readers.
+**In a template,** prefer a comment in the script. `<!-- … -->` is part of the published code and of the page in every app, so keep it short. Never put one next to the root element: the component then has two root nodes in production, and loses the `class` and other attributes that the app sets.
 
 ## What needs one
 
@@ -64,14 +64,14 @@ The first sentence is the summary, like `<summary>` in C#. Use a tag only if it 
 | `<see>`       | `{@link name}`    | Related code                                                        |
 | `[Obsolete]`  | `@deprecated`     | What to use instead, and since when                                 |
 
-**Be careful with `@internal`.** In a `/** … */` comment it removes the declaration from the published types. In the older `/* … */` comments it does nothing. So don't change one into the other without comparing `etc/buefy.api.md` after `npm run build`: 3.x can't remove published types.
+**Be careful with `@internal`.** It removes an exported declaration from the published types, in every kind of comment. Don't add it to something that is already published, because 3.x can't remove published types, and don't delete it by accident. Compare `etc/buefy.api.md` after `npm run build`.
 
 ## Style
 
 - Write short, complete sentences in the present tense.
 - Say what is true now. How the code got there belongs in the commit message.
 - Link the issue behind a workaround or a bug fix: `(#4402)`.
-- Mark unfinished work with `TODO(#issue)`. Without an issue, nobody finds it again.
+- Mark unfinished work with `TODO(#issue)`, and known bugs with `FIXME(#issue)`. Without an issue, nobody finds it again.
 - When you change code, read its comment again. A wrong comment is worse than none.
 
 ## A complete example
@@ -81,10 +81,9 @@ The first sentence is the summary, like `<summary>` in C#. Use a tag only if it 
  * Keeps the page from scrolling while an overlay is open.
  *
  * @remarks
- * Locks are counted, so the page stays locked until the last overlay releases it (#4407).
- * Release only a lock that you acquired, once per acquire. Does nothing on a server.
- *
- * @param mode - `keep` also keeps the scroll position, by fixing the body in place
+ * Modal, Sidebar and Dropdown share the locks. Each mode is counted, so closing one of two open
+ * overlays keeps the page locked until the last one releases it (#4407). Release only a lock
+ * that you acquired, once per acquire. Does nothing on a server.
  */
 export function lockScroll(mode: ScrollLockMode) {
 ```
