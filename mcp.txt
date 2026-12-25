@@ -696,7 +696,7 @@ Dialogs inform users about a specific task and may contain critical information 
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the confirm button (and the icon if `hasIcon`) |
 | title | String | — | — | Dialog title |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | hasIcon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` or `icon` |
 | icon | String | — | — | Icon name if `hasIcon`, optional |
 | iconPack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | — | Icon pack to use if `hasIcon`, optional |
@@ -1075,7 +1075,7 @@ Classic modal overlay to include any content you may need
 | programmatic | Boolean | — | `false` | Indicates if the modal was created programmatically |
 | props | Object | — | — | Props to be binded to the injected component |
 | events | Object | — | — | Events to be binded to the injected component |
-| content | String, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| content | String, Array\<VNode\> | — | — | HTML content, or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | width | Number, String | — | `960` | Width of the Modal |
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
@@ -1213,7 +1213,7 @@ Bold notification blocks to alert your users of something
 | icon | Boolean | — | — | Icon name to use with `has-icon` |
 | icon-size | String | `is-small`, `is-medium`, `is-large` | Depends on `size` prop | Size of the icon, optional |
 | aria-close-label | String | — | — | Label for the close button, to be read by accessibility screenreaders. |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top-right` | Which position the notification will appear when opened programmatically |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
 | indefinite | Boolean | — | `false` | Show the Notification indefinitely until it is dismissed when opened programmatically |
@@ -1641,7 +1641,7 @@ When a Dialog seems a bit overkill for the task, Snackbars are good candidates
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-success` | Type (color) of the action button. Please notice that it is the name of the parent class also |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-bottom-right` | Which position the snackbar will appear |
 | duration | Number | — | `3500` | Visibility duration in miliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
@@ -2188,7 +2188,7 @@ Toasts are simple text messages to inform the user
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-dark` | Type (color) of the toast |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top` | Which position the toast will appear |
 | duration | Number | — | `2000` | Visibility duration in milliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
