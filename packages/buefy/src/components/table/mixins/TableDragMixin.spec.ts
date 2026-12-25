@@ -215,6 +215,9 @@ describe('TableDragMixin', () => {
                 preventDefault: vi.fn(),
             }) as unknown as TouchEvent
 
+        const cancelEvent = (changed: Touch[], down: Touch[]) =>
+            ({ ...touchEvent(changed, down), type: 'touchcancel' }) as TouchEvent
+
         const summary = () =>
             events.map((event) => [event.type, event.clientX, event.clientY] as const)
 
@@ -225,7 +228,6 @@ describe('TableDragMixin', () => {
                     wrapper.vm.handleTouchStart(event, wrapper.vm.$data._selectedRow as object),
                 move: (event: TouchEvent) => wrapper.vm.handleTouchMove(event),
                 end: (event: TouchEvent) => wrapper.vm.handleTouchEnd(event),
-                cancel: (event: TouchEvent) => wrapper.vm.handleTouchCancel(event),
                 flag: 'isDraggingRow',
             },
             {
@@ -233,7 +235,6 @@ describe('TableDragMixin', () => {
                 start: (event: TouchEvent) => wrapper.vm.handleColumnTouchStart(event),
                 move: (event: TouchEvent) => wrapper.vm.handleColumnTouchMove(event),
                 end: (event: TouchEvent) => wrapper.vm.handleColumnTouchEnd(event),
-                cancel: (event: TouchEvent) => wrapper.vm.handleColumnTouchCancel(event),
                 flag: 'isDraggingColumn',
             },
         ]
@@ -258,7 +259,7 @@ describe('TableDragMixin', () => {
             other.remove()
         })
 
-        describe.each(kinds)('of a $kind', ({ start, move, end, cancel, flag }) => {
+        describe.each(kinds)('of a $kind', ({ start, move, end, flag }) => {
             // the table sets the flag when it gets `dragstart`
             const startDrag = () => {
                 start(touchEvent([first]))
@@ -270,7 +271,7 @@ describe('TableDragMixin', () => {
             it('sends dragleave and dragend, but no drop, on touchcancel', () => {
                 startDrag()
 
-                cancel(touchEvent([moved], []))
+                end(cancelEvent([moved], []))
 
                 expect(summary()).toEqual([
                     ['dragleave', 30, 40],
@@ -294,7 +295,7 @@ describe('TableDragMixin', () => {
                 start(touchEvent([second], [first, second]))
                 move(touchEvent([second], [first, second]))
                 end(touchEvent([second], [first]))
-                cancel(touchEvent([second], [first]))
+                end(cancelEvent([second], [first]))
 
                 expect(events).toEqual([])
                 expect(wrapper.vm.mayBeTouchDragging).toBe(true)
@@ -330,6 +331,117 @@ describe('TableDragMixin', () => {
                 start(touchEvent([second]))
 
                 expect(wrapper.vm.touchDragId).toBe(2)
+            })
+
+            // a browser lists only the fingers of one target in `changedTouches`
+            it('does not take a finger that started somewhere else', () => {
+                const elsewhere = { ...second, target: other }
+                const own = { ...first, target: source }
+
+                start(touchEvent([elsewhere, own]))
+                move(touchEvent([elsewhere, { ...own, ...moved }]))
+
+                expect(wrapper.vm.touchDragId).toBe(1)
+                expect(summary()).toEqual([
+                    ['dragstart', 30, 40],
+                    ['dragover', 30, 40],
+                ])
+            })
+
+            // apps trigger such events in their tests
+            const finger = makeTouch({ clientX: 10, clientY: 20 })
+            const identified = makeTouch({ identifier: 0, clientX: 10, clientY: 20 })
+            const touches = (it: Touch) => ({ touches: [it] })
+            const changed = (it: Touch) => ({ changedTouches: [it] })
+            const both = (it: Touch) => ({ ...touches(it), ...changed(it) })
+
+            it.each([
+                [
+                    'touches, but changedTouches at the end',
+                    touches(finger),
+                    touches(finger),
+                    changed(finger),
+                ],
+                [
+                    'the same with an identifier',
+                    touches(identified),
+                    touches(identified),
+                    changed(identified),
+                ],
+                ['nothing at the start', {}, touches(finger), changed(finger)],
+                ['nothing at the start, then both', {}, both(identified), changed(identified)],
+                ['both lists without an identifier', both(finger), both(finger), changed(finger)],
+                ['only changedTouches', changed(finger), changed(finger), changed(finger)],
+                ['only touches', touches(finger), touches(finger), touches(finger)],
+            ])('gives all events for made events with %s', (_, atStart, atMove, atEnd) => {
+                const made = (lists: object) =>
+                    ({ target: source, preventDefault: vi.fn(), ...lists }) as unknown as TouchEvent
+                // the table sets the flag when it gets `dragstart`
+                source.addEventListener('dragstart', () => {
+                    wrapper.vm.$data[flag as 'isDraggingRow'] = true
+                })
+
+                start(made(atStart))
+                move(made(atMove))
+                end(made(atEnd))
+
+                expect(events.map((event) => event.type)).toEqual([
+                    'dragstart',
+                    'dragover',
+                    'drop',
+                    'dragend',
+                ])
+                expect(wrapper.vm.mayBeTouchDragging).toBe(false)
+            })
+
+            it('is disarmed by made events without any finger', () => {
+                const bare = { target: source, preventDefault: vi.fn() } as unknown as TouchEvent
+
+                start(bare)
+                end(bare)
+
+                expect(wrapper.vm.mayBeTouchDragging).toBe(false)
+            })
+        })
+
+        const pairs = kinds.flatMap((lost) => kinds.map((next) => ({ lost, next })))
+
+        describe.each(pairs)('of a $lost.kind, then of a $next.kind', ({ lost, next }) => {
+            const startLost = () => {
+                lost.start(touchEvent([first]))
+                lost.move(touchEvent([first]))
+                wrapper.vm.$data[lost.flag as 'isDraggingRow'] = true
+                events = []
+            }
+
+            // the replaced element, the removed listeners and the lost finger all leave this
+            it('clears a drag that never ended, also if the new finger has the same id', () => {
+                startLost()
+
+                next.start(touchEvent([first]))
+
+                expect(wrapper.vm.isDraggingRow).toBe(false)
+                expect(wrapper.vm.isDraggingColumn).toBe(false)
+                expect(wrapper.vm.touchDragoverTarget).toBeNull()
+                next.move(touchEvent([moved]))
+                wrapper.vm.$data[next.flag as 'isDraggingRow'] = true
+                next.end(touchEvent([moved], []))
+                expect(events.map((event) => event.type)).toEqual([
+                    'dragstart',
+                    'dragover',
+                    'drop',
+                    'dragend',
+                ])
+            })
+
+            it('leaves a running drag alone when a second finger touches', () => {
+                startLost()
+
+                next.start(touchEvent([second], [first, second]))
+
+                expect(wrapper.vm.$data[lost.flag as 'isDraggingRow']).toBe(true)
+                expect(wrapper.vm.touchDragId).toBe(1)
+                expect(wrapper.vm.touchDragoverTarget).toBe(other)
             })
         })
 

@@ -98,7 +98,9 @@ const scrollPageAndTable = () => {
 const table = (props: string) => `
     <div style="height: 600px"></div>
     <b-table :data="state.rows" ${props} sticky-header height="300px" :mobile-cards="false">
-        <b-table-column v-slot="{ row }" field="a" label="A" :th-attrs="state.thAttrs">{{ row.a }}</b-table-column>
+        <b-table-column v-slot="{ row }" field="a" label="A" :th-attrs="state.thAttrs">
+            <span v-if="row.id !== state.replaced">{{ row.a }}</span>
+        </b-table-column>
         <b-table-column v-slot="{ row }" field="b" label="B">{{ row.b }}</b-table-column>
         <b-table-column v-slot="{ row }" field="c" label="C">{{ row.id }}</b-table-column>
     </b-table>
@@ -138,7 +140,7 @@ const mountBoth = (attributes = '') => {
     const state = mount(table(`draggable draggable-column @click="state.taps++" ${attributes}`), {
         rows: rows(),
         taps: 0,
-        canceled: 0,
+        replaced: -1,
     })
     scrollPageAndTable()
     return {
@@ -242,4 +244,25 @@ it('has no drag left after a canceled touch that never moved', async () => {
 
     await dragByTouch(cells[0], cells[1], cells[2])
     expect(events.map((event) => event.type)).toEqual(DRAG_EVENTS)
+})
+
+it('allows the next drags after the touched element was replaced during one', async () => {
+    const { state, cells, headers } = mountBoth()
+    await tap(cells[0], state)
+    const content = cells[0].querySelector('span')!
+    const [from, via] = [content, cells[1]].map(center)
+    await touch('touchStart', from)
+    await touch('touchMove', { x: from.x + 2, y: from.y + 2 })
+    await touch('touchMove', via)
+    await expect.poll(dragged).toBe('block')
+    state.replaced = Number(cells[0].parentElement!.lastElementChild!.textContent)
+    await expect.poll(() => content.isConnected).toBe(false)
+    // the table hears nothing of this
+    await touch('touchEnd')
+
+    // to the left: if the table didn't take the touch, a swipe to the right would leave the page
+    expect(await dragByTouch(headers[2], headers[1], headers[0])).toEqual(DRAG_EVENTS)
+    expect(dragged()).toBe('none')
+    await tap(cells[1], state)
+    expect(await dragByTouch(cells[1], cells[0], cells[2])).toEqual(DRAG_EVENTS)
 })

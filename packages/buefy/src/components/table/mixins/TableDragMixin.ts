@@ -15,6 +15,49 @@ import type {
     TableRowDragEvent,
 } from '../types'
 
+/**
+ * The fingers of a touch event that started on what the listener is for. A browser lists only
+ * those in `changedTouches`. Events that tests of apps make may lack that list, or the targets.
+ */
+function ownTouches(event: TouchEvent): Touch[] {
+    const touches = event.changedTouches?.length ? event.changedTouches : event.touches
+    const listener = event.currentTarget as Element | null | undefined
+    return Array.from(touches ?? []).filter(
+        ({ target }) => !target || target === event.target || !!listener?.contains(target as Node),
+    )
+}
+
+/**
+ * The finger that drags, if the event is about it. Without a known `id`, as after a made
+ * `touchstart` with no fingers, it is the first one.
+ */
+function findDraggingTouch(event: TouchEvent, id: number | undefined) {
+    return ownTouches(event).find((touch) => id == null || touch.identifier === id)
+}
+
+/**
+ * `translateTouchAsDragEvent` takes the first finger on the screen, which may be another one
+ * than the finger that drags.
+ */
+function createTouchDragEvent(
+    event: TouchEvent,
+    finger: Touch,
+    type: TranslateTouchAsDragEventOptions['type'],
+) {
+    const { view, ctrlKey, shiftKey, altKey, metaKey } = event
+    // only what the function reads
+    const oneFinger = {
+        touches: [finger],
+        changedTouches: [finger],
+        view,
+        ctrlKey,
+        shiftKey,
+        altKey,
+        metaKey,
+    } as unknown as TouchEvent
+    return translateTouchAsDragEvent(oneFinger, { type })
+}
+
 export default defineComponent({
     props: {
         draggable: {
@@ -72,7 +115,7 @@ export default defineComponent({
                 onTouchstart: this.handleColumnTouchStart,
                 onTouchmovePassive: this.handleColumnTouchMove,
                 onTouchendPassive: this.handleColumnTouchEnd,
-                onTouchcancelPassive: this.handleColumnTouchCancel,
+                onTouchcancelPassive: this.handleColumnTouchEnd,
             }
         },
     },
@@ -95,7 +138,7 @@ export default defineComponent({
                 onTouchstart: (event: TouchEvent) => this.handleTouchStart(event, row),
                 onTouchmovePassive: this.handleTouchMove,
                 onTouchendPassive: this.handleTouchEnd,
-                onTouchcancelPassive: this.handleTouchCancel,
+                onTouchcancelPassive: this.handleTouchEnd,
             }
         },
         /*
@@ -182,13 +225,18 @@ export default defineComponent({
          * Starts monitoring drag-by-touch events (row on touch-enabled devices)
          */
         handleTouchStart(event: TouchEvent, row: TableRow) {
+            // first, because a lost column drag would fail the next check
+            this._releaseLostTouchDrag(event)
             if (!this.canDragRow) return
             if (this.isDraggingColumn) return
             // drag won't start unless the row has been clicked (tapped)
             // I think trapping touch-scrolling is annoying
             if ((this as unknown as TableDragMixinHost)._selectedRow !== row) return
             event.preventDefault()
-            this._armTouchDrag(event)
+            // another finger is dragging
+            if (this.mayBeTouchDragging) return
+            this.touchDragId = ownTouches(event)[0]?.identifier
+            this.mayBeTouchDragging = true
         },
         /*
          * Emits dragover and dragleave events (row on touch-enabled devices)
@@ -198,7 +246,7 @@ export default defineComponent({
         handleTouchMove(event: TouchEvent) {
             if (!this.canDragRow) return
             if (!this.mayBeTouchDragging) return
-            const finger = this._findDraggingTouch(event.changedTouches)
+            const finger = findDraggingTouch(event, this.touchDragId)
             if (!finger) return
             if (!this.isDraggingRow) {
                 const eventTarget = event.target! as HTMLElement
@@ -209,32 +257,20 @@ export default defineComponent({
                 ;(this.$refs.draggedCell as HTMLElement).style.width = tr
                     ? `${tr.offsetWidth}px`
                     : `${eventTarget.offsetWidth}px`
-                eventTarget.dispatchEvent(this._createTouchDragEvent(event, finger, 'dragstart'))
+                eventTarget.dispatchEvent(createTouchDragEvent(event, finger, 'dragstart'))
             }
             this._updateTouchDragoverTarget(event, finger)
         },
         /*
-         * Emits drop and dragend events (row on touch-enabled devices)
+         * Emits drop and dragend events (row on touch-enabled devices). Also takes
+         * `touchcancel`, which ends the drag without a drop.
          */
         handleTouchEnd(event: TouchEvent) {
             if (!this.canDragRow) return
-            const finger = this._findDraggingTouch(event.changedTouches)
-            if (!finger) return
+            // another finger. With an unknown one, go on: a made event may have no fingers
+            if (this.touchDragId != null && !findDraggingTouch(event, this.touchDragId)) return
             if (this.isDraggingRow) {
                 this._dispatchTouchDropAndDragEnd(event)
-                ;(this as unknown as TableDragMixinHost)._selectedRow = null
-            }
-            this._resetTouchDrag()
-        },
-        /*
-         * Emits dragleave and dragend events, but no drop (row on touch-enabled devices)
-         */
-        handleTouchCancel(event: TouchEvent) {
-            if (!this.canDragRow) return
-            const finger = this._findDraggingTouch(event.changedTouches)
-            if (!finger) return
-            if (this.isDraggingRow) {
-                this._dispatchTouchDragCancel(event, finger)
                 ;(this as unknown as TableDragMixinHost)._selectedRow = null
             }
             this._resetTouchDrag()
@@ -244,10 +280,15 @@ export default defineComponent({
          * Starts monitoring drag-by-touch events (column on touch-enabled devices)
          */
         handleColumnTouchStart(event: TouchEvent) {
+            // first, because a lost row drag would fail the next check
+            this._releaseLostTouchDrag(event)
             if (!this.canDragColumn) return
             if (this.isDraggingRow) return
             event.preventDefault() // otherwise triggers touch-scrolling
-            this._armTouchDrag(event)
+            // another finger is dragging
+            if (this.mayBeTouchDragging) return
+            this.touchDragId = ownTouches(event)[0]?.identifier
+            this.mayBeTouchDragging = true
         },
         /*
          * Emits dragover and dragleave events (column on touch-enabled devices)
@@ -257,82 +298,51 @@ export default defineComponent({
         handleColumnTouchMove(event: TouchEvent) {
             if (!this.canDragColumn) return
             if (!this.mayBeTouchDragging) return
-            const finger = this._findDraggingTouch(event.changedTouches)
+            const finger = findDraggingTouch(event, this.touchDragId)
             if (!finger) return
             if (!this.isDraggingColumn) {
                 const eventTarget = event.target! as HTMLElement
                 this.draggedCellContent = eventTarget.innerHTML
                 ;(this.$refs.draggedCell as HTMLElement).style.width =
                     `${eventTarget.offsetWidth}px`
-                eventTarget.dispatchEvent(this._createTouchDragEvent(event, finger, 'dragstart'))
+                eventTarget.dispatchEvent(createTouchDragEvent(event, finger, 'dragstart'))
             }
             this._updateTouchDragoverTarget(event, finger)
         },
         /*
-         * Emits drop and dragend events (column on touch-enabled devices)
+         * Emits drop and dragend events (column on touch-enabled devices). Also takes
+         * `touchcancel`, which ends the drag without a drop.
          */
         handleColumnTouchEnd(event: TouchEvent) {
             if (!this.canDragColumn) return
-            const finger = this._findDraggingTouch(event.changedTouches)
-            if (!finger) return
+            if (this.touchDragId != null && !findDraggingTouch(event, this.touchDragId)) return
             if (this.isDraggingColumn) {
                 this._dispatchTouchDropAndDragEnd(event)
             }
             this._resetTouchDrag()
         },
-        /*
-         * Emits dragleave and dragend events, but no drop (column on touch-enabled devices)
-         */
-        handleColumnTouchCancel(event: TouchEvent) {
-            if (!this.canDragColumn) return
-            const finger = this._findDraggingTouch(event.changedTouches)
-            if (!finger) return
-            if (this.isDraggingColumn) {
-                this._dispatchTouchDragCancel(event, finger)
-            }
-            this._resetTouchDrag()
-        },
 
         /*
-         * A second finger doesn't take over while the first one is still down. If the first one
-         * is gone without a `touchend` or `touchcancel`, the new one replaces it.
+         * The end of a touch drag never reaches the table if the touched element is replaced,
+         * the listeners are removed during the drag, or the browser drops the finger without
+         * an event. The next touch has to clear what is left.
          */
-        _armTouchDrag(event: TouchEvent) {
-            if (this.mayBeTouchDragging && this._findDraggingTouch(event.touches)) return
-            // a touch event that a test of an app triggers may have no touches
-            this.touchDragId = event.changedTouches?.[0]?.identifier
-            this.mayBeTouchDragging = true
-        },
-        _findDraggingTouch(touches: TouchList): Touch | undefined {
-            return Array.from(touches ?? []).find((touch) => touch.identifier === this.touchDragId)
+        _releaseLostTouchDrag(event: TouchEvent) {
+            // a new finger can get the id of the lost one
+            const isNew = ({ identifier }: Touch) =>
+                Array.from(event.changedTouches ?? []).some((it) => it.identifier === identifier)
+            const isStillDown = Array.from(event.touches ?? []).some(
+                (touch) => touch.identifier === this.touchDragId && !isNew(touch),
+            )
+            if (this.mayBeTouchDragging && isStillDown) return
+            this.isDraggingRow = false
+            this.isDraggingColumn = false
+            this._resetTouchDrag()
         },
         _resetTouchDrag() {
             this.mayBeTouchDragging = false
             this.touchDragId = undefined
             this.touchDragoverTarget = null
-        },
-
-        /*
-         * `translateTouchAsDragEvent` takes the first finger on the screen, which may be
-         * another one than the finger that drags.
-         */
-        _createTouchDragEvent(
-            event: TouchEvent,
-            finger: Touch,
-            type: TranslateTouchAsDragEventOptions['type'],
-        ) {
-            const { view, ctrlKey, shiftKey, altKey, metaKey } = event
-            // only what the function reads
-            const oneFinger = {
-                touches: [finger],
-                changedTouches: [finger],
-                view,
-                ctrlKey,
-                shiftKey,
-                altKey,
-                metaKey,
-            } as unknown as TouchEvent
-            return translateTouchAsDragEvent(oneFinger, { type })
         },
 
         /*
@@ -345,15 +355,15 @@ export default defineComponent({
                 if (target !== this.touchDragoverTarget) {
                     if (this.touchDragoverTarget != null) {
                         this.touchDragoverTarget.dispatchEvent(
-                            this._createTouchDragEvent(event, touch, 'dragleave'),
+                            createTouchDragEvent(event, touch, 'dragleave'),
                         )
                     }
                     this.touchDragoverTarget = target
-                    target.dispatchEvent(this._createTouchDragEvent(event, touch, 'dragover'))
+                    target.dispatchEvent(createTouchDragEvent(event, touch, 'dragover'))
                 }
             } else if (this.touchDragoverTarget != null) {
                 this.touchDragoverTarget.dispatchEvent(
-                    this._createTouchDragEvent(event, touch, 'dragleave'),
+                    createTouchDragEvent(event, touch, 'dragleave'),
                 )
                 this.touchDragoverTarget = null
             }
@@ -363,25 +373,22 @@ export default defineComponent({
         /*
          * Shared by `handleTouchEnd`/`handleColumnTouchEnd`: dispatches the
          * final drop (on the element under the touch point) and dragend.
+         *
+         * A canceled touch gets the events of a canceled drag in the HTML standard instead:
+         * dragleave on the current target, then dragend.
          */
         _dispatchTouchDropAndDragEnd(event: TouchEvent) {
-            const finger = this._findDraggingTouch(event.changedTouches)!
-            const target = document.elementFromPoint(finger.clientX, finger.clientY)
-            if (target != null) {
-                target.dispatchEvent(this._createTouchDragEvent(event, finger, 'drop'))
+            const finger = findDraggingTouch(event, this.touchDragId)
+            if (!finger) return
+            if (event.type === 'touchcancel') {
+                this.touchDragoverTarget?.dispatchEvent(
+                    createTouchDragEvent(event, finger, 'dragleave'),
+                )
+            } else {
+                const target = document.elementFromPoint(finger.clientX, finger.clientY)
+                target?.dispatchEvent(createTouchDragEvent(event, finger, 'drop'))
             }
-            event.target!.dispatchEvent(this._createTouchDragEvent(event, finger, 'dragend'))
-        },
-
-        /*
-         * Shared by `handleTouchCancel`/`handleColumnTouchCancel`. The events are those of a
-         * canceled drag in the HTML standard: dragleave on the current target, then dragend.
-         */
-        _dispatchTouchDragCancel(event: TouchEvent, finger: Touch) {
-            this.touchDragoverTarget?.dispatchEvent(
-                this._createTouchDragEvent(event, finger, 'dragleave'),
-            )
-            event.target!.dispatchEvent(this._createTouchDragEvent(event, finger, 'dragend'))
+            event.target!.dispatchEvent(createTouchDragEvent(event, finger, 'dragend'))
         },
 
         updateDraggedCell({ clientX, clientY }: { clientX: number; clientY: number }) {
