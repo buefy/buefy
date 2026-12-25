@@ -3272,6 +3272,7 @@ default: boolean;
 appendToBody: BooleanConstructor;
 }, unknown, {
 newValue: any;
+typedTime: number | undefined;
 }, {
 computedValue: {
 get(): any;
@@ -3293,6 +3294,7 @@ disabledOrUndefined(): true | undefined;
 enableSeconds(): boolean;
 isHourFormat24(): boolean;
 adjustValue(value: Date | null | undefined, reverse?: boolean): Date | null | undefined;
+parseTypedText(text: string): Date | null;
 defaultDatetimeParser(date: string): Date | null;
 defaultDatetimeFormatter(date: Date | Date[]): string;
 onChangeNativePicker(event: {

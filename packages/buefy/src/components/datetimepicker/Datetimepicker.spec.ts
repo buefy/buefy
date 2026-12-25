@@ -66,6 +66,51 @@ describe('Datetimepicker', () => {
         expect(valueEmitted).toContainEqual(max)
     })
 
+    describe('the time of a new day', () => {
+        const evening = new Date(2020, 5, 6, 21, 30)
+        const mountPicker = (props = {}) =>
+            mount(Datetimepicker, { props: { locale: 'en-US', modelValue: evening, ...props } })
+        const type = async (picker: ReturnType<typeof mountPicker>, text: string) => {
+            const input = picker.find('input')
+            input.element.value = text
+            await input.trigger('change')
+            return picker.emitted('update:modelValue')!.slice(-1)[0][0]
+        }
+
+        it.each(['6/8/2020, 12:00 AM', '8 June 2020 00:00'])(
+            'can be midnight when "%s" is typed',
+            async (text) => {
+                expect(await type(mountPicker(), text)).toEqual(new Date(2020, 5, 8, 0, 0))
+            },
+        )
+
+        it('can be midnight with a custom parser', async () => {
+            const picker = mountPicker({ datetimeParser: () => new Date(2020, 5, 8) })
+            expect(await type(picker, '2020/06/08 0h00')).toEqual(new Date(2020, 5, 8, 0, 0))
+        })
+
+        it('can be midnight in the native picker', () => {
+            const picker = mountPicker()
+            picker.vm.onChangeNativePicker({ target: { value: '2020-06-08T00:00' } })
+            expect(picker.emitted('update:modelValue')).toEqual([[new Date(2020, 5, 8, 0, 0)]])
+        })
+
+        it('stays the same when only a date is typed', async () => {
+            expect(await type(mountPicker(), '6/8/2020')).toEqual(new Date(2020, 5, 8, 21, 30))
+        })
+
+        it('stays the same when a day is clicked after typing', async () => {
+            const picker = mountPicker()
+            await type(picker, '6/8/2020, 12:00 AM')
+            // what the calendar and the time picker do
+            picker.vm.computedValue = new Date(2020, 5, 9, 21, 30)
+            picker.vm.computedValue = new Date(2020, 5, 8)
+            expect(picker.emitted('update:modelValue')!.slice(-1)[0]).toEqual([
+                new Date(2020, 5, 8, 21, 30),
+            ])
+        })
+    })
+
     it('should format date time', async () => {
         const datetimeToFormat = new Date(2019, 9, 1, 8, 30, 0, 0)
         wrapper = mount(Datetimepicker, {
