@@ -1,0 +1,15 @@
+{
+  "name": "buefy-test-package",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "sass": "1.85.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "webpack": "5.114.3"
+  }
+}

@@ -9,6 +9,7 @@
 - Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
 - `etc/buefy.api.md` lists every public type, except `$buefy`, which is in `etc/vue-augmentation.d.ts`. `npm run build` updates both, and CI fails if they are out of date. Commit them with your change, and read the diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit them by hand.
 - `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
+- `npm run test:package` (after `npm run build`) packs the library, installs it in a copy of `test-package/` outside the workspace, and uses it with Vite, webpack, Node, Sass and TypeScript. Run it after changing entry points, `package.json` or the build. A `todo` test shows a known bug and doesn't fail; remove the `todo` with the fix.
 - `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template there for each new component. Don't use `window`, `document`, counters or random values while rendering.
 
 ## Component structure
