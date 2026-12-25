@@ -12,8 +12,8 @@
             <b-switch v-model="multiline">Multiline</b-switch>
         </div>
         <b-tabs v-model="activeTab" :multiline="multiline">
-            <template v-for="(tab, index) in tabs" :key="tab.id">
-                <b-tab-item v-if="tab.displayed" :order="index" :value="tab.id" :label="tab.label">
+            <template v-for="tab in tabs" :key="tab.id">
+                <b-tab-item v-if="tab.displayed" :value="tab.id" :label="tab.label">
                     {{ tab.content }}
                 </b-tab-item>
             </template>

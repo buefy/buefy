@@ -18,8 +18,7 @@
                 <b-step-item
                     v-if="step.displayed"
                     :visible="step.visible !== undefined ? step.visible : true"
-                    :label="step.label"
-                    :order="index">
+                    :label="step.label">
                     {{ step.content }}
                 </b-step-item>
             </template>

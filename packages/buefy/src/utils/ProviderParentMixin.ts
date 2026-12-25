@@ -34,12 +34,14 @@ export type ProviderParentMixinMethods<
     Flags extends FeatureFlags,
     Child extends InjectedChild,
     HasItems extends boolean = Flags extends typeof Items | typeof Sorted ? true : false,
-> = HasItems extends true
+    IsSorted extends boolean = Flags extends typeof Sorted ? true : false,
+> = (HasItems extends true
     ? {
           _registerItem(item: Child): void
           _unregisterItem(item: Child): void
       }
-    : {}
+    : {}) &
+    (IsSorted extends true ? { _sortItems(): void } : {})
 
 export type ProviderParentMixin<
     Flags extends FeatureFlags,
@@ -52,6 +54,23 @@ export type ProviderParentMixin<
     ProviderParentMixinMethods<Flags, Child> // M(ethods)
 >
 /* eslint-enable @typescript-eslint/no-empty-object-type */
+
+// Whether `a` comes after `b` in the document
+function isAfter(a: InjectedChild, b: InjectedChild) {
+    type WithEl = { $el?: Element | null }
+    const aEl = (a as unknown as WithEl).$el ?? null
+    const bEl = (b as unknown as WithEl).$el ?? null
+    if (aEl == null || bEl == null) return false
+    return (aEl.compareDocumentPosition(bEl) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
+}
+
+// Items with an explicit `order` prop ignore dynamicIndex
+// via their `index` computed (order != null ? order : dynamicIndex).
+function assignIndexes(items: InjectedChild[]) {
+    items.forEach((item, i) => {
+        item.dynamicIndex = i
+    })
+}
 
 export default <
     Flags extends FeatureFlags = FeatureFlags,
@@ -80,26 +99,9 @@ export default <
             _registerItem(item: Child) {
                 this.childItems.push(item)
                 if (hasFlag(flags, sorted)) {
-                    type WithEl = { $el?: Element | null }
-                    const itemEl = (item as unknown as WithEl).$el ?? null
-                    if (!isSSR && itemEl != null) {
-                        // Sort by DOM position. DOCUMENT_POSITION_FOLLOWING (4)
-                        // means the argument node comes after the reference node
-                        // in document order.
-                        const following = Node.DOCUMENT_POSITION_FOLLOWING
-                        this.childItems.sort((a: Child, b: Child) => {
-                            const aEl = (a as unknown as WithEl).$el ?? null
-                            const bEl = (b as unknown as WithEl).$el ?? null
-                            if (aEl == null || bEl == null) return 0
-                            return aEl.compareDocumentPosition(bEl) & following ? -1 : 1
-                        })
-                    }
-                    // Re-assign dynamicIndex to reflect sorted positions.
-                    // Items with an explicit `order` prop ignore dynamicIndex
-                    // via their `index` computed (order != null ? order : dynamicIndex).
-                    this.childItems.forEach((child: Child, i: number) => {
-                        child.dynamicIndex = i
-                    })
+                    this._sortItems()
+                    // also when already in order, as the new item has no index yet
+                    assignIndexes(this.childItems)
                     this.nextIndex = this.childItems.length
                 }
             },
@@ -111,6 +113,18 @@ export default <
         }
 
         if (hasFlag(flags, sorted)) {
+            /*
+             * Sort the items by DOM position. It changes nothing if they are in
+             * order already, so an `updated` hook can call it.
+             */
+            mixin.methods._sortItems = function () {
+                const items = this.childItems as Child[]
+                if (isSSR || !items.some((item, i) => i > 0 && isAfter(items[i - 1], item))) return
+                this.childItems = items
+                    .slice()
+                    .sort((a, b) => (isAfter(a, b) ? 1 : isAfter(b, a) ? -1 : 0))
+                assignIndexes(this.childItems)
+            }
             mixin.computed = {
                 /*
                  * When items are added/removed sort them according to their position
