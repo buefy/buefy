@@ -14,7 +14,12 @@
   status = 404
   force = false
 
-# The page's address before the component was renamed
+# Pages that were renamed or replaced
+[[redirects]]
+  from = "/documentation/customization"
+  to = "/documentation/sass"
+  status = 301
+
 [[redirects]]
   from = "/documentation/themeswitch"
   to = "/documentation/themeswitcher"

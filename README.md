@@ -95,7 +95,7 @@ app.use(Input)
     href="https://cdn.jsdelivr.net/npm/@mdi/font@5.8.55/css/materialdesignicons.min.css" />
 ```
 
-If you want to customize the icons or the theme, refer to the [customization section on the documentation](https://buefy.org/documentation/customization).
+If you want to customize the icons or the theme, refer to the [customization section on the documentation](https://buefy.org/documentation/sass).
 
 ### Alternatively, you can use a CDN or even download
 
