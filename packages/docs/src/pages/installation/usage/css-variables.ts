@@ -5,7 +5,7 @@ export const sassComparisonExample = `/* ── Approach A: Sass variables (requ
 // main.scss
 @use "bulma/sass" with (
   $primary: #8A2BE2,      // BlueViolet
-  $family-sans-serif: "Inter", sans-serif
+  $family-sans-serif: ("Inter", sans-serif)
 );
 @use "buefy/src/scss/buefy";
 
@@ -21,13 +21,14 @@ export const sassComparisonExample = `/* ── Approach A: Sass variables (requ
   --bulma-primary-h: 271deg;    /* hue for BlueViolet */
   --bulma-primary-s: 76%;
   --bulma-primary-l: 53%;
-  --bulma-family-sans-serif: "Inter", sans-serif;
+  --bulma-primary-invert-l: 100%; /* white text on this darker color */
+  --bulma-family-primary: "Inter", sans-serif;
 }
 
 /* Pros: no build step; swap themes at runtime with one line of JavaScript    */
 /* Cons: only works in browsers that support CSS custom properties (all modern)*/`
 
-export const howVariablesWorkExample = `/* Under the hood, Buefy's SCSS registers component variables like this: */
+export const howVariablesWorkExample = `/* A component sets many of its variables on its own element: */
 
 /* packages/buefy/src/scss/components/_checkbox.scss (simplified) */
 .b-checkbox {
@@ -37,29 +38,33 @@ export const howVariablesWorkExample = `/* Under the hood, Buefy's SCSS register
   /* … more vars … */
 }
 
-/* Then uses them internally: */
-.b-checkbox input[type="checkbox"] + .check {
-  width:  var(--bulma-checkbox-size);
-  height: var(--bulma-checkbox-size);
-  border-color: var(--bulma-checkbox-border-color);
-}
-
 
 /* ── How to override ─────────────────────────────────────────────────────── */
 
-/* 1. Global override — affects ALL checkboxes everywhere */
-:root {
+/* A value on :root or on a parent element does not reach the checkbox, because
+   the checkbox sets its own value. Select the component instead. */
+
+/* 1. Every checkbox (a checkbox with a type, such as is-danger, keeps its color) */
+.b-checkbox {
   --bulma-checkbox-size: 1.5em;
   --bulma-checkbox-active-background-color: #8A2BE2;
 }
 
-/* 2. Scoped override — only checkboxes inside .my-form */
-.my-form {
+/* 2. Only the checkboxes inside .my-form */
+.my-form .b-checkbox {
   --bulma-checkbox-size: 2em;
 }
 
-/* 3. Inline override — only this one element (use sparingly) */
-/* <b-checkbox style="--bulma-checkbox-size: 3em">Big checkbox</b-checkbox> */`
+/* 3. Only this one element (use sparingly) */
+/* <b-checkbox style="--bulma-checkbox-size: 3em">Big checkbox</b-checkbox> */
+
+
+/* ── Another primary color for a part of the page ────────────────────────── */
+
+.my-section {
+  --bulma-primary-h: 300deg;                /* buttons and tags */
+  --bulma-primary: hsl(300deg, 100%, 41%);  /* checkboxes and switches */
+}`
 
 export const colorSystemExample = `/* Bulma uses HSL (Hue · Saturation · Lightness) split across three variables.
    This lets Bulma auto-generate tinted/shaded variants from a single color. */
@@ -70,18 +75,19 @@ export const colorSystemExample = `/* Bulma uses HSL (Hue · Saturation · Light
   --bulma-primary-s: 100%;      /* saturation: 0–100% */
   --bulma-primary-l: 41%;       /* lightness: 0–100% */
 
-  /* Bulma then derives these automatically: */
+  /* Bulma then derives these from them (values in the light theme): */
   /* --bulma-primary       → hsl(171, 100%, 41%)   (the base color)    */
-  /* --bulma-primary-light → hsl(171, 100%, 96%)   (light background)  */
-  /* --bulma-primary-dark  → hsl(171, 100%, 29%)   (dark shade)        */
-  /* --bulma-primary-soft  → hsl(171, 100%, 96%)   (soft tint)         */
-  /* --bulma-primary-bold  → hsl(171, 100%, 29%)   (bold shade)        */
-  /* --bulma-primary-on-scheme → computed for text on colored backgrounds */
+  /* --bulma-primary-light → hsl(171, 100%, 91%)   (light shade)       */
+  /* --bulma-primary-dark  → hsl(171, 100%, 11%)   (dark shade)        */
+  /* --bulma-primary-soft  → hsl(171, 100%, 90%)   (soft background)   */
+  /* --bulma-primary-bold  → hsl(171, 100%, 20%)   (strong color)      */
+  /* --bulma-primary-on-scheme → hsl(171, 100%, 21%) (text in this color on the page) */
 }
 
 /* Tip: To shift primary from teal → purple, only change the hue: */
 :root {
   --bulma-primary-h: 271deg;   /* purple, keeps the same saturation/lightness */
+  --bulma-primary-invert-l: 100%; /* white text: purple is darker than teal */
 }`
 
 export const completeThemeExample = `/* ── Complete custom theme ───────────────────────────────────────────────── */
@@ -92,8 +98,9 @@ export const completeThemeExample = `/* ── Complete custom theme ───�
   --bulma-primary-h: 271deg;
   --bulma-primary-s: 76%;
   --bulma-primary-l: 53%;
+  --bulma-primary-invert-l: 100%; /* white text on the primary color */
 
-  --bulma-link-h: 213deg;
+  --bulma-link-h: 225deg;
   --bulma-link-s: 95%;
   --bulma-link-l: 55%;
 
@@ -114,9 +121,9 @@ export const completeThemeExample = `/* ── Complete custom theme ───�
   --bulma-danger-l: 61%;
 
   /* Typography */
-  --bulma-family-sans-serif: "Inter", "Segoe UI", system-ui, sans-serif;
-  --bulma-family-monospace: "JetBrains Mono", "Fira Code", monospace;
-  --bulma-size-6: 1rem;          /* base font size */
+  --bulma-family-primary: "Inter", "Segoe UI", system-ui, sans-serif;
+  --bulma-family-code: "JetBrains Mono", "Fira Code", monospace;
+  --bulma-body-font-size: 1rem;  /* base font size */
   --bulma-weight-semibold: 600;
 
   /* Shape */
@@ -161,14 +168,9 @@ export const advancedExample = `
 /* Advanced CSS Variables customization */
 :root {
   /* Typography */
-  --bulma-family-sans-serif: "Helvetica Neue", Arial, sans-serif;
-  --bulma-size-1: 3rem;
-  --bulma-size-2: 2.5rem;
-  --bulma-size-3: 2rem;
-  --bulma-size-4: 1.5rem;
-  --bulma-size-5: 1.25rem;
-  --bulma-size-6: 1rem;
-  --bulma-size-7: 0.75rem;
+  --bulma-family-primary: "Helvetica Neue", Arial, sans-serif;
+  --bulma-body-font-size: 0.9375rem;
+  --bulma-body-line-height: 1.6;
   
   /* Spacing */
   --bulma-block-spacing: 1.5rem;
@@ -190,15 +192,15 @@ export const componentExample = `
 /* Component-specific customization */
 .button {
   /* Override button variables locally */
-  --bulma-button-border-width: 2px;
+  --bulma-button-weight: 700;
   --bulma-button-padding-vertical: 0.75em;
   --bulma-button-padding-horizontal: 1.5em;
 }
 
 .input, .textarea, .select select {
   /* Override input variables locally */
-  --bulma-input-border-width: 2px;
-  --bulma-input-focus-box-shadow-size: 0 0 0 0.125em;
+  --bulma-control-border-width: 2px;
+  --bulma-input-focus-shadow-size: 0 0 0 0.125em;
 }
 
 .card {
@@ -208,33 +210,29 @@ export const componentExample = `
 }`
 
 export const darkModeExample = `
-/* Dark mode with CSS variables */
-:root {
-  /* Light mode (default) */
-  --bulma-scheme-main: white;
-  --bulma-scheme-main-bis: #fafafa;
-  --bulma-scheme-main-ter: #f5f5f5;
-  --bulma-text: #4a4a4a;
-  --bulma-text-strong: #363636;
+/* Buefy already has a dark theme. Set only what you want to be different in it.
+   Don't set these on :root alone: the light theme would change too. */
+
+/* Dark chosen by the user: data-theme="dark" on <html> */
+[data-theme="dark"] {
+  --bulma-scheme-h: 270;
+  --bulma-scheme-s: 40%;
 }
 
-[data-theme="dark"] {
-  /* Dark mode overrides */
-  --bulma-scheme-main: #0a0a0a;
-  --bulma-scheme-main-bis: #121212;
-  --bulma-scheme-main-ter: #242424;
-  --bulma-text: #dbdbdb;
-  --bulma-text-strong: #ffffff;
-  
-  /* Adjust other colors for dark mode */
-  --bulma-background: #121212;
-  --bulma-border: #5a5a5a;
-  --bulma-border-hover: #b5b5b5;
+/* Dark from the system setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bulma-scheme-h: 270;
+    --bulma-scheme-s: 40%;
+  }
 }`
 
 export const vueUsage = `
 import { createApp } from 'vue'
 import Buefy from 'buefy'
+import 'buefy/dist/css/buefy.css'
+import './custom.css' // your variables, after Buefy's stylesheet
+import App from './App.vue'
 
 const app = createApp(App)
 app.use(Buefy)

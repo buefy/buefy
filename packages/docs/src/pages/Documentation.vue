@@ -9,7 +9,9 @@
 
         <blockquote>
             You can explore the full documentation for Buefy v0.9.x (Vue 2)
-            <a href="https://v2.buefy.org/documentation" target="_blank">here</a>.
+            <a href="https://v2.buefy.org/documentation" target="_blank">here</a>. To upgrade an app
+            that uses it, read
+            <router-link to="/documentation/migration">Migrating from Vue 2</router-link>.
         </blockquote>
 
         <p>
@@ -25,8 +27,8 @@
             This documentation assumes you know the basics of Vue.js, if you're not comfortable with
             it yet, it's probably not the best idea to learn from here as your first step — learn
             the basics then come back.
-            <a href="https://vuejs.org/v2/guide" target="_blank">Vue.js</a> website is the best
-            source for you to start with.
+            <a href="https://vuejs.org/guide/introduction.html" target="_blank">Vue.js</a> website
+            is the best source for you to start with.
         </blockquote>
 
         <p>

@@ -11343,7 +11343,7 @@ export const BClockpicker: typeof __VLS_Clockpicker;
 // @public (undocumented)
 export type BClockpickerProps = ComponentProps<typeof BClockpicker>;
 
-// @public (undocumented)
+// @public
 export const BCollapse: typeof __VLS_Collapse;
 
 // @public (undocumented)
@@ -12056,13 +12056,13 @@ const CONTROLS_ALIGNMENTS: readonly ["left", "right", "center"];
 // @public (undocumented)
 type ControlsAlignment = (typeof CONTROLS_ALIGNMENTS)[number];
 
-// @public (undocumented)
+// @public
 export function copyAppContext(src: App, dest: App): void;
 
-// @public (undocumented)
+// @public
 export function createAbsoluteElement(el: Element): HTMLElement;
 
-// @public (undocumented)
+// @public
 export function createNewEvent(eventName: string): Event;
 
 // @public (undocumented)
@@ -12507,7 +12507,7 @@ export const Dropdown: {
     install(Vue: App): void;
 };
 
-// @public (undocumented)
+// @public
 export type ExtractComponentData<T> = T extends {
     new (...args: any[]): infer U;
 } ? U extends {
@@ -12516,7 +12516,7 @@ export type ExtractComponentData<T> = T extends {
     [Key in keyof D]?: D[Key];
 } : Record<string, never> : Record<string, never>;
 
-// @public (undocumented)
+// @public
 export type ExtractComponentProps<T> = T extends {
     new (...args: any[]): infer U;
 } ? U extends {
@@ -12558,13 +12558,13 @@ interface FocusedDate {
     year: number;
 }
 
-// @public (undocumented)
+// @public
 export function getComponentFromVNode(vnode: VNode): ComponentPublicInstance | Record<string, any> | null | undefined;
 
 // @public (undocumented)
 export function getIconAliases(): IconAliases;
 
-// @public (undocumented)
+// @public
 export function getValueByPath(obj: any, path: string): any;
 
 // @public (undocumented)
@@ -12760,13 +12760,13 @@ export const Input: {
 // @public (undocumented)
 export function install(Vue: App, options?: BuefyConfigOptions): void;
 
-// @public (undocumented)
+// @public
 export function isCustomElement(vm: Pick<ComponentPublicInstance, '$root'>): boolean;
 
-// @public (undocumented)
+// @public
 export const isDefined: <T>(d: T | undefined) => d is T;
 
-// @public (undocumented)
+// @public
 export function isFragment(vnode: VNode): boolean;
 
 // @public (undocumented)
@@ -12787,7 +12787,7 @@ type ISlider = ComponentPublicInstance<{
     emitValue: (event: 'change' | 'dragging' | 'update:modelValue') => void;
 }>;
 
-// @public (undocumented)
+// @public
 export function isTag(vnode: VNode): boolean;
 
 // @public (undocumented)
@@ -12800,7 +12800,7 @@ interface IStepItem extends TabbedChild {
     type?: VueClassAttribute;
 }
 
-// @public (undocumented)
+// @public
 export function isVueComponent(c: unknown): c is ComponentPublicInstance;
 
 // @public (undocumented)
@@ -12975,7 +12975,7 @@ type MenuItemContainer = Omit<ComponentPublicInstance<{}, // P(rops)
     parent?: unknown;
 };
 
-// @public (undocumented)
+// @public
 export const merge: <T>(target: { [K in keyof T]: T[K]; }, source: DeepPartial<T>, deep?: boolean) => { [K in keyof T]: T[K]; };
 
 // @public (undocumented)
@@ -13246,10 +13246,10 @@ interface MonthInfo {
     name: string;
 }
 
-// @public (undocumented)
+// @public
 export function multiColumnSort<T>(inputArray: Record<string, T>[], sortingPriority: MultiColumnSortPriority<T>[]): Record<string, T>[];
 
-// @public (undocumented)
+// @public
 export interface MultiColumnSortPriority<T> {
     // (undocumented)
     customSort?: (a: Record<string, T>, b: Record<string, T>, isAscending: boolean) => number;
@@ -13619,7 +13619,7 @@ export const Rate: {
     install(Vue: App): void;
 };
 
-// @public (undocumented)
+// @public
 export function removeElement(el: Element): void;
 
 // @public (undocumented)
@@ -13636,7 +13636,7 @@ type Rgba = {
 // @public (undocumented)
 type ScrollBehavior_2 = ModalScrollOption;
 
-// @public (undocumented)
+// @public
 type ScrollLockMode = 'clip' | 'clip-touch' | 'keep';
 
 // @public (undocumented)
@@ -13661,7 +13661,7 @@ const SIDEBAR_POSITIONS: readonly ["fixed", "absolute", "static"];
 // @public (undocumented)
 type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number];
 
-// @public (undocumented)
+// @public
 export const sign: (x: number) => number;
 
 // @public (undocumented)
@@ -14205,7 +14205,7 @@ type ToastProgrammaticInstance = ComponentPublicInstance<{}, // P
 // @public (undocumented)
 type ToastProps = ExtractComponentProps<typeof Toast_2>;
 
-// @public (undocumented)
+// @public
 export function toCssWidth(width: number | string | undefined): string | null;
 
 // @public (undocumented)
@@ -14222,12 +14222,11 @@ type TooltipPosition = (typeof TOOLTIP_POSITIONS)[number];
 // @public (undocumented)
 type TransitionName = 'slide-next' | 'slide-prev' | 'slide-up' | 'slide-down';
 
-// @public (undocumented)
+// @public
 export const translateTouchAsDragEvent: (event: TouchEvent, options: TranslateTouchAsDragEventOptions) => DragEvent;
 
-// @public (undocumented)
+// @public
 export interface TranslateTouchAsDragEventOptions {
-    // (undocumented)
     target?: Element;
     // (undocumented)
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave';

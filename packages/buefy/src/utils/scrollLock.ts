@@ -1,15 +1,11 @@
-/*
- * Page scroll lock shared by all overlays (Modal, Sidebar, Dropdown).
+/**
+ * How the page is kept from scrolling while an overlay is open.
  *
- * Each lock mode is reference counted, so closing one of two open overlays
- * keeps the page locked until the last one releases it (#4407):
- *
+ * @remarks
  * - `clip`: `is-clipped` on `<html>`
  * - `clip-touch`: `is-clipped-touch` on `<html>` (mobile dropdowns)
  * - `keep`: `is-noscroll` on `<body>`, shifted by the scroll position, which
  *   the first lock saves and the last release restores
- *
- * Callers must release only a lock they acquired, once per acquire.
  */
 export type ScrollLockMode = 'clip' | 'clip-touch' | 'keep'
 
@@ -31,6 +27,14 @@ function getState(): ScrollLockState {
     })
 }
 
+/**
+ * Keeps the page from scrolling while an overlay is open.
+ *
+ * @remarks
+ * Modal, Sidebar and Dropdown share the locks. Each mode is counted, so closing one of two open
+ * overlays keeps the page locked until the last one releases it (#4407). Release only a lock
+ * that you acquired, once per acquire. Does nothing on a server.
+ */
 export function lockScroll(mode: ScrollLockMode) {
     if (typeof window === 'undefined') return
     const state = getState()
@@ -47,6 +51,13 @@ export function lockScroll(mode: ScrollLockMode) {
     }
 }
 
+/**
+ * Releases a lock of {@link lockScroll}.
+ *
+ * @remarks
+ * Call it once for each lock, also when the component is unmounted while it is open. One call too
+ * many releases the lock of another overlay.
+ */
 export function unlockScroll(mode: ScrollLockMode) {
     if (typeof window === 'undefined') return
     const state = getState()
