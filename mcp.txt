@@ -2007,7 +2007,7 @@ Tag labels to insert anywhere
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| close | `event: Event` | Triggers when close/delete button is clicked or **delete** key is pressed |
+| close | `event: Event` | Triggers when close/delete button is clicked, or **enter**, **space** or **delete** key is pressed |
 | click | `event: Event` | Triggers when clicking the content of the tag |
 
 #### Slots
