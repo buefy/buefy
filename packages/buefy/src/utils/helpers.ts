@@ -17,8 +17,8 @@ declare module '@vue/runtime-core' {
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ExtractComponentProps<T> = T extends { new (...args: any[]): infer U }
-    ? // `$props`, not the props of `ComponentPublicInstance<infer P>`, because it also has
-      // `key`, `ref`, `class` and `style`
+    ? // `$props`, because `U extends ComponentPublicInstance<infer P>` doesn't match. It also
+      // has `key`, `ref`, `class` and `style`
       U extends { $props: infer P }
         ? { -readonly [Key in keyof P]?: P[Key] }
         : Record<string, never>
@@ -159,12 +159,12 @@ const mergeFn = <T>(
     }
 }
 /**
- * Applies the options of an app on top of the defaults, also inside nested objects such as icon
- * packs, which `Object.assign` would replace as a whole (#1704).
+ * Applies the options of an app on top of the defaults.
  *
  * @remarks
- * Pass `deep` to keep `target` unchanged and use the result. Without it, `target` itself is
- * changed. Arrays are replaced, not merged. With `deep`, `null` doesn't replace an object.
+ * Pass `deep` to merge nested objects too, such as icon packs (#1704). `target` then stays
+ * unchanged, so use the result. Without it, nested objects are replaced and `target` itself is
+ * changed. Arrays are always replaced. With `deep`, `null` doesn't replace an object.
  */
 export const merge = mergeFn
 
@@ -228,14 +228,17 @@ export function removeElement(el: Element) {
 }
 
 /**
- * Moves an element into a new element at the end of `<body>`, for `appendToBody`, so that a
- * scrolling container can't cut it off.
+ * Moves an element into a new element at the end of `<body>`, so that a scrolling container
+ * can't cut it off.
  *
  * @remarks
- * The caller positions the content and gives the new elements the classes that the CSS selectors
- * need. `el` is moved, not copied: to keep it, move it back before you remove the returned element
- * (#4413). Remove that element when the component is unmounted, and don't call this from a
- * `mounted()` that runs after `beforeUnmount()` (#4402). Needs a browser.
+ * For `appendToBody`, and for the cell that is dragged in BTable. Needs a browser. The caller has
+ * to:
+ *
+ * - position the content, and give the new elements the classes that the CSS needs
+ * - remove the returned element when the component is unmounted
+ * - move `el` back before that, to keep it: it is moved here, not copied (#4413)
+ * - not call this from a `mounted()` that runs after `beforeUnmount()` (#4402)
  *
  * @returns the outer element, whose only child holds `el`
  */
@@ -366,7 +369,7 @@ export function multiColumnSort<T>(
  * `new Event()` with a fallback for Internet Explorer 11 (#2286), which Vue 3 doesn't support.
  *
  * @remarks
- * Buefy doesn't call it. New code can call `new Event()`.
+ * The library doesn't call it. New code can call `new Event()`.
  */
 export function createNewEvent(eventName: string): Event {
     let event
@@ -382,7 +385,8 @@ export function createNewEvent(eventName: string): Event {
 /**
  * Lets props such as `width` and `maxHeight` take a number of pixels or any CSS length.
  *
- * @returns a number, also as a string, with `px`; other strings unchanged; `null` for `undefined`
+ * @returns a number, also as a string, with `px`; other strings unchanged, but `px` for an empty
+ * one; `null` for `undefined`
  */
 export function toCssWidth(width: number | string | undefined): string | null {
     return width === undefined ? null : isNaN(+width) ? `${width}` : width + 'px'
@@ -449,7 +453,8 @@ export function getWeekdayNames(
  * Reads the parts of a date or time that a user typed, with a pattern in the order of the locale.
  *
  * @remarks
- * Put a name in angle brackets before each capturing group, as in `(?!=<day>)(\d+)`. Names are
+ * Put a name in angle brackets before each capturing group, as in `(?!=<day>)(\d+)`. This only
+ * looks like a named group: it carries the name and practically always matches. Names are
  * given to the groups by their order, so a group without a name shifts the ones after it.
  *
  * @example
@@ -539,8 +544,8 @@ export function isFragment(vnode: VNode): boolean {
 }
 
 /**
- * Leaves out what renders no element, such as the comment of a false `v-if`, when BField counts
- * its children. Fragments pass, so check for them first with {@link isFragment}.
+ * Leaves out comments, such as the one of a false `v-if`, text and static HTML, when BField
+ * counts its children. Fragments pass, so check for them first with {@link isFragment}.
  */
 export function isTag(vnode: VNode): boolean {
     return vnode.type !== Comment && vnode.type !== Text && vnode.type !== Static
@@ -550,8 +555,8 @@ export function isTag(vnode: VNode): boolean {
  * Gets the component behind a vnode, so that a programmatic API can call its methods.
  *
  * @remarks
- * Returns what a template ref would, but only if Vue has already created the proxy of an
- * `expose`d component. Otherwise all of the component is reachable.
+ * A component that uses `expose` and has a template ref gives only what it exposes. Any other
+ * gives the whole instance.
  *
  * @returns `undefined` until the vnode has been mounted
  */

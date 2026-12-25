@@ -45,7 +45,7 @@ Answer the questions that apply. Most code needs one or two of them, and simple 
 ## What needs one
 
 - **Each component:** what it is responsible for, and what it leaves to the app or to its parent.
-- **Each exported function, type and constant in `src/utils/`:** why it exists, and what callers have to do. Skip it if the name says everything, such as `isNil`. If nothing in Buefy uses a published one, say so.
+- **Each exported function, type and constant in `src/utils/`:** why it exists, and what callers have to do. Skip it if the name says everything, such as `isNil`. If nothing in the library uses a published one, say so.
 - **Props,** if the name and type leave something open: a unit, what an empty value means, or another prop that it depends on. The docs in `packages/docs` stay the full reference.
 - **Workarounds** for a browser, a Vue version or a bug: the reason, the issue, and when they can go.
 
