@@ -10,7 +10,7 @@ import {
 import type { VNode } from 'vue'
 
 import { isSSR } from './ssr'
-import { closeOnServer } from './tabbedServer'
+import { closeOnServer, openOnServer } from './tabbedServer'
 import type { TabbedChild } from './TabbedTypes'
 
 const isComment = (node: Node | null, data: string) =>
@@ -59,6 +59,32 @@ function pathTo(el: Element, root: Element) {
     return path
 }
 
+type Parent = {
+    $el: Element
+    childItems: { $el: Node | null }[]
+    activeItem?: unknown
+}
+
+/**
+ * The content that the server showed, if its item hasn't been hydrated.
+ *
+ * @remarks
+ * A server has an async component at once if another request loaded it before, but the
+ * browser may still have to load it.
+ */
+function findUnclaimedContent({ $el, childItems }: Parent) {
+    return Array.from(
+        $el.querySelectorAll<HTMLElement>('section .tab-item, section .step-item'),
+    ).find(
+        (el) =>
+            el.style.display !== 'none' &&
+            !el.hidden &&
+            // not of tabs inside these
+            el.closest('.b-tabs, .b-steps') === $el &&
+            !childItems.some((item) => item.$el === el),
+    )
+}
+
 /**
  * Renders its slot, for the parts of Tabs and Steps that come before the items in the HTML
  * but depend on them.
@@ -85,9 +111,33 @@ export default defineComponent({
         return {
             fromServer: null as VNode | null,
             focused: null as number[] | null,
+            wasAdopted: false,
+            unclaimed: null as HTMLElement | null,
         }
     },
+    methods: {
+        /**
+         * Without this, the page shows two contents when the parent has activated another
+         * item. It uses `hidden`, because Vue would report other changes as a mismatch when
+         * it hydrates the item.
+         */
+        hideUnclaimedContent() {
+            const parent = this.$.parent?.proxy as unknown as Parent
+            if (this.wasAdopted) {
+                // only now, as the parent and the items are mounted after this component
+                this.wasAdopted = false
+                this.unclaimed = findUnclaimedContent(parent) ?? null
+            }
+            const el = this.unclaimed
+            if (!el) return
+            const isClaimed = !el.isConnected || parent.childItems.some((item) => item.$el === el)
+            el.hidden = !isClaimed && !!parent.activeItem
+            if (isClaimed) this.unclaimed = null
+        },
+    },
     created() {
+        // this comes before the items in the templates, so none has been created yet
+        openOnServer(this.$.parent?.proxy)
         const el = this.$.vnode.el as Node | null
         // without a parent it's left over from an earlier use of the same vnode
         if (el?.parentNode && isComment(el, '[')) {
@@ -99,19 +149,22 @@ export default defineComponent({
     },
     serverPrefetch() {
         // not `$parent`, which is another object when the parent has `expose`
-        closeOnServer(this.$.parent?.proxy as Parameters<typeof closeOnServer>[0])
+        closeOnServer(this.$.parent?.proxy)
     },
     mounted() {
         if (!this.fromServer) return
         const root = (this.$el as Node).parentElement
-        const focused = document.activeElement
+        // the document doesn't see what has the focus in a shadow DOM
+        const focused = (this.$el.getRootNode() as Document | ShadowRoot).activeElement
         // a user of the keyboard can be here already when the page's JavaScript is slow
         if (root && focused && focused !== root && root.contains(focused)) {
             this.focused = pathTo(focused, root)
         }
         this.fromServer = null
+        this.wasAdopted = true
     },
     updated() {
+        this.hideUnclaimedContent()
         if (!this.focused) return
         const path = this.focused
         this.focused = null

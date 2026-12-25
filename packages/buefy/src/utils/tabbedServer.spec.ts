@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import { createSSRApp, defineAsyncComponent, defineComponent } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-import Buefy, { BStepItem, BTabItem } from '../index'
+import Buefy, { BStepItem, BSteps, BTabItem, BTabs } from '../index'
 
 const wrapped = (item: object) =>
     defineComponent({
@@ -15,12 +15,13 @@ const wrapped = (item: object) =>
 
 const later = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 5))
 
-const render = async (template: string, data = {}) => {
+const render = async (template: string, data = {}, components = {}) => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const app = createSSRApp({
         components: {
             WrappedTab: wrapped(BTabItem),
             WrappedStep: wrapped(BStepItem),
+            ...components,
             AsyncTab: defineAsyncComponent(() => later(wrapped(BTabItem))),
         },
         template,
@@ -163,3 +164,27 @@ describe('steps on a server', () => {
         expect(html.querySelector('li')!.className).toContain('is-previous')
     })
 })
+
+// an app can extend these with a template of its own, which has no BTabbedButtons. Content
+// without buttons would be new there. tabs-hydration.spec.ts tests a list below the items
+it.each([
+    ['tabs', BTabs, 'b-tab-item'],
+    ['steps', BSteps, 'b-step-item'],
+])(
+    'shows no content with a template that has no BTabbedButtons, for %s',
+    async (_, parent, item) => {
+        const own = {
+            extends: parent,
+            template: `<div><section><slot /></section></div>`,
+            // or the server would use the one of the parent
+            render: undefined,
+        }
+        const html = await render(
+            `<own :model-value="0"><${item} label="A">A</${item}></own>`,
+            {},
+            { Own: own },
+        )
+        expect(html.querySelectorAll('section > div')).toHaveLength(1)
+        expect(summary(html).shown).toEqual([])
+    },
+)

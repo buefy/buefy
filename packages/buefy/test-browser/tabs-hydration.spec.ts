@@ -125,6 +125,56 @@ it('takes over tabs of which one loads later', async () => {
     expect(problems).toEqual([])
 })
 
+it.each([
+    ['tabs', 'b-tab-item'],
+    ['steps', 'b-step-item'],
+])('takes over a list below the items, in an app that extends %s', async (name, item) => {
+    const template = `<${name}-with-list-below :model-value="1"><${item} label="A">A</${item}><${item} label="B">B</${item}></${name}-with-list-below>`
+    const host = await serve(template)
+    const problems = start(template, host)
+    await wait()
+    expect(problems).toEqual([])
+    expect(Array.from(host.querySelectorAll('li'), (el) => el.textContent)).toEqual(['A', 'B'])
+})
+
+/** The labels, with a star at the active one, and the contents that can be seen. */
+const visible = (host: Element) => [
+    Array.from(host.querySelectorAll('li'), (el) =>
+        el.classList.contains('is-active') ? `${el.textContent}*` : el.textContent,
+    ).join(),
+    Array.from(host.querySelectorAll<HTMLElement>('.tab-item'))
+        .filter((el) => el.offsetParent)
+        .map((el) => el.textContent)
+        .join(),
+]
+
+it.each(['', 'destroy-on-hide'])(
+    'shows one content when the active tab still has to load %s',
+    async (attrs) => {
+        const template = `<b-tabs :model-value="2" :animated="false" ${attrs}>${tab('A')}${tab('B')}<shared-async-tab label="Late" /></b-tabs>`
+        const host = await serve(template)
+        expect(visible(host)).toEqual(['A,B,Late*', 'Late'])
+        const problems = start(template, host)
+        await wait()
+        expect(visible(host)).toEqual(['A,B*', 'B'])
+        await vi.waitFor(() => expect(visible(host)).toEqual(['A,B*,Late', 'B']))
+        // it isn't hidden for good
+        await userEvent.click(host.querySelectorAll('[role=tab]')[2])
+        await vi.waitFor(() => expect(visible(host)).toEqual(['A,B,Late*', 'Late']))
+        expect(problems).toEqual([])
+    },
+)
+
+it('keeps the content of a tab that still has to load when no other is active', async () => {
+    const template = `<b-tabs model-value="late" :animated="false">${tab('A', 'value="a"')}<shared-async-tab label="Late" value="late" /></b-tabs>`
+    const host = await serve(template)
+    const problems = start(template, host)
+    await wait()
+    expect(visible(host)).toEqual(['A', 'Late'])
+    await vi.waitFor(() => expect(visible(host)).toEqual(['A,Late*', 'Late']))
+    expect(problems).toEqual([])
+})
+
 it('works after hydration, and links the tabs to their content', async () => {
     const template = `<b-tabs>${abc}</b-tabs>`
     const host = await serve(template)
@@ -155,4 +205,16 @@ it('keeps the focus on a tab, so that the arrow keys work', async () => {
     expect(label()).toBe('B')
     await userEvent.keyboard('{ArrowRight}')
     expect(label()).toBe('C')
+})
+
+it('keeps the focus inside a shadow DOM', async () => {
+    const template = `<b-tabs :model-value="1">${abc}</b-tabs>`
+    const shadow = (await serve('<div />')).attachShadow({ mode: 'open' })
+    const host = document.createElement('div')
+    host.innerHTML = await commands.renderOnServer(template)
+    shadow.append(host)
+    host.querySelector<HTMLElement>('[role=tab][tabindex="0"]')!.focus()
+    start(template, host)
+    await wait()
+    expect(shadow.activeElement?.textContent).toBe('B')
 })

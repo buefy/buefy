@@ -4,6 +4,7 @@ import type { PropType } from 'vue'
 import type { VueClassAttribute } from './config'
 import InjectedChildMixin, { Sorted } from './InjectedChildMixin'
 import {
+    activeOnServer,
     closeOnServer,
     readActiveFromHtml,
     registerOnServer,
@@ -39,7 +40,8 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
         },
         computed: {
             isActive(): boolean {
-                return this.parent.activeItem === this
+                const onServer = activeOnServer(this.parent)
+                return (onServer === undefined ? this.parent.activeItem : onServer) === this
             },
             /*
              * Prefix of the ids. Without a `value` it comes from Vue's `uid`, which
