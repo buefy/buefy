@@ -993,6 +993,87 @@ describe('BTable', () => {
         })
     })
 
+    describe.each(['columns', '<b-table-column>'])('The sorted column with %s', (source) => {
+        const mountTable = async (props = {}) => {
+            const table = mount({
+                components: { BTable, BTableColumn },
+                data: () => ({
+                    props: { data: [{ name: 'a', age: 1 }], ...props },
+                    columns: ['name', 'age'].map((field) => ({
+                        field,
+                        label: field,
+                        sortable: true,
+                    })),
+                }),
+                template:
+                    source === 'columns'
+                        ? `<b-table v-bind="props" :columns="columns" />`
+                        : `<b-table v-bind="props"><b-table-column v-for="c in columns" v-bind="c" /></b-table>`,
+            })
+            await table.vm.$nextTick()
+            return table
+        }
+        const marked = (table: VueWrapper) =>
+            table
+                .findAll('th')
+                .map((th) => [
+                    th.classes('is-current-sort'),
+                    th.find('.sort-icon').classes('is-invisible'),
+                ])
+        const nameIsSorted = [
+            [true, false],
+            [false, true],
+        ]
+        const ageIsSorted = [...nameIsSorted].reverse()
+
+        it('is marked with default-sort', async () => {
+            const table = await mountTable({ defaultSort: 'name' })
+            expect(marked(table)).toEqual(nameIsSorted)
+            expect(table.find('select').element.value).toBe('0')
+        })
+
+        it('is marked after clicks', async () => {
+            const table = await mountTable()
+            expect(marked(table)).toEqual([
+                [false, true],
+                [false, true],
+            ])
+
+            const [name, age] = table.findAll('th')
+            await age.trigger('click')
+            expect(marked(table)).toEqual(ageIsSorted)
+            expect(table.find('select').element.value).toBe('1')
+            expect(age.find('.sort-icon').classes('is-desc')).toBe(false)
+
+            await age.trigger('click')
+            expect(marked(table)).toEqual(ageIsSorted)
+            expect(age.find('.sort-icon').classes('is-desc')).toBe(true)
+
+            await name.trigger('click')
+            expect(marked(table)).toEqual(nameIsSorted)
+            expect(table.find('select').element.value).toBe('0')
+        })
+
+        it('stays marked and can be reversed when the list of columns is a new one', async () => {
+            const table = await mountTable({ defaultSort: 'name' })
+            await table.setData({ columns: [...table.vm.columns] })
+            expect(marked(table)).toEqual(nameIsSorted)
+            expect(table.find('select').element.value).toBe('0')
+
+            await table.find('th').trigger('click')
+            expect(table.find('th').attributes('aria-sort')).toBe('descending')
+        })
+
+        it('is marked when chosen on a phone', async () => {
+            const table = await mountTable()
+            await table.find('select').setValue(1)
+            await table.vm.$nextTick()
+            expect(table.find('select').element.value).toBe('1')
+            expect(marked(table)).toEqual(ageIsSorted)
+            expect(table.findComponent(BTable).emitted('sort')).toHaveLength(1)
+        })
+    })
+
     describe('Draggable rows', () => {
         const data = [
             { id: 1, name: 'Jesse' },

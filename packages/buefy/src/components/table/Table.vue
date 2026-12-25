@@ -86,7 +86,7 @@
                                     column.thClasses,
                                     {
                                         'is-current-sort':
-                                            !sortMultiple && currentSortColumn === column,
+                                            !sortMultiple && isCurrentSortColumn(column),
                                     },
                                 ]"
                                 :style="[column.thStyle, stickyLeftStyles[index]]"
@@ -145,7 +145,7 @@
                                         class="sort-icon"
                                         :class="{
                                             'is-desc': !isAsc,
-                                            'is-invisible': currentSortColumn !== column,
+                                            'is-invisible': !isCurrentSortColumn(column),
                                         }" />
                                 </div>
                             </th>

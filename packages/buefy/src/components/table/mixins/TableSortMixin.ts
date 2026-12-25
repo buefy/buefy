@@ -2,6 +2,7 @@ import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import { compareValues, getValueByPath, multiColumnSort } from '../../../utils/helpers'
+import { isSameColumn } from '../mockTableColumn'
 import type {
     CustomSortFunction,
     ITableColumn,
@@ -80,12 +81,16 @@ export default defineComponent({
         },
     },
     methods: {
+        isCurrentSortColumn(column: ITableColumn) {
+            return isSameColumn(column, this.currentSortColumn)
+        },
+
         /*
          * The value of `aria-sort` for the header of a column.
          */
         getAriaSort(column: ITableColumn) {
             if (!column.sortable) return undefined
-            let isSorted = toRaw(column) === toRaw(this.currentSortColumn)
+            let isSorted = this.isCurrentSortColumn(column)
             let isAsc = this.isAsc
             if (this.sortMultiple && this.sortMultipleDataComputed.length) {
                 const entry = this.getMultiSortEntry(column)
@@ -215,10 +220,9 @@ export default defineComponent({
                 }
 
                 if (!updatingData) {
-                    this.isAsc =
-                        toRaw(column) === toRaw(this.currentSortColumn)
-                            ? !this.isAsc
-                            : this.defaultSortDirection.toLowerCase() !== 'desc'
+                    this.isAsc = this.isCurrentSortColumn(column)
+                        ? !this.isAsc
+                        : this.defaultSortDirection.toLowerCase() !== 'desc'
                 }
                 if (!this.firstTimeSort) {
                     this.$emit('sort', column.field, this.isAsc ? 'asc' : 'desc', event)

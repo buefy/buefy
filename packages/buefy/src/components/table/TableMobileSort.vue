@@ -36,7 +36,7 @@
                 </template>
                 <button v-else-if="!sortMultiple" class="button is-primary" @click="sort">
                     <b-icon
-                        v-show="currentSortColumn === mobileSort"
+                        v-show="isSameColumn(currentSortColumn, mobileSort)"
                         :class="{ 'is-desc': !isAsc }"
                         :icon="sortIcon"
                         :pack="iconPack"
@@ -53,6 +53,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BSelect from '../select/Select.vue'
 import BIcon from '../icon/Icon.vue'
+import { isSameColumn } from './mockTableColumn'
 import type { ITableColumn, ModifierKeys, TableColumnOrder } from './types'
 
 export default defineComponent({
@@ -94,7 +95,9 @@ export default defineComponent({
             mobileSort: this.currentSortColumn,
             // index in `sortableColumns`, like the options
             mobileSortIndex: this.columns
-                ? this.columns.filter((column) => column.sortable).indexOf(this.currentSortColumn!)
+                ? this.columns
+                      .filter((column) => column.sortable)
+                      .findIndex((column) => isSameColumn(column, this.currentSortColumn))
                 : -1,
             defaultEvent: {
                 shiftKey: true,
@@ -106,7 +109,10 @@ export default defineComponent({
     },
     computed: {
         showPlaceholder() {
-            return !this.columns || !this.columns.some((column) => column === this.mobileSort)
+            return (
+                !this.columns ||
+                !this.columns.some((column) => isSameColumn(column, this.mobileSort))
+            )
         },
         sortableColumns() {
             return this.columns && this.columns.filter((column) => column.sortable)
@@ -128,7 +134,7 @@ export default defineComponent({
             }
         },
         mobileSort(column) {
-            if (this.currentSortColumn === column) return
+            if (isSameColumn(this.currentSortColumn, column)) return
 
             this.$emit('sort', column, this.defaultEvent)
         },
@@ -142,17 +148,24 @@ export default defineComponent({
         currentSortColumn(column) {
             // replaces `mobileSort` whether `column` is in `columns` or not
             this.mobileSort = column
-            this.mobileSortIndex = this.sortableColumns ? this.sortableColumns.indexOf(column) : -1
+            this.mobileSortIndex = this.sortableColumns
+                ? this.sortableColumns.findIndex((other) => isSameColumn(other, column))
+                : -1
         },
-        sortableColumns(newColumns) {
+        sortableColumns(newColumns: ITableColumn[]) {
             if (this.sortMultiple) {
-                this.sortMultipleSelectIndex = newColumns.indexOf(this.sortMultipleSelect)
+                this.sortMultipleSelectIndex = newColumns.findIndex((column) =>
+                    isSameColumn(column, this.sortMultipleSelect),
+                )
             } else {
-                this.mobileSortIndex = newColumns.indexOf(this.mobileSort)
+                this.mobileSortIndex = newColumns.findIndex((column) =>
+                    isSameColumn(column, this.mobileSort),
+                )
             }
         },
     },
     methods: {
+        isSameColumn,
         removePriority() {
             this.$emit('removePriority', this.sortMultipleSelect!)
             // ignore the watcher to sort when we just change whats displayed in the select

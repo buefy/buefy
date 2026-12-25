@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { JSDOM } from 'jsdom'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -57,9 +58,13 @@ describe('on a server', () => {
         ],
     ])('sorts BTable by default-sort with %s', async (_, template) => {
         const html = await render(template)
-        const text = html.slice(html.indexOf('<tbody')).replace(/<[^>]*>/g, '')
-        expect(text.trim()).toMatch(/^Alan\s*Ada$/)
-        expect(html).toContain('aria-sort="descending"')
+        const { document } = new JSDOM(html).window
+        const cells = Array.from(document.querySelectorAll('td'), (td) => td.textContent!.trim())
+        expect(cells).toEqual(['Alan', 'Ada'])
+        const header = document.querySelector('th')!
+        expect(header.getAttribute('aria-sort')).toBe('descending')
+        expect(header.className).toContain('is-current-sort')
+        expect(header.querySelector('.sort-icon')!.className).not.toContain('is-invisible')
         expect(logged.mock.calls).toEqual([])
     })
 
