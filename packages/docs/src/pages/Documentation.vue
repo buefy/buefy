@@ -9,7 +9,9 @@
 
         <blockquote>
             You can explore the full documentation for Buefy v0.9.x (Vue 2)
-            <a href="https://v2.buefy.org/documentation" target="_blank">here</a>.
+            <a href="https://v2.buefy.org/documentation" target="_blank">here</a>. To upgrade an app
+            that uses it, read
+            <router-link to="/documentation/migration">Migrating from Vue 2</router-link>.
         </blockquote>
 
         <p>
