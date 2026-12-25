@@ -65,6 +65,18 @@ describe('DialogProgrammatic', () => {
         await settle()
     })
 
+    it.each(['alert', 'confirm', 'prompt'] as const)('%s() applies ariaLabel', async (method) => {
+        const dialog = dialogs[method]({
+            message: 'Sure?',
+            ariaLabel: 'Delete file',
+        }) as unknown as OpenedDialog
+        await nextTick()
+
+        expect(document.querySelector('.dialog')!.getAttribute('aria-label')).toBe('Delete file')
+        dialog.close()
+        await settle()
+    })
+
     // Regression for #4398: only the cancel path used to unmount the dialog's app,
     // leaving it (and its document keyup listener) alive after confirm/OK/close()
     it.each([

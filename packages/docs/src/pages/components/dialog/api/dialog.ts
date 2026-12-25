@@ -202,7 +202,8 @@ export default [
             },
             {
                 name: '<code>aria-label</code>',
-                description: 'Accessibility label for the dialog',
+                description:
+                    'Accessible name of the dialog, which screen readers announce. Set <code>aria-role</code> too, because a name needs a role.',
                 type: 'String',
                 values: '—',
                 default: '—',
