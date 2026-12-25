@@ -10,6 +10,7 @@
             :class="[dialogClass, customClass]"
             v-trap-focus="trapFocus"
             :role="ariaRole"
+            :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">
             <div class="modal-background" @click="cancel('outside')" />
             <div class="modal-card animation-content" :class="customContentClass">
