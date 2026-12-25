@@ -2059,6 +2059,7 @@ const __VLS_Colorpicker: DefineComponent<{
     color: any;
     isPointerFocus: boolean;
     pointerFocusTimer: ReturnType<typeof setTimeout> | undefined;
+    openOnFocusTimer: ReturnType<typeof setTimeout> | undefined;
     _elementRef: string;
 }, {
     inputAttrs(): {
@@ -2091,6 +2092,7 @@ const __VLS_Colorpicker: DefineComponent<{
     isTriggerEvent(event: Event): boolean;
     onTriggerMousedown(event: Event): void;
     onTriggerFocus(event: Event): void;
+    cancelOpenOnFocus(): void;
     onActiveChange(value: boolean): void;
 }, DefineComponent<{
     compatFallthrough: {

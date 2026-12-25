@@ -71,3 +71,20 @@ it('shows the native color picker on mobile', async () => {
     await input.fill('#00ff00')
     await expect.poll(() => String(state.color)).toBe('#00ff00')
 })
+
+it('keeps the native color picker visible in a grouped field', () => {
+    const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
+    onTestFinished(() => userAgent.mockRestore())
+    mount('<b-field grouped><b-colorpicker mobile-native aria-label="Color" /></b-field>')
+    const { width } = page.getByLabelText('Color').element().getBoundingClientRect()
+    expect(width).toBeGreaterThan(60)
+})
+
+it('opens the color picker with a click on its label', async () => {
+    mount(`<b-field label="Color" label-for="color">
+        <b-colorpicker id="color" open-on-focus />
+    </b-field>`)
+    await userEvent.click(page.getByText('Color', { exact: true }))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await expect.element(page.getByRole('dialog')).toBeVisible()
+})

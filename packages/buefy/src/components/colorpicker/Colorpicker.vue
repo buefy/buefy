@@ -17,6 +17,7 @@
             append-to-body-copy-parent
             @active-change="onActiveChange"
             @mousedown.capture="onTriggerMousedown"
+            @click.capture="cancelOpenOnFocus"
             @focus.capture="onTriggerFocus">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
@@ -95,9 +96,9 @@
         <b-input
             v-else
             ref="input"
+            autocomplete="off"
             v-bind="inputAttrs"
             type="color"
-            autocomplete="off"
             :model-value="computedValue.toString('hex')"
             :size="size"
             :rounded="rounded"
@@ -272,6 +273,7 @@ export default defineComponent({
             color: this.parseColor(this.modelValue),
             isPointerFocus: false,
             pointerFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+            openOnFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
             _elementRef: 'input',
         }
     },
@@ -370,8 +372,10 @@ export default defineComponent({
             this.computedValue = value
             this.$emit('update:modelValue', value)
         },
-        // the native picker has no transparency, so `updateColor` keeps the current one
+        // the native picker has no transparency, so `updateColor` keeps the current one,
+        // but a picker without a value starts with a transparent color
         updateNativeColor(value: string | number | undefined) {
+            if (!this.modelValue) this.computedValue.alpha = 255
             this.updateColor(Color.parse(value))
         },
         updateAlpha(alpha: number) {
@@ -426,12 +430,21 @@ export default defineComponent({
         },
 
         /*
-         * Open the picker when the trigger gets focus with `open-on-focus`
+         * Open the picker when the trigger gets focus with `open-on-focus`. A click on
+         * the label focuses the trigger and then clicks it, so this waits for that
+         * click: it opens the picker by itself, and would close an open one.
          */
         onTriggerFocus(event: Event) {
             if (!this.openOnFocus || this.disabled || this.isPointerFocus) return
             if (!this.isTriggerEvent(event)) return
-            this.togglePicker(true)
+            this.cancelOpenOnFocus()
+            this.openOnFocusTimer = setTimeout(() => {
+                if (!this.disabled) this.togglePicker(true)
+            })
+        },
+
+        cancelOpenOnFocus() {
+            clearTimeout(this.openOnFocusTimer)
         },
 
         /*
@@ -449,6 +462,7 @@ export default defineComponent({
     },
     beforeUnmount() {
         clearTimeout(this.pointerFocusTimer)
+        this.cancelOpenOnFocus()
     },
 })
 </script>
