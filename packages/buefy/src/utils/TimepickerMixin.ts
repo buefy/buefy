@@ -38,14 +38,6 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
-/*
- * BDatetimepicker sets the time to midnight when only a date is picked, so this
- * counts as a time that isn't chosen yet.
- */
-function isMidnight(time: Date | null | undefined): boolean {
-    return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
-}
-
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -132,6 +124,14 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         return new Date(d.getTime())
     }
     return null
+}
+
+/*
+ * BDatetimepicker sets the time to midnight when only a date is picked, so this
+ * counts as a time that isn't chosen yet.
+ */
+function isMidnight(time: Date | null | undefined): boolean {
+    return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
 }
 
 export default defineComponent({
