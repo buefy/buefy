@@ -1,5 +1,16 @@
 # Buefy Changelog
 
+## [3.3.2](https://github.com/buefy/buefy/compare/v3.3.1...v3.3.2)
+
+### Fixes
+
+- [#4496](https://github.com/buefy/buefy/pull/4496) Fix `BDatetimepicker` ignoring AM and PM in typed dates: `1/2/2024, 9:45 PM` was read as 9:45 AM, and `12:20 AM` as 12:20 PM.
+- [#4496](https://github.com/buefy/buefy/pull/4496) Fix `BTimepicker` and `BClockpicker` clearing typed 12-hour times in languages that write AM or PM before the time, such as Japanese, Chinese and Korean.
+- [#4496](https://github.com/buefy/buefy/pull/4496) Accept AM and PM before or after a typed time, in any case, and with or without dots and spaces, such as `p.m.`.
+- [#4496](https://github.com/buefy/buefy/pull/4496) Fix `BDatetimepicker` throwing an error for typed dates in languages whose format has brackets, such as Basque.
+- [#4497](https://github.com/buefy/buefy/pull/4497) Fix `BDropdownItem` not reacting to the keyboard. Enter and Space now select the item, and the focus returns to the trigger when the menu closes.
+- [#4497](https://github.com/buefy/buefy/pull/4497) Fix `BDropdown` not opening with Enter or Space when its trigger isn't a button.
+
 ## [3.3.1](https://github.com/buefy/buefy/compare/v3.3.0...v3.3.1)
 
 ### Fixes
