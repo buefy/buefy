@@ -10590,6 +10590,7 @@ onContextMenu(e: {
 preventDefault: Event["preventDefault"];
 }): void;
 onFocus(): void;
+cancelClose(): void;
 open(): void;
 close(): void;
 clickedOutside(event: MouseEvent): void;
