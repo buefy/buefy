@@ -155,8 +155,10 @@ describe('files', () => {
 
     it('has types', () => {
         const tsc = require.resolve('typescript/bin/tsc')
+        // `--types` leaves out the other `@types` packages of the bundlers, whose newest
+        // versions may not work with this TypeScript. The option can't be empty.
         const options =
-            '--noEmit --strict --target es2022 --module esnext --moduleResolution bundler'
+            '--noEmit --strict --types estree --target es2022 --module esnext --moduleResolution bundler'
         try {
             execFileSync(process.execPath, [tsc, ...options.split(' '), 'src/types.ts'], {
                 cwd: root,
