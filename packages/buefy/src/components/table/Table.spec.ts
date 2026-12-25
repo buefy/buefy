@@ -831,6 +831,36 @@ describe('BTable', () => {
             expect(ariaSorts(wrapper)).toEqual(['none'])
         })
 
+        it('selects rows with the arrow keys from a header or a chevron', async () => {
+            const wrapper = mountTable({ focusable: true, detailed: true, detailKey: 'id' })
+            const selected = () => wrapper.emitted('update:selected')?.length ?? 0
+            await wrapper.get('th[tabindex]').trigger('keydown', { key: 'ArrowDown' })
+            expect(selected()).toBe(1)
+            await wrapper.get('.chevron-cell a').trigger('keydown', { key: 'ArrowDown' })
+            expect(selected()).toBe(2)
+            // the arrow keys scroll the page when the table isn't focusable
+            await wrapper.setProps({ focusable: false })
+            await wrapper.get('th[tabindex]').trigger('keydown', { key: 'ArrowDown' })
+            expect(selected()).toBe(2)
+        })
+
+        it('leaves the arrow keys of inputs and nested tables alone', async () => {
+            const wrapper = mount({
+                components: { BTable, BTableColumn },
+                data: () => ({ data, selected: null }),
+                template: `<b-table v-model:selected="selected" :data="data" focusable>
+                    <b-table-column field="name" sortable>
+                        <template #header><input></template>
+                        <template #default><table class="nested"><tr><th /></tr></table></template>
+                    </b-table-column>
+                </b-table>`,
+            })
+            await wrapper.vm.$nextTick()
+            await wrapper.get('th input').trigger('keydown', { key: 'ArrowDown' })
+            await wrapper.get('.nested th').trigger('keydown', { key: 'ArrowDown' })
+            expect(wrapper.vm.selected).toBeNull()
+        })
+
         it('opens and closes the details of a row with Enter and Space', async () => {
             const wrapper = mountTable({ detailed: true, detailKey: 'id' })
             const control = wrapper.get('.chevron-cell a')

@@ -83,7 +83,9 @@
             </p>
             <p>
                 Sortable headers also work with the keyboard: move to one with <kbd>Tab</kbd>, and
-                press <kbd>Enter</kbd> or <kbd>Space</kbd>. Screen readers announce the order.
+                press <kbd>Enter</kbd> or <kbd>Space</kbd>. Screen readers announce the order. To
+                take a header out of the tab order, return <code>{ tabindex: -1 }</code> from its
+                <code>th-attrs</code>.
             </p>
             <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable

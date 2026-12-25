@@ -47,8 +47,8 @@
                 class="table"
                 :class="tableClasses"
                 :tabindex="!focusable ? undefined : 0"
-                @keydown.self.prevent.up="pressedArrow(-1)"
-                @keydown.self.prevent.down="pressedArrow(1)">
+                @keydown.up="onArrowKey($event, -1)"
+                @keydown.down="onArrowKey($event, 1)">
                 <caption v-show="showCaption" v-if="caption">
                     {{
                         caption
@@ -766,6 +766,19 @@ export default defineComponent({
         /*
          * Table arrow keys listener, change selection.
          */
+        onArrowKey(event: KeyboardEvent, pos: number) {
+            const table = event.currentTarget
+            const target = event.target as HTMLElement
+            // a click on a header or a chevron moves the focus there, instead of to the table
+            const isControl =
+                this.focusable &&
+                target.matches('th, .chevron-cell > a') &&
+                target.closest('table') === table
+            if (target !== table && !isControl) return
+            event.preventDefault()
+            this.pressedArrow(pos)
+        },
+
         pressedArrow(pos: number) {
             if (!this.visibleData.length) return
 
