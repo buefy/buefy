@@ -429,6 +429,34 @@ describe('BTimepicker choosing a time', () => {
         })
 
         it.each([
+            ['24', '10:30', at(10, 30)],
+            ['24', '00:20', at(0, 20)],
+            ['12', '9:30 PM', at(21, 30)],
+            ['12', '12:05 AM', at(0, 5)],
+        ])(
+            'with the %s hour format and seconds parses %s without seconds',
+            async (hourFormat, text, expected) => {
+                const wrapper = mountPicker({ editable: true, enableSeconds: true, hourFormat })
+
+                await type(wrapper, text)
+
+                expect(lastValue(wrapper)).toEqual(expected)
+            },
+        )
+
+        it('with seconds clears the value for incomplete seconds', async () => {
+            const wrapper = mountPicker({
+                editable: true,
+                enableSeconds: true,
+                modelValue: at(8, 9),
+            })
+
+            await type(wrapper, '10:30:')
+
+            expect(lastValue(wrapper)).toBeNull()
+        })
+
+        it.each([
             ['24', 'nonsense'],
             ['24', '25:00'],
             ['24', '10:75'],

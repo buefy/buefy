@@ -98,7 +98,7 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)
         const minutes = parseInt(time[1], 10)
-        const seconds = vm.enableSeconds ? parseInt(time[2], 10) : 0
+        const seconds = vm.enableSeconds && time.length > 2 ? parseInt(time[2], 10) : 0
         if (
             isNaN(hours) ||
             hours < 0 ||
