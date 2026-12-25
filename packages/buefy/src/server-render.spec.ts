@@ -102,6 +102,7 @@ describe('on a server', () => {
 
     afterEach(() => {
         vi.restoreAllMocks()
+        vi.useRealTimers()
     })
 
     it('has a template for every exported component', () => {
@@ -112,15 +113,18 @@ describe('on a server', () => {
     it.each(Object.keys(templates))('renders %s', async (name) => {
         expect(typeof window).toBe('undefined')
         const html = await render(templates[name])
-        const content = html.replace(/<!--.*?-->/g, '')
-        expect(content === '').toBe(openedOnMount.includes(name))
+        expect(/<[a-z]/.test(html)).toBe(!openedOnMount.includes(name))
         expect(logged.mock.calls).toEqual([])
     })
 
     describe.each(Object.keys(templates))('%s', (name) => {
         // fix #4517, then remove this exception
         it('is the same for each request', { fails: name === 'BColorpicker' }, async () => {
-            expect(await render(templates[name])).toBe(await render(templates[name]))
+            vi.useFakeTimers({ toFake: ['Date'] })
+            const html = await render(templates[name])
+            // a later request, to notice ids made from the time
+            vi.setSystemTime(Date.now() + 1000)
+            expect(await render(templates[name])).toBe(html)
         })
     })
 })
