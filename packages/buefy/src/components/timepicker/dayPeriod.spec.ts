@@ -118,6 +118,11 @@ describe('AM and PM with the 24 hour format', () => {
             ['es', '9:30 p. m.', at(21, 30)],
             ['sv', '9:30 em', at(21, 30)],
             ['ja', '午後9:30', at(21, 30)],
+            ['ja', '午前12:30', at(0, 30)],
+            ['zh', 'AM 12:30', at(0, 30)],
+            // the German word for "on"
+            ['de', 'am 12:30', at(12, 30)],
+            ['de', 'PM 9:30', at(21, 30)],
             // a part of another text
             ['de', 'am Abend 12:30', at(12, 30)],
             ['en-GB', '12:30 amber', at(12, 30)],

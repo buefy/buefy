@@ -23,7 +23,8 @@ export function findDayPeriod(text: string, amString: string, pmString: string):
 /*
  * Takes AM or PM out of a text in a format without them. Unlike in `findDayPeriod`, they
  * have to be all of the text before, between or after the numbers, because they can also be
- * a part of another word.
+ * a part of another word. AM before the time only counts in languages that write it there,
+ * because "am" is a word in some others, such as German.
  *
  * @internal
  */
@@ -32,16 +33,19 @@ export function takeDayPeriod(
     locale: string | string[] | undefined,
 ): { dayPeriod: DayPeriod | null; rest: string } {
     const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true })
+    const getParts = (hour: number) => format.formatToParts(new Date(2020, 0, 1, hour))
     const getName = (hour: number, name: DayPeriod) =>
-        format.formatToParts(new Date(2020, 0, 1, hour)).find(({ type }) => type === 'dayPeriod')
-            ?.value ?? name
+        getParts(hour).find(({ type }) => type === 'dayPeriod')?.value ?? name
+    const types = getParts(10).map(({ type }) => type)
+    const isFirst = types.indexOf('dayPeriod') < types.indexOf('hour')
     const am = ['AM', getName(10, 'AM')].map(simplify)
     const pm = ['PM', getName(20, 'PM')].map(simplify)
     // the numbers are included, at the odd indexes
     const words = text.split(/(\p{Nd}+)/u)
     for (let i = 0; i < words.length; i += 2) {
         const word = simplify(words[i]).replace(/,/g, '')
-        const dayPeriod = pm.includes(word) ? 'PM' : am.includes(word) ? 'AM' : null
+        const isAm = am.includes(word) && (i > 0 || isFirst)
+        const dayPeriod = pm.includes(word) ? 'PM' : isAm ? 'AM' : null
         if (dayPeriod) {
             words[i] = ' '
             return { dayPeriod, rest: words.join('') }
