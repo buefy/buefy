@@ -119,3 +119,43 @@ it('opens a dropdown in the body below its trigger', async () => {
     await item.click()
     await expect.element(item).not.toBeVisible()
 })
+
+it.each([
+    'control',
+    'box',
+    'navbar',
+    'navbar-item',
+    'section',
+    'has-text-centered',
+    'buttons is-right',
+    'level',
+    'p-4 mt-5',
+    'is-relative',
+    'is-clipped',
+])('copies the classes of the parent without their layout: %s', async (classes) => {
+    mount(
+        `<div style="padding: 200px 100px 500px">
+            <div class="${classes}">
+                <b-dropdown append-to-body append-to-body-copy-parent :mobile-modal="false">
+                    <template #trigger><button class="button">Menu</button></template>
+                    <b-dropdown-item>Item</b-dropdown-item>
+                </b-dropdown>
+            </div>
+        </div>`,
+    )
+    const item = page.getByText('Item')
+    const menu = item.element().closest('.dropdown-menu')!
+    const root = menu.parentElement!.parentElement!
+    expect(root.className).toBe(classes)
+    expect(root.getBoundingClientRect().height).toBe(0)
+
+    const trigger = page.getByText('Menu')
+    await trigger.click()
+    await expect.element(item).toBeVisible()
+    const expected = trigger.element().parentElement!.getBoundingClientRect()
+    const { left, top } = menu.getBoundingClientRect()
+    expect(left).toBeCloseTo(expected.left, 0)
+    expect(top).toBeCloseTo(expected.bottom, 0)
+    await item.click()
+    await expect.element(item).not.toBeVisible()
+})

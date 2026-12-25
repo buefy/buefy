@@ -4090,6 +4090,7 @@ toggle(): void;
 startAutoPosition(): void;
 stopAutoPosition(): void;
 chooseSide(): void;
+resetBodyLayout(): void;
 updateAppendToBody(): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 'active-change': (_isActive: boolean) => true;
