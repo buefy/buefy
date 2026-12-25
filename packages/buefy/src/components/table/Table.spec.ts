@@ -1227,6 +1227,17 @@ describe('BTable touch listeners', () => {
             expect(names(table)).toEqual(['b', 'a', 'c'])
         })
 
+        it('should filter after the sorting is reset', async () => {
+            const data = ['ab', 'b', 'aa'].map((name) => ({ name }))
+            const table = await mountSorted(data, [nameColumn], [0])
+            table.vm.resetMultiSorting()
+            await table.find('thead input').setValue('a')
+            expect(names(table)).toEqual(['ab', 'aa'])
+
+            await table.find('thead input').setValue('')
+            expect(names(table)).toEqual(['ab', 'b', 'aa'])
+        })
+
         it('should stay sorted when the data changes', async () => {
             const table = await mountSorted([{ name: 'b' }, { name: 'a' }], [nameColumn], [0])
             await table.setProps({ data: [{ name: 'c' }, { name: 'b' }, { name: 'a' }] })
