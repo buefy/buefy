@@ -479,7 +479,7 @@ An Input that lets a user specify a color
 | v-model | Object (Color) | — | — | Binding value |
 | representation | String | `triangle`, `square` | `"triangle"` | Representation of Saturation & Lightness values |
 | alpha | Boolean | — | `false` | Allow color with transparency |
-| color-formatter | Function | — | `(color) => color.toString('hex')` | Function to format color to a string for display in the button |
+| color-formatter | Function | — | `(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')` | Function to format color to a string for display in the button |
 | color-parser | Function | — | `(color) => Color.parse(color)` | Function to parse value to a color |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
