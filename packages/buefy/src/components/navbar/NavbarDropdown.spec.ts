@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbarDropdown from '@components/navbar/NavbarDropdown.vue'
+import BNavbarItem from '@components/navbar/NavbarItem.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof BNavbarDropdown>>
 
@@ -33,6 +34,52 @@ describe('BNavbarDropdown', () => {
 
         wrapper.vm.closeMenu()
         expect(wrapper.vm.newActive).toBeFalsy()
+    })
+
+    describe('without close-on-click', () => {
+        const mountMenu = (props = {}) =>
+            mount(
+                {
+                    components: { BNavbarDropdown, BNavbarItem },
+                    data: () => ({ props }),
+                    template: `
+                        <b-navbar-dropdown label="Info" :close-on-click="false" v-bind="props">
+                            <b-navbar-item href="#">About</b-navbar-item>
+                        </b-navbar-dropdown>`,
+                },
+                { attachTo: document.body },
+            )
+
+        it('stays closed when clicking elsewhere on the page', async () => {
+            const wrapper = mountMenu()
+
+            document.body.click()
+            await wrapper.vm.$nextTick()
+
+            expect(wrapper.classes()).not.toContain('is-active')
+            expect(wrapper.findComponent(BNavbarDropdown).emitted('active-change')).toBeUndefined()
+            wrapper.unmount()
+        })
+
+        it('stays open when clicking an item', async () => {
+            const wrapper = mountMenu()
+
+            await wrapper.find('.navbar-link').trigger('click')
+            await wrapper.find('.navbar-dropdown .navbar-item').trigger('click')
+
+            expect(wrapper.classes()).toContain('is-active')
+            wrapper.unmount()
+        })
+
+        it('is not pinned open by clicking an item of a hoverable menu', async () => {
+            const wrapper = mountMenu({ hoverable: true })
+
+            await wrapper.find('.navbar-dropdown .navbar-item').trigger('click')
+
+            expect(wrapper.classes()).toContain('is-hoverable')
+            expect(wrapper.classes()).not.toContain('is-active')
+            wrapper.unmount()
+        })
     })
 
     describe('with fallthrough attributes', () => {
