@@ -141,11 +141,13 @@ const Rate = defineComponent({
             if (this.disabled || event.ctrlKey || event.altKey || event.metaKey) return
             const more = Math.min(Math.floor(this.newValue) + 1, this.max)
             const less = Math.max(Math.ceil(this.newValue) - 1, 1)
+            // the `rtl` prop only moves the text; the page decides the order of the stars
+            const reversed = getComputedStyle(this.$el).direction === 'rtl'
             const values: Record<string, number> = {
                 ArrowUp: more,
                 ArrowDown: less,
-                ArrowRight: this.rtl ? less : more,
-                ArrowLeft: this.rtl ? more : less,
+                ArrowRight: reversed ? less : more,
+                ArrowLeft: reversed ? more : less,
                 Home: 1,
                 End: this.max,
             }

@@ -118,10 +118,18 @@ describe('BRate', () => {
             expect(wrapper.findAll('.set-on')).toHaveLength(4)
         })
 
-        it('swaps left and right with rtl', async () => {
-            expect(
-                await press({ modelValue: 3, rtl: true }, 'ArrowLeft', 'ArrowRight', 'ArrowUp'),
-            ).toEqual([4, 3, 4])
+        it('follows the order of the stars, not the rtl prop', async () => {
+            expect(await press({ modelValue: 3, rtl: true }, 'ArrowRight')).toEqual([4])
+
+            const rate = shallowMount(BRate, {
+                props: { modelValue: 3 },
+                attrs: { style: 'direction: rtl' },
+                attachTo: document.body,
+            })
+            await rate.trigger('keydown', { key: 'ArrowLeft' })
+            await rate.trigger('keydown', { key: 'ArrowRight' })
+            expect(rate.emitted('update:modelValue')).toEqual([[4], [3]])
+            rate.unmount()
         })
 
         it('does nothing when it is disabled', async () => {
