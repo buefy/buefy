@@ -24,8 +24,6 @@ export const mount = <T extends object>(template: string, data = {} as T): T => 
     onTestFinished(() => {
         app.unmount()
         host.remove()
-        // a dialog stays when its parent is removed
-        document.querySelectorAll('body > .dialog').forEach((el) => el.remove())
     })
     return state
 }
