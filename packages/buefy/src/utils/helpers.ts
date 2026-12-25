@@ -257,7 +257,9 @@ export interface MultiColumnSortPriority<T> {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function compareValues(a: any, b: any, isAsc: boolean): number {
     const direction = isAsc ? 1 : -1
-    if (isNil(a) || isNil(b)) return direction * (+isNil(a) - +isNil(b))
+    // `NaN` is neither less nor greater than a number, which would mix up the others
+    const isMissing = (value: unknown) => isNil(value) || Number.isNaN(value)
+    if (isMissing(a) || isMissing(b)) return direction * (+isMissing(a) - +isMissing(b))
     if (typeof a === 'string') a = a.toUpperCase()
     if (typeof b === 'string') b = b.toUpperCase()
     return a > b ? direction : a < b ? -direction : 0

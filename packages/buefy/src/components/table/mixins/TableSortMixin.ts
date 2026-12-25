@@ -114,9 +114,11 @@ export default defineComponent({
             this.sortMultipleDataLocal = []
             this.currentSortColumn = BLANK_COLUMN
             const host = this as unknown as TableSortMixinHost
-            host.newData = host.backendFiltering
+            const rows = host.backendFiltering
                 ? host.data
                 : host.data.filter((row) => host.isRowFiltered(row))
+            // without a filter, rows added to `data` later have to show up
+            host.newData = rows.length === host.data.length ? host.data : rows
         },
 
         /*

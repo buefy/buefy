@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { toRaw } from 'vue'
+import { reactive, toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
@@ -1102,6 +1102,24 @@ describe('BTable touch listeners', () => {
             })
             await one.vm.$nextTick()
             expect(names(one)).toEqual(expected)
+        })
+
+        it.each([
+            [1, [1, 2, 3, NaN, NaN]],
+            [2, [NaN, NaN, 3, 2, 1]],
+        ])('should treat NaN as missing after %i clicks', async (clicks, expected) => {
+            const data = [3, NaN, 1, NaN, 2].map((name) => ({ name }))
+            const table = await mountSorted(data, [nameColumn], Array(clicks).fill(0))
+            expect(names(table)).toEqual(expected)
+        })
+
+        it('should show rows added after the sorting is reset', async () => {
+            const data = reactive([{ name: 'b' }, { name: 'a' }])
+            const table = await mountSorted(data, [nameColumn], [0])
+            table.vm.resetMultiSorting()
+            data.push({ name: 'c' })
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['b', 'a', 'c'])
         })
 
         it('should stay sorted when the data changes', async () => {
