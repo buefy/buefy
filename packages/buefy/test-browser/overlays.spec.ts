@@ -65,7 +65,8 @@ it('opens a dropdown with a click, and closes it with a click outside', async ()
 it('shows a toast on top of the page, and removes it', async () => {
     const state = mount(`<b-button @click="$buefy.toast.open(state)">Save</b-button>`, {
         message: 'Saved',
-        duration: 300,
+        // long enough for a slow machine to see it
+        duration: 2000,
     })
     await page.getByText('Save', { exact: true }).click()
     const toast = page.getByText(state.message)
