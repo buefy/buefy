@@ -110,7 +110,11 @@ describe('TableDragMixin', () => {
 
     it('handleTouchStart only arms row-dragging for the tapped row', async () => {
         const row = { id: 1 }
-        wrapper.vm.handleTouchStart({ preventDefault: vi.fn() } as unknown as TouchEvent, row)
+        const touchstart = {
+            preventDefault: vi.fn(),
+            changedTouches: [makeTouch()],
+        } as unknown as TouchEvent
+        wrapper.vm.handleTouchStart(touchstart, row)
         expect(wrapper.vm.mayBeTouchDragging).toBe(false) // row was never "tapped"
 
         await wrapper.setData({ _selectedRow: row })
@@ -119,7 +123,7 @@ describe('TableDragMixin', () => {
         // against the row it's passed (mirrors how `row` and `_selectedRow`
         // are always read from the same reactive source in production).
         const storedRow = wrapper.vm.$data._selectedRow
-        wrapper.vm.handleTouchStart({ preventDefault: vi.fn() } as unknown as TouchEvent, storedRow)
+        wrapper.vm.handleTouchStart(touchstart, storedRow)
         expect(wrapper.vm.mayBeTouchDragging).toBe(true)
     })
 
@@ -188,6 +192,157 @@ describe('TableDragMixin', () => {
 
             expect(dropTargetListener).toHaveBeenCalled()
             expect(wrapper.vm.$data._selectedRow).toEqual(row) // unaffected for column drags
+        })
+    })
+
+    // #4700
+    describe('end of a touch drag', () => {
+        const originalElementFromPoint = document.elementFromPoint
+        let source: HTMLElement
+        let other: HTMLElement
+        let events: DragEvent[]
+
+        const first = makeTouch({ identifier: 1, clientX: 10, clientY: 20 })
+        const moved = makeTouch({ identifier: 1, clientX: 30, clientY: 40 })
+        const second = makeTouch({ identifier: 2, clientX: 500, clientY: 600 })
+
+        /** A touch event of the source cell, with the fingers that changed and that are down. */
+        const touchEvent = (changed: Touch[], down: Touch[] = changed) =>
+            ({
+                target: source,
+                changedTouches: changed,
+                touches: down,
+                preventDefault: vi.fn(),
+            }) as unknown as TouchEvent
+
+        const summary = () =>
+            events.map((event) => [event.type, event.clientX, event.clientY] as const)
+
+        const kinds = [
+            {
+                kind: 'row',
+                start: (event: TouchEvent) =>
+                    wrapper.vm.handleTouchStart(event, wrapper.vm.$data._selectedRow as object),
+                move: (event: TouchEvent) => wrapper.vm.handleTouchMove(event),
+                end: (event: TouchEvent) => wrapper.vm.handleTouchEnd(event),
+                cancel: (event: TouchEvent) => wrapper.vm.handleTouchCancel(event),
+                flag: 'isDraggingRow',
+            },
+            {
+                kind: 'column',
+                start: (event: TouchEvent) => wrapper.vm.handleColumnTouchStart(event),
+                move: (event: TouchEvent) => wrapper.vm.handleColumnTouchMove(event),
+                end: (event: TouchEvent) => wrapper.vm.handleColumnTouchEnd(event),
+                cancel: (event: TouchEvent) => wrapper.vm.handleColumnTouchCancel(event),
+                flag: 'isDraggingColumn',
+            },
+        ]
+
+        beforeEach(async () => {
+            source = document.createElement('td')
+            other = document.createElement('td')
+            document.body.append(source, other)
+            document.elementFromPoint = vi.fn().mockReturnValue(other)
+            events = []
+            for (const element of [source, other]) {
+                for (const type of ['dragstart', 'dragleave', 'dragover', 'drop', 'dragend']) {
+                    element.addEventListener(type, (event) => events.push(event as DragEvent))
+                }
+            }
+            await wrapper.setData({ _selectedRow: { id: 1 } })
+        })
+
+        afterEach(() => {
+            document.elementFromPoint = originalElementFromPoint
+            source.remove()
+            other.remove()
+        })
+
+        describe.each(kinds)('of a $kind', ({ start, move, end, cancel, flag }) => {
+            // the table sets the flag when it gets `dragstart`
+            const startDrag = () => {
+                start(touchEvent([first]))
+                move(touchEvent([first]))
+                wrapper.vm.$data[flag as 'isDraggingRow'] = true
+                events = []
+            }
+
+            it('sends dragleave and dragend, but no drop, on touchcancel', () => {
+                startDrag()
+
+                cancel(touchEvent([moved], []))
+
+                expect(summary()).toEqual([
+                    ['dragleave', 30, 40],
+                    ['dragend', 30, 40],
+                ])
+                expect(wrapper.vm.mayBeTouchDragging).toBe(false)
+                expect(wrapper.vm.touchDragoverTarget).toBeNull()
+            })
+
+            it('forgets the element under the finger on touchend', () => {
+                startDrag()
+
+                end(touchEvent([first], []))
+
+                expect(wrapper.vm.touchDragoverTarget).toBeNull()
+            })
+
+            it('is not moved or ended by another finger', () => {
+                startDrag()
+
+                start(touchEvent([second], [first, second]))
+                move(touchEvent([second], [first, second]))
+                end(touchEvent([second], [first]))
+                cancel(touchEvent([second], [first]))
+
+                expect(events).toEqual([])
+                expect(wrapper.vm.mayBeTouchDragging).toBe(true)
+                expect(wrapper.vm.touchDragId).toBe(1)
+            })
+
+            it('has the position of the lifted finger while another one stays', () => {
+                startDrag()
+
+                end(touchEvent([moved], [second]))
+
+                expect(summary()).toEqual([
+                    ['drop', 30, 40],
+                    ['dragend', 30, 40],
+                ])
+            })
+
+            it('follows its own finger when another one is listed first', () => {
+                start(touchEvent([first], [second, first]))
+
+                move(touchEvent([moved], [second, moved]))
+
+                expect(summary()).toEqual([
+                    ['dragstart', 30, 40],
+                    ['dragover', 30, 40],
+                ])
+                expect(document.elementFromPoint).toHaveBeenLastCalledWith(30, 40)
+            })
+
+            it('gives way to a new finger if it was lost without an end', () => {
+                startDrag()
+
+                start(touchEvent([second]))
+
+                expect(wrapper.vm.touchDragId).toBe(2)
+            })
+        })
+
+        it('forgets the element under the finger when the table is unmounted', () => {
+            const freshWrapper = mount(HostComponent, { props: { draggableColumn: true } })
+            freshWrapper.vm.handleColumnTouchStart(touchEvent([first]))
+            freshWrapper.vm.handleColumnTouchMove(touchEvent([first]))
+            expect(freshWrapper.vm.touchDragoverTarget).toBe(other)
+            const { vm } = freshWrapper
+
+            freshWrapper.unmount()
+
+            expect(vm.touchDragoverTarget).toBeNull()
         })
     })
 
