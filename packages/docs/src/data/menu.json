@@ -6,6 +6,7 @@
             "categoryColor": "primary",
             "pages": [
                 "documentation/start",
+                "documentation/migration",
                 {
                     "category": "Customization",
                     "pages": [
