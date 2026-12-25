@@ -142,7 +142,7 @@ export default [
             {
                 name: '<code>trigger</code>',
                 description:
-                    'Trigger content for the dropdown. <code>active</code> stays <code>false</code> while the dropdown is only open because of <code>hoverable</code>',
+                    'Trigger content for the dropdown. <code>active</code> stays <code>false</code> while the dropdown is only open because of the <code>hover</code> trigger',
                 props: '<code>active: Boolean</code>',
             },
         ],

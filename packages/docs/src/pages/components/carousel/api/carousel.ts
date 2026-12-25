@@ -291,8 +291,9 @@ export default [
         events: [
             {
                 name: '<code>click</code>',
-                description: 'Native click on the item',
-                parameters: '<code>event: MouseEvent</code>',
+                description:
+                    'Click on the item. A press on something draggable, such as an image, can also call the listener without an event',
+                parameters: '<code>event: MouseEvent | undefined</code>',
             },
         ],
     },

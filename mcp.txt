@@ -259,7 +259,7 @@ A Slideshow for cycling images in confined spaces
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| click | `event: MouseEvent` | Native click on the item |
+| click | `event: MouseEvent \| undefined` | Click on the item. A press on something draggable, such as an image, can also call the listener without an event |
 
 #### BCarouselList
 
@@ -780,7 +780,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | Slot | Props | Description |
 |---|---|---|
 | default | — | Items of the dropdown |
-| trigger | `active: Boolean` | Trigger content for the dropdown. `active` stays `false` while the dropdown is only open because of `hoverable` |
+| trigger | `active: Boolean` | Trigger content for the dropdown. `active` stays `false` while the dropdown is only open because of the `hover` trigger |
 
 #### Methods
 | Method | Parameters | Return | Description |
