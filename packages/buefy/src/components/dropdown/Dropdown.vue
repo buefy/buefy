@@ -499,6 +499,32 @@ export default defineComponent({
             if (this.appendToBody) this.updateAppendToBody()
         },
 
+        /*
+         * The classes of the parent are copied for its colors and so on. Their
+         * layout would move the menu and cover the top of the page. Bulma's
+         * helpers are important, so this has to be too.
+         */
+        resetBodyLayout() {
+            const root = this.$data._bodyEl as HTMLElement
+            const layout = {
+                position: 'absolute',
+                'min-height': '0',
+                margin: '0',
+                padding: '0',
+                border: '0',
+                overflow: 'visible',
+                'box-shadow': 'none',
+            }
+            Object.entries(layout).forEach(([name, value]) => {
+                root.style.setProperty(name, value, 'important')
+            })
+            // not aligned by the parent, like a centered text
+            Object.assign((root.children[0] as HTMLElement).style, {
+                position: 'absolute',
+                top: '0px',
+                left: '0px',
+            })
+        },
         updateAppendToBody() {
             // _bodyEl does not exist before mounted() or after beforeUnmount()
             const bodyEl = this.$data._bodyEl
@@ -538,6 +564,7 @@ export default defineComponent({
                     ;(parentNode as Element).classList.forEach((item) => {
                         parent.classList.add(item)
                     })
+                    this.resetBodyLayout()
                 }
                 const rect = trigger.getBoundingClientRect()
                 let top = rect.top + window.scrollY
