@@ -95,6 +95,7 @@ import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import config from '../../utils/config'
 import { findStatusColor, removeElement } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
 type BButtonInstance = InstanceType<typeof BButton>
@@ -285,6 +286,8 @@ const Dialog = defineComponent({
         // Insert the Dialog component in the element container
         if (typeof window !== 'undefined') {
             this.$nextTick(() => {
+                // rendered and removed in the same flush
+                if (isUnmounting(this)) return
                 const container = document.querySelector(this.container) || document.body
                 container.appendChild(this.$el)
             })
@@ -295,7 +298,7 @@ const Dialog = defineComponent({
 
         this.$nextTick(() => {
             // already closed (e.g. close() right after open()): the buttons are gone (#4416)
-            if (!this.isActive) return
+            if (!this.isActive || isUnmounting(this)) return
             // Handle which element receives focus
             if (this.hasInput) {
                 ;(this.$refs.input as HTMLInputElement).focus()
@@ -305,6 +308,14 @@ const Dialog = defineComponent({
                 ;(this.$refs.confirmButton as BButtonInstance).$el.focus()
             }
         })
+    },
+    beforeUnmount() {
+        markUnmounting(this)
+    },
+    unmounted() {
+        // Vue only removes the top element of what it unmounts, and this one is
+        // no longer inside of it
+        removeElement(this.$el)
     },
 })
 
