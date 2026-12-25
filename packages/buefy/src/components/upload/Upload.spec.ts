@@ -55,6 +55,37 @@ describe('BUpload', () => {
         })
     })
 
+    describe('accept', () => {
+        const file = (name: string, type = '') => new File(['a'], name, { type })
+        const svg = file('a.svg', 'image/svg+xml')
+        const png = file('a.PNG', 'image/png')
+        const csv = file('a.csv', 'text/csv')
+
+        it.each([
+            ['image/svg+xml', svg, true],
+            ['image/svg+xml', png, false],
+            ['image/*', svg, true],
+            ['image/*', csv, false],
+            ['IMAGE/PNG', png, true],
+            ['.png', png, true],
+            ['.jpg, .csv', csv, true],
+            ['image/png,.csv', csv, true],
+            ['*/*', csv, true],
+            ['*', csv, true],
+            ['image/png', file('a.png'), false],
+            // not valid, but it always worked
+            ['image', png, true],
+        ])('%s: case %#', async (accept, dropped, isAccepted) => {
+            const wrapper = shallowMount(BUpload, { props: { dragDrop: true, accept } })
+            const dataTransfer = { files: [dropped] }
+            await wrapper.get('.upload-draggable').trigger('drop', { dataTransfer })
+            expect(wrapper.emitted('update:modelValue')).toEqual(
+                isAccepted ? [[dropped]] : undefined,
+            )
+            expect(wrapper.emitted('invalid')).toEqual(isAccepted ? undefined : [[]])
+        })
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',
