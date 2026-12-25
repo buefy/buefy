@@ -156,7 +156,7 @@ describe('files', () => {
     it('has types', () => {
         const tsc = require.resolve('typescript/bin/tsc')
         const options =
-            '--noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler'
+            '--noEmit --strict --target es2022 --module esnext --moduleResolution bundler'
         try {
             execFileSync(process.execPath, [tsc, ...options.split(' '), 'src/types.ts'], {
                 cwd: root,

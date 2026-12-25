@@ -13,7 +13,8 @@ import type { ModalProgrammatic } from '../components/modal'
 import type { NotificationProgrammatic } from '../components/notification'
 import type { SnackbarProgrammatic } from '../components/snackbar'
 import type { ToastProgrammatic } from '../components/toast'
-import ConfigComponent from './ConfigComponent'
+// The imports are removed too, so names have to be the same as in `index.ts`.
+import type ConfigProgrammatic from './ConfigComponent'
 
 // Augments the global property with `$buefy`.
 // https://vuejs.org/guide/typescript/options-api.html#augmenting-global-properties
@@ -22,7 +23,7 @@ declare module 'vue' {
     interface ComponentCustomProperties {
         /* Global Buefy API. */
         $buefy: {
-            config: typeof ConfigComponent
+            config: typeof ConfigProgrammatic
             /**
              * @deprecated No longer used. Message and notification progress intervals
              * are tracked per component instance (#4399).
