@@ -1110,6 +1110,24 @@ describe('BTable touch listeners', () => {
             expect(names(table)).toEqual(['a', 'b', 'c'])
         })
 
+        it('should stay sorted by one column without the key for several', async () => {
+            const table = mount(BTable, {
+                props: {
+                    data: [{ name: 'b' }, { name: 'a' }],
+                    columns: [nameColumn] as ITableColumn[],
+                    sortMultiple: true,
+                    sortMultipleKey: 'shiftKey',
+                    paginated: true,
+                },
+            })
+            await table.findAll('th')[0].trigger('click')
+            expect(names(table)).toEqual(['a', 'b'])
+
+            await table.setProps({ data: [{ name: 'c' }, { name: 'b' }, { name: 'a' }] })
+            expect(names(table)).toEqual(['a', 'b', 'c'])
+            expect(table.vm.newDataTotal).toBe(3)
+        })
+
         it('should stay sorted and filtered', async () => {
             const data = ['ab', 'b', 'aa'].map((name) => ({ name }))
             const table = await mountSorted(data, [nameColumn], [0])

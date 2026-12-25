@@ -183,7 +183,7 @@ export default defineComponent({
                 // if the correct key combination isnt pressed, sort like usual
                 !this.backendSorting &&
                 this.sortMultiple &&
-                ((this.sortMultipleKey && event![this.sortMultipleKey]) || !this.sortMultipleKey)
+                (!this.sortMultipleKey || event?.[this.sortMultipleKey])
             ) {
                 if (updatingData) {
                     this.doSortMultiColumn()
