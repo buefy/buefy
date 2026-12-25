@@ -722,7 +722,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | auto-focus | Boolean | — | `true` | Automatically focus dialog when opened |
 | custom-class | String | — | — | Custom class to apply to the dialog |
 | custom-content-class | String, Array, Object | — | — | Custom class to apply to the dialog content |
-| aria-label | String | — | — | Accessible name of the dialog, which screen readers announce. Set `aria-role` too, because a name needs a role. |
+| aria-label | String | — | — | Accessibility label for the dialog |
 | close-button-aria-label | String | — | — | Accessibility label for the close button |
 | destroy-on-hide | Boolean | — | `true` | Destroy dialog component when hidden |
 

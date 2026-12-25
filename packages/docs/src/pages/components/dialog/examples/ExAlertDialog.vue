@@ -48,7 +48,6 @@ export default defineComponent({
                 icon: 'times-circle',
                 iconPack: 'fa',
                 ariaRole: 'alertdialog',
-                ariaLabel: 'Error',
                 ariaModal: true,
             })
         },

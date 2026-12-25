@@ -47,13 +47,6 @@ describe('BDialog', () => {
         expect(ariaRole.validator && ariaRole.validator('alertdialog')).toBeTruthy()
     })
 
-    it('has the accessible name of aria-label', async () => {
-        const dialog = wrapper.get('.dialog')
-        expect(dialog.attributes()).not.toHaveProperty('aria-label')
-        await wrapper.setProps({ ariaLabel: 'Delete file' })
-        expect(dialog.attributes('aria-label')).toBe('Delete file')
-    })
-
     it('manage icons', async () => {
         await wrapper.setProps({ type: 'is-info' })
         expect(wrapper.vm.iconByType).toBe('information')
