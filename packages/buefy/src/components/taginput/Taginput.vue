@@ -314,7 +314,8 @@ export default defineComponent({
                 // Add the tag input if it is not blank
                 // or previously added (if not allowDuplicates).
                 const add = !this.allowDuplicates ? this.tags.indexOf(tagToAdd) === -1 : true
-                if (add && this.beforeAdding(tagToAdd)) {
+                // several tags may be added at once, so `maxtags` may be reached by now
+                if (add && this.hasInput && this.beforeAdding(tagToAdd)) {
                     if (this.maxtags === 1) {
                         this.tags = [] // replace existing tag if only 1 is allowed
                     }
