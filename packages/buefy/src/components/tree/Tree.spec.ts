@@ -635,10 +635,15 @@ describe('BTree controlled props', () => {
             tree.unmount()
         })
 
-        it('should not offer to expand a node whose children are hidden', () => {
+        it('should not offer to expand a node whose children are hidden', async () => {
             const tree = mountTree({ filter: 'veg' })
             expect(labels(tree)).toEqual(['Vegetable'])
             expect(tree.get('[data-node-key="6"]').attributes('aria-expanded')).toBeUndefined()
+
+            // it would be collapsed after clearing the filter
+            await tree.get('[data-node-key="6"]').trigger('click')
+            expect(tree.emitted('node-click')).toHaveLength(1)
+            expect(tree.emitted('collapse')).toBeUndefined()
             tree.unmount()
         })
 
@@ -654,6 +659,11 @@ describe('BTree controlled props', () => {
             await flushPromises()
             await tree.setProps({ filter: 'child' })
             expect(labels(tree)).toEqual(['Parent', 'Child'])
+
+            await tree.setProps({ filter: 'parent' })
+            expect(labels(tree)).toEqual(['Parent'])
+            const parent = tree.get('[data-node-key="1"]')
+            expect(parent.attributes('aria-expanded')).toBeUndefined()
             tree.unmount()
         })
 

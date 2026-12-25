@@ -95,7 +95,6 @@ import type { BTreeProvide } from './TreeTypes'
 import {
     getLabel,
     getChildren,
-    getIsLeaf,
     getNodeKey,
     isNodeDisabled,
     computeCheckState,
@@ -165,10 +164,6 @@ export default defineComponent({
             )
         },
 
-        isLeafNode(): boolean {
-            return getIsLeaf(this.data, this.fields)
-        },
-
         isDisabled(): boolean {
             return isNodeDisabled(this.data, this.fields)
         },
@@ -208,11 +203,8 @@ export default defineComponent({
         },
 
         hasExpandToggle(): boolean {
-            if (this.isLeafNode) return false
-            // the filter may hide all children
-            if (this.ownChildren.length > 0) return this.effectiveChildren.length > 0
-            if (this.tree.lazy && !this.isLoading) return true
-            return false
+            if (this.isLoading && this.ownChildren.length === 0) return false
+            return this.tree.isExpandable(this.data)
         },
 
         labelSlotComponent(): Component | null {

@@ -273,10 +273,19 @@ export default defineComponent({
             }
         },
 
+        /*
+         * Whether a node has children to show, or may still load some. The filter
+         * may hide all of them.
+         */
         isExpandable(nodeData: TreeNodeData): boolean {
             const fields = this.resolvedFields
             if (getIsLeaf(nodeData, fields)) return false
-            return this.lazy || !!getChildren(nodeData, fields)?.length
+            const own = getChildren(nodeData, fields)
+            const children = own?.length
+                ? own
+                : this.lazy && this.lazyChildrenCache[String(getNodeKey(nodeData, fields))]
+            if (children && children.length > 0) return this.filterNodes(children).length > 0
+            return this.lazy
         },
 
         handleNodeClick(key: unknown, nodeData: TreeNodeData): void {
