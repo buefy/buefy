@@ -4048,6 +4048,7 @@ rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;
 isOpen(): boolean;
+isMenuVisible(): boolean;
 isMobileModal(): boolean;
 cancelOptions(): unknown[];
 contentStyle(): {

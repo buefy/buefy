@@ -31,11 +31,11 @@
         </transition>
         <transition :name="animation">
             <div
-                v-show="(!disabled && (isActive || isHoverable)) || inline"
+                v-show="isMenuVisible"
                 ref="dropdownMenu"
                 class="dropdown-menu"
                 :style="style"
-                :aria-hidden="!isActive"
+                :aria-hidden="!isMenuVisible"
                 v-trap-focus="trapFocus">
                 <div
                     class="dropdown-content"
@@ -210,6 +210,9 @@ export default defineComponent({
         },
         isOpen() {
             return !this.inline && !this.disabled && (this.isActive || this.isHoverable)
+        },
+        isMenuVisible() {
+            return this.isOpen || this.inline
         },
         isMobileModal() {
             return this.mobileModal && !this.inline
