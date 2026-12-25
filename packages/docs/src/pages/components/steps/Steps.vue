@@ -3,7 +3,9 @@
         <Example :component="ExSimple" :code="ExSimpleCode">
             <p>
                 With the keyboard, <kbd>Tab</kbd> reaches the steps that can be clicked and the
-                navigation buttons. <kbd>Enter</kbd> or <kbd>Space</kbd> activates them.
+                navigation buttons. <kbd>Enter</kbd> or <kbd>Space</kbd> activates them. Name the
+                buttons for screen readers with <code>aria-previous-label</code> and
+                <code>aria-next-label</code>.
             </p>
         </Example>
 

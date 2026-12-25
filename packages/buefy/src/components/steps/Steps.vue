@@ -22,7 +22,7 @@
                         :tabindex="isItemClickable(childItem) ? 0 : -1"
                         :aria-current="childItem.isActive ? 'step' : undefined"
                         @click="stepClick(childItem)"
-                        @keydown.enter.space.prevent="stepClick(childItem)">
+                        @keydown.enter.space.prevent="!$event.repeat && stepClick(childItem)">
                         <div class="step-marker">
                             <b-icon
                                 v-if="childItem.icon"
@@ -50,7 +50,9 @@
                     :aria-disabled="navigationProps.previous.disabled || undefined"
                     :tabindex="navigationProps.previous.disabled ? -1 : 0"
                     @click.prevent="navigationProps.previous.action"
-                    @keydown.enter.space.prevent="navigationProps.previous.action"
+                    @keydown.enter.space.prevent="
+                        !$event.repeat && navigationProps.previous.action()
+                    "
                     :aria-label="ariaPreviousLabel">
                     <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
                 </a>
@@ -61,7 +63,7 @@
                     :aria-disabled="navigationProps.next.disabled || undefined"
                     :tabindex="navigationProps.next.disabled ? -1 : 0"
                     @click.prevent="navigationProps.next.action"
-                    @keydown.enter.space.prevent="navigationProps.next.action"
+                    @keydown.enter.space.prevent="!$event.repeat && navigationProps.next.action()"
                     :aria-label="ariaNextLabel">
                     <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
                 </a>

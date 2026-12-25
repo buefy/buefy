@@ -178,6 +178,9 @@ describe('BSteps', () => {
 
             await next.trigger('keydown', { key })
             expect(current(steps)).toEqual(['B'])
+            // a held key moves only once, as with native buttons
+            await next.trigger('keydown', { key, repeat: true })
+            expect(current(steps)).toEqual(['B'])
             await next.trigger('keydown', { key })
             expect(current(steps)).toEqual(['C'])
             expect(next.attributes()).toMatchObject({ 'aria-disabled': 'true', tabindex: '-1' })
