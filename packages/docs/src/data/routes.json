@@ -513,13 +513,13 @@
         "menu": "extensions",
         "breadcrumb": ["/", "extensions", "extensions/veevalidate"]
     },
-    "extensions/vuebreakpointmixin": {
-        "title": "Vue Breakpoint Mixin",
-        "subtitle": "Use to watch the size of the screen based on Bulma breakpoints.",
-        "path": "/extensions/vuebreakpointmixin",
-        "githubPath": "pages/extensions/vuebreakpointmixin/VueBreakpointMixin.vue",
+    "extensions/breakpoints": {
+        "title": "Breakpoints",
+        "subtitle": "Watch the size of the screen with the breakpoints of Bulma — as a composable",
+        "path": "/extensions/breakpoints",
+        "githubPath": "pages/extensions/breakpoints/Breakpoints.vue",
         "menu": "extensions",
-        "breadcrumb": ["/", "extensions", "extensions/vuebreakpointmixin"],
+        "breadcrumb": ["/", "extensions", "extensions/breakpoints"],
         "isNew": true
     },
     "expo": {
