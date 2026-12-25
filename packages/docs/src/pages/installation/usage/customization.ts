@@ -4,7 +4,7 @@
 // them, if they are in the component (.vue) file.
 
 export const sass = `
-// Modern Sass with @use directive (Dart Sass 1.23.0+)
+// Modern Sass with @use directive (Dart Sass 1.79.0+)
 @use "bulma/sass" with (
   // Set your custom colors
   $primary: #8c67ef,
@@ -42,56 +42,18 @@ export const sass = `
 `
 
 export const sassLegacy = `
-// Legacy Sass with @import (deprecated but still supported)
-// Import Bulma's core utilities first
-@import "~bulma/sass/utilities/_all";
-
-// Set your custom variables
+// Set the variables before the imports. Don't use "~" before the names.
 $primary: #8c67ef;
-$primary-light: findLightColor($primary);
-$primary-dark: findDarkColor($primary);
-$primary-invert: findColorInvert($primary);
+$link: #8c67ef;
 
-// Custom colors
-$twitter: #4099FF;
-$twitter-invert: findColorInvert($twitter);
-
-// Typography
-$family-sans-serif: "Nunito", BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
-
-// Buefy specific variables
-$speed-slow: 150ms !default;
-$speed-slower: 250ms !default;
-
-// Setup custom colors map
-$custom-colors: (
-  "twitter": ($twitter, $twitter-invert)
-);
-
-$colors: mergeColorMaps(
-    (
-        "white": ($white, $black),
-        "black": ($black, $white),
-        "light": ($light, $light-invert),
-        "dark": ($dark, $dark-invert),
-        "primary": ($primary, $primary-invert, $primary-light, $primary-dark),
-        "link": ($link, $link-invert, $link-light, $link-dark),
-        "info": ($info, $info-invert, $info-light, $info-dark),
-        "success": ($success, $success-invert, $success-light, $success-dark),
-        "warning": ($warning, $warning-invert, $warning-light, $warning-dark),
-        "danger": ($danger, $danger-invert, $danger-light, $danger-dark),
-    ),
-    $custom-colors
-);
-
-// Import Bulma and Buefy styles
-@import "~bulma";
-@import "~buefy/src/scss/buefy";
+@import "bulma/sass";
+@import "buefy/src/scss/buefy";
 `
 
 export const importing = `
 import { createApp } from 'vue'
 import Buefy from 'buefy'
+import './main.scss' // your Sass file from step 2
 
 const app = createApp({})
 app.use(Buefy)
@@ -100,13 +62,13 @@ app.mount('#app')`
 export const packageJsonSetup = `
 {
   "devDependencies": {
-    "sass": "^1.70.0",
-    "sass-loader": "^13.3.0"
+    "sass": "^1.79.0",
+    "sass-loader": "^16.0.0"
   }
 }`
 
 export const viteConfig = `
-// vite.config.js
+// vite.config.js, only for Vite 5
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -115,7 +77,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        // Dart Sass options
         api: 'modern-compiler'
       }
     }
@@ -128,20 +89,8 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.scss$/,
-        use: [
-          'style-loader',
-          'css-loader',
-          {
-            loader: 'sass-loader',
-            options: {
-              implementation: require('sass'), // Dart Sass
-              sassOptions: {
-                fiber: false, // Removed in Dart Sass 2.0
-              },
-            },
-          },
-        ],
+        test: /\\.scss$/,
+        use: ['style-loader', 'css-loader', 'sass-loader'],
       },
     ],
   },

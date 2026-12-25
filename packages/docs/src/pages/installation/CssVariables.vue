@@ -52,19 +52,18 @@
             <div class="media-content">
                 <h3 class="subtitle">How CSS Variables Work in Buefy</h3>
                 <p class="content">
-                    Buefy uses Bulma's CSS variable system. Each component registers its own
-                    <code>--bulma-*</code> custom properties and reads them at render time. You can
-                    override any of them at three levels of specificity:
+                    Buefy uses Bulma's CSS variables. Global ones, such as
+                    <code>--bulma-primary-h</code>, are set on <code>:root</code>. Variables of a
+                    component, such as <code>--bulma-checkbox-size</code>, are often set on the
+                    component itself. Override those with a selector for the component:
                 </p>
                 <CodeView :code="preformat(howVariablesWorkExample)" lang="css" expanded />
                 <b-message type="is-success">
                     <div class="content">
                         <p>
-                            <strong>Cascade order (most → least specific):</strong>
-                            inline style &gt; scoped selector (e.g. <code>.my-form</code>) &gt;
-                            <code>:root</code> global override &gt; Buefy default. This means you
-                            can keep a global theme in <code>:root</code> while still overriding
-                            individual sections with a scoped selector.
+                            <strong>Which value wins:</strong> an inline style, then a selector like
+                            <code>.my-form .b-checkbox</code>, then <code>.b-checkbox</code>, then
+                            Buefy's own value. Load your CSS after Buefy's.
                         </p>
                     </div>
                 </b-message>
@@ -79,8 +78,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Basic Color Customization</h3>
                 <p class="content">
-                    Override Bulma's CSS variables to change the primary, secondary, and semantic
-                    colors used throughout all Buefy components:
+                    Override Bulma's CSS variables to change the primary, link and semantic colors
+                    used throughout all Buefy components:
                 </p>
                 <CodeView :code="preformat(basicExample)" lang="css" expanded />
 
@@ -93,6 +92,11 @@
                     Changing just the hue shifts the entire color family:
                 </p>
                 <CodeView :code="preformat(colorSystemExample)" lang="css" expanded />
+                <p class="content mt-4">
+                    Bulma doesn't choose a new text color when you change a color with CSS. If your
+                    primary color is dark, set <code>--bulma-primary-invert-l</code> to
+                    <code>100%</code>, so that the text on it is white.
+                </p>
 
                 <b-message type="is-info">
                     <div class="content">
@@ -156,7 +160,8 @@
             <div class="media-content">
                 <h3 class="subtitle">Dark Mode Support</h3>
                 <p class="content">
-                    Create a dark mode theme by overriding variables based on a data attribute:
+                    Change the dark theme for both ways of getting it, the
+                    <code>data-theme</code> attribute and the system setting:
                 </p>
                 <CodeView :code="preformat(darkModeExample)" lang="css" expanded />
                 <p class="content mt-4">
@@ -234,9 +239,9 @@
         <div class="content mt-6">
             <h4 class="title is-4">CSS Variables Reference</h4>
             <p>
-                All Bulma base variables that you can override. Each component also exposes its own
-                <code>--bulma-{component}-*</code> variables — see the individual component pages
-                for those details.
+                The main Bulma variables that you can override, with their values in the light
+                theme. Each component also has its own <code>--bulma-{component}-*</code>
+                variables — see the individual component pages for those details.
             </p>
         </div>
 
@@ -294,17 +299,12 @@
                 </li>
                 <li><strong>Runtime theming:</strong> Switch themes dynamically with JavaScript</li>
                 <li>
-                    <strong>Better performance:</strong> Smaller CSS bundles than full Sass
-                    recompiles
-                </li>
-                <li>
                     <strong>Easier maintenance:</strong> Centralized theme configuration in one CSS
                     block
                 </li>
                 <li><strong>Browser support:</strong> Supported in all modern browsers</li>
                 <li>
-                    <strong>Scoped overrides:</strong> Apply different themes per component, page,
-                    or section
+                    <strong>Scoped overrides:</strong> Change one component or one part of a page
                 </li>
             </ul>
 

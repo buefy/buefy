@@ -434,6 +434,13 @@
             </div>
 
             <h3 class="title is-5 mt-5">Sass variables are set with @use</h3>
+            <div class="content">
+                <p>
+                    Buefy 3 needs Dart Sass 1.79.0 or later. <code>node-sass</code> can't read
+                    <code>@use</code>. Remove it, and install Dart Sass 1:
+                </p>
+            </div>
+            <CodeView :code="sassInstall" lang="bash" expanded />
             <p class="has-text-weight-semibold mb-2">Before</p>
             <CodeView :code="preformat(sassBefore)" lang="scss" expanded />
             <p class="has-text-weight-semibold mb-2 mt-4">After</p>
@@ -512,6 +519,7 @@ import {
     programmaticBefore,
     sassAfter,
     sassBefore,
+    sassInstall,
     search,
 } from './usage/migration'
 
@@ -537,6 +545,7 @@ export default defineComponent({
             programmaticBefore,
             sassAfter,
             sassBefore,
+            sassInstall,
             search,
             renamed: [
                 {
