@@ -1,0 +1,7 @@
+/* axe measures the contrast, which is wrong halfway through a transition */
+*,
+*::before,
+*::after {
+    animation: none !important;
+    transition: none !important;
+}
