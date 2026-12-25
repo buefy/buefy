@@ -5,7 +5,8 @@ import CompatFallthroughMixin from './CompatFallthroughMixin'
 import FormElementMixin from './FormElementMixin'
 import { BDropdown } from '../components/dropdown'
 import { BInput } from '../components/input'
-import { findDayPeriod, literalToPattern, toHour24 } from './dayPeriod'
+import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayPeriod'
+import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import config from './config'
 
@@ -77,9 +78,17 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             d = vm.timeCreator()
             d.setMilliseconds(0)
         }
+        let dayPeriod: DayPeriod | null = null
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
             const parts = vm.dtf.formatToParts(d)
+            if (parts.some((part) => part.type === 'dayPeriod')) {
+                dayPeriod = findDayPeriod(timeString, vm.amString, vm.pmString)
+            } else {
+                const typed = takeDayPeriod(timeString, vm.dtf.resolvedOptions().locale)
+                dayPeriod = typed.dayPeriod
+                timeString = typed.rest
+            }
             let timeGroups: Record<string, string | number | null> = matchWithGroups(
                 timePattern(parts),
                 timeString,
@@ -106,9 +115,6 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
                 timeGroups.minute >= 0 &&
                 timeGroups.minute <= 59
             ) {
-                const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
-                    ? findDayPeriod(timeString, vm.amString, vm.pmString)
-                    : null
                 d.setHours(toHour24(timeGroups.hour, dayPeriod))
                 d.setMinutes(timeGroups.minute)
                 d.setSeconds(timeGroups.second || 0)
@@ -145,6 +151,8 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             } else if (!am && hours !== 12) {
                 hours += 12
             }
+        } else {
+            hours = toHour24(hours, dayPeriod)
         }
         d.setHours(hours)
         return new Date(d.getTime())
