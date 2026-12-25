@@ -5,6 +5,7 @@ import CompatFallthroughMixin from './CompatFallthroughMixin'
 import FormElementMixin from './FormElementMixin'
 import { BDropdown } from '../components/dropdown'
 import { BInput } from '../components/input'
+import { findDayPeriod, literalToPattern, toHour24 } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import config from './config'
 
@@ -37,10 +38,6 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
-// ignores the case, e.g. "am" is the same as "AM"
-const isDayPeriod = (text: string | null | undefined, ...names: string[]) =>
-    !!text && names.some((name) => name.toLowerCase() === text.toLowerCase())
-
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -52,14 +49,14 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         }
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
-            const formatRegex = vm.dtf
-                .formatToParts(d)
+            const parts = vm.dtf.formatToParts(d)
+            const formatRegex = parts
                 .map((part) => {
                     if (part.type === 'literal') {
-                        // some engines write a narrow no-break space before AM or PM
-                        return part.value.replace(/\s/g, '\\s?')
+                        return literalToPattern(part.value)
                     } else if (part.type === 'dayPeriod') {
-                        return `((?!=<${part.type}>)(${vm.amString}|${vm.pmString}|${AM}|${PM}|${AM.toLowerCase()}|${PM.toLowerCase()})?)`
+                        // read by findDayPeriod below
+                        return '\\D*'
                     }
                     return `((?!=<${part.type}>)\\d+)`
                 })
@@ -82,13 +79,10 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
                 timeGroups.minute >= 0 &&
                 timeGroups.minute <= 59
             ) {
-                const dayPeriod = timeGroups.dayPeriod as string | null
-                if (isDayPeriod(dayPeriod, vm.pmString, PM) && timeGroups.hour < 12) {
-                    timeGroups.hour += 12
-                } else if (isDayPeriod(dayPeriod, vm.amString, AM) && timeGroups.hour === 12) {
-                    timeGroups.hour = 0
-                }
-                d.setHours(timeGroups.hour)
+                const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
+                    ? findDayPeriod(timeString, vm.amString, vm.pmString)
+                    : null
+                d.setHours(toHour24(timeGroups.hour, dayPeriod))
                 d.setMinutes(timeGroups.minute)
                 d.setSeconds(timeGroups.second || 0)
                 return d
@@ -98,9 +92,8 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         // Fallback if formatToParts is not supported or if we were not able to parse a valid date
         let am = false
         if (vm.hourFormat === HOUR_FORMAT_12) {
-            const dateString12 = timeString.split(/\s+/)
-            timeString = dateString12[0]
-            am = isDayPeriod(dateString12[1], vm.amString, AM)
+            am = findDayPeriod(timeString, vm.amString, vm.pmString) === 'AM'
+            timeString = timeString.split(/\s+/)[0]
         }
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)

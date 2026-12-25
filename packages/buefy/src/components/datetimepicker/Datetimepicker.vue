@@ -90,6 +90,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import FormElementMixin from '../../utils/FormElementMixin'
+import { findDayPeriod, literalToPattern, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
@@ -390,11 +391,6 @@ export default defineComponent({
                 return config.defaultDatetimeParser(date)
             } else {
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
-                    const dayPeriods = [AM, PM, AM.toLowerCase(), PM.toLowerCase()]
-                    if (this.$refs.timepicker) {
-                        dayPeriods.push((this.$refs.timepicker as BTimepickerInstance).amString)
-                        dayPeriods.push((this.$refs.timepicker as BTimepickerInstance).pmString)
-                    }
                     const parts = this.dtf.formatToParts(new Date())
                     const formatRegex = parts
                         .map((part, idx) => {
@@ -402,9 +398,10 @@ export default defineComponent({
                                 if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
                                     return '[^\\d]+'
                                 }
-                                return part.value.replace(/ /g, '\\s?')
+                                return literalToPattern(part.value)
                             } else if (part.type === 'dayPeriod') {
-                                return `((?!=<${part.type}>)(${dayPeriods.join('|')})?)`
+                                // read by findDayPeriod below
+                                return '\\D*'
                             }
                             return `((?!=<${part.type}>)\\d+)`
                         })
@@ -427,11 +424,19 @@ export default defineComponent({
                         +datetimeGroups.minute >= 0 &&
                         +datetimeGroups.minute <= 59
                     ) {
+                        const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
+                        const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
+                            ? findDayPeriod(
+                                  date,
+                                  timepicker?.amString ?? AM,
+                                  timepicker?.pmString ?? PM,
+                              )
+                            : null
                         const d = new Date(
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
                             +datetimeGroups.day,
-                            +datetimeGroups.hour,
+                            toHour24(+datetimeGroups.hour, dayPeriod),
                             +datetimeGroups.minute,
                             +(datetimeGroups.second || 0),
                         )
