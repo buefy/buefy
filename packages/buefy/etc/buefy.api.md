@@ -5030,6 +5030,7 @@ newExpanded: boolean;
 ariaRoleMenu(): "menuitem" | undefined;
 }, {
 onClick(): void;
+deactivateOthers(): void;
 reset(parent: MenuItemContainer | null, menu: MenuInstance | null): void;
 getMenu(): MenuInstance | null;
 }, DefineComponent<    {
