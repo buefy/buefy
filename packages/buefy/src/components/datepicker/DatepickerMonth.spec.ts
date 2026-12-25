@@ -389,6 +389,15 @@ describe('BDatepickerMonth', () => {
             ])
         })
 
+        it('should show a single date of multiple months, like after typing one', async () => {
+            const picker = mountPicker({ multiple: true, modelValue: [new Date(2020, 1, 1)] })
+            await picker.setProps({ modelValue: new Date(2020, 2, 1) })
+            expect(months(picker)).toEqual(['March'])
+
+            const other = mountPicker({ multiple: true, modelValue: new Date(2020, 2, 1) })
+            expect(months(other)).toEqual(['March'])
+        })
+
         it('should not change the given array', async () => {
             const modelValue = [new Date(2020, 1, 1)]
             const picker = mountPicker({ multiple: true, modelValue })

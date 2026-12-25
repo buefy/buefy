@@ -51,6 +51,15 @@ const addMonths = (date: Date, months: number) => {
     return result
 }
 
+/*
+ * Always a new array, because the one of `v-model` belongs to the parent. The
+ * value is a single date after typing one.
+ */
+const toArray = (value: Date | Date[] | null | undefined): Date[] => {
+    if (Array.isArray(value)) return [...value]
+    return value ? [value] : []
+}
+
 export default defineComponent({
     name: 'BDatepickerMonth',
     props: {
@@ -84,9 +93,7 @@ export default defineComponent({
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
             hoveredEndDate: undefined as Date | undefined,
-            // a copy, because the array belongs to the parent
-            multipleSelectedDates:
-                this.multiple && this.modelValue ? [...(this.modelValue as Date[])] : [],
+            multipleSelectedDates: this.multiple ? toArray(this.modelValue) : [],
         }
     },
     computed: {
@@ -155,9 +162,7 @@ export default defineComponent({
     watch: {
         modelValue: {
             handler(value) {
-                if (this.multiple) {
-                    this.multipleSelectedDates = value ? [...value] : []
-                }
+                if (this.multiple) this.multipleSelectedDates = toArray(value)
             },
             // the parent may also change its array in place
             deep: true,
