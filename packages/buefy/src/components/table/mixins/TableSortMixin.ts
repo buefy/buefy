@@ -1,7 +1,7 @@
 import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
-import { getValueByPath, isNil, multiColumnSort } from '../../../utils/helpers'
+import { compareValues, getValueByPath, multiColumnSort } from '../../../utils/helpers'
 import type {
     CustomSortFunction,
     ITableColumn,
@@ -130,7 +130,11 @@ export default defineComponent({
             this.sortMultipleDataLocal = []
             this.currentSortColumn = BLANK_COLUMN
             const host = this as unknown as TableSortMixinHost
-            host.newData = host.data
+            const rows = host.backendFiltering
+                ? host.data
+                : host.data.filter((row) => host.isRowFiltered(row))
+            // without a filter, rows added to `data` later have to show up
+            host.newData = rows.length === host.data.length ? host.data : rows
         },
 
         /*
@@ -148,27 +152,10 @@ export default defineComponent({
             if (fn && typeof fn === 'function') {
                 sorted = [...array].sort((a, b) => fn(a, b, isAsc))
             } else {
-                sorted = [...array].sort((a, b) => {
+                sorted = [...array].sort((a, b) =>
                     // Get nested values from objects
-                    let newA = getValueByPath(a, key!)
-                    let newB = getValueByPath(b, key!)
-
-                    // sort boolean type
-                    if (typeof newA === 'boolean' && typeof newB === 'boolean') {
-                        return isAsc ? +newA - +newB : +newB - +newA
-                    }
-
-                    // sort null values to the bottom when in asc order
-                    // and to the top when in desc order
-                    if (!isNil(newB) && isNil(newA)) return isAsc ? 1 : -1
-                    if (!isNil(newA) && isNil(newB)) return isAsc ? -1 : 1
-                    if (newA === newB) return 0
-
-                    newA = typeof newA === 'string' ? newA.toUpperCase() : newA
-                    newB = typeof newB === 'string' ? newB.toUpperCase() : newB
-
-                    return isAsc ? (newA > newB ? 1 : -1) : newA > newB ? -1 : 1
-                })
+                    compareValues(getValueByPath(a, key!), getValueByPath(b, key!), isAsc),
+                )
             }
 
             return sorted
@@ -214,7 +201,7 @@ export default defineComponent({
                 // if the correct key combination isnt pressed, sort like usual
                 !this.backendSorting &&
                 this.sortMultiple &&
-                ((this.sortMultipleKey && event![this.sortMultipleKey]) || !this.sortMultipleKey)
+                (!this.sortMultipleKey || event?.[this.sortMultipleKey])
             ) {
                 if (updatingData) {
                     this.doSortMultiColumn()

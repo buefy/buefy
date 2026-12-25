@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { toRaw } from 'vue'
+import { reactive, toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { config, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
@@ -1155,5 +1155,112 @@ describe('BTable touch listeners', () => {
         await wrapper.find('th').trigger('touchstart')
         expect(userTouchStart).toHaveBeenCalledTimes(1)
         wrapper.unmount()
+    })
+
+    describe('when sorting by several columns', () => {
+        const mountSorted = async (data: object[], columns: object[], clicks: number[]) => {
+            const table = mount(BTable, {
+                props: { data, columns: columns as ITableColumn[], sortMultiple: true },
+            })
+            for (const index of clicks) {
+                table.vm.sort(table.vm.newColumns[index])
+                await table.vm.$nextTick()
+            }
+            return table
+        }
+        const names = (table: VueWrapper<InstanceType<typeof BTable>>) =>
+            table.vm.visibleData.map((row) => row.name ?? '-')
+        const nameColumn = { field: 'name', label: 'Name', sortable: true, searchable: true }
+
+        it('should keep the rows, so dates and events still work', async () => {
+            const data = [
+                { id: 1, date: new Date(2024, 5, 1) },
+                { id: 2, date: new Date(2023, 5, 1) },
+            ]
+            type Row = (typeof data)[0]
+            const customSort = (a: Row, b: Row, isAsc: boolean) =>
+                (a.date.getTime() - b.date.getTime()) * (isAsc ? 1 : -1)
+            const table = await mountSorted(
+                data,
+                [{ field: 'date', label: 'Date', sortable: true, customSort }],
+                [0, 0, 0],
+            )
+
+            await table.findAll('tbody tr')[0].trigger('click')
+            expect(toRaw(table.emitted('click')![0][0])).toBe(data[1])
+        })
+
+        it.each([
+            [1, ['apple', 'Banana', 'cherry', '-', '-']],
+            [2, ['-', '-', 'cherry', 'Banana', 'apple']],
+        ])('should sort like by one column after %i clicks', async (clicks, expected) => {
+            const data = ['cherry', undefined, 'Banana', null, 'apple'].map((name) => ({ name }))
+            const table = await mountSorted(data, [nameColumn], Array(clicks).fill(0))
+            expect(names(table)).toEqual(expected)
+
+            const one = mount(BTable, {
+                props: {
+                    data,
+                    columns: [nameColumn],
+                    defaultSort: ['name', clicks === 1 ? 'asc' : 'desc'],
+                },
+            })
+            await one.vm.$nextTick()
+            expect(names(one)).toEqual(expected)
+        })
+
+        it.each([
+            [1, [1, 2, 3, NaN, NaN]],
+            [2, [NaN, NaN, 3, 2, 1]],
+        ])('should treat NaN as missing after %i clicks', async (clicks, expected) => {
+            const data = [3, NaN, 1, NaN, 2].map((name) => ({ name }))
+            const table = await mountSorted(data, [nameColumn], Array(clicks).fill(0))
+            expect(names(table)).toEqual(expected)
+        })
+
+        it('should show rows added after the sorting is reset', async () => {
+            const data = reactive([{ name: 'b' }, { name: 'a' }])
+            const table = await mountSorted(data, [nameColumn], [0])
+            table.vm.resetMultiSorting()
+            data.push({ name: 'c' })
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['b', 'a', 'c'])
+        })
+
+        it('should stay sorted when the data changes', async () => {
+            const table = await mountSorted([{ name: 'b' }, { name: 'a' }], [nameColumn], [0])
+            await table.setProps({ data: [{ name: 'c' }, { name: 'b' }, { name: 'a' }] })
+            expect(names(table)).toEqual(['a', 'b', 'c'])
+        })
+
+        it('should stay sorted by one column without the key for several', async () => {
+            const table = mount(BTable, {
+                props: {
+                    data: [{ name: 'b' }, { name: 'a' }],
+                    columns: [nameColumn] as ITableColumn[],
+                    sortMultiple: true,
+                    sortMultipleKey: 'shiftKey',
+                    paginated: true,
+                },
+            })
+            await table.findAll('th')[0].trigger('click')
+            expect(names(table)).toEqual(['a', 'b'])
+
+            await table.setProps({ data: [{ name: 'c' }, { name: 'b' }, { name: 'a' }] })
+            expect(names(table)).toEqual(['a', 'b', 'c'])
+            expect(table.vm.newDataTotal).toBe(3)
+        })
+
+        it('should stay sorted and filtered', async () => {
+            const data = ['ab', 'b', 'aa'].map((name) => ({ name }))
+            const table = await mountSorted(data, [nameColumn], [0])
+            await table.setData({ filters: { name: 'a' } })
+            expect(names(table)).toEqual(['aa', 'ab'])
+
+            // without any sorting left, the filter still applies
+            table.vm.removeSortingPriority(table.vm.newColumns[0])
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['ab', 'aa'])
+        })
     })
 })

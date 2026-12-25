@@ -16,8 +16,7 @@ function makeColumn(overrides: Partial<ITableColumn> = {}): ITableColumn {
     } as ITableColumn
 }
 
-// Minimal host providing `newColumns`/`newData`/`data`, which
-// `TableSortMixin` reads/writes but are owned by `Table.vue` itself
+// Minimal host providing the members that `TableSortMixin` uses but are owned by `Table.vue` itself
 // (see `TableSortMixinHost` in types.ts).
 const HostComponent = defineComponent({
     mixins: [TableSortMixin],
@@ -32,7 +31,10 @@ const HostComponent = defineComponent({
         },
     },
     data() {
-        return { newData: this.data }
+        return { newData: this.data, backendFiltering: false }
+    },
+    methods: {
+        isRowFiltered: () => true,
     },
     template: '<div></div>',
 })

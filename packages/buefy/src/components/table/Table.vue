@@ -690,7 +690,11 @@ export default defineComponent({
                 this.newData = value.filter((row: TableRow) => this.isRowFiltered(row))
             }
             if (!this.backendSorting) {
-                this.sort(this.currentSortColumn, true)
+                if (this.sortMultiple && this.sortMultipleDataLocal.length > 0) {
+                    this.doSortMultiColumn()
+                } else {
+                    this.sort(this.currentSortColumn, true)
+                }
             }
             if (!this.backendPagination) {
                 this.newDataTotal = this.newData.length
