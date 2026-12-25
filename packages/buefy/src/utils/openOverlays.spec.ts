@@ -80,7 +80,6 @@ describe('Escape with more than one overlay', () => {
         ['modal that only closes with X', `<b-modal v-model="second" :can-cancel="['x']" />`],
         ['dialog', '<b-dialog v-if="second" :can-cancel="false" message="Sure?" />'],
         ['loading', '<b-loading v-model="second" />'],
-        ['sidebar with an overlay', '<b-sidebar v-model="second" overlay :can-cancel="false" />'],
     ])('keeps a modal below a %s that can not be canceled', async (_name, template) => {
         const state = mountPage(kinds.modal('first') + template, { first: true, second: false })
         state.second = true
@@ -98,6 +97,12 @@ describe('Escape with more than one overlay', () => {
         ['static sidebar', '<b-sidebar v-model="second" position="static" overlay />'],
         ['absolute sidebar', '<b-sidebar v-model="second" position="absolute" />'],
         ['permanent sidebar', '<b-sidebar v-model="second" :can-cancel="false" />'],
+        ['sidebar with an overlay', '<b-sidebar v-model="second" overlay :can-cancel="false" />'],
+        [
+            'sidebar that only closes with a click',
+            `<b-sidebar v-model="second" overlay :can-cancel="['outside']" />`,
+        ],
+        ['sidebar without can-cancel', '<b-sidebar v-model="second" :can-cancel="null" />'],
         ['loading in a container', '<b-loading v-model="second" :is-full-page="false" />'],
     ])('closes a modal below a %s, which stays open', async (_name, template) => {
         const state = mountPage(kinds.modal('first') + template, { first: true, second: false })

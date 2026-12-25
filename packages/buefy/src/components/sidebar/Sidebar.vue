@@ -134,7 +134,7 @@ export default defineComponent({
                 ? this.canCancel
                     ? ['escape', 'outside']
                     : []
-                : this.canCancel
+                : (this.canCancel ?? []) // apps can pass null, which Vue accepts for every prop
         },
         isStatic() {
             return this.position === 'static'
@@ -279,8 +279,9 @@ export default defineComponent({
         trackOverlay(
             this,
             () => this.isOpen,
-            // a permanent sidebar is a part of the page, and must not keep a modal from closing
-            () => this.isFixed && (this.overlay || this.cancelOptions.indexOf('escape') >= 0),
+            // One that Escape can't close must not keep a modal from closing, also with an overlay:
+            // modals are drawn above sidebars
+            () => this.isFixed && this.cancelOptions.indexOf('escape') >= 0,
         )
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)

@@ -6,7 +6,10 @@ type OverlayInstance = Pick<ComponentPublicInstance, '$' | '$el' | '$watch'>
 
 interface OpenOverlay {
     vm: OverlayInstance
-    /** On a page that `<keep-alive>` hides. It keeps its place in the order until the page returns. */
+    /**
+     * On a page that `<keep-alive>` hides. It keeps its place in the order until the page returns.
+     * {@link isOnScreen} finds this out too, but not in jsdom and in browsers from before 2024.
+     */
     isHidden: boolean
     handlesEscape: () => boolean
 }
@@ -34,8 +37,8 @@ function getState(): OpenOverlaysState {
  *
  * @remarks
  * Call it once, in `created()`. In `mounted()`, a modal inside of another one would come first,
- * because Vue mounts children before their parents. It follows `isOpen` and `<keep-alive>`, and
- * cleans up when the component is unmounted. Does nothing on a server.
+ * because Vue mounts children before their parents. An overlay that `<keep-alive>` hides stays in
+ * the list, but doesn't count until it returns. Unmounting removes it. Does nothing on a server.
  *
  * @param isOpen - Has to be reactive.
  * @param handlesEscape - Whether Escape stops at this overlay: because it closes, or because it
@@ -74,6 +77,17 @@ export function trackOverlay(
 }
 
 /**
+ * An open overlay can be invisible, for example in a tab that is not shown or in a modal that
+ * closed without `destroy-on-hide`. It must not keep the ones that the user sees from closing.
+ *
+ * @returns `true` if the browser can't tell: jsdom and older ones don't have `checkVisibility()`,
+ * and neither does the comment that Vue renders in place of a modal until it is shown.
+ */
+function isOnScreen({ vm }: OpenOverlay): boolean {
+    return vm.$el?.checkVisibility?.() !== false
+}
+
+/**
  * Whether a press of Escape is meant for this overlay. The caller checks the key.
  *
  * @param event - The event itself, not a copy. Every open overlay listens to the same event, and
@@ -84,7 +98,9 @@ export function isEscapeTarget(vm: OverlayInstance, event: object): boolean {
     const { overlays, escapeTargets } = getState()
     let target = escapeTargets.get(event)
     if (!target) {
-        target = [...overlays].reverse().find((item) => !item.isHidden && item.handlesEscape())
+        target = [...overlays]
+            .reverse()
+            .find((item) => !item.isHidden && item.handlesEscape() && isOnScreen(item))
         if (target) escapeTargets.set(event, target)
     }
     return target?.vm === vm
