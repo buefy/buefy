@@ -8,6 +8,7 @@ describe('a page whose file is gone after a deployment', () => {
         const assign = vi.fn()
         vi.stubGlobal('location', { assign })
         vi.spyOn(console, 'warn').mockImplementation(() => {})
+        vi.spyOn(console, 'error').mockImplementation(() => {})
         const router = createRouter({
             history: createMemoryHistory(),
             routes: [
@@ -35,5 +36,6 @@ describe('a page whose file is gone after a deployment', () => {
         const { assign, router } = setup()
         await expect(router.push('/gone')).rejects.toThrow('Failed')
         expect(assign).not.toHaveBeenCalled()
+        expect(console.error).toHaveBeenCalledOnce()
     })
 })

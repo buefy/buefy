@@ -22,10 +22,12 @@ export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>
  * files that no longer exist, so its links would do nothing.
  */
 export const onErrorGlobal = (
-    _error: unknown,
+    error: unknown,
     to: RouteLocationNormalized,
     from: RouteLocationNormalized,
 ) => {
+    // the router doesn't log errors that have a handler
+    console.error(error)
     // the page was just loaded, so loading it again wouldn't help and could go on forever
     if (from === START_LOCATION) return
     window.location.assign(to.fullPath)
