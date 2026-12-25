@@ -38,6 +38,36 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
+/*
+ * Pattern for `matchWithGroups` that reads a text in the format of the parts.
+ */
+function timePattern(parts: Intl.DateTimeFormatPart[]): string {
+    return parts
+        .map((part) => {
+            if (part.type === 'literal') {
+                // a dot stands for any separator, but not for a digit of "1030"
+                return literalToPattern(part.value).replace(/\./g, '\\D')
+            } else if (part.type === 'dayPeriod') {
+                // read by findDayPeriod
+                return '[^\\d:]*'
+            }
+            return `((?!=<${part.type}>)\\d+)`
+        })
+        .join('')
+}
+
+/*
+ * Leaves out the seconds with the text before them, and a unit at the end.
+ */
+function withoutSeconds(parts: Intl.DateTimeFormatPart[]): Intl.DateTimeFormatPart[] {
+    const index = parts.findIndex((part) => part.type === 'second')
+    return parts.filter(
+        (part, i) =>
+            i !== index &&
+            !(part.type === 'literal' && (i === index - 1 || i === parts.length - 1)),
+    )
+}
+
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -50,21 +80,17 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
             const parts = vm.dtf.formatToParts(d)
-            const formatRegex = parts
-                .map((part) => {
-                    if (part.type === 'literal') {
-                        return literalToPattern(part.value)
-                    } else if (part.type === 'dayPeriod') {
-                        // read by findDayPeriod below
-                        return '\\D*'
-                    }
-                    return `((?!=<${part.type}>)\\d+)`
-                })
-                .join('')
-            const timeGroups: Record<string, string | number | null> = matchWithGroups(
-                formatRegex,
+            let timeGroups: Record<string, string | number | null> = matchWithGroups(
+                timePattern(parts),
                 timeString,
             )
+            if (vm.enableSeconds && timeGroups.hour === null) {
+                // the whole text has to be a time, so that "10:30:" isn't one
+                timeGroups = matchWithGroups(
+                    `^\\s*${timePattern(withoutSeconds(parts))}\\s*$`,
+                    timeString,
+                )
+            }
 
             // We do a simple validation for the group.
             // If it is not valid, it will fallback to Date.parse below
@@ -72,8 +98,9 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             timeGroups.minute = timeGroups.minute ? parseInt(timeGroups.minute + '', 10) : null
             timeGroups.second = timeGroups.second ? parseInt(timeGroups.second + '', 10) : null
             if (
-                timeGroups.hour &&
-                timeGroups.hour >= 0 &&
+                timeGroups.hour !== null &&
+                // the 12 hour clock has no hour 0
+                timeGroups.hour >= (vm.hourFormat === HOUR_FORMAT_12 ? 1 : 0) &&
                 timeGroups.hour < 24 &&
                 timeGroups.minute !== null &&
                 timeGroups.minute >= 0 &&
@@ -98,7 +125,7 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)
         const minutes = parseInt(time[1], 10)
-        const seconds = vm.enableSeconds && time.length > 2 ? parseInt(time[2], 10) : 0
+        const seconds = vm.enableSeconds ? parseInt(time[2], 10) : 0
         if (
             isNaN(hours) ||
             hours < 0 ||
