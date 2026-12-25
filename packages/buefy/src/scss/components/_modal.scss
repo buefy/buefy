@@ -44,15 +44,17 @@
         &:not(.dialog) {
             // for the unit cqh below
             container-type: size;
-            // Otherwise a card in a low container is higher than its wrapper, and its footer is out
-            // of view. A percentage doesn't work when a form is around the card.
-            .modal-card {
-                max-height: calc(min(100cqh, 100vh) - #{cv.getVar("modal-card-spacing")});
-            }
         }
         &.is-full-screen > .animation-content,
         &.is-full-screen > .animation-content > .modal-card {
             max-height: 100%;
         }
     }
+}
+
+// Otherwise a card in a low container is higher than its wrapper, and its footer is out of view. A
+// percentage doesn't work when a form is around the card. `:where()` lets the CSS of apps win.
+:where(.#{iv.$class-prefix}modal.has-custom-container:not(.dialog) > .animation-content)
+    .modal-card {
+    max-height: calc(min(100cqh, 100vh) - #{cv.getVar("modal-card-spacing")});
 }

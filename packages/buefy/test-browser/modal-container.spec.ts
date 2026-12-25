@@ -126,6 +126,16 @@ describe('a modal in a container', () => {
         expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
     })
 
+    it('keeps the height that an app gives its card', async () => {
+        const style = document.createElement('style')
+        style.textContent = '.my-card { max-height: 200px }'
+        document.head.append(style)
+        onTestFinished(() => style.remove())
+        const open = mountLayout()
+        await open({ content: card.replace('"modal-card"', '"modal-card my-card"') })
+        expect(find('.modal-card')!.offsetHeight).toBe(200)
+    })
+
     it('fills the container with a card and `full-screen`', async () => {
         const open = mountLayout('height: 350px')
         await open({
