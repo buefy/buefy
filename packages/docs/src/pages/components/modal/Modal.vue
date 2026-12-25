@@ -23,7 +23,7 @@
             <code>useModal()</code>:
         </Example>
 
-        <VNodesExample call="modal.open" option="content" />
+        <VNodesExample call="modal.open" option="content" box />
 
         <ApiView :data="api" />
         <VariablesView

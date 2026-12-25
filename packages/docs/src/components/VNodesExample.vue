@@ -35,15 +35,19 @@ export default defineComponent({
             type: String,
             default: 'message',
         },
+        /** Whether the VNodes need a background of their own */
+        box: Boolean,
     },
     computed: {
         code() {
+            const vnodes = "h('p', 'Saved by'), h(UserCard, { id: 1 })"
+            const content = this.box ? `h('div', { class: 'box' }, [${vnodes}])` : vnodes
             return `import { h } from 'vue'
 import UserCard from './UserCard.vue'
 
 // A function, so that each call gets its own VNodes
 const options = () => ({
-    ${this.option}: [h('p', 'Saved by'), h(UserCard, { id: 1 })],
+    ${this.option}: [${content}],
 })
 
 this.$buefy.${this.call}(options())`
