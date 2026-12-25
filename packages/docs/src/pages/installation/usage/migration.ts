@@ -117,6 +117,11 @@ export const order = `
 </b-carousel>
 `
 
+export const sassInstall = `
+npm uninstall node-sass
+npm install -D sass@1
+`
+
 export const sassBefore = `
 @import "~bulma/sass/utilities/_all";
 
