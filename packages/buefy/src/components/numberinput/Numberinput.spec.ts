@@ -421,6 +421,24 @@ describe('BNumberinput', () => {
         })
     })
 
+    it.each([null, ''])('has no limits when min and max are %o', async (limit) => {
+        const wrapper = mount(BNumberinput, {
+            props: { modelValue: 0, min: limit as string, max: limit as string },
+        })
+        const [minus, plus] = wrapper.findAll('button')
+
+        expect(minus.attributes('disabled')).toBeUndefined()
+        expect(plus.attributes('disabled')).toBeUndefined()
+        await minus.trigger('mousedown')
+        await minus.trigger('mouseup')
+        expect(wrapper.emitted('update:modelValue')).toEqual([[-1]])
+
+        await wrapper.setProps({ modelValue: 5 })
+        await plus.trigger('mousedown')
+        await plus.trigger('mouseup')
+        expect(wrapper.emitted('update:modelValue')).toEqual([[-1], [6]])
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',
@@ -460,5 +478,14 @@ describe('BNumberinput', () => {
             expect(input.attributes('style')).toBe(attrs.style)
             expect(input.attributes('id')).toBe(attrs.id)
         })
+    })
+
+    it('should use the default step again when `step` is removed', async () => {
+        const wrapper = mount(BNumberinput, {
+            props: { modelValue: 1, step: 2 as number | undefined },
+        })
+        await wrapper.setProps({ step: undefined })
+        wrapper.vm.increment()
+        expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
     })
 })

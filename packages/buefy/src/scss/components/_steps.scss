@@ -542,6 +542,12 @@ $steps-colors: dv.$colors !default;
             flex-direction: row-reverse;
         }
     }
+    // Bulma removes the outline of these links, which have no border here
+    .step-navigation > a:focus-visible {
+        outline: cv.getVar("focus-width") cv.getVar("focus-style")
+            hsl(cv.getVar("focus-h"), cv.getVar("focus-s"), cv.getVar("focus-l"));
+        outline-offset: cv.getVar("focus-offset");
+    }
     &:not(.is-vertical) {
         .steps {
             @include mixins.until($steps-mobile-max-width) {

@@ -186,6 +186,8 @@ export default defineComponent({
             this.parent.emitValue('change')
         },
         onDragStart(event: MouseEvent | TouchEvent) {
+            // a second finger on the thumb doesn't start a new drag
+            if (!this.dragging) this.oldValue = this.modelValue
             this.dragging = true
             this.$emit('dragstart')
             this.startX =
@@ -233,9 +235,6 @@ export default defineComponent({
             let value = ((steps * stepLength) / 100) * (this.max - this.min) + this.min
             value = parseFloat(value.toFixed(this.precision))
             this.$emit('update:modelValue', value)
-            if (!this.dragging && value !== this.oldValue) {
-                this.oldValue = value
-            }
         },
     },
 

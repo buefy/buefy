@@ -88,6 +88,15 @@ export type ControlsAlignment = (typeof CONTROLS_ALIGNMENTS)[number]
 
 export type ControlOperation = 'plus' | 'minus'
 
+/*
+ * Reads `min` or `max`. Like for the native input, `null` and text that isn't
+ * a number mean that there is no limit.
+ */
+function parseLimit(limit: number | string | null | undefined): number | undefined {
+    const value = typeof limit === 'string' ? parseFloat(limit) : limit
+    return value == null || isNaN(value) ? undefined : value
+}
+
 export default defineComponent({
     name: 'BNumberinput',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -227,10 +236,10 @@ export default defineComponent({
             return [this.type, this.size, { 'is-rounded': this.controlsRounded }]
         },
         minNumber() {
-            return typeof this.min === 'string' ? parseFloat(this.min) : this.min
+            return parseLimit(this.min)
         },
         maxNumber() {
-            return typeof this.max === 'string' ? parseFloat(this.max) : this.max
+            return parseLimit(this.max)
         },
         stepNumber() {
             if (this.newStep === 'any') {
@@ -278,7 +287,7 @@ export default defineComponent({
             },
         },
         step(value) {
-            this.newStep = value
+            this.newStep = value || 1
         },
         minStep(value) {
             this.newMinStep = value
@@ -290,7 +299,7 @@ export default defineComponent({
         },
         decrement() {
             if (this.computedValue === null || typeof this.computedValue === 'undefined') {
-                if (this.maxNumber !== null && typeof this.maxNumber !== 'undefined') {
+                if (typeof this.maxNumber !== 'undefined') {
                     this.computedValue = this.maxNumber
                     return
                 }
@@ -310,7 +319,7 @@ export default defineComponent({
                 typeof this.computedValue === 'undefined' ||
                 +this.computedValue < this.minNumber!
             ) {
-                if (this.minNumber !== null && typeof this.minNumber !== 'undefined') {
+                if (typeof this.minNumber !== 'undefined') {
                     this.computedValue = this.minNumber
                     return
                 }

@@ -211,4 +211,56 @@ describe('BColorpicker', () => {
             wrapper.unmount()
         })
     })
+
+    describe('value', () => {
+        const text = (props: object) => mount(BColorpicker, { props }).get('.color-name').text()
+
+        it.each([
+            ['#ff000080', '#ff000080'],
+            ['#ff0000', '#ff0000'],
+            ['#ff000000', '#ff000000'],
+            // without alpha, an object is opaque, like a text
+            [{ red: 255, green: 0, blue: 0 }, '#ff0000'],
+            [{ red: 255, green: 0, blue: 0, alpha: 0 }, '#ff000000'],
+        ])('should show %o as %s', (modelValue, expected) => {
+            expect(text({ modelValue, alpha: true })).toBe(expected)
+        })
+
+        it('should use the parser for later values too', async () => {
+            const colorParser = (value: string | object) =>
+                Color.parse(value === 'brand' ? '#112233' : value)
+            const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff', colorParser } })
+            await wrapper.setProps({ modelValue: 'brand' })
+            expect(wrapper.get('.color-name').text()).toBe('#112233')
+        })
+
+        it('should keep updating with a parser that returns the same color', async () => {
+            const wrapper = mount(BColorpicker, {
+                props: {
+                    modelValue: '#ff0000',
+                    alpha: true,
+                    colorParser: (value: string | object) =>
+                        value instanceof Color ? value : Color.parse(value),
+                    'onUpdate:modelValue': (modelValue) => wrapper.setProps({ modelValue }),
+                },
+            })
+            for (const alpha of [200, 100]) {
+                wrapper.vm.updateAlpha(alpha)
+                await wrapper.vm.$nextTick()
+                expect(wrapper.props('modelValue')).toMatchObject({ red: 255, alpha })
+                expect(wrapper.get('.color-name').text()).toBe(`#ff0000${alpha.toString(16)}`)
+            }
+        })
+
+        it('should treat a later invalid value like an initial one', async () => {
+            const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff' } })
+            await wrapper.setProps({ modelValue: 'no color' })
+            expect(wrapper.get('.color-name').text()).toBe(text({ modelValue: 'no color' }))
+        })
+    })
+
+    it('should render the header slot', () => {
+        const wrapper = mount(BColorpicker, { slots: { header: 'Pick one' } })
+        expect(wrapper.get('.colorpicker-header').text()).toBe('Pick one')
+    })
 })

@@ -7,13 +7,13 @@ exports[`BCarousel > render correctly 1`] = `
     <div></div>
     <div></div>
     <div class="carousel-arrow is-hovered">
-      <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" style="display: none;"></b-icon-stub>
-      <b-icon-stub icon="chevron-right" both="true" class="has-icons-right" style=""></b-icon-stub>
+      <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" role="button" tabindex="0" style="display: none;"></b-icon-stub>
+      <b-icon-stub icon="chevron-right" both="true" class="has-icons-right" role="button" tabindex="0" style=""></b-icon-stub>
     </div>
   </div>
   <!--v-if-->
   <!--v-if-->
-  <div class="carousel-indicator is-inside is-bottom"><a class="indicator-item is-active"><span class="indicator-style is-dots"></span></a><a class="indicator-item"><span class="indicator-style is-dots"></span></a></div>
+  <div class="carousel-indicator is-inside is-bottom"><a class="indicator-item is-active" role="button" tabindex="0" aria-label="1" aria-current="true"><span class="indicator-style is-dots"></span></a><a class="indicator-item" role="button" tabindex="0" aria-label="2"><span class="indicator-style is-dots"></span></a></div>
   <!--v-if-->
 </div>"
 `;

@@ -31,16 +31,16 @@
         </transition>
         <transition :name="animation">
             <div
-                v-show="(!disabled && (isActive || isHoverable)) || inline"
+                v-show="isOpen || inline"
                 ref="dropdownMenu"
                 class="dropdown-menu"
                 :style="style"
-                :aria-hidden="!isActive"
+                :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapFocus">
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
-                    :aria-modal="!inline"
+                    :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :style="contentStyle">
                     <slot />
                 </div>
@@ -573,6 +573,11 @@ export default defineComponent({
             document.addEventListener('click', this.clickedOutside)
             document.addEventListener('keyup', this.keyPress)
         }
+    },
+    deactivated() {
+        // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
+        clearTimeout(this.timeOutID2)
+        if (!this.inline) this.isActive = false
     },
     beforeUnmount() {
         this.$data._isUnmounting = true

@@ -21,7 +21,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - **Submit your PR against the `main` branch**
 - Merging a PR does **not** publish to npm. Maintainers cut releases separately (see [Releasing](#releasing-maintainers))
 - **DO NOT** bump package versions or edit `CHANGELOG.md`. Maintainers handle both (see [Releasing](#releasing-maintainers)). Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release
-- **DO NOT** change the `vue` version. It is pinned to exactly `3.4.13` on purpose, as the lowest Vue version Buefy is built against. Library code must not use APIs that only exist in Vue 3.5+ (for example `useId()` or `useTemplateRef()`)
+- **DO NOT** change the `vue` version. It is pinned to exactly `3.4.13` on purpose, as the lowest Vue version Buefy is built against. Apps can use Vue 3.2 or later, so library code must not use newer APIs (for example `defineModel()`, `useId()` or `useTemplateRef()`)
 - Include **screenshots** or animated GIFs in your pull request whenever needed (if visual changes)
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
 - Make sure the library builds (`npm run build` in `packages/buefy`)

@@ -10,11 +10,11 @@
         "
         @keydown="onKeydown">
         <b-tree-node
-            v-for="(item, idx) in data"
+            v-for="(item, idx) in visibleData"
             :key="resolveKey(item, idx)"
             :data="item"
             :depth="1"
-            :setsize="data.length"
+            :setsize="visibleData.length"
             :posinset="idx + 1" />
         <li v-if="!data.length" class="b-tree-empty" role="presentation">
             <slot name="empty"> No data </slot>
@@ -29,11 +29,14 @@ import BTreeNode from './TreeNode.vue'
 import type { BTreeProvide } from './TreeTypes'
 import {
     mergeFields,
+    getChildren,
+    getIsLeaf,
     getNodeKey,
     getDescendantKeys,
     computeCheckState,
     addToChecked,
     removeFromChecked,
+    nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData, TreeFieldMapping, SelectionMode } from '../../utils/TreeHelpers'
 
@@ -126,7 +129,8 @@ export default defineComponent({
                     : []
                 : (this.selected ?? null)) as unknown,
             focusedKey: null as unknown,
-            lazyChildrenCache: {} as Record<string, TreeNodeData[]>,
+            // without a prototype, so a key such as `constructor` isn't found in it
+            lazyChildrenCache: Object.create(null) as Record<string, TreeNodeData[]>,
             loadingKeys: [] as unknown[],
             loadErrorKeys: [] as unknown[],
             nodeDataMap: {} as Record<string, TreeNodeData>,
@@ -136,6 +140,9 @@ export default defineComponent({
     computed: {
         resolvedFields(): TreeFieldMapping {
             return mergeFields(this.fields)
+        },
+        visibleData(): TreeNodeData[] {
+            return this.filterNodes(this.data)
         },
     },
 
@@ -174,12 +181,25 @@ export default defineComponent({
             return keys
         },
 
+        /*
+         * Leave out the nodes that neither match the filter nor have a match below them.
+         */
+        filterNodes(nodes: TreeNodeData[]): TreeNodeData[] {
+            const { filter } = this
+            if (!filter) return nodes
+            return nodes.filter((node) =>
+                nodeOrDescendantMatches(node, filter, this.resolvedFields, this.lazyChildrenCache),
+            )
+        },
+
         registerNode(key: unknown, nodeData: TreeNodeData): void {
             this.nodeDataMap[String(key)] = nodeData
         },
 
         unregisterNode(key: unknown): void {
             delete this.nodeDataMap[String(key)]
+            // otherwise Tab couldn't reach the tree anymore
+            if (this.focusedKey === key) this.focusedKey = null
         },
 
         toggleExpand(key: unknown, nodeData: TreeNodeData): void {
@@ -208,10 +228,11 @@ export default defineComponent({
             this.$emit('load-start', nodeData, key)
             try {
                 const children = await this.load(nodeData)
-                this.lazyChildrenCache = {
-                    ...this.lazyChildrenCache,
-                    [String(key)]: children,
-                }
+                this.lazyChildrenCache = Object.assign(
+                    Object.create(null),
+                    this.lazyChildrenCache,
+                    { [String(key)]: children },
+                )
                 this.loadingKeys = this.loadingKeys.filter((k) => k !== key)
                 this.loadErrorKeys = this.loadErrorKeys.filter((k) => k !== key)
             } catch (err) {
@@ -254,6 +275,21 @@ export default defineComponent({
             }
         },
 
+        /*
+         * Whether a node has children to show, or may still load some. The filter
+         * may hide all of them.
+         */
+        isExpandable(nodeData: TreeNodeData): boolean {
+            const fields = this.resolvedFields
+            if (getIsLeaf(nodeData, fields)) return false
+            const own = getChildren(nodeData, fields)
+            const children = own?.length
+                ? own
+                : this.lazy && this.lazyChildrenCache[String(getNodeKey(nodeData, fields))]
+            if (children && children.length > 0) return this.filterNodes(children).length > 0
+            return this.lazy
+        },
+
         handleNodeClick(key: unknown, nodeData: TreeNodeData): void {
             this.$emit('node-click', nodeData, key)
             if (this.selectionMode === 'checkbox') {
@@ -261,7 +297,7 @@ export default defineComponent({
             } else {
                 this.handleSelect(key, nodeData)
             }
-            if (this.expandOnClickNode) {
+            if (this.expandOnClickNode && this.isExpandable(nodeData)) {
                 this.toggleExpand(key, nodeData)
             }
         },

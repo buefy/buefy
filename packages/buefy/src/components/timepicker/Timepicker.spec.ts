@@ -429,6 +429,61 @@ describe('BTimepicker choosing a time', () => {
         })
 
         it.each([
+            ['en-US', '24', '10:30', at(10, 30)],
+            ['en-US', '24', '00:20', at(0, 20)],
+            ['en-US', '12', '9:30 PM', at(21, 30)],
+            ['en-US', '12', '12:05 AM', at(0, 5)],
+            ['en-US', '12', '9:30', at(9, 30)],
+            ['en-US', undefined, '9:30 PM', at(21, 30)],
+            ['en-US', undefined, '9:30 AM', at(9, 30)],
+            ['de-DE', undefined, '21:30', at(21, 30)],
+            ['da-DK', undefined, '21.30', at(21, 30)],
+            ['fr-CA', undefined, '21 h 30', at(21, 30)],
+            ['ko-KR', undefined, '오후 9:30', at(21, 30)],
+        ])(
+            'reads seconds as optional (%s, hour format %s, %s)',
+            async (locale, hourFormat, text, expected) => {
+                const props = { editable: true, enableSeconds: true, locale, hourFormat }
+                const wrapper = mountPicker({ ...props, modelValue: at(8, 9, 10) })
+
+                await type(wrapper, text)
+
+                expect(lastValue(wrapper)).toEqual(expected)
+            },
+        )
+
+        it.each([
+            ['24', '10:30:'],
+            ['24', '10:30:xx'],
+            ['24', '10:'],
+            ['12', '10:30: PM'],
+        ])('with the %s hour format and seconds clears the value for "%s"', async (...args) => {
+            const [hourFormat, text] = args
+            const wrapper = mountPicker({
+                editable: true,
+                enableSeconds: true,
+                hourFormat,
+                modelValue: at(8, 9),
+            })
+
+            await type(wrapper, text)
+
+            expect(lastValue(wrapper)).toBeNull()
+        })
+
+        it.each([false, true])(
+            'clears digits without a separator (seconds: %s)',
+            async (enableSeconds) => {
+                const props = { editable: true, enableSeconds, locale: 'da-DK' }
+                const wrapper = mountPicker({ ...props, modelValue: at(8, 9) })
+
+                await type(wrapper, '1030')
+
+                expect(lastValue(wrapper)).toBeNull()
+            },
+        )
+
+        it.each([
             ['24', 'nonsense'],
             ['24', '25:00'],
             ['24', '10:75'],
@@ -499,5 +554,29 @@ describe('BTimepicker choosing a time', () => {
                 }),
             )
         }
+    })
+
+    it.each([
+        ['da', '00.30'],
+        ['fi', '0.30'],
+        ['fr-CA', '00 h 30'],
+        ['en-GB', '00:30'],
+    ])('reads a time after midnight in %s', async (locale, text) => {
+        const wrapper = mountPicker({ locale, editable: true })
+        await type(wrapper, text)
+        expect(lastValue(wrapper)).toEqual(at(0, 30))
+    })
+
+    it('keeps 0 minutes and seconds with other defaults', async () => {
+        const defaults = { enableSeconds: true, defaultMinutes: 30, defaultSeconds: 15 }
+        const wrapper = mountPicker({ ...defaults, modelValue: at(10, 0, 0) })
+        await selects(wrapper)[0].setValue(11)
+        expect(lastValue(wrapper)).toEqual(at(11, 0, 0))
+        await selects(wrapper)[1].setValue(5)
+        expect(lastValue(wrapper)).toEqual(at(11, 5, 0))
+
+        const empty = mountPicker(defaults)
+        await selects(empty)[0].setValue(11)
+        expect(lastValue(empty)).toEqual(at(11, 30, 15))
     })
 })

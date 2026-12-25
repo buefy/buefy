@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
 
@@ -52,6 +52,32 @@ describe('BCarouselList', () => {
     it('is called', () => {
         expect(wrapper.vm).toBeTruthy()
         expect(wrapper.vm.$options.name).toBe('BCarouselList')
+    })
+
+    it('moves with the keyboard and keeps the focus on an arrow', async () => {
+        const list = mount(BCarouselList, {
+            props: {
+                data: data.slice(0, 3),
+                itemsToShow: 2,
+                ariaPreviousLabel: 'Previous',
+                ariaNextLabel: 'Next',
+            },
+            attachTo: document.body,
+        })
+        const previous = list.get('[role="button"][aria-label="Previous"]')
+        const next = list.get<HTMLElement>('[role="button"][aria-label="Next"]')
+        next.element.focus()
+
+        await next.trigger('keydown', { key: 'Enter' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(1)
+        expect(document.activeElement).toBe(previous.element)
+
+        await previous.trigger('keydown', { key: ' ' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(0)
+        expect(document.activeElement).toBe(next.element)
+        list.unmount()
     })
 
     it('render correctly', () => {
@@ -406,4 +432,28 @@ describe('BCarouselList click after a drag', () => {
         expect(onClick).toHaveBeenCalledTimes(1)
         list.unmount()
     })
+
+    it.each([0, 1, 3])('should stay at the start with %i items to repeat', async (length) => {
+        const list = shallowMount(BCarouselList, {
+            props: { data: data.slice(0, length), itemsToShow: 4, repeat: true },
+        })
+        list.vm.next()
+        expect(list.vm.scrollIndex).toBe(0)
+        list.vm.prev()
+        expect(list.vm.scrollIndex).toBe(0)
+    })
+
+    it.each([true, false])(
+        'should emit `updated:scroll` when it scrolls (as-indicator: %s)',
+        async (asIndicator) => {
+            const list = shallowMount(BCarouselList, {
+                props: { data: data.slice(0, 4), itemsToShow: 2, asIndicator },
+            })
+            list.vm.next()
+            list.vm.next()
+            // already at the end
+            list.vm.next()
+            expect(list.emitted('updated:scroll')).toEqual([[1], [2]])
+        },
+    )
 })

@@ -180,4 +180,26 @@ describe('BPagination debounce-page-input change', () => {
             expect(labels).toEqual(['Orders', 'Orders'])
         })
     })
+
+    describe('with a string as `modelValue`', () => {
+        it('should mark the current page', () => {
+            const pagination = mount(BPagination, {
+                props: {
+                    total: 100,
+                    modelValue: '2',
+                    ariaPageLabel: 'Page',
+                    ariaCurrentLabel: 'Current',
+                },
+            })
+            const current = pagination.findAll('.is-current')
+            expect(current.map((page) => page.text())).toEqual(['2'])
+            expect(current[0].attributes('aria-label')).toBe('Current, Page 2.')
+        })
+
+        it('should not emit when the current page is clicked', async () => {
+            const pagination = mount(BPagination, { props: { total: 100, modelValue: '1' } })
+            pagination.vm.first()
+            expect(pagination.emitted('change')).toBeUndefined()
+        })
+    })
 })

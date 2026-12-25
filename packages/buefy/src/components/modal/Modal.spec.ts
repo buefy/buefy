@@ -302,4 +302,12 @@ describe('BModal scroll lock', () => {
         expect(document.body.classList.contains('is-noscroll')).toBe(false)
         expect(document.body.style.top).toBe('')
     })
+
+    it('follows a changed width', async () => {
+        const modal = shallowMount(BModal, { props: { modelValue: true, width: 100 } })
+        const content = modal.get('.animation-content')
+        expect((content.element as HTMLElement).style.maxWidth).toBe('100px')
+        await modal.setProps({ width: '50%' })
+        expect((content.element as HTMLElement).style.maxWidth).toBe('50%')
+    })
 })

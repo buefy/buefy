@@ -999,4 +999,38 @@ describe('BAutocomplete arrow keys with raw object data', () => {
         expect(hovered()).toEqual(['Apple'])
         wrapper.unmount()
     })
+
+    describe('groups', () => {
+        it.each([
+            ['years', ['2024', '1999', '2010']],
+            ['names of object members', ['constructor', 'toString']],
+        ])('should keep the order of the data for %s', (_, groups) => {
+            const wrapper = mount(BAutocomplete, {
+                props: {
+                    data: groups.map((group) => ({ group, name: `in ${group}` })),
+                    field: 'name',
+                    groupField: 'group',
+                },
+            })
+            expect(wrapper.vm.computedData.map(({ group }) => group)).toEqual(groups)
+        })
+
+        it('should move through options when a group has none', async () => {
+            const wrapper = mount(BAutocomplete, {
+                props: {
+                    data: [{ type: 'Fruit' }, { type: 'Vegetable', items: [{ name: 'Leek' }] }],
+                    field: 'name',
+                    groupField: 'type',
+                    groupOptions: 'items',
+                    openOnFocus: true,
+                },
+            })
+            await wrapper.get('input').trigger('focus')
+            await wrapper.get('input').trigger('keydown.down')
+            expect(wrapper.get('.is-hovered').text()).toBe('Leek')
+
+            await wrapper.setProps({ data: [{ type: 'Fruit' }] })
+            expect(wrapper.find('.is-hovered').exists()).toBe(false)
+        })
+    })
 })
