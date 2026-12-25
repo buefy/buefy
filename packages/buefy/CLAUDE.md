@@ -31,7 +31,7 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 - Use `defineComponent()` with Options API (not Composition API).
 - Import shared behavior from mixins in `src/utils/` (e.g., `CheckRadioMixin`, `FormElementMixin`).
 - Export with the `B` prefix: `export { Button as BButton }`.
-- Only use Vue APIs available in `3.4.13` (the pinned minimum). No `useId()`, `useTemplateRef()` or other 3.5+ APIs.
+- Only use Vue APIs available in Vue 3.2, the oldest version that apps can use. No `defineModel()` (3.4), `useId()` or `useTemplateRef()` (3.5).
 - When matching objects users pass in (rows, options, selections), compare with `toRaw()` on both sides, not `===` or `indexOf`. Props can arrive as raw objects while copies in component state are reactive proxies (see `BTable` `isRowSelected` / `pressedArrow`).
 - A component that relies on `@event` listeners falling through `$attrs` needs `compatConfig: { INSTANCE_LISTENERS: false }`, or `@vue/compat` strips them. Don't declare a native event in `emits` unless the component emits it: declaring it stops the fallthrough.
 - Components that wrap a native input use `CompatFallthroughMixin`: `rootAttrs` (`class`, `style`, `id`) go on the root and `fallthroughAttrs` on the input. `compatFallthrough: false` sends everything to the input.

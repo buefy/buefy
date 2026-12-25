@@ -60,7 +60,8 @@ jobs:
               run: echo "Lint=${{ steps.lint.outcome }} Type-check=${{ steps.type-check.outcome }} Unit=${{ steps.unit.outcome }}" && exit 1
 
     # package.json pins the Vue version that Buefy is built with, which the jobs above
-    # test. Apps can use Vue 3.2 or later, so this tests the oldest and the newest too.
+    # test. Apps can use Vue 3.2 or later, so this tests older versions and the newest too.
+    # The tests themselves don't work before 3.2.41, because of their fake timers.
     verify-vue-versions:
         strategy:
             fail-fast: false
@@ -97,7 +98,7 @@ jobs:
                   fi
 
             # The templates in src only type check with the types of Vue 3.4 and later.
-            # The published types also work with older versions.
+            # Apps on older versions can use the published types with `skipLibCheck`.
             - name: Type check
               if: ${{ matrix.vue == '3' }}
               run: npm -w buefy run type-check
