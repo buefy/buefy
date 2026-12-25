@@ -21,3 +21,7 @@ const result = dtsPaths
     })
     .join('\n')
 fs.writeFileSync('./dist/buefy.d.ts', result)
+
+// `etc/buefy.api.md` lacks the type of `$buefy` for the same reason. A copy next
+// to it shows changes to that type too.
+fs.copyFileSync('./temp-dts/utils/vue-augmentation.d.ts', './etc/vue-augmentation.d.ts')

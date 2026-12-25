@@ -7,7 +7,7 @@
 - Programmatic components (dialog, loading, modal, notification, snackbar, toast, and config) expose both `XProgrammatic` and a `useX()` composable from their `index.ts`. They're registered through `registerComponentProgrammatic` in `src/utils/plugins.ts`. Look at an existing one before you add one.
 - Components read their defaults from the global config (e.g. `config.defaultXxx`). A new configurable default needs a new field in `BuefyConfig`.
 - Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
-- `etc/buefy.api.md` lists every public type. `npm run build` updates it, and CI fails if it is out of date. Commit it with your change, and read its diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit it by hand.
+- `etc/buefy.api.md` lists every public type, except `$buefy`, which is in `etc/vue-augmentation.d.ts`. `npm run build` updates both, and CI fails if they are out of date. Commit them with your change, and read the diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit them by hand.
 - `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
 
 ## Component structure
