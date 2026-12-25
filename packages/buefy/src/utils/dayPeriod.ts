@@ -33,7 +33,7 @@ export function toHour24(hour: number, dayPeriod: DayPeriod | null): number {
 
 /*
  * Turns the text between two parts of a formatted date or time into a pattern. Spaces and
- * brackets are optional, and a dot stands for any separator.
+ * brackets are optional, and a dot stands for any separator, but not for a digit.
  *
  * @internal
  */
@@ -41,6 +41,7 @@ export function literalToPattern(literal: string): string {
     return (
         literal
             .replace(/[\\^$|?*+()[\]{}]/g, '\\$&?')
+            .replace(/\./g, '\\D')
             // some engines write a narrow no-break space before AM or PM
             .replace(/\s/g, '\\s?')
     )

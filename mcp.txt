@@ -625,7 +625,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 |---|---|---|---|---|
 | v-model | Date | — | — | Binding value |
 | datetime-formatter | Function | — | `(time) => new Intl.DateTimeFormat(locale).format(time)` | Function to format datetime (`Date` type) to a string for displaying in the input |
-| datetime-parser | Function | — | Tries to parse the time using the locale specific format. Fallback to `HH:mm` or `HH:mm AM/PM` | Function to parse string to a datetime (`Date` type) for setting the component's datetime from the input |
+| datetime-parser | Function | — | Reads the text in the format of the locale. The seconds and the time can be left out. Other text is read with `Date.parse`, but not when that could swap the day and the month | Function to parse string to a datetime (`Date` type) for setting the component's datetime from the input |
 | datetime-creator | Function | — | `(date) => date` | Function used internally to create a new Date instance from a given date |
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
