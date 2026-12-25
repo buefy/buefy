@@ -112,4 +112,87 @@ describe('BTable with BTableColumn', () => {
         expect(cells(wrapper.element, 'tfoot')).toEqual(['two'])
         expect(cells(wrapper.element, 'td[data-label]')).toEqual(['two', 'two'])
     })
+
+    describe('updates when only the content of a column changes', () => {
+        const first = { name: 'id', format: (row: { id: number }) => `#${row.id}` }
+        const second = { name: 'name', format: (row: { id: number }) => `no. ${row.id}` }
+
+        it.each([
+            [
+                'the function that formats a cell',
+                `<b-table-column v-for="(c, i) in columns" :key="i" label="x" v-slot="{ row }">{{ c.format(row) }}</b-table-column>`,
+                ['#1', '#2'],
+                ['no. 1', 'no. 2'],
+            ],
+            [
+                'the field in a cell',
+                `<b-table-column v-for="(c, i) in columns" :key="i" v-slot="{ row }">{{ row[c.name] }}</b-table-column>`,
+                ['1', '2'],
+                ['Ada', 'Alan'],
+            ],
+            [
+                'another slot',
+                `<b-table-column label="x">
+                    <template v-if="columns[0].name === 'id'" #default="{ row }">{{ row.id }}</template>
+                    <template v-else #default="{ row }">{{ row.name }}</template>
+                </b-table-column>`,
+                ['1', '2'],
+                ['Ada', 'Alan'],
+            ],
+            [
+                'a slot that is removed',
+                `<b-table-column label="x">
+                    <template v-if="columns[0].name === 'id'" #default="{ row }">{{ row.id }}</template>
+                </b-table-column>`,
+                ['1', '2'],
+                ['', ''],
+            ],
+        ])('%s', async (_name, column, before, after) => {
+            const state = reactive({ columns: [first] })
+            const wrapper = mount({
+                components,
+                setup: () => ({ state, rows }),
+                computed: { columns: () => state.columns },
+                template: `<b-table :data="rows">${column}</b-table>`,
+            })
+            const body = () => cells(wrapper.element, 'tbody tr')
+            expect(body()).toEqual(before)
+            state.columns = [second]
+            await nextTick()
+            await nextTick()
+            expect(body()).toEqual(after)
+        })
+
+        it('a header', async () => {
+            const state = reactive({ columns: [first] })
+            const wrapper = mount({
+                components,
+                setup: () => ({ state, rows }),
+                template: `<b-table :data="rows">
+                    <b-table-column v-for="(c, i) in state.columns" :key="i">
+                        <template #header>{{ c.name }}</template>
+                    </b-table-column>
+                </b-table>`,
+            })
+            expect(cells(wrapper.element, 'th')).toEqual(['id'])
+            state.columns = [second]
+            await nextTick()
+            expect(cells(wrapper.element, 'th')).toEqual(['name'])
+        })
+
+        it('data that is not reactive, with $forceUpdate()', async () => {
+            const plain = { text: 'a' }
+            const wrapper = mount({
+                components,
+                setup: () => ({ text: () => plain.text, rows }),
+                template: `<b-table ref="table" :data="rows">
+                    <b-table-column label="x">{{ text() }}</b-table-column>
+                </b-table>`,
+            })
+            plain.text = 'b'
+            wrapper.findComponent(BTable).vm.$forceUpdate()
+            await nextTick()
+            expect(cells(wrapper.element, 'tbody tr')).toEqual(['b', 'b'])
+        })
+    })
 })

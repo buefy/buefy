@@ -7,6 +7,13 @@ import { defineComponent } from 'vue'
  */
 export default defineComponent({
     name: 'BTableContent',
+    // vue/compat would treat render() as one of Vue 2
+    compatConfig: { MODE: 3 },
+    props: {
+        // A new object each time the table renders. Vue would skip this component when only
+        // a slot of a column has changed
+        update: Object,
+    },
     render() {
         return this.$slots.default?.()
     },
