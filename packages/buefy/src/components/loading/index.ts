@@ -33,8 +33,6 @@ class LoadingProgrammatic {
     open(params: LoadingOpenParams) {
         const propsData = params
         const container = document.createElement('div')
-        // it closes only once, whoever closes it first (#4704)
-        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -44,7 +42,6 @@ class LoadingProgrammatic {
             },
             methods: {
                 close() {
-                    if (closed) return
                     // TODO: too much dependence on Vue's internal structure?
                     const loading = getComponentFromVNode(this.loadingVNode)
                     if (loading) {
@@ -57,8 +54,6 @@ class LoadingProgrammatic {
                     ...propsData,
                     programmatic: true,
                     onClose(...args) {
-                        if (closed) return
-                        closed = true
                         if (propsData.onClose) {
                             propsData.onClose(...args)
                         }

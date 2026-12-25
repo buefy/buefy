@@ -54,6 +54,7 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
 import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
+import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 
 const MODAL_SCROLLS = ['clip', 'keep'] as const
 type ModalScroll = (typeof MODAL_SCROLLS)[number]
@@ -249,12 +250,9 @@ const Modal = defineComponent({
          * Emit events, and destroy modal if it's programmatic.
          */
         close() {
+            if (this.programmatic && !startClosing(this)) return
             this.$emit('close')
             this.$emit('update:modelValue', false)
-
-            if (this.programmatic) {
-                this.isActive = false
-            }
         },
 
         /*
@@ -304,6 +302,11 @@ const Modal = defineComponent({
         // already unmounting: rendered and removed in the same flush (#4402)
         if (isUnmounting(this)) return
         if (this.programmatic) {
+            if (isClosedBeforeMounted(this)) {
+                // it was never visible, so there is no transition that would emit this
+                this.$emit('after-leave')
+                return
+            }
             // Insert the Modal component in body tag
             // only if it's programmatic
             // the following line used be in `beforeMount`

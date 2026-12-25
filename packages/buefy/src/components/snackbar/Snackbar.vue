@@ -71,6 +71,8 @@ const Snackbar = defineComponent({
          * Call action prop before closing (from Mixin).
          */
         action() {
+            // ignore repeated clicks while it is closing (leave transition)
+            if (!this.isActive) return
             this.onAction()
             this.close()
         },

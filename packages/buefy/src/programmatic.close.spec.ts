@@ -1,8 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick, reactive } from 'vue'
+import { defineComponent, h, nextTick, reactive } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 
 import {
+    BLoading,
     BModal,
     DialogProgrammatic,
     LoadingProgrammatic,
@@ -100,18 +102,21 @@ describe('closing what was opened from code', () => {
         it('closes if it was opened and closed while a page is mounted', async () => {
             // Vue then calls `mounted()` of the opened component after `close()`
             const closed = vi.fn()
+            let isUnmounted = () => false
             const page = mount({
                 render: () => h('p'),
                 mounted() {
                     const instance = open[name]({ message: 'Text', onClose: closed })
-                    // `BModal` opens in `mounted()`, so it can only be closed after it
-                    if (name === 'modal') void nextTick(() => instance.close())
-                    else instance.close()
+                    isUnmounted = () =>
+                        (instance as unknown as ComponentPublicInstance).$.isUnmounted
+                    instance.close()
+                    void nextTick(() => instance.close())
                 },
             })
             await wait(2000)
             expect(document.querySelector(selectors[name])).toBeNull()
             expect(closed).toHaveBeenCalledTimes(name === 'dialog' ? 0 : 1)
+            expect(isUnmounted()).toBe(true)
             page.unmount()
         })
     })
@@ -147,11 +152,80 @@ describe('closing what was opened from code', () => {
         expect(closed).toHaveBeenCalledTimes(1)
     })
 
-    it('calls every onClose of a modal, because Vue accepts an array', async () => {
+    it.each([
+        ['modal', 'onClose'],
+        ['modal', 'onCancel'],
+        ['modal', 'onUpdate:modelValue'],
+        ['loading', 'onClose'],
+        ['loading', 'onCancel'],
+        ['loading', 'onUpdate:modelValue'],
+        ['dialog', 'onCancel'],
+        ['dialog', 'onUpdate:modelValue'],
+        ['notification', 'onClose'],
+        ['snackbar', 'onClose'],
+        ['toast', 'onClose'],
+    ] as const)('closes a %s whose %s calls close()', async (name, option) => {
+        for (const byUser of [false, true]) {
+            const handler = vi.fn(() => instance.close())
+            const { instance } = await setup(name, { [option]: handler })
+            if (byUser && name in { dialog: 1, loading: 1, modal: 1 }) pressEscape()
+            else instance.close()
+            await wait(2000)
+            // only loading calls onCancel for close()
+            const isCalled = byUser || option !== 'onCancel' || name === 'loading'
+            expect(handler).toHaveBeenCalledTimes(isCalled ? 1 : 0)
+            expect(document.querySelector(selectors[name])).toBeNull()
+        }
+    })
+
+    describe('leaves the onClose of a modal to Vue', () => {
+        /** Opens a modal from an app with an error handler, and closes it. */
+        const closeWith = async (onClose: unknown) => {
+            const onError = vi.fn()
+            const { app } = mount({ render: () => h('p') }).vm.$.appContext
+            app.config.errorHandler = onError
+            const options: Record<string, unknown> = { content: 'Text', onClose }
+            new ModalProgrammatic(app).open(options).close()
+            await wait(2000)
+            return onError.mock.calls.map(([error]) => error)
+        }
+        const error = new Error('from onClose')
+
+        it('which reports an error of an async one', async () => {
+            expect(await closeWith(() => Promise.reject(error))).toEqual([error])
+        })
+
+        it('which calls every one in an array, even after an error', async () => {
+            const second = vi.fn()
+            const fail = () => {
+                throw error
+            }
+            expect(await closeWith([fail, second])).toEqual([error])
+            expect(second).toHaveBeenCalledTimes(1)
+        })
+    })
+
+    it('calls the onClose that a modal was opened with', async () => {
         const handlers = [vi.fn(), vi.fn()]
-        const { instance } = await setup('modal', { onClose: handlers })
-        instance.close()
-        handlers.forEach((handler) => expect(handler).toHaveBeenCalledTimes(1))
+        const options = { content: 'Text', onClose: handlers[0] }
+        const first = new ModalProgrammatic().open(options)
+        options.onClose = handlers[1]
+        const second = new ModalProgrammatic().open(options)
+        first.close()
+        expect(handlers.map((handler) => handler.mock.calls.length)).toEqual([1, 0])
+        second.close()
+        expect(handlers.map((handler) => handler.mock.calls.length)).toEqual([1, 1])
+    })
+
+    it('runs the action of a snackbar once for a double click', async () => {
+        const onAction = vi.fn()
+        const { closed } = await setup('snackbar', { onAction })
+        click('.snackbar button')
+        click('.snackbar button')
+        await wait(50)
+        click('.snackbar button')
+        expect(onAction).toHaveBeenCalledTimes(1)
+        expect(closed).toHaveBeenCalledTimes(1)
     })
 
     it('closes a modal again that the app opened again while it was closing', async () => {
@@ -188,13 +262,53 @@ describe('closing what was opened from code', () => {
     )
 })
 
-describe('closing a modal in a template', () => {
-    it('works each time if the app keeps it open', () => {
+describe('closing in a template', () => {
+    it('works each time if the app keeps a modal open', () => {
         const wrapper = mount(BModal, { props: { modelValue: true } })
         wrapper.vm.close()
         wrapper.vm.close()
         expect(wrapper.vm.isActive).toBe(true)
         expect(wrapper.emitted('close')).toHaveLength(2)
+        wrapper.unmount()
+    })
+
+    describe.each([
+        ['BModal', BModal],
+        ['BLoading', BLoading],
+    ])('%s with `programmatic`', (_, component) => {
+        it('works again each time v-model opens it again', async () => {
+            const wrapper = mount(component as typeof BModal, {
+                props: { modelValue: true, programmatic: true },
+            })
+            for (let time = 1; time <= 3; time++) {
+                wrapper.vm.close()
+                wrapper.vm.close()
+                expect(wrapper.emitted('close')).toHaveLength(time)
+                expect(wrapper.emitted('update:modelValue')).toHaveLength(time)
+                await wrapper.setProps({ modelValue: false })
+                await wrapper.setProps({ modelValue: true })
+                expect(wrapper.vm.isActive).toBe(true)
+            }
+            wrapper.unmount()
+        })
+    })
+
+    it('works for a component that extends BModal with its own close()', async () => {
+        const own = vi.fn()
+        const Extended = defineComponent({
+            extends: BModal,
+            methods: {
+                close() {
+                    own()
+                    BModal.methods!.close.call(this)
+                },
+            },
+        })
+        const wrapper = mount(Extended, { props: { programmatic: true } })
+        wrapper.vm.close()
+        wrapper.vm.close()
+        expect(own).toHaveBeenCalledTimes(2)
+        expect(wrapper.emitted('close')).toHaveLength(1)
         wrapper.unmount()
     })
 })

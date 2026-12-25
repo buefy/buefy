@@ -1,5 +1,5 @@
 import { createApp, h as createElement, inject } from 'vue'
-import type { App, ComponentPublicInstance, InjectionKey, VNode } from 'vue'
+import type { App, ComponentPublicInstance, InjectionKey } from 'vue'
 
 import Modal from './Modal.vue'
 import type { ModalProps } from './Modal.vue'
@@ -47,13 +47,6 @@ class ModalProgrammatic {
         }
         const propsData = params
         const container = document.createElement('div')
-        let closed = false
-        // A second close does nothing (#4704). But a reactive `modelValue` can open the modal again
-        // while it is closing, and then it has to close again.
-        const isClosed = (modalVNode: VNode | null) =>
-            closed &&
-            !(getComponentFromVNode(modalVNode!) as InstanceType<typeof Modal> | undefined)
-                ?.isActive
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -63,7 +56,6 @@ class ModalProgrammatic {
             },
             methods: {
                 close() {
-                    if (isClosed(this.modalVNode)) return
                     const modal = getComponentFromVNode(this.modalVNode)
                     if (modal) {
                         ;(modal as InstanceType<typeof Modal>).close()
@@ -78,15 +70,6 @@ class ModalProgrammatic {
                         programmatic: true,
                         onAfterLeave: () => {
                             vueInstance.unmount()
-                        },
-                        onClose: () => {
-                            if (isClosed(this.modalVNode)) return
-                            closed = true
-                            // not in the types, but it works, and so does an array
-                            const { onClose } = propsData as {
-                                onClose?: (() => void) | (() => void)[]
-                            }
-                            ;[onClose].flat().forEach((handler) => handler?.())
                         },
                         // intentionally overrides propsData.onCancel
                         // to prevent propsData.onCancel from receiving a "cancel" event
