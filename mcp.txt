@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.3.2
+version: 3.3.3
 ---
 
 # Buefy 3
@@ -395,8 +395,8 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | increment-hours | Number | — | `1` | Hour interval for increment |
 | increment-seconds | Number | — | `1` | Second interval for increment |
 | enable-seconds | Boolean | — | `false` | Enable seconds selection |
-| default-minutes | Number | — | — | Default minutes to set when selecting an hour |
-| default-seconds | Number | — | — | Default seconds to set when selecting a minute |
+| default-minutes | Number | — | — | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
+| default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
 | focusable | Boolean | — | `true` | Clockpicker container can be focused |
 | tz-offset | Number | — | `0` | Timezone offset |
 | reset-on-meridian-change | Boolean | — | `false` | Reset time selection when meridian (AM/PM) changes |
@@ -483,7 +483,7 @@ An Input that lets a user specify a color
 | v-model | Object (Color) | — | — | Binding value |
 | representation | String | `triangle`, `square` | `"triangle"` | Representation of Saturation & Lightness values |
 | alpha | Boolean | — | `false` | Allow color with transparency |
-| color-formatter | Function | — | `(color) => color.toString('hex')` | Function to format color to a string for display in the button |
+| color-formatter | Function | — | `(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')` | Function to format color to a string for display in the button |
 | color-parser | Function | — | `(color) => Color.parse(color)` | Function to parse value to a color |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
@@ -629,7 +629,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 |---|---|---|---|---|
 | v-model | Date | — | — | Binding value |
 | datetime-formatter | Function | — | `(time) => new Intl.DateTimeFormat(locale).format(time)` | Function to format datetime (`Date` type) to a string for displaying in the input |
-| datetime-parser | Function | — | Tries to parse the time using the locale specific format. Fallback to `HH:mm` or `HH:mm AM/PM` | Function to parse string to a datetime (`Date` type) for setting the component's datetime from the input |
+| datetime-parser | Function | — | Reads the text in the format of the locale. The seconds and the time can be left out. Other text is read with `Date.parse`, but not when that could swap the day and the month | Function to parse string to a datetime (`Date` type) for setting the component's datetime from the input |
 | datetime-creator | Function | — | `(date) => date` | Function used internally to create a new Date instance from a given date |
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
@@ -1851,7 +1851,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | click | `row: Object` | Triggers when a row is clicked |
 | dblclick | `row: Object` | Triggers when a row is double clicked |
 | cellclick | `row: Object`, `column: Vue Object`, `rowIndex: Number`, `columnIndex: Number`, | Triggers when a cell is clicked |
-| sort | `field: String`, `order: String` | Triggers when a sortable column is clicked |
+| sort | `field: String`, `order: String` | Triggers when a column is sorted, with the mouse or the keyboard |
 | sorting-priority-removed | `field: String` | Triggers when a multiselect sortable column remove button has been clicked |
 | select | `row: Object`, `oldRow: Object` | Triggers when a row is selected |
 | check | `checkedList: Array`, `row: Object` | Triggers when the checkbox in a row is clicked and/or when the header checkbox is clicked |
@@ -2011,7 +2011,7 @@ Tag labels to insert anywhere
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| close | `event: Event` | Triggers when close/delete button is clicked or **delete** key is pressed |
+| close | `event: Event` | Triggers when close/delete button is clicked, or **enter**, **space** or **delete** key is pressed |
 | click | `event: Event` | Triggers when clicking the content of the tag |
 
 #### Slots
@@ -2153,8 +2153,8 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
 | enable-seconds | Boolean | - | `false` | Show seconds picker |
-| default-minutes | Number | - | - | Default value when hours change |
-| default-seconds | Number | - | - | Default value when hours or minutes change |
+| default-minutes | Number | - | - | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
+| default-seconds | Number | - | - | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | focusable | Boolean | — | `true` | Timepicker container can be focused |
 | append-to-body | Boolean | — | `false` | Append timepicker calendar to body (prevents event bubbling) |
@@ -2220,7 +2220,7 @@ Display a brief helper text to your user
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the tooltip |
 | active | Boolean | — | `true` | Whether the tooltip is enabled. Set it to `false` to never show it. This is not a `v-model` |
-| auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close |
+| auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close. With `true`, it closes when the pointer or the focus leaves. With `false`, it stays open. |
 | label | String | — | — | Tooltip text |
 | triggers | Array | `click`,`hover`,`focus`,`contextmenu` | `['hover']` | Tooltip will be triggered by any events |
 | position | String | `is-auto`, `is-top`, `is-bottom`, `is-left`, `is-right` | `is-auto` | Tooltip position in relation to the element. By default, it places itself away from the nearest window border. |
@@ -2270,7 +2270,7 @@ An extensible hierarchical tree component with lazy loading, checkbox tri-state,
 | expand-on-click-node | Boolean | — | `true` | Clicking a node row also toggles its expansion. Set to `false` to require clicking the caret only. |
 | lazy | Boolean | — | `false` | Enable lazy (async) child loading via the `load` prop |
 | load | Function | `(node: TreeNodeData) => Promise<TreeNodeData[]>` | — | Async function that receives the node data and returns a Promise resolving to an array of child nodes |
-| filter | String \| Function | `string` or `(node: TreeNodeData) => boolean` | — | Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible. |
+| filter | String \| Function | `string` or `(node: TreeNodeData) => boolean` | — | Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible. Doesn't expand nodes. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size modifier applied to the root element |
 | aria-label | String | — | — | Accessible label for the tree (`aria-label` on `role="tree"`) |
 

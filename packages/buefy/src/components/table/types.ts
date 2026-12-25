@@ -109,6 +109,8 @@ export interface TableSortMixinHost {
     newColumns: ITableColumn[]
     newData: TableRow[]
     data: TableRow[]
+    backendFiltering: boolean
+    isRowFiltered(row: TableRow): boolean
 }
 
 // Members of `Table.vue` (column/data plumbing) and `TableSortMixin` that

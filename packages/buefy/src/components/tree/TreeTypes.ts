@@ -16,6 +16,8 @@ export interface BTreeProvide {
     lazyChildrenCache: Record<string, TreeNodeData[]>
     loadingKeys: unknown[]
     loadErrorKeys: unknown[]
+    filterNodes(nodes: TreeNodeData[]): TreeNodeData[]
+    isExpandable(node: TreeNodeData): boolean
     registerNode(key: unknown, data: TreeNodeData): void
     unregisterNode(key: unknown): void
     toggleExpand(key: unknown, data: TreeNodeData): void

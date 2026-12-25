@@ -55,6 +55,22 @@ describe('BTag', () => {
             expect(tag.emitted().click).toBeUndefined()
         })
 
+        it.each(['Enter', ' '])('emits close with the key "%s"', async (key) => {
+            const tag = mountTag()
+            const button = tag.find('[role="button"]').element
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+            button.dispatchEvent(event)
+
+            expect(tag.emitted().close).toEqual([[event]])
+            // Space would scroll the page
+            expect(event.defaultPrevented).toBe(true)
+
+            // a held key must not close the next tag, which can get the focus
+            await tag.vm.$nextTick()
+            button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, repeat: true }))
+            expect(tag.emitted().close).toHaveLength(1)
+        })
+
         it('emits click for the label', async () => {
             const tag = mountTag()
 

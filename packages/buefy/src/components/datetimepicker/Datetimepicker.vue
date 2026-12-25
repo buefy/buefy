@@ -106,6 +106,45 @@ export type DatetimeCreator = (date: Date) => Date
 
 const AM = 'AM'
 const PM = 'PM'
+
+const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
+    parts
+        .map((part, idx) => {
+            if (part.type === 'literal') {
+                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
+                    return '[^\\d]+'
+                }
+                return literalToPattern(part.value)
+            } else if (part.type === 'dayPeriod') {
+                // read by findDayPeriod
+                return '\\D*'
+            }
+            return `((?!=<${part.type}>)\\d+)`
+        })
+        .join('')
+
+// reads only the date, which some languages end with a letter
+const toDatePattern = (parts: Intl.DateTimeFormatPart[]) => {
+    const isDate = parts.map(({ type }) => ['year', 'month', 'day'].includes(type))
+    const end = isDate.lastIndexOf(true) + 1
+    const date = toPattern(parts.slice(isDate.indexOf(true), end))
+    const letters = (parts[end]?.value ?? '').replace(/[^\p{L}]/gu, '')
+    return `^\\s*${date}[\\s.,${letters}]*$`
+}
+
+// Date.parse reads 07/06/2020 as July 6, also where the day comes first
+const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
+    const position = (type: string) => parts.findIndex((part) => part.type === type)
+    if (position('day') > position('month')) return false
+    const pairs = text
+        // 2020-06-07 is the same everywhere
+        .replace(/\d{4}[\s./-]+\d{1,2}[\s./-]+\d{1,2}/, '')
+        // two short numbers that aren't a part of a time
+        .matchAll(/(?:^|[^\d:])(\d{1,2})[\s.,;/-]+(\d{1,2})(?![\d:])/g)
+    const isMonth = (value: number) => value >= 1 && value <= 12
+    return [...pairs].some(([, a, b]) => +a !== +b && isMonth(+a) && isMonth(+b))
+}
+
 export default defineComponent({
     name: 'BDatetimepicker',
     components: {
@@ -392,37 +431,32 @@ export default defineComponent({
             } else {
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                     const parts = this.dtf.formatToParts(new Date())
-                    const formatRegex = parts
-                        .map((part, idx) => {
-                            if (part.type === 'literal') {
-                                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
-                                    return '[^\\d]+'
-                                }
-                                return literalToPattern(part.value)
-                            } else if (part.type === 'dayPeriod') {
-                                // read by findDayPeriod below
-                                return '\\D*'
-                            }
-                            return `((?!=<${part.type}>)\\d+)`
-                        })
-                        .join('')
-                    const datetimeGroups = matchWithGroups(formatRegex, date)
+                    // the seconds and the time can be left out
+                    const patterns = [toPattern(parts), toDatePattern(parts)]
+                    // Date.parse knows these time zones
+                    if (this.enableSeconds() && !/(?:\d\s*Z|GMT|UTC|[ECMP][SD]T)\b/i.test(date)) {
+                        const format = new Intl.DateTimeFormat(this.locale, {
+                            ...this.dtf.resolvedOptions(),
+                            second: undefined,
+                        } as Intl.DateTimeFormatOptions)
+                        patterns.push(`^\\s*${toPattern(format.formatToParts(new Date()))}\\s*$`)
+                    }
+                    const pattern = patterns.find((pattern) => date.match(pattern))
+                    const datetimeGroups = pattern ? matchWithGroups(pattern, date) : {}
 
                     // We do a simple validation for the group.
-                    // If it is not valid, it will fallback to Date.parse below
+                    // If it is not valid, it may fall back to Date.parse below
                     if (
                         datetimeGroups.year &&
                         datetimeGroups.year.length === 4 &&
                         datetimeGroups.month &&
+                        +datetimeGroups.month >= 1 &&
                         +datetimeGroups.month <= 12 &&
                         datetimeGroups.day &&
+                        +datetimeGroups.day >= 1 &&
                         +datetimeGroups.day <= 31 &&
-                        datetimeGroups.hour &&
-                        +datetimeGroups.hour >= 0 &&
-                        +datetimeGroups.hour < 24 &&
-                        datetimeGroups.minute &&
-                        +datetimeGroups.minute >= 0 &&
-                        +datetimeGroups.minute <= 59
+                        +(datetimeGroups.hour ?? 0) < 24 &&
+                        +(datetimeGroups.minute ?? 0) <= 59
                     ) {
                         const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
                         const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
@@ -436,11 +470,16 @@ export default defineComponent({
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
                             +datetimeGroups.day,
-                            toHour24(+datetimeGroups.hour, dayPeriod),
-                            +datetimeGroups.minute,
+                            toHour24(+(datetimeGroups.hour ?? 0), dayPeriod),
+                            +(datetimeGroups.minute ?? 0),
                             +(datetimeGroups.second || 0),
                         )
-                        return d
+                        // new Date() turns June 31 into July 1
+                        return d.getDate() === +datetimeGroups.day ? d : null
+                    }
+
+                    if (canSwapDayAndMonth(date, parts)) {
+                        return null
                     }
                 }
 

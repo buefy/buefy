@@ -278,13 +278,16 @@ export default defineComponent({
             }
 
             if (this.settings.repeat) {
-                newIndex = mod(newIndex, this.total + 1)
+                // `total` is negative with fewer items than `itemsToShow`
+                newIndex = mod(newIndex, Math.max(this.total, 0) + 1)
             }
             newIndex = bound(newIndex, 0, this.total)
+            const hasScrolled = newIndex !== this.scrollIndex
             this.scrollIndex = newIndex
             if (!this.asIndicator && this.modelValue !== newIndex) {
                 this.$emit('update:modelValue', newIndex)
-            } else if (this.scrollIndex !== newIndex) {
+            }
+            if (hasScrolled) {
                 this.$emit('updated:scroll', newIndex)
             }
         },

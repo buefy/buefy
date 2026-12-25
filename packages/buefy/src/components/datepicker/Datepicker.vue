@@ -643,6 +643,8 @@ export default defineComponent({
          *   2. If it's invalid, validate again.
          */
         modelValue(value) {
+            // a range picked by the user is the current value already
+            if (this.range && Array.isArray(value)) this.focusOnRange(value)
             this.updateInternalState(value)
             if (!this.multiple) this.togglePicker(false)
         },
@@ -690,6 +692,7 @@ export default defineComponent({
                         !isNaN(date[0]) &&
                         !isNaN(date[1])))
             ) {
+                if (this.range && Array.isArray(date)) this.focusOnRange(date)
                 this.computedValue = date
             } else {
                 // Force refresh input value when not valid date
@@ -815,13 +818,32 @@ export default defineComponent({
                   : value
             if (
                 !isArray ||
-                (this.dateSelected && value.length > (this.dateSelected as Date[]).length)
+                (!this.range &&
+                    this.dateSelected &&
+                    value.length > (this.dateSelected as Date[]).length)
             ) {
                 this.focusedDateData = value
                     ? toFocusedDate(currentDate)
                     : toFocusedDate(currentDate, this.minDate, this.maxDate)
             }
             this.dateSelected = value
+        },
+
+        /*
+         * Moves to the start of a new range, unless a part of it is visible
+         */
+        focusOnRange(range: Date[]) {
+            // incomplete ranges, such as [null, null], have no month to show
+            if (!range[0] || !range[1]) return
+            const old = this.dateSelected
+            // an equal range is no reason to leave the month that the user is looking at
+            if (Array.isArray(old) && range.every((date, i) => +date === +old[i])) return
+            const { year, month } = this.focusedDateData
+            const [start, end] = range.map((date) => date.getFullYear() * 12 + date.getMonth())
+            const visible = year * 12 + month
+            if (visible < start || visible > end) {
+                this.focusedDateData = toFocusedDate(range[0])
+            }
         },
 
         /*

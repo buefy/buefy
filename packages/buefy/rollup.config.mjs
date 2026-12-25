@@ -111,6 +111,12 @@ export default () => {
                 format: 'cjs',
                 dir: 'dist/cjs',
                 exports: 'named',
+                // In Node's ES modules, the default import of a CommonJS file is its
+                // whole `exports`. This makes `app.use(Buefy)` work there (#4516).
+                outro: (chunk) =>
+                    chunk.fileName === 'index.js'
+                        ? 'exports.install = exports.default.install;'
+                        : '',
             },
             plugins: [
                 node({

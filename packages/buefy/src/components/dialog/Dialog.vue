@@ -10,7 +10,7 @@
             :class="[dialogClass, customClass]"
             v-trap-focus="trapFocus"
             :role="ariaRole"
-            :aria-modal="ariaModal">
+            :aria-modal="ariaModal || undefined">
             <div class="modal-background" @click="cancel('outside')" />
             <div class="modal-card animation-content" :class="customContentClass">
                 <header class="modal-card-head" v-if="title">
@@ -95,6 +95,7 @@ import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import config from '../../utils/config'
 import { findStatusColor, removeElement } from '../../utils/helpers'
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
 type BButtonInstance = InstanceType<typeof BButton>
@@ -231,6 +232,11 @@ const Dialog = defineComponent({
         },
     },
     methods: {
+        moveToContainer() {
+            const container = document.querySelector(this.container) || document.body
+            container.appendChild(this.$el)
+        },
+
         /*
          * If it's a prompt Dialog, validate the input.
          * Call the confirmCallback prop (function) and close the Dialog.
@@ -285,8 +291,9 @@ const Dialog = defineComponent({
         // Insert the Dialog component in the element container
         if (typeof window !== 'undefined') {
             this.$nextTick(() => {
-                const container = document.querySelector(this.container) || document.body
-                container.appendChild(this.$el)
+                // rendered and removed in the same flush
+                if (isUnmounting(this)) return
+                this.moveToContainer()
             })
         }
     },
@@ -295,7 +302,7 @@ const Dialog = defineComponent({
 
         this.$nextTick(() => {
             // already closed (e.g. close() right after open()): the buttons are gone (#4416)
-            if (!this.isActive) return
+            if (!this.isActive || isUnmounting(this)) return
             // Handle which element receives focus
             if (this.hasInput) {
                 ;(this.$refs.input as HTMLInputElement).focus()
@@ -305,6 +312,22 @@ const Dialog = defineComponent({
                 ;(this.$refs.confirmButton as BButtonInstance).$el.focus()
             }
         })
+    },
+    activated() {
+        if (isUnmounting(this)) return
+        this.moveToContainer()
+    },
+    deactivated() {
+        // Vue only moves the page out of the document. It needs a parent element for updates
+        document.createElement('div').appendChild(this.$el)
+    },
+    beforeUnmount() {
+        markUnmounting(this)
+    },
+    unmounted() {
+        // Vue only removes the top element of what it unmounts, and this one is
+        // no longer inside of it
+        removeElement(this.$el)
     },
 })
 

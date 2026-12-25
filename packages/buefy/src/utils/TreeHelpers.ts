@@ -104,9 +104,12 @@ export function nodeOrDescendantMatches(
     data: TreeNodeData,
     filter: string | ((node: TreeNodeData) => boolean),
     fields: TreeFieldMapping,
+    // children loaded later, by the key of their parent
+    lazyChildren: Record<string, TreeNodeData[]> = {},
 ): boolean {
     if (matchesFilter(data, filter, fields)) return true
-    const children = getChildren(data, fields)
+    const own = getChildren(data, fields)
+    const children = own?.length ? own : lazyChildren[String(getNodeKey(data, fields))]
     if (!children) return false
-    return children.some((c) => nodeOrDescendantMatches(c, filter, fields))
+    return children.some((c) => nodeOrDescendantMatches(c, filter, fields, lazyChildren))
 }
