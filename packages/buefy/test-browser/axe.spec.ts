@@ -11,16 +11,12 @@ import { templateData, templates } from './templates'
  * template if an app has to give it a label.
  */
 const known: Record<string, Record<string, number>> = {
-    // `aria-modal` without a role that supports it
-    BDialog: { 'aria-allowed-attr': 1 },
-    BDropdown: { 'aria-allowed-attr': 1 },
-    BDropdownItem: { 'aria-allowed-attr': 1 },
-    // the pickers have that dropdown too, and selects and arrows without a name
-    BClockpicker: { 'aria-allowed-attr': 1, 'color-contrast': 1 },
-    BColorpicker: { 'aria-allowed-attr': 1, 'aria-roles': 1, 'aria-valid-attr': 2 },
-    BDatepicker: { 'aria-allowed-attr': 1, 'link-name': 2, 'select-name': 2 },
-    BDatetimepicker: { 'aria-allowed-attr': 2, 'link-name': 2, 'select-name': 5 },
-    BTimepicker: { 'aria-allowed-attr': 1, 'select-name': 3 },
+    // the text "PM"
+    BClockpicker: { 'color-contrast': 1 },
+    // selects and arrows without a name
+    BDatepicker: { 'link-name': 2, 'select-name': 2 },
+    BDatetimepicker: { 'link-name': 2, 'select-name': 5 },
+    BTimepicker: { 'select-name': 3 },
     // buttons with only an icon have no name, unless the app sets one
     BMessage: { 'button-name': 1 },
     BNotification: { 'button-name': 1 },

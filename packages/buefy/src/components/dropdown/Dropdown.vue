@@ -40,7 +40,7 @@
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
-                    :aria-modal="!inline"
+                    :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :style="contentStyle">
                     <slot />
                 </div>
@@ -573,6 +573,11 @@ export default defineComponent({
             document.addEventListener('click', this.clickedOutside)
             document.addEventListener('keyup', this.keyPress)
         }
+    },
+    deactivated() {
+        // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
+        clearTimeout(this.timeOutID2)
+        if (!this.inline) this.isActive = false
     },
     beforeUnmount() {
         this.$data._isUnmounting = true

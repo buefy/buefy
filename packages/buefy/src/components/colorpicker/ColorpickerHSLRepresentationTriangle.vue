@@ -57,9 +57,7 @@
         </g>
         <g
             class="colorpicker-triangle-slider-sl"
-            :style="`transform: rotate(${hue}deg) translate(50%, 50%)`"
-            role="graphics-datagroup"
-            aria-datascales="lightness, saturation">
+            :style="`transform: rotate(${hue}deg) translate(50%, 50%)`">
             <path :d="trianglePath" :fill="`url(#cp-triangle-gradient-ligthness-${idSuffix})`" />
             <path
                 :d="trianglePath"
@@ -80,7 +78,12 @@
                         backgroundColor: `hsl(${hue}deg, ${saturation * 100}%, ${lightness * 100}%)`,
                     }"
                     tabindex="0"
-                    :aria-datavalues="`${saturation * 100}%, ${lightness * 100}%`"
+                    role="slider"
+                    aria-label="Saturation and lightness"
+                    aria-valuemin="0"
+                    :aria-valuenow="Math.round(saturation * 100)"
+                    aria-valuemax="100"
+                    :aria-valuetext="`${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%`"
                     @click="clickSL"
                     @keydown="slKeyPress"
                     @mousedown.prevent="startMouseCapture"

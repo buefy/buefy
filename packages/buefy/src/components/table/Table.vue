@@ -47,8 +47,8 @@
                 class="table"
                 :class="tableClasses"
                 :tabindex="!focusable ? undefined : 0"
-                @keydown.self.prevent.up="pressedArrow(-1)"
-                @keydown.self.prevent.down="pressedArrow(1)">
+                @keydown.up="onArrowKey($event, -1)"
+                @keydown.down="onArrowKey($event, 1)">
                 <caption v-show="showCaption" v-if="caption">
                     {{
                         caption
@@ -78,6 +78,8 @@
                         <th
                             v-for="(column, index) in visibleColumns"
                             :key="column.newKey + ':' + index + 'header'"
+                            :tabindex="column.sortable ? 0 : undefined"
+                            :aria-sort="getAriaSort(column)"
                             v-bind="withColumnTouchListeners(column.thAttrs(column))"
                             :class="[
                                 column.thClasses,
@@ -88,6 +90,8 @@
                             ]"
                             :style="[column.thStyle, stickyLeftStyles[index]]"
                             @click.stop="sort(column, null, $event)"
+                            @keydown.enter.self="sort(column, null, $event)"
+                            @keydown.space.self.prevent="sort(column, null, $event)"
                             :draggable="canDragColumn"
                             @dragstart="handleColumnDragStart($event, column, index)"
                             @dragend="handleColumnDragEnd($event, column, index)"
@@ -251,7 +255,11 @@
                                 <a
                                     v-if="hasDetailedVisible(row)"
                                     role="button"
-                                    @click.stop="toggleDetails(row)">
+                                    tabindex="0"
+                                    :aria-expanded="isVisibleDetailRow(row)"
+                                    @click.stop="toggleDetails(row)"
+                                    @keydown.enter.stop="toggleDetails(row)"
+                                    @keydown.space.prevent.stop="toggleDetails(row)">
                                     <b-icon
                                         :icon="detailIcon"
                                         :pack="iconPack"
@@ -758,6 +766,19 @@ export default defineComponent({
         /*
          * Table arrow keys listener, change selection.
          */
+        onArrowKey(event: KeyboardEvent, pos: number) {
+            const table = event.currentTarget
+            const target = event.target as HTMLElement
+            // a click on a header or a chevron moves the focus there, instead of to the table
+            const isControl =
+                this.focusable &&
+                target.matches('th, .chevron-cell > a') &&
+                target.closest('table') === table
+            if (target !== table && !isControl) return
+            event.preventDefault()
+            this.pressedArrow(pos)
+        },
+
         pressedArrow(pos: number) {
             if (!this.visibleData.length) return
 
