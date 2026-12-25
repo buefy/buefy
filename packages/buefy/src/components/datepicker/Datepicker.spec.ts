@@ -73,7 +73,7 @@ describe('BDatepicker', () => {
             await picker.setProps({
                 inline: false,
                 editable: true,
-                dateParser: () => range([2030, 4, 28], [2030, 5, 3]) as unknown as Date,
+                dateParser: () => range([2030, 4, 28], [2030, 5, 3]),
             })
             await picker.find('input').setValue('May 28 - June 3')
             expect(picker.emitted('update:modelValue')).toBeTruthy()
@@ -262,6 +262,8 @@ describe('BDatepicker', () => {
             ['a date', june(7), [june(7)]],
             ['a list', [june(7), june(8), june(9)], [june(7), june(8), june(9)]],
             ['an invalid list', [june(7), new Date(NaN)], null],
+            ['an empty list', [], null],
+            ['a list with null', [june(7), null], null],
         ])('accepts %s from a custom parser', async (_, parsed, expected) => {
             expect(await type('June', { dateParser: () => parsed })).toEqual([expected])
         })

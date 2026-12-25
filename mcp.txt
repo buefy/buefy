@@ -539,7 +539,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 |---|---|---|---|---|
 | v-model | Date | — | — | Binding value |
 | date-formatter | Function | — | `(date) => new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(date)` | Function to format date to a string for display in the input |
-| date-parser | Function | — | Tries to parse the date using the locale specific format. Fallback to `Date.parse` | Function to parse string to a date for set a date from the input to the component |
+| date-parser | Function | — | Tries to parse the date using the locale specific format. Fallback to `Date.parse` | Function that turns the text of the input into a date. With `multiple`, it can return a list of dates. By default, commas separate multiple dates |
 | date-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | min-date | Date | — | — | Earliest date available for selection |
 | max-date | Date | — | — | Latest date available for selection |

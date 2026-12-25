@@ -249,7 +249,7 @@ const defaultDateFormatter: DateFormatter = (date, vm) => {
 }
 
 /** Reads a date in the format of the locale. */
-const parseLocaleDate: DateParser = (date, vm) => {
+const parseLocaleDate = (date: string, vm: IDatepicker): Date | null => {
     if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
         const formatRegex = (vm.isTypeMonth ? vm.dtfMonth : vm.dtf)
             .formatToParts(new Date(2000, 11, 25))
@@ -388,7 +388,7 @@ export default defineComponent({
                 if (typeof config.defaultDateParser === 'function') {
                     return config.defaultDateParser(date)
                 } else {
-                    return defaultDateParser(date, vm) as Date | null
+                    return defaultDateParser(date, vm)
                 }
             },
         },
@@ -694,13 +694,12 @@ export default defineComponent({
          */
         onChange(value: string) {
             const date = this.dateParser(value, this)
-            if (
-                date &&
-                (!isNaN(date.valueOf()) ||
-                    (Array.isArray(date) &&
-                        (this.multiple ? date.length > 0 : date.length === 2) &&
-                        date.every((d) => !isNaN(d))))
-            ) {
+            // a custom parser returns an empty list if it can't read any of multiple dates
+            const isValid = Array.isArray(date)
+                ? (this.multiple ? date.length > 0 && date.every(Boolean) : date.length === 2) &&
+                  date.every((d) => !isNaN(+d))
+                : date && !isNaN(date.valueOf())
+            if (date && isValid) {
                 if (this.range && Array.isArray(date)) this.focusOnRange(date)
                 this.setEnteredValue(date)
             } else {
