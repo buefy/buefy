@@ -349,6 +349,9 @@ export default defineComponent({
         this.isThumbReversed = false
         this.isTrackClickDisabled = false
         this.setValues(this.modelValue)
+        // the watcher of `internal` doesn't run on a server
+        this.value1 = this.internal.value1
+        this.value2 = this.internal.value2
     },
 
     beforeUnmount() {
