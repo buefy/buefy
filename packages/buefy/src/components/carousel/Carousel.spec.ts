@@ -70,6 +70,8 @@ describe('BCarousel', () => {
 
             await next.trigger('keydown', { key })
             expect(carousel.vm.activeChild).toBe(1)
+            await next.trigger('keydown', { key, repeat: true })
+            expect(carousel.vm.activeChild).toBe(1)
             await previous.trigger('keydown', { key })
             expect(carousel.vm.activeChild).toBe(0)
             carousel.unmount()

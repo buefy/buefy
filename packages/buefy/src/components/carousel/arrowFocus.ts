@@ -7,6 +7,8 @@ import { nextTick } from 'vue'
  * @internal
  */
 export async function runArrowAction(event: KeyboardEvent, action: () => void) {
+    // a held key moves only once, as with native buttons
+    if (event.repeat) return
     const arrow = event.currentTarget as HTMLElement
     action()
     await nextTick()
