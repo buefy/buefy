@@ -3,7 +3,13 @@ import type { PropType } from 'vue'
 
 import type { VueClassAttribute } from './config'
 import InjectedChildMixin, { Sorted } from './InjectedChildMixin'
-import type { TabbedParent } from './TabbedTypes'
+import {
+    closeOnServer,
+    readActiveFromHtml,
+    registerOnServer,
+    wasActiveInHtml,
+} from './tabbedServer'
+import type { TabbedChild, TabbedParent } from './TabbedTypes'
 
 export type TransitionName = 'slide-next' | 'slide-prev' | 'slide-up' | 'slide-down'
 
@@ -73,14 +79,24 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                           : 'slide-prev'
             },
         },
+        created() {
+            readActiveFromHtml(this)
+            registerOnServer(this.parent, this as unknown as TabbedChild)
+        },
+        serverPrefetch() {
+            closeOnServer(this.parent)
+        },
         mounted() {
             this.isMounted = true
         },
         render() {
+            const inHtml = wasActiveInHtml(this)
+            // hydration has to find what the server rendered, see readActiveFromHtml()
+            const isActive = inHtml !== undefined && !this.isMounted ? inHtml : this.isActive
             const hasId = this.idPrefix !== undefined
             // if destroy apply v-if
             if (this.parent.destroyOnHide) {
-                if (!this.isActive || !this.visible) {
+                if (!isActive || !this.visible) {
                     return
                 }
             }
@@ -95,11 +111,11 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                         id: hasId ? `${this.idPrefix}-content` : undefined,
                         'aria-labelledby':
                             hasId && this.elementRole ? `${this.idPrefix}-label` : null,
-                        tabindex: this.isActive ? 0 : -1,
+                        tabindex: isActive ? 0 : -1,
                     },
                     this.$slots,
                 ),
-                [[vShow, this.isActive && this.visible]],
+                [[vShow, isActive && this.visible]],
             )
             // check animated prop
             if (this.parent.animated) {

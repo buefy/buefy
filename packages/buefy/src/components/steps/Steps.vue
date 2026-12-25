@@ -2,73 +2,82 @@
     <div class="b-steps" :class="wrapperClasses">
         <nav class="steps" :class="mainClasses">
             <ul class="step-items">
-                <li
-                    v-for="childItem in items"
-                    :key="childItem.uniqueValue"
-                    v-show="childItem.visible"
-                    class="step-item"
-                    :class="[
-                        childItem.type || type,
-                        childItem.headerClass,
-                        {
-                            'is-active': childItem.isActive,
-                            'is-previous': activeItem.index > childItem.index,
-                        },
-                    ]">
-                    <a
-                        class="step-link"
-                        :class="{ 'is-clickable': isItemClickable(childItem) }"
-                        :role="isItemClickable(childItem) ? 'button' : undefined"
-                        :tabindex="isItemClickable(childItem) ? 0 : -1"
-                        :aria-current="childItem.isActive ? 'step' : undefined"
-                        @click="stepClick(childItem)"
-                        @keydown.enter.space.prevent="!$event.repeat && stepClick(childItem)">
-                        <div class="step-marker">
-                            <b-icon
-                                v-if="childItem.icon"
-                                :icon="childItem.icon"
-                                :pack="childItem.iconPack"
-                                :size="size" />
-                            <span v-else-if="childItem.step">{{ childItem.step }}</span>
-                        </div>
-                        <div class="step-details">
-                            <span class="step-title">{{ childItem.label }}</span>
-                        </div>
-                    </a>
-                </li>
+                <b-tabbed-buttons :update="Object()">
+                    <li
+                        v-for="childItem in items"
+                        :key="childItem.uniqueValue"
+                        v-show="childItem.visible"
+                        class="step-item"
+                        :class="[
+                            childItem.type || type,
+                            childItem.headerClass,
+                            {
+                                'is-active': childItem.isActive,
+                                'is-previous': activeItem.index > childItem.index,
+                            },
+                        ]">
+                        <a
+                            class="step-link"
+                            :class="{ 'is-clickable': isItemClickable(childItem) }"
+                            :role="isItemClickable(childItem) ? 'button' : undefined"
+                            :tabindex="isItemClickable(childItem) ? 0 : -1"
+                            :aria-current="childItem.isActive ? 'step' : undefined"
+                            @click="stepClick(childItem)"
+                            @keydown.enter.space.prevent="!$event.repeat && stepClick(childItem)">
+                            <div class="step-marker">
+                                <b-icon
+                                    v-if="childItem.icon"
+                                    :icon="childItem.icon"
+                                    :pack="childItem.iconPack"
+                                    :size="size" />
+                                <span v-else-if="childItem.step">{{ childItem.step }}</span>
+                            </div>
+                            <div class="step-details">
+                                <span class="step-title">{{ childItem.label }}</span>
+                            </div>
+                        </a>
+                    </li>
+                </b-tabbed-buttons>
             </ul>
         </nav>
         <section class="step-content" :class="{ 'is-transitioning': isTransitioning }">
             <slot />
         </section>
-        <slot name="navigation" :previous="navigationProps.previous" :next="navigationProps.next">
-            <nav v-if="hasNavigation" class="step-navigation">
-                <a
-                    role="button"
-                    class="pagination-previous"
-                    :disabled="navigationProps.previous.disabled || undefined"
-                    :aria-disabled="navigationProps.previous.disabled || undefined"
-                    :tabindex="navigationProps.previous.disabled ? -1 : 0"
-                    @click.prevent="navigationProps.previous.action"
-                    @keydown.enter.space.prevent="
-                        !$event.repeat && navigationProps.previous.action()
-                    "
-                    :aria-label="ariaPreviousLabel">
-                    <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
-                </a>
-                <a
-                    role="button"
-                    class="pagination-next"
-                    :disabled="navigationProps.next.disabled || undefined"
-                    :aria-disabled="navigationProps.next.disabled || undefined"
-                    :tabindex="navigationProps.next.disabled ? -1 : 0"
-                    @click.prevent="navigationProps.next.action"
-                    @keydown.enter.space.prevent="!$event.repeat && navigationProps.next.action()"
-                    :aria-label="ariaNextLabel">
-                    <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
-                </a>
-            </nav>
-        </slot>
+        <b-tabbed-buttons :update="Object()">
+            <slot
+                name="navigation"
+                :previous="navigationProps.previous"
+                :next="navigationProps.next">
+                <nav v-if="hasNavigation" class="step-navigation">
+                    <a
+                        role="button"
+                        class="pagination-previous"
+                        :disabled="navigationProps.previous.disabled || undefined"
+                        :aria-disabled="navigationProps.previous.disabled || undefined"
+                        :tabindex="navigationProps.previous.disabled ? -1 : 0"
+                        @click.prevent="navigationProps.previous.action"
+                        @keydown.enter.space.prevent="
+                            !$event.repeat && navigationProps.previous.action()
+                        "
+                        :aria-label="ariaPreviousLabel">
+                        <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
+                    </a>
+                    <a
+                        role="button"
+                        class="pagination-next"
+                        :disabled="navigationProps.next.disabled || undefined"
+                        :aria-disabled="navigationProps.next.disabled || undefined"
+                        :tabindex="navigationProps.next.disabled ? -1 : 0"
+                        @click.prevent="navigationProps.next.action"
+                        @keydown.enter.space.prevent="
+                            !$event.repeat && navigationProps.next.action()
+                        "
+                        :aria-label="ariaNextLabel">
+                        <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
+                    </a>
+                </nav>
+            </slot>
+        </b-tabbed-buttons>
     </div>
 </template>
 
@@ -78,6 +87,7 @@ import type { PropType } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
 
+import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
 import type { TabbedChild } from '../../utils/TabbedTypes'
 import config from '../../utils/config'
@@ -99,6 +109,7 @@ export default defineComponent({
     name: 'BSteps',
     components: {
         BIcon,
+        BTabbedButtons,
     },
     mixins: [TabbedMixin<IStepItem>('step')],
     props: {

@@ -45,7 +45,14 @@ it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name)
     expect(problems).toEqual([])
 })
 
-it.each(Object.keys(cases))('%s has the same ARIA attributes on a server', async (name) => {
+/**
+ * A server knows all items before it renders their buttons, but in the browser the buttons
+ * only appear after `mounted()`. tabs-hydration.spec.ts compares these.
+ */
+const buttonsAfterMount = ['BStepItem', 'BSteps', 'BTabItem', 'BTabs']
+const sameAtOnce = Object.keys(cases).filter((name) => !buttonsAfterMount.includes(name))
+
+it.each(sameAtOnce)('%s has the same ARIA attributes on a server', async (name) => {
     const server = document.createElement('div')
     server.innerHTML = await commands.renderOnServer(cases[name])
     const browser = document.createElement('div')
