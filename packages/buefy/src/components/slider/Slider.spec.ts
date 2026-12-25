@@ -144,6 +144,18 @@ describe('BSlider', () => {
             slider.unmount()
         })
 
+        it('should be emitted when a second finger touches the thumb', async () => {
+            const slider = await mountSlider({ modelValue: 10 })
+            const thumb = slider.get('.b-slider-thumb')
+            await thumb.trigger('mousedown', { clientX: 10 })
+            document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50 }))
+            await slider.vm.$nextTick()
+            await thumb.trigger('mousedown', { clientX: 50 })
+            document.dispatchEvent(new MouseEvent('mouseup'))
+            expect(slider.emitted('change')).toEqual([[50]])
+            slider.unmount()
+        })
+
         it.each([false, true])(
             'should be emitted when dragged back to an earlier value (lazy: %s)',
             async (lazy) => {

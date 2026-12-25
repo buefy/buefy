@@ -186,8 +186,9 @@ export default defineComponent({
             this.parent.emitValue('change')
         },
         onDragStart(event: MouseEvent | TouchEvent) {
+            // a second finger on the thumb doesn't start a new drag
+            if (!this.dragging) this.oldValue = this.modelValue
             this.dragging = true
-            this.oldValue = this.modelValue
             this.$emit('dragstart')
             this.startX =
                 event.type === 'touchstart'
