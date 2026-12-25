@@ -86,6 +86,17 @@ describe('BDatepicker', () => {
             expect(shown(picker)).toEqual([2030, 5])
         })
 
+        it('does not change for an incomplete range, which empties the field', async () => {
+            // the calendar can't draw such a range yet
+            const picker = mount(BDatepicker, {
+                props: { range: true, modelValue: range([2030, 4, 28], [2030, 5, 3]) },
+                global: { stubs: { BDatepickerTable: true } },
+            })
+            expect(picker.find('input').element.value).not.toBe('')
+            await picker.setProps({ modelValue: [null, null] as unknown as Date[] })
+            expect(picker.find('input').element.value).toBe('')
+        })
+
         it('does not change when the range is replaced by an equal one', async () => {
             const picker = mountRange(range([2030, 4, 1], [2030, 4, 3]))
             picker.vm.next()

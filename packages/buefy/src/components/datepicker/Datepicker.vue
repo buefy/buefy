@@ -833,7 +833,8 @@ export default defineComponent({
          * Moves to the start of a new range, unless a part of it is visible
          */
         focusOnRange(range: Date[]) {
-            if (range.length < 2) return
+            // incomplete ranges, such as [null, null], have no month to show
+            if (!range[0] || !range[1]) return
             const old = this.dateSelected
             // an equal range is no reason to leave the month that the user is looking at
             if (Array.isArray(old) && range.every((date, i) => +date === +old[i])) return
