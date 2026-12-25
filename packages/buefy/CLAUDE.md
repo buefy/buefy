@@ -12,6 +12,9 @@
 - `npm run test:package` (after `npm run build`) packs the library, installs it in a copy of `test-package/` outside the workspace, and uses it with Vite, webpack, Node, Sass and TypeScript. Run it after changing entry points, `package.json` or the build. A `todo` test shows a known bug and doesn't fail; remove the `todo` with the fix.
 - `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template there for each new component. Don't use `window`, `document`, counters or random values while rendering.
 - `npm run test:browser` runs `test-browser/` in the installed Chrome. Set `BROWSER_PATH` to use another Chromium. Add a test there for what jsdom can't check: layout, focus, scrolling, and real key presses and clicks. Everything else belongs in the unit tests, which are faster.
+- `npm run test:browser` runs `test-browser/` in the installed Chrome. Set `BROWSER_PATH` to use another Chromium. Add a test there for what jsdom can't check: layout, focus, scrolling, and real key presses and clicks. Everything else belongs in the unit tests, which are faster.
+- `test-browser/axe.spec.ts` checks every exported component for accessibility problems. It lists the known ones. Remove one from the list with its fix, and don't add new ones.
+- `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template for each new component to `test-browser/templates.ts`. Don't use `window`, `document`, counters or random values while rendering.
 
 ## Component structure
 
