@@ -1,3 +1,4 @@
+import { reactive } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -368,6 +369,24 @@ describe('BDatepickerMonth', () => {
 
             await picker.setProps({ modelValue: [] })
             expect(months(picker)).toEqual([])
+        })
+
+        it('should follow an array that is changed in place', async () => {
+            const modelValue = reactive([new Date(2020, 1, 1)])
+            const picker = mountPicker({ multiple: true, modelValue })
+
+            modelValue.push(new Date(2020, 3, 1))
+            await picker.vm.$nextTick()
+            expect(months(picker)).toEqual(['February', 'April'])
+
+            modelValue.splice(0, 1)
+            await picker.vm.$nextTick()
+            expect(months(picker)).toEqual(['April'])
+
+            await picker.findAll('.datepicker-months a')[6].trigger('click')
+            expect(picker.emitted('update:modelValue')!.pop()).toEqual([
+                [new Date(2020, 3, 1), new Date(2020, 6, 1)],
+            ])
         })
 
         it('should not change the given array', async () => {

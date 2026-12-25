@@ -153,10 +153,14 @@ export default defineComponent({
         },
     },
     watch: {
-        modelValue(value) {
-            if (this.multiple) {
-                this.multipleSelectedDates = value ? [...value] : []
-            }
+        modelValue: {
+            handler(value) {
+                if (this.multiple) {
+                    this.multipleSelectedDates = value ? [...value] : []
+                }
+            },
+            // the parent may also change its array in place
+            deep: true,
         },
 
         focusedMonth(month) {
