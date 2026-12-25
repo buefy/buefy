@@ -186,6 +186,17 @@ describe('Datetimepicker', () => {
             },
         )
 
+        it.each([undefined, enableSeconds])(
+            'reads both digits of a day in Korean (%j)',
+            async (timepicker) => {
+                for (const text of ['2020-12-25 21:30', '2020. 12. 25. 오후 9:30']) {
+                    expect(await type(text, { locale: 'ko-KR', timepicker })).toEqual(
+                        new Date(2020, 11, 25, 21, 30),
+                    )
+                }
+            },
+        )
+
         it('reads a date that only makes sense with the month first', async () => {
             expect(await type('12/25/2020, 21:30', { locale: 'en-GB' })).toEqual(
                 new Date(2020, 11, 25, 21, 30),

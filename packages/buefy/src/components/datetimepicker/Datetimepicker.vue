@@ -434,7 +434,7 @@ export default defineComponent({
                     // the seconds and the time can be left out
                     const patterns = [toPattern(parts), toDatePattern(parts)]
                     // Date.parse knows these time zones
-                    if (this.enableSeconds() && !/\dZ|GMT|UTC/i.test(date)) {
+                    if (this.enableSeconds() && !/(?:\d\s*Z|GMT|UTC|[ECMP][SD]T)\b/i.test(date)) {
                         const format = new Intl.DateTimeFormat(this.locale, {
                             ...this.dtf.resolvedOptions(),
                             second: undefined,
