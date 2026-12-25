@@ -187,6 +187,7 @@ export default defineComponent({
         },
         onDragStart(event: MouseEvent | TouchEvent) {
             this.dragging = true
+            this.oldValue = this.modelValue
             this.$emit('dragstart')
             this.startX =
                 event.type === 'touchstart'
@@ -233,9 +234,6 @@ export default defineComponent({
             let value = ((steps * stepLength) / 100) * (this.max - this.min) + this.min
             value = parseFloat(value.toFixed(this.precision))
             this.$emit('update:modelValue', value)
-            if (!this.dragging && value !== this.oldValue) {
-                this.oldValue = value
-            }
         },
     },
 
