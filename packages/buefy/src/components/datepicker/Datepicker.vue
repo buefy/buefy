@@ -643,6 +643,8 @@ export default defineComponent({
          *   2. If it's invalid, validate again.
          */
         modelValue(value) {
+            // a range picked by the user is the current value already
+            if (this.range && Array.isArray(value)) this.focusOnRange(value)
             this.updateInternalState(value)
             if (!this.multiple) this.togglePicker(false)
         },
@@ -815,13 +817,13 @@ export default defineComponent({
                   : value
             if (
                 !isArray ||
-                (this.dateSelected && value.length > (this.dateSelected as Date[]).length)
+                (!this.range &&
+                    this.dateSelected &&
+                    value.length > (this.dateSelected as Date[]).length)
             ) {
                 this.focusedDateData = value
                     ? toFocusedDate(currentDate)
                     : toFocusedDate(currentDate, this.minDate, this.maxDate)
-            } else if (this.range) {
-                this.focusOnRange(value)
             }
             this.dateSelected = value
         },

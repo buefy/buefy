@@ -57,6 +57,7 @@ describe('BDatepicker', () => {
 
         it.each([
             ['no range', null],
+            ['an empty range', []],
             ['another range', range([2026, 0, 3], [2026, 0, 9])],
         ])('is the start of a range that replaces %s', async (_, value) => {
             const picker = mountRange(value)
@@ -78,14 +79,15 @@ describe('BDatepicker', () => {
         })
 
         it.each([
-            ['end', 'next', 5],
-            ['start', 'prev', 3],
-        ] as const)('is the month of the %s the user picked last', async (_, move, month) => {
-            const picker = mountRange(null)
+            ['end', 'next', null, 0],
+            ['end', 'next', [], 0],
+            ['start', 'prev', null, 10],
+            ['start', 'prev', [], 10],
+        ] as const)('is the month of the %s after %s() from %o', async (_, move, value, month) => {
+            const picker = mountRange(value && [...value])
             await picker.setProps({
                 'onUpdate:modelValue': (modelValue) =>
                     picker.setProps({ modelValue: [...(modelValue as Date[])] }),
-                modelValue: range([2030, 4, 1], [2030, 4, 3]),
             })
             const pick = (day: string) =>
                 picker
@@ -99,7 +101,24 @@ describe('BDatepicker', () => {
             await pick('16')
 
             expect(picker.emitted('update:modelValue')).toHaveLength(1)
-            expect(shown(picker)).toEqual([2030, month])
+            expect(picker.vm.focusedDateData.month).toBe(month)
+        })
+
+        it('does not change when the user picks days of the next month', async () => {
+            const picker = mountRange([])
+            await picker.setProps({
+                nearbySelectableMonthDays: true,
+                'onUpdate:modelValue': (modelValue) =>
+                    picker.setProps({ modelValue: [...(modelValue as Date[])] }),
+            })
+            // the last row ends with January 8 and 9
+            const cells = () => picker.findAll('a.datepicker-cell.is-selectable').slice(-2)
+
+            await cells()[0].trigger('click')
+            await cells()[1].trigger('click')
+
+            expect(picker.props('modelValue')).toEqual(range([2027, 0, 8], [2027, 0, 9]))
+            expect(shown(picker)).toEqual([2026, 11])
         })
     })
 
