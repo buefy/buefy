@@ -95,8 +95,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
-import { currentConfig } from '../../utils/appConfig'
-import config from '../../utils/config'
+import { currentConfig, getConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { findStatusColor } from '../../utils/helpers'
@@ -147,7 +146,8 @@ export default defineComponent({
         return {
             newValue: this.modelValue,
             newType: this.type,
-            newAutocomplete: this.autocomplete || config.defaultInputAutocomplete,
+            newAutocomplete:
+                this.autocomplete || getConfig(this.$.appContext).defaultInputAutocomplete,
             isPasswordVisible: false,
             _elementRef: this.type === 'textarea' ? 'textarea' : 'input',
         }

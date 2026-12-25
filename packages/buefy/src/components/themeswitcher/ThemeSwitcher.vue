@@ -138,8 +138,8 @@
 <script lang="ts">
 import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
-import { currentConfig } from '../../utils/appConfig'
-import config, { type ThemeSwitcherTheme } from '../../utils/config'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import type { ThemeSwitcherTheme } from '../../utils/config'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import BButton from '../button/Button.vue'
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -221,6 +221,7 @@ export default defineComponent({
             return this.isKnown(this.modelValue) ? this.modelValue! : SYSTEM
         },
         options(): ThemeSwitcherOption[] {
+            const config = getConfig(this.$.appContext)
             const builtIn: Record<string, { label: string; alias: string }> = {
                 light: { label: config.defaultThemeSwitcherLightLabel, alias: 'themeLight' },
                 dark: { label: config.defaultThemeSwitcherDarkLabel, alias: 'themeDark' },

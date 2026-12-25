@@ -6,7 +6,7 @@ import type { NotificationProps } from './Notification.vue'
 import NotificationNotice from './NotificationNotice.vue'
 import type { NotificationNoticeProps } from './NotificationNotice.vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 
@@ -50,7 +50,7 @@ class NotificationProgrammatic {
             message = undefined
         }
         const propsData = {
-            position: config.defaultNotificationPosition || 'is-top-right',
+            position: getConfig(this.app).defaultNotificationPosition || 'is-top-right',
             message,
             ...restParams,
         }

@@ -1,7 +1,6 @@
 import { defineComponent } from 'vue'
 
-import { currentConfig } from '../utils/appConfig'
-import config from '../utils/config'
+import { currentConfig, getConfig } from '../utils/appConfig'
 import BField from '../components/field/Field.vue'
 import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
 
@@ -61,7 +60,7 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             return {
                 isValid: true,
                 isFocused: false,
-                newIconPack: this.iconPack || config.defaultIconPack,
+                newIconPack: this.iconPack || getConfig(this.$.appContext).defaultIconPack,
                 // host component must override this
                 _elementRef: '',
             }

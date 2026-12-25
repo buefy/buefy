@@ -1,6 +1,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
-import config, { NOTICE_POSITIONS } from './config'
+import { getConfig } from './appConfig'
+import { NOTICE_POSITIONS } from './config'
 import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
 import { isHydrating } from './ssr'
@@ -60,7 +61,7 @@ export default defineComponent({
             // Toast and Snackbar render nothing until this is set. The server has no
             // container to render into, and hydration has to match the server.
             isReady: false,
-            newContainer: this.container || config.defaultContainerElement,
+            newContainer: this.container || getConfig(this.$.appContext).defaultContainerElement,
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
             // host container should override `newDuration`
             newDuration: this.duration || 0,
@@ -143,7 +144,10 @@ export default defineComponent({
             }
         },
         shouldQueue() {
-            const queue = this.queue !== undefined ? this.queue : config.defaultNoticeQueue
+            const queue =
+                this.queue !== undefined
+                    ? this.queue
+                    : getConfig(this.$.appContext).defaultNoticeQueue
 
             if (!queue) return false
 

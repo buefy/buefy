@@ -4,6 +4,7 @@ import type { App, ComponentPublicInstance } from 'vue'
 import config, { setOptions } from './config'
 import type { BuefyConfig, BuefyConfigOptions } from './config'
 import { merge } from './helpers'
+import { isSSR } from './ssr'
 
 /** An app, or the `appContext` of a component, which has the same `config`. */
 type AppLike = Pick<App, 'config'>
@@ -40,8 +41,8 @@ type GlobalProperties = { [stateKey]?: AppState }
 
 /**
  * The options that every new app starts with: the defaults, and what
- * `ConfigProgrammatic.setOptions()` changed. `undefined` means the same as `config`, until the
- * first app is installed.
+ * `ConfigProgrammatic.setOptions()` changed. `undefined` means the same as `config`: until the
+ * first app is installed, and always on a server.
  */
 let shared: BuefyConfig | undefined
 
@@ -65,12 +66,16 @@ const optionsOf = (state: AppState): BuefyConfig => {
  * `this.$.appContext` in a component, or the app that opens a programmatic component.
  *
  * @remarks
- * Read them when you need them, because `setOptions()` replaces the object. Without an app, or if
- * Buefy isn't installed on it, these are the options of all apps merged, which is what every app
- * had before 3.6. As long as there is one app, both are the same object.
+ * Read them when you need them, because `setOptions()` replaces the object.
+ *
+ * Without an app, or if Buefy isn't installed on it, these are the options of all apps merged, so
+ * that `new ToastProgrammatic().open()` knows the options of the page. For the only app, both are
+ * the same object. On a server, they are only the shared options: the merged ones could have data
+ * of another visitor (#4521).
  */
 export const getConfig = (app: AppLike | null | undefined): BuefyConfig => {
-    const state = (app?.config.globalProperties as GlobalProperties | undefined)?.[stateKey]
+    // `names.map(resolveAlias)` passes a number
+    const state = (app?.config?.globalProperties as GlobalProperties | undefined)?.[stateKey]
     return state ? optionsOf(state) : config
 }
 
@@ -89,10 +94,10 @@ export const currentConfig = () => getConfig(getCurrentInstance()?.appContext)
  *
  * @remarks
  * It finds the app through `this`, so call such a prop as a method: `this.dateFormatter(date, this)`.
- * An app can also call it without a component, and gets the options of all apps merged. Don't use
- * a factory with `type: [Function]` instead: apps that only replace `default` in the props of a
- * component would then break. Call it outside of `defineComponent()`, where TypeScript would lose the
- * types of the other props.
+ * An app can also call it without a component, and then gets what {@link getConfig} returns without
+ * an app. Don't use a factory with `type: [Function]` instead: apps that only replace `default` in
+ * the props of a component would then break. Call it outside of `defineComponent()`, where
+ * TypeScript would lose the types of the other props.
  */
 export const withConfig = <Args extends unknown[], Result>(
     run: (config: BuefyConfig, ...args: Args) => Result,
@@ -106,24 +111,25 @@ export const withConfig = <Args extends unknown[], Result>(
  * `useConfigComponent()`.
  *
  * @remarks
- * Also merges them into `config`, for the code that doesn't look for its app yet (#4521).
+ * In a browser, also merges them into `config`, for code without an app. See {@link getConfig}.
  */
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     const properties = app.config.globalProperties as GlobalProperties
-    shared ??= config
     const own = properties[stateKey]
     const state = own?.owner === app.config ? own : undefined
-    const before = state ? optionsOf(state) : shared
-    const after = merge<BuefyConfig>(config, options, true)
-    // the same object for the only app, so that nothing can differ there
-    const next = before === config ? after : merge<BuefyConfig>(before, options, true)
+    const before = state ? optionsOf(state) : (shared ?? config)
+    const after = merge<BuefyConfig>(before, options, true)
+    if (!isSSR) {
+        shared ??= config
+        // the same object for the only app, so that nothing can differ there
+        setOptions(before === config ? after : merge<BuefyConfig>(config, options, true))
+    }
     if (state) {
         // not a new state, because another app can have a copy of these `globalProperties`
-        state.config = next
+        state.config = after
     } else {
-        properties[stateKey] = { owner: app.config, config: next, seen: lastChange }
+        properties[stateKey] = { owner: app.config, config: after, seen: lastChange }
     }
-    setOptions(after)
 }
 
 /** Changes the options of every app, now and later: `ConfigProgrammatic.setOptions()`. */

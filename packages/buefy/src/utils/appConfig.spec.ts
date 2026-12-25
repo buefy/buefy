@@ -4,6 +4,8 @@ import { createApp, createSSRApp, h, nextTick } from 'vue'
 import type { App, Component, ComponentPublicInstance } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
+// Compiles the library before the first test, because a hook that does it can time out
+import '../index'
 import type { BuefyConfigOptions } from './config'
 
 type Library = typeof import('../index')
@@ -159,6 +161,123 @@ describe('options of an app', () => {
             }
             expect(await confirm(first)).toBe('First')
             expect(await confirm(second)).toBe('Second')
+        })
+
+        it('use their own options in code that runs later', () => {
+            const make = (n: number) => {
+                const Icon = { props: ['icon'], render: () => h('b', `component ${n}`) }
+                const label = `label ${n}`
+                return install(
+                    {
+                        defaultIconPack: `pack${n}`,
+                        customIconPacks: {
+                            [`pack${n}`]: { sizes: { default: `size${n}` }, iconPrefix: `p${n}-` },
+                        },
+                        iconAliases: { check: { type: 'css', pack: `pack${n}`, icon: 'ok' } },
+                        defaultInputAutocomplete: `auto${n}`,
+                        defaultDatetimeFormatter: () => `date ${n}`,
+                        defaultDatetimeParser: () => new Date(n, 0),
+                        defaultModalCanCancel: n === 1 ? ['x'] : ['escape'],
+                        defaultThemeSwitcherLightLabel: `light ${label}`,
+                        defaultThemeSwitcherDarkLabel: `dark ${label}`,
+                        defaultThemeSwitcherSystemLabel: `system ${label}`,
+                        defaultNotificationDuration: n,
+                        defaultSnackbarDuration: n * 10,
+                        defaultToastDuration: n * 100,
+                        defaultContainerElement: `#c${n}`,
+                        defaultNoticeQueue: n === 1,
+                        defaultCarouselInterval: n * 1000,
+                    },
+                    {
+                        components: { [`Icon${n}`]: Icon },
+                        render: () => [
+                            h('div', { id: `c${n}` }),
+                            h(library.BIcon, { ref: 'icon', icon: 'home' }),
+                            h(library.BIcon, { ref: 'alias', alias: 'check' }),
+                            h(library.BInput, { ref: 'input' }),
+                            h(library.BDatetimepicker, { ref: 'datetime', mobileNative: false }),
+                            h(library.BModal, { ref: 'modal', canCancel: true }),
+                            h(library.BThemeSwitcher, { ref: 'theme' }),
+                            h(library.BToast, { ref: 'toast' }),
+                            h(library.BSnackbar, { ref: 'snackbar' }),
+                            h(library.BCarousel, { ref: 'carousel', autoplay: true }),
+                        ],
+                    },
+                )
+            }
+            const timers = vi.spyOn(globalThis, 'setInterval')
+            const views = [make(1), make(2)].map((app) => {
+                const el = document.createElement('div')
+                document.body.append(el)
+                return app.mount(el)
+            })
+            const intervals = timers.mock.calls.map(([, delay]) => delay)
+            timers.mockRestore()
+            expect(intervals).toEqual(expect.arrayContaining([1000, 2000]))
+            views.forEach((vm, index) => {
+                const n = index + 1
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                const refs = vm.$refs as Record<string, any>
+                expect(refs.icon.$el.innerHTML).toContain(`pack${n} p${n}-home size${n}`)
+                expect(refs.alias.$el.innerHTML).toContain(`pack${n} p${n}-ok size${n}`)
+                expect(refs.input.newAutocomplete).toBe(`auto${n}`)
+                expect(refs.input.newIconPack).toBe(`pack${n}`)
+                expect(refs.datetime.defaultDatetimeFormatter(new Date())).toBe(`date ${n}`)
+                expect(refs.datetime.defaultDatetimeParser('')).toEqual(new Date(n, 0))
+                expect(refs.modal.cancelOptions).toEqual([n === 1 ? 'x' : 'escape'])
+                expect(refs.theme.options.map((option: { label: string }) => option.label)).toEqual(
+                    ['light', 'dark', 'system'].map((theme) => `${theme} label ${n}`),
+                )
+                expect(refs.toast.newDuration).toBe(n * 100)
+                expect(refs.toast.newContainer).toBe(`#c${n}`)
+                expect(refs.snackbar.newDuration).toBe(n * 10)
+            })
+        })
+
+        it('render icons with their own component', () => {
+            const both = [1, 2].map((n) => {
+                const app = install(
+                    { defaultIconComponent: `icon-${n}`, defaultIconPack: 'fas' },
+                    { render: () => h(library.BIcon, { icon: 'home' }) },
+                )
+                app.component(`icon-${n}`, { render: () => h('b', String(n)) })
+                return app
+            })
+            expect(both.map((app) => show(app).text())).toEqual(['1', '2'])
+        })
+
+        it('open notices with their own options', async () => {
+            const open = (options: BuefyConfigOptions) => {
+                const { $buefy } = install(options).config.globalProperties
+                $buefy.toast.open('Hello')
+                $buefy.snackbar.open('Hello')
+                $buefy.notification.open('Hello')
+                const dialog = $buefy.dialog.alert('Hello')
+                return dialog instanceof Promise
+            }
+            expect(
+                open({
+                    defaultToastPosition: 'is-top-left',
+                    defaultSnackbarPosition: 'is-top-left',
+                    defaultNotificationPosition: 'is-top-left',
+                    defaultNoticeQueue: false,
+                    defaultProgrammaticPromise: true,
+                }),
+            ).toBe(true)
+            expect(open({ defaultNoticeQueue: false })).toBe(false)
+            await nextTick()
+            const count = (position: string, notice: string) =>
+                document.querySelectorAll(`.notices .${notice}.${position}`).length
+            expect(
+                [
+                    ['is-top-left', 'toast'],
+                    ['is-top', 'toast'],
+                    ['is-top-left', 'snackbar'],
+                    ['is-bottom-right', 'snackbar'],
+                    ['is-top-left', 'notification'],
+                    ['is-top-right', 'notification'],
+                ].map(([position, notice]) => count(position, notice)),
+            ).toEqual([1, 1, 1, 1, 1, 1])
         })
 
         it('render their own options on a server at the same time', async () => {
@@ -376,6 +495,28 @@ describe('options of an app', () => {
                 button.textContent!.trim(),
             )
             expect(labels.sort()).toEqual(['First', 'Second'])
+        })
+
+        it('keeps the options of the page when a widget installs Buefy later', () => {
+            install({ defaultToastPosition: 'is-bottom', defaultIconPack: 'fas' })
+            install()
+            new library.ToastProgrammatic().open('Hello')
+            expect(document.querySelector('.notices.is-bottom .toast')).not.toBeNull()
+            expect(library.ConfigProgrammatic.getOptions().defaultIconPack).toBe('fas')
+        })
+
+        it('finds the icon aliases of all apps, or of one', () => {
+            const alias = (icon: string) => ({ type: 'css' as const, pack: 'mdi', icon })
+            const first = install({ iconAliases: { first: alias('a') } })
+            const second = install({ iconAliases: { second: alias('b') } })
+            const { getIconAliases, resolveAlias } = library
+            expect(getIconAliases()).toMatchObject({ first: alias('a'), second: alias('b') })
+            expect(resolveAlias('first')).toEqual(alias('a'))
+            expect(resolveAlias('first', first)).toEqual(alias('a'))
+            expect(resolveAlias('first', second)).toBeUndefined()
+            expect(resolveAlias('second', second._context)).toEqual(alias('b'))
+            // @ts-expect-error - passes the index as the app, which has to be harmless
+            expect(['first'].map(resolveAlias)).toEqual([alias('a')])
         })
     })
 

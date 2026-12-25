@@ -79,7 +79,7 @@ export default defineComponent({
         },
         checkmarkAlias(): SvgIconAlias {
             const key = this.indeterminate ? 'checkboxIndeterminate' : 'checkboxOn'
-            return resolveAlias(key) as SvgIconAlias
+            return resolveAlias(key, this.$.appContext) as SvgIconAlias
         },
     },
 })
