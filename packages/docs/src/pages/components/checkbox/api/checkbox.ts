@@ -118,10 +118,10 @@ export default [
                 parameters: '<code>event: Event</code>',
             },
             {
-                name: '<code>[any].native</code>',
+                name: 'Any native event',
                 description:
-                    'Listen to any event using this syntax, e.g <code>@click.native</code>',
-                parameters: '<code>event: $event</code>',
+                    'Listeners such as <code>@click</code> are added to the root &lt;label&gt; element',
+                parameters: '<code>event: Event</code>',
             },
         ],
         methods: [
@@ -216,10 +216,10 @@ export default [
                 parameters: '<code>event: Event</code>',
             },
             {
-                name: '<code>[any].native</code>',
+                name: 'Any native event',
                 description:
-                    'Listen to any event using this syntax, e.g <code>@click.native</code>',
-                parameters: '<code>event: $event</code>',
+                    'Listeners such as <code>@click</code> are added to the root &lt;div&gt; element',
+                parameters: '<code>event: Event</code>',
             },
         ],
         methods: [
