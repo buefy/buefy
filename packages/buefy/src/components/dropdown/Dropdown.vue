@@ -10,6 +10,8 @@
             ref="trigger"
             class="dropdown-trigger"
             @click="onClick"
+            @keydown.enter.self="onTriggerKeydown"
+            @keydown.space.self="onTriggerKeydown"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -388,6 +390,30 @@ export default defineComponent({
             if (this.triggers.indexOf('hover') !== -1) return
             if (this.triggers.indexOf('click') < 0) return
             this.toggle()
+        },
+        /*
+         * Enter or Space on the trigger itself; a button inside it clicks on its own.
+         */
+        onTriggerKeydown(event: KeyboardEvent) {
+            if (this.triggers.indexOf('click') < 0) return
+            // Space would scroll the page
+            event.preventDefault()
+            if (!event.repeat) this.onClick()
+        },
+        /*
+         * Moves the focus from a menu that closed back to the trigger. The keyboard would
+         * otherwise start from the top of the page.
+         */
+        focusTrigger() {
+            // focus would open the menu again
+            if (this.isActive || this.inline || this.triggers.indexOf('focus') >= 0) return
+            const trigger = this.$refs.trigger as HTMLElement
+            // a listener may have moved the focus, e.g. to a dialog
+            if (!(this.$refs.dropdownMenu as Element).contains(document.activeElement)) return
+            const target = trigger.querySelector<HTMLElement>(
+                'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
+            )
+            ;(target ?? trigger).focus()
         },
         onContextMenu() {
             if (this.triggers.indexOf('contextmenu') < 0) return
