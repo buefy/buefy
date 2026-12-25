@@ -267,4 +267,33 @@ describe('BTooltip closing', () => {
             expect(wrapper.vm.isActive).toBe(true)
         },
     )
+
+    it.each(['mouseenter', 'focus'])(
+        'stays open on %s before the close delay ends, when a click opened it',
+        async (event) => {
+            const wrapper = mountTooltip({ triggers: ['click'], closeDelay: 100 })
+            const trigger = wrapper.get('.tooltip-trigger')
+            await trigger.trigger(event)
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(false)
+            await trigger.trigger('click')
+            vi.runAllTimers()
+            await trigger.trigger('mouseleave')
+            await trigger.trigger(event)
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(true)
+        },
+    )
+
+    it.each([true, false, ['escape']])(
+        'does not open after the pointer left within the delay (auto-close: %s)',
+        async (autoClose) => {
+            const wrapper = mountTooltip({ autoClose, delay: 100 })
+            const trigger = wrapper.get('.tooltip-trigger')
+            await trigger.trigger('mouseenter')
+            await trigger.trigger('mouseleave')
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(false)
+        },
+    )
 })

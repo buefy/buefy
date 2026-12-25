@@ -362,7 +362,10 @@ export default defineComponent({
             })
         },
         onHover() {
-            if (this.triggers.indexOf('hover') < 0) return
+            if (this.triggers.indexOf('hover') < 0) {
+                this.cancelClose()
+                return
+            }
             this.open()
         },
         onContextMenu(e: { preventDefault: Event['preventDefault'] }) {
@@ -371,8 +374,17 @@ export default defineComponent({
             this.open()
         },
         onFocus() {
-            if (this.triggers.indexOf('focus') < 0) return
+            if (this.triggers.indexOf('focus') < 0) {
+                this.cancelClose()
+                return
+            }
             this.open()
+        },
+        /*
+         * Keep an open tooltip open during its close delay
+         */
+        cancelClose() {
+            if (this.isActive) clearTimeout(this.timer)
         },
         open() {
             this.dynamicPosition = this.computePosition()
@@ -390,7 +402,11 @@ export default defineComponent({
         },
         close() {
             // `false` keeps it open, and an array lists other ways to close it
-            if (this.autoClose !== true) return
+            if (this.autoClose !== true) {
+                // but don't open it later, after the pointer or the focus left
+                if (!this.isActive) clearTimeout(this.timer)
+                return
+            }
             clearTimeout(this.timer)
             if (this.closeDelay) {
                 this.timer = setTimeout(() => {
