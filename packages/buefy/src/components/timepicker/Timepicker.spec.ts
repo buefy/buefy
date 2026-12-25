@@ -429,6 +429,61 @@ describe('BTimepicker choosing a time', () => {
         })
 
         it.each([
+            ['en-US', '24', '10:30', at(10, 30)],
+            ['en-US', '24', '00:20', at(0, 20)],
+            ['en-US', '12', '9:30 PM', at(21, 30)],
+            ['en-US', '12', '12:05 AM', at(0, 5)],
+            ['en-US', '12', '9:30', at(9, 30)],
+            ['en-US', undefined, '9:30 PM', at(21, 30)],
+            ['en-US', undefined, '9:30 AM', at(9, 30)],
+            ['de-DE', undefined, '21:30', at(21, 30)],
+            ['da-DK', undefined, '21.30', at(21, 30)],
+            ['fr-CA', undefined, '21 h 30', at(21, 30)],
+            ['ko-KR', undefined, '오후 9:30', at(21, 30)],
+        ])(
+            'reads seconds as optional (%s, hour format %s, %s)',
+            async (locale, hourFormat, text, expected) => {
+                const props = { editable: true, enableSeconds: true, locale, hourFormat }
+                const wrapper = mountPicker({ ...props, modelValue: at(8, 9, 10) })
+
+                await type(wrapper, text)
+
+                expect(lastValue(wrapper)).toEqual(expected)
+            },
+        )
+
+        it.each([
+            ['24', '10:30:'],
+            ['24', '10:30:xx'],
+            ['24', '10:'],
+            ['12', '10:30: PM'],
+        ])('with the %s hour format and seconds clears the value for "%s"', async (...args) => {
+            const [hourFormat, text] = args
+            const wrapper = mountPicker({
+                editable: true,
+                enableSeconds: true,
+                hourFormat,
+                modelValue: at(8, 9),
+            })
+
+            await type(wrapper, text)
+
+            expect(lastValue(wrapper)).toBeNull()
+        })
+
+        it.each([false, true])(
+            'clears digits without a separator (seconds: %s)',
+            async (enableSeconds) => {
+                const props = { editable: true, enableSeconds, locale: 'da-DK' }
+                const wrapper = mountPicker({ ...props, modelValue: at(8, 9) })
+
+                await type(wrapper, '1030')
+
+                expect(lastValue(wrapper)).toBeNull()
+            },
+        )
+
+        it.each([
             ['24', 'nonsense'],
             ['24', '25:00'],
             ['24', '10:75'],
