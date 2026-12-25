@@ -4057,6 +4057,7 @@ _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
+isInBody(): boolean;
 rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;
@@ -4069,6 +4070,8 @@ overflow: string | undefined;
 };
 hoverable(): boolean;
 }, {
+moveToBody(): void;
+moveFromBody(): void;
 handleScroll(): void;
 releaseClippedTouch(): void;
 selectItem(value: ItemValueType): void;
