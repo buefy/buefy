@@ -291,6 +291,10 @@ export default defineComponent({
         srcset() {
             this.failed = false
         },
+        // not `src`: the browser only loads, and emits `load`, when the rendered URL changes
+        computedSrc() {
+            this.loaded = false
+        },
         needsWebpSupport() {
             this.verifyWebpSupport()
         },
