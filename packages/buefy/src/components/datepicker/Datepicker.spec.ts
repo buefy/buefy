@@ -617,4 +617,17 @@ describe('BDatepicker value attribute', () => {
             wrapper.unmount()
         },
     )
+
+    it('can be reached with the keyboard when only the last day is selectable', async () => {
+        const picker = mount(BDatepicker, {
+            props: {
+                inline: true,
+                focusedDate: new Date(2024, 0, 10),
+                selectableDates: [new Date(2024, 0, 31)],
+            },
+        })
+        await picker.vm.$nextTick()
+        const cells = picker.findAll('a.datepicker-cell:not([tabindex="-1"])')
+        expect(cells.map((cell) => cell.text())).toEqual(['31'])
+    })
 })
