@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, shallowMount } from '@vue/test-utils'
+import { config, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
 import BTable from '@components/table/Table.vue'
@@ -11,6 +11,9 @@ import type { ITableColumn, ModifierKeys } from '@components/table/types'
 
 const noModifiers: ModifierKeys = { shiftKey: false, altKey: false, ctrlKey: false }
 const shiftModifier: ModifierKeys = { shiftKey: true, altKey: false, ctrlKey: false }
+
+// it holds the table itself, so shallowMount() must not stub it
+config.global.stubs = { BTableContent: false }
 
 describe('BTable', () => {
     let wrapper: VueWrapper<InstanceType<typeof BTable>>
