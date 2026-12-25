@@ -4,6 +4,8 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+import { commands } from './test-browser/render-on-server'
+
 // Tests in a real browser, for what jsdom can't do: layout, focus, and real key presses
 // and clicks. Uses the installed Chrome. Set BROWSER_PATH to use another Chromium.
 export default defineConfig({
@@ -33,6 +35,7 @@ export default defineConfig({
         include: ['test-browser/**/*.spec.ts'],
         browser: {
             enabled: true,
+            commands,
             headless: true,
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },
