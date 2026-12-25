@@ -42,9 +42,7 @@ describe('BColorpickerHSLRepresentationTriangle', () => {
             Array.from(host.innerHTML.matchAll(/url\(#([^)]+)\)/g), ([, id]) => id)
 
         host.innerHTML = await renderToString(createApp())
-        // the same id is fine here only for the same color
-        expect(ids().slice(0, 3)).toEqual(ids().slice(3, 6))
-        expect(new Set(ids()).size).toBe(6)
+        expect(new Set(ids()).size).toBe(9)
         expect(new Set(usedIds())).toEqual(new Set(ids()))
 
         const app = createApp()

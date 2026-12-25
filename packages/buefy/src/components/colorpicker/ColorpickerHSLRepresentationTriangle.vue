@@ -92,7 +92,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import type { PropType } from 'vue'
+import type { App, PropType } from 'vue'
 
 import Color from '../../utils/color'
 import type { Hsl } from '../../utils/color'
@@ -102,6 +102,9 @@ const cos30 = 0.86602540378
 const sin30 = 0.5
 
 let id = 0
+
+// The number of triangles created in each app. Starts again for each request on a server.
+const createdIn = new WeakMap<App, number>()
 
 export default defineComponent({
     name: 'BColorpickerHSLRepresentationTriangle',
@@ -132,8 +135,10 @@ export default defineComponent({
     },
     data() {
         return {
-            // set when mounted, because a counter differs between the server and the browser
+            // set when mounted, because this counter differs between the server and the browser
             id: null as number | null,
+            // the same on both, but not unique if a page has several apps
+            order: 0,
             hue: this.value.hue,
             saturation: this.value.saturation,
             lightness: this.value.lightness,
@@ -152,12 +157,13 @@ export default defineComponent({
     },
     computed: {
         /*
-         * Before mounting, triangles share ids only if they look the same, so
-         * the server's HTML already shows the right colors.
+         * Ends in the hue and size before mounting. If the order differs in the
+         * browser, for example with lazy hydration, a triangle can then only
+         * use the colors of another one if they are the same.
          */
         idSuffix(): string {
-            const { id, hue, size, thickness } = this
-            return id !== null ? `${id}` : `${hue}-${size}-${thickness}`
+            const { id, order, hue, size, thickness } = this
+            return id !== null ? `${id}` : `${order}-${hue}-${size}-${thickness}`
         },
         viewBox() {
             const { size } = this
@@ -412,6 +418,11 @@ export default defineComponent({
             this.$emit('input', Color.fromHSL(hue, saturation, lightness))
             window.clearTimeout(this.debounce)
         },
+    },
+    created() {
+        const { app } = this.$.appContext
+        this.order = createdIn.get(app) ?? 0
+        createdIn.set(app, this.order + 1)
     },
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
