@@ -23,7 +23,6 @@
                 background: SLBackground,
                 margin: `${thickness}px`,
             }"
-            aria-datascales="lightness, saturation"
             @click="clickSL"
             @mousedown.prevent="startMouseCapture"
             @touchstart.prevent="startMouseCapture">
@@ -32,7 +31,11 @@
                 role="slider"
                 class="sl-range-thumb"
                 tabindex="0"
-                :aria-datavalues="`${saturation * 100}%, ${lightness * 100}%`"
+                aria-label="Saturation and lightness"
+                aria-valuemin="0"
+                :aria-valuenow="Math.round(saturation * 100)"
+                aria-valuemax="100"
+                :aria-valuetext="`${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%`"
                 :style="slThumbStyle"
                 @click="clickSL"
                 @keydown="slKeyPress"

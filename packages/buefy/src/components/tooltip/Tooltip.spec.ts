@@ -224,3 +224,76 @@ describe('BTooltip appended to the body in a scrolling container', () => {
         remove.mockRestore()
     })
 })
+
+describe('BTooltip closing', () => {
+    beforeEach(() => {
+        vi.useFakeTimers()
+    })
+    afterEach(() => {
+        vi.useRealTimers()
+    })
+
+    const mountTooltip = (props: object) =>
+        shallowMount(BTooltip, { props: { label: 'tip', ...props } })
+
+    it('stays open when the pointer comes back before the close delay ends', async () => {
+        const wrapper = mountTooltip({ closeDelay: 100 })
+        const trigger = wrapper.get('.tooltip-trigger')
+        await trigger.trigger('mouseenter')
+        await trigger.trigger('mouseleave')
+        vi.advanceTimersByTime(50)
+        await trigger.trigger('mouseenter')
+        vi.advanceTimersByTime(1000)
+        expect(wrapper.vm.isActive).toBe(true)
+        await trigger.trigger('mouseleave')
+        vi.advanceTimersByTime(100)
+        expect(wrapper.vm.isActive).toBe(false)
+    })
+
+    it.each([0, 100])(
+        'does not open when the pointer leaves, without auto-close and a close delay of %i',
+        async (closeDelay) => {
+            const wrapper = mountTooltip({ autoClose: false, triggers: ['click'], closeDelay })
+            const trigger = wrapper.get('.tooltip-trigger')
+            await trigger.trigger('mouseenter')
+            await trigger.trigger('mouseleave')
+            vi.runAllTimers()
+            await wrapper.vm.$nextTick()
+            expect(wrapper.emitted('open')).toBeUndefined()
+            await trigger.trigger('click')
+            vi.runAllTimers()
+            await trigger.trigger('mouseleave')
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(true)
+        },
+    )
+
+    it.each(['mouseenter', 'focus'])(
+        'stays open on %s before the close delay ends, when a click opened it',
+        async (event) => {
+            const wrapper = mountTooltip({ triggers: ['click'], closeDelay: 100 })
+            const trigger = wrapper.get('.tooltip-trigger')
+            await trigger.trigger(event)
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(false)
+            await trigger.trigger('click')
+            vi.runAllTimers()
+            await trigger.trigger('mouseleave')
+            await trigger.trigger(event)
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(true)
+        },
+    )
+
+    it.each([true, false, ['escape']])(
+        'does not open after the pointer left within the delay (auto-close: %s)',
+        async (autoClose) => {
+            const wrapper = mountTooltip({ autoClose, delay: 100 })
+            const trigger = wrapper.get('.tooltip-trigger')
+            await trigger.trigger('mouseenter')
+            await trigger.trigger('mouseleave')
+            vi.runAllTimers()
+            expect(wrapper.vm.isActive).toBe(false)
+        },
+    )
+})

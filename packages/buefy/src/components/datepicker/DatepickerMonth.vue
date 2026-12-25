@@ -51,6 +51,15 @@ const addMonths = (date: Date, months: number) => {
     return result
 }
 
+/*
+ * Always a new array, because the one of `v-model` belongs to the parent. The
+ * value is a single date after typing one.
+ */
+const toArray = (value: Date | Date[] | null | undefined): Date[] => {
+    if (Array.isArray(value)) return [...value]
+    return value ? [value] : []
+}
+
 export default defineComponent({
     name: 'BDatepickerMonth',
     props: {
@@ -84,8 +93,7 @@ export default defineComponent({
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
             hoveredEndDate: undefined as Date | undefined,
-            multipleSelectedDates:
-                this.multiple && this.modelValue ? (this.modelValue as Date[]) : [],
+            multipleSelectedDates: this.multiple ? toArray(this.modelValue) : [],
         }
     },
     computed: {
@@ -152,6 +160,14 @@ export default defineComponent({
         },
     },
     watch: {
+        modelValue: {
+            handler(value) {
+                if (this.multiple) this.multipleSelectedDates = toArray(value)
+            },
+            // the parent may also change its array in place
+            deep: true,
+        },
+
         focusedMonth(month) {
             const refName = `month-${month}`
             this.$nextTick(() => {
@@ -185,7 +201,7 @@ export default defineComponent({
                         selectedDate.getMonth() !== date.getMonth(),
                 )
             } else {
-                this.multipleSelectedDates.push(date)
+                this.multipleSelectedDates = [...this.multipleSelectedDates, date]
             }
             this.$emit('update:modelValue', this.multipleSelectedDates)
         },
@@ -256,7 +272,7 @@ export default defineComponent({
 
             for (let i = 0; i < this.eventsInThisYear.length; i++) {
                 if (this.eventsInThisYear[i].date.getMonth() === day.getMonth()) {
-                    monthEvents.push(this.events![i])
+                    monthEvents.push(this.eventsInThisYear[i])
                 }
             }
 

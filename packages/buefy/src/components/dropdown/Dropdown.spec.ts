@@ -154,6 +154,23 @@ describe('BDropdown', () => {
         expect(wrapper.vm.isInWhiteList(el)).toBeFalsy()
     })
 
+    // #4534
+    it('hides the menu from screen readers only when it is not visible', async () => {
+        const wrapper = mount(BDropdown, { props: { triggers: ['hover'] } })
+        const menu = wrapper.get<HTMLElement>('.dropdown-menu')
+        const expectVisible = (visible: boolean) => {
+            expect(menu.element.style.display).toBe(visible ? '' : 'none')
+            expect(menu.attributes('aria-hidden')).toBe(`${!visible}`)
+        }
+        expectVisible(false)
+        await wrapper.get('.dropdown-trigger').trigger('mouseenter')
+        expectVisible(true)
+        await wrapper.trigger('mouseleave')
+        expectVisible(false)
+        await wrapper.setProps({ inline: true })
+        expectVisible(true)
+    })
+
     it('manage the whitelisted items accordingly without trigger (inline)', async () => {
         const trigger = wrapper.vm.$refs.trigger as Element
         expect(trigger).toBeTruthy()
@@ -446,5 +463,15 @@ describe('BDropdown automatic position (#3037)', () => {
         const remove = vi.spyOn(window, 'removeEventListener')
         wrapper.unmount()
         expect(remove).toHaveBeenCalledWith('resize', expect.any(Function))
+    })
+
+    it('is only modal as a dialog', async () => {
+        const wrapper = shallowMount(BDropdown, { props: { ariaRole: 'dialog' } })
+        const content = wrapper.get('.dropdown-content')
+        expect(content.attributes('aria-modal')).toBe('true')
+        await wrapper.setProps({ ariaRole: 'menu' })
+        expect(content.attributes('aria-modal')).toBeUndefined()
+        await wrapper.setProps({ ariaRole: 'dialog', inline: true })
+        expect(content.attributes('aria-modal')).toBeUndefined()
     })
 })

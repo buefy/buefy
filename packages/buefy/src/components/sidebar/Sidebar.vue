@@ -101,6 +101,7 @@ export default defineComponent({
             animating: true,
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
             _scrollLock: null as ScrollLockMode | null,
+            _isDeactivated: false, // hidden, on a page inside of <keep-alive>
             hasLeaved: false,
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
         }
@@ -225,7 +226,7 @@ export default defineComponent({
             }
         },
         acquireScrollLock() {
-            if (this.$data._scrollLock) return
+            if (this.$data._scrollLock || this.$data._isDeactivated) return
             const mode = this.scroll === 'clip' ? 'clip' : 'keep'
             lockScroll(mode)
             this.$data._scrollLock = mode
@@ -288,6 +289,41 @@ export default defineComponent({
         }
         if (this.overlay && this.modelValue) {
             this.handleScroll()
+        }
+        if (this.isOpen) {
+            // open from the start, so there is no transition. Wait for the current click,
+            // which would close the sidebar if it also rendered it
+            setTimeout(() => {
+                this.animating = false
+            })
+        }
+    },
+    activated() {
+        // it also runs after the first mounted(), and after beforeUnmount() when a parent
+        // removes the component while the page returns
+        if (!this.$data._isDeactivated || isUnmounting(this)) return
+        this.$data._isDeactivated = false
+        if (this.isFixed) {
+            document.body.appendChild(this.$el)
+        }
+        document.addEventListener('keyup', this.keyPress)
+        // later, so that the click that opened the page doesn't close the sidebar
+        setTimeout(() => {
+            if (this.$data._isDeactivated || isUnmounting(this)) return
+            document.addEventListener('click', this.clickedOutside)
+        })
+        if (this.overlay) {
+            this.handleScroll()
+        }
+    },
+    deactivated() {
+        this.$data._isDeactivated = true
+        document.removeEventListener('keyup', this.keyPress)
+        document.removeEventListener('click', this.clickedOutside)
+        this.releaseScrollLock()
+        if (this.isFixed) {
+            // Vue only moves the page out of the document. It needs a parent element for updates
+            document.createElement('div').appendChild(this.$el)
         }
     },
     beforeUnmount() {

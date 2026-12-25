@@ -1,0 +1,56 @@
+import { page, userEvent } from 'vitest/browser'
+import { expect, it } from 'vitest'
+
+import { mount } from './mount'
+
+it('filters an autocomplete, and selects with the keyboard', async () => {
+    const state = mount(
+        `<b-autocomplete v-model="state.value" aria-label="City" open-on-focus
+            :data="['Oslo', 'Osaka', 'Rome'].filter((c) => c.startsWith(state.value))" />`,
+        { value: '' },
+    )
+    await page.getByLabelText('City').click()
+    await expect.element(page.getByText('Rome')).toBeVisible()
+    await userEvent.keyboard('Os')
+    await expect.element(page.getByText('Rome')).not.toBeInTheDocument()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+    await expect.poll(() => state.value).toBe('Osaka')
+    await expect.element(page.getByText('Oslo')).not.toBeInTheDocument()
+})
+
+it('chooses a date with the arrow keys', async () => {
+    const state = mount(`<b-datepicker v-model="state.date" inline />`, {
+        date: new Date(2026, 0, 15),
+    })
+    const selected = document.querySelector<HTMLElement>('.datepicker-cell.is-selected')!
+    selected.focus()
+    // from Thursday the 15th to Friday the 23rd
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}{Enter}')
+    await expect.poll(() => state.date.toDateString()).toBe('Fri Jan 23 2026')
+})
+
+it('moves a slider with the keyboard and the mouse', async () => {
+    const state = mount(
+        `<div style="width: 400px; padding: 50px"><b-slider v-model="state.value" /></div>`,
+        { value: 20 },
+    )
+    const thumb = page.getByRole('slider')
+    ;(thumb.element() as HTMLElement).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect.poll(() => state.value).toBe(21)
+    const track = document.querySelector<HTMLElement>('.b-slider-track')!
+    await userEvent.click(track, { position: { x: track.clientWidth * 0.75, y: 2 } })
+    await expect.poll(() => state.value).toBe(75)
+})
+
+it('toggles a checkbox and a switch with a click on the label', async () => {
+    const state = mount(
+        `<b-checkbox v-model="state.a">Agree</b-checkbox><b-switch v-model="state.b">Dark</b-switch>`,
+        { a: false, b: false },
+    )
+    await page.getByText('Agree').click()
+    await page.getByText('Dark').click()
+    expect(state).toEqual({ a: true, b: true })
+    await userEvent.keyboard(' ')
+    expect(state.b).toBe(false)
+})

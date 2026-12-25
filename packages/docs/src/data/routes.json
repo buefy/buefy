@@ -28,7 +28,7 @@
     },
     "documentation/migration": {
         "title": "Migrating from Vue 2",
-        "subtitle": "Upgrade an app from Buefy 0.9 on Vue 2 to Buefy 3 on Vue 3",
+        "subtitle": "Upgrade an app from Buefy 0.9 on Vue 2, or from buefy-next, to Buefy 3",
         "path": "/documentation/migration",
         "githubPath": "pages/installation/Migration.vue",
         "menu": "documentation",

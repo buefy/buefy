@@ -90,6 +90,39 @@ describe.each([
         expect(emitted).toEqual([2, 1])
     })
 
+    it.each([
+        [0, 'A'],
+        [1, 'B'],
+        // the last one, as with an index that is too high from the start
+        [9, 'C'],
+    ])('opens item %i when the items arrive later', async (model, label) => {
+        const emitted = await render([], model)
+        await wrapper.setData({ items: [a, b, c] })
+        await nextTick()
+        expect(active()).toBe(label)
+        expect(panel()).toEqual([label])
+        expect(emitted).toEqual(model === 9 ? [2] : [])
+    })
+
+    it('opens the item that v-model was set to before the items arrive', async () => {
+        await render([], 0)
+        await wrapper.setData({ model: 2 })
+        await wrapper.setData({ items: [a, b, c] })
+        await nextTick()
+        expect(active()).toBe('C')
+        expect(panel()).toEqual(['C'])
+    })
+
+    it('keeps the index when all items are replaced', async () => {
+        const emitted = await render([a, b], 1)
+        await wrapper.setData({ items: [] })
+        await wrapper.setData({ items: [c, { label: 'D' }] })
+        await nextTick()
+        expect(active()).toBe('D')
+        expect(panel()).toEqual(['D'])
+        expect(emitted).toEqual([])
+    })
+
     it('still emits the value of an item that has one', async () => {
         const emitted = await render(
             [

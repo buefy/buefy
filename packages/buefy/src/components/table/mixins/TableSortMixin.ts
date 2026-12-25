@@ -81,6 +81,22 @@ export default defineComponent({
     },
     methods: {
         /*
+         * The value of `aria-sort` for the header of a column.
+         */
+        getAriaSort(column: ITableColumn) {
+            if (!column.sortable) return undefined
+            let isSorted = toRaw(column) === toRaw(this.currentSortColumn)
+            let isAsc = this.isAsc
+            if (this.sortMultiple && this.sortMultipleDataComputed.length) {
+                const entry = this.getMultiSortEntry(column)
+                isSorted = !!entry
+                isAsc = entry?.order !== 'desc'
+            }
+            if (!isSorted) return 'none'
+            return isAsc ? 'ascending' : 'descending'
+        },
+
+        /*
          * Return the multi-sort priority entry for a column, if it is part
          * of the current multi-sort selection.
          */
