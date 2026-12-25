@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -146,5 +146,63 @@ describe('BSlider', () => {
         expect(wrapper.findComponent({ ref: 'button1' }).props().tooltipAlways).toBe(true)
         await wrapper.setProps({ modelValue: [25, 50] })
         expect(wrapper.findComponent({ ref: 'button2' }).props().tooltipAlways).toBe(true)
+    })
+
+    describe('change event after dragging', () => {
+        const drag = async (slider: VueWrapper, from: number, to: number) => {
+            const thumb = slider.get('.b-slider-thumb')
+            await thumb.trigger('mousedown', { clientX: from })
+            document.dispatchEvent(new MouseEvent('mousemove', { clientX: to }))
+            await slider.vm.$nextTick()
+            document.dispatchEvent(new MouseEvent('mouseup'))
+            await slider.vm.$nextTick()
+        }
+        const mountSlider = async (props: object) => {
+            const slider = mount(BSlider, { props })
+            vi.spyOn(
+                slider.vm.$refs.slider as HTMLElement,
+                'getBoundingClientRect',
+            ).mockReturnValue({ width: 100, left: 0 } as DOMRect)
+            // the thumb gets its value after the first render
+            await slider.vm.$nextTick()
+            return slider
+        }
+
+        it('should not be emitted when the value is the same', async () => {
+            const slider = await mountSlider({ modelValue: 10 })
+            await drag(slider, 10, 10)
+            expect(slider.emitted('change')).toBeUndefined()
+
+            await slider.setProps({ modelValue: 50 })
+            await drag(slider, 50, 50)
+            expect(slider.emitted('change')).toBeUndefined()
+            slider.unmount()
+        })
+
+        it('should be emitted when a second finger touches the thumb', async () => {
+            const slider = await mountSlider({ modelValue: 10 })
+            const thumb = slider.get('.b-slider-thumb')
+            await thumb.trigger('mousedown', { clientX: 10 })
+            document.dispatchEvent(new MouseEvent('mousemove', { clientX: 50 }))
+            await slider.vm.$nextTick()
+            await thumb.trigger('mousedown', { clientX: 50 })
+            document.dispatchEvent(new MouseEvent('mouseup'))
+            expect(slider.emitted('change')).toEqual([[50]])
+            slider.unmount()
+        })
+
+        it.each([false, true])(
+            'should be emitted when dragged back to an earlier value (lazy: %s)',
+            async (lazy) => {
+                const slider = await mountSlider({ modelValue: 50, lazy })
+                await drag(slider, 50, 30)
+                expect(slider.emitted('change')).toEqual([[30]])
+
+                await slider.setProps({ modelValue: 70 })
+                await drag(slider, 70, 30)
+                expect(slider.emitted('change')).toEqual([[30], [30]])
+                slider.unmount()
+            },
+        )
     })
 })
