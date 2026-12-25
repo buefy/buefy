@@ -19,11 +19,19 @@
             @touchstart.stop="dragStart"
             @touchend.stop="dragEnd">
             <slot />
-            <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': arrowHover }">
+            <div
+                v-if="arrow"
+                ref="arrows"
+                class="carousel-arrow"
+                :class="{ 'is-hovered': arrowHover }">
                 <b-icon
                     v-show="hasPrev"
                     class="has-icons-left"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaPreviousLabel"
                     @click="prev"
+                    @keydown.enter.space.prevent="!$event.repeat && prev()"
                     :pack="iconPack"
                     :icon="iconPrev"
                     :size="iconSize"
@@ -31,7 +39,11 @@
                 <b-icon
                     v-show="hasNext"
                     class="has-icons-right"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaNextLabel"
                     @click="next"
+                    @keydown.enter.space.prevent="!$event.repeat && next()"
                     :pack="iconPack"
                     :icon="iconNext"
                     :size="iconSize"
@@ -52,7 +64,12 @@
                 class="indicator-item"
                 :class="{ 'is-active': item.isActive }"
                 @mouseover="modeChange('hover', index)"
+                role="button"
+                tabindex="0"
+                :aria-label="$slots.indicators ? undefined : String(index + 1)"
+                :aria-current="item.isActive || undefined"
                 @click="modeChange('click', index)"
+                @keydown.enter.space.prevent="changeActive(index)"
                 :key="item.uniqueValue">
                 <slot :i="index" name="indicators">
                     <span class="indicator-style" :class="indicatorStyle" />
@@ -75,6 +92,7 @@ import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
 
+import { keepArrowFocus } from './arrowFocus'
 import type { ICarouselItem } from './types'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -180,6 +198,8 @@ export default defineComponent({
             default: 'is-primary',
         },
         withCarouselList: Boolean,
+        ariaNextLabel: String,
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -224,6 +244,12 @@ export default defineComponent({
         },
     },
     watch: {
+        hasPrev() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
+        hasNext() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
         /*
          * When v-model is changed set the new active item.
          */

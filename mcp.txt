@@ -225,6 +225,8 @@ A Slideshow for cycling images in confined spaces
 | progress | Boolean | — | `false` | Display the progress item of carousel |
 | progress-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the progress, optional |
 | with-carousel-list | Boolean | — | `false` | Use when indicator custom with `b-carousel-list` |
+| aria-next-label | String | — | — | Accessibility label for the next arrow |
+| aria-previous-label | String | — | — | Accessibility label for the previous arrow |
 
 #### Events
 | Event | Parameters | Description |
@@ -281,6 +283,8 @@ A Slideshow for cycling images in confined spaces
 | icon-size | String | `is-small`, `is-medium`, `is-large` | `—` | Arrow icon size, optional |
 | icon-prev | String | — | `chevron-left` | Icon to use for previous arrow |
 | icon-next | String | — | `chevron-right` | Icon to use for next arrow |
+| aria-next-label | String | — | — | Accessibility label for the next arrow |
+| aria-previous-label | String | — | — | Accessibility label for the previous arrow |
 
 #### Events
 | Event | Parameters | Description |

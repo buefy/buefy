@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import BCarousel from '@components/carousel/Carousel.vue'
@@ -45,6 +45,100 @@ describe('BCarousel', () => {
     it('is called', () => {
         expect(wrapper.vm).toBeTruthy()
         expect(wrapper.vm.$options.name).toBe('BCarousel')
+    })
+
+    describe('with the keyboard', () => {
+        const mountCarousel = (props = {}, slots = {}) =>
+            mount(BCarousel, {
+                props: {
+                    autoplay: false,
+                    repeat: false,
+                    ariaPreviousLabel: 'Previous',
+                    ariaNextLabel: 'Next',
+                    ...props,
+                },
+                slots: { default: '<BCarouselItem /><BCarouselItem /><BCarouselItem />', ...slots },
+                global: { components: { BCarouselItem } },
+                attachTo: document.body,
+            })
+
+        it.each(['Enter', ' '])('moves with the arrows and the key "%s"', async (key) => {
+            const carousel = mountCarousel()
+            const previous = carousel.get('[role="button"][aria-label="Previous"]')
+            const next = carousel.get('[role="button"][aria-label="Next"]')
+            expect(next.attributes('tabindex')).toBe('0')
+
+            await next.trigger('keydown', { key })
+            expect(carousel.vm.activeChild).toBe(1)
+            await next.trigger('keydown', { key, repeat: true })
+            expect(carousel.vm.activeChild).toBe(1)
+            await previous.trigger('keydown', { key })
+            expect(carousel.vm.activeChild).toBe(0)
+            carousel.unmount()
+        })
+
+        it('focuses the other arrow when the used one disappears', async () => {
+            const carousel = mountCarousel()
+            const previous = carousel.get('[aria-label="Previous"]')
+            const next = carousel.get<HTMLElement>('[aria-label="Next"]')
+            next.element.focus()
+
+            await next.trigger('keydown', { key: 'Enter' })
+            expect(document.activeElement).toBe(next.element)
+            await next.trigger('keydown', { key: 'Enter' })
+            await flushPromises()
+            expect(document.activeElement).toBe(previous.element)
+            carousel.unmount()
+        })
+
+        it('focuses the other arrow when v-model hides the focused one', async () => {
+            const carousel = mountCarousel()
+            carousel.get<HTMLElement>('[aria-label="Next"]').element.focus()
+            const previous = carousel.get<HTMLElement>('[aria-label="Previous"]').element
+            const focus = vi.spyOn(previous, 'focus')
+            await carousel.setProps({ modelValue: 2 })
+            await flushPromises()
+            expect(document.activeElement).toBe(previous)
+            // must not scroll back to the carousel
+            expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+            carousel.unmount()
+        })
+
+        it('leaves the focus alone when no arrow has it', async () => {
+            const carousel = mountCarousel()
+            await carousel.setProps({ modelValue: 2 })
+            await flushPromises()
+            expect(document.activeElement).toBe(document.body)
+            carousel.unmount()
+        })
+
+        it.each(['click', 'hover'] as const)(
+            'moves with the indicators when indicator-mode is %s',
+            async (indicatorMode) => {
+                const carousel = mountCarousel({ indicatorMode })
+                await carousel.vm.$nextTick()
+                const indicators = carousel.findAll('.indicator-item')
+                const current = () => indicators.map((item) => item.attributes('aria-current'))
+                expect(indicators.map((item) => item.attributes('aria-label'))).toEqual([
+                    '1',
+                    '2',
+                    '3',
+                ])
+                expect(current()).toEqual(['true', undefined, undefined])
+
+                await indicators[2].trigger('keydown', { key: 'Enter' })
+                expect(carousel.vm.activeChild).toBe(2)
+                expect(current()).toEqual([undefined, undefined, 'true'])
+                carousel.unmount()
+            },
+        )
+
+        it('keeps the names of custom indicators', async () => {
+            const carousel = mountCarousel({}, { indicators: '<img alt="A boat">' })
+            await carousel.vm.$nextTick()
+            expect(carousel.get('.indicator-item').attributes('aria-label')).toBeUndefined()
+            carousel.unmount()
+        })
     })
 
     it('render correctly', () => {

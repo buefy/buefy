@@ -204,6 +204,10 @@ $carousel-overlay-z: 40 !default;
     &.is-hovered {
         opacity: 0;
     }
+    // shows arrows that are reached with the keyboard
+    &.is-hovered:has(.icon:focus-visible) {
+        opacity: 1;
+    }
     .icon {
         background: cv.getVar("carousel-arrow-background");
         color: cv.getVar("carousel-arrow-color");
@@ -214,6 +218,11 @@ $carousel-overlay-z: 40 !default;
         &:hover {
             border: 1px solid cv.getVar("carousel-arrow-color");
             opacity: 1;
+        }
+        &:focus-visible {
+            outline: cv.getVar("focus-width") cv.getVar("focus-style")
+                cv.getVar("carousel-arrow-color");
+            outline-offset: cv.getVar("focus-offset");
         }
         &.has-icons-left,
         &.has-icons-right {

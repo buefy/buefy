@@ -789,6 +789,8 @@ type: StringConstructor;
 default: string;
 };
 withCarouselList: BooleanConstructor;
+ariaNextLabel: StringConstructor;
+ariaPreviousLabel: StringConstructor;
 }, unknown, {
 transition: string;
 activeChild: number;
@@ -908,6 +910,8 @@ type: StringConstructor;
 default: string;
 };
 withCarouselList: BooleanConstructor;
+ariaNextLabel: StringConstructor;
+ariaPreviousLabel: StringConstructor;
 }>> & {
 onChange?: ((_index: number) => any) | undefined;
 onClick?: (() => any) | undefined;
@@ -1013,6 +1017,8 @@ breakpoints: {
 type: PropType<Record<number, BreakpointOptions>>;
 default: () => {};
 };
+ariaNextLabel: StringConstructor;
+ariaPreviousLabel: StringConstructor;
 }, unknown, {
 activeItem: number;
 scrollIndex: number;
@@ -1121,6 +1127,8 @@ breakpoints: {
 type: PropType<Record<number, BreakpointOptions>>;
 default: () => {};
 };
+ariaNextLabel: StringConstructor;
+ariaPreviousLabel: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((_value: number) => any) | undefined;
 onSwitch?: ((_value: number) => any) | undefined;
@@ -3181,13 +3189,13 @@ appendToBody: boolean;
 openOnFocus: boolean;
 iconPrev: string;
 iconNext: string;
+indicators: string;
 inline: boolean;
 mobileModal: boolean;
 closeOnClick: boolean;
 focusable: boolean;
 editable: boolean;
 mobileNative: boolean;
-indicators: string;
 nearbyMonthDays: boolean;
 nearbySelectableMonthDays: boolean;
 showWeekNumber: boolean;
