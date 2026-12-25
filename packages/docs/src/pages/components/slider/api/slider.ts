@@ -25,7 +25,8 @@ export default [
             },
             {
                 name: '<code>step</code>',
-                description: 'Step interval of ticks',
+                description:
+                    'Step interval of ticks. If the last step would be above <code>max</code>, it is <code>max</code>',
                 type: 'Number',
                 values: '—',
                 default: '<code>1</code>',
