@@ -234,6 +234,24 @@ describe('BColorpicker', () => {
             expect(wrapper.get('.color-name').text()).toBe('#112233')
         })
 
+        it('should keep updating with a parser that returns the same color', async () => {
+            const wrapper = mount(BColorpicker, {
+                props: {
+                    modelValue: '#ff0000',
+                    alpha: true,
+                    colorParser: (value: string | object) =>
+                        value instanceof Color ? value : Color.parse(value),
+                    'onUpdate:modelValue': (modelValue) => wrapper.setProps({ modelValue }),
+                },
+            })
+            for (const alpha of [200, 100]) {
+                wrapper.vm.updateAlpha(alpha)
+                await wrapper.vm.$nextTick()
+                expect(wrapper.props('modelValue')).toMatchObject({ red: 255, alpha })
+                expect(wrapper.get('.color-name').text()).toBe(`#ff0000${alpha.toString(16)}`)
+            }
+        })
+
         it('should treat a later invalid value like an initial one', async () => {
             const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff' } })
             await wrapper.setProps({ modelValue: 'no color' })

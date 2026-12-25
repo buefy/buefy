@@ -314,7 +314,9 @@ export default defineComponent({
     methods: {
         parseColor(color: string | Rgb | Color) {
             try {
-                return this.colorParser(color)
+                const parsed = this.colorParser(color)
+                // the picker changes its color, so it can't be the object of the parent
+                return Color.isColor(parsed) ? parsed.clone() : parsed
             } catch {
                 return new Color()
             }
