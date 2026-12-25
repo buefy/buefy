@@ -10,6 +10,7 @@
                 {
                     "category": "Customization",
                     "pages": [
+                        "documentation/change-the-look",
                         "documentation/sass",
                         "documentation/css-variables",
                         "documentation/theme-switching"
