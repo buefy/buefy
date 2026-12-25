@@ -1693,7 +1693,7 @@ Responsive horizontal process steps
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| update:modelValue | `value: String\|Number` | Triggers when active step is changed |
+| update:modelValue | `value: String\|Number` | Triggers when active step is changed. The value is the index of the step if it has no `value`, or if the binding value is a number |
 
 #### Slots
 | Slot | Props | Description |
@@ -1721,7 +1721,7 @@ Responsive horizontal process steps
 | clickable | Boolean | — | — | Item can be used directly to navigate. If undefined, previous steps are clickable while the others are not. |
 | visible | Boolean | - | true | Item is visible |
 | headerClass | String, Array, Object | - | - | The classes to add to the step label container |
-| order | Number | - | - | The order of the step. `Steps` sorts the steps in ascending order of this value. By default, the order is determined according to when steps are mounted in sequence. You have to give an explicit value if you want to keep the ordering when the number of steps in `Steps` may vary. |
+| order | Number | - | - | The order of the step. `Steps` sorts the steps in ascending order of this value. By default, the steps keep the order they have in `Steps`, also when you add, remove or move them. Set it to show them in a different order. |
 
 #### Slots
 | Slot | Props | Description |
@@ -1952,7 +1952,7 @@ Responsive horizontal navigation tabs, switch between contents with ease
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| update:modelValue | `value: String\|Number` | Triggers when tab is changed |
+| update:modelValue | `value: String\|Number` | Triggers when tab is changed. The value is the index of the tab if it has no `value`, or if the binding value is a number |
 
 #### Slots
 | Slot | Props | Description |
@@ -1973,7 +1973,7 @@ Responsive horizontal navigation tabs, switch between contents with ease
 | disabled | Boolean | - | false | Item is disabled |
 | visible | Boolean | - | true | Item is visible |
 | headerClass | String, Array, Object | - | - | The classes to add to the tab header |
-| order | Number | - | - | Order of the tab. `Tabs` sorts the tabs in ascending order of this value. By default, the order is determined according to when tabs are mounted in sequence. You have to give an explicit value if you want to keep the ordering when the number of tabs in `Tabs` may vary. |
+| order | Number | - | - | Order of the tab. `Tabs` sorts the tabs in ascending order of this value. By default, the tabs keep the order they have in `Tabs`, also when you add, remove or move them. Set it to show them in a different order. |
 
 #### Slots
 | Slot | Props | Description |

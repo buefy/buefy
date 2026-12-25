@@ -92,10 +92,12 @@ export default <Child extends TabbedChild>(cmp: string) =>
                     this.activeItem.activate(oldTab.index)
                 }
 
+                // `modelValue` reads a number as an index, so an item without a
+                // `value` has to emit its index, not its `uniqueValue`
                 val = this.activeItem
-                    ? typeof this.modelValue === 'number'
+                    ? typeof this.modelValue === 'number' || this.activeItem.value == null
                         ? this.items.indexOf(this.activeItem)
-                        : this.activeItem.uniqueValue
+                        : this.activeItem.value
                     : undefined
 
                 if (val !== this.modelValue) {
@@ -150,5 +152,9 @@ export default <Child extends TabbedChild>(cmp: string) =>
             } else {
                 this.activeId = this.modelValue
             }
+        },
+        updated() {
+            // moving an item in the slot, e.g. in a `v-for`, doesn't register it again
+            this._sortItems()
         },
     })

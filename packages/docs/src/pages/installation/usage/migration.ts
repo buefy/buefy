@@ -95,13 +95,11 @@ this.$emit('close')
 `
 
 export const order = `
-<b-tabs v-model="activeTab">
-    <b-tab-item
-        v-for="(tab, index) in tabs"
-        :key="tab.id"
-        :order="index"
-        :label="tab.label" />
-</b-tabs>
+<b-carousel v-model="activeSlide">
+    <b-carousel-item v-for="(slide, index) in slides" :key="slide.id" :order="index">
+        {{ slide.title }}
+    </b-carousel-item>
+</b-carousel>
 `
 
 export const sassBefore = `

@@ -263,7 +263,7 @@
                     <li>
                         <strong>Tabs, Steps and Carousel:</strong> items that you add or remove with
                         <code>v-if</code> stay in the right place. If you change the order of a
-                        <code>v-for</code> list, set <code>order</code>:
+                        <code>v-for</code> list in a Carousel, set <code>order</code>:
                     </li>
                 </ul>
             </div>
