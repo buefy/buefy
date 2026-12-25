@@ -155,12 +155,46 @@ function hexToHsl(hex: string): { h: number; s: number; l: number } {
     }
 }
 
+// Bulma's own values, so that the untouched generator changes nothing
 const DEFAULTS = {
     primaryHex: '#00d1b2',
     successHex: '#48c78e',
-    dangerHex: '#f14668',
-    warningHex: '#ffe08a',
-    radius: 4,
+    dangerHex: '#ff6685',
+    warningHex: '#ffb70f',
+    radius: 6,
+}
+
+// The lightness of the dark text that Bulma puts on each of these colors
+const DARK_TEXT_LIGHTNESS = { primary: 6, success: 8, warning: 8, danger: 5 }
+
+type ColorName = keyof typeof DARK_TEXT_LIGHTNESS
+
+function luminance(h: number, s: number, l: number): number {
+    const chroma = (s / 100) * Math.min(l / 100, 1 - l / 100)
+    const [r, g, b] = [0, 8, 4].map((offset) => {
+        const k = (offset + h / 30) % 12
+        const channel = l / 100 - chroma * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * Bulma chooses the text color of a color when Sass compiles it, so it stays
+ * when only CSS variables change. This returns the lightness of white or of
+ * Bulma's dark text, whichever has more contrast. For a few colors neither
+ * reaches the 4.5:1 of WCAG AA. Black or white always does.
+ */
+function textLightness(name: ColorName, { h, s, l }: { h: number; s: number; l: number }) {
+    const background = luminance(h, s, l)
+    const dark = DARK_TEXT_LIGHTNESS[name]
+    const whiteContrast = 1.05 / (background + 0.05)
+    const darkContrast = (background + 0.05) / (luminance(h, s, dark) + 0.05)
+    if (Math.max(whiteContrast, darkContrast) >= 4.5) {
+        return whiteContrast > darkContrast ? 100 : dark
+    }
+    const blackContrast = (background + 0.05) / 0.05
+    return whiteContrast > blackContrast ? 100 : 0
 }
 
 export default defineComponent({
@@ -176,56 +210,61 @@ export default defineComponent({
         }
     },
     computed: {
-        previewVars(): Record<string, string> {
-            const primary = hexToHsl(this.primaryHex)
-            const success = hexToHsl(this.successHex)
-            const danger = hexToHsl(this.dangerHex)
-            const warning = hexToHsl(this.warningHex)
+        colors(): { name: ColorName; h: number; s: number; l: number; textL: number }[] {
+            const hex: Record<ColorName, string> = {
+                primary: this.primaryHex,
+                success: this.successHex,
+                danger: this.dangerHex,
+                warning: this.warningHex,
+            }
+            return (Object.keys(hex) as ColorName[]).map((name) => {
+                const color = hexToHsl(hex[name])
+                return { name, ...color, textL: textLightness(name, color) }
+            })
+        },
+        radii(): Record<string, string> {
+            const r = this.radius
+            // The same proportions as Bulma's four radii
             return {
-                '--bulma-primary-h': `${primary.h}deg`,
-                '--bulma-primary-s': `${primary.s}%`,
-                '--bulma-primary-l': `${primary.l}%`,
-                '--bulma-success-h': `${success.h}deg`,
-                '--bulma-success-s': `${success.s}%`,
-                '--bulma-success-l': `${success.l}%`,
-                '--bulma-danger-h': `${danger.h}deg`,
-                '--bulma-danger-s': `${danger.s}%`,
-                '--bulma-danger-l': `${danger.l}%`,
-                '--bulma-warning-h': `${warning.h}deg`,
-                '--bulma-warning-s': `${warning.s}%`,
-                '--bulma-warning-l': `${warning.l}%`,
-                '--bulma-radius-small': `${Math.max(0, this.radius - 2)}px`,
-                '--bulma-radius': `${this.radius}px`,
-                '--bulma-radius-large': `${this.radius + 2}px`,
+                '--bulma-radius-small': `${Math.round((r * 2) / 3)}px`,
+                '--bulma-radius': `${r}px`,
+                '--bulma-radius-medium': `${Math.round((r / 12) * 1000) / 1000}em`,
+                '--bulma-radius-large': `${r * 2}px`,
             }
         },
+        previewVars(): Record<string, string> {
+            const vars: Record<string, string> = {
+                ...this.radii,
+                // Buttons and inputs read these, which Bulma also builds on :root
+                '--bulma-control-radius': 'var(--bulma-radius)',
+                '--bulma-control-radius-small': 'var(--bulma-radius-small)',
+            }
+            for (const { name, h, s, l, textL } of this.colors) {
+                vars[`--bulma-${name}-h`] = `${h}deg`
+                vars[`--bulma-${name}-s`] = `${s}%`
+                vars[`--bulma-${name}-l`] = `${l}%`
+                vars[`--bulma-${name}-invert-l`] = `${textL}%`
+                // Bulma builds these on :root, so on this box they would keep
+                // the colors of the site, for example in the progress bars
+                vars[`--bulma-${name}`] = `hsl(${h}deg, ${s}%, ${l}%)`
+                vars[`--bulma-${name}-invert`] = `hsl(${h}deg, ${s}%, ${textL}%)`
+            }
+            return vars
+        },
         generatedCss(): string {
-            const p = hexToHsl(this.primaryHex)
-            const s = hexToHsl(this.successHex)
-            const d = hexToHsl(this.dangerHex)
-            const w = hexToHsl(this.warningHex)
-            const r = this.radius
+            const colors = this.colors.map(
+                ({ name, h, s, l, textL }) => `  --bulma-${name}-h: ${h}deg;
+  --bulma-${name}-s: ${s}%;
+  --bulma-${name}-l: ${l}%;
+  --bulma-${name}-invert-l: ${textL}%; /* text on this color */`,
+            )
+            const radii = Object.entries(this.radii).map(([name, value]) => `  ${name}: ${value};`)
 
-            return `:root {
-  --bulma-primary-h: ${p.h}deg;
-  --bulma-primary-s: ${p.s}%;
-  --bulma-primary-l: ${p.l}%;
+            return `/* Load this after Buefy's stylesheet */
+:root {
+${colors.join('\n\n')}
 
-  --bulma-success-h: ${s.h}deg;
-  --bulma-success-s: ${s.s}%;
-  --bulma-success-l: ${s.l}%;
-
-  --bulma-danger-h: ${d.h}deg;
-  --bulma-danger-s: ${d.s}%;
-  --bulma-danger-l: ${d.l}%;
-
-  --bulma-warning-h: ${w.h}deg;
-  --bulma-warning-s: ${w.s}%;
-  --bulma-warning-l: ${w.l}%;
-
-  --bulma-radius-small: ${Math.max(0, r - 2)}px;
-  --bulma-radius:       ${r}px;
-  --bulma-radius-large: ${r + 2}px;
+${radii.join('\n')}
 }`
         },
     },
@@ -263,6 +302,11 @@ export default defineComponent({
     gap: 0.5rem;
     margin-bottom: 0.75rem;
     align-items: center;
+}
+
+/* A progress bar in a flex row has no width of its own */
+.preview-row > .progress-wrapper {
+    flex: 1;
 }
 
 .preview-row:last-child {

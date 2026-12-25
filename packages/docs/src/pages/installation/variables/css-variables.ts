@@ -307,7 +307,7 @@ export const shadowVariables = [
     {
         name: 'Default box shadow (cards, dropdowns)',
         css: '<code>--bulma-shadow</code>',
-        default: '<code>0 0.5em 1em -0.125em rgba(10,10,10,.1), ...</code>',
+        default: '<code>0 0.5em 1em -0.125em hsla(221deg, 14%, 4%, 0.1), …</code>',
     },
     {
         name: 'Shadow color hue',
