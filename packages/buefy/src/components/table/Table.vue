@@ -78,6 +78,8 @@
                         <th
                             v-for="(column, index) in visibleColumns"
                             :key="column.newKey + ':' + index + 'header'"
+                            :tabindex="column.sortable ? 0 : undefined"
+                            :aria-sort="getAriaSort(column)"
                             v-bind="withColumnTouchListeners(column.thAttrs(column))"
                             :class="[
                                 column.thClasses,
@@ -88,6 +90,8 @@
                             ]"
                             :style="[column.thStyle, stickyLeftStyles[index]]"
                             @click.stop="sort(column, null, $event)"
+                            @keydown.enter.self="sort(column, null, $event)"
+                            @keydown.space.self.prevent="sort(column, null, $event)"
                             :draggable="canDragColumn"
                             @dragstart="handleColumnDragStart($event, column, index)"
                             @dragend="handleColumnDragEnd($event, column, index)"
@@ -251,7 +255,11 @@
                                 <a
                                     v-if="hasDetailedVisible(row)"
                                     role="button"
-                                    @click.stop="toggleDetails(row)">
+                                    tabindex="0"
+                                    :aria-expanded="isVisibleDetailRow(row)"
+                                    @click.stop="toggleDetails(row)"
+                                    @keydown.enter.stop="toggleDetails(row)"
+                                    @keydown.space.prevent.stop="toggleDetails(row)">
                                     <b-icon
                                         :icon="detailIcon"
                                         :pack="iconPack"

@@ -1,10 +1,11 @@
 import '@testing-library/jest-dom/vitest'
 import { toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
 import BTable from '@components/table/Table.vue'
+import BTableColumn from '@components/table/TableColumn.vue'
 import BTablePagination from '@components/table/TablePagination.vue'
 import type { ITableColumn, ModifierKeys } from '@components/table/types'
 
@@ -768,6 +769,77 @@ describe('BTable', () => {
         it('syncs visible detail rows from the openedDetailed prop', async () => {
             await wrapper.setProps({ openedDetailed: [2] })
             expect(wrapper.vm.isVisibleDetailRow(data[1])).toBe(true)
+        })
+    })
+
+    describe('Keyboard (#4519)', () => {
+        const data = [
+            { id: 1, name: 'Bo' },
+            { id: 2, name: 'Al' },
+        ]
+        const columns = [
+            { label: 'ID', field: 'id' },
+            { label: 'Name', field: 'name', sortable: true },
+            { label: 'Age', field: 'age', sortable: true },
+        ]
+        const mountTable = (props = {}) => mount(BTable, { props: { columns, data, ...props } })
+        const ariaSorts = (wrapper: VueWrapper) =>
+            wrapper.findAll('thead tr:first-child th').map((th) => th.attributes('aria-sort'))
+
+        it('sorts with Enter and Space on a sortable header', async () => {
+            const wrapper = mountTable()
+            const [id, name] = wrapper.findAll('th')
+            expect(id.attributes('tabindex')).toBeUndefined()
+            expect(name.attributes('tabindex')).toBe('0')
+            expect(ariaSorts(wrapper)).toEqual([undefined, 'none', 'none'])
+
+            await name.trigger('keydown', { key: 'Enter' })
+            expect(ariaSorts(wrapper)).toEqual([undefined, 'ascending', 'none'])
+            expect(wrapper.vm.visibleData.map(({ name }) => name)).toEqual(['Al', 'Bo'])
+
+            const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+            name.element.dispatchEvent(space)
+            await wrapper.vm.$nextTick()
+            expect(ariaSorts(wrapper)).toEqual([undefined, 'descending', 'none'])
+            // the page doesn't scroll
+            expect(space.defaultPrevented).toBe(true)
+        })
+
+        it('has the order of each column with multiple sorting', async () => {
+            const wrapper = mountTable({ sortMultiple: true })
+            const [, name, age] = wrapper.findAll('th')
+            await name.trigger('keydown', { key: 'Enter' })
+            expect(ariaSorts(wrapper)).toEqual([undefined, 'ascending', 'none'])
+            await age.trigger('keydown', { key: 'Enter' })
+            await age.trigger('keydown', { key: 'Enter' })
+            expect(ariaSorts(wrapper)).toEqual([undefined, 'ascending', 'descending'])
+        })
+
+        it('ignores keys of the content of a header', async () => {
+            const wrapper = mount({
+                components: { BTable, BTableColumn },
+                data: () => ({ data }),
+                template: `<b-table :data="data">
+                    <b-table-column field="name" sortable>
+                        <template #header><input></template>
+                        <template #default="{ row }">{{ row.name }}</template>
+                    </b-table-column>
+                </b-table>`,
+            })
+            await wrapper.vm.$nextTick()
+            await wrapper.get('th input').trigger('keydown', { key: 'Enter' })
+            expect(ariaSorts(wrapper)).toEqual(['none'])
+        })
+
+        it('opens and closes the details of a row with Enter and Space', async () => {
+            const wrapper = mountTable({ detailed: true, detailKey: 'id' })
+            const control = wrapper.get('.chevron-cell a')
+            expect(control.attributes()).toMatchObject({ tabindex: '0', 'aria-expanded': 'false' })
+            await control.trigger('keydown', { key: 'Enter' })
+            expect(control.attributes('aria-expanded')).toBe('true')
+            expect(wrapper.emitted('details-open')).toEqual([[data[0]]])
+            await control.trigger('keydown', { key: ' ' })
+            expect(control.attributes('aria-expanded')).toBe('false')
         })
     })
 

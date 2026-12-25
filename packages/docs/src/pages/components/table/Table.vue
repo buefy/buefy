@@ -82,6 +82,10 @@
                 sort column direction on the first click.
             </p>
             <p>
+                Sortable headers also work with the keyboard: move to one with <kbd>Tab</kbd>, and
+                press <kbd>Enter</kbd> or <kbd>Space</kbd>. Screen readers announce the order.
+            </p>
+            <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable
                 or paginated, you can add anything in there.
             </p>
@@ -122,6 +126,7 @@
                 <code>toggleDetails</code> method by ref or by default slot and
                 <code>:show-detail-icon="false"</code> if you want to hide chevron icon.
             </p>
+            <p>The chevron icon also works with <kbd>Enter</kbd> and <kbd>Space</kbd>.</p>
         </Example>
 
         <Example

@@ -8713,6 +8713,7 @@ firstTimeSort: boolean;
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;
 }, {
+getAriaSort(column: ITableColumn): "none" | "ascending" | "descending" | undefined;
 getMultiSortEntry(column: ITableColumn): TableColumnOrder | undefined;
 findIndexOfSortData(column: ITableColumn): number;
 removeSortingPriority(column: ITableColumn): void;
