@@ -454,6 +454,8 @@ export default defineComponent({
     provide() {
         return {
             $table: this,
+            // the label of a field around it isn't for the controls inside
+            BLabelScope: this as unknown,
         }
     },
     props: {

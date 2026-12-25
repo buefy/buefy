@@ -71,3 +71,19 @@ it('focuses the control with a click on the label of its field', async () => {
     await page.getByText('Day').click()
     await expect.element(page.getByRole('dialog')).toBeVisible()
 })
+
+it('keeps a timepicker with open-on-focus open after a click', async () => {
+    mount(
+        `<button>Other</button>
+        <b-field label="Start"><b-timepicker open-on-focus /></b-field>`,
+    )
+    const menu = () => document.querySelector('.timepicker .dropdown')!.classList
+    for (const target of [page.getByText('Start'), page.getByRole('textbox')]) {
+        await target.click()
+        // longer than the closing took
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(menu()).toContain('is-active')
+        await page.getByText('Other').click()
+        await expect.poll(() => menu().contains('is-active')).toBe(false)
+    }
+})

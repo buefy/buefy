@@ -6,6 +6,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
     BAutocomplete,
+    BCheckbox,
+    BCheckboxButton,
+    BDropdown,
+    BRadio,
+    BRadioButton,
+    BRate,
+    BSlider,
+    BSwitch,
+    BTable,
     BClockpicker,
     BColorpicker,
     BDatepicker,
@@ -21,6 +30,15 @@ import {
 
 const components = {
     BAutocomplete,
+    BCheckbox,
+    BCheckboxButton,
+    BDropdown,
+    BRadio,
+    BRadioButton,
+    BRate,
+    BSlider,
+    BSwitch,
+    BTable,
     BClockpicker,
     BColorpicker,
     BDatepicker,
@@ -83,6 +101,15 @@ describe('BField label', () => {
         ['a colorpicker', '<b-colorpicker />'],
         ['an inline datepicker', '<b-datepicker inline />'],
         ['an inline datetimepicker', '<b-datetimepicker inline />'],
+        ['radios', '<b-radio native-value="a" /><b-radio native-value="b" />'],
+        ['radio buttons', '<b-radio-button native-value="a" />'],
+        ['a checkbox', '<b-checkbox />'],
+        ['a checkbox button', '<b-checkbox-button native-value="a" />'],
+        ['a switch', '<b-switch />'],
+        ['a slider', '<b-slider />'],
+        ['a rate', '<b-rate />'],
+        ['a radio and an input', '<b-radio native-value="a" /><b-input />'],
+        ['labeled fields', '<b-field label="A"><b-input /></b-field><b-input />'],
     ])('names a group with %s', async (_, controls) => {
         await render(`<b-field label="Name">${controls}</b-field>`)
         expect(group()).toEqual([label()])
@@ -101,12 +128,12 @@ describe('BField label', () => {
         expect(group()).toEqual([])
     })
 
-    it('belongs to the closest field', async () => {
+    it('belongs to the closest field, and the outer one is a group', async () => {
         await render(`<b-field label="Outer">
             <b-input class="outer" />
             <b-field label="Inner"><b-input class="inner" /></b-field>
         </b-field>`)
-        expect(target('Outer')!.closest('.outer')).toBeTruthy()
+        expect(group()).toEqual([label('Outer')])
         expect(target('Inner')!.closest('.inner')).toBeTruthy()
     })
 
@@ -115,6 +142,76 @@ describe('BField label', () => {
         expect(document.querySelector('input[id]')).toBeNull()
         expect(label().hasAttribute('for')).toBe(false)
         expect(group()).toEqual([])
+    })
+
+    it.each([
+        ['a dropdown', '<b-dropdown inline><b-input class="search" /></b-dropdown>'],
+        [
+            'a table',
+            `<b-table :data="[{}]" :columns="[{ field: 'a', label: 'A', sortable: true }]" />`,
+        ],
+    ])('is not for the controls in %s', async (_, content) => {
+        await render(`<b-field label="Name">${content}</b-field>`)
+        expect(document.querySelector('.search input, .table-mobile-sort select')).toBeTruthy()
+        expect(target()).toBeNull()
+        expect(group()).toEqual([])
+    })
+
+    it('works in the footer of a picker', async () => {
+        await render(`<b-field label="Day"><b-datepicker inline>
+            <b-field label="Name"><b-input class="inner" /></b-field>
+        </b-datepicker></b-field>`)
+        expect(target()!.closest('.inner')).toBeTruthy()
+        expect(group()).toEqual([label('Day')])
+    })
+
+    it('ignores hidden inputs and controls in the label', async () => {
+        await render(`<b-field>
+            <template #label>Name<b-checkbox /></template>
+            <b-input type="hidden" /><b-input class="shown" />
+        </b-field>`)
+        expect(target()!.closest('.shown')).toBeTruthy()
+        expect(group()).toEqual([])
+    })
+
+    it('keeps the aria-label of the field', async () => {
+        await render('<b-field label="Name" aria-label="Better"><b-input /><b-input /></b-field>')
+        const field = document.querySelector('[role="group"]')!
+        expect(field.getAttribute('aria-label')).toBe('Better')
+        expect(field.hasAttribute('aria-labelledby')).toBe(false)
+    })
+
+    it('follows controls in keep-alive', async () => {
+        const app = await render(
+            `<b-field label="Name"><keep-alive>
+                <b-input v-if="shown === 'input'" />
+                <b-select v-else-if="shown === 'select'" />
+            </keep-alive></b-field>`,
+            { shown: 'input' },
+        )
+        for (const shown of ['select', 'input', 'select', 'input']) {
+            await app.setData({ shown })
+            await nextTick()
+            expect(target()).toBe(document.querySelector(shown))
+            expect(group()).toEqual([])
+        }
+        await app.setData({ shown: '' })
+        await nextTick()
+        expect(label().hasAttribute('for')).toBe(false)
+    })
+
+    it('follows an input that becomes a textarea', async () => {
+        const app = await render('<b-field label="Name"><b-input :type="type" /></b-field>', {
+            type: 'text',
+        })
+        await app.setData({ type: 'textarea' })
+        await nextTick()
+        expect(target()).toBe(document.querySelector('textarea'))
+    })
+
+    it('mounts controls with another provider of BField', () => {
+        wrapper = mount(BInput, { global: { provide: { BField: {} } } })
+        expect(wrapper.find('input').exists()).toBe(true)
     })
 
     it('keeps label-for', async () => {

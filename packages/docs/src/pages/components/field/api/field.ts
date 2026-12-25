@@ -15,7 +15,7 @@ export default [
             {
                 name: '<code>label</code>',
                 description:
-                    'Field label. Belongs to the form component inside the field, or names the group if there are several.',
+                    'Field label. Belongs to the only form component inside the field, or names the group.',
                 type: 'String',
                 values: '—',
                 default: '—',

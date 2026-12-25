@@ -15,18 +15,18 @@
                 <li><code>.control</code> elements (html class)</li>
             </ul>
             <p>
-                The label belongs to the form component inside the field: clicking the label focuses
-                the native input, textarea, or select, and screen readers announce it. If there are
-                several form components, or one without such an element, like an inline Datepicker
-                or a Colorpicker, the label becomes the name of the whole group. The attributes for
-                this are added in the browser, not in server-rendered HTML.
+                If there is one Buefy form component with a native input, textarea, or select inside
+                the field, the label belongs to it: clicking the label focuses that element, which
+                also opens a picker, and screen readers announce the label. With several form
+                components, or another one, like Radio, Slider, or an inline Datepicker, the label
+                becomes the name of the whole group. The attributes for this are added in the
+                browser, not in server-rendered HTML.
             </p>
             <p>
-                Checkbox, Radio, Switch, Slider, Rate and plain HTML controls aren't linked
-                automatically. For a control with an <code>id</code> on its native element, or to
-                choose one of several, set <code>label-for</code> to that <code>id</code>. A form
-                component with that <code>id</code> puts it on its native element, even with
-                <code>compat-fallthrough</code>.
+                Plain HTML controls, and controls inside a Dropdown or Table, don't count. To choose
+                the control yourself, set <code>label-for</code> to the <code>id</code> of its
+                native element. A form component with that <code>id</code> puts it on its native
+                element, even with <code>compat-fallthrough</code>.
             </p>
         </div>
 

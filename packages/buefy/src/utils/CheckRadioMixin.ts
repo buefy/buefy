@@ -1,7 +1,10 @@
 import { defineComponent } from 'vue'
 
+import FieldControlMixin from './FieldControlMixin'
+
 // components that mix this in must have `input: HTMLElement` in `$refs`.
 export default defineComponent({
+    mixins: [FieldControlMixin],
     props: {
         modelValue: [String, Number, Boolean, Function, Object, Array],
         nativeValue: [String, Number, Boolean, Function, Object, Array],

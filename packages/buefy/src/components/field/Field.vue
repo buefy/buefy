@@ -3,10 +3,11 @@
         class="field"
         :class="rootClasses"
         :role="labelId ? 'group' : undefined"
-        :aria-labelledby="labelId">
+        :aria-labelledby="$attrs['aria-label'] ? undefined : labelId">
         <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
             <label
                 v-if="hasLabel"
+                ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
                 :class="customClass"
@@ -18,6 +19,7 @@
         <template v-else>
             <label
                 v-if="hasLabel"
+                ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
                 :class="customClass"
@@ -85,10 +87,11 @@ export type FieldMessagePropItem = string | Record<string, string>
 export type FieldMessageProp = FieldMessagePropItem | FieldMessagePropItem[]
 
 /*
- * A form component inside of a field. The members of fields use `unknown`
- * instead, which keeps this out of the published types.
+ * A form component inside of a field, see FieldControlMixin. The members of
+ * fields use `unknown` instead, which keeps this out of the published types.
  */
 interface FieldControl {
+    $el: Node
     // the closest field
     labelingField: unknown
     // the element for the `for` of a label, if there is one
@@ -98,16 +101,17 @@ interface FieldControl {
 // the members that fields use of each other
 interface FieldInstance {
     parent: unknown
+    labelScope: unknown
     hasLabel: unknown
-    controls: unknown[]
+    controls: Set<unknown>
     updateLabel(): void
 }
 
-// the field, and the fields around it from the inside out
+// the field, and the fields around it in the same scope, from the inside out
 function withOuterFields(inner: unknown) {
     const fields = []
     let field = inner as FieldInstance | null
-    while (field) {
+    while (field && field.labelScope === (inner as FieldInstance).labelScope) {
         fields.push(field)
         field = (field.parent as FieldInstance | false) || null
     }
@@ -137,8 +141,12 @@ const Field = defineComponent({
         parent: {
             from: 'BField',
             default: false,
-        },
-    }, // Used internally only when using Field in Field
+        }, // Used internally only when using Field in Field
+        labelScope: {
+            from: 'BLabelScope',
+            default: null,
+        }, // see FieldControlMixin
+    },
     props: {
         type: {
             type: [String, Object] as PropType<FieldTypeProp>,
@@ -174,7 +182,7 @@ const Field = defineComponent({
             fieldLabelSize: null as string | null,
             numberInputClasses: [] as string[],
             // all form components inside, also those in nested fields
-            controls: markRaw([] as unknown[]),
+            controls: markRaw(new Set<unknown>()),
             // the element that the label points to without a `label-for`
             controlId: undefined as string | undefined,
             // set when the label is the name of a group
@@ -319,18 +327,16 @@ const Field = defineComponent({
     },
     methods: {
         /*
-         * Called by a form component after it is mounted, so that the ids are
-         * never a part of the HTML of a server.
+         * Called by FieldControlMixin. A control in another scope, like the
+         * search input in a dropdown, isn't labeled by this field.
          */
         registerControl(control: unknown) {
-            withOuterFields(this).forEach((field) => field.controls.push(control))
+            if ((control as FieldInstance).labelScope !== this.labelScope) return
+            withOuterFields(this).forEach(({ controls }) => controls.add(control))
             this.updateLabels()
         },
         unregisterControl(control: unknown) {
-            withOuterFields(this).forEach(({ controls }) => {
-                const index = controls.indexOf(control)
-                if (index >= 0) controls.splice(index, 1)
-            })
+            withOuterFields(this).forEach(({ controls }) => controls.delete(control))
             this.updateLabels()
         },
         // Outer fields may lose or get a control when this one changes
@@ -341,22 +347,34 @@ const Field = defineComponent({
          * Links the label to the only control, or makes it the name of a group.
          */
         updateLabel() {
-            const controls =
-                this.hasLabel && this.labelFor == null
-                    ? this.controls.filter((control) => this.isLabelOf(control))
-                    : []
+            const controls = this.hasLabel && this.labelFor == null ? this.getLabeledControls() : []
             const target =
-                controls.length === 1 ? (controls[0] as FieldControl).getLabelTarget() : undefined
+                controls.length === 1 && this.isClosestLabelOf(controls[0])
+                    ? (controls[0] as FieldControl).getLabelTarget()
+                    : undefined
             if (target && !target.id) target.id = createId('b-control')
             this.controlId = target?.id
             this.labelId =
                 controls.length > 0 && !target ? (this.labelId ?? createId('b-label')) : undefined
         },
+        // Stops at two, which is enough to know that it is a group
+        getLabeledControls() {
+            const label = this.$refs.label as HTMLElement | undefined
+            const found: unknown[] = []
+            for (const control of this.controls) {
+                const { $el } = control as FieldControl
+                const target = (control as FieldControl).getLabelTarget()
+                const isHidden = (target as HTMLInputElement | null | undefined)?.type === 'hidden'
+                if (!isHidden && !label?.contains($el)) found.push(control)
+                if (found.length === 2) break
+            }
+            return found
+        },
         /*
-         * Whether this is the closest field with a label. Horizontal and
-         * grouped fields wrap their controls in fields without one.
+         * Horizontal and grouped fields wrap their controls in fields without a
+         * label.
          */
-        isLabelOf(control: unknown) {
+        isClosestLabelOf(control: unknown) {
             const fields = withOuterFields((control as FieldControl).labelingField)
             return fields.find((field) => field.hasLabel) === (this as unknown)
         },
