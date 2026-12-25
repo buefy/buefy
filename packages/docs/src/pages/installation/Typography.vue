@@ -74,8 +74,9 @@
             <div class="media-content">
                 <h3 class="subtitle">Font Weights</h3>
                 <p class="content">
-                    Bulma exposes five weight utilities. They map to numeric values you can override
-                    via CSS variables:
+                    Bulma has helper classes for the font weight. Their values are fixed: the
+                    <code>--bulma-weight-*</code> variables in the reference below change the
+                    weights of components, not of these helpers.
                 </p>
 
                 <Example
@@ -90,9 +91,9 @@
                     <div class="content">
                         <p>
                             <strong>Font-loading caveat:</strong> helper classes only produce the
-                            correct visual weight if the loaded font provides that variant. DM Sans
-                            (used on this site) supports weights 100–900 as a variable font — all
-                            five utilities will render correctly with no extra font files.
+                            correct visual weight if the loaded font provides that variant. This
+                            site loads DM Sans for the weights 400 to 700, so Light looks like
+                            Normal here.
                         </p>
                     </div>
                 </b-message>
@@ -110,8 +111,8 @@
                     Combine alignment helpers (<code>.has-text-left</code>,
                     <code>.has-text-centered</code>, <code>.has-text-right</code>,
                     <code>.has-text-justified</code>) with transformation and decoration helpers.
-                    All of these have responsive breakpoint variants (<code>-mobile</code>,
-                    <code>-tablet</code>, <code>-desktop</code>).
+                    The alignment helpers also have responsive breakpoint variants
+                    (<code>-mobile</code>, <code>-tablet</code>, <code>-desktop</code>).
                 </p>
 
                 <Example
@@ -219,8 +220,8 @@
                 <h3 class="subtitle">Line-Height &amp; the <code>.content</code> Class</h3>
                 <p class="content">
                     For long-form prose (documentation, blog posts, marketing copy), wrap your
-                    markup in <code>.content</code>. It applies comfortable line-height, margin, and
-                    styled lists, blockquotes, and tables automatically.
+                    markup in <code>.content</code>. It adds margins and styles headings, lists,
+                    blockquotes, and tables automatically.
                 </p>
                 <CodeView :code="preformat(lineHeightExample)" lang="html" expanded />
             </div>
@@ -234,9 +235,10 @@
             <div class="media-content">
                 <h3 class="subtitle">Dark Mode Text Colors</h3>
                 <p class="content">
-                    Maintain two text-color tokens — one for light surfaces and one for dark — and
-                    swap them via a <code>data-theme</code> attribute or class. Never hard-code
-                    colors: always reference a CSS variable so the swap is effortless.
+                    Maintain two sets of text colors, one for light surfaces and one for dark, and
+                    swap them for the <code>data-theme</code> attribute and for the system's dark
+                    mode. In your components, always reference a CSS variable, so that the swap is
+                    effortless.
                 </p>
                 <CodeView :code="preformat(darkModeTypographyExample)" lang="css" expanded />
             </div>
@@ -282,9 +284,10 @@
         <div class="content mt-6">
             <h4 class="title is-4">CSS Variable Reference</h4>
             <p>
-                All Bulma typography variables that can be overridden. Set them on
-                <code>:root</code> or any ancestor selector to apply changes globally or within a
-                scoped section.
+                The main Bulma typography variables, with their default values. Set them on
+                <code>:root</code>, unless the description names another selector. The sizes of
+                <code>.title.is-1</code> to <code>.is-6</code> and of <code>.is-size-*</code> are
+                fixed: change those with <router-link to="/documentation/sass">Sass</router-link>.
             </p>
         </div>
 

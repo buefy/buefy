@@ -100,7 +100,7 @@ export const completeThemeExample = `/* ── Complete custom theme ───�
   --bulma-primary-l: 53%;
   --bulma-primary-invert-l: 100%; /* white text on the primary color */
 
-  --bulma-link-h: 213deg;
+  --bulma-link-h: 225deg;
   --bulma-link-s: 95%;
   --bulma-link-l: 55%;
 
@@ -192,7 +192,7 @@ export const componentExample = `
 /* Component-specific customization */
 .button {
   /* Override button variables locally */
-  --bulma-button-border-width: 2px;
+  --bulma-button-weight: 700;
   --bulma-button-padding-vertical: 0.75em;
   --bulma-button-padding-horizontal: 1.5em;
 }

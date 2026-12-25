@@ -229,7 +229,8 @@
             <h4 class="title is-4">Interactive Theme Preview</h4>
             <p>
                 Pick colors and a border radius to see the changes live, then copy the generated CSS
-                into your project:
+                into your project. An outlined button uses your color for its text, so check such
+                buttons in light and in dark mode:
             </p>
         </div>
 
