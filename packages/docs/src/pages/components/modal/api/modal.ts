@@ -75,7 +75,7 @@ export default [
             },
             {
                 name: '<code>can-cancel</code>',
-                description: `Can close Modal by clicking 'X', pressing escape or clicking outside`,
+                description: `Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last.`,
                 type: 'Boolean, Array',
                 values: '<code>escape</code>, <code>x</code>, <code>outside</code>',
                 default: `<code>['escape', 'x', 'outside']</code>`,

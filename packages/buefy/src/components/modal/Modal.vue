@@ -49,6 +49,7 @@ import type { PropType, VNode } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -257,11 +258,14 @@ const Modal = defineComponent({
             }
         },
 
-        /*
-         * Keypress event that is bound to the document.
+        /**
+         * Bound to the document, so every open overlay gets each key press. Only the one that was
+         * opened last closes with Escape (#4645).
          */
-        keyPress({ key }: KeyboardEvent) {
-            if (this.isActive && (key === 'Escape' || key === 'Esc')) this.cancel('escape')
+        keyPress(event: KeyboardEvent) {
+            const { key } = event
+            if (!this.isActive || (key !== 'Escape' && key !== 'Esc')) return
+            if (isEscapeTarget(this, event)) this.cancel('escape')
         },
 
         /*
@@ -296,6 +300,8 @@ const Modal = defineComponent({
         },
     },
     created() {
+        // also if it can't be canceled: it covers the page, so the overlays below stay open
+        trackOverlay(this, () => this.isActive)
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }

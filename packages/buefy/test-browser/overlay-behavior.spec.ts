@@ -461,7 +461,6 @@ describe('two overlays', () => {
         )
     const second = '<b-modal v-model="second" custom-class="is-second">Above</b-modal>'
 
-    // Known problem: only the one on top should close, see story #4645
     it.each([
         ['modals', '.is-second', second],
         [
@@ -470,18 +469,34 @@ describe('two overlays', () => {
             '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
         ],
         ['a modal and a loading', '.loading-overlay', '<b-loading v-model="second" can-cancel />'],
-    ])('closes both with one Escape: %s', async (_name, selector, template) => {
+    ])('closes one with each Escape: %s', async (_name, selector, template) => {
         const state = modalAndMore(template)
         await opened('.is-first')
         await opened(selector)
         await press('Escape')
+        expect(state).toEqual({ first: true, second: false })
+        await closed(selector)
+        await press('Escape')
         expect(state).toEqual({ first: false, second: false })
         await closed('.is-first')
-        await closed(selector)
     })
 
-    // Known problem, see story #4645
-    it('closes a modal below a dialog that can not be canceled', async () => {
+    // Vue updates the page between two listeners of a real key press, but not of a simulated one.
+    // The modal that was opened first is the second one to get the key press here.
+    it('closes only the one that was opened last, if it comes first on the page', async () => {
+        const state = modalAndMore(second, { first: false, second: true })
+        await opened('.is-second')
+        state.first = true
+        await opened('.is-first')
+        await press('Escape')
+        await closed('.is-first')
+        expect(state).toEqual({ first: false, second: true })
+        await press('Escape')
+        expect(state).toEqual({ first: false, second: false })
+        await closed('.is-second')
+    })
+
+    it('keeps a modal below a dialog that can not be canceled', async () => {
         const state = mount(
             `<b-modal v-model="open"><button @click="$buefy.dialog.alert('Sure?')">Ask</button></b-modal>`,
             { open: true },
@@ -489,12 +504,14 @@ describe('two overlays', () => {
         await button('Ask').click()
         await opened('.dialog')
         await press('Escape')
-        expect(state.open).toBe(false)
-        await expect.poll(() => find('.modal:not(.dialog)')).toBeNull()
-        // the dialog still locks the page
-        expect(isClipped()).toBe(true)
+        expect(state.open).toBe(true)
+        expect(find('.dialog')).not.toBeNull()
         await button('OK').click()
         await expect.poll(() => find('.dialog')).toBeNull()
+        expect(isClipped()).toBe(true)
+        await press('Escape')
+        expect(state.open).toBe(false)
+        await expect.poll(() => find('.modal')).toBeNull()
         expect(isClipped()).toBe(false)
     })
 
