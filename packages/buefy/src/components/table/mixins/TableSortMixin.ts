@@ -239,7 +239,7 @@ export default defineComponent({
          * Initial sorted column based on the default-sort prop.
          */
         initSort() {
-            if (this.sortMultiple && this.sortMultipleData) {
+            if (this.sortMultiple && this.sortMultipleData?.length) {
                 this.sortMultipleData.forEach((column) => {
                     this.sortMultiColumn(column)
                 })
@@ -261,8 +261,23 @@ export default defineComponent({
                 const sortColumn = (this as unknown as TableSortMixinHost).newColumns.filter(
                     (column) => column.field === sortField,
                 )[0]
-                if (sortColumn) {
-                    this.isAsc = sortDirection.toLowerCase() !== 'desc'
+                if (!sortColumn) return
+
+                const isAsc = sortDirection.toLowerCase() !== 'desc'
+                if (this.sortMultiple && !this.sortMultipleKey && !this.backendSorting) {
+                    if (!sortColumn.sortable) return
+                    // `isAsc` stays, because it is the order of the columns that are added later
+                    this.currentSortColumn = BLANK_COLUMN
+                    this.sortMultipleDataLocal = [
+                        {
+                            field: sortColumn.field,
+                            order: isAsc ? 'asc' : 'desc',
+                            customSort: sortColumn.customSort,
+                        },
+                    ]
+                    this.doSortMultiColumn()
+                } else {
+                    this.isAsc = isAsc
                     this.sort(sortColumn, true)
                 }
             }

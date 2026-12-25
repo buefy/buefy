@@ -458,6 +458,84 @@ describe('BTable', () => {
             expect(names(table)).toEqual(['b', 'c', 'a'])
             expect(table.emitted('sort')![0].slice(0, 2)).toEqual(['name', 'asc'])
         })
+
+        describe('with sort-multiple', () => {
+            const people = {
+                sortMultiple: true,
+                data: [
+                    { name: 'a', age: 2 },
+                    { name: 'b', age: 2 },
+                    { name: 'b', age: 1 },
+                ],
+                columns: [
+                    { field: 'name', label: 'Name', sortable: true },
+                    { field: 'age', label: 'Age', sortable: true },
+                ],
+            }
+
+            it('is the first column to sort by', async () => {
+                const table = mountSorted(people)
+                expect(names(table)).toEqual(['b2', 'b1', 'a2'])
+                const [name, age] = table.findAll('th')
+                expect(name.attributes('aria-sort')).toBe('descending')
+
+                // the order of the default doesn't apply to other columns
+                await age.trigger('click')
+                expect(age.attributes('aria-sort')).toBe('ascending')
+                expect(names(table)).toEqual(['b1', 'b2', 'a2'])
+
+                await name.trigger('click')
+                expect(names(table)).toEqual(['a2', 'b1', 'b2'])
+                expect(table.emitted('sort')).toBeUndefined()
+            })
+
+            it('uses the custom sort of the column', () => {
+                const customSort = (a: { age: number }, b: { age: number }) => a.age - b.age
+                const columns = [{ ...people.columns[0], customSort }, people.columns[1]]
+                expect(names(mountSorted({ ...people, columns }))).toEqual(['b1', 'a2', 'b2'])
+            })
+
+            it('sorts only by the default again with initSort()', async () => {
+                const table = mountSorted(people)
+                await table.findAll('th')[1].trigger('click')
+                table.vm.initSort()
+                expect(table.vm.sortMultipleDataLocal).toMatchObject([
+                    { field: 'name', order: 'desc' },
+                ])
+            })
+
+            it('works like a click without the key for several columns', async () => {
+                const table = mountSorted({ ...people, sortMultipleKey: 'shiftKey' })
+                expect(names(table)).toEqual(['b2', 'b1', 'a2'])
+                await table.find('th').trigger('click')
+                expect(names(table)).toEqual(['a2', 'b2', 'b1'])
+            })
+
+            it('ignores a column that is not sortable', () => {
+                const columns = [{ ...people.columns[0], sortable: false }, people.columns[1]]
+                expect(names(mountSorted({ ...people, columns }))).toEqual(['a2', 'b2', 'b1'])
+            })
+
+            it('leaves the rows to the backend', async () => {
+                const table = mountSorted({ ...people, backendSorting: true })
+                expect(names(table)).toEqual(['a2', 'b2', 'b1'])
+                expect(table.find('th').attributes('aria-sort')).toBe('descending')
+                await table.vm.$nextTick()
+                expect(table.emitted('sort')).toBeUndefined()
+            })
+
+            it('prefers sort-multiple-data', () => {
+                const table = mountSorted({
+                    ...people,
+                    backendSorting: true,
+                    sortMultipleData: [{ field: 'age', order: 'asc' }],
+                })
+                expect(table.findAll('th').map((th) => th.attributes('aria-sort'))).toEqual([
+                    'none',
+                    'ascending',
+                ])
+            })
+        })
     })
 
     describe('Multi-sortable', () => {

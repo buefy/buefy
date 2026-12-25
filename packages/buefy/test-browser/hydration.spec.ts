@@ -9,6 +9,7 @@ const cases: Record<string, string> = {
     ...templates,
     'BTable with columns and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" :default-sort="['name', 'desc']" />`,
     'BTableColumn with default-sort': `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
+    'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,
 }
 
 // Vue doesn't compare these
