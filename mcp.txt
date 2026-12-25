@@ -391,8 +391,8 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | increment-hours | Number | — | `1` | Hour interval for increment |
 | increment-seconds | Number | — | `1` | Second interval for increment |
 | enable-seconds | Boolean | — | `false` | Enable seconds selection |
-| default-minutes | Number | — | — | Default minutes to set when selecting an hour |
-| default-seconds | Number | — | — | Default seconds to set when selecting a minute |
+| default-minutes | Number | — | — | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
+| default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
 | focusable | Boolean | — | `true` | Clockpicker container can be focused |
 | tz-offset | Number | — | `0` | Timezone offset |
 | reset-on-meridian-change | Boolean | — | `false` | Reset time selection when meridian (AM/PM) changes |
@@ -2149,8 +2149,8 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
 | enable-seconds | Boolean | - | `false` | Show seconds picker |
-| default-minutes | Number | - | - | Default value when hours change |
-| default-seconds | Number | - | - | Default value when hours or minutes change |
+| default-minutes | Number | - | - | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
+| default-seconds | Number | - | - | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | focusable | Boolean | — | `true` | Timepicker container can be focused |
 | append-to-body | Boolean | — | `false` | Append timepicker calendar to body (prevents event bubbling) |

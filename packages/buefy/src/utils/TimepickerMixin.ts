@@ -72,8 +72,9 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             timeGroups.minute = timeGroups.minute ? parseInt(timeGroups.minute + '', 10) : null
             timeGroups.second = timeGroups.second ? parseInt(timeGroups.second + '', 10) : null
             if (
-                timeGroups.hour &&
-                timeGroups.hour >= 0 &&
+                timeGroups.hour !== null &&
+                // the 12 hour clock has no hour 0
+                timeGroups.hour >= (vm.hourFormat === HOUR_FORMAT_12 ? 1 : 0) &&
                 timeGroups.hour < 24 &&
                 timeGroups.minute !== null &&
                 timeGroups.minute >= 0 &&
@@ -123,6 +124,14 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         return new Date(d.getTime())
     }
     return null
+}
+
+/*
+ * BDatetimepicker sets the time to midnight when only a date is picked, so this
+ * counts as a time that isn't chosen yet.
+ */
+function isMidnight(time: Date | null | undefined): boolean {
+    return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
 }
 
 export default defineComponent({
@@ -469,10 +478,17 @@ export default defineComponent({
         },
 
         onHoursChange(value: number | string) {
-            if (!this.minutesSelected && typeof this.defaultMinutes !== 'undefined') {
+            const useDefaults = isMidnight(this.computedValue)
+            if (
+                (useDefaults || this.minutesSelected === null) &&
+                typeof this.defaultMinutes !== 'undefined'
+            ) {
                 this.minutesSelected = this.defaultMinutes
             }
-            if (!this.secondsSelected && typeof this.defaultSeconds !== 'undefined') {
+            if (
+                (useDefaults || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
@@ -484,7 +500,10 @@ export default defineComponent({
         },
 
         onMinutesChange(value: number | string) {
-            if (!this.secondsSelected && this.defaultSeconds) {
+            if (
+                (isMidnight(this.computedValue) || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
