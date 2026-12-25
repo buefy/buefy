@@ -153,6 +153,8 @@ const Rate = defineComponent({
             if (value === undefined) return
             // don't scroll the page
             event.preventDefault()
+            // the pointer may still be on a star
+            this.hoverValue = 0
             if (value !== this.newValue) this.confirmValue(value)
         },
         checkHalf(index: number) {

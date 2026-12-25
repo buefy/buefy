@@ -110,6 +110,14 @@ describe('BRate', () => {
             expect(await press({ modelValue }, ...keys)).toEqual(values)
         })
 
+        it('shows the new value while the pointer is on a star', async () => {
+            const stars = wrapper.findAll('.rate-item')
+            await stars[2].trigger('mousemove')
+            await stars[2].trigger('click')
+            await wrapper.trigger('keydown', { key: 'ArrowRight' })
+            expect(wrapper.findAll('.set-on')).toHaveLength(4)
+        })
+
         it('swaps left and right with rtl', async () => {
             expect(
                 await press({ modelValue: 3, rtl: true }, 'ArrowLeft', 'ArrowRight', 'ArrowUp'),
