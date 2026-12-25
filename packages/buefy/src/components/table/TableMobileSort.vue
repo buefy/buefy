@@ -119,10 +119,11 @@ export default defineComponent({
         },
     },
     watch: {
-        sortMultipleSelect(column) {
+        sortMultipleSelect(column, old) {
             if (this.ignoreSort) {
                 this.ignoreSort = false
-            } else {
+            } else if (!isSameColumn(column, old)) {
+                // otherwise only the list of columns has changed
                 this.$emit('sort', column, this.defaultEvent)
             }
         },
@@ -179,6 +180,10 @@ export default defineComponent({
             this.sortMultipleSelectIndex = this.sortableColumns!.findIndex((column) =>
                 remainingFields.includes(column.field!),
             )
+            // the watcher doesn't run if the choice stays the same
+            this.$nextTick(() => {
+                this.ignoreSort = false
+            })
         },
         getSortingObjectOfColumn(column: ITableColumn) {
             return this.sortMultipleData!.filter((i) => i.field === column.field)[0]

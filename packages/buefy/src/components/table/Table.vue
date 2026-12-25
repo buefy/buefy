@@ -869,6 +869,11 @@ export default defineComponent({
     },
     mounted() {
         this.checkPredefinedDetailedRows()
+        // columns in an async component may not have been there before the first render
+        if (!this.currentSortColumn.sortable && !this.sortMultipleDataLocal.length) {
+            this.firstTimeSort = true
+            this.checkSort()
+        }
     },
 })
 </script>

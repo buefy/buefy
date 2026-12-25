@@ -8733,6 +8733,7 @@ sortMultipleDataLocal: TableColumnOrder[];
 currentSortColumn: ITableColumn;
 isAsc: boolean;
 firstTimeSort: boolean;
+isDefaultOrder: boolean;
 }, {
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;

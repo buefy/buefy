@@ -1778,7 +1778,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 |---|---|---|---|---|
 | data | Array\<Object\> | — | — | Table data |
 | columns | Array\<Object\> (same as TableColumns props) | — | — | Table columns |
-| default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']` |
+| default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']`. Also applies with `sort-multiple`, unless `sort-multiple-data` is set |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
 | sort-icon | String | - | `arrow-up` | Sets the header sorting icon |
 | sort-icon-size | String | `is-small`, `""`, `is-medium`, `is-large` | `is-small` | Sets the size of the sorting icon |

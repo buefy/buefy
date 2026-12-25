@@ -64,6 +64,8 @@ export default defineComponent({
             currentSortColumn: {} as ITableColumn,
             isAsc: true,
             firstTimeSort: true, // Used by first time initSort
+            // whether `isAsc` comes from `default-sort` with `sort-multiple`, not from a click
+            isDefaultOrder: false,
         }
     },
     computed: {
@@ -172,6 +174,9 @@ export default defineComponent({
                 const existingPriority = this.sortMultipleDataLocal.filter(
                     (i) => i.field === column.field,
                 )[0]
+                // the order of the default doesn't apply to other columns
+                if (this.isDefaultOrder) this.isAsc = true
+                this.isDefaultOrder = false
                 if (existingPriority) {
                     existingPriority.order = existingPriority.order === 'desc' ? 'asc' : 'desc'
                 } else {
@@ -220,6 +225,7 @@ export default defineComponent({
                 }
 
                 if (!updatingData) {
+                    this.isDefaultOrder = false
                     this.isAsc = this.isCurrentSortColumn(column)
                         ? !this.isAsc
                         : this.defaultSortDirection.toLowerCase() !== 'desc'
@@ -282,6 +288,7 @@ export default defineComponent({
                     this.doSortMultiColumn()
                 } else {
                     this.isAsc = isAsc
+                    this.isDefaultOrder = this.sortMultiple
                     this.sort(sortColumn, true)
                 }
             }

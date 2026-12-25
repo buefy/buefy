@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
-import { reactive, toRaw } from 'vue'
+import { defineAsyncComponent, reactive, toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { config, mount, shallowMount } from '@vue/test-utils'
+import { config, flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
 import BTable from '@components/table/Table.vue'
@@ -459,6 +459,64 @@ describe('BTable', () => {
             expect(table.emitted('sort')![0].slice(0, 2)).toEqual(['name', 'asc'])
         })
 
+        it.each([
+            ['all columns', ''],
+            ['only the sorted column', '<b-table-column field="id" label="Id" sortable />'],
+        ])('sorts with an async component for %s', async (_, first) => {
+            const AsyncColumn = defineAsyncComponent(async () => ({
+                components: { BTableColumn },
+                template: `<b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column>`,
+            }))
+            const onSort = vi.fn()
+            const page = mount({
+                components: { AsyncColumn, BTable, BTableColumn },
+                data: () => ({ rows: ['b', 'c', 'a'].map((name) => ({ name })) }),
+                methods: { onSort },
+                template: `<suspense>
+                    <b-table :data="rows" :default-sort="['name', 'desc']" @sort="onSort">${first}<async-column /></b-table>
+                </suspense>`,
+            })
+            await flushPromises()
+            expect(page.findAll('tbody tr').map((row) => row.text())).toEqual(['c', 'b', 'a'])
+            expect(onSort).not.toHaveBeenCalled()
+
+            await page.find('th:last-child').trigger('click')
+            expect(page.findAll('tbody tr').map((row) => row.text())).toEqual(['a', 'b', 'c'])
+            expect(onSort).toHaveBeenCalledTimes(1)
+        })
+
+        it('sorts when its content is stubbed', () => {
+            const table = shallowMount(BTable, {
+                props: {
+                    data: [{ name: 'b' }, { name: 'a' }],
+                    columns: [{ field: 'name', label: 'Name', sortable: true }] as ITableColumn[],
+                    defaultSort: 'name',
+                },
+                global: { stubs: { BTableContent: true } },
+            })
+            expect(table.vm.visibleData.map((row) => row.name)).toEqual(['a', 'b'])
+            expect(table.emitted('sort')).toBeUndefined()
+        })
+
+        it('marks no column when none is sorted', async () => {
+            const table = mount({
+                components: { BTable, BTableColumn },
+                template: `<b-table :data="[{}]"><b-table-column label="Actions" /></b-table>`,
+            })
+            await table.vm.$nextTick()
+            expect(table.find('.is-current-sort').exists()).toBe(false)
+        })
+
+        it('sorts only once by sort-multiple-data', async () => {
+            const table = mountSorted({
+                defaultSort: undefined,
+                sortMultiple: true,
+                sortMultipleData: [{ field: 'name', order: 'asc' }],
+            })
+            await table.vm.$nextTick()
+            expect(names(table)).toEqual(['a', 'b', 'c'])
+        })
+
         describe('with sort-multiple', () => {
             const people = {
                 sortMultiple: true,
@@ -509,6 +567,25 @@ describe('BTable', () => {
                 expect(names(table)).toEqual(['b2', 'b1', 'a2'])
                 await table.find('th').trigger('click')
                 expect(names(table)).toEqual(['a2', 'b2', 'b1'])
+            })
+
+            it('adds the first column with the key in ascending order', async () => {
+                const table = mountSorted({ ...people, sortMultipleKey: 'shiftKey' })
+                await table.findAll('th')[1].trigger('click', { shiftKey: true })
+                expect(table.vm.sortMultipleDataLocal).toMatchObject([
+                    { field: 'age', order: 'asc' },
+                ])
+            })
+
+            it('adds a column in the order of the last click', async () => {
+                const table = mountSorted({ ...people, sortMultipleKey: 'shiftKey' })
+                const [name, age] = table.findAll('th')
+                await name.trigger('click')
+                await name.trigger('click')
+                await age.trigger('click', { shiftKey: true })
+                expect(table.vm.sortMultipleDataLocal).toMatchObject([
+                    { field: 'age', order: 'desc' },
+                ])
             })
 
             it('ignores a column that is not sortable', () => {
@@ -1073,6 +1150,42 @@ describe('BTable', () => {
             expect(table.findComponent(BTable).emitted('sort')).toHaveLength(1)
         })
     })
+
+    describe.each([false, true])(
+        'The column chosen on a phone with sort-multiple and backend-sorting=%s',
+        (backendSorting) => {
+            const [id, name, age] = ['id', 'name', 'age'].map(
+                (field) => ({ field, label: field, sortable: true }) as ITableColumn,
+            )
+
+            it.each([
+                ['removed', [name, age], '0'],
+                ['added', [age, id, name], '2'],
+                ['reordered', [name, id], '0'],
+            ])('keeps its order when others are %s', async (_, columns, index) => {
+                const table = mount(BTable, {
+                    props: { columns: [id, name], sortMultiple: true, backendSorting },
+                })
+                const select = table.find('select')
+                await select.setValue(1)
+                await table.setProps({ columns })
+                await table.vm.$nextTick()
+
+                expect(select.element.value).toBe(index)
+                expect(table.vm.sortMultipleDataLocal.map(({ order }) => order)).toEqual(
+                    backendSorting ? [] : ['asc'],
+                )
+                expect(table.emitted('sort')?.map(([field, order]) => [field, order])).toEqual(
+                    backendSorting ? [['name', 'asc']] : undefined,
+                )
+
+                // choosing another column still sorts
+                await select.setValue(index === '0' ? 1 : 0)
+                expect(table.vm.sortMultipleDataLocal).toHaveLength(backendSorting ? 0 : 2)
+                expect(table.emitted('sort') ?? []).toHaveLength(backendSorting ? 2 : 0)
+            })
+        },
+    )
 
     describe('Draggable rows', () => {
         const data = [
