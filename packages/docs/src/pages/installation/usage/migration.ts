@@ -2,7 +2,7 @@
 // Kept in a separate file, so that Vite doesn't compile the code as project source
 
 export const nextInstall = `
-npm uninstall @ntohq/buefy-next
+npm uninstall @ntohq/buefy-next bulma
 npm install buefy@latest
 `
 

@@ -22,17 +22,28 @@
             <div class="content">
                 <p>
                     <code>@ntohq/buefy-next</code> was the name of Buefy for Vue 3 until it moved
-                    back to <code>buefy</code>. If your app uses it, you only need this section and
-                    the one about styles. The components, <code>v-model</code>, options and
+                    back to <code>buefy</code>. If your app uses it, you only need the sections
+                    linked here. The components, <code>v-model</code>, options and
                     <code>$buefy</code> work the same, and every export still exists.
+                </p>
+                <p>
+                    First check your Vue version:
+                    <router-link to="#install">Install and register</router-link> has the oldest one
+                    that Buefy supports.
                 </p>
             </div>
             <CodeView :code="nextInstall" lang="bash" expanded />
             <div class="content">
                 <p>
-                    Bulma is now installed with Buefy, so you can remove your own
-                    <code>bulma</code> 0.9. Then change the package name in your imports. The CSS
-                    file has moved too:
+                    Bulma 1 is now installed with Buefy. Remove your own <code>bulma</code> 0.9
+                    first, as above, or Sass can't find the new files. Then change the package name
+                    in your imports. The CSS file has moved too:
+                </p>
+                <p>
+                    Does your <code>package.json</code> contain
+                    <code>"buefy": "npm:@ntohq/buefy-next@…"</code>? Then your imports already say
+                    <code>buefy</code>. Run <code>npm uninstall buefy bulma</code> instead of the
+                    first command, and only change the path of the CSS file.
                 </p>
             </div>
             <p class="has-text-weight-semibold mb-2">Before</p>
@@ -49,11 +60,12 @@
                     </li>
                     <li>
                         <strong>Tooltip:</strong> the default <code>position</code> is now
-                        <code>is-auto</code> instead of <code>is-top</code>.
+                        <code>is-auto</code> instead of <code>is-top</code>. Set
+                        <code>position="is-top"</code> to keep the old one.
                     </li>
                     <li>
-                        <strong>Clockpicker:</strong> <code>auto-switch</code> was removed. It now
-                        does nothing, without a warning.
+                        <strong>Clockpicker:</strong> remove <code>auto-switch</code>. It now does
+                        nothing, without a warning.
                     </li>
                     <li>
                         <strong>Notification:</strong> <code>@click</code> now gives you the
