@@ -118,8 +118,7 @@ describe('on a server', () => {
     })
 
     describe.each(Object.keys(templates))('%s', (name) => {
-        // fix #4517, then remove this exception
-        it('is the same for each request', { fails: name === 'BColorpicker' }, async () => {
+        it('is the same for each request', async () => {
             vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 0, 15, 12) })
             const html = await render(templates[name])
             // a later request, to notice ids made from the time
