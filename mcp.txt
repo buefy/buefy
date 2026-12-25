@@ -1073,6 +1073,7 @@ Classic modal overlay to include any content you may need
 | v-model | Boolean | — | `false` | Whether modal is active or not |
 | component | Object, Function | — | — | Component to be injected, used to open a component modal programmatically. Close modal within the component by emitting a 'close' event — `this.$emit('close')` |
 | programmatic | Boolean | — | `false` | Indicates if the modal was created programmatically |
+| container | String | — | `body` | Selector of the element that a modal opened with `$buefy.modal.open()` covers, instead of the page. The element needs a `position` such as `relative` or `fixed`, and should be completely visible and not scroll itself. Without a match, the modal covers the page. Has no effect on a modal in a template. `defaultContainerElement` is not used |
 | props | Object | — | — | Props to be binded to the injected component |
 | events | Object | — | — | Events to be binded to the injected component |
 | content | String, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
@@ -1090,7 +1091,7 @@ Classic modal overlay to include any content you may need
 | destroy-on-hide | Boolean | — | `true` | Destroy modal on hide |
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-label | String | — | — | Aria label attribute to be passed to modal container for better accessibility. |
-| aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
+| aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. Leave it off with a `container`, because the rest of the page can still be used. |
 | close-button-aria-label | String | — | — | Aria label attribute to be passed to the close button for better accessibility. |
 | render-on-mounted | Boolean | - | `false` | Create DOM for the modal content whether modal is active or not |
 

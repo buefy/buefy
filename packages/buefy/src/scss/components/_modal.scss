@@ -30,4 +30,19 @@
     .modal-content {
         width: 100%;
     }
+    &.has-custom-container {
+        position: absolute;
+        > .modal-close {
+            position: absolute;
+        }
+        // Bulma's limits only know the height of the page. Without the dialog, which has the same
+        // class, but whose card is the .animation-content itself.
+        > .animation-content:not(.modal-card) {
+            max-height: calc(min(100%, 100vh) - #{cv.getVar("modal-content-spacing-tablet")});
+            overflow: auto;
+        }
+        &.is-full-screen > .animation-content {
+            max-height: 100%;
+        }
+    }
 }

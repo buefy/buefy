@@ -8,7 +8,10 @@
             v-if="!destroyed"
             v-show="isActive"
             class="modal is-active"
-            :class="[{ 'is-full-screen': fullScreen }, customClass]"
+            :class="[
+                { 'is-full-screen': fullScreen, 'has-custom-container': isInContainer },
+                customClass,
+            ]"
             v-trap-focus="trapFocus"
             tabindex="-1"
             :role="ariaRole"
@@ -73,6 +76,11 @@ const Modal = defineComponent({
             type: [String, Object, Array] as PropType<string | VNode | (string | VNode)[]>,
         },
         programmatic: Boolean,
+        /**
+         * Selector of the element that a modal opened from code covers, instead of the page. Has no
+         * effect without `programmatic`: a modal in a template stays where it is.
+         */
+        container: String,
         props: Object,
         events: {
             type: Object,
@@ -163,6 +171,7 @@ const Modal = defineComponent({
             isActive: this.modelValue || false,
             animating: !this.modelValue,
             destroyed: !(this.modelValue || this.renderOnMounted),
+            isInContainer: false,
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
             _scrollLock: null as ScrollLockMode | null,
             _isDeactivated: false, // hidden, on a page inside of <keep-alive>
@@ -304,11 +313,12 @@ const Modal = defineComponent({
         // already unmounting: rendered and removed in the same flush (#4402)
         if (isUnmounting(this)) return
         if (this.programmatic) {
-            // Insert the Modal component in body tag
-            // only if it's programmatic
-            // the following line used be in `beforeMount`
-            // but $el is null at `beforeMount`
-            document.body.appendChild(this.$el)
+            // not in `beforeMount`, where $el is still null
+            const container = this.container ? document.querySelector(this.container) : null
+            // Without a match it covers the page. `defaultContainerElement` doesn't count, because
+            // the modals of apps that set it for dialogs and notices would move.
+            this.isInContainer = container !== null && container !== document.body
+            ;(container ?? document.body).appendChild(this.$el)
             this.isActive = true
         } else if (this.isActive) this.handleScroll()
     },
