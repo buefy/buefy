@@ -263,14 +263,6 @@ export default [
                 default: '<code>Bottom Right</code>',
             },
             {
-                name: '<code>auto-switch</code>',
-                description:
-                    'Automatically switches between hour and minutes selection after click',
-                type: 'Boolean',
-                values: '<code>true</code>, <code>false</code>',
-                default: '<code>true</code>',
-            },
-            {
                 name: '<code>open-on-focus</code>',
                 description: 'Open clockpicker on input focus',
                 type: 'Boolean',

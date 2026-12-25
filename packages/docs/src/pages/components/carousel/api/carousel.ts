@@ -243,14 +243,14 @@ export default [
         ],
         events: [
             {
-                name: '<code>change</code>',
-                description: 'Triggers when carousel item value is changed',
-                parameters: '<code>value: Boolean</code>, <code>value: String</code>',
+                name: '<code>update:modelValue</code>',
+                description: 'Triggers when the active item changes (v-model event)',
+                parameters: '<code>index: Number</code>',
             },
             {
-                name: '<code>input</code>',
-                description: 'Triggers when <code>indicator-mode</code> value is changed',
-                parameters: '<code>value: Boolean</code>, <code>value: String</code>',
+                name: '<code>change</code>',
+                description: 'Triggers when carousel item value is changed',
+                parameters: '<code>index: Number</code>',
             },
             {
                 name: '<code>click</code>',
@@ -291,8 +291,8 @@ export default [
         events: [
             {
                 name: '<code>click</code>',
-                description:
-                    'Non-native click event, will trigger only on an element that should normally not be clickable/focusable',
+                description: 'Native click on the item',
+                parameters: '<code>event: MouseEvent</code>',
             },
         ],
     },

@@ -136,12 +136,13 @@ export default [
         slots: [
             {
                 name: 'default',
-                description: '',
-                props: '<code>slot-scope="{ active }"</code> *Only works when not hoverable.',
+                description: 'Items of the dropdown',
+                props: '—',
             },
             {
                 name: '<code>trigger</code>',
-                description: 'Trigger content for the dropdown',
+                description:
+                    'Trigger content for the dropdown. <code>active</code> stays <code>false</code> while the dropdown is only open because of <code>hoverable</code>',
                 props: '<code>active: Boolean</code>',
             },
         ],
