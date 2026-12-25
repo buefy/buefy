@@ -1,4 +1,5 @@
-import type { ComponentInternalInstance } from 'vue'
+import { ref } from 'vue'
+import type { ComponentInternalInstance, Ref } from 'vue'
 
 // Polyfills for SSR
 
@@ -14,4 +15,35 @@ export const File = isSSR ? Object : window.File
  */
 export function isHydrating(vm: { $: ComponentInternalInstance }): boolean {
     return vm.$.vnode.el != null
+}
+
+/** Only has components that took over HTML of the server. */
+const takeovers = new WeakMap<ComponentInternalInstance, Ref<boolean>>()
+
+/**
+ * Lets a component render the same as the server first, and what only the browser knows after that.
+ *
+ * @remarks
+ * Vue doesn't correct classes and attributes that differ from the HTML of the server, so they
+ * would stay wrong. Call this in `beforeMount()` and {@link endTakeover} in `mounted()`, and check
+ * {@link isLikeServer} while rendering. Costs nothing if the server didn't render the component.
+ */
+export function startTakeover(vm: { $: ComponentInternalInstance }) {
+    if (isHydrating(vm)) takeovers.set(vm.$, ref(true))
+}
+
+/** Renders the component again, if it checked {@link isLikeServer}. */
+export function endTakeover(vm: { $: ComponentInternalInstance }) {
+    const takeover = takeovers.get(vm.$)
+    if (takeover) takeover.value = false
+}
+
+/**
+ * Whether to render what a server would: on a server, and until the browser took over its HTML.
+ *
+ * @remarks
+ * Reactive, so check it last in a condition. A component that didn't need it isn't rendered again.
+ */
+export function isLikeServer(vm: { $: ComponentInternalInstance }): boolean {
+    return isSSR || !!takeovers.get(vm.$)?.value
 }

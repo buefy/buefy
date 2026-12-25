@@ -9,6 +9,7 @@ import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayP
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import config from './config'
+import { endTakeover, isLikeServer, startTakeover } from './ssr'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -448,7 +449,9 @@ export default defineComponent({
         },
 
         isMobile() {
-            return this.mobileNative && isMobile.any()
+            const isNative = this.mobileNative && isMobile.any()
+            // a server doesn't know the device, and renders the dropdown (#4651)
+            return isNative && !this.inline && isLikeServer(this) ? false : isNative
         },
 
         isHourFormat24() {
@@ -871,6 +874,12 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
     beforeUnmount() {
         if (typeof window !== 'undefined') {

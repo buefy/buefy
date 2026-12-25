@@ -18,7 +18,7 @@
                         @click.prevent="updateSelectedDate(date)"
                         @mouseenter="setRangeHoverEndDate(date)"
                         @keydown.prevent="manageKeydown($event, date)"
-                        :tabindex="focused!.month === date.getMonth() ? undefined : -1">
+                        :tabindex="isTabStop(date) ? undefined : -1">
                         {{ monthNames![date.getMonth()] }}
                         <div class="events" v-if="eventsDateMatch(date)">
                             <div
@@ -42,6 +42,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { findFocusableDate } from '../../utils/dateFocus'
+import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import { isDefined } from '../../utils/helpers'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
 
@@ -186,6 +187,13 @@ export default defineComponent({
         },
     },
     methods: {
+        /**
+         * Not on a server: without a value this is the current month, which can be another one in
+         * the browser, and Vue doesn't correct attributes when it takes over the HTML (#4651).
+         */
+        isTabStop(date: Date) {
+            return this.focused!.month === date.getMonth() && !isLikeServer(this)
+        },
         selectMultipleDates(date: Date) {
             const multipleSelect = this.multipleSelectedDates.filter(
                 (selectedDate) =>
@@ -362,7 +370,8 @@ export default defineComponent({
                     day,
                     Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined,
                 ),
-                'is-today': dateMatch(day, this.dateCreator!()),
+                // see isTabStop
+                'is-today': dateMatch(day, this.dateCreator!()) && !isLikeServer(this),
                 'is-selectable': this.selectableDate(day) && !this.disabled,
                 'is-unselectable': !this.selectableDate(day) || this.disabled,
             }
@@ -473,6 +482,12 @@ export default defineComponent({
             if (!nextMonth) return
             this.$emit('change-focus', nextMonth)
         },
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
 })
 </script>

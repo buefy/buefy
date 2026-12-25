@@ -211,6 +211,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
 import config from '../../utils/config'
+import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BDropdownItem from '../dropdown/DropdownItem.vue'
@@ -625,7 +626,9 @@ export default defineComponent({
         },
 
         isMobile() {
-            return this.mobileNative && isMobile.any()
+            const isNative = this.mobileNative && isMobile.any()
+            // a server doesn't know the device, and renders the dropdown (#4651)
+            return isNative && !this.inline && isLikeServer(this) ? false : isNative
         },
 
         isTypeMonth() {
@@ -971,6 +974,12 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
     beforeUnmount() {
         if (typeof window !== 'undefined') {

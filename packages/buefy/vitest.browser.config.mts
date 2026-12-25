@@ -40,8 +40,8 @@ export default defineConfig({
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },
             provider: playwright({
-                // the pickers use the language for AM and PM
-                contextOptions: { locale: 'en-US' },
+                // the pickers use the language for AM and PM, and the time zone for today
+                contextOptions: { locale: 'en-US', timezoneId: 'UTC' },
                 launchOptions: process.env.BROWSER_PATH
                     ? { executablePath: process.env.BROWSER_PATH }
                     : { channel: 'chrome' },
