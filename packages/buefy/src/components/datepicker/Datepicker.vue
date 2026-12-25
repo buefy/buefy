@@ -692,6 +692,7 @@ export default defineComponent({
                         !isNaN(date[0]) &&
                         !isNaN(date[1])))
             ) {
+                if (this.range && Array.isArray(date)) this.focusOnRange(date)
                 this.computedValue = date
             } else {
                 // Force refresh input value when not valid date
