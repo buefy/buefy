@@ -66,6 +66,10 @@ const Modal = defineComponent({
     directives: {
         trapFocus,
     },
+    provide() {
+        // the label of a field around it isn't for the controls inside
+        return { BLabelScope: this as unknown }
+    },
     props: {
         modelValue: Boolean,
         component: [Object, Function, String],

@@ -15,18 +15,23 @@
                 <li><code>.control</code> elements (html class)</li>
             </ul>
             <p>
-                If there is one Buefy form component with a native input, textarea, or select inside
-                the field, the label belongs to it: clicking the label focuses that element, which
-                also opens a picker, and screen readers announce the label. With several form
-                components, or another one, like Radio, Slider, or an inline Datepicker, the label
-                becomes the name of the whole group. The attributes for this are added in the
-                browser, not in server-rendered HTML.
+                If the only form component in the field is an Input, Select, Numberinput,
+                Autocomplete, Taginput, Upload, or a picker with an input, the label belongs to it.
+                Clicking the label focuses it, which also opens a picker, and screen readers
+                announce the label.
             </p>
             <p>
-                Plain HTML controls, and controls inside a Dropdown or Table, don't count. To choose
-                the control yourself, set <code>label-for</code> to the <code>id</code> of its
-                native element. A form component with that <code>id</code> puts it on its native
-                element, even with <code>compat-fallthrough</code>.
+                Otherwise the label becomes the name of the whole group: with several form
+                components, and with Checkbox, Radio, Switch, Slider, Rate, Colorpicker, or an
+                inline picker. The attributes for this are added in the browser, not in
+                server-rendered HTML.
+            </p>
+            <p>
+                Plain HTML controls, and controls inside a Dropdown, Table, Modal or Sidebar, don't
+                count. To choose the control yourself, set <code>label-for</code> to the
+                <code>id</code> of its native element. A form component with that
+                <code>id</code> puts it on its native element, even with
+                <code>compat-fallthrough</code>.
             </p>
         </div>
 

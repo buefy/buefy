@@ -21,8 +21,10 @@ import {
     BDatetimepicker,
     BField,
     BInput,
+    BModal,
     BNumberinput,
     BSelect,
+    BSidebar,
     BTaginput,
     BTimepicker,
     BUpload,
@@ -45,8 +47,10 @@ const components = {
     BDatetimepicker,
     BField,
     BInput,
+    BModal,
     BNumberinput,
     BSelect,
+    BSidebar,
     BTaginput,
     BTimepicker,
     BUpload,
@@ -154,6 +158,19 @@ describe('BField label', () => {
         await render(`<b-field label="Name">${content}</b-field>`)
         expect(document.querySelector('.search input, .table-mobile-sort select')).toBeTruthy()
         expect(target()).toBeNull()
+        expect(group()).toEqual([])
+    })
+
+    it.each(['b-modal', 'b-sidebar'])('is not for the controls in an open %s', async (overlay) => {
+        await render(`<b-field label="Name"><b-select />
+            <${overlay} :model-value="true">
+                <b-input class="outside" />
+                <b-field label="Inner"><b-input class="inner" /></b-field>
+            </${overlay}>
+        </b-field>`)
+        expect(document.querySelector('.outside input')).toBeTruthy()
+        expect(target()).toBe(document.querySelector('select'))
+        expect(target('Inner')!.closest('.inner')).toBeTruthy()
         expect(group()).toEqual([])
     })
 
