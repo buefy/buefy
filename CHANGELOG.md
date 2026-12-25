@@ -1,6 +1,6 @@
 # Buefy Changelog
 
-## [3.4.0-rc.1](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.1)
+## [3.4.0-rc.2](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.2)
 
 ### Features
 
@@ -51,6 +51,17 @@
 - [#4615](https://github.com/buefy/buefy/issues/4615) Fix a closed `BDropdown`, or a closed date, time or color picker, with `append-to-body` blocking clicks at the top of the page.
 - [#4622](https://github.com/buefy/buefy/pull/4622) Fix `BDropdown` with `append-to-body-copy-parent` opening away from its trigger when the parent is centered or has padding or margins, and blocking the top of the page. If your app corrected the position with its own CSS, remove that.
 - [#4623](https://github.com/buefy/buefy/pull/4623) Fix the type of `$buefy.config`, which was `any`, or an error with `skipLibCheck: false`. TypeScript can now report mistakes in calls on it.
+- [#4625](https://github.com/buefy/buefy/pull/4625) Fix the types of `app.use(Buefy)` in TypeScript projects with `moduleResolution` set to `node16` or `nodenext`.
+- [#4626](https://github.com/buefy/buefy/pull/4626) Fix an inline `BDropdown`, or an inline date, time or color picker, being invisible with `append-to-body`. Fix `BDropdown`, `BTooltip` and `BAutocomplete` keeping old classes in the body after a change.
+- [#4634](https://github.com/buefy/buefy/pull/4634) Fix `BTable` ignoring `default-sort` on a server, when its first columns are added after it is mounted, and with `sort-multiple`. With `sort-multiple` it is now the first column to sort by, unless `sort-multiple-data` or `sort-multiple-key` is set. With both `sort-multiple` and `backend-sorting`, the first click on that column emits the opposite order. Fix `BTable` with the `columns` prop not showing the arrow of the sorted column, and its select on phones being blank after sorting. Snapshots of sorted tables change.
+- [#4635](https://github.com/buefy/buefy/pull/4635) Fix `BTable` throwing an error when a column filter changes after `resetMultiSorting()`.
+- [#4636](https://github.com/buefy/buefy/pull/4636) Fix `BDatepicker` with `type="month"` not allowing the month of `min-date` when that is not the first day of the month. The value is still the first day of the month, so it can be before `min-date`.
+- [#4637](https://github.com/buefy/buefy/pull/4637) Fix `BDatepicker` with `multiple` emitting a date instead of an array when a date is typed or chosen in the native picker on phones, and an error when a day is clicked afterwards. Several dates can be typed with commas between them.
+- [#4638](https://github.com/buefy/buefy/pull/4638) Fix `BDatetimepicker`, `BTimepicker` and `BClockpicker` ignoring a typed AM or PM with a 24-hour clock: `9:30 PM` was saved as 09:30, or cleared the field with `enable-seconds`.
+- [#4640](https://github.com/buefy/buefy/pull/4640) Fix `BImage` not showing its placeholder again while a new `src` loads. If you use the `placeholder` slot, position its content over the image, or the page moves meanwhile.
+- [#4641](https://github.com/buefy/buefy/pull/4641) Fix `BColorpicker` with `mobile-native` showing nothing on phones and tablets, and ignoring `class`, `style`, `id`, listeners and other attributes. `class`, `style` and `id` go to the root element, and the others to the default button or the native input. With the new prop `:compat-fallthrough="false"`, all of them go there. Fix a click on its label closing it at once with `open-on-focus`. It now opens just after it gets the focus, so tests may have to wait.
+- [#4642](https://github.com/buefy/buefy/pull/4642) Fix `BSlider` not emitting `change` when pressing the thumb rounds a value that doesn't fit `step`, emitting it for keys and clicks that don't change the value, and emitting values above `max`.
+- [#4643](https://github.com/buefy/buefy/pull/4643) Fix `BTree` with `default-expand-all` being collapsed in the HTML of a server, and opening after the page has loaded.
 
 ### Chores & Dependency Updates (docs)
 
