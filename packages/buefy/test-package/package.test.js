@@ -11,6 +11,8 @@ import { gzipSync } from 'node:zlib'
 import { JSDOM } from 'jsdom'
 import * as sass from 'sass'
 import { build as viteBuild } from 'vite'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import webpack from 'webpack'
 
 const require = createRequire(import.meta.url)
@@ -92,7 +94,7 @@ describe('script tag', () => {
         const files = ['vue/dist/vue.global.prod.js', 'buefy/dist/buefy.min.js']
         const scripts = files.map((file) => readFileSync(join(root, 'node_modules', file), 'utf-8'))
         const app = `Vue.createApp({ template: '<b-button type="is-primary">Save</b-button>' })
-            .use(Buefy.default ?? Buefy)
+            .use(Buefy.default)
             .mount('#app')`
         const document = await run([...scripts, app].join('\n'))
         assert.equal(document.querySelector('#app button.is-primary')?.textContent, 'Save')
@@ -106,9 +108,11 @@ describe('node', () => {
         assert.equal(typeof useToast, 'function')
     })
 
-    it('imports the plugin as the default export', { todo: 'fix #4516' }, async () => {
+    it('imports the plugin as the default export', async () => {
         const { default: Buefy } = await import('buefy')
-        assert.equal(typeof Buefy.install, 'function')
+        const app = createSSRApp({ template: '<b-button type="is-primary">Save</b-button>' })
+        app.use(Buefy)
+        assert.match(await renderToString(app), /<button class="button is-primary".*Save/)
     })
 
     it('requires the plugin and named exports', () => {
