@@ -209,6 +209,20 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            {
+                name: '<code>aria-next-label</code>',
+                description: 'Accessibility label for the next arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>aria-previous-label</code>',
+                description: 'Accessibility label for the previous arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
         ],
         slots: [
             {
@@ -404,6 +418,20 @@ export default [
                 type: 'String',
                 values: '—',
                 default: '<code>chevron-right</code>',
+            },
+            {
+                name: '<code>aria-next-label</code>',
+                description: 'Accessibility label for the next arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>aria-previous-label</code>',
+                description: 'Accessibility label for the previous arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
             },
         ],
         slots: [

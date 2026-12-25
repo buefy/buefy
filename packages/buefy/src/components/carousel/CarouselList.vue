@@ -32,7 +32,11 @@
             <b-icon
                 v-show="hasPrev"
                 class="has-icons-left"
+                role="button"
+                tabindex="0"
+                :aria-label="ariaPreviousLabel"
                 @click.prevent="prev"
+                @keydown.enter.space.prevent="pressArrow($event, prev)"
                 :pack="settings.iconPack"
                 :icon="settings.iconPrev"
                 :size="settings.iconSize"
@@ -40,7 +44,11 @@
             <b-icon
                 v-show="hasNext"
                 class="has-icons-right"
+                role="button"
+                tabindex="0"
+                :aria-label="ariaNextLabel"
                 @click.prevent="next"
+                @keydown.enter.space.prevent="pressArrow($event, next)"
                 :pack="settings.iconPack"
                 :icon="settings.iconNext"
                 :size="settings.iconSize"
@@ -56,6 +64,8 @@ import type { PropType } from 'vue'
 import { sign, mod, bound } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import config from '../../utils/config'
+
+import { runArrowAction } from './arrowFocus'
 
 import BIcon from '../icon/Icon.vue'
 import BImage from '../image/Image.vue'
@@ -146,6 +156,8 @@ export default defineComponent({
             type: Object as PropType<Record<number, BreakpointOptions>>,
             default: () => ({}),
         },
+        ariaNextLabel: String,
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -247,6 +259,9 @@ export default defineComponent({
         },
     },
     methods: {
+        pressArrow(event: KeyboardEvent, action: () => void) {
+            runArrowAction(event, action)
+        },
         resized() {
             this.windowWidth = window.innerWidth
         },

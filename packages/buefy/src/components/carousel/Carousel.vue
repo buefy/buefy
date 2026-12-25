@@ -23,7 +23,11 @@
                 <b-icon
                     v-show="hasPrev"
                     class="has-icons-left"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaPreviousLabel"
                     @click="prev"
+                    @keydown.enter.space.prevent="pressArrow($event, prev)"
                     :pack="iconPack"
                     :icon="iconPrev"
                     :size="iconSize"
@@ -31,7 +35,11 @@
                 <b-icon
                     v-show="hasNext"
                     class="has-icons-right"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaNextLabel"
                     @click="next"
+                    @keydown.enter.space.prevent="pressArrow($event, next)"
                     :pack="iconPack"
                     :icon="iconNext"
                     :size="iconSize"
@@ -52,7 +60,12 @@
                 class="indicator-item"
                 :class="{ 'is-active': item.isActive }"
                 @mouseover="modeChange('hover', index)"
+                role="button"
+                tabindex="0"
+                :aria-label="$slots.indicators ? undefined : String(index + 1)"
+                :aria-current="item.isActive || undefined"
                 @click="modeChange('click', index)"
+                @keydown.enter.space.prevent="changeActive(index)"
                 :key="item.uniqueValue">
                 <slot :i="index" name="indicators">
                     <span class="indicator-style" :class="indicatorStyle" />
@@ -75,6 +88,7 @@ import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
 
+import { runArrowAction } from './arrowFocus'
 import type { ICarouselItem } from './types'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -180,6 +194,8 @@ export default defineComponent({
             default: 'is-primary',
         },
         withCarouselList: Boolean,
+        ariaNextLabel: String,
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -255,6 +271,9 @@ export default defineComponent({
     },
 
     methods: {
+        pressArrow(event: KeyboardEvent, action: () => void) {
+            runArrowAction(event, action)
+        },
         startTimer() {
             if (!this.autoplay || this.timer) return
             this.isPause = false

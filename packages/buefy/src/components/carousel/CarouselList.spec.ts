@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
-import { shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
 
@@ -404,6 +404,32 @@ describe('BCarouselList click after a drag', () => {
         ;(link.element as HTMLElement).click()
 
         expect(onClick).toHaveBeenCalledTimes(1)
+        list.unmount()
+    })
+
+    it('moves with the keyboard and keeps the focus on an arrow', async () => {
+        const list = mount(BCarouselList, {
+            props: {
+                data: data.slice(0, 3),
+                itemsToShow: 2,
+                ariaPreviousLabel: 'Previous',
+                ariaNextLabel: 'Next',
+            },
+            attachTo: document.body,
+        })
+        const previous = list.get('[role="button"][aria-label="Previous"]')
+        const next = list.get<HTMLElement>('[role="button"][aria-label="Next"]')
+        next.element.focus()
+
+        await next.trigger('keydown', { key: 'Enter' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(1)
+        expect(document.activeElement).toBe(previous.element)
+
+        await previous.trigger('keydown', { key: ' ' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(0)
+        expect(document.activeElement).toBe(next.element)
         list.unmount()
     })
 })
