@@ -12,12 +12,12 @@ export const typeScaleVariables = [
     },
     {
         css: '<code>--bulma-size-5</code>',
-        name: '<code>.subtitle</code> without a size class, and the header of a dialog',
+        name: '<code>.subtitle</code> without a size class',
         default: '1.25rem',
     },
     {
         css: '<code>--bulma-size-small</code>',
-        name: 'Components with <code>is-small</code>',
+        name: 'Components with <code>is-small</code>, tags and help texts',
         default: '0.75rem',
     },
     { css: '<code>--bulma-size-normal</code>', name: 'Components of normal size', default: '1rem' },
@@ -42,7 +42,7 @@ export const fontWeightVariables = [
     { css: '<code>--bulma-weight-medium</code>', name: 'Buttons', default: '500' },
     {
         css: '<code>--bulma-weight-semibold</code>',
-        name: '<code>&lt;strong&gt;</code>, table headings and dialog titles',
+        name: '<code>&lt;strong&gt;</code>, headings of <code>b-table</code> and dialog titles',
         default: '600',
     },
     {

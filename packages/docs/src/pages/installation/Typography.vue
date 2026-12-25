@@ -286,8 +286,9 @@
             <p>
                 The main Bulma typography variables, with their default values. Set them on
                 <code>:root</code>, unless the description names another selector. The sizes of
-                <code>.title.is-1</code> to <code>.is-6</code> and of <code>.is-size-*</code> are
-                fixed: change those with <router-link to="/documentation/sass">Sass</router-link>.
+                <code>.title.is-*</code>, <code>.subtitle.is-*</code> and
+                <code>.is-size-*</code> are fixed: change those with
+                <router-link to="/documentation/sass">Sass</router-link>.
             </p>
         </div>
 

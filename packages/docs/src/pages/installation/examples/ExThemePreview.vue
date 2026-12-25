@@ -182,14 +182,19 @@ function luminance(h: number, s: number, l: number): number {
 /**
  * Bulma chooses the text color of a color when Sass compiles it, so it stays
  * when only CSS variables change. This returns the lightness of white or of
- * Bulma's dark text, whichever has more contrast.
+ * Bulma's dark text, whichever has more contrast. For a few colors neither
+ * reaches the 4.5:1 of WCAG AA. Black or white always does.
  */
 function textLightness(name: ColorName, { h, s, l }: { h: number; s: number; l: number }) {
     const background = luminance(h, s, l)
     const dark = DARK_TEXT_LIGHTNESS[name]
     const whiteContrast = 1.05 / (background + 0.05)
     const darkContrast = (background + 0.05) / (luminance(h, s, dark) + 0.05)
-    return whiteContrast > darkContrast ? 100 : dark
+    if (Math.max(whiteContrast, darkContrast) >= 4.5) {
+        return whiteContrast > darkContrast ? 100 : dark
+    }
+    const blackContrast = (background + 0.05) / 0.05
+    return whiteContrast > blackContrast ? 100 : 0
 }
 
 export default defineComponent({
