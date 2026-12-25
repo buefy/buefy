@@ -26,6 +26,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/start"]
     },
+    "documentation/migration": {
+        "title": "Migrating from Vue 2",
+        "subtitle": "Upgrade an app from Buefy 0.9 on Vue 2 to Buefy 3 on Vue 3",
+        "path": "/documentation/migration",
+        "githubPath": "pages/installation/Migration.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/migration"],
+        "isNew": true
+    },
     "documentation/sass": {
         "title": "With Sass",
         "subtitle": "If you're familiar with <a href='http://sass-lang.com' target='_blank'>Sass</a> and want to <strong>customize</strong> Buefy with your own theme, follow these steps",

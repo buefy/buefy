@@ -4,9 +4,8 @@
 
         <Example :component="ExComponent" :code="ExComponentCode" title="Component">
             <p>
-                A modal with a component. When you want to close the Modal, call the 'close' method
-                —
-                <code>this.$parent.close()</code> — from the injected component.
+                A modal with a component. To close the modal from the component, emit an event, and
+                call the <code>close</code> function of the default slot when it happens.
             </p>
             <p><code>trap-focus</code> prop could be useful in this case.</p>
         </Example>

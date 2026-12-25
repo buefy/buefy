@@ -16,6 +16,7 @@
 ### Breaking changes
 
 Because not all of Vue 2 features could be reproduced with Vue 3, there are some breaking changes.
+To upgrade, follow [Migrating from Vue 2](https://buefy.org/documentation/migration).
 Please refer to [CHANGELOG.md](/CHANGELOG.md) for more details.
 The biggest breaking change is obviously, **buefy does not work with Vue 2**.
 
