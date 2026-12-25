@@ -1,0 +1,292 @@
+<template>
+    <div>
+        <div class="content">
+            <p>
+                Buefy takes its colors, corners, fonts and shadows from Bulma's variables. Change
+                the variables, and Buefy looks different. There are several ways to do it. This page
+                helps you choose one.
+            </p>
+        </div>
+
+        <section>
+            <h2 id="which-way-to-choose" class="title is-4">
+                <router-link to="#which-way-to-choose"> # </router-link>
+                Which way to choose
+            </h2>
+            <div class="content">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>You want to</th>
+                            <th>Use</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Change a color, the corners or the font</td>
+                            <td>
+                                A few CSS variables, as in the
+                                <router-link to="#example">example</router-link>. You don't need
+                                Sass.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                Change your colors once, and let Bulma calculate the shades and the
+                                text colors
+                            </td>
+                            <td>
+                                <router-link to="/documentation/sass">Sass variables</router-link>.
+                                You need Sass in your build.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Change the look while the app runs</td>
+                            <td>
+                                <router-link to="#while-the-app-runs">CSS variables</router-link>
+                                from JavaScript
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Offer light and dark mode</td>
+                            <td>
+                                The
+                                <router-link to="#light-and-dark-mode">Theme Switcher</router-link>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Get a different look without choosing the values yourself</td>
+                            <td>
+                                A
+                                <router-link to="#ready-made-looks">ready-made look</router-link>
+                                from <code>@buefy/themes</code>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <h2 id="example" class="title is-4">
+                <router-link to="#example"> # </router-link>
+                Example: your own look
+            </h2>
+            <div class="content">
+                <p>The same form, first with Buefy's stylesheet only, then with the CSS below:</p>
+            </div>
+            <div class="columns">
+                <figure class="column">
+                    <img
+                        :src="lookBefore"
+                        width="420"
+                        height="376"
+                        alt="A form with Buefy's default look: turquoise buttons and rounded corners" />
+                    <figcaption class="has-text-centered">Before</figcaption>
+                </figure>
+                <figure class="column">
+                    <img
+                        :src="lookAfter"
+                        width="420"
+                        height="376"
+                        alt="The same form with violet buttons, square corners and a serif font" />
+                    <figcaption class="has-text-centered">After</figcaption>
+                </figure>
+            </div>
+            <CodeView :code="preformat(exampleLook)" lang="css" expanded />
+            <div class="content">
+                <ul>
+                    <li>
+                        The order matters. Import this file after
+                        <code>buefy/dist/css/buefy.css</code>.
+                    </li>
+                    <li>
+                        With CSS variables, Bulma doesn't choose a new text color for you. If your
+                        color is dark, set <code>--bulma-primary-invert-l</code> to
+                        <code>100%</code> for white text.
+                    </li>
+                    <li>
+                        Check the contrast in light and in dark mode. An outlined button uses your
+                        color for its text, on a white or a dark background. The violet of this
+                        example is too dark for outlined buttons in dark mode (3.8:1), so set a
+                        lighter one there if you use them.
+                    </li>
+                </ul>
+                <p>
+                    For all the variables, and a tool to try colors, see
+                    <router-link to="/documentation/css-variables">CSS Variables</router-link>. The
+                    pages of most components list their variables.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <h2 id="while-the-app-runs" class="title is-4">
+                <router-link to="#while-the-app-runs"> # </router-link>
+                While the app runs
+            </h2>
+            <div class="content">
+                <p>
+                    CSS variables work in the browser, so your code can change them at any time.
+                    Sass variables can't do this: they are fixed when you build the app.
+                </p>
+            </div>
+            <CodeView :code="preformat(setAtRuntime)" lang="javascript" expanded />
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <h2 id="light-and-dark-mode" class="title is-4">
+                <router-link to="#light-and-dark-mode"> # </router-link>
+                Light and dark mode
+            </h2>
+            <div class="content">
+                <p>
+                    Buefy is already dark on a system that uses dark mode. To let your users choose,
+                    add a <code>b-theme-switcher</code>. See
+                    <router-link to="/documentation/theme-switching">Theme Switching</router-link>,
+                    which also shows how to add themes of your own.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <h2 id="ready-made-looks" class="title is-4">
+                <router-link to="#ready-made-looks"> # </router-link>
+                Ready-made looks
+            </h2>
+            <div class="content">
+                <p>
+                    <a
+                        href="https://github.com/buefy/themes"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >@buefy/themes</a
+                    >
+                    is a separate package with three looks. They are only CSS, and you don't change
+                    your components. This section is about version 0.1.0, which needs Buefy 3.1.0 or
+                    later.
+                </p>
+                <ul>
+                    <li>
+                        <code>elevated</code> keeps your colors and corners. It has softer shadows,
+                        a clearer focus ring and calmer motion.
+                    </li>
+                    <li>
+                        <code>fluent</code> has a blue primary color, a gray page background, the
+                        fonts of the system and smaller corners. It is inspired by Microsoft's
+                        Fluent design.
+                    </li>
+                    <li>
+                        <code>glass</code> keeps your colors. It has rounder corners, and dropdowns,
+                        modal cards, snackbars and toasts without a color look like frosted glass.
+                        Add the class <code>is-glass</code> to a navbar for the same effect.
+                    </li>
+                </ul>
+            </div>
+            <CodeView :code="installThemes" lang="bash" expanded />
+            <div class="content mt-4">
+                <p>To use one look in the whole app, import it:</p>
+            </div>
+            <CodeView :code="preformat(oneTheme)" lang="javascript" expanded />
+            <div class="content mt-4">
+                <p>
+                    To change between looks while the app runs, import all of them. Nothing changes
+                    until you set <code>data-buefy-theme</code> on <code>&lt;html&gt;</code>:
+                </p>
+            </div>
+            <CodeView :code="preformat(allThemes)" lang="javascript" expanded />
+            <CodeView :code="preformat(chooseTheme)" lang="html" expanded />
+
+            <h3 id="with-the-theme-switcher" class="title is-5 mt-5">
+                <router-link to="#with-the-theme-switcher"> # </router-link>
+                With the Theme Switcher
+            </h3>
+            <div class="content">
+                <p>
+                    The look and light or dark mode are two separate choices.
+                    <code>data-buefy-theme</code> sets the look, and the Theme Switcher sets
+                    <code>data-theme</code>. Every look has a light and a dark version. With the
+                    import of all looks above, this component offers both choices:
+                </p>
+            </div>
+            <CodeView :code="preformat(withSwitcher)" lang="html" expanded />
+            <div class="content mt-4">
+                <p>
+                    The Theme Switcher saves its choice. The look is not saved in this example. The
+                    code is for an app that runs in the browser only.
+                </p>
+                <p>Limits of version 0.1.0:</p>
+                <ul>
+                    <li>
+                        <code>fluent</code> keeps its own colors and corners: the
+                        <code>:root</code> variables of the example above don't change them.
+                        <code>glass</code> keeps its own corners.
+                    </li>
+                    <li>
+                        Use the looks with the light, dark and system themes. They don't know
+                        <router-link to="/documentation/theme-switching#your-own-themes"
+                            >themes of your own</router-link
+                        >. With <code>glass</code> and <code>fluent</code>, parts of such a theme
+                        follow the light or dark mode of the system instead, and text can become
+                        unreadable.
+                    </li>
+                </ul>
+            </div>
+        </section>
+    </div>
+</template>
+
+<script lang="ts">
+import { defineComponent } from 'vue'
+
+import CodeView from '@/components/CodeView.vue'
+import { preformat } from '@/utils'
+
+import lookAfter from '@/assets/theming/look-after.png'
+import lookBefore from '@/assets/theming/look-before.png'
+
+import {
+    allThemes,
+    chooseTheme,
+    exampleLook,
+    installThemes,
+    oneTheme,
+    setAtRuntime,
+    withSwitcher,
+} from './usage/changeLook'
+
+export default defineComponent({
+    components: { CodeView },
+    data() {
+        return {
+            allThemes,
+            chooseTheme,
+            exampleLook,
+            installThemes,
+            lookAfter,
+            lookBefore,
+            oneTheme,
+            setAtRuntime,
+            withSwitcher,
+        }
+    },
+    methods: { preformat },
+})
+</script>
+
+<style scoped>
+/* Without a line, only a small difference in color would show that these are links */
+td a {
+    text-decoration: underline;
+}
+
+figure img {
+    display: block;
+    height: auto;
+    margin: 0 auto;
+}
+</style>

@@ -51,6 +51,10 @@ export function createDocsRouter(vueApp: App) {
                         'documentation/migration',
                         () => import('@/pages/installation/Migration.vue'),
                     ),
+                    route(
+                        'documentation/change-the-look',
+                        () => import('@/pages/installation/ChangeLook.vue'),
+                    ),
                     route('documentation/sass', () => import('@/pages/installation/Sass.vue')),
                     route(
                         'documentation/css-variables',
