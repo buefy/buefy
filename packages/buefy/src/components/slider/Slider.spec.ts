@@ -191,6 +191,52 @@ describe('BSlider', () => {
             slider.unmount()
         })
 
+        const press = async (slider: VueWrapper) => {
+            await slider.get('.b-slider-thumb').trigger('mousedown', { clientX: 0 })
+            document.dispatchEvent(new MouseEvent('mouseup'))
+            await slider.vm.$nextTick()
+        }
+
+        it.each([
+            { modelValue: 13, lazy: false, expected: 15 },
+            { modelValue: 13, lazy: true, expected: 15 },
+            { modelValue: [13, 50], lazy: false, expected: [15, 50] },
+        ])(
+            'should be emitted when a press rounds $modelValue to `step` (lazy: $lazy)',
+            async ({ expected, ...props }) => {
+                const slider = await mountSlider({ ...props, step: 5 })
+                await press(slider)
+                expect(slider.emitted('update:modelValue')!.pop()).toEqual([expected])
+                expect(slider.emitted('change')).toEqual([[expected]])
+
+                await slider.setProps({ modelValue: expected })
+                await press(slider)
+                expect(slider.emitted('change')).toHaveLength(1)
+                slider.unmount()
+            },
+        )
+
+        it('should be emitted once when a value that does not fit `step` is dragged', async () => {
+            const slider = await mountSlider({ modelValue: 13, step: 5 })
+            await drag(slider, 13, 14)
+            expect(slider.emitted('change')).toEqual([[15]])
+            slider.unmount()
+        })
+
+        // 7 steps of 15 are 105
+        it('should not be emitted with a value above `max`', async () => {
+            const slider = await mountSlider({ modelValue: 100, step: 15 })
+            await press(slider)
+            expect(slider.emitted()).not.toHaveProperty('update:modelValue')
+            expect(slider.emitted()).not.toHaveProperty('change')
+
+            await slider.setProps({ modelValue: 60 })
+            await drag(slider, 60, 100)
+            expect(slider.emitted('update:modelValue')).toEqual([[100]])
+            expect(slider.emitted('change')).toEqual([[100]])
+            slider.unmount()
+        })
+
         it.each([false, true])(
             'should be emitted when dragged back to an earlier value (lazy: %s)',
             async (lazy) => {
