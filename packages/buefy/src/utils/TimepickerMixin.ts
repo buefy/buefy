@@ -72,8 +72,9 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             timeGroups.minute = timeGroups.minute ? parseInt(timeGroups.minute + '', 10) : null
             timeGroups.second = timeGroups.second ? parseInt(timeGroups.second + '', 10) : null
             if (
-                timeGroups.hour &&
-                timeGroups.hour >= 0 &&
+                timeGroups.hour !== null &&
+                // the 12 hour clock has no hour 0
+                timeGroups.hour >= (vm.hourFormat === HOUR_FORMAT_12 ? 1 : 0) &&
                 timeGroups.hour < 24 &&
                 timeGroups.minute !== null &&
                 timeGroups.minute >= 0 &&
@@ -469,10 +470,10 @@ export default defineComponent({
         },
 
         onHoursChange(value: number | string) {
-            if (!this.minutesSelected && typeof this.defaultMinutes !== 'undefined') {
+            if (this.minutesSelected === null && typeof this.defaultMinutes !== 'undefined') {
                 this.minutesSelected = this.defaultMinutes
             }
-            if (!this.secondsSelected && typeof this.defaultSeconds !== 'undefined') {
+            if (this.secondsSelected === null && typeof this.defaultSeconds !== 'undefined') {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
@@ -484,7 +485,7 @@ export default defineComponent({
         },
 
         onMinutesChange(value: number | string) {
-            if (!this.secondsSelected && this.defaultSeconds) {
+            if (this.secondsSelected === null && typeof this.defaultSeconds !== 'undefined') {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
