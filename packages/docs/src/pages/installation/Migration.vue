@@ -15,6 +15,70 @@
         </div>
 
         <section>
+            <h2 id="buefy-next" class="title is-4">
+                <router-link to="#buefy-next"> # </router-link>
+                Coming from @ntohq/buefy-next
+            </h2>
+            <div class="content">
+                <p>
+                    <code>@ntohq/buefy-next</code> was the name of Buefy for Vue 3 until it moved
+                    back to <code>buefy</code>. If your app uses it, you only need this section and
+                    the one about styles. The components, <code>v-model</code>, options and
+                    <code>$buefy</code> work the same, and every export still exists.
+                </p>
+            </div>
+            <CodeView :code="nextInstall" lang="bash" expanded />
+            <div class="content">
+                <p>
+                    Bulma is now installed with Buefy, so you can remove your own
+                    <code>bulma</code> 0.9. Then change the package name in your imports. The CSS
+                    file has moved too:
+                </p>
+            </div>
+            <p class="has-text-weight-semibold mb-2">Before</p>
+            <CodeView :code="preformat(nextBefore)" lang="javascript" expanded />
+            <p class="has-text-weight-semibold mb-2 mt-4">After</p>
+            <CodeView :code="preformat(nextAfter)" lang="javascript" expanded />
+            <div class="content">
+                <p>These changes can affect your app. The list compares version 0.2.0 with now:</p>
+                <ul>
+                    <li>
+                        <strong>Bulma 1:</strong> this is the largest change. Colors are different,
+                        your app can turn dark, and Sass variables are set with <code>@use</code>.
+                        Follow <router-link to="#styles">Styles: Bulma 0.9 to 1</router-link>.
+                    </li>
+                    <li>
+                        <strong>Tooltip:</strong> the default <code>position</code> is now
+                        <code>is-auto</code> instead of <code>is-top</code>.
+                    </li>
+                    <li>
+                        <strong>Clockpicker:</strong> <code>auto-switch</code> was removed. It now
+                        does nothing, without a warning.
+                    </li>
+                    <li>
+                        <strong>Notification:</strong> <code>@click</code> now gives you the
+                        <code>MouseEvent</code>. On a <strong>Message</strong>, it used to do
+                        nothing, and now works.
+                    </li>
+                    <li>
+                        <strong>Select:</strong> a <code>required</code> select that still shows its
+                        placeholder now stops the form from being submitted.
+                    </li>
+                    <li>
+                        <strong>Field:</strong> when <code>label-for</code> is the
+                        <code>id</code> of a control, that <code>id</code> is now on the input
+                        itself, not on the element around it. Check CSS and tests that use it.
+                    </li>
+                </ul>
+                <p>
+                    Then go through <router-link to="#check">Check the result</router-link>. The
+                    rest of this guide is for apps on Vue 2.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
             <h2 id="before-you-start" class="title is-4">
                 <router-link to="#before-you-start"> # </router-link>
                 Before you start
@@ -426,6 +490,9 @@ import {
     mainBefore,
     modalAfter,
     modalBefore,
+    nextAfter,
+    nextBefore,
+    nextInstall,
     oldColors,
     order,
     prepare,
@@ -448,6 +515,9 @@ export default defineComponent({
             mainBefore,
             modalAfter,
             modalBefore,
+            nextAfter,
+            nextBefore,
+            nextInstall,
             oldColors,
             order,
             prepare,

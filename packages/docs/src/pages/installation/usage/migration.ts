@@ -1,6 +1,21 @@
 // Code of the Migrating from Vue 2 guide.
 // Kept in a separate file, so that Vite doesn't compile the code as project source
 
+export const nextInstall = `
+npm uninstall @ntohq/buefy-next
+npm install buefy@latest
+`
+
+export const nextBefore = `
+import Buefy, { ToastProgrammatic } from '@ntohq/buefy-next'
+import '@ntohq/buefy-next/dist/buefy.css'
+`
+
+export const nextAfter = `
+import Buefy, { ToastProgrammatic } from 'buefy'
+import 'buefy/dist/css/buefy.css'
+`
+
 export const prepare = `npm install buefy@vue2`
 
 export const install = `npm install vue@3 buefy@latest`
