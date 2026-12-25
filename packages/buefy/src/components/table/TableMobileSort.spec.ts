@@ -194,6 +194,18 @@ describe('BTableMobileSort', () => {
                 expect(sorted(wrapper)).toEqual(['age'])
             })
 
+            it('sorts after a column is removed while the columns change', async () => {
+                const wrapper = mountMultiple()
+                const select = wrapper.find('select')
+                await select.setValue(1)
+
+                wrapper.findAll('button')[1].trigger('click')
+                await wrapper.setProps({ columns: [city, age, name] })
+                await select.setValue(2)
+
+                expect(sorted(wrapper)).toEqual(['age', 'name'])
+            })
+
             it('keeps the chosen column when the columns change', async () => {
                 const wrapper = mountMultiple()
                 await wrapper.find('select').setValue(1)

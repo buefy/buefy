@@ -1,5 +1,5 @@
 import { page, userEvent } from 'vitest/browser'
-import { expect, it } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 
 import { mount } from './mount'
 
@@ -86,4 +86,38 @@ it('keeps a timepicker with open-on-focus open after a click', async () => {
         await page.getByText('Other').click()
         await expect.poll(() => menu().contains('is-active')).toBe(false)
     }
+})
+
+it('shows the native color picker on mobile', async () => {
+    const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
+    onTestFinished(() => userAgent.mockRestore())
+    const state = mount(
+        `<b-field label="Color" label-for="color">
+            <b-colorpicker v-model="state.color" id="color" mobile-native />
+        </b-field>`,
+        { color: '#ff0000' as unknown },
+    )
+    const input = page.getByLabelText('Color')
+    await expect.element(input).toBeVisible()
+    await expect.element(input).toHaveValue('#ff0000')
+    expect(input.element().getBoundingClientRect().height).toBeGreaterThan(20)
+    await input.fill('#00ff00')
+    await expect.poll(() => String(state.color)).toBe('#00ff00')
+})
+
+it('keeps the native color picker visible in a grouped field', () => {
+    const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
+    onTestFinished(() => userAgent.mockRestore())
+    mount('<b-field grouped><b-colorpicker mobile-native aria-label="Color" /></b-field>')
+    const { width } = page.getByLabelText('Color').element().getBoundingClientRect()
+    expect(width).toBeGreaterThan(60)
+})
+
+it('opens the color picker with a click on its label', async () => {
+    mount(`<b-field label="Color" label-for="color">
+        <b-colorpicker id="color" open-on-focus />
+    </b-field>`)
+    await userEvent.click(page.getByText('Color', { exact: true }))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    await expect.element(page.getByRole('dialog')).toBeVisible()
 })

@@ -191,6 +191,52 @@ describe('BSlider', () => {
             slider.unmount()
         })
 
+        const press = async (slider: VueWrapper) => {
+            await slider.get('.b-slider-thumb').trigger('mousedown', { clientX: 0 })
+            document.dispatchEvent(new MouseEvent('mouseup'))
+            await slider.vm.$nextTick()
+        }
+
+        it.each([
+            { modelValue: 13, lazy: false, expected: 15 },
+            { modelValue: 13, lazy: true, expected: 15 },
+            { modelValue: [13, 50], lazy: false, expected: [15, 50] },
+        ])(
+            'should be emitted when a press rounds $modelValue to `step` (lazy: $lazy)',
+            async ({ expected, ...props }) => {
+                const slider = await mountSlider({ ...props, step: 5 })
+                await press(slider)
+                expect(slider.emitted('update:modelValue')!.pop()).toEqual([expected])
+                expect(slider.emitted('change')).toEqual([[expected]])
+
+                await slider.setProps({ modelValue: expected })
+                await press(slider)
+                expect(slider.emitted('change')).toHaveLength(1)
+                slider.unmount()
+            },
+        )
+
+        it('should be emitted once when a value that does not fit `step` is dragged', async () => {
+            const slider = await mountSlider({ modelValue: 13, step: 5 })
+            await drag(slider, 13, 14)
+            expect(slider.emitted('change')).toEqual([[15]])
+            slider.unmount()
+        })
+
+        // 7 steps of 15 are 105
+        it('should not be emitted with a value above `max`', async () => {
+            const slider = await mountSlider({ modelValue: 100, step: 15 })
+            await press(slider)
+            expect(slider.emitted()).not.toHaveProperty('update:modelValue')
+            expect(slider.emitted()).not.toHaveProperty('change')
+
+            await slider.setProps({ modelValue: 60 })
+            await drag(slider, 60, 100)
+            expect(slider.emitted('update:modelValue')).toEqual([[100]])
+            expect(slider.emitted('change')).toEqual([[100]])
+            slider.unmount()
+        })
+
         it.each([false, true])(
             'should be emitted when dragged back to an earlier value (lazy: %s)',
             async (lazy) => {
@@ -201,6 +247,85 @@ describe('BSlider', () => {
                 await slider.setProps({ modelValue: 70 })
                 await drag(slider, 70, 30)
                 expect(slider.emitted('change')).toEqual([[30], [30]])
+                slider.unmount()
+            },
+        )
+    })
+
+    describe('change event of keys and clicks on the track', () => {
+        const mountSlider = async (props: object) => {
+            const slider = mount(BSlider, { props })
+            vi.spyOn(
+                slider.vm.$refs.slider as HTMLElement,
+                'getBoundingClientRect',
+            ).mockReturnValue({ width: 100, left: 0 } as DOMRect)
+            await slider.vm.$nextTick()
+            return slider
+        }
+        // 9 is the last step before 10
+        const limits = { min: 1, max: 10, step: 4 }
+
+        it.each([
+            ['right', 9, 0],
+            ['up', 9, 0],
+            ['end', 9, 0],
+            ['right', [5, 9], 1],
+            ['end', [5, 9], 1],
+        ])('should not be emitted when %s keeps the value %o', async (key, modelValue, thumb) => {
+            const slider = await mountSlider({ ...limits, modelValue })
+            await slider.findAll('.b-slider-thumb')[thumb].trigger(`keydown.${key}`)
+            expect(slider.emitted('change')).toBeUndefined()
+            expect(slider.emitted('update:modelValue')).toBeUndefined()
+            slider.unmount()
+        })
+
+        it.each([
+            ['left', 9, 0, 5],
+            ['right', 5, 0, 9],
+            ['home', 9, 0, 1],
+            ['end', 5, 0, 9],
+            ['end', [1, 5], 1, [1, 9]],
+            ['left', [1, 9], 1, [1, 5]],
+        ])(
+            'should be emitted once when %s changes the value %o',
+            async (key, modelValue, thumb, expected) => {
+                const slider = await mountSlider({ ...limits, modelValue })
+                await slider.findAll('.b-slider-thumb')[thumb].trigger(`keydown.${key}`)
+                expect(slider.emitted('change')).toEqual([[expected]])
+                expect(slider.emitted('update:modelValue')).toEqual([[expected]])
+                slider.unmount()
+            },
+        )
+
+        it.each([
+            // next to the track, such as on the label of the last tick
+            [100, 110],
+            [0, -10],
+            [[20, 100], 110],
+            [[0, 80], -10],
+            // halfway between two steps, which rounds up
+            [50, 45],
+            [[50, 90], 45],
+            [[10, 50], 45],
+        ])('should not be emitted when a click keeps the value %o', async (modelValue, clientX) => {
+            const slider = await mountSlider({ modelValue, step: 10 })
+            await slider.trigger('click', { clientX })
+            expect(slider.emitted('change')).toBeUndefined()
+            expect(slider.emitted('update:modelValue')).toBeUndefined()
+            slider.unmount()
+        })
+
+        it.each([
+            [50, 70, 70],
+            [[20, 80], 30, [30, 80]],
+            [[20, 80], 100, [20, 100]],
+        ])(
+            'should be emitted once when a click changes %o',
+            async (modelValue, clientX, expected) => {
+                const slider = await mountSlider({ modelValue, step: 10 })
+                await slider.trigger('click', { clientX })
+                expect(slider.emitted('change')).toEqual([[expected]])
+                expect(slider.emitted('update:modelValue')).toEqual([[expected]])
                 slider.unmount()
             },
         )

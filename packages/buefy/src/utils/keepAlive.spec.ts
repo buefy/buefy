@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDialog from '@components/dialog/Dialog.vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
+import BLoading from '@components/loading/Loading.vue'
 import BModal from '@components/modal/Modal.vue'
 import BSidebar from '@components/sidebar/Sidebar.vue'
 
@@ -112,6 +113,31 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         vi.runAllTimers()
         expect(isLocked()).toBe(false)
         expect(document.body.querySelector('.modal, .b-sidebar')).toBeNull()
+    })
+
+    describe('BLoading', () => {
+        // Vue ignores events of a removed component, but not calls of this prop
+        const loading = () => h(BLoading, { modelValue: true, canCancel: true, onCancel: closed })
+
+        it('only closes with Escape while its page is shown', async () => {
+            await mountPage(loading)
+            await show(false)
+            pressEscape()
+            expect(closed).not.toHaveBeenCalled()
+
+            await show(true)
+            pressEscape()
+            expect(closed).toHaveBeenCalledTimes(1)
+        })
+
+        it('leaves no listener behind when it is removed while the page returns', async () => {
+            await mountPage(() => (state.isOpen ? loading() : h('p')))
+            await show(false)
+            state.isOpen = false
+            await show(true)
+            pressEscape()
+            expect(closed).not.toHaveBeenCalled()
+        })
     })
 
     it('keeps a sidebar open after the click that opens its page', async () => {

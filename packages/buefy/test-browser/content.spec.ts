@@ -58,3 +58,21 @@ it('opens and closes a collapse', async () => {
     await userEvent.keyboard('{Enter}')
     await expect.element(text).not.toBeVisible()
 })
+
+it('shows the placeholder of an image while a new one loads', async () => {
+    const image = (color: string) =>
+        `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><rect width="9" height="9" fill="${color}"/></svg>`
+    const state = mount(
+        `<b-image :src="state.src" alt="Photo" :lazy="false">
+            <template #placeholder><p>Loading</p></template>
+        </b-image>`,
+        { src: image('red') },
+    )
+    const placeholder = page.getByText('Loading')
+    await expect.element(placeholder).not.toBeInTheDocument()
+    // doesn't exist, so it never finishes loading
+    state.src = '/missing.png'
+    await expect.element(placeholder).toBeVisible()
+    state.src = image('blue')
+    await expect.element(placeholder).not.toBeInTheDocument()
+})

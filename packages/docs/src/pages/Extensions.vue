@@ -11,8 +11,8 @@
         </p>
         <p>Also, don't forget to add a Pull Request if you've made one :)</p>
         <blockquote>
-            All examples shown here are not built-in Buefy, you have to install dependencies for
-            each one.
+            All examples shown here are not built-in Buefy. If one uses a library, you have to
+            install it.
         </blockquote>
     </article>
 </template>

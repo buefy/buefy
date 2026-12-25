@@ -203,6 +203,8 @@ export function createAbsoluteElement(el: Element): HTMLElement {
     root.style.left = '0px'
     root.style.top = '0px'
     root.style.width = '100%'
+    // the content is positioned, so an empty line would only block the page below
+    root.style.height = '0px'
     const wrapper = document.createElement('div')
     root.appendChild(wrapper)
     wrapper.appendChild(el)

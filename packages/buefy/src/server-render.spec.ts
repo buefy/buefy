@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { JSDOM } from 'jsdom'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
@@ -43,6 +44,27 @@ describe('on a server', () => {
         expect(typeof window).toBe('undefined')
         const html = await render(templates[name])
         expect(/<[a-z]/.test(html)).toBe(!openedOnMount.includes(name))
+        expect(logged.mock.calls).toEqual([])
+    })
+
+    it.each([
+        [
+            'columns',
+            `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" default-sort="name" default-sort-direction="desc" />`,
+        ],
+        [
+            '<b-table-column>',
+            `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
+        ],
+    ])('sorts BTable by default-sort with %s', async (_, template) => {
+        const html = await render(template)
+        const { document } = new JSDOM(html).window
+        const cells = Array.from(document.querySelectorAll('td'), (td) => td.textContent!.trim())
+        expect(cells).toEqual(['Alan', 'Ada'])
+        const header = document.querySelector('th')!
+        expect(header.getAttribute('aria-sort')).toBe('descending')
+        expect(header.className).toContain('is-current-sort')
+        expect(header.querySelector('.sort-icon')!.className).not.toContain('is-invisible')
         expect(logged.mock.calls).toEqual([])
     })
 

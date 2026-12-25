@@ -119,8 +119,8 @@
             "pages": ["extensions/sortablejs"]
         },
         {
-            "category": "Mixins",
-            "pages": ["extensions/vuebreakpointmixin"]
+            "category": "Composables",
+            "pages": ["extensions/breakpoints"]
         }
     ]
 }

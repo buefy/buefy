@@ -52,8 +52,8 @@ const addMonths = (date: Date, months: number) => {
 }
 
 /*
- * Always a new array, because the one of `v-model` belongs to the parent. The
- * value is a single date after typing one.
+ * Always a new array, because the one of `v-model` belongs to the parent. It
+ * can also be a single date.
  */
 const toArray = (value: Date | Date[] | null | undefined): Date[] => {
     if (Array.isArray(value)) return [...value]
@@ -210,7 +210,9 @@ export default defineComponent({
             const validity = []
 
             if (this.minDate) {
-                validity.push(day >= this.minDate)
+                // months start on their first day, which can be before `minDate`
+                const { minDate } = this
+                validity.push(day >= new Date(minDate.getFullYear(), minDate.getMonth()))
             }
 
             if (this.maxDate) {

@@ -25,6 +25,11 @@
   to = "/documentation/themeswitcher"
   status = 301
 
+[[redirects]]
+  from = "/extensions/vuebreakpointmixin"
+  to = "/extensions/breakpoints"
+  status = 301
+
 # There is no fallback to the home page: the build writes an HTML file for every
 # page, and Netlify serves 404.html for all other addresses.
 

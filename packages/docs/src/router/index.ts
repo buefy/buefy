@@ -254,9 +254,8 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/extensions/veevalidate/VeeValidate.vue'),
                     ),
                     route(
-                        'extensions/vuebreakpointmixin',
-                        () =>
-                            import('@/pages/extensions/vuebreakpointmixin/VueBreakpointMixin.vue'),
+                        'extensions/breakpoints',
+                        () => import('@/pages/extensions/breakpoints/Breakpoints.vue'),
                     ),
                     // Expo
                     route('expo', () => import('@/pages/Expo.vue')),
@@ -273,6 +272,11 @@ export function createDocsRouter(vueApp: App) {
             {
                 path: '/documentation/themeswitch',
                 redirect: '/documentation/themeswitcher',
+            },
+            // The page about vue-breakpoint-mixin, which a composable replaced
+            {
+                path: '/extensions/vuebreakpointmixin',
+                redirect: '/extensions/breakpoints',
             },
             // Global redirect
             // { path: '*', redirect: '404' }

@@ -25,7 +25,8 @@ export default [
             },
             {
                 name: '<code>step</code>',
-                description: 'Step interval of ticks',
+                description:
+                    'Step interval of ticks. Values are rounded to the nearest step, but are never above <code>max</code>',
                 type: 'Number',
                 values: '—',
                 default: '<code>1</code>',

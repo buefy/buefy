@@ -242,6 +242,34 @@ describe('Datetimepicker', () => {
             },
         )
 
+        it.each([
+            ['en-GB', '07/06/2020, 9:30 PM', 21],
+            ['en-GB', '07/06/2020 9:30pm', 21],
+            ['en-GB', '07/06/2020, PM 9:30', 21],
+            ['en-GB', '07/06/2020, 21:30 PM', 21],
+            ['en-GB', '07/06/2020, 9:30 AM', 9],
+            ['en-GB', '07/06/2020, 12:30 AM', 0],
+            ['en-GB', '07/06/2020, 12:30 PM', 12],
+            ['sv-SE', '2020-06-07 9:30 PM', 21],
+            ['sv-SE', '2020-06-07 9:30 em', 21],
+            ['es-ES', '7/6/2020, 9:30 p. m.', 21],
+            ['fr-CA', '2020-06-07 9 h 30 p.m.', 21],
+            ['ja-JP', '2020/6/7 午後9:30', 21],
+            // the German word for "on"
+            ['de-DE', 'am 7.6.2020 um 12:30', 12],
+            ['de-DE', 'am 7.6.2020, 12:30 Uhr', 12],
+            ['bg-BG', '7.06.2020 г., 12:30 ч.', 12],
+        ])('reads AM and PM with a 24-hour clock in %s: "%s"', async (locale, text, hours) => {
+            expect(await type(text, { locale })).toEqual(new Date(2020, 5, 7, hours, 30))
+        })
+
+        it('reads PM after the seconds with a 24-hour clock', async () => {
+            const props = { locale: 'en-GB', timepicker: enableSeconds }
+            expect(await type('07/06/2020, 9:30:45 PM', props)).toEqual(
+                new Date(2020, 5, 7, 21, 30, 45),
+            )
+        })
+
         it('reads a date that only makes sense with the month first', async () => {
             expect(await type('12/25/2020, 21:30', { locale: 'en-GB' })).toEqual(
                 new Date(2020, 11, 25, 21, 30),

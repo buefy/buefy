@@ -2114,7 +2114,12 @@ const __VLS_Colorpicker: DefineComponent<{
     color: any;
     isPointerFocus: boolean;
     pointerFocusTimer: ReturnType<typeof setTimeout> | undefined;
+    openOnFocusTimer: ReturnType<typeof setTimeout> | undefined;
+    _elementRef: string;
 }, {
+    inputAttrs(): {
+        [x: string]: unknown;
+    };
     computedValue: {
         set(value: string | Rgb): void;
         get(): any;
@@ -2131,8 +2136,10 @@ const __VLS_Colorpicker: DefineComponent<{
     isMobile(): boolean | RegExpMatchArray | null;
     ariaRole(): "dialog" | undefined;
 }, {
+    hasFallthroughInput(): boolean;
     parseColor(color: string | Rgb | Color): Color;
     updateColor(value: Color): void;
+    updateNativeColor(value: string | number | undefined): void;
     updateAlpha(alpha: number): void;
     updateRGB(): void;
     formatValue(value: Color): string | null;
@@ -2140,8 +2147,37 @@ const __VLS_Colorpicker: DefineComponent<{
     isTriggerEvent(event: Event): boolean;
     onTriggerMousedown(event: Event): void;
     onTriggerFocus(event: Event): void;
+    cancelOpenOnFocus(): void;
     onActiveChange(value: boolean): void;
 }, DefineComponent<{
+    compatFallthrough: {
+        type: BooleanConstructor;
+        default: () => boolean;
+    };
+}, unknown, unknown, {
+    isIdForInput(): boolean;
+    rootAttrs(): {
+        class: unknown;
+        style: StyleValue;
+        id: string | undefined;
+    } | {
+        class?: undefined;
+        style?: undefined;
+        id?: undefined;
+    };
+    fallthroughAttrs(): {
+        [x: string]: unknown;
+    };
+}, {
+    hasFallthroughInput(): boolean;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+compatFallthrough: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+    compatFallthrough: boolean;
+}, {}> | DefineComponent<{
     size: StringConstructor;
     expanded: BooleanConstructor;
     loading: BooleanConstructor;
@@ -2802,6 +2838,7 @@ target?: {
 value: string;
 };
 }): void;
+setEnteredValue(value: Date | Date[]): void;
 updateInternalState(value: Date | Date[] | null | undefined): void;
 focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;
@@ -4182,6 +4219,7 @@ _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
+isInBody(): boolean;
 rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;
@@ -4194,6 +4232,8 @@ overflow: string | undefined;
 };
 hoverable(): boolean;
 }, {
+moveToBody(): void;
+moveFromBody(): void;
 handleScroll(): void;
 releaseClippedTouch(): void;
 selectItem(value: ItemValueType): void;
@@ -4215,6 +4255,7 @@ toggle(): void;
 startAutoPosition(): void;
 stopAutoPosition(): void;
 chooseSide(): void;
+resetBodyLayout(): void;
 updateAppendToBody(): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 'active-change': (_isActive: boolean) => true;
@@ -8955,10 +8996,12 @@ sortMultipleDataLocal: TableColumnOrder[];
 currentSortColumn: ITableColumn;
 isAsc: boolean;
 firstTimeSort: boolean;
+isDefaultOrder: boolean;
 }, {
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;
 }, {
+isCurrentSortColumn(column: ITableColumn): boolean;
 getAriaSort(column: ITableColumn): "none" | "ascending" | "descending" | undefined;
 getMultiSortEntry(column: ITableColumn): TableColumnOrder | undefined;
 findIndexOfSortData(column: ITableColumn): number;
@@ -11594,7 +11637,7 @@ export const BClockpicker: typeof __VLS_Clockpicker;
 // @public (undocumented)
 export type BClockpickerProps = ComponentProps<typeof BClockpicker>;
 
-// @public (undocumented)
+// @public
 export const BCollapse: typeof __VLS_Collapse;
 
 // @public (undocumented)
@@ -11964,7 +12007,7 @@ export type BTreeProps = ComponentProps<typeof BTree>;
 
 // @public (undocumented)
 const Buefy: {
-    install(Vue: App, options?: BuefyConfigOptions): void;
+    install: typeof install;
 };
 export default Buefy;
 
@@ -13009,6 +13052,9 @@ export const Input: {
 };
 
 // @public (undocumented)
+export function install(Vue: App, options?: BuefyConfigOptions): void;
+
+// @public (undocumented)
 export function isCustomElement(vm: Pick<ComponentPublicInstance, '$root'>): boolean;
 
 // @public (undocumented)
@@ -13884,7 +13930,7 @@ type Rgba = {
 // @public (undocumented)
 type ScrollBehavior_2 = ModalScrollOption;
 
-// @public (undocumented)
+// @public
 type ScrollLockMode = 'clip' | 'clip-touch' | 'keep';
 
 // @public (undocumented)

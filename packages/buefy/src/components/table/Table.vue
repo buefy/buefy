@@ -2,7 +2,7 @@
     <div class="b-table" v-bind="rootAttrs">
         <slot />
 
-        <b-table-content :update="Object()">
+        <b-table-content :update="Object()" @columns-ready="checkSort">
             <b-table-mobile-sort
                 v-if="mobileCards && hasSortablenewColumns"
                 :current-sort-column="currentSortColumn"
@@ -86,7 +86,7 @@
                                     column.thClasses,
                                     {
                                         'is-current-sort':
-                                            !sortMultiple && currentSortColumn === column,
+                                            !sortMultiple && isCurrentSortColumn(column),
                                     },
                                 ]"
                                 :style="[column.thStyle, stickyLeftStyles[index]]"
@@ -145,7 +145,7 @@
                                         class="sort-icon"
                                         :class="{
                                             'is-desc': !isAsc,
-                                            'is-invisible': currentSortColumn !== column,
+                                            'is-invisible': !isCurrentSortColumn(column),
                                         }" />
                                 </div>
                             </th>
@@ -704,6 +704,17 @@ export default defineComponent({
         },
 
         /*
+         * Sort by default when a table without columns gets its first ones. This runs
+         * after the watcher of `data`, which may change at the same time.
+         */
+        'newColumns.length': {
+            handler() {
+                if (this.firstTimeSort) this.checkSort()
+            },
+            flush: 'post',
+        },
+
+        /*
          * When Pagination total change, update internal total
          * only if it's backend-paginated.
          */
@@ -871,7 +882,11 @@ export default defineComponent({
     },
     mounted() {
         this.checkPredefinedDetailedRows()
-        this.checkSort()
+        // columns in an async component may not have been there before the first render
+        if (!this.currentSortColumn.sortable && !this.sortMultipleDataLocal.length) {
+            this.firstTimeSort = true
+            this.checkSort()
+        }
     },
 })
 </script>

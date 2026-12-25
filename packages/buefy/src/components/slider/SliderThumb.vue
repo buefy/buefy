@@ -159,31 +159,34 @@ export default defineComponent({
                 document.addEventListener('contextmenu', this.onDragEnd)
             }
         },
+        moveByKey() {
+            const oldValue = this.modelValue
+            // rounding to `step` can give the same value again
+            if (this.setPosition(this.newPosition) !== oldValue) {
+                this.parent.emitValue('change')
+            }
+        },
         onLeftKeyDown() {
             if (this.disabled || this.modelValue === this.min) return
             this.newPosition =
                 parseFloat(this.currentPosition) - (this.step / (this.max - this.min)) * 100
-            this.setPosition(this.newPosition)
-            this.parent.emitValue('change')
+            this.moveByKey()
         },
         onRightKeyDown() {
             if (this.disabled || this.modelValue === this.max) return
             this.newPosition =
                 parseFloat(this.currentPosition) + (this.step / (this.max - this.min)) * 100
-            this.setPosition(this.newPosition)
-            this.parent.emitValue('change')
+            this.moveByKey()
         },
         onHomeKeyDown() {
             if (this.disabled || this.modelValue === this.min) return
             this.newPosition = 0
-            this.setPosition(this.newPosition)
-            this.parent.emitValue('change')
+            this.moveByKey()
         },
         onEndKeyDown() {
             if (this.disabled || this.modelValue === this.max) return
             this.newPosition = 100
-            this.setPosition(this.newPosition)
-            this.parent.emitValue('change')
+            this.moveByKey()
         },
         onDragStart(event: MouseEvent | TouchEvent) {
             // a second finger on the thumb doesn't start a new drag
@@ -211,10 +214,15 @@ export default defineComponent({
         onDragEnd() {
             this.dragging = false
             this.$emit('dragend')
-            if (this.modelValue !== this.oldValue) {
+            const isChanged = this.modelValue !== this.oldValue
+            if (isChanged) {
                 this.parent.emitValue('change')
             }
-            this.setPosition(this.newPosition)
+            const value = this.setPosition(this.newPosition)
+            // a press without a move still rounds a value that doesn't fit `step`
+            if (!isChanged && this.newPosition === this.startPosition && value !== this.oldValue) {
+                this.parent.emitValue('change')
+            }
             if (typeof window !== 'undefined') {
                 document.removeEventListener('mousemove', this.onDragging)
                 document.removeEventListener('touchmove', this.onDragging)
@@ -224,7 +232,7 @@ export default defineComponent({
             }
         },
         setPosition(percent: number | null) {
-            if (percent === null || isNaN(percent)) return
+            if (percent === null || isNaN(percent)) return undefined
             if (percent < 0) {
                 percent = 0
             } else if (percent > 100) {
@@ -233,8 +241,10 @@ export default defineComponent({
             const stepLength = 100 / ((this.max - this.min) / this.step)
             const steps = Math.round(percent / stepLength)
             let value = ((steps * stepLength) / 100) * (this.max - this.min) + this.min
-            value = parseFloat(value.toFixed(this.precision))
+            // the last step can end after `max`
+            value = Math.min(parseFloat(value.toFixed(this.precision)), this.max)
             this.$emit('update:modelValue', value)
+            return value
         },
     },
 

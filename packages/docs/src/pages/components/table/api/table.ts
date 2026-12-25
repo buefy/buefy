@@ -18,7 +18,7 @@ export default [
             },
             {
                 name: '<code>default-sort</code>',
-                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>`,
+                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>. Also applies with <code>sort-multiple</code>, unless <code>sort-multiple-data</code> is set`,
                 type: 'String, Array',
                 values: '—',
                 default: 'order: <code>default-sort-direction</code> prop',
@@ -714,8 +714,8 @@ export default [
             {
                 name: '<code>filters-event-[filters-event]</code>',
                 description:
-                    'Triggers <code>filters-event</code> event from filter (it works only with Vue 2.6.x)',
-                parameters: '<code> event: Event </code>, <code> filter: Object </code>',
+                    'Triggers when the native event set in <code>filters-event</code> happens in a filter, e.g. <code>filters-event-keyup</code>',
+                parameters: '<code>{ event: Event, filters: Object }</code>',
             },
         ],
         methods: [

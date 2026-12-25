@@ -140,7 +140,7 @@ describe('BDatepickerMonth', () => {
         const day = newDate(2019, 7, 7)
 
         await wrapper.setProps({
-            minDate: newDate(2019, 7, 17),
+            minDate: newDate(2019, 8, 17),
         })
         expect(wrapper.vm.selectableDate(day)).toBeFalsy()
 
@@ -389,7 +389,7 @@ describe('BDatepickerMonth', () => {
             ])
         })
 
-        it('should show a single date of multiple months, like after typing one', async () => {
+        it('should show a single date of multiple months', async () => {
             const picker = mountPicker({ multiple: true, modelValue: [new Date(2020, 1, 1)] })
             await picker.setProps({ modelValue: new Date(2020, 2, 1) })
             expect(months(picker)).toEqual(['March'])
@@ -406,6 +406,28 @@ describe('BDatepickerMonth', () => {
             expect(modelValue).toEqual([new Date(2020, 1, 1)])
             expect(picker.emitted('update:modelValue')).toEqual([
                 [[new Date(2020, 1, 1), new Date(2020, 4, 1)]],
+            ])
+        })
+
+        it('should allow the months of limits in their middle', async () => {
+            const picker = mountPicker({
+                modelValue: new Date(2020, 4, 1),
+                minDate: new Date(2020, 2, 15, 10, 30),
+                maxDate: new Date(2020, 5, 15),
+            })
+            const selectable = picker.findAll('.datepicker-months a')
+            expect(selectable.map((month) => month.text())).toEqual([
+                'March',
+                'April',
+                'May',
+                'June',
+            ])
+
+            await selectable[0].trigger('click')
+            await selectable[3].trigger('click')
+            expect(picker.emitted('update:modelValue')).toEqual([
+                [new Date(2020, 2, 1)],
+                [new Date(2020, 5, 1)],
             ])
         })
 

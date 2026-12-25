@@ -104,7 +104,8 @@ export default [
             },
             {
                 name: '<code>append-to-body-copy-parent</code>',
-                description: 'Copy parent classes when appending to body',
+                description:
+                    'Copy parent classes when appending to body, without their layout, such as padding and alignment',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -135,12 +136,13 @@ export default [
         slots: [
             {
                 name: 'default',
-                description: '',
-                props: '<code>slot-scope="{ active }"</code> *Only works when not hoverable.',
+                description: 'Items of the dropdown',
+                props: '—',
             },
             {
                 name: '<code>trigger</code>',
-                description: 'Trigger content for the dropdown',
+                description:
+                    'Trigger content for the dropdown. <code>active</code> stays <code>false</code> while the dropdown is only open because of the <code>hover</code> trigger',
                 props: '<code>active: Boolean</code>',
             },
         ],
