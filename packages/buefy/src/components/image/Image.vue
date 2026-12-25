@@ -224,6 +224,9 @@ export default defineComponent({
             }
             return false
         },
+        needsWebpSupport() {
+            return this.isWepb || this.isPlaceholderWepb
+        },
         computedPlaceholder() {
             if (
                 !this.webpSupported &&
@@ -243,7 +246,8 @@ export default defineComponent({
             )
         },
         computedSrcset() {
-            if (this.srcset) {
+            // `srcset` takes precedence over `src` in browsers
+            if (this.srcset && !(this.failed && this.srcFallback)) {
                 if (
                     !this.webpSupported &&
                     this.isWepb &&
@@ -280,7 +284,25 @@ export default defineComponent({
             return this.$slots.caption && !this.captionFirst
         },
     },
+    watch: {
+        src() {
+            this.failed = false
+        },
+        srcset() {
+            this.failed = false
+        },
+        needsWebpSupport() {
+            this.verifyWebpSupport()
+        },
+    },
     methods: {
+        verifyWebpSupport() {
+            if (!this.needsWebpSupport || this.webpSupportVerified) return
+            isWebpSupported().then((supported) => {
+                this.webpSupportVerified = true
+                this.webpSupported = supported
+            })
+        },
         getExt(filename?: string, clean = true) {
             if (filename) {
                 const noParam = clean ? filename.split('?')[0] : filename
@@ -312,12 +334,7 @@ export default defineComponent({
         },
     },
     created() {
-        if (this.isWepb) {
-            isWebpSupported().then((supported) => {
-                this.webpSupportVerified = true
-                this.webpSupported = supported
-            })
-        }
+        this.verifyWebpSupport()
         if (this.lazy) {
             // We use native lazy loading if supported
             // We try to use Intersection Observer if native lazy loading is not supported

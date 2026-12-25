@@ -4450,6 +4450,7 @@ computedNativeLazy(): "lazy" | undefined;
 isDisplayed(): boolean;
 placeholderExt(): string | undefined;
 isPlaceholderWepb(): boolean;
+needsWebpSupport(): boolean;
 computedPlaceholder(): string | undefined;
 isPlaceholderDisplayed(): boolean | "" | Slot<any> | undefined;
 computedSrcset(): string | undefined;
@@ -4457,6 +4458,7 @@ computedSizes(): string | undefined;
 isCaptionFirst(): boolean | undefined;
 isCaptionLast(): boolean | undefined;
 }, {
+verifyWebpSupport(): void;
 getExt(filename?: string, clean?: boolean): string | undefined;
 setWidth(): void;
 formatSrcset(src: string, size: number): string;
