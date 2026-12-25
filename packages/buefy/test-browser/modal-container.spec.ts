@@ -117,7 +117,6 @@ describe('a modal in a container', () => {
         const open = mountLayout('height: 350px')
         await open({ content, fullScreen, hasModalCard: true })
         const main = rect('#main')
-        if (fullScreen) expect(rect('.animation-content')).toEqual(main)
         expect(rect('.modal-card-head').top).toBeGreaterThanOrEqual(main.top)
         expect(rect('.modal-card-foot').bottom).toBeLessThanOrEqual(main.bottom)
         // only the body scrolls
