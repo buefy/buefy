@@ -7,7 +7,7 @@
 
         <b-message type="is-warning" size="is-medium">
             For all installation methods, you need
-            <strong><a href="https://vuejs.org" target="_blank">Vue.js</a> version 3.4+</strong>. To
+            <strong><a href="https://vuejs.org" target="_blank">Vue.js</a> version 3.2+</strong>. To
             upgrade an app that uses Vue 2, see
             <router-link to="/documentation/migration">Migrating from Vue 2</router-link>.
         </b-message>

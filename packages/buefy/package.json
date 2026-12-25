@@ -62,7 +62,7 @@
     "bulma": "^1.0.4"
   },
   "peerDependencies": {
-    "vue": "^3.0.0"
+    "vue": "^3.2.0"
   },
   "devDependencies": {
     "@codecov/rollup-plugin": "^2.0.1",

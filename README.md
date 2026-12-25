@@ -44,7 +44,7 @@ Browse [online documentation here](https://buefy.org/).
 
 ## Quick start
 
-You need [Vue.js](https://vuejs.org/) **version 3.0+**. (Vue 2 is not supported)
+You need [Vue.js](https://vuejs.org/) **version 3.2+**. (Vue 2 is not supported)
 
 ### 1 Install via npm
 
