@@ -10754,15 +10754,18 @@ loadErrorKeys: unknown[];
 nodeDataMap: Record<string, TreeNodeData>;
 }, {
 resolvedFields(): TreeFieldMapping;
+visibleData(): TreeNodeData[];
 }, {
 resolveKey(item: TreeNodeData, fallbackIdx: number): string | number | symbol;
 collectAllKeys(nodes: TreeNodeData[]): unknown[];
+filterNodes(nodes: TreeNodeData[]): TreeNodeData[];
 registerNode(key: unknown, nodeData: TreeNodeData): void;
 unregisterNode(key: unknown): void;
 toggleExpand(key: unknown, nodeData: TreeNodeData): void;
 loadNode(key: unknown, nodeData: TreeNodeData): Promise<void>;
 toggleCheck(key: unknown, nodeData: TreeNodeData): void;
 handleSelect(key: unknown, nodeData: TreeNodeData): void;
+isExpandable(nodeData: TreeNodeData): boolean;
 handleNodeClick(key: unknown, nodeData: TreeNodeData): void;
 setFocused(key: unknown): void;
 onKeydown(e: KeyboardEvent): void;
