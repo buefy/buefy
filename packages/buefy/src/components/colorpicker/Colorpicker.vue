@@ -31,9 +31,7 @@
                 :class="{ 'dropdown-horizontal-colorpicker': horizontalColorPicker }">
                 <div>
                     <header class="colorpicker-header">
-                        <template v-if="$slots.header !== undefined && $slots.header.length">
-                            <slot name="header" />
-                        </template>
+                        <slot name="header" />
                     </header>
                     <div class="colorpicker-content">
                         <b-colorpicker-h-s-l-representation-square
@@ -132,7 +130,8 @@ export type ColorFormatter = (color: Color, vm?: IColorpicker) => string
 export type ColorParser = (color: string | Rgb, vm?: IColorpicker) => Color
 
 const defaultColorFormatter: ColorFormatter = (color) => {
-    if (color.alpha < 1) {
+    // from 0 to 255
+    if (color.alpha < 255) {
         return color.toString('hexa')
     } else {
         return color.toString('hex')
@@ -308,7 +307,7 @@ export default defineComponent({
             if (value && dropdown) dropdown.isActive = false
         },
         modelValue(value) {
-            this.computedValue = new Color(value)
+            this.computedValue = value
         },
     },
 

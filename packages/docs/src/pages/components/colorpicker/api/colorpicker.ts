@@ -27,7 +27,8 @@ export default [
                 description: 'Function to format color to a string for display in the button',
                 type: 'Function',
                 values: '—',
-                default: "<code>(color) => color.toString('hex')</code>",
+                default:
+                    "<code>(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')</code>",
             },
             {
                 name: '<code>color-parser</code>',

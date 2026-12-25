@@ -425,6 +425,8 @@ class Color {
             return object.clone()
         }
 
+        // opaque unless the object says otherwise
+        color.alpha = 255
         colorChannels.forEach((channel) => {
             if (!Number.isNaN((object as Rgba)[channel])) {
                 color[channel] = (object as Rgba)[channel]
