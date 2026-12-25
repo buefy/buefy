@@ -104,7 +104,8 @@ export default [
             },
             {
                 name: '<code>append-to-body-copy-parent</code>',
-                description: 'Copy parent classes when appending to body',
+                description:
+                    'Copy parent classes when appending to body, without their layout, such as padding and alignment',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
