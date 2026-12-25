@@ -54,3 +54,20 @@ it('toggles a checkbox and a switch with a click on the label', async () => {
     await userEvent.keyboard(' ')
     expect(state.b).toBe(false)
 })
+
+it('focuses the control with a click on the label of its field', async () => {
+    const state = mount(
+        `<b-field label="Name"><b-input v-model="name" /></b-field>
+        <b-field label="Day" horizontal>
+            <b-datepicker open-on-focus :date-formatter="() => 'x'" />
+        </b-field>`,
+        { name: '' },
+    )
+    await page.getByText('Name').click()
+    await userEvent.keyboard('Ada')
+    expect(state.name).toBe('Ada')
+    await expect.element(page.getByLabelText('Name')).toHaveValue('Ada')
+
+    await page.getByText('Day').click()
+    await expect.element(page.getByRole('dialog')).toBeVisible()
+})

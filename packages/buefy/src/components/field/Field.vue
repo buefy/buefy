@@ -1,13 +1,27 @@
 <template>
-    <div class="field" :class="rootClasses">
+    <div
+        class="field"
+        :class="rootClasses"
+        :role="labelId ? 'group' : undefined"
+        :aria-labelledby="labelId">
         <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
-            <label v-if="hasLabel" :for="labelFor" :class="customClass" class="label">
+            <label
+                v-if="hasLabel"
+                :id="labelId"
+                :for="labelFor ?? controlId"
+                :class="customClass"
+                class="label">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
         </div>
         <template v-else>
-            <label v-if="hasLabel" :for="labelFor" :class="customClass" class="label">
+            <label
+                v-if="hasLabel"
+                :id="labelId"
+                :for="labelFor ?? controlId"
+                :class="customClass"
+                class="label">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -42,7 +56,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, markRaw } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import config from '../../utils/config'
@@ -69,6 +83,47 @@ export type FieldMessagePropItem = string | Record<string, string>
  * @public
  */
 export type FieldMessageProp = FieldMessagePropItem | FieldMessagePropItem[]
+
+/*
+ * A form component inside of a field. The members of fields use `unknown`
+ * instead, which keeps this out of the published types.
+ */
+interface FieldControl {
+    // the closest field
+    labelingField: unknown
+    // the element for the `for` of a label, if there is one
+    getLabelTarget(): HTMLElement | null | undefined
+}
+
+// the members that fields use of each other
+interface FieldInstance {
+    parent: unknown
+    hasLabel: unknown
+    controls: unknown[]
+    updateLabel(): void
+}
+
+// the field, and the fields around it from the inside out
+function withOuterFields(inner: unknown) {
+    const fields = []
+    let field = inner as FieldInstance | null
+    while (field) {
+        fields.push(field)
+        field = (field.parent as FieldInstance | false) || null
+    }
+    return fields
+}
+
+// one counter for the page, so that separate apps can't use the same id
+let nextId = 1
+
+function createId(prefix: string) {
+    let id
+    // another copy of Buefy may count too
+    do id = `${prefix}-${nextId++}`
+    while (document.getElementById(id))
+    return id
+}
 
 const Field = defineComponent({
     name: 'BField',
@@ -118,6 +173,12 @@ const Field = defineComponent({
             newMessage: this.message as FieldMessageProp | null,
             fieldLabelSize: null as string | null,
             numberInputClasses: [] as string[],
+            // all form components inside, also those in nested fields
+            controls: markRaw([] as unknown[]),
+            // the element that the label points to without a `label-for`
+            controlId: undefined as string | undefined,
+            // set when the label is the name of a group
+            labelId: undefined as string | undefined,
             _isField: true, // Used internally by Input and Select
         }
     },
@@ -213,6 +274,13 @@ const Field = defineComponent({
         },
     },
     watch: {
+        hasLabel() {
+            this.updateLabels()
+        },
+        labelFor() {
+            this.updateLabels()
+        },
+
         /*
          * Set internal type when prop change.
          */
@@ -250,6 +318,48 @@ const Field = defineComponent({
         },
     },
     methods: {
+        /*
+         * Called by a form component after it is mounted, so that the ids are
+         * never a part of the HTML of a server.
+         */
+        registerControl(control: unknown) {
+            withOuterFields(this).forEach((field) => field.controls.push(control))
+            this.updateLabels()
+        },
+        unregisterControl(control: unknown) {
+            withOuterFields(this).forEach(({ controls }) => {
+                const index = controls.indexOf(control)
+                if (index >= 0) controls.splice(index, 1)
+            })
+            this.updateLabels()
+        },
+        // Outer fields may lose or get a control when this one changes
+        updateLabels() {
+            withOuterFields(this).forEach((field) => field.updateLabel())
+        },
+        /*
+         * Links the label to the only control, or makes it the name of a group.
+         */
+        updateLabel() {
+            const controls =
+                this.hasLabel && this.labelFor == null
+                    ? this.controls.filter((control) => this.isLabelOf(control))
+                    : []
+            const target =
+                controls.length === 1 ? (controls[0] as FieldControl).getLabelTarget() : undefined
+            if (target && !target.id) target.id = createId('b-control')
+            this.controlId = target?.id
+            this.labelId =
+                controls.length > 0 && !target ? (this.labelId ?? createId('b-label')) : undefined
+        },
+        /*
+         * Whether this is the closest field with a label. Horizontal and
+         * grouped fields wrap their controls in fields without one.
+         */
+        isLabelOf(control: unknown) {
+            const fields = withOuterFields((control as FieldControl).labelingField)
+            return fields.find((field) => field.hasLabel) === (this as unknown)
+        },
         /*
          * Field has addons if there are more than one slot
          * (element / component) in the Field.

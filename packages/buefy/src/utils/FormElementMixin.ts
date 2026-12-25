@@ -1,6 +1,7 @@
 import { defineComponent } from 'vue'
 
 import config from '../utils/config'
+import { isUnmounting, markUnmounting } from '../utils/unmountGuard'
 import BField from '../components/field/Field.vue'
 import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
 
@@ -24,6 +25,13 @@ export type ConstraintValidationElement =
 // `FormElementMixin.methods.xyz` in tests) keeps working across host components.
 function buildFormElementMixin<T extends ConstraintValidationElement>() {
     return defineComponent({
+        inject: {
+            labelingField: { from: 'BField', default: null },
+            isInFormElement: { from: 'BFormElement', default: false },
+        },
+        provide() {
+            return { BFormElement: true }
+        },
         props: {
             size: String,
             expanded: Boolean,
@@ -147,6 +155,14 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
                 this.$emit('focus', $event)
             },
 
+            /*
+             * The element that the label of a field points to. Without one, the
+             * label names the field as a group.
+             */
+            getLabelTarget(): HTMLElement | null | undefined {
+                return this.getElement()
+            },
+
             getElement(): T {
                 let el = this.$refs[this.$data._elementRef]
                 while (el != null && typeof el === 'object' && '$refs' in el) {
@@ -206,6 +222,24 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
 
                 return this.isValid
             },
+        },
+        mounted() {
+            // skipped for parts of another component, like the input of a picker
+            if (this.isInFormElement || isUnmounting(this)) return
+            const field = this.labelingField as BFieldComponent | null
+            field?.registerControl(this)
+        },
+        updated() {
+            // the element or its id may have changed
+            if (this.isInFormElement) return
+            const field = this.labelingField as BFieldComponent | null
+            field?.updateLabels()
+        },
+        beforeUnmount() {
+            markUnmounting(this)
+            if (this.isInFormElement) return
+            const field = this.labelingField as BFieldComponent | null
+            field?.unregisterControl(this)
         },
     })
 }
