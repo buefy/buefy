@@ -38,6 +38,16 @@
             </p>
         </Example>
 
+        <div class="content">
+            <p>
+                If your app renders on a server, see
+                <router-link to="/documentation/datepicker#server-side-rendering"
+                    >Server-side rendering</router-link
+                >
+                for what to set.
+            </p>
+        </div>
+
         <ApiView :data="api" />
     </div>
 </template>
