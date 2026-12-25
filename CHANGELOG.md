@@ -1,6 +1,6 @@
 # Buefy Changelog
 
-## [3.4.0-rc.2](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.2)
+## [3.4.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0)
 
 ### Features
 
@@ -62,12 +62,15 @@
 - [#4641](https://github.com/buefy/buefy/pull/4641) Fix `BColorpicker` with `mobile-native` showing nothing on phones and tablets, and ignoring `class`, `style`, `id`, listeners and other attributes. `class`, `style` and `id` go to the root element, and the others to the default button or the native input. With the new prop `:compat-fallthrough="false"`, all of them go there. Fix a click on its label closing it at once with `open-on-focus`. It now opens just after it gets the focus, so tests may have to wait.
 - [#4642](https://github.com/buefy/buefy/pull/4642) Fix `BSlider` not emitting `change` when pressing the thumb rounds a value that doesn't fit `step`, emitting it for keys and clicks that don't change the value, and emitting values above `max`.
 - [#4643](https://github.com/buefy/buefy/pull/4643) Fix `BTree` with `default-expand-all` being collapsed in the HTML of a server, and opening after the page has loaded.
+- [#4670](https://github.com/buefy/buefy/pull/4670) Fix a `BLoading` with `can-cancel` closing with Escape while its page is hidden by `<keep-alive>`.
 
 ### Chores & Dependency Updates (docs)
 
 - [#4522](https://github.com/buefy/buefy/issues/4522) Explain how to move from `@ntohq/buefy-next` in the migration guide.
 - [#4544](https://github.com/buefy/buefy/pull/4544) Replace the outdated warning about script tags in the README with a working example.
 - [#4613](https://github.com/buefy/buefy/pull/4613) Fix the links of the docs site doing nothing in tabs that were opened before an update of the site.
+- [#4666](https://github.com/buefy/buefy/pull/4666) Remove leftovers of Vue 2 from the component docs, and correct which element gets native listeners.
+- [#4667](https://github.com/buefy/buefy/pull/4667) Update the docs of the extensions for Vue 3: the page about breakpoints now shows a small composable, and the one about validation uses VeeValidate 4.
 
 ### Chores & Dependency Updates
 
