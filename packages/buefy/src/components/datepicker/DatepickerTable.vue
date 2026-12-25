@@ -285,7 +285,7 @@ export default defineComponent({
             // Number of days in the current month
             const monthDays = new Date(this.focused!.year, this.focused!.month + 1, 0).getDate()
             let firstFocusable = null
-            while (!firstFocusable && ++day < monthDays) {
+            while (!firstFocusable && ++day <= monthDays) {
                 const date = new Date(this.focused!.year, this.focused!.month, day)
                 if (this.selectableDate(date)) {
                     firstFocusable = focusedDate
