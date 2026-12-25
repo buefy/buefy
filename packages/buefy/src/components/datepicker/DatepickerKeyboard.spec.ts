@@ -79,6 +79,22 @@ describe('Datepicker arrow keys', () => {
         expect(getFocused()).toBe('April')
     })
 
+    it.each([
+        ['ArrowLeft', { minDate: day(15) }],
+        ['ArrowRight', { maxDate: day(15) }],
+    ])('reaches the month of a limit in its middle with %s', async (key, limit) => {
+        const next = key === 'ArrowLeft' ? APRIL + 1 : APRIL - 1
+        mountPicker({ type: 'month', modelValue: day(1, next), ...limit })
+        await press(key)
+        expect(getFocused()).toBe('April')
+
+        await press(key)
+        expect(getFocused()).toBe('April')
+
+        await press('Enter')
+        expect(wrapper.emitted('update:modelValue')).toEqual([[day(1)]])
+    })
+
     it('skips months that cannot be selected', async () => {
         mountPicker({
             type: 'month',
