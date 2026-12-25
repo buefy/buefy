@@ -45,7 +45,7 @@ Answer the questions that apply. Most code needs one or two of them, and simple 
 ## What needs one
 
 - **Each component:** what it is responsible for, and what it leaves to the app or to its parent.
-- **Each exported function, type and constant in `src/utils/`:** why it exists, and what callers have to do.
+- **Each exported function, type and constant in `src/utils/`:** why it exists, and what callers have to do. Skip it if the name says everything, such as `isNil`. If nothing in the library uses a published one, say so.
 - **Props,** if the name and type leave something open: a unit, what an empty value means, or another prop that it depends on. The docs in `packages/docs` stay the full reference.
 - **Workarounds** for a browser, a Vue version or a bug: the reason, the issue, and when they can go.
 
@@ -71,6 +71,7 @@ The first sentence is the summary, like `<summary>` in C#. Use a tag only if it 
 - Write short, complete sentences in the present tense.
 - Say what is true now. How the code got there belongs in the commit message.
 - Link the issue behind a workaround or a bug fix: `(#4402)`.
+- Keep the link to the source of code that came from somewhere else.
 - Mark unfinished work with `TODO(#issue)`, and known bugs with `FIXME(#issue)`. Without an issue, nobody finds it again.
 - When you change code, read its comment again. A wrong comment is worse than none.
 
