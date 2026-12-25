@@ -1,0 +1,571 @@
+import { page, userEvent } from 'vitest/browser'
+import { describe, expect, it, onTestFinished } from 'vitest'
+import { markRaw, nextTick, reactive, toRefs, type ComponentCustomProperties } from 'vue'
+
+import { mount } from './mount'
+import './short-animations.css'
+
+/*
+ * What modals, dialogs, sidebars and loading overlays do today, also where that is a known
+ * problem. A change that makes one of these tests fail changes what apps see: update the test
+ * only if that is intended.
+ */
+
+const find = (selector: string) => document.querySelector<HTMLElement>(selector)
+const button = (name: string) => page.getByRole('button', { name, exact: true })
+
+const press = (key: string) => userEvent.keyboard(`{${key}}`)
+const shiftTab = () => userEvent.tab({ shift: true })
+/** Clicks a corner, because the overlay covers the center. */
+const clickCorner = (element: Element) => userEvent.click(element, { position: { x: 5, y: 5 } })
+const clickBackground = (selector: string) => clickCorner(find(selector)!)
+
+/** Waits until an overlay is open, also its transition. */
+const opened = async (selector: string) => {
+    await expect.poll(() => find(selector)?.checkVisibility()).toBe(true)
+    await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
+}
+const closed = (selector: string) =>
+    expect.poll(() => find(selector)?.checkVisibility() ?? false).toBe(false)
+const expectFocusOnPage = () => expect.poll(() => document.activeElement).toBe(document.body)
+
+const isClipped = () => getComputedStyle(document.documentElement).overflowY === 'hidden'
+const isKept = () => getComputedStyle(document.body).position === 'fixed'
+
+type Buefy = ComponentCustomProperties['$buefy']
+type Closable = { close: () => void }
+
+/** Mounts a page with a button, which opens an overlay from code. Returns the opened ones. */
+const mountOpener = (open: (buefy: Buefy) => unknown, rest = '') => {
+    const overlays: Closable[] = []
+    mount(`<button @click="open($buefy)">Open</button>${rest}`, {
+        open: (buefy: Buefy) => {
+            overlays.push(open(buefy) as Closable)
+        },
+    })
+    // a failed test leaves them open, which would block the next one
+    onTestFinished(() => overlays.forEach((overlay) => overlay.close()))
+    return overlays
+}
+
+describe('Modal', () => {
+    const template = `<button @click="state.open = true">Open</button>
+        <b-modal v-model="state.open" v-bind="state.props" @cancel="state.canceled.push($event)">
+            <div class="box"><button>First</button><button>Last</button></div>
+        </b-modal>`
+    const mountModal = (props = {}, open = false) =>
+        mount(template, { open, props, canceled: [] as string[] })
+
+    it.each([
+        ['escape', () => press('Escape')],
+        ['outside', () => clickBackground('.modal-background')],
+        ['x', () => button('close').click()],
+    ])('closes with %s', async (method, close) => {
+        const state = mountModal()
+        await button('Open').click()
+        await opened('.modal')
+        await close()
+        await closed('.modal')
+        expect(state.open).toBe(false)
+        expect(state.canceled).toEqual([method])
+    })
+
+    it('closes from code', async () => {
+        const state = mountModal()
+        await button('Open').click()
+        await opened('.modal')
+        state.open = false
+        await closed('.modal')
+        expect(state.canceled).toEqual([])
+    })
+
+    it('stays open if it can not be canceled', async () => {
+        const state = mountModal({ canCancel: false })
+        await button('Open').click()
+        await opened('.modal')
+        await press('Escape')
+        await clickBackground('.modal-background')
+        expect(state.open).toBe(true)
+        expect(find('.modal-close')).toBeNull()
+    })
+
+    it('takes the focus, and does not return it to the button', async () => {
+        mountModal()
+        await button('Open').click()
+        await expect.poll(() => document.activeElement).toBe(find('.modal'))
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expectFocusOnPage()
+    })
+
+    it('leaves the focus alone if it is open from the start, or with auto-focus off', async () => {
+        mountModal({}, true)
+        await opened('.modal')
+        expect(document.activeElement).toBe(document.body)
+        await press('Escape')
+        await closed('.modal')
+
+        const state = mountModal({ autoFocus: false })
+        state.open = true
+        await opened('.modal')
+        expect(document.activeElement).toBe(document.body)
+    })
+
+    it('keeps the focus inside in both directions', async () => {
+        mountModal({ canCancel: ['escape'] })
+        await button('Open').click()
+        await opened('.modal')
+        await userEvent.tab()
+        await expect.element(button('First')).toHaveFocus()
+        await shiftTab()
+        await expect.element(button('Last')).toHaveFocus()
+        await userEvent.tab()
+        await expect.element(button('First')).toHaveFocus()
+    })
+
+    it('lets the focus out with Shift+Tab right after it opened', async () => {
+        // the trap only knows the elements in the modal, not the modal itself
+        mountModal({ canCancel: ['escape'] })
+        await button('Open').click()
+        await opened('.modal')
+        await shiftTab()
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('lets the focus out without a trap', async () => {
+        mountModal({ canCancel: ['escape'], trapFocus: false })
+        await button('Open').click()
+        await opened('.modal')
+        await userEvent.tab()
+        await expect.element(button('First')).toHaveFocus()
+        await shiftTab()
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('opens from code in the body, and is removed after closing', async () => {
+        const canceled: string[] = []
+        const modals = mountOpener(({ modal }) =>
+            modal.open({ content: 'Text', onCancel: (method) => canceled.push(method) }),
+        )
+        await button('Open').click()
+        await opened('.modal')
+        expect(find('.modal')!.parentElement).toBe(document.body)
+        expect(document.activeElement).toBe(find('.modal'))
+        await press('Escape')
+        await expect.poll(() => find('.modal')).toBeNull()
+        await expectFocusOnPage()
+        expect(canceled).toEqual(['escape'])
+
+        await button('Open').click()
+        await opened('.modal')
+        modals[1].close()
+        await expect.poll(() => find('.modal')).toBeNull()
+        expect(canceled).toEqual(['escape'])
+    })
+})
+
+describe('Dialog', () => {
+    /** Opens a dialog from code, and returns what it called. */
+    const openDialog = async (
+        props: Parameters<Buefy['dialog']['confirm']>[0] = {},
+        kind: 'alert' | 'confirm' | 'prompt' = 'confirm',
+    ) => {
+        const calls: string[] = []
+        const dialogs = mountOpener(({ dialog }) =>
+            dialog[kind]({
+                message: 'Sure?',
+                onConfirm: () => calls.push('confirm'),
+                onCancel: (method) => calls.push(method),
+                ...props,
+            }),
+        )
+        await button('Open').click()
+        await opened('.dialog')
+        return { calls, close: () => dialogs[0].close() }
+    }
+    const removed = () => expect.poll(() => find('.dialog')).toBeNull()
+
+    it.each([
+        ['escape', () => press('Escape')],
+        ['outside', () => clickBackground('.modal-background')],
+        ['button', () => button('Cancel').click()],
+        ['confirm', () => button('OK').click()],
+    ])('closes with %s', async (call, close) => {
+        const { calls } = await openDialog()
+        expect(find('.dialog')!.parentElement).toBe(document.body)
+        await close()
+        await removed()
+        expect(calls).toEqual([call])
+    })
+
+    it('closes from code', async () => {
+        const { calls, close } = await openDialog()
+        close()
+        await removed()
+        expect(calls).toEqual([])
+    })
+
+    it('stays open as an alert, until it is confirmed', async () => {
+        const { calls } = await openDialog({}, 'alert')
+        await press('Escape')
+        await clickBackground('.modal-background')
+        expect(calls).toEqual([])
+        await button('OK').click()
+        await removed()
+        expect(calls).toEqual(['confirm'])
+    })
+
+    it('loses the focus with a click on the background', async () => {
+        await openDialog({}, 'alert')
+        await expect.element(button('OK')).toHaveFocus()
+        await clickBackground('.modal-background')
+        // a modal takes it instead, because it has a tabindex
+        await expectFocusOnPage()
+        await button('OK').click()
+        await removed()
+    })
+
+    it('focuses the confirm button, and does not return the focus', async () => {
+        await openDialog()
+        await expect.element(button('OK')).toHaveFocus()
+        await press('Escape')
+        await removed()
+        await expectFocusOnPage()
+    })
+
+    it('can focus the cancel button', async () => {
+        await openDialog({ focusOn: 'cancel' })
+        await expect.element(button('Cancel')).toHaveFocus()
+        await press('Escape')
+        await removed()
+    })
+
+    it('focuses the field of a prompt', async () => {
+        await openDialog({}, 'prompt')
+        await expect.element(page.getByRole('textbox')).toHaveFocus()
+        await press('Escape')
+        await removed()
+    })
+
+    it('keeps the focus inside in both directions', async () => {
+        await openDialog()
+        await userEvent.tab()
+        await expect.element(button('Cancel')).toHaveFocus()
+        await shiftTab()
+        await expect.element(button('OK')).toHaveFocus()
+        await press('Escape')
+        await removed()
+    })
+})
+
+describe('Sidebar', () => {
+    const template = `<button @click="state.open = true">Open</button>
+        <b-sidebar v-model="state.open" v-bind="state.props" @cancel="state.canceled.push($event)">
+            <button>First</button><button>Last</button>
+        </b-sidebar>
+        <p style="margin: 300px 0 0 600px">Outside</p>`
+    const mountSidebar = async (props = {}) => {
+        const state = mount(template, { open: false, props, canceled: [] as string[] })
+        await button('Open').click()
+        await opened('.sidebar-content')
+        return state
+    }
+
+    it.each([
+        ['Escape', 'escape', {}, () => press('Escape')],
+        ['a click outside', 'outside', {}, () => page.getByText('Outside').click()],
+        [
+            'a click on the overlay',
+            'outside',
+            { overlay: true, right: true },
+            () => clickBackground('.sidebar-background'),
+        ],
+        // it has no method of its own
+        [
+            'the close button',
+            'outside',
+            { fullwidth: true, fullheight: true },
+            () => button('Close').click(),
+        ],
+    ])('closes with %s', async (_name, method, props, close) => {
+        const state = await mountSidebar(props)
+        expect(find('.b-sidebar')!.parentElement).toBe(document.body)
+        await close()
+        await closed('.sidebar-content')
+        expect(state.open).toBe(false)
+        expect(state.canceled).toEqual([method])
+    })
+
+    it('closes from code', async () => {
+        const state = await mountSidebar()
+        state.open = false
+        await closed('.sidebar-content')
+        expect(state.canceled).toEqual([])
+    })
+
+    it.each([{ canCancel: false }, { position: 'static' }])('stays open with %o', async (props) => {
+        const state = await mountSidebar(props)
+        await press('Escape')
+        await page.getByText('Outside').click()
+        expect(state.open).toBe(true)
+        expect(state.canceled).toEqual([])
+    })
+
+    it('does not take, keep or return the focus', async () => {
+        const state = mount(template, { open: false, props: { overlay: true }, canceled: [] })
+        const trigger = button('Open')
+        ;(trigger.element() as HTMLElement).focus()
+        await press('Enter')
+        await opened('.sidebar-content')
+        expect(state.open).toBe(true)
+        await expect.element(trigger).toHaveFocus()
+        // it is at the end of the page
+        await userEvent.tab()
+        await expect.element(button('First')).toHaveFocus()
+        await shiftTab()
+        await expect.element(trigger).toHaveFocus()
+        await userEvent.tab()
+        await press('Escape')
+        await closed('.sidebar-content')
+        await expectFocusOnPage()
+    })
+})
+
+describe('Loading', () => {
+    const template = `<input aria-label="Name">
+        <b-loading v-model="state.open" :can-cancel="state.canCancel" />`
+
+    it.each([
+        ['Escape', () => press('Escape')],
+        ['a click', () => clickBackground('.loading-background')],
+    ])('closes with %s only if it can be canceled', async (_name, close) => {
+        const state = mount(template, { open: true, canCancel: false })
+        await opened('.loading-overlay')
+        await close()
+        expect(state.open).toBe(true)
+        state.canCancel = true
+        await nextTick()
+        await close()
+        expect(state.open).toBe(false)
+        await closed('.loading-overlay')
+    })
+
+    it('does not take or keep the focus, or lock the page', async () => {
+        const state = mount(template, { open: false, canCancel: false })
+        const name = page.getByLabelText('Name')
+        await name.click()
+        state.open = true
+        await opened('.loading-overlay')
+        await expect.element(name).toHaveFocus()
+        // the page can still be used with the keyboard
+        await userEvent.keyboard('Ada')
+        await expect.element(name).toHaveValue('Ada')
+        expect(isClipped()).toBe(false)
+        expect(isKept()).toBe(false)
+        state.open = false
+        await closed('.loading-overlay')
+        await expect.element(name).toHaveFocus()
+    })
+
+    it('opens from code in the body or a container, and is removed after closing', async () => {
+        let canceled = 0
+        const loadings = mountOpener(({ loading }) => {
+            loading.open({ canCancel: true, onCancel: () => canceled++ })
+            return loading.open({ container: find('#container')! })
+        }, '<div id="container" style="position: relative; height: 100px"></div>')
+        await button('Open').click()
+        await opened('body > .loading-overlay')
+        await opened('#container > .loading-overlay')
+        await press('Escape')
+        await expect.poll(() => find('body > .loading-overlay')).toBeNull()
+        expect(canceled).toBe(1)
+        expect(find('#container > .loading-overlay')).not.toBeNull()
+        loadings[0].close()
+        await expect.poll(() => find('.loading-overlay')).toBeNull()
+    })
+})
+
+describe('scroll lock', () => {
+    const cases = [
+        [
+            'a modal',
+            '.modal',
+            '<b-modal v-model="state.open" :scroll="state.scroll">Text</b-modal>',
+        ],
+        [
+            'a dialog',
+            '.dialog',
+            '<b-dialog v-if="state.open" v-model="state.open" :scroll="state.scroll" message="Text" />',
+        ],
+        [
+            'a sidebar with an overlay',
+            '.sidebar-content',
+            '<b-sidebar v-model="state.open" :scroll="state.scroll" overlay>Text</b-sidebar>',
+        ],
+    ]
+    const mountTall = (template: string, data: { open: boolean; scroll: string }) => {
+        const state = mount(`${template}<div style="height: 3000px"></div>`, data)
+        window.scrollTo(0, 500)
+        expect(window.scrollY).toBe(500)
+        return state
+    }
+
+    it.each(cases)('clips the page while %s is open', async (_name, selector, template) => {
+        const state = mountTall(template, { open: false, scroll: 'clip' })
+        expect(isClipped()).toBe(false)
+        state.open = true
+        await opened(selector)
+        expect(isClipped()).toBe(true)
+        expect(isKept()).toBe(false)
+        await press('Escape')
+        await closed(selector)
+        expect(isClipped()).toBe(false)
+        expect(window.scrollY).toBe(500)
+    })
+
+    it.each(cases)(
+        'keeps the page in place while %s is open',
+        async (_name, selector, template) => {
+            const state = mountTall(template, { open: false, scroll: 'keep' })
+            state.open = true
+            await opened(selector)
+            expect(isKept()).toBe(true)
+            expect(isClipped()).toBe(false)
+            expect(document.body.getBoundingClientRect().top).toBe(-500)
+            await press('Escape')
+            await closed(selector)
+            expect(isKept()).toBe(false)
+            expect(window.scrollY).toBe(500)
+        },
+    )
+
+    it('does not lock the page for a sidebar without an overlay', async () => {
+        const state = mountTall('<b-sidebar v-model="state.open">Text</b-sidebar>', {
+            open: false,
+            scroll: '',
+        })
+        state.open = true
+        await opened('.sidebar-content')
+        expect(isClipped()).toBe(false)
+        expect(isKept()).toBe(false)
+    })
+})
+
+describe('two overlays', () => {
+    const modalAndMore = (other: string, open = { first: true, second: true }) =>
+        mount(
+            `<b-modal v-model="first" custom-class="is-first">Below</b-modal>
+            ${other}`,
+            open,
+        )
+    const second = '<b-modal v-model="second" custom-class="is-second">Above</b-modal>'
+
+    // Known problem: only the one on top should close, see story #4645
+    it.each([
+        ['modals', '.is-second', second],
+        [
+            'a modal and a sidebar',
+            '.sidebar-content',
+            '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
+        ],
+        ['a modal and a loading', '.loading-overlay', '<b-loading v-model="second" can-cancel />'],
+    ])('closes both with one Escape: %s', async (_name, selector, template) => {
+        const state = modalAndMore(template)
+        await opened('.is-first')
+        await opened(selector)
+        await press('Escape')
+        expect(state).toEqual({ first: false, second: false })
+        await closed('.is-first')
+        await closed(selector)
+    })
+
+    // Known problem, see story #4645
+    it('closes a modal below a dialog that can not be canceled', async () => {
+        const state = mount(
+            `<b-modal v-model="open"><button @click="$buefy.dialog.alert('Sure?')">Ask</button></b-modal>`,
+            { open: true },
+        )
+        await button('Ask').click()
+        await opened('.dialog')
+        await press('Escape')
+        expect(state.open).toBe(false)
+        await expect.poll(() => find('.modal:not(.dialog)')).toBeNull()
+        // the dialog still locks the page
+        expect(isClipped()).toBe(true)
+        await button('OK').click()
+        await expect.poll(() => find('.dialog')).toBeNull()
+        expect(isClipped()).toBe(false)
+    })
+
+    it('closes only the modal on top with a click outside, and then unlocks the page', async () => {
+        const state = modalAndMore(second)
+        await opened('.is-second')
+        expect(isClipped()).toBe(true)
+        await clickBackground('.is-second .modal-background')
+        await closed('.is-second')
+        expect(state).toEqual({ first: true, second: false })
+        expect(isClipped()).toBe(true)
+        await clickBackground('.is-first .modal-background')
+        await closed('.is-first')
+        expect(isClipped()).toBe(false)
+    })
+
+    it('closes a sidebar below with a click in a modal', async () => {
+        const state = mount(
+            `<b-sidebar v-model="first">Below</b-sidebar>
+            <b-modal v-model="second"><div class="box">Above</div></b-modal>`,
+            { first: true, second: true },
+        )
+        await opened('.sidebar-content')
+        await opened('.modal')
+        await page.getByText('Above').click()
+        expect(state).toEqual({ first: false, second: true })
+    })
+
+    it('opens a modal from code in a modal, and does not return the focus to the first', async () => {
+        const state = mount(
+            `<b-modal v-model="open" custom-class="is-first">
+                <button @click="$buefy.modal.open({ content: 'Above', customClass: 'is-second' })">More</button>
+            </b-modal>`,
+            { open: true },
+        )
+        await button('More').click()
+        await opened('.is-second')
+        expect(document.activeElement).toBe(find('.is-second'))
+        await clickBackground('.is-second .modal-background')
+        await expect.poll(() => find('.is-second')).toBeNull()
+        await expectFocusOnPage()
+        expect(state.open).toBe(true)
+        expect(isClipped()).toBe(true)
+    })
+})
+
+describe('a page in keep-alive', () => {
+    it.each([
+        ['modal', '.modal', '<b-modal v-model="state.open">Text</b-modal>'],
+        ['sidebar', '.sidebar-content', '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>'],
+    ])('hides its %s and unlocks the page, until it returns', async (_name, selector, template) => {
+        const state = mount(
+            `<keep-alive><component :is="state.show ? state.page : 'p'" /></keep-alive>`,
+            { show: true, open: true, page: null as unknown },
+        )
+        const { open } = toRefs(state)
+        state.page = markRaw({ template, setup: () => ({ state: reactive({ open }) }) })
+        await opened(selector)
+        expect(isClipped()).toBe(true)
+
+        state.show = false
+        await expect.poll(() => find(selector)).toBeNull()
+        expect(isClipped()).toBe(false)
+        await press('Escape')
+        expect(state.open).toBe(true)
+
+        state.show = true
+        await opened(selector)
+        expect(isClipped()).toBe(true)
+        await press('Escape')
+        await closed(selector)
+        expect(isClipped()).toBe(false)
+    })
+})
