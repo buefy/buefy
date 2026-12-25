@@ -52,7 +52,7 @@ const matchesMimeType = (type: string, accepted: string) => {
     if (type.toLowerCase() === accepted.toLowerCase()) return true
     try {
         // `image/*`, or a part of a type
-        return new RegExp(accepted).test(type)
+        return new RegExp(accepted, 'i').test(type)
     } catch {
         return false
     }

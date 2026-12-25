@@ -67,6 +67,7 @@ describe('BUpload', () => {
             ['image/*', svg, true],
             ['image/*', csv, false],
             ['IMAGE/PNG', png, true],
+            ['IMAGE/*', png, true],
             ['.png', png, true],
             ['.jpg, .csv', csv, true],
             ['image/png,.csv', csv, true],
