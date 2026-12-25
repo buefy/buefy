@@ -278,7 +278,7 @@ export default defineComponent({
             },
         },
         step(value) {
-            this.newStep = value
+            this.newStep = value || 1
         },
         minStep(value) {
             this.newMinStep = value
