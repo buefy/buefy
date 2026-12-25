@@ -11,6 +11,10 @@ export const mount = <T extends object>(template: string, data = {} as T): T => 
     document.body.append(host)
     const app: App = createApp({ template, setup: () => ({ state }) })
     app.use(Buefy)
+    // so that the test fails
+    app.config.warnHandler = (message) => {
+        throw new Error(`Vue warning: ${message}`)
+    }
     app.mount(host)
     onTestFinished(() => {
         app.unmount()
