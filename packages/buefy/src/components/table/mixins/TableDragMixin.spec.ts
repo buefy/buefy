@@ -165,7 +165,11 @@ describe('TableDragMixin', () => {
             const dropTargetListener = vi.fn()
             dropTarget.addEventListener('drop', dropTargetListener)
             const row = { id: 1 }
-            await wrapper.setData({ _selectedRow: row, isDraggingRow: true })
+            await wrapper.setData({
+                _selectedRow: row,
+                isDraggingRow: true,
+                mayBeTouchDragging: true,
+            })
 
             wrapper.vm.handleTouchEnd({
                 target: dropTarget,
@@ -182,7 +186,11 @@ describe('TableDragMixin', () => {
             const dropTargetListener = vi.fn()
             dropTarget.addEventListener('drop', dropTargetListener)
             const row = { id: 1 }
-            await wrapper.setData({ _selectedRow: row, isDraggingColumn: true })
+            await wrapper.setData({
+                _selectedRow: row,
+                isDraggingColumn: true,
+                mayBeTouchDragging: true,
+            })
 
             wrapper.vm.handleColumnTouchEnd({
                 target: dropTarget,
@@ -354,6 +362,7 @@ describe('TableDragMixin', () => {
             const touches = (it: Touch) => ({ touches: [it] })
             const changed = (it: Touch) => ({ changedTouches: [it] })
             const both = (it: Touch) => ({ ...touches(it), ...changed(it) })
+            const outside = { ...identified, target: document.body }
 
             it.each([
                 [
@@ -373,6 +382,7 @@ describe('TableDragMixin', () => {
                 ['both lists without an identifier', both(finger), both(finger), changed(finger)],
                 ['only changedTouches', changed(finger), changed(finger), changed(finger)],
                 ['only touches', touches(finger), touches(finger), touches(finger)],
+                ['targets outside what listens', both(outside), both(outside), changed(outside)],
             ])('gives all events for made events with %s', (_, atStart, atMove, atEnd) => {
                 const made = (lists: object) =>
                     ({ target: source, preventDefault: vi.fn(), ...lists }) as unknown as TouchEvent
@@ -392,6 +402,29 @@ describe('TableDragMixin', () => {
                     'dragend',
                 ])
                 expect(wrapper.vm.mayBeTouchDragging).toBe(false)
+            })
+
+            // a long press or the mouse, both of which the browser drags by itself
+            it.each(['touchend', 'touchcancel'])(
+                'sends nothing on %s during a drag of the browser',
+                (type) => {
+                    wrapper.vm.$data[flag as 'isDraggingRow'] = true
+
+                    end({ ...touchEvent([first], []), type } as TouchEvent)
+
+                    expect(events).toEqual([])
+                    expect(wrapper.vm.$data[flag as 'isDraggingRow']).toBe(true)
+                    expect(wrapper.vm.$data._selectedRow).not.toBeNull()
+                },
+            )
+
+            // `dragend` doesn't arrive if the touched element is gone by then
+            it('ends the drag even without a `dragend`', () => {
+                startDrag()
+
+                end(touchEvent([first], []))
+
+                expect(wrapper.vm.$data[flag as 'isDraggingRow']).toBe(false)
             })
 
             it('is disarmed by made events without any finger', () => {
@@ -432,6 +465,28 @@ describe('TableDragMixin', () => {
                     'drop',
                     'dragend',
                 ])
+            })
+
+            it('clears it on a made touchstart that only has `touches`', () => {
+                startLost()
+
+                next.start({
+                    target: source,
+                    touches: [first],
+                    preventDefault: vi.fn(),
+                } as unknown as TouchEvent)
+
+                expect(wrapper.vm.isDraggingRow).toBe(false)
+                expect(wrapper.vm.isDraggingColumn).toBe(false)
+                expect(wrapper.vm.touchDragoverTarget).toBeNull()
+            })
+
+            it('leaves a drag of the browser alone', () => {
+                wrapper.vm.$data[lost.flag as 'isDraggingRow'] = true
+
+                next.start(touchEvent([first]))
+
+                expect(wrapper.vm.$data[lost.flag as 'isDraggingRow']).toBe(true)
             })
 
             it('leaves a running drag alone when a second finger touches', () => {

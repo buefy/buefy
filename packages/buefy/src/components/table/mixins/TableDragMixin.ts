@@ -17,14 +17,17 @@ import type {
 
 /**
  * The fingers of a touch event that started on what the listener is for. A browser lists only
- * those in `changedTouches`. Events that tests of apps make may lack that list, or the targets.
+ * those in `changedTouches`. Events that tests of apps make may lack that list, or name targets
+ * outside the listener: then all of them count, so that such a test still gets drag events.
  */
 function ownTouches(event: TouchEvent): Touch[] {
     const touches = event.changedTouches?.length ? event.changedTouches : event.touches
     const listener = event.currentTarget as Element | null | undefined
-    return Array.from(touches ?? []).filter(
+    const all = Array.from(touches ?? [])
+    const own = all.filter(
         ({ target }) => !target || target === event.target || !!listener?.contains(target as Node),
     )
+    return own.length > 0 ? own : all
 }
 
 /**
@@ -267,6 +270,8 @@ export default defineComponent({
          */
         handleTouchEnd(event: TouchEvent) {
             if (!this.canDragRow) return
+            // a long press starts a drag of the browser, which then cancels the touch
+            if (!this.mayBeTouchDragging) return
             // another finger. With an unknown one, go on: a made event may have no fingers
             if (this.touchDragId != null && !findDraggingTouch(event, this.touchDragId)) return
             if (this.isDraggingRow) {
@@ -315,6 +320,7 @@ export default defineComponent({
          */
         handleColumnTouchEnd(event: TouchEvent) {
             if (!this.canDragColumn) return
+            if (!this.mayBeTouchDragging) return
             if (this.touchDragId != null && !findDraggingTouch(event, this.touchDragId)) return
             if (this.isDraggingColumn) {
                 this._dispatchTouchDropAndDragEnd(event)
@@ -331,15 +337,19 @@ export default defineComponent({
             // a new finger can get the id of the lost one
             const isNew = ({ identifier }: Touch) =>
                 Array.from(event.changedTouches ?? []).some((it) => it.identifier === identifier)
-            const isStillDown = Array.from(event.touches ?? []).some(
-                (touch) => touch.identifier === this.touchDragId && !isNew(touch),
-            )
-            if (this.mayBeTouchDragging && isStillDown) return
-            this.isDraggingRow = false
-            this.isDraggingColumn = false
+            // a single finger is the new one, also in made events without `changedTouches`
+            const isStillDown =
+                event.touches?.length > 1 &&
+                Array.from(event.touches).some(
+                    (touch) => touch.identifier === this.touchDragId && !isNew(touch),
+                )
+            // without a touch drag, it is a drag of the browser, by mouse or long press
+            if (!this.mayBeTouchDragging || isStillDown) return
             this._resetTouchDrag()
         },
         _resetTouchDrag() {
+            this.isDraggingRow = false
+            this.isDraggingColumn = false
             this.mayBeTouchDragging = false
             this.touchDragId = undefined
             this.touchDragoverTarget = null
