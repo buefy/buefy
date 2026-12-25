@@ -233,8 +233,8 @@ jobs:
 
             - name: Check that the API report is up to date
               run: |
-                  if ! git diff --exit-code -- packages/buefy/etc; then
-                      echo "::error::The public types changed. Run 'npm -w buefy run build:dts', review the diff of packages/buefy/etc and commit it."
+                  if ! git diff --exit-code -- packages/buefy/etc packages/buefy/global.d.ts; then
+                      echo "::error::The public types changed. Run 'npm -w buefy run build:dts', review the diff of packages/buefy/etc and packages/buefy/global.d.ts and commit it."
                       exit 1
                   fi
 

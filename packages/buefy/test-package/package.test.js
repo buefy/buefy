@@ -2,7 +2,7 @@
 // See ../build/test-package.mjs.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
@@ -11,7 +11,7 @@ import { gzipSync } from 'node:zlib'
 import { JSDOM } from 'jsdom'
 import * as sass from 'sass'
 import { build as viteBuild } from 'vite'
-import { createSSRApp } from 'vue'
+import { createApp, createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import webpack from 'webpack'
 
@@ -165,5 +165,158 @@ describe('files', () => {
         } catch (error) {
             assert.fail(error.stdout)
         }
+    })
+})
+
+function runVueTsc(files, compilerOptions = {}) {
+    const vueTsc = require.resolve('vue-tsc/bin/vue-tsc.js')
+    const configPath = join(root, 'tsconfig.global-types.tmp.json')
+    writeFileSync(
+        configPath,
+        JSON.stringify({
+            compilerOptions: {
+                target: 'es2022',
+                module: 'esnext',
+                moduleResolution: 'bundler',
+                strict: true,
+                skipLibCheck: true,
+                noEmit: true,
+                ...compilerOptions,
+            },
+            files,
+        }),
+    )
+    try {
+        execFileSync(process.execPath, [vueTsc, '-p', configPath, '--noEmit'], {
+            cwd: root,
+            encoding: 'utf-8',
+        })
+        return { status: 0, output: '' }
+    } catch (error) {
+        return { status: error.status ?? 1, output: `${error.stdout ?? ''}${error.stderr ?? ''}` }
+    } finally {
+        rmSync(configPath, { force: true })
+    }
+}
+
+describe('global component types', () => {
+    it('ships global.d.ts matching the components registered by app.use(Buefy)', async () => {
+        const globalDtsPath = join(packageDir, 'global.d.ts')
+        assert.ok(existsSync(globalDtsPath), 'global.d.ts missing from package')
+        const globalDts = readFileSync(globalDtsPath, 'utf-8')
+        const declared = [...globalDts.matchAll(/^\s+(B[A-Za-z0-9_]+):/gm)].map((m) => m[1]).sort()
+        const matched = [
+            ...globalDts.matchAll(
+                /^\s+([A-Za-z0-9_]+): \(typeof import\('buefy'\)\)\['([A-Za-z0-9_]+)'\]$/gm,
+            ),
+        ]
+        assert.equal(matched.length, declared.length)
+        for (const [, key, exported] of matched) {
+            assert.equal(key, exported, `global.d.ts entry ${key} points to ${exported}`)
+        }
+
+        const { default: Buefy } = await import('buefy')
+        const app = createApp({})
+        app.use(Buefy)
+        const registered = Object.keys(app._context.components).sort()
+
+        assert.deepEqual(declared, registered)
+        assert.ok(!declared.includes('BSnackbar'))
+        assert.ok(!declared.includes('BToast'))
+    })
+
+    it('leaves GlobalComponents unchanged when not opted in', () => {
+        const result = runVueTsc([
+            'src/global-types/global-off.ts',
+            'src/global-types/global-off.vue',
+        ])
+        assert.equal(result.status, 0, result.output)
+    })
+
+    it('checks global component props when enabled via tsconfig types', () => {
+        const valid = runVueTsc(
+            ['src/global-types/global-on.ts', 'src/global-types/global-valid.vue'],
+            { types: ['buefy/global'] },
+        )
+        assert.equal(valid.status, 0, valid.output)
+
+        const invalid = runVueTsc(['src/global-types/global-invalid.vue'], {
+            types: ['buefy/global'],
+        })
+        assert.notEqual(invalid.status, 0, 'expected wrong prop type error')
+        assert.match(invalid.output, /TS2322/)
+        assert.match(invalid.output, /boolean/)
+    })
+
+    it('works with triple-slash reference and type-only import', () => {
+        const viaRef = runVueTsc([
+            'src/global-types/ref.d.ts',
+            'src/global-types/global-invalid.vue',
+        ])
+        assert.notEqual(viaRef.status, 0, 'expected wrong prop type error')
+        assert.match(viaRef.output, /TS2322/)
+
+        const viaImport = runVueTsc([
+            'src/global-types/import-type.ts',
+            'src/global-types/global-invalid.vue',
+        ])
+        assert.notEqual(viaImport.status, 0, 'expected wrong prop type error')
+        assert.match(viaImport.output, /TS2322/)
+    })
+
+    it('works with duplicate component declarations and other global properties (#4232)', () => {
+        const result = runVueTsc(
+            [
+                'src/global-types/components.d.ts',
+                'src/global-types/MyWidget.vue',
+                'src/global-types/compat.vue',
+            ],
+            { types: ['buefy/global'] },
+        )
+        assert.notEqual(result.status, 0, 'expected wrong prop type errors')
+        assert.doesNotMatch(result.output, /TS2717/)
+        assert.doesNotMatch(result.output, /\$router/)
+        assert.doesNotMatch(result.output, /\$buefy/)
+        const errors = result.output.match(/TS2322/g) ?? []
+        assert.equal(errors.length, 2, result.output)
+    })
+
+    it('works with a full Nuxt / unplugin-vue-components style declaration list', () => {
+        const globalDts = readFileSync(join(packageDir, 'global.d.ts'), 'utf-8')
+        const names = [...globalDts.matchAll(/^\s+(B[A-Za-z0-9_]+):/gm)].map((m) => m[1])
+        const fullListPath = join(root, 'src/global-types/full-components.tmp.d.ts')
+        const entries = names.map((name) => `        ${name}: typeof import("buefy")['${name}']`)
+        writeFileSync(
+            fullListPath,
+            [
+                'export {}',
+                "declare module 'vue' {",
+                '    export interface GlobalComponents {',
+                ...entries,
+                '    }',
+                '}',
+                '',
+            ].join('\n'),
+        )
+        try {
+            const result = runVueTsc([fullListPath, 'src/global-types/global-invalid.vue'], {
+                types: ['buefy/global'],
+            })
+            assert.notEqual(result.status, 0, 'expected wrong prop type error')
+            assert.doesNotMatch(result.output, /TS2717/)
+            assert.match(result.output, /TS2322/)
+        } finally {
+            rmSync(fullListPath, { force: true })
+        }
+    })
+
+    it('works with nodenext module resolution', () => {
+        const result = runVueTsc(['src/global-types/global-invalid.vue'], {
+            module: 'nodenext',
+            moduleResolution: 'nodenext',
+            types: ['buefy/global'],
+        })
+        assert.notEqual(result.status, 0, 'expected wrong prop type error')
+        assert.match(result.output, /TS2322/)
     })
 })

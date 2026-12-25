@@ -92,6 +92,22 @@ const treeProps: BTreeProps = { data: files, selectionMode: 'multiple' }
 // <b-tree v-bind="treeProps" />
 `
 
+export const typescriptGlobalTsconfig = `
+{
+    "compilerOptions": {
+        "types": ["buefy/global"]
+    }
+}
+`
+
+export const typescriptGlobalReference = `
+// In env.d.ts (or vite-env.d.ts):
+/// <reference types="buefy/global" />
+
+// Or in main.ts:
+import type {} from 'buefy/global'
+`
+
 export const githubPackagesNpmrc = `
 @buefy:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
