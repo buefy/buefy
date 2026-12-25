@@ -1,5 +1,21 @@
 # Buefy Changelog
 
+## [3.3.1](https://github.com/buefy/buefy/compare/v3.3.0...v3.3.1)
+
+### Fixes
+
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix the checkboxes of `BTree` doing nothing when clicked. Enter and Space on a checkbox now only affect its own node.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix the left and right arrow keys not expanding or collapsing `BTree` nodes with numeric ids.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix the mobile sort menu of `BTable` sorting by the wrong column when a column that isn't sortable comes before the chosen one.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix typed times in `BTimepicker` and `BClockpicker` with the 12-hour format: `12:30 AM` was read as 12:30 PM, and `9:00 am` in lowercase as 9 PM. A time without AM or PM, such as `9:00`, is now always read as written; on the full hour it used to be PM. A narrow no-break space before AM or PM is accepted too.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix the hue slider of `BColorpicker` with `representation="square"` ignoring the keyboard and not telling screen readers its value.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix the keyboard steps of `BColorpicker`: the left and down arrow keys now move the transparency by 1% instead of 0.01%, and Page Down goes to the previous step for the hue and the transparency. The hue is no longer negative while dragging.
+- [#4493](https://github.com/buefy/buefy/pull/4493) Fix `Color` changing the saturation when `lightness` is set, and giving a wrong color or an error for numbers, separate channels and strings such as `0x336699`.
+
+### Others
+
+- [#4494](https://github.com/buefy/buefy/pull/4494) Cover the pickers, `BTabs`, `BTree`, `BTag` and the mobile sort menu of `BTable` with unit tests.
+
 ## [3.3.0](https://github.com/buefy/buefy/compare/v3.2.0...v3.3.0)
 
 ### Features
