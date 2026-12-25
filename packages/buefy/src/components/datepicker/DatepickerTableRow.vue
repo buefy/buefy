@@ -51,7 +51,14 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { findFocusableDate } from '../../utils/dateFocus'
 import type { DatepickerEvent, DateSelector, IDatepicker } from './types'
+
+const addDays = (date: Date, days: number) => {
+    const result = new Date(date.getTime())
+    result.setDate(date.getDate() + days)
+    return result
+}
 
 interface WeekNumber {
     week: number
@@ -176,9 +183,9 @@ export default defineComponent({
         },
         /*
          * Check that selected day is within earliest/latest params and
-         * is within this month
+         * is within the shown month
          */
-        selectableDate(day: Date) {
+        selectableDate(day: Date, shownMonth?: number) {
             const validity = []
 
             if (this.minDate) {
@@ -190,7 +197,7 @@ export default defineComponent({
             }
 
             if (this.nearbyMonthDays && !this.nearbySelectableMonthDays) {
-                validity.push(day.getMonth() === this.month)
+                validity.push(day.getMonth() === (shownMonth ?? this.month))
             }
 
             if (this.selectableDates) {
@@ -409,15 +416,14 @@ export default defineComponent({
         },
 
         changeFocus(day: Date, inc: number) {
-            const nextDay = new Date(day.getTime())
-            nextDay.setDate(day.getDate() + inc)
-            while (
-                (!this.minDate || nextDay > this.minDate) &&
-                (!this.maxDate || nextDay < this.maxDate) &&
-                !this.selectableDate(nextDay)
-            ) {
-                nextDay.setDate(nextDay.getDate() + Math.sign(inc))
-            }
+            const nextDay = findFocusableDate(day, inc, {
+                add: addDays,
+                // The picker shows the month of the day that gets the focus
+                isSelectable: (date) => this.selectableDate(date, date.getMonth()),
+                minDate: this.minDate,
+                maxDate: this.maxDate,
+            })
+            if (!nextDay) return
             this.setRangeHoverEndDate(nextDay)
             this.$emit('change-focus', nextDay)
         },

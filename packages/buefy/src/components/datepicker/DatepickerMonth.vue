@@ -41,8 +41,15 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { findFocusableDate } from '../../utils/dateFocus'
 import { isDefined } from '../../utils/helpers'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
+
+const addMonths = (date: Date, months: number) => {
+    const result = new Date(date.getTime())
+    result.setMonth(date.getMonth() + months)
+    return result
+}
 
 export default defineComponent({
     name: 'BDatepickerMonth',
@@ -183,7 +190,7 @@ export default defineComponent({
             this.$emit('update:modelValue', this.multipleSelectedDates)
         },
 
-        selectableDate(day: Date) {
+        selectableDate(day: Date, shownYear?: number) {
             const validity = []
 
             if (this.minDate) {
@@ -194,7 +201,7 @@ export default defineComponent({
                 validity.push(day <= this.maxDate)
             }
 
-            validity.push(day.getFullYear() === this.focused!.year)
+            validity.push(day.getFullYear() === (shownYear ?? this.focused!.year))
 
             if (this.selectableDates) {
                 if (typeof this.selectableDates === 'function') {
@@ -438,8 +445,14 @@ export default defineComponent({
         },
 
         changeFocus(month: Date, inc: number) {
-            const nextMonth = month
-            nextMonth.setMonth(month.getMonth() + inc)
+            const nextMonth = findFocusableDate(month, inc, {
+                add: addMonths,
+                // The picker shows the year of the month that gets the focus
+                isSelectable: (date) => this.selectableDate(date, date.getFullYear()),
+                minDate: this.minDate,
+                maxDate: this.maxDate,
+            })
+            if (!nextMonth) return
             this.$emit('change-focus', nextMonth)
         },
     },
