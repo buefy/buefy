@@ -399,7 +399,8 @@ export default defineComponent({
         },
     },
 
-    mounted() {
+    // not in mounted(), which doesn't run on a server
+    created() {
         if (this.defaultExpandAll) {
             this.internalExpandedKeys = this.collectAllKeys(this.data)
         }

@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
@@ -422,6 +424,49 @@ describe('BTree defaultExpandAll', () => {
         const items = wrapper.findAll('[role="treeitem"]')
         // Should include children from both Root A and Root B
         expect(items.length).toBeGreaterThan(2)
+    })
+
+    it('is expanded on a server and right after hydration, without events', async () => {
+        const logged = vi.fn()
+        vi.spyOn(console, 'warn').mockImplementation(logged)
+        vi.spyOn(console, 'error').mockImplementation(logged)
+        const emitted = vi.fn()
+        const props = {
+            data: [
+                { key: 1, label: 'A', nodes: [{ key: 2, label: 'B', nodes: [{ key: 3 }] }] },
+                { key: 4, label: 'C' },
+            ],
+            fields: { id: 'key', children: 'nodes' },
+            defaultExpandAll: true,
+            onExpand: emitted,
+            'onUpdate:expandedKeys': emitted,
+        }
+        const count = (html: string) => html.match(/role="treeitem"/g)!.length
+        const host = document.createElement('div')
+        host.innerHTML = await renderToString(createSSRApp(BTree, props))
+        expect(count(host.innerHTML)).toBe(4)
+
+        const app = createSSRApp(BTree, props)
+        app.mount(host)
+        expect(count(host.innerHTML)).toBe(4)
+        await nextTick()
+        expect(count(host.innerHTML)).toBe(4)
+        expect(emitted).not.toHaveBeenCalled()
+        expect(logged).not.toHaveBeenCalled()
+        app.unmount()
+        vi.restoreAllMocks()
+    })
+
+    it('keeps a collapsed node closed when the data changes', async () => {
+        const wrapper = mount(BTree, { props: { data: simpleData, defaultExpandAll: true } })
+        await wrapper.vm.$nextTick()
+        const count = () => wrapper.findAll('[role="treeitem"]').length
+        const before = count()
+        await wrapper.find('.b-tree-node-toggle').trigger('click')
+        const collapsed = count()
+        expect(collapsed).toBeLessThan(before)
+        await wrapper.setProps({ data: [...simpleData] })
+        expect(count()).toBe(collapsed)
     })
 })
 

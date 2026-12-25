@@ -63,7 +63,7 @@ export const templates: Record<string, string> = {
     BTimepicker: `<b-timepicker :model-value="date" inline />`,
     BToast: `<b-toast message="Saved" />`,
     BTooltip: `<b-tooltip label="Help" always>Text</b-tooltip>`,
-    BTree: `<b-tree :data="[{ id: 1, label: 'A', children: [{ id: 2, label: 'B' }] }]" />`,
+    BTree: `<div><b-tree :data="[{ id: 1, label: 'A', children: [{ id: 2, label: 'B' }] }]" /><b-tree :data="[{ id: 1, label: 'A', children: [{ id: 2, label: 'B' }] }]" default-expand-all /></div>`,
     BUpload: `<b-upload multiple drag-drop>Drop</b-upload>`,
 }
 
