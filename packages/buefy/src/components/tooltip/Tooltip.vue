@@ -376,9 +376,10 @@ export default defineComponent({
         },
         open() {
             this.dynamicPosition = this.computePosition()
+            // a repeated open (e.g. hover, then focus) replaces the pending one (#4404),
+            // and opening again cancels a delayed close
+            clearTimeout(this.timer)
             if (this.delay) {
-                // a repeated open (e.g. hover, then focus) replaces the pending one (#4404)
-                clearTimeout(this.timer)
                 this.timer = setTimeout(() => {
                     this.isActive = true
                     this.timer = undefined
@@ -388,16 +389,16 @@ export default defineComponent({
             }
         },
         close() {
-            if (typeof this.autoClose === 'boolean') {
-                if (this.autoClose && this.timer) clearTimeout(this.timer)
-                if (this.closeDelay) {
-                    this.timer = setTimeout(() => {
-                        this.isActive = !this.autoClose
-                        this.timer = undefined
-                    }, this.closeDelay)
-                } else {
-                    this.isActive = !this.autoClose
-                }
+            // `false` keeps it open, and an array lists other ways to close it
+            if (this.autoClose !== true) return
+            clearTimeout(this.timer)
+            if (this.closeDelay) {
+                this.timer = setTimeout(() => {
+                    this.isActive = false
+                    this.timer = undefined
+                }, this.closeDelay)
+            } else {
+                this.isActive = false
             }
         },
         /*
