@@ -7624,16 +7624,20 @@ isActive: boolean;
 isPaused: boolean;
 parentTop: Element | null;
 parentBottom: Element | null;
+noticeElement: Element | null;
+isReady: boolean;
 newContainer: string | null | undefined;
 timer: ReturnType<typeof setTimeout> | undefined;
 newDuration: number;
 }, {
+noticeAttrs(): Record<string, unknown>;
 correctParent(): Element;
 transition(): {
 enter: string;
 leave: string;
 };
 }, {
+getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
 shouldQueue(): boolean;
@@ -7726,8 +7730,10 @@ default: null;
 transitionName: TransitionName | null;
 elementClass: string;
 elementRole: string | null;
+isMounted: boolean;
 }, {
 isActive(): boolean;
+idPrefix(): string | number | undefined;
 }, {
 activate(oldIndex: number): void;
 deactivate(newIndex: number): void;
@@ -7794,6 +7800,7 @@ activeItem(): {
 type?: string | Record<string, boolean | undefined> | (string | Record<string, boolean | undefined> | null | undefined)[] | null | undefined;
 step?: number | string | undefined;
 clickable?: boolean | undefined;
+value?: string | null | undefined;
 visible: boolean;
 disabled?: boolean | undefined;
 isActive: boolean;
@@ -8115,8 +8122,10 @@ default: null;
 transitionName: TransitionName | null;
 elementClass: string;
 elementRole: string | null;
+isMounted: boolean;
 }, {
 isActive(): boolean;
+idPrefix(): string | number | undefined;
 }, {
 activate(oldIndex: number): void;
 deactivate(newIndex: number): void;
@@ -10422,16 +10431,20 @@ isActive: boolean;
 isPaused: boolean;
 parentTop: Element | null;
 parentBottom: Element | null;
+noticeElement: Element | null;
+isReady: boolean;
 newContainer: string | null | undefined;
 timer: ReturnType<typeof setTimeout> | undefined;
 newDuration: number;
 }, {
+noticeAttrs(): Record<string, unknown>;
 correctParent(): Element;
 transition(): {
 enter: string;
 leave: string;
 };
 }, {
+getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
 shouldQueue(): boolean;
@@ -13339,16 +13352,20 @@ isActive: boolean;
 isPaused: boolean;
 parentTop: Element | null;
 parentBottom: Element | null;
+noticeElement: Element | null;
+isReady: boolean;
 newContainer: string | null | undefined;
 timer: ReturnType<typeof setTimeout> | undefined;
 newDuration: number;
 }, {
+noticeAttrs(): Record<string, unknown>;
 correctParent(): Element;
 transition(): {
 enter: string;
 leave: string;
 };
 }, {
+getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
 shouldQueue(): boolean;
@@ -13507,10 +13524,12 @@ type ProviderParentMixinData<Flags extends FeatureFlags, Child extends InjectedC
 } : {});
 
 // @public (undocumented)
-type ProviderParentMixinMethods<Flags extends FeatureFlags, Child extends InjectedChild, HasItems extends boolean = Flags extends typeof Items | typeof Sorted ? true : false> = HasItems extends true ? {
+type ProviderParentMixinMethods<Flags extends FeatureFlags, Child extends InjectedChild, HasItems extends boolean = Flags extends typeof Items | typeof Sorted ? true : false, IsSorted extends boolean = Flags extends typeof Sorted ? true : false> = (HasItems extends true ? {
     _registerItem(item: Child): void;
     _unregisterItem(item: Child): void;
-} : {};
+} : {}) & (IsSorted extends true ? {
+    _sortItems(): void;
+} : {});
 
 // @public (undocumented)
 export const Radio: {
@@ -13658,16 +13677,20 @@ isActive: boolean;
 isPaused: boolean;
 parentTop: Element | null;
 parentBottom: Element | null;
+noticeElement: Element | null;
+isReady: boolean;
 newContainer: string | null | undefined;
 timer: ReturnType<typeof setTimeout> | undefined;
 newDuration: number;
 }, {
+noticeAttrs(): Record<string, unknown>;
 correctParent(): Element;
 transition(): {
 enter: string;
 leave: string;
 };
 }, {
+getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
 shouldQueue(): boolean;
@@ -13818,6 +13841,8 @@ interface TabbedChild extends InjectedChild {
     isActive: boolean;
     // (undocumented)
     label?: string;
+    // (undocumented)
+    value?: string | null;
     // (undocumented)
     visible: boolean;
 }
@@ -14014,16 +14039,20 @@ isActive: boolean;
 isPaused: boolean;
 parentTop: Element | null;
 parentBottom: Element | null;
+noticeElement: Element | null;
+isReady: boolean;
 newContainer: string | null | undefined;
 timer: ReturnType<typeof setTimeout> | undefined;
 newDuration: number;
 }, {
+noticeAttrs(): Record<string, unknown>;
 correctParent(): Element;
 transition(): {
 enter: string;
 leave: string;
 };
 }, {
+getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
 shouldQueue(): boolean;
