@@ -702,6 +702,17 @@ export default defineComponent({
         },
 
         /*
+         * Sort by default when a table without columns gets its first ones. This runs
+         * after the watcher of `data`, which may change at the same time.
+         */
+        'newColumns.length': {
+            handler() {
+                if (this.firstTimeSort) this.checkSort()
+            },
+            flush: 'post',
+        },
+
+        /*
          * When Pagination total change, update internal total
          * only if it's backend-paginated.
          */
