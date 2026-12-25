@@ -100,6 +100,20 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         expect(document.body.innerHTML).toBe('')
     })
 
+    it.each([
+        ['BModal', modal],
+        ['BDialog', dialog],
+        ['BSidebar', sidebar],
+    ])('leaves nothing behind when %s is removed while the page returns', async (_name, render) => {
+        await mountPage(() => (state.isOpen ? render() : h('p')))
+        await show(false)
+        state.isOpen = false
+        await show(true)
+        vi.runAllTimers()
+        expect(isLocked()).toBe(false)
+        expect(document.body.querySelector('.modal, .b-sidebar')).toBeNull()
+    })
+
     it('keeps a sidebar open after the click that opens its page', async () => {
         state.isOpen = false
         await mountPage(sidebar)
@@ -125,5 +139,15 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         expect(changed).toHaveBeenLastCalledWith(true)
         await show(false)
         expect(changed).toHaveBeenLastCalledWith(false)
+    })
+
+    it('keeps a dropdown closed when the click on it also hides the page', async () => {
+        const changed = vi.fn()
+        await mountPage(() => h(BDropdown, { onActiveChange: changed }))
+        void wrapper.get('.dropdown-trigger').trigger('click')
+        await show(false)
+        vi.runAllTimers()
+        await nextTick()
+        expect(changed).not.toHaveBeenCalled()
     })
 })

@@ -292,8 +292,9 @@ export default defineComponent({
         }
     },
     activated() {
-        // it also runs after the first mounted()
-        if (!this.$data._isDeactivated) return
+        // it also runs after the first mounted(), and after beforeUnmount() when a parent
+        // removes the component while the page returns
+        if (!this.$data._isDeactivated || isUnmounting(this)) return
         this.$data._isDeactivated = false
         if (this.isFixed) {
             document.body.appendChild(this.$el)

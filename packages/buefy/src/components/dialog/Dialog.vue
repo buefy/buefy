@@ -314,6 +314,7 @@ const Dialog = defineComponent({
         })
     },
     activated() {
+        if (isUnmounting(this)) return
         this.moveToContainer()
     },
     deactivated() {

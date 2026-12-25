@@ -311,8 +311,9 @@ const Modal = defineComponent({
         } else if (this.isActive) this.handleScroll()
     },
     activated() {
-        // it also runs after the first mounted()
-        if (!this.$data._isDeactivated) return
+        // it also runs after the first mounted(), and after beforeUnmount() when a parent
+        // removes the component while the page returns
+        if (!this.$data._isDeactivated || isUnmounting(this)) return
         this.$data._isDeactivated = false
         document.addEventListener('keyup', this.keyPress)
         this.handleScroll()
