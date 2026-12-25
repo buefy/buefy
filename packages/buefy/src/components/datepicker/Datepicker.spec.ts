@@ -215,6 +215,77 @@ describe('BDatepicker', () => {
         })
     })
 
+    describe('typed text with multiple dates', () => {
+        const june = (day: number) => new Date(2020, 5, day, 12)
+        const mountPicker = (props: object = {}) =>
+            mount(BDatepicker, {
+                props: {
+                    multiple: true,
+                    editable: true,
+                    locale: 'en-US',
+                    dateCreator: () => new Date(2026, 11, 24),
+                    ...props,
+                },
+            })
+        const type = async (text: string, props?: object) => {
+            const picker = mountPicker(props)
+            await picker.find('input').setValue(text)
+            return picker.emitted('update:modelValue')!.map(([value]) => value)
+        }
+
+        it.each([
+            ['6/7/2020', [june(7)]],
+            ['6/7/2020, 6/9/2020', [june(7), june(9)]],
+            ['6/7/2020,6/9/2020,', [june(7), june(9)]],
+            // not in the format of the locale
+            ['June 7, 2020', [new Date(2020, 5, 7)]],
+            ['abc', null],
+            ['', null],
+        ])('reads "%s" as a list', async (text, expected) => {
+            expect(await type(text)).toEqual([expected])
+        })
+
+        it('replaces the dates, because the text contains all of them', async () => {
+            const modelValue = [june(7), june(9)]
+            expect(await type('6/7/2020, 6/9/2020, 6/11/2020', { modelValue })).toEqual([
+                [june(7), june(9), june(11)],
+            ])
+        })
+
+        it('reads a list of months', async () => {
+            expect(await type('6/2020, 8/2020', { type: 'month' })).toEqual([
+                [new Date(2020, 5), new Date(2020, 7)],
+            ])
+        })
+
+        it.each([
+            ['a date', june(7), [june(7)]],
+            ['a list', [june(7), june(8), june(9)], [june(7), june(8), june(9)]],
+            ['an invalid list', [june(7), new Date(NaN)], null],
+        ])('accepts %s from a custom parser', async (_, parsed, expected) => {
+            expect(await type('June', { dateParser: () => parsed })).toEqual([expected])
+        })
+
+        it('shows the month of the date and can be clicked afterwards', async () => {
+            const picker = mountPicker({
+                'onUpdate:modelValue': (modelValue: Date[]) => picker.setProps({ modelValue }),
+            })
+            await picker.find('input').setValue('6/7/2020')
+            expect(picker.vm.focusedDateData).toEqual({ year: 2020, month: 5, day: 7 })
+
+            const cells = picker.findAll('a.datepicker-cell.is-selectable')
+            await cells.find((cell) => cell.text() === '9')!.trigger('click')
+            expect(picker.props('modelValue')).toEqual([june(7), new Date(2020, 5, 9)])
+        })
+
+        it('gets a list from the native picker', () => {
+            const picker = mountPicker()
+            picker.vm.onChangeNativePicker({ target: { value: '2020-06-07' } })
+            picker.vm.onChangeNativePicker({ target: { value: '' } })
+            expect(picker.emitted('update:modelValue')).toEqual([[[new Date(2020, 5, 7)]], [null]])
+        })
+    })
+
     describe('with invalid value from config config', () => {
         beforeEach(() => {
             setOptions(

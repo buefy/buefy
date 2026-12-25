@@ -389,7 +389,7 @@ describe('BDatepickerMonth', () => {
             ])
         })
 
-        it('should show a single date of multiple months, like after typing one', async () => {
+        it('should show a single date of multiple months', async () => {
             const picker = mountPicker({ multiple: true, modelValue: [new Date(2020, 1, 1)] })
             await picker.setProps({ modelValue: new Date(2020, 2, 1) })
             expect(months(picker)).toEqual(['March'])

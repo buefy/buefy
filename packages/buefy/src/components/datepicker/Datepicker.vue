@@ -248,7 +248,8 @@ const defaultDateFormatter: DateFormatter = (date, vm) => {
     return !vm.multiple ? dates.join(' - ') : dates.join(', ')
 }
 
-const defaultDateParser: DateParser = (date, vm) => {
+/** Reads a date in the format of the locale. */
+const parseLocaleDate: DateParser = (date, vm) => {
     if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
         const formatRegex = (vm.isTypeMonth ? vm.dtfMonth : vm.dtf)
             .formatToParts(new Date(2000, 11, 25))
@@ -275,6 +276,15 @@ const defaultDateParser: DateParser = (date, vm) => {
             }
         }
     }
+    return null
+}
+
+const defaultDateParser = (date: string, vm: IDatepicker): Date | Date[] | null => {
+    // the default formatter puts commas between multiple dates
+    const dates = (vm.multiple ? date.split(',') : [date])
+        .map((text) => parseLocaleDate(text, vm))
+        .filter((date): date is Date => date !== null)
+    if (dates.length) return vm.multiple ? dates : dates[0]
     // Fallback if formatToParts is not supported or if we were not able to parse a valid date
     if (!vm.isTypeMonth) return new Date(Date.parse(date))
     if (date) {
@@ -378,7 +388,7 @@ export default defineComponent({
                 if (typeof config.defaultDateParser === 'function') {
                     return config.defaultDateParser(date)
                 } else {
-                    return defaultDateParser(date, vm)
+                    return defaultDateParser(date, vm) as Date | null
                 }
             },
         },
@@ -688,12 +698,11 @@ export default defineComponent({
                 date &&
                 (!isNaN(date.valueOf()) ||
                     (Array.isArray(date) &&
-                        date.length === 2 &&
-                        !isNaN(date[0]) &&
-                        !isNaN(date[1])))
+                        (this.multiple ? date.length > 0 : date.length === 2) &&
+                        date.every((d) => !isNaN(d))))
             ) {
                 if (this.range && Array.isArray(date)) this.focusOnRange(date)
-                this.computedValue = date
+                this.setEnteredValue(date)
             } else {
                 // Force refresh input value when not valid date
                 this.computedValue = null
@@ -801,11 +810,25 @@ export default defineComponent({
                 const year = parseInt(s[0], 10)
                 const month = parseInt(s[1], 10) - 1
                 const day = this.isTypeMonth ? 1 : parseInt(s[2], 10)
-                this.computedValue = new Date(year, month, day)
+                this.setEnteredValue(new Date(year, month, day))
             } else {
                 this.computedValue = null
             }
         },
+
+        /*
+         * Sets a typed value, or one of the native input. It replaces all of multiple dates.
+         */
+        setEnteredValue(value: Date | Date[]) {
+            if (this.multiple) {
+                const dates = Array.isArray(value) ? value : [value]
+                this.focusedDateData = toFocusedDate(dates[dates.length - 1])
+                this.computedValue = dates
+            } else {
+                this.computedValue = value
+            }
+        },
+
         updateInternalState(value: Date | Date[] | null | undefined) {
             if (this.dateSelected === value) return
             const isArray = Array.isArray(value)
