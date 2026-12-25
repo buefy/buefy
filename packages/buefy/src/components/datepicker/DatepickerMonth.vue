@@ -210,7 +210,9 @@ export default defineComponent({
             const validity = []
 
             if (this.minDate) {
-                validity.push(day >= this.minDate)
+                // months start on their first day, which can be before `minDate`
+                const { minDate } = this
+                validity.push(day >= new Date(minDate.getFullYear(), minDate.getMonth()))
             }
 
             if (this.maxDate) {
