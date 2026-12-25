@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.3.2
+version: 3.3.3
 ---
 
 # Buefy 3
@@ -1847,7 +1847,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | click | `row: Object` | Triggers when a row is clicked |
 | dblclick | `row: Object` | Triggers when a row is double clicked |
 | cellclick | `row: Object`, `column: Vue Object`, `rowIndex: Number`, `columnIndex: Number`, | Triggers when a cell is clicked |
-| sort | `field: String`, `order: String` | Triggers when a sortable column is clicked |
+| sort | `field: String`, `order: String` | Triggers when a column is sorted, with the mouse or the keyboard |
 | sorting-priority-removed | `field: String` | Triggers when a multiselect sortable column remove button has been clicked |
 | select | `row: Object`, `oldRow: Object` | Triggers when a row is selected |
 | check | `checkedList: Array`, `row: Object` | Triggers when the checkbox in a row is clicked and/or when the header checkbox is clicked |

@@ -26,6 +26,7 @@ export default withVueTs(
         'CHANGELOG.md',
         '**/temp-dts/**',
         'packages/buefy/build/**',
+        'packages/buefy/test-package/**',
         'packages/buefy/rollup.config.mjs',
         'packages/buefy/vitest.config.mts',
         'packages/docs/vitest.config.mts',
