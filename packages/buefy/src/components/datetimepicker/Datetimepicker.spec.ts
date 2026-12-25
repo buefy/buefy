@@ -176,14 +176,18 @@ describe('Datetimepicker', () => {
             )
         })
 
-        it.each(['07/06/2020, 21:', '07/06/2020, 25:30', '07/13/2020', '7.6.2020'])(
-            'is cleared for "%s" instead of swapping day and month',
-            async (text) => {
-                expect(await type(text, { locale: 'en-GB' })).toBe(null)
-            },
-        )
+        it.each([
+            '07/06/2020, 21:',
+            '07/06/2020, 25:30',
+            '07/13/2020',
+            '7.6.2020',
+            '7/6',
+            '0/6/2020',
+        ])('is cleared for "%s" instead of swapping day and month', async (text) => {
+            expect(await type(text, { locale: 'en-GB' })).toBe(null)
+        })
 
-        it.each(['7 June 2020 21:30', '2020-06-07 21:30'])(
+        it.each(['7 June 2020 21:30', '2020-06-07 21:30', '7 Jun 20, 21:30', '21:30 7 June 2020'])(
             'can have another unambiguous format, such as "%s"',
             async (text) => {
                 expect(await type(text, { locale: 'en-GB' })).toEqual(new Date(2020, 5, 7, 21, 30))

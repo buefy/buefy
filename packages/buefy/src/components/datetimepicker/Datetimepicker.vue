@@ -435,8 +435,10 @@ export default defineComponent({
                         datetimeGroups.year &&
                         datetimeGroups.year.length === 4 &&
                         datetimeGroups.month &&
+                        +datetimeGroups.month >= 1 &&
                         +datetimeGroups.month <= 12 &&
                         datetimeGroups.day &&
+                        +datetimeGroups.day >= 1 &&
                         +datetimeGroups.day <= 31 &&
                         +(datetimeGroups.hour ?? 0) < 24 &&
                         +(datetimeGroups.minute ?? 0) <= 59
@@ -464,7 +466,7 @@ export default defineComponent({
                     const position = (type: string) => parts.findIndex((part) => part.type === type)
                     if (
                         position('day') < position('month') &&
-                        /^\s*\d{1,2}\D+\d{1,2}\D+\d/.test(date)
+                        /^\s*\d{1,2}[^\d\p{L}:]+\d{1,2}(?!\d)/u.test(date)
                     ) {
                         return null
                     }
