@@ -71,12 +71,17 @@
 - [#4613](https://github.com/buefy/buefy/pull/4613) Fix the links of the docs site doing nothing in tabs that were opened before an update of the site.
 - [#4666](https://github.com/buefy/buefy/pull/4666) Remove leftovers of Vue 2 from the component docs, and correct which element gets native listeners.
 - [#4667](https://github.com/buefy/buefy/pull/4667) Update the docs of the extensions for Vue 3: the page about breakpoints now shows a small composable, and the one about validation uses VeeValidate 4.
+- [#4684](https://github.com/buefy/buefy/pull/4684) Add a page about changing the look of Buefy, with an example and the ready-made looks of `@buefy/themes`.
+- [#4694](https://github.com/buefy/buefy/pull/4694) Correct the Sass instructions: install `sass@1`, because Vite 8 doesn't accept Sass 2 yet, and use 1.79.0 or later. Correct variables, default values and examples on the CSS Variables page.
+- [#4701](https://github.com/buefy/buefy/pull/4701) Correct the Typography page. The theme generator starts from Bulma's current values and sets a readable text color for each color.
+- [#4683](https://github.com/buefy/buefy/pull/4683) Link to the migration guide from the home page.
 
 ### Chores & Dependency Updates
 
 - [#4513](https://github.com/buefy/buefy/issues/4513) Test the packed package in small Vite, webpack, Node and TypeScript apps.
 - [#4514](https://github.com/buefy/buefy/issues/4514), [#4547](https://github.com/buefy/buefy/issues/4547) Render every component on a server, and hydrate it in a browser.
 - [#4078](https://github.com/buefy/buefy/issues/4078), [#4520](https://github.com/buefy/buefy/issues/4520) Test components in a real browser, and check them for accessibility problems with axe.
+- [#4678](https://github.com/buefy/buefy/pull/4678), [#4682](https://github.com/buefy/buefy/pull/4682) Add a standard for code comments, and start to apply it.
 
 ## [3.3.3](https://github.com/buefy/buefy/compare/v3.3.2...v3.3.3)
 
