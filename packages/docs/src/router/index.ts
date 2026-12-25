@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router } from 'vue-router'
-import { afterEachGlobal } from './guards'
+import { afterEachGlobal, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
 
@@ -294,6 +294,7 @@ export function createDocsRouter(vueApp: App) {
     })
 
     router.afterEach(afterEachGlobal.bind(null, vueApp))
+    router.onError(onErrorGlobal)
 
     return router
 }
