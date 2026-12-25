@@ -74,10 +74,11 @@ jobs:
                   node-version: 24
                   cache: npm
 
-            # changes package.json in this job only
+            # Changes package.json in this job only. Without --prefer-offline, which
+            # would take the list of versions from the npm cache, however old it is.
             - name: Install the latest Vue 3
               run: |
-                  npm install --save-dev --save-exact --prefer-offline vue@3
+                  npm install --save-dev --save-exact vue@3
                   pinned=$(git show HEAD:package.json | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).devDependencies.vue")
                   installed=$(node -p "require('vue/package.json').version")
                   echo "Vue $installed (package.json pins $pinned)"
