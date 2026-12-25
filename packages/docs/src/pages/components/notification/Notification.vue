@@ -34,8 +34,14 @@
         </Example>
 
         <Example :component="ExCompositionApi" :code="ExCompositionApiCode" title="Composition API">
-            When using the Composition API, you can access the current Notification instance with
-            <code>useNotification()</code>:
+            <p>
+                When using the Composition API, you can access the current Notification instance
+                with <code>useNotification()</code>.
+            </p>
+            <p>
+                Call <code>open()</code> in the browser, for example in <code>onMounted()</code> or
+                in an event handler, because it throws an error on a server.
+            </p>
         </Example>
 
         <ApiView :data="api" />

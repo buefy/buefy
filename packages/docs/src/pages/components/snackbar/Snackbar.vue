@@ -13,8 +13,14 @@
         <Example title="From inside Vue instance" :component="ExSimple" :code="ExSimpleCode" />
 
         <Example :component="ExCompositionApi" :code="ExCompositionApiCode" title="Composition API">
-            When using the Composition API, you can access the current Snackbar instance with
-            <code>useSnackbar()</code>:
+            <p>
+                When using the Composition API, you can access the current Snackbar instance with
+                <code>useSnackbar()</code>.
+            </p>
+            <p>
+                Call <code>open()</code> in the browser, for example in <code>onMounted()</code> or
+                in an event handler, because it throws an error on a server.
+            </p>
         </Example>
 
         <ApiView :data="api" />

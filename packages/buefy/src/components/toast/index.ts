@@ -7,6 +7,7 @@ import type { ToastProps } from './Toast.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
+import { assertBrowser } from '../../utils/ssr'
 
 export type ToastOpenParams = Omit<ToastProps, 'message'> & {
     // programmatically opened toast can have VNode(s) as the message
@@ -36,6 +37,7 @@ class ToastProgrammatic {
     }
 
     open(params: string | ToastOpenParams) {
+        assertBrowser('toast.open()')
         if (typeof params === 'string') {
             params = {
                 message: params,

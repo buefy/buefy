@@ -7,6 +7,7 @@ import type { SnackbarProps } from './Snackbar.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
+import { assertBrowser } from '../../utils/ssr'
 
 export type SnackbarOpenParams = Omit<SnackbarProps, 'message'> & {
     // programmatically opened snackbar can have VNode(s) as the message
@@ -36,6 +37,7 @@ class SnackbarProgrammatic {
     }
 
     open(params: SnackbarOpenParams | string) {
+        assertBrowser('snackbar.open()')
         if (typeof params === 'string') {
             params = {
                 message: params,
