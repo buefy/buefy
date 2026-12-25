@@ -22,9 +22,9 @@
             <div class="content">
                 <p>
                     Buefy 0.9 only runs on Vue 2, and Buefy 3 only on Vue 3, so you have to upgrade
-                    both at the same time. Buefy isn't tested with <code>@vue/compat</code>, the
-                    migration build of Vue. You can make the switch smaller while you are still on
-                    Vue 2:
+                    both at the same time. Buefy 3 has some fixes for <code>@vue/compat</code>, the
+                    migration build of Vue, but not every component is tested with it. You can make
+                    the switch smaller while you are still on Vue 2:
                 </p>
                 <ol>
                     <li>Update to the last release for Vue 2:</li>
