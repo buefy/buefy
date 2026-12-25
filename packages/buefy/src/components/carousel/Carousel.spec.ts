@@ -94,9 +94,13 @@ describe('BCarousel', () => {
         it('focuses the other arrow when v-model hides the focused one', async () => {
             const carousel = mountCarousel()
             carousel.get<HTMLElement>('[aria-label="Next"]').element.focus()
+            const previous = carousel.get<HTMLElement>('[aria-label="Previous"]').element
+            const focus = vi.spyOn(previous, 'focus')
             await carousel.setProps({ modelValue: 2 })
             await flushPromises()
-            expect(document.activeElement).toBe(carousel.get('[aria-label="Previous"]').element)
+            expect(document.activeElement).toBe(previous)
+            // must not scroll back to the carousel
+            expect(focus).toHaveBeenCalledWith({ preventScroll: true })
             carousel.unmount()
         })
 

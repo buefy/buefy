@@ -12,5 +12,6 @@ export async function keepArrowFocus(arrows: HTMLElement | undefined) {
     await nextTick()
     if (arrow.style.display !== 'none') return
     const other = arrow.nextElementSibling ?? arrow.previousElementSibling
-    ;(other as HTMLElement | null)?.focus()
+    // the user may be reading another part of the page
+    ;(other as HTMLElement | null)?.focus({ preventScroll: true })
 }
