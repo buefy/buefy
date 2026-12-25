@@ -102,20 +102,21 @@ If you want to customize the icons or the theme, refer to the [customization sec
 ```html
 <!-- Buefy CSS -->
 <link rel="stylesheet" href="https://unpkg.com/buefy/dist/css/buefy.min.css" />
-
-<!-- Buefy JavaScript -->
-<script src="https://unpkg.com/buefy/dist/buefy.min.js"></script>
 ```
 
-**Currently, including `buefy` via `<script>` is not working.**
-Please see the issue [#221](https://github.com/ntohq/buefy-next/issues/221).
-
-As a temporary workaround, add the following snippet before initializing Buefy:
+The script needs Vue, and creates the global `Buefy`:
 
 ```html
+<div id="app">
+    <b-button label="Hello"></b-button>
+</div>
+
+<script src="https://unpkg.com/vue@3"></script>
+<script src="https://unpkg.com/buefy/dist/buefy.min.js"></script>
 <script>
-    // we need this tweak because Buefy is not built for browsers
-    window.process = { env: { NODE_ENV: 'production' } }
+    const app = Vue.createApp({})
+    app.use(Buefy.default)
+    app.mount('#app')
 </script>
 ```
 
