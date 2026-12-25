@@ -1,6 +1,6 @@
 # Buefy Changelog
 
-## [3.4.0-rc.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.0)
+## [3.4.0-rc.1](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.1)
 
 ### Features
 
@@ -48,11 +48,15 @@
 - [#4587](https://github.com/buefy/buefy/issues/4587) Fix `BTree` ignoring `filter`. Clicking a node without children no longer emits `expand` and `update:expanded-keys`.
 - [#4591](https://github.com/buefy/buefy/issues/4591) Fix `BColorpicker` leaving out the transparency in its button, ignoring `color-parser` for later values, and not rendering its `header` slot. An object without `alpha` is now opaque, also in `Color.parse()`. Snapshots may change.
 - [#4593](https://github.com/buefy/buefy/issues/4593) Fix `BMenuItem` staying active when an item in another submenu is clicked.
+- [#4615](https://github.com/buefy/buefy/issues/4615) Fix a closed `BDropdown`, or a closed date, time or color picker, with `append-to-body` blocking clicks at the top of the page.
+- [#4622](https://github.com/buefy/buefy/pull/4622) Fix `BDropdown` with `append-to-body-copy-parent` opening away from its trigger when the parent is centered or has padding or margins, and blocking the top of the page. If your app corrected the position with its own CSS, remove that.
+- [#4623](https://github.com/buefy/buefy/pull/4623) Fix the type of `$buefy.config`, which was `any`, or an error with `skipLibCheck: false`. TypeScript can now report mistakes in calls on it.
 
 ### Chores & Dependency Updates (docs)
 
 - [#4522](https://github.com/buefy/buefy/issues/4522) Explain how to move from `@ntohq/buefy-next` in the migration guide.
 - [#4544](https://github.com/buefy/buefy/pull/4544) Replace the outdated warning about script tags in the README with a working example.
+- [#4613](https://github.com/buefy/buefy/pull/4613) Fix the links of the docs site doing nothing in tabs that were opened before an update of the site.
 
 ### Chores & Dependency Updates
 
