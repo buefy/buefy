@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
-import { createSSRApp, h, nextTick } from 'vue'
+import { createSSRApp, h, nextTick, render } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import Color from '@utils/color'
 import BColorpickerHSLRepresentationTriangle from '@components/colorpicker/ColorpickerHSLRepresentationTriangle.vue'
@@ -55,6 +55,15 @@ describe('BColorpickerHSLRepresentationTriangle', () => {
         app.unmount()
         warn.mockRestore()
         error.mockRestore()
+    })
+
+    // a custom element has no app either
+    it('renders without an app', () => {
+        const host = document.createElement('div')
+        const value = { hue: 90, saturation: 0.5, lightness: 0.5 }
+        render(h(BColorpickerHSLRepresentationTriangle, { value }), host)
+        expect(host.querySelector('svg')).not.toBeNull()
+        render(null, host)
     })
 
     describe('interaction', () => {

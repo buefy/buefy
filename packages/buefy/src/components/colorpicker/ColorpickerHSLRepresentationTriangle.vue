@@ -92,7 +92,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import type { App, PropType } from 'vue'
+import type { PropType } from 'vue'
 
 import Color from '../../utils/color'
 import type { Hsl } from '../../utils/color'
@@ -104,7 +104,8 @@ const sin30 = 0.5
 let id = 0
 
 // The number of triangles created in each app. Starts again for each request on a server.
-const createdIn = new WeakMap<App, number>()
+// The keys are app contexts, because the app itself is null in a custom element.
+const createdIn = new WeakMap<object, number>()
 
 export default defineComponent({
     name: 'BColorpickerHSLRepresentationTriangle',
@@ -420,9 +421,9 @@ export default defineComponent({
         },
     },
     created() {
-        const { app } = this.$.appContext
-        this.order = createdIn.get(app) ?? 0
-        createdIn.set(app, this.order + 1)
+        const { appContext } = this.$
+        this.order = createdIn.get(appContext) ?? 0
+        createdIn.set(appContext, this.order + 1)
     },
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
