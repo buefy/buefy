@@ -90,7 +90,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import FormElementMixin from '../../utils/FormElementMixin'
-import { findDayPeriod, literalToPattern, toHour24 } from '../../utils/dayPeriod'
+import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
@@ -442,8 +442,16 @@ export default defineComponent({
             } else {
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                     const parts = this.dtf.formatToParts(new Date())
+                    const hasDayPeriod = parts.some((part) => part.type === 'dayPeriod')
+                    // "am 7.6.2020" is German for "on 7.6.2020"
+                    const start = date.match(/^\P{Nd}*/u)![0]
+                    const typed = hasDayPeriod
+                        ? { dayPeriod: null, rest: date }
+                        : takeDayPeriod(date.slice(start.length), this.locale)
+                    const text = typed.dayPeriod ? start + typed.rest : date
                     // the seconds and the time can be left out
-                    const patterns = [toPattern(parts), toDatePattern(parts)]
+                    const patterns = [toPattern(parts)]
+                    if (!typed.dayPeriod) patterns.push(toDatePattern(parts))
                     // Date.parse knows these time zones
                     if (this.enableSeconds() && !/(?:\d\s*Z|GMT|UTC|[ECMP][SD]T)\b/i.test(date)) {
                         const format = new Intl.DateTimeFormat(this.locale, {
@@ -452,8 +460,8 @@ export default defineComponent({
                         } as Intl.DateTimeFormatOptions)
                         patterns.push(`^\\s*${toPattern(format.formatToParts(new Date()))}\\s*$`)
                     }
-                    const pattern = patterns.find((pattern) => date.match(pattern))
-                    const datetimeGroups = pattern ? matchWithGroups(pattern, date) : {}
+                    const pattern = patterns.find((pattern) => text.match(pattern))
+                    const datetimeGroups = pattern ? matchWithGroups(pattern, text) : {}
 
                     // We do a simple validation for the group.
                     // If it is not valid, it may fall back to Date.parse below
@@ -470,13 +478,13 @@ export default defineComponent({
                         +(datetimeGroups.minute ?? 0) <= 59
                     ) {
                         const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
-                        const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
+                        const dayPeriod = hasDayPeriod
                             ? findDayPeriod(
                                   date,
                                   timepicker?.amString ?? AM,
                                   timepicker?.pmString ?? PM,
                               )
-                            : null
+                            : typed.dayPeriod
                         const d = new Date(
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
