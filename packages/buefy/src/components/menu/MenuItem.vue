@@ -33,7 +33,7 @@ import config from '../../utils/config'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import BMenu from './Menu.vue'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
-import type { MenuItemContainer } from './MenuItemContainerMixin'
+import type { IMenuItem, MenuItemContainer } from './MenuItemContainerMixin'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 type MenuInstance = InstanceType<typeof BMenu>
@@ -117,8 +117,30 @@ export default defineComponent({
             this.newExpanded = this.$props.expanded || !this.newExpanded
             this.$emit('update:expanded', this.newExpanded)
             if (menu && menu.activable) {
+                this.deactivateOthers()
                 this.newActive = true
                 this.$emit('update:modelValue', this.newActive)
+            }
+        },
+        /*
+         * Deactivates the items of the other submenus, which `reset` leaves
+         * alone. The items that contain this one keep their state.
+         */
+        deactivateOthers() {
+            const deactivate = (items: IMenuItem[], except: MenuItemContainer) => {
+                items.forEach((item) => {
+                    if (item === except) return
+                    deactivate(item.menuItems, except)
+                    if (!item.newActive) return
+                    item.newActive = false
+                    item.$emit('update:modelValue', false)
+                })
+            }
+            let child = this.parent as MenuItemContainer
+            while (child && !child.$data._isMenu) {
+                const container = child.parent as MenuItemContainer
+                if (container) deactivate(container.menuItems, child)
+                child = container
             }
         },
         reset(parent: MenuItemContainer | null, menu: MenuInstance | null) {
