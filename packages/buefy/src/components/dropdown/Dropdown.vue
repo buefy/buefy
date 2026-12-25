@@ -295,6 +295,8 @@ export default defineComponent({
             // Unmounted in the same flush that rendered it, Vue runs mounted() after
             // beforeUnmount(); creating _bodyEl then would leak it into the body
             if (this.$data._isUnmounting) return
+            // a prop that changes in that flush runs both mounted() and the watcher
+            if (this.$data._bodyEl) return
             this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdownMenu as Element)
             this.updateAppendToBody()
         },
