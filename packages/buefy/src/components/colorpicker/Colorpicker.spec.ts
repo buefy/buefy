@@ -1,8 +1,10 @@
+import { h } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BColorpicker from '@components/colorpicker/Colorpicker.vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
+import BField from '@components/field/Field.vue'
 import Palette from './ColorpickerHSLRepresentationTriangle.vue'
 import Color from '../../utils/color'
 import { isMobile } from '@utils/helpers'
@@ -56,6 +58,8 @@ describe('BColorpicker', () => {
             return wrapper
         }
         const isOpen = () => wrapper.findComponent(BDropdown).vm.isActive
+        // it opens after the click that may follow the focus
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 5))
 
         afterEach(() => {
             wrapper?.unmount()
@@ -65,25 +69,48 @@ describe('BColorpicker', () => {
         it('opens when the default trigger button gets keyboard focus', async () => {
             render()
             await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wait()
             expect(isOpen()).toBe(true)
             expect(wrapper.emitted('active-change')).toEqual([[true]])
+        })
+
+        it('stays open when a label focuses the trigger and clicks it', async () => {
+            render()
+            const button = wrapper.find<HTMLButtonElement>('.dropdown-trigger button')
+            button.element.focus()
+            button.element.click()
+            await wait()
+            expect(isOpen()).toBe(true)
+            expect(wrapper.emitted('active-change')).toEqual([[true]])
+        })
+
+        it('does not open on focus once it is disabled', async () => {
+            render()
+            const button = wrapper.find('.dropdown-trigger button')
+            button.trigger('focus')
+            await wrapper.setProps({ disabled: true })
+            await wait()
+            expect(wrapper.emitted('active-change')).toBeUndefined()
         })
 
         it('does not open on focus without open-on-focus', async () => {
             render({ openOnFocus: false })
             await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wait()
             expect(isOpen()).toBe(false)
         })
 
         it('opens when an element of the trigger slot gets focus', async () => {
             render({}, { trigger: '<a class="my-trigger" tabindex="0">Pick</a>' })
             await wrapper.find('.my-trigger').trigger('focus')
+            await wait()
             expect(isOpen()).toBe(true)
         })
 
         it('does not open when disabled', async () => {
             render({ disabled: true }, { trigger: '<a class="my-trigger" tabindex="0">Pick</a>' })
             await wrapper.find('.my-trigger').trigger('focus')
+            await wait()
             expect(isOpen()).toBe(false)
         })
 
@@ -113,6 +140,7 @@ describe('BColorpicker', () => {
             await button.trigger('mousedown')
             vi.runAllTimers()
             await button.trigger('focus')
+            vi.runAllTimers()
             expect(isOpen()).toBe(true)
         })
 
@@ -124,6 +152,7 @@ describe('BColorpicker', () => {
             wrapper.vm.togglePicker(false)
             await wrapper.vm.$nextTick()
             await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wait()
             expect(isOpen()).toBe(true)
         })
 
@@ -142,6 +171,7 @@ describe('BColorpicker', () => {
             wrapper.vm.togglePicker(false)
             await wrapper.vm.$nextTick()
             await rgbInput.trigger('focus')
+            await wait()
             expect(isOpen()).toBe(false)
         })
     })
@@ -256,6 +286,141 @@ describe('BColorpicker', () => {
             const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff' } })
             await wrapper.setProps({ modelValue: 'no color' })
             expect(wrapper.get('.color-name').text()).toBe(text({ modelValue: 'no color' }))
+        })
+    })
+
+    describe('mobile-native on a mobile device', () => {
+        const render = (props: object = {}, options: object = {}) => {
+            vi.spyOn(isMobile, 'any').mockReturnValue(true)
+            return mount(BColorpicker, {
+                props: { modelValue: '#ff0000', mobileNative: true, ...props },
+                ...options,
+            })
+        }
+
+        afterEach(() => {
+            vi.restoreAllMocks()
+        })
+
+        it('should show the native picker with the value', async () => {
+            const wrapper = render()
+            const input = wrapper.get<HTMLInputElement>('input[type="color"]')
+            expect(input.element.value).toBe('#ff0000')
+            await wrapper.setProps({ modelValue: { red: 0, green: 0, blue: 255 } })
+            expect(input.element.value).toBe('#0000ff')
+        })
+
+        it('should emit a color, and keep the transparency', async () => {
+            const wrapper = render({ modelValue: '#ff000080', alpha: true })
+            const input = wrapper.get('input')
+            expect(input.element.value).toBe('#ff0000')
+            await input.setValue('#00ff00')
+            const [[color]] = wrapper.emitted<[Color]>('update:modelValue')!
+            expect(Color.isColor(color)).toBe(true)
+            expect(color.toString('hexa')).toBe('#00ff0080')
+        })
+
+        it('should emit a visible color when there was no value', async () => {
+            const wrapper = render({ modelValue: undefined })
+            await wrapper.get('input').setValue('#00ff00')
+            const [[color]] = wrapper.emitted<[Color]>('update:modelValue')!
+            expect(color.toString('hexa')).toBe('#00ff00ff')
+        })
+
+        it('should emit focus and blur', async () => {
+            const wrapper = render()
+            await wrapper.get('input').trigger('focus')
+            await wrapper.get('input').trigger('blur')
+            expect(wrapper.emitted('focus')).toHaveLength(1)
+            expect(wrapper.emitted('blur')).toHaveLength(1)
+        })
+
+        it('should disable the input', async () => {
+            const wrapper = render({ disabled: true })
+            expect(wrapper.get('input').element.disabled).toBe(true)
+        })
+
+        it('should pass attributes to the input, which stays a color input', () => {
+            const attrs = {
+                class: 'mine',
+                'aria-label': 'Color',
+                name: 'color',
+                type: 'text',
+                autocomplete: 'on',
+            }
+            const wrapper = render({}, { attrs })
+            expect(wrapper.classes()).toContain('mine')
+            expect(wrapper.get('input').classes()).not.toContain('mine')
+            expect(wrapper.get('input').attributes()).toMatchObject({
+                'aria-label': 'Color',
+                name: 'color',
+                type: 'color',
+                autocomplete: 'on',
+            })
+        })
+
+        it('should show the usual picker when it is inline', () => {
+            const wrapper = render({ inline: true })
+            expect(wrapper.find('input[type="color"]').exists()).toBe(false)
+            expect(wrapper.findComponent(BDropdown).exists()).toBe(true)
+        })
+    })
+
+    describe('attributes', () => {
+        const attrs = { class: 'mine', style: 'margin: 1px;', id: 'color' }
+
+        it('should set class, style and id on the root, and others on the button', async () => {
+            const onClick = vi.fn()
+            const wrapper = mount(BColorpicker, {
+                attrs: { ...attrs, 'aria-label': 'Color', value: 'x', onClick },
+            })
+            expect(wrapper.classes()).toEqual(expect.arrayContaining(['colorpicker', 'mine']))
+            expect(wrapper.attributes()).toMatchObject({ style: attrs.style, id: attrs.id })
+            expect(wrapper.attributes()).not.toHaveProperty('aria-label')
+
+            const button = wrapper.get('.dropdown-trigger button')
+            expect(button.attributes('aria-label')).toBe('Color')
+            expect(button.attributes()).not.toHaveProperty('id')
+            expect(button.attributes()).not.toHaveProperty('value')
+            expect(button.classes()).not.toContain('mine')
+            await button.trigger('click')
+            expect(onClick).toHaveBeenCalledTimes(1)
+        })
+
+        it('should set all of them on the button without compat-fallthrough', () => {
+            const wrapper = mount(BColorpicker, { attrs, props: { compatFallthrough: false } })
+            expect(wrapper.classes()).not.toContain('mine')
+            expect(wrapper.attributes()).not.toHaveProperty('id')
+            const button = wrapper.get('.dropdown-trigger button')
+            expect(button.classes()).toContain('mine')
+            expect(button.attributes('id')).toBe('color')
+            expect(button.attributes('style')).toContain('margin: 1px')
+            // the color of the button stays
+            expect(button.attributes('style')).toContain('background-color')
+        })
+
+        it.each([true, false])(
+            'should follow changes (compat-fallthrough: %s)',
+            async (compatFallthrough) => {
+                const wrapper = mount(BColorpicker, {
+                    props: { compatFallthrough },
+                    attrs: { title: 'first' },
+                })
+                await wrapper.setProps({ title: 'second' } as object)
+                expect(wrapper.get('button').attributes('title')).toBe('second')
+            },
+        )
+
+        it.each([
+            ['the button', {}, {}, 'BUTTON'],
+            ['the root when inline', { inline: true }, {}, 'DIV'],
+            ['the root with a trigger slot', {}, { trigger: () => 'Pick' }, 'DIV'],
+        ])('should set the id of a field label on %s', (_, props, slots, tag) => {
+            const wrapper = mount(BField, {
+                props: { label: 'Color', labelFor: 'color' },
+                slots: { default: () => h(BColorpicker, { id: 'color', ...props }, slots) },
+            })
+            expect(wrapper.findAll('#color').map((el) => el.element.tagName)).toEqual([tag])
         })
     })
 

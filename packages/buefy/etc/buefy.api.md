@@ -2059,7 +2059,12 @@ const __VLS_Colorpicker: DefineComponent<{
     color: any;
     isPointerFocus: boolean;
     pointerFocusTimer: ReturnType<typeof setTimeout> | undefined;
+    openOnFocusTimer: ReturnType<typeof setTimeout> | undefined;
+    _elementRef: string;
 }, {
+    inputAttrs(): {
+        [x: string]: unknown;
+    };
     computedValue: {
         set(value: string | Rgb): void;
         get(): any;
@@ -2076,8 +2081,10 @@ const __VLS_Colorpicker: DefineComponent<{
     isMobile(): boolean | RegExpMatchArray | null;
     ariaRole(): "dialog" | undefined;
 }, {
+    hasFallthroughInput(): boolean;
     parseColor(color: string | Rgb | Color): Color;
     updateColor(value: Color): void;
+    updateNativeColor(value: string | number | undefined): void;
     updateAlpha(alpha: number): void;
     updateRGB(): void;
     formatValue(value: Color): string | null;
@@ -2085,8 +2092,37 @@ const __VLS_Colorpicker: DefineComponent<{
     isTriggerEvent(event: Event): boolean;
     onTriggerMousedown(event: Event): void;
     onTriggerFocus(event: Event): void;
+    cancelOpenOnFocus(): void;
     onActiveChange(value: boolean): void;
 }, DefineComponent<{
+    compatFallthrough: {
+        type: BooleanConstructor;
+        default: () => boolean;
+    };
+}, unknown, unknown, {
+    isIdForInput(): boolean;
+    rootAttrs(): {
+        class: unknown;
+        style: StyleValue;
+        id: string | undefined;
+    } | {
+        class?: undefined;
+        style?: undefined;
+        id?: undefined;
+    };
+    fallthroughAttrs(): {
+        [x: string]: unknown;
+    };
+}, {
+    hasFallthroughInput(): boolean;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+compatFallthrough: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+    compatFallthrough: boolean;
+}, {}> | DefineComponent<{
     size: StringConstructor;
     expanded: BooleanConstructor;
     loading: BooleanConstructor;

@@ -21,6 +21,10 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
         font-family: cv.getVar("family-monospace");
         text-transform: uppercase;
     }
+    // keeps the color visible where the field shrinks to its content
+    .input[type="color"] {
+        min-width: 5rem;
+    }
     .colorpicker-footer {
         margin-top: 0.875rem;
         padding-top: 0.875rem;
