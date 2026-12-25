@@ -8329,6 +8329,7 @@ isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;
 hasCustomFooterSlot(): boolean;
 hasBottomLeftSlot(): boolean;
+onArrowKey(event: KeyboardEvent, pos: number): void;
 pressedArrow(pos: number): void;
 focus(): void;
 emitEventForRow(eventName: string, event: Event, row: TableRow): void | null;
@@ -8717,6 +8718,7 @@ firstTimeSort: boolean;
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;
 }, {
+getAriaSort(column: ITableColumn): "none" | "ascending" | "descending" | undefined;
 getMultiSortEntry(column: ITableColumn): TableColumnOrder | undefined;
 findIndexOfSortData(column: ITableColumn): number;
 removeSortingPriority(column: ITableColumn): void;
