@@ -807,7 +807,6 @@ hasPrev(): boolean;
 hasNext(): boolean;
 activeChildIndex(): number | undefined;
 }, {
-pressArrow(event: KeyboardEvent, action: () => void): void;
 startTimer(): void;
 pauseTimer(): void;
 restartTimer(): void;
@@ -1049,7 +1048,6 @@ breakpointKeys(): string[];
 settings(): BreakpointSettings;
 itemWidth(): number;
 }, {
-pressArrow(event: KeyboardEvent, action: () => void): void;
 resized(): void;
 switchTo(newIndex: number): void;
 next(): void;

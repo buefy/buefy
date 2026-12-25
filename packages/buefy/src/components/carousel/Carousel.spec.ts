@@ -91,6 +91,23 @@ describe('BCarousel', () => {
             carousel.unmount()
         })
 
+        it('focuses the other arrow when v-model hides the focused one', async () => {
+            const carousel = mountCarousel()
+            carousel.get<HTMLElement>('[aria-label="Next"]').element.focus()
+            await carousel.setProps({ modelValue: 2 })
+            await flushPromises()
+            expect(document.activeElement).toBe(carousel.get('[aria-label="Previous"]').element)
+            carousel.unmount()
+        })
+
+        it('leaves the focus alone when no arrow has it', async () => {
+            const carousel = mountCarousel()
+            await carousel.setProps({ modelValue: 2 })
+            await flushPromises()
+            expect(document.activeElement).toBe(document.body)
+            carousel.unmount()
+        })
+
         it.each(['click', 'hover'] as const)(
             'moves with the indicators when indicator-mode is %s',
             async (indicatorMode) => {

@@ -19,7 +19,11 @@
             @touchstart.stop="dragStart"
             @touchend.stop="dragEnd">
             <slot />
-            <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': arrowHover }">
+            <div
+                v-if="arrow"
+                ref="arrows"
+                class="carousel-arrow"
+                :class="{ 'is-hovered': arrowHover }">
                 <b-icon
                     v-show="hasPrev"
                     class="has-icons-left"
@@ -27,7 +31,7 @@
                     tabindex="0"
                     :aria-label="ariaPreviousLabel"
                     @click="prev"
-                    @keydown.enter.space.prevent="pressArrow($event, prev)"
+                    @keydown.enter.space.prevent="!$event.repeat && prev()"
                     :pack="iconPack"
                     :icon="iconPrev"
                     :size="iconSize"
@@ -39,7 +43,7 @@
                     tabindex="0"
                     :aria-label="ariaNextLabel"
                     @click="next"
-                    @keydown.enter.space.prevent="pressArrow($event, next)"
+                    @keydown.enter.space.prevent="!$event.repeat && next()"
                     :pack="iconPack"
                     :icon="iconNext"
                     :size="iconSize"
@@ -88,7 +92,7 @@ import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
 
-import { runArrowAction } from './arrowFocus'
+import { keepArrowFocus } from './arrowFocus'
 import type { ICarouselItem } from './types'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -240,6 +244,12 @@ export default defineComponent({
         },
     },
     watch: {
+        hasPrev() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
+        hasNext() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
         /*
          * When v-model is changed set the new active item.
          */
@@ -271,9 +281,6 @@ export default defineComponent({
     },
 
     methods: {
-        pressArrow(event: KeyboardEvent, action: () => void) {
-            runArrowAction(event, action)
-        },
         startTimer() {
             if (!this.autoplay || this.timer) return
             this.isPause = false

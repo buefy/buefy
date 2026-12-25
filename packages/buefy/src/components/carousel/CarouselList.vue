@@ -28,7 +28,11 @@
                 </slot>
             </div>
         </div>
-        <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': settings.arrowHover }">
+        <div
+            v-if="arrow"
+            ref="arrows"
+            class="carousel-arrow"
+            :class="{ 'is-hovered': settings.arrowHover }">
             <b-icon
                 v-show="hasPrev"
                 class="has-icons-left"
@@ -36,7 +40,7 @@
                 tabindex="0"
                 :aria-label="ariaPreviousLabel"
                 @click.prevent="prev"
-                @keydown.enter.space.prevent="pressArrow($event, prev)"
+                @keydown.enter.space.prevent="!$event.repeat && prev()"
                 :pack="settings.iconPack"
                 :icon="settings.iconPrev"
                 :size="settings.iconSize"
@@ -48,7 +52,7 @@
                 tabindex="0"
                 :aria-label="ariaNextLabel"
                 @click.prevent="next"
-                @keydown.enter.space.prevent="pressArrow($event, next)"
+                @keydown.enter.space.prevent="!$event.repeat && next()"
                 :pack="settings.iconPack"
                 :icon="settings.iconNext"
                 :size="settings.iconSize"
@@ -65,7 +69,7 @@ import { sign, mod, bound } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import config from '../../utils/config'
 
-import { runArrowAction } from './arrowFocus'
+import { keepArrowFocus } from './arrowFocus'
 
 import BIcon from '../icon/Icon.vue'
 import BImage from '../image/Image.vue'
@@ -245,6 +249,12 @@ export default defineComponent({
         },
     },
     watch: {
+        hasPrev() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
+        hasNext() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
         /*
          * When v-model is changed set the new active item.
          */
@@ -259,9 +269,6 @@ export default defineComponent({
         },
     },
     methods: {
-        pressArrow(event: KeyboardEvent, action: () => void) {
-            runArrowAction(event, action)
-        },
         resized() {
             this.windowWidth = window.innerWidth
         },
