@@ -820,8 +820,26 @@ export default defineComponent({
                 this.focusedDateData = value
                     ? toFocusedDate(currentDate)
                     : toFocusedDate(currentDate, this.minDate, this.maxDate)
+            } else if (this.range) {
+                this.focusOnRange(value)
             }
             this.dateSelected = value
+        },
+
+        /*
+         * Moves to the start of a new range, unless a part of it is visible
+         */
+        focusOnRange(range: Date[]) {
+            if (range.length < 2) return
+            const old = this.dateSelected
+            // an equal range is no reason to leave the month that the user is looking at
+            if (Array.isArray(old) && range.every((date, i) => +date === +old[i])) return
+            const { year, month } = this.focusedDateData
+            const [start, end] = range.map((date) => date.getFullYear() * 12 + date.getMonth())
+            const visible = year * 12 + month
+            if (visible < start || visible > end) {
+                this.focusedDateData = toFocusedDate(range[0])
+            }
         },
 
         /*
