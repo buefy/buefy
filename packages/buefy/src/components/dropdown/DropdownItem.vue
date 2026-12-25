@@ -5,6 +5,8 @@
         class="dropdown-item"
         :class="anchorClasses"
         @click="selectItem"
+        @keydown.enter.self="onKeydown"
+        @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
         :tabindex="isFocusable ? 0 : undefined">
@@ -14,6 +16,8 @@
         v-else
         :class="itemClasses"
         @click="selectItem"
+        @keydown.enter.self="onKeydown"
+        @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
         :tabindex="isFocusable ? 0 : undefined">
@@ -113,6 +117,18 @@ export default defineComponent({
 
             ;(this.parent as DropdownInstance).selectItem(this.value)
             this.$emit('click')
+        },
+        /*
+         * Enter or Space on the item itself, not on something inside it.
+         */
+        onKeydown(event: KeyboardEvent) {
+            if (!this.isClickable) return
+            // Space would scroll the page
+            event.preventDefault()
+            // a held key must not select again
+            if (event.repeat) return
+            this.selectItem()
+            ;(this.parent as DropdownInstance).focusTrigger()
         },
     },
 })

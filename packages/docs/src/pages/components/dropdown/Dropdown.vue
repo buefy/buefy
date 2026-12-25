@@ -9,6 +9,11 @@
                 devices where hover events do not make sense. <code>"hover"</code> trigger precedes
                 <code>"click"</code> trigger.
             </p>
+            <p>
+                With the keyboard, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a dropdown with the
+                <code>"click"</code> trigger and selects an item. When the menu closes after a
+                selection, the focus returns to the trigger.
+            </p>
         </Example>
 
         <Example
