@@ -1,4 +1,4 @@
-import { transformVNodeArgs } from 'vue'
+import { Transition, transformVNodeArgs } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,7 +28,8 @@ describe('BToast', () => {
     })
 
     it('render correctly', () => {
-        expect(wrapper.html()).toMatchSnapshot()
+        // the notice isn't in the wrapper's own HTML, because it's teleported
+        expect(wrapper.getComponent(Transition).html()).toMatchSnapshot()
     })
 
     describe('programmatically opened', () => {

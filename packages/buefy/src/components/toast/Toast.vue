@@ -1,5 +1,5 @@
 <template>
-    <teleport to="body" disabled>
+    <teleport v-if="isReady" :to="correctParent">
         <transition :enter-active-class="transition.enter" :leave-active-class="transition.leave">
             <div
                 ref="notice"

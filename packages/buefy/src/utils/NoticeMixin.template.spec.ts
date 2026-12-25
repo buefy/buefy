@@ -101,19 +101,45 @@ describe.each([
         expect(shown()).toEqual(['c'])
     })
 
-    // the parent element takes the notice's place in the template with it, but the
-    // notice is in the container by then
-    it('still closes after the element around it is removed', async () => {
-        const w = render('<div><div v-if="open"><Notice :duration="1000">Hi</Notice></div></div>', {
-            open: true,
-        })
-        await w.setProps({ open: false })
-        expect(shown()).toEqual(['Hi'])
-        vi.advanceTimersByTime(1150)
-        expect(shown()).toEqual([])
+    it('stays in the container when the parent reorders its notices', async () => {
+        const w = render(
+            '<div><Notice v-for="n in list" :key="n" indefinite :queue="false">{{ n }}</Notice></div>',
+            { list: [1, 2, 3] },
+        )
+        expect(shown()).toEqual(['3', '2', '1'])
+        await w.setProps({ list: [3, 2, 1] })
+        await w.setProps({ list: [1, 3, 2] })
+        expect(shown()).toEqual(['3', '2', '1'])
+        expect(w.element.querySelector(selector)).toBeNull()
+        await w.setProps({ list: [3, 2] })
+        expect(shown()).toEqual(['3', '2'])
     })
 
-    it('is still replaced by a queued notice after the element around it is removed', async () => {
+    it('goes away with the element around it', async () => {
+        const onClose = vi.fn()
+        wrapper = mount(
+            {
+                components: { Notice: notice },
+                props: ['open'],
+                setup: () => ({ onClose }),
+                template:
+                    '<div><div v-if="open"><Notice :duration="1000" @close="onClose">Hi</Notice></div></div>',
+            },
+            {
+                props: { open: true },
+                attachTo: document.body,
+                global: { stubs: { transition: false } },
+            },
+        )
+        expect(shown()).toEqual(['Hi'])
+        await wrapper.setProps({ open: false })
+        expect(shown()).toEqual([])
+        expect(document.querySelectorAll('.notices')).toHaveLength(0)
+        vi.advanceTimersByTime(2000)
+        expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('makes room for a queued notice when the element around it is removed', async () => {
         const w = render(
             '<div><div v-if="open"><Notice indefinite>Hi</Notice></div><Notice v-else indefinite queue>new</Notice></div>',
             { open: true },
@@ -163,9 +189,14 @@ describe.each([
         document.body.appendChild(host)
         const app = createSSRApp(App)
         app.mount(host)
+        await nextTick()
         expect(shown()).toEqual(['Hi'])
         open.value = false
         await nextTick()
+        // Vue 3.4 used to remove the first element of <body> here
+        expect(host.isConnected).toBe(true)
+        expect(host.querySelector('b')).not.toBeNull()
+        expect(shown()).toEqual([])
         open.value = true
         await nextTick()
         expect(shown()).toEqual(['Hi'])
