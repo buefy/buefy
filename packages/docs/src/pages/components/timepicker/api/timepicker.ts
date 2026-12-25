@@ -155,14 +155,16 @@ export default [
             },
             {
                 name: '<code>default-minutes</code>',
-                description: 'Default value when hours change',
+                description:
+                    'Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '-',
                 default: '-',
             },
             {
                 name: '<code>default-seconds</code>',
-                description: 'Default value when hours or minutes change',
+                description:
+                    'Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '-',
                 default: '-',

@@ -38,6 +38,14 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
+/*
+ * BDatetimepicker sets the time to midnight when only a date is picked, so this
+ * counts as a time that isn't chosen yet.
+ */
+function isMidnight(time: Date | null | undefined): boolean {
+    return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
+}
+
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -470,10 +478,17 @@ export default defineComponent({
         },
 
         onHoursChange(value: number | string) {
-            if (this.minutesSelected === null && typeof this.defaultMinutes !== 'undefined') {
+            const useDefaults = isMidnight(this.computedValue)
+            if (
+                (useDefaults || this.minutesSelected === null) &&
+                typeof this.defaultMinutes !== 'undefined'
+            ) {
                 this.minutesSelected = this.defaultMinutes
             }
-            if (this.secondsSelected === null && typeof this.defaultSeconds !== 'undefined') {
+            if (
+                (useDefaults || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
@@ -485,7 +500,10 @@ export default defineComponent({
         },
 
         onMinutesChange(value: number | string) {
-            if (this.secondsSelected === null && typeof this.defaultSeconds !== 'undefined') {
+            if (
+                (isMidnight(this.computedValue) || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
