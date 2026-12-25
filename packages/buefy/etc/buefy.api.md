@@ -2724,6 +2724,7 @@ target?: {
 value: string;
 };
 }): void;
+setEnteredValue(value: Date | Date[]): void;
 updateInternalState(value: Date | Date[] | null | undefined): void;
 focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;

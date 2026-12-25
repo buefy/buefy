@@ -19,7 +19,7 @@ export default [
             {
                 name: '<code>date-parser</code>',
                 description:
-                    'Function to parse string to a date for set a date from the input to the component',
+                    'Function that turns the text of the input into a date. With <code>multiple</code>, it can return a list of dates. By default, commas separate multiple dates',
                 type: 'Function',
                 values: '—',
                 default:
