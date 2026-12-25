@@ -12,7 +12,7 @@
 - `npm run test:browser` runs `test-browser/` in the installed Chrome. Set `BROWSER_PATH` to use another Chromium. Add a test there for what jsdom can't check: layout, focus, scrolling, and real key presses and clicks. Everything else belongs in the unit tests, which are faster.
 - `test-browser/axe.spec.ts` checks every exported component for accessibility problems. It lists the known ones. Remove one from the list with its fix, and don't add new ones.
 - `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template for each new component to `test-browser/templates.ts`. Don't use `window`, `document`, counters or random values while rendering.
-- `test-browser/hydration.spec.ts` lets the browser take over that HTML. It fails when the browser would render something else.
+- `test-browser/hydration.spec.ts` lets the browser take over that HTML. It fails when the browser would render something else, also for `aria-*`, `role` and `data-*` attributes, which Vue does not compare.
 
 ## Component structure
 
