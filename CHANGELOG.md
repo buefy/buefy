@@ -1,5 +1,65 @@
 # Buefy Changelog
 
+## [3.4.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0)
+
+### Features
+
+- [#4519](https://github.com/buefy/buefy/issues/4519) Support the keyboard in `BTable`: sortable headers and the chevrons of row details can be reached with Tab and react to Enter and Space, and have `aria-sort` or `aria-expanded`. Turn off the Tab stop of a header with `tabindex: -1` in `th-attrs`. If your app already sorts with its own `onKeydown` in `th-attrs`, remove it, or the column is sorted twice. Snapshots of tables change.
+- [#4599](https://github.com/buefy/buefy/issues/4599) Support the keyboard in `BSteps`: clickable steps and the previous and next buttons can be reached with Tab and react to Enter and Space. The current step has `aria-current`. Snapshots change.
+- [#4603](https://github.com/buefy/buefy/issues/4603) Support the keyboard in `BCarousel` and `BCarouselList`: the arrows and indicators can be reached with Tab and react to Enter and Space. Name the arrows with the new props `aria-previous-label` and `aria-next-label`, which are empty by default. Snapshots change.
+- [#4605](https://github.com/buefy/buefy/issues/4605) Support the keyboard in `BRate`: it is now a slider for screen readers, and the arrow keys, Home and End change the rating. Name it with `aria-label`. Snapshots change.
+- [#4597](https://github.com/buefy/buefy/issues/4597) Close a `BTag` with Enter and Space, in addition to Delete and Backspace.
+
+### Fixes
+
+- [#4515](https://github.com/buefy/buefy/issues/4515) Fix apps bundling the whole library when they import a few components. `module` in `package.json` now points to `dist/esm/index.js`, so an app with one `BButton` is about half the size with webpack. **If your app imports from both `buefy` and `buefy/dist/buefy.esm.js`, import everything from `buefy`,** or it gets two copies that don't share options.
+- [#4518](https://github.com/buefy/buefy/issues/4518) Require Vue 3.2 or later. Buefy already failed to load with Vue 3.0 and 3.1.
+- [#4516](https://github.com/buefy/buefy/issues/4516) Fix `import Buefy from 'buefy'` in Node without a bundler, where `app.use(Buefy)` did nothing.
+- [#4549](https://github.com/buefy/buefy/issues/4549) Fix `BTable` with `<b-table-column>` having no header and empty rows in the HTML of a server. Tests that call `shallowMount(BTable)` now need `stubs: { BTableContent: false }`, and `$parent` in a cell has one more component between it and the table.
+- [#4517](https://github.com/buefy/buefy/issues/4517) Fix the ids of `BColorpicker` differing between the server and the browser.
+- [#4529](https://github.com/buefy/buefy/issues/4529) Fix `BSlider` rendering `NaN%` instead of its value on a server.
+- [#4533](https://github.com/buefy/buefy/issues/4533) Fix an open `BDialog` in a template staying on the page after its parent is removed.
+- [#4540](https://github.com/buefy/buefy/issues/4540) Fix `BModal`, `BDialog` and `BSidebar` staying visible, or keeping the page locked, when their page is hidden by `<keep-alive>`. They come back with the page. An open `BDropdown` closes.
+- [#4542](https://github.com/buefy/buefy/issues/4542) Fix a fixed `BSidebar` that is open from the start not closing on a click outside. **If you use one as a permanent menu,** set `:can-cancel="false"` or `position="static"`.
+- [#4534](https://github.com/buefy/buefy/issues/4534) Fix screen readers skipping inline and hovered `BDropdown` menus, including inline pickers. `aria-hidden` now follows whether the menu is visible, so snapshots change.
+- [#4545](https://github.com/buefy/buefy/issues/4545) Fix invalid ARIA attributes: `aria-modal` is only set on a `BDropdown` with `aria-role="dialog"` and on a `BDialog` with `aria-modal`. The saturation and lightness handle of `BColorpicker` has a name and a value, and its label "Tranparency" is now "Transparency".
+- [#4551](https://github.com/buefy/buefy/issues/4551) Fix `BTooltip` closing although the pointer or focus came back before `close-delay` ended, opening when the pointer leaves with `:auto-close="false"`, and opening after a `delay` when the pointer has already left.
+- [#4553](https://github.com/buefy/buefy/issues/4553) Fix `BUpload` rejecting files for an `accept` with a `+`, such as `image/svg+xml`, or `*/*`. The case of a type no longer matters.
+- [#4555](https://github.com/buefy/buefy/issues/4555) Fix `BImage` not trying a new `src` or `srcset` after an earlier one failed, and showing `srcset` instead of `src-fallback`.
+- [#4557](https://github.com/buefy/buefy/issues/4557) Fix `BCarousel` losing its position while it has no items, and pausing autoplay for good with `:repeat="false"`. `BCarouselList` now emits the documented `updated:scroll` event, which never fired.
+- [#4559](https://github.com/buefy/buefy/issues/4559) Fix `BSlider` emitting `change` when the thumb didn't move, and not emitting it when dragged back to the value of an earlier drag.
+- [#4561](https://github.com/buefy/buefy/issues/4561) Fix `BTimepicker`, `BClockpicker` and `BDatetimepicker` clearing a typed time after midnight in some languages, and `default-minutes` and `default-seconds` replacing a chosen 0. `0:30 PM` is now read as 12:30.
+- [#4589](https://github.com/buefy/buefy/issues/4589) Fix `BTimepicker` and `BClockpicker` with `enable-seconds` clearing a typed time without seconds.
+- [#4601](https://github.com/buefy/buefy/issues/4601) Fix `BDatetimepicker` swapping the day and the month of typed dates in locales with the day first: `07/06/2020` was saved as 6 July. Dates without a time keep the previous time. Text that could be read either way, and dates that don't exist, such as `31/06/2020`, now clear the field.
+- [#4608](https://github.com/buefy/buefy/issues/4608) Fix `BDatetimepicker` ignoring midnight when it is typed with another day or chosen in the native picker on phones.
+- [#4569](https://github.com/buefy/buefy/issues/4569) Fix `BDatepicker` with `type="month"` and `multiple` not following `v-model`, and showing wrong events when they cover several years. It now emits a new array instead of changing the given one.
+- [#4585](https://github.com/buefy/buefy/issues/4585) Fix `BDatepicker` with `range` not moving to the month of a range that the app sets.
+- [#4581](https://github.com/buefy/buefy/issues/4581) Fix `BDatepicker` not being reachable by keyboard when only the last day of a month can be selected.
+- [#4563](https://github.com/buefy/buefy/issues/4563) Fix `BPagination` not marking the current page when `model-value` is a string.
+- [#4565](https://github.com/buefy/buefy/issues/4565) Fix `BAutocomplete` sorting groups named with whole numbers. Groups now keep the order of `data`.
+- [#4567](https://github.com/buefy/buefy/issues/4567) Fix pasted tags and the `addTag()` method of `BTaginput` ignoring `maxtags`.
+- [#4570](https://github.com/buefy/buefy/issues/4570) Fix `BTabs` and `BSteps` throwing an error when they start without items and `v-model` is a number, and losing the index when all items are replaced.
+- [#4573](https://github.com/buefy/buefy/issues/4573) Fix `BNumberinput` throwing an error when `step` is removed.
+- [#4595](https://github.com/buefy/buefy/issues/4595) Fix `BNumberinput` treating `null` or an empty text in `min` and `max` as a limit.
+- [#4575](https://github.com/buefy/buefy/issues/4575) Fix `BTable` with `sort-multiple` turning dates into text, returning copies of the rows in events, sorting missing values and upper case differently than a single column, and losing the order when `data` changes.
+- [#4577](https://github.com/buefy/buefy/issues/4577) Fix `BCheckbox` not showing its mark for objects, arrays, dates and `Set`s that equal the value. `BCheckboxButton` and `BRadioButton` are colored by the same rule, so a `BCheckboxButton` with a text `v-model` is no longer colored.
+- [#4579](https://github.com/buefy/buefy/issues/4579) Fix `BModal` ignoring changes of `width`.
+- [#4583](https://github.com/buefy/buefy/issues/4583) Fix `BNavbarDropdown` with `:close-on-click="false"` opening on a click elsewhere on the page, and with `hoverable` staying open after a click on an item.
+- [#4587](https://github.com/buefy/buefy/issues/4587) Fix `BTree` ignoring `filter`. Clicking a node without children no longer emits `expand` and `update:expanded-keys`.
+- [#4591](https://github.com/buefy/buefy/issues/4591) Fix `BColorpicker` leaving out the transparency in its button, ignoring `color-parser` for later values, and not rendering its `header` slot. An object without `alpha` is now opaque, also in `Color.parse()`.
+- [#4593](https://github.com/buefy/buefy/issues/4593) Fix `BMenuItem` staying active when an item in another submenu is clicked.
+
+### Chores & Dependency Updates (docs)
+
+- [#4522](https://github.com/buefy/buefy/issues/4522) Explain how to move from `@ntohq/buefy-next` in the migration guide.
+- [#4544](https://github.com/buefy/buefy/pull/4544) Replace the outdated warning about script tags in the README with a working example.
+
+### Chores & Dependency Updates
+
+- [#4513](https://github.com/buefy/buefy/issues/4513) Test the packed package in small Vite, webpack, Node and TypeScript apps.
+- [#4514](https://github.com/buefy/buefy/issues/4514), [#4547](https://github.com/buefy/buefy/issues/4547) Render every component on a server, and hydrate it in a browser.
+- [#4078](https://github.com/buefy/buefy/issues/4078), [#4520](https://github.com/buefy/buefy/issues/4520) Test components in a real browser, and check them for accessibility problems with axe.
+
 ## [3.3.3](https://github.com/buefy/buefy/compare/v3.3.2...v3.3.3)
 
 ### Fixes
