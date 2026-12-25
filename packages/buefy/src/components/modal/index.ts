@@ -43,7 +43,6 @@ class ModalProgrammatic {
         let slot: ModalOpenParams['content']
         if (Array.isArray(params.content)) {
             slot = params.content
-            delete params.content
         }
         const propsData = params
         const container = document.createElement('div')
@@ -66,7 +65,10 @@ class ModalProgrammatic {
                 this.modalVNode = createElement(
                     Modal,
                     {
+                        // Not a copy made in `open()`: a reactive object updates the open modal
                         ...propsData,
+                        // `slot` shows an array. The prop would hide it (#4698)
+                        ...(Array.isArray(propsData.content) && { content: undefined }),
                         programmatic: true,
                         onAfterLeave: () => {
                             vueInstance.unmount()
