@@ -1,5 +1,5 @@
 import { page, userEvent } from 'vitest/browser'
-import { expect, it } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 
 import { mount } from './mount'
 
@@ -53,4 +53,21 @@ it('toggles a checkbox and a switch with a click on the label', async () => {
     expect(state).toEqual({ a: true, b: true })
     await userEvent.keyboard(' ')
     expect(state.b).toBe(false)
+})
+
+it('shows the native color picker on mobile', async () => {
+    const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
+    onTestFinished(() => userAgent.mockRestore())
+    const state = mount(
+        `<b-field label="Color" label-for="color">
+            <b-colorpicker v-model="state.color" id="color" mobile-native />
+        </b-field>`,
+        { color: '#ff0000' as unknown },
+    )
+    const input = page.getByLabelText('Color')
+    await expect.element(input).toBeVisible()
+    await expect.element(input).toHaveValue('#ff0000')
+    expect(input.element().getBoundingClientRect().height).toBeGreaterThan(20)
+    await input.fill('#00ff00')
+    await expect.poll(() => String(state.color)).toBe('#00ff00')
 })

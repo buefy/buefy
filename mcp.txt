@@ -493,7 +493,7 @@ An Input that lets a user specify a color
 | trap-focus | Boolean | — | `true` | Trap focus inside the colorpicker. |
 | close-on-click | Boolean | — | `false` | Deprecated: has no effect. The colorpicker stays open while a color is picked and closes on a click outside or \<kbd\>Escape\</kbd\>. |
 | append-to-body | Boolean | — | `false` | Append colorpicker dropdown to body (prevents event bubbling) |
-| mobile-native | Boolean | — | `false` | Use native mobile color picker |
+| mobile-native | Boolean | — | `false` | Use native mobile color picker. It cannot change the transparency, which stays as it is. |
 | disabled | Boolean | — | `false` | Disable the colorpicker |
 | horizontal-color-picker | Boolean | — | `false` | Horizontal layout for the color picker |
 | expanded | Boolean | — | `false` | Expand the trigger button (full-width) |
@@ -507,6 +507,7 @@ An Input that lets a user specify a color
 | validation-message | String | — | — | Custom validation message |
 | locale | String, Array | — | From config | Locale for validation messages |
 | status-icon | Boolean | — | From config | Show status icon for validation |
+| compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or to the trigger button, or the native \<input\> element on mobile. If `true`, they are applied to the root \<div\> element. An `id` that the `label-for` of the parent \<b-field\> points at goes to the button or the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
 #### Events

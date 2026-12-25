@@ -1,5 +1,8 @@
 <template>
-    <div class="colorpicker control" :class="[size, { 'is-expanded': expanded }]">
+    <div
+        class="colorpicker control"
+        :class="[size, { 'is-expanded': expanded }]"
+        v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -17,7 +20,11 @@
             @focus.capture="onTriggerFocus">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
-                    <b-button :style="triggerStyle" :expanded="expanded" :disabled="disabled">
+                    <b-button
+                        v-bind="inputAttrs"
+                        :style="triggerStyle"
+                        :expanded="expanded"
+                        :disabled="disabled">
                         <span class="color-name">{{ colorFormatter(computedValue) }}</span>
                     </b-button>
                 </slot>
@@ -84,6 +91,23 @@
                 </footer>
             </b-dropdown-item>
         </b-dropdown>
+
+        <b-input
+            v-else
+            ref="input"
+            v-bind="inputAttrs"
+            type="color"
+            autocomplete="off"
+            :model-value="computedValue.toString('hex')"
+            :size="size"
+            :rounded="rounded"
+            :loading="loading"
+            :disabled="disabled || undefined"
+            :compat-fallthrough="false"
+            :use-html5-validation="useHtml5Validation"
+            @update:model-value="updateNativeColor"
+            @focus="onFocus"
+            @blur="onBlur" />
     </div>
 </template>
 
@@ -91,6 +115,7 @@
 import { defineComponent } from 'vue'
 import type { DefineComponent, PropType } from 'vue'
 
+import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import config from '../../utils/config'
@@ -154,7 +179,10 @@ export default defineComponent({
         BDropdown,
         BDropdownItem,
     },
-    mixins: [FormElementMixin],
+    // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
+    // event listeners out of $attrs, breaking the v-bind="inputAttrs" forwarding above.
+    compatConfig: { INSTANCE_LISTENERS: false },
+    mixins: [CompatFallthroughMixin, FormElementMixin],
     inheritAttrs: false,
     provide() {
         return {
@@ -244,9 +272,20 @@ export default defineComponent({
             color: this.parseColor(this.modelValue),
             isPointerFocus: false,
             pointerFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+            _elementRef: 'input',
         }
     },
     computed: {
+        // attributes for the trigger button or the native input, like in the other
+        // pickers: without `value`, and built from $attrs to follow its changes
+        inputAttrs() {
+            /* eslint-disable @typescript-eslint/no-unused-vars */
+            const { value: _, ...attrs } = this.$attrs
+            if (!this.compatFallthrough) return attrs
+            const { style: _1, class: _2, id: _3, ...rest } = attrs
+            /* eslint-enable @typescript-eslint/no-unused-vars */
+            return this.isIdForInput ? { ...rest, id: attrs.id } : rest
+        },
         computedValue: {
             set(value: string | Rgb) {
                 this.color = this.parseColor(value)
@@ -312,6 +351,10 @@ export default defineComponent({
     },
 
     methods: {
+        // the default trigger is a button, and the native picker on mobile an input
+        hasFallthroughInput(): boolean {
+            return !this.inline && (!!this.isMobile || !this.$slots.trigger)
+        },
         parseColor(color: string | Rgb | Color) {
             try {
                 const parsed = this.colorParser(color)
@@ -326,6 +369,10 @@ export default defineComponent({
             value.alpha = this.computedValue.alpha
             this.computedValue = value
             this.$emit('update:modelValue', value)
+        },
+        // the native picker has no transparency, so `updateColor` keeps the current one
+        updateNativeColor(value: string | number | undefined) {
+            this.updateColor(Color.parse(value))
         },
         updateAlpha(alpha: number) {
             if (this.disabled) return
