@@ -15,7 +15,7 @@
         :first-day-of-week="firstDayOfWeek"
         :rules-for-first-week="rulesForFirstWeek"
         :date-formatter="defaultDatetimeFormatter"
-        :date-parser="defaultDatetimeParser"
+        :date-parser="parseTypedText"
         :min-date="minDate"
         :max-date="maxDate"
         :nearby-month-days="nearbyMonthDays"
@@ -200,6 +200,8 @@ export default defineComponent({
     data() {
         return {
             newValue: this.adjustValue(this.modelValue),
+            // the last typed text that included a time, even if that was midnight
+            typedTime: undefined as number | undefined,
         }
     },
     computed: {
@@ -213,6 +215,7 @@ export default defineComponent({
                     if (this.newValue) {
                         // restore time part
                         if (
+                            value.getTime() !== this.typedTime &&
                             (value.getDate() !== this.newValue.getDate() ||
                                 value.getMonth() !== this.newValue.getMonth() ||
                                 value.getFullYear() !== this.newValue.getFullYear()) &&
@@ -240,6 +243,7 @@ export default defineComponent({
                 } else {
                     this.newValue = this.adjustValue(value)
                 }
+                this.typedTime = undefined
                 const adjustedValue = this.adjustValue(this.newValue, true) // reverse adjust
                 this.$emit('update:modelValue', adjustedValue)
             },
@@ -383,6 +387,13 @@ export default defineComponent({
             } else {
                 return new Date(value.getTime() + this.tzOffset * 60000)
             }
+        },
+        parseTypedText(text: string) {
+            const value = this.defaultDatetimeParser(text)
+            // a date alone has at most three numbers
+            const hasTime = (text.match(/\d+/g) ?? []).length > 3
+            this.typedTime = hasTime ? value?.getTime() : undefined
+            return value
         },
         defaultDatetimeParser(date: string) {
             if (typeof this.datetimeParser === 'function') {
