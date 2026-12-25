@@ -232,6 +232,11 @@ const Dialog = defineComponent({
         },
     },
     methods: {
+        moveToContainer() {
+            const container = document.querySelector(this.container) || document.body
+            container.appendChild(this.$el)
+        },
+
         /*
          * If it's a prompt Dialog, validate the input.
          * Call the confirmCallback prop (function) and close the Dialog.
@@ -288,8 +293,7 @@ const Dialog = defineComponent({
             this.$nextTick(() => {
                 // rendered and removed in the same flush
                 if (isUnmounting(this)) return
-                const container = document.querySelector(this.container) || document.body
-                container.appendChild(this.$el)
+                this.moveToContainer()
             })
         }
     },
@@ -308,6 +312,13 @@ const Dialog = defineComponent({
                 ;(this.$refs.confirmButton as BButtonInstance).$el.focus()
             }
         })
+    },
+    activated() {
+        this.moveToContainer()
+    },
+    deactivated() {
+        // Vue only moves the page out of the document. It needs a parent element for updates
+        document.createElement('div').appendChild(this.$el)
     },
     beforeUnmount() {
         markUnmounting(this)

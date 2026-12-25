@@ -574,6 +574,10 @@ export default defineComponent({
             document.addEventListener('keyup', this.keyPress)
         }
     },
+    deactivated() {
+        // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
+        if (!this.inline) this.isActive = false
+    },
     beforeUnmount() {
         this.$data._isUnmounting = true
         this.stopAutoPosition()

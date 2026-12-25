@@ -3700,6 +3700,7 @@ dialogClass(): (string | {
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+moveToContainer(): void;
 confirm(): void;
 close(): void;
 startLoading(): void;
@@ -3776,6 +3777,7 @@ newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
@@ -5301,6 +5303,7 @@ newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
@@ -7174,6 +7177,7 @@ isDelayOver: boolean;
 transitionName: string | undefined;
 animating: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 hasLeaved: boolean;
 timer: ReturnType<typeof setTimeout> | undefined;
 }, {
@@ -12128,6 +12132,7 @@ dialogClass(): (string | {
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+moveToContainer(): void;
 confirm(): void;
 close(): void;
 startLoading(): void;
@@ -12204,6 +12209,7 @@ newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
@@ -12990,6 +12996,7 @@ newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;

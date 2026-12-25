@@ -166,6 +166,7 @@ const Modal = defineComponent({
             destroyed: !(this.modelValue || this.renderOnMounted),
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
             _scrollLock: null as ScrollLockMode | null,
+            _isDeactivated: false, // hidden, on a page inside of <keep-alive>
         }
     },
     computed: {
@@ -212,7 +213,7 @@ const Modal = defineComponent({
         },
 
         acquireScrollLock() {
-            if (this.$data._scrollLock) return
+            if (this.$data._scrollLock || this.$data._isDeactivated) return
             const mode = this.scroll === 'clip' ? 'clip' : 'keep'
             lockScroll(mode)
             this.$data._scrollLock = mode
@@ -308,6 +309,18 @@ const Modal = defineComponent({
             document.body.appendChild(this.$el)
             this.isActive = true
         } else if (this.isActive) this.handleScroll()
+    },
+    activated() {
+        // it also runs after the first mounted()
+        if (!this.$data._isDeactivated) return
+        this.$data._isDeactivated = false
+        document.addEventListener('keyup', this.keyPress)
+        this.handleScroll()
+    },
+    deactivated() {
+        this.$data._isDeactivated = true
+        document.removeEventListener('keyup', this.keyPress)
+        this.releaseScrollLock()
     },
     beforeUnmount() {
         markUnmounting(this)
