@@ -97,4 +97,21 @@ describe('BCheckbox', () => {
         // No inline fill color embedded in the path data
         expect(path.attributes('d')).not.toContain('fill:')
     })
+
+    it.each([
+        ['an equal object in an array', { modelValue: [{ id: 1 }], nativeValue: { id: 1 } }],
+        ['another object in an array', { modelValue: [{ id: 2 }], nativeValue: { id: 1 } }],
+        ['a number written as text', { modelValue: ['1'], nativeValue: 1 }],
+        [
+            'an equal date',
+            { modelValue: [new Date(2024, 0, 1)], nativeValue: new Date(2024, 0, 1) },
+        ],
+        ['an equal true-value', { modelValue: { on: [1] }, trueValue: { on: [1] } }],
+        ['a Set', { modelValue: new Set(['a']), nativeValue: 'a' }],
+        ['another value', { modelValue: 'b', trueValue: 'a', falseValue: 'b' }],
+    ])('shows the checkmark only if the input is checked: %s', (_, props) => {
+        const w = shallowMount(BCheckbox, { props: props as object })
+        const { checked } = w.get('input').element as HTMLInputElement
+        expect(w.find('.check svg').exists()).toBe(checked)
+    })
 })

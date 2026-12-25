@@ -41,6 +41,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
+import { looseEqual } from '../../utils/looseEqual'
 import { resolveAlias } from '../../utils/iconAliases'
 import type { SvgIconAlias } from '../../utils/config'
 
@@ -71,9 +72,10 @@ export default defineComponent({
         isChecked(): boolean {
             const val = this.computedValue
             if (Array.isArray(val)) {
-                return val.includes(this.nativeValue)
+                return val.some((item) => looseEqual(item, this.nativeValue))
             }
-            return val === this.trueValue
+            if (val instanceof Set) return val.has(this.nativeValue)
+            return looseEqual(val, this.trueValue)
         },
         checkmarkAlias(): SvgIconAlias {
             const key = this.indeterminate ? 'checkboxIndeterminate' : 'checkboxOn'
