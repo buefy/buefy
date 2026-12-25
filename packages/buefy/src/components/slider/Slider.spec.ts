@@ -251,4 +251,83 @@ describe('BSlider', () => {
             },
         )
     })
+
+    describe('change event of keys and clicks on the track', () => {
+        const mountSlider = async (props: object) => {
+            const slider = mount(BSlider, { props })
+            vi.spyOn(
+                slider.vm.$refs.slider as HTMLElement,
+                'getBoundingClientRect',
+            ).mockReturnValue({ width: 100, left: 0 } as DOMRect)
+            await slider.vm.$nextTick()
+            return slider
+        }
+        // 9 is the last step before 10
+        const limits = { min: 1, max: 10, step: 4 }
+
+        it.each([
+            ['right', 9, 0],
+            ['up', 9, 0],
+            ['end', 9, 0],
+            ['right', [5, 9], 1],
+            ['end', [5, 9], 1],
+        ])('should not be emitted when %s keeps the value %o', async (key, modelValue, thumb) => {
+            const slider = await mountSlider({ ...limits, modelValue })
+            await slider.findAll('.b-slider-thumb')[thumb].trigger(`keydown.${key}`)
+            expect(slider.emitted('change')).toBeUndefined()
+            expect(slider.emitted('update:modelValue')).toBeUndefined()
+            slider.unmount()
+        })
+
+        it.each([
+            ['left', 9, 0, 5],
+            ['right', 5, 0, 9],
+            ['home', 9, 0, 1],
+            ['end', 5, 0, 9],
+            ['end', [1, 5], 1, [1, 9]],
+            ['left', [1, 9], 1, [1, 5]],
+        ])(
+            'should be emitted once when %s changes the value %o',
+            async (key, modelValue, thumb, expected) => {
+                const slider = await mountSlider({ ...limits, modelValue })
+                await slider.findAll('.b-slider-thumb')[thumb].trigger(`keydown.${key}`)
+                expect(slider.emitted('change')).toEqual([[expected]])
+                expect(slider.emitted('update:modelValue')).toEqual([[expected]])
+                slider.unmount()
+            },
+        )
+
+        it.each([
+            // next to the track, such as on the label of the last tick
+            [100, 110],
+            [0, -10],
+            [[20, 100], 110],
+            [[0, 80], -10],
+            // halfway between two steps, which rounds up
+            [50, 45],
+            [[50, 90], 45],
+            [[10, 50], 45],
+        ])('should not be emitted when a click keeps the value %o', async (modelValue, clientX) => {
+            const slider = await mountSlider({ modelValue, step: 10 })
+            await slider.trigger('click', { clientX })
+            expect(slider.emitted('change')).toBeUndefined()
+            expect(slider.emitted('update:modelValue')).toBeUndefined()
+            slider.unmount()
+        })
+
+        it.each([
+            [50, 70, 70],
+            [[20, 80], 30, [30, 80]],
+            [[20, 80], 100, [20, 100]],
+        ])(
+            'should be emitted once when a click changes %o',
+            async (modelValue, clientX, expected) => {
+                const slider = await mountSlider({ modelValue, step: 10 })
+                await slider.trigger('click', { clientX })
+                expect(slider.emitted('change')).toEqual([[expected]])
+                expect(slider.emitted('update:modelValue')).toEqual([[expected]])
+                slider.unmount()
+            },
+        )
+    })
 })
