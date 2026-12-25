@@ -43,4 +43,17 @@ describe('BCheckboxButton', () => {
         await wrapper.vm.$nextTick()
         expect((wrapper.vm.$refs.input as HTMLElement).focus).toHaveBeenCalled()
     })
+
+    it.each([
+        ['a boolean', { modelValue: true }],
+        ['no value', {}],
+        ['an equal object in an array', { modelValue: [{ id: 1 }], nativeValue: { id: 1 } }],
+        ['another object in an array', { modelValue: [{ id: 2 }], nativeValue: { id: 1 } }],
+        ['a number written as text', { modelValue: ['1'], nativeValue: 1 }],
+        ['a Set', { modelValue: new Set(['a']), nativeValue: 'a' }],
+    ])('is colored only if the input is checked: %s', (_, props) => {
+        const w = shallowMount(BCheckboxButton, { props: props as object })
+        const { checked } = w.get('input').element as HTMLInputElement
+        expect(w.get('label').classes('is-primary')).toBe(checked)
+    })
 })
