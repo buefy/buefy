@@ -1,5 +1,5 @@
 import { createApp, reactive, toRefs, type App } from 'vue'
-import { onTestFinished } from 'vitest'
+import { expect, onTestFinished } from 'vitest'
 
 import Buefy, { BSnackbar, BToast } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
@@ -16,14 +16,15 @@ export const mount = <T extends object>(template: string, data = {} as T): T => 
         setup: () => ({ state, ...toRefs(state) }),
     })
     app.use(Buefy)
-    // so that the test fails
+    const warnings: string[] = []
     app.config.warnHandler = (message) => {
-        throw new Error(`Vue warning: ${message}`)
+        warnings.push(message)
     }
     app.mount(host)
     onTestFinished(() => {
         app.unmount()
         host.remove()
+        expect(warnings).toEqual([])
     })
     return state
 }
