@@ -17,6 +17,7 @@ export const exampleLook = `
     --bulma-link-h: 262deg;
     --bulma-link-s: 65%;
     --bulma-link-l: 60%;
+    --bulma-link-invert-l: 100%;
 
     /* Square corners */
     --bulma-radius-small: 0;

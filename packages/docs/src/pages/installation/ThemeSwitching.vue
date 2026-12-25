@@ -99,9 +99,11 @@
             </h2>
             <div class="content">
                 <p>
-                    Buefy doesn't include any themes besides Bulma's two. A theme of your own is a
-                    name and a set of values for Bulma's variables. The examples are Ocean and
-                    Night, the two themes of this website.
+                    Buefy doesn't include any themes besides Bulma's two. For ready-made ones, see
+                    <router-link to="/documentation/change-the-look#ready-made-looks"
+                        >Change the Look</router-link
+                    >. A theme of your own is a name and a set of values for Bulma's variables. The
+                    examples are Ocean and Night, the two themes of this website.
                 </p>
                 <p>
                     With <router-link to="/documentation/sass">Sass</router-link>, start from

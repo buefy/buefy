@@ -37,7 +37,7 @@
     },
     "documentation/change-the-look": {
         "title": "Change the Look",
-        "subtitle": "Choose how to give Buefy your own colors, shapes and style",
+        "subtitle": "Choose how to give Buefy your own colors, shapes and style, or use a ready-made theme",
         "path": "/documentation/change-the-look",
         "githubPath": "pages/installation/ChangeLook.vue",
         "menu": "documentation",

@@ -108,13 +108,15 @@
                     </li>
                     <li>
                         Check the contrast in light and in dark mode. An outlined button uses your
-                        color for its text, on a white or a dark background.
+                        color for its text, on a white or a dark background. The violet of this
+                        example is too dark for outlined buttons in dark mode (3.8:1), so set a
+                        lighter one there if you use them.
                     </li>
                 </ul>
                 <p>
                     For all the variables, and a tool to try colors, see
-                    <router-link to="/documentation/css-variables">CSS Variables</router-link>. Each
-                    component page lists the variables of that component.
+                    <router-link to="/documentation/css-variables">CSS Variables</router-link>. The
+                    pages of most components list their variables.
                 </p>
             </div>
             <hr class="is-medium" />
@@ -180,8 +182,8 @@
                     </li>
                     <li>
                         <code>glass</code> keeps your colors. It has rounder corners, and dropdowns,
-                        modal cards, toasts and snackbars look like frosted glass. Add the class
-                        <code>is-glass</code> to a navbar for the same effect.
+                        modal cards, snackbars and toasts without a color look like frosted glass.
+                        Add the class <code>is-glass</code> to a navbar for the same effect.
                     </li>
                 </ul>
             </div>
@@ -228,7 +230,9 @@
                         Use the looks with the light, dark and system themes. They don't know
                         <router-link to="/documentation/theme-switching#your-own-themes"
                             >themes of your own</router-link
-                        >: on a dark system, such a theme gets the dark backgrounds of the look.
+                        >. With <code>glass</code> and <code>fluent</code>, parts of such a theme
+                        follow the light or dark mode of the system instead, and text can become
+                        unreadable.
                     </li>
                 </ul>
             </div>
@@ -275,6 +279,11 @@ export default defineComponent({
 </script>
 
 <style scoped>
+/* Without a line, only a small difference in color would show that these are links */
+td a {
+    text-decoration: underline;
+}
+
 figure img {
     display: block;
     height: auto;
