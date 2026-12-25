@@ -45,8 +45,8 @@ it.each(Object.keys(templates))('%s has only known accessibility problems', asyn
         runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
     })
     const found = Object.fromEntries(violations.map(({ id, nodes }) => [id, nodes.length]))
-    const details = violations.flatMap(({ id, help, nodes }) =>
-        nodes.map(({ html }) => `${id}: ${help}\n    ${html}`),
-    )
-    expect(found, details.join('\n')).toEqual(known[name] ?? {})
+    const details = violations
+        .flatMap(({ id, help, nodes }) => nodes.map(({ html }) => `${id}: ${help}\n    ${html}`))
+        .join('\n')
+    expect(found, `${details}`).toEqual(known[name] ?? {})
 })
