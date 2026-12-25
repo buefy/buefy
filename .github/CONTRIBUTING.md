@@ -26,6 +26,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
 - Make sure the library builds (`npm run build` in `packages/buefy`)
 - If you changed a component's docs API table (`packages/docs/src/pages/components/*/api/*.ts`) or its examples, regenerate `mcp.txt` and `mcp-examples.json` with `npm run generate:mcp` in `packages/buefy`; CI fails if they are out of date
+- If the build changes `packages/buefy/etc/buefy.api.md`, commit it. It lists the public types, so its diff shows what your change means for apps; CI fails if it is out of date
 - Make sure lint and the unit tests pass by running `npm test` (lint, then unit tests) in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
 - For bug fixes, add a regression test that fails without the fix and passes with it
 - Make sure types check by running `npm run type-check` both in the library and documentation
