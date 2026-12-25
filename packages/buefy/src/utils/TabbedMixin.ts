@@ -69,13 +69,15 @@ export default <Child extends TabbedChild>(cmp: string) =>
             /*
              * When v-model is changed set the new active tab.
              */
-            modelValue(value) {
-                if (typeof value === 'number') {
-                    // Backward compatibility: converts the index value to an id
-                    value = bound(value, 0, this.items.length - 1)
-                    this.activeId = this.items[value].uniqueValue
-                } else {
-                    this.activeId = value
+            modelValue() {
+                this.activateModelValue()
+            },
+            /*
+             * An index can't be applied until there are items
+             */
+            'items.length'(length, oldLength) {
+                if (length > 0 && oldLength === 0 && typeof this.modelValue === 'number') {
+                    this.activateModelValue()
                 }
             },
             /*
@@ -106,6 +108,19 @@ export default <Child extends TabbedChild>(cmp: string) =>
             },
         },
         methods: {
+            /*
+             * Activate the item that `modelValue` refers to.
+             */
+            activateModelValue() {
+                if (typeof this.modelValue === 'number') {
+                    if (this.items.length === 0) return
+                    // Backward compatibility: converts the index value to an id
+                    const index = bound(this.modelValue, 0, this.items.length - 1)
+                    this.activeId = this.items[index].uniqueValue
+                } else {
+                    this.activeId = this.modelValue
+                }
+            },
             /*
              * Child click listener, emit input event and change active child.
              */
@@ -145,13 +160,7 @@ export default <Child extends TabbedChild>(cmp: string) =>
             },
         },
         mounted() {
-            if (typeof this.modelValue === 'number') {
-                // Backward compatibility: converts the index value to an id
-                const value = bound(this.modelValue, 0, this.items.length - 1)
-                this.activeId = this.items[value].uniqueValue
-            } else {
-                this.activeId = this.modelValue
-            }
+            this.activateModelValue()
         },
         updated() {
             // moving an item in the slot, e.g. in a `v-for`, doesn't register it again

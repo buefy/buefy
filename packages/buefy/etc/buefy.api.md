@@ -7876,6 +7876,7 @@ isTransitioning: boolean;
 activeItem(): IStepItem | null | undefined;
 items(): IStepItem[];
 }, {
+activateModelValue(): void;
 childClick(child: TabbedChild): void;
 getNextItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
 getPrevItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
@@ -9088,6 +9089,7 @@ isTransitioning: boolean;
 activeItem(): TabbedChild | null | undefined;
 items(): TabbedChild[];
 }, {
+activateModelValue(): void;
 childClick(child: TabbedChild): void;
 getNextItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
 getPrevItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
