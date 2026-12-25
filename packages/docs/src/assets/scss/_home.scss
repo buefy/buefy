@@ -350,6 +350,10 @@
         font-weight: 500;
         margin-left: 4px;
 
+        &.is-in-text {
+            margin-left: 0;
+        }
+
         &:hover {
             color: var(--color-brand-dark);
             text-decoration: underline;
