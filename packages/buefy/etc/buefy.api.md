@@ -6710,6 +6710,7 @@ hoverValue: number;
 }, {
 halfStyle(): string;
 showMe(): string;
+valueText(): string | undefined;
 valueDecimal(): number;
 }, {
 resetNewValue(): void;
@@ -6717,6 +6718,7 @@ previewRate(index: number, event: {
 stopPropagation: () => void;
 }): void;
 confirmValue(index: number): void;
+onKeydown(event: KeyboardEvent): void;
 checkHalf(index: number): boolean;
 rateClass(index: number): string;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {

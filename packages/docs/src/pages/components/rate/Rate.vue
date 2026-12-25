@@ -1,6 +1,12 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode" vertical />
+        <Example :component="ExSimple" :code="ExSimpleCode" vertical>
+            <p>
+                With the keyboard, the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> change the
+                rating. Screen readers announce it as a slider, so name it with
+                <code>aria-label</code>.
+            </p>
+        </Example>
 
         <Example :component="ExFull" :code="ExFullCode" title="Custom Rate" />
 

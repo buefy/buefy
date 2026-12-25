@@ -1,5 +1,15 @@
 <template>
-    <div class="rate" :class="{ 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }">
+    <div
+        class="rate"
+        :class="{ 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }"
+        role="slider"
+        :tabindex="disabled ? undefined : 0"
+        :aria-disabled="disabled || undefined"
+        aria-valuemin="0"
+        :aria-valuemax="max"
+        :aria-valuenow="newValue"
+        :aria-valuetext="valueText"
+        @keydown="onKeydown">
         <div
             v-for="(item, index) in max"
             class="rate-item"
@@ -94,6 +104,12 @@ const Rate = defineComponent({
             }
             return result
         },
+        // screen readers don't read the content of a slider
+        valueText() {
+            const customText = this.showText ? undefined : this.customText
+            if (customText) return `${this.showMe || this.newValue} ${customText}`
+            return this.showMe || undefined
+        },
         valueDecimal() {
             return this.modelValue * 100 - Math.floor(this.modelValue) * 100
         },
@@ -119,6 +135,25 @@ const Rate = defineComponent({
             this.newValue = index
             this.$emit('change', this.newValue)
             this.$emit('update:modelValue', this.newValue)
+        },
+        // works like a slider; the mouse can't choose 0 either
+        onKeydown(event: KeyboardEvent) {
+            if (this.disabled || event.ctrlKey || event.altKey || event.metaKey) return
+            const more = Math.min(Math.floor(this.newValue) + 1, this.max)
+            const less = Math.max(Math.ceil(this.newValue) - 1, 1)
+            const values: Record<string, number> = {
+                ArrowUp: more,
+                ArrowDown: less,
+                ArrowRight: this.rtl ? less : more,
+                ArrowLeft: this.rtl ? more : less,
+                Home: 1,
+                End: this.max,
+            }
+            const value = values[event.key]
+            if (value === undefined) return
+            // don't scroll the page
+            event.preventDefault()
+            if (value !== this.newValue) this.confirmValue(value)
         },
         checkHalf(index: number) {
             const showWhenDisabled =

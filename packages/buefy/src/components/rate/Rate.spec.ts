@@ -87,4 +87,56 @@ describe('BRate', () => {
         wrapper.vm.confirmValue(value)
         expect(wrapper.vm.newValue).toBe(value)
     })
+
+    describe('with the keyboard', () => {
+        const press = async (props: Record<string, unknown>, ...keys: string[]) => {
+            const rate = shallowMount(BRate, { props })
+            for (const key of keys) await rate.trigger('keydown', { key })
+            return rate.emitted('update:modelValue')?.map(([value]) => value) ?? []
+        }
+
+        it.each([
+            [2, ['ArrowRight', 'ArrowUp'], [3, 4]],
+            [4, ['ArrowLeft', 'ArrowDown'], [3, 2]],
+            [2, ['End', 'Home'], [5, 1]],
+            // a value between two stars goes to the next one
+            [3.5, ['ArrowRight'], [4]],
+            [3.5, ['ArrowLeft'], [3]],
+            // stays in the range
+            [0, ['ArrowRight', 'ArrowLeft'], [1]],
+            [5, ['ArrowRight', 'End'], []],
+            [2, ['a', 'Tab'], []],
+        ])('changes %s with %j', async (modelValue, keys, values) => {
+            expect(await press({ modelValue }, ...keys)).toEqual(values)
+        })
+
+        it('swaps left and right with rtl', async () => {
+            expect(
+                await press({ modelValue: 3, rtl: true }, 'ArrowLeft', 'ArrowRight', 'ArrowUp'),
+            ).toEqual([4, 3, 4])
+        })
+
+        it('does nothing when it is disabled', async () => {
+            expect(await press({ modelValue: 3, disabled: true }, 'ArrowRight')).toEqual([])
+        })
+
+        it('is a slider with the value and its text', async () => {
+            const texts = ['Bad', 'Good']
+            await wrapper.setProps({ modelValue: 2, max: 2, texts, showText: true })
+            expect(wrapper.attributes()).toMatchObject({
+                role: 'slider',
+                tabindex: '0',
+                'aria-valuemin': '0',
+                'aria-valuemax': '2',
+                'aria-valuenow': '2',
+                'aria-valuetext': 'Good',
+            })
+            await wrapper.setProps({ showText: false, customText: 'of 2 stars' })
+            expect(wrapper.attributes('aria-valuetext')).toBe('2 of 2 stars')
+
+            await wrapper.setProps({ disabled: true })
+            expect(wrapper.attributes('aria-disabled')).toBe('true')
+            expect(wrapper.attributes()).not.toHaveProperty('tabindex')
+        })
+    })
 })
