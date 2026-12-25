@@ -32,7 +32,7 @@ async function openSite() {
     return {
         wrapper,
         themeBeforeVue,
-        names: siteThemes.map((theme) => (typeof theme === 'string' ? theme : theme.value)),
+        names: siteThemes.map((theme) => theme.value),
         isLight: useTheme().isLight,
         choose: (theme: string) => wrapper.get(`[value="${theme}"]`).setValue(),
     }

@@ -1,8 +1,7 @@
 <template>
     <b-theme-switcher
         class="theme-switcher"
-        variant="dropdown"
-        position="is-bottom-left"
+        icon-pack="fas"
         :themes="siteThemes"
         @update:model-value="onThemeChange" />
 </template>
@@ -16,10 +15,10 @@ const { onThemeChange } = useTheme()
 </script>
 
 <style scoped>
-/* The desktop navbar has only room for the icon. The button keeps its accessible name. */
-@media (min-width: 1024px) {
-    .theme-switcher :deep(.dropdown-trigger .button > span > span:not(.icon)) {
-        display: none;
+/* The full size doesn't fit next to the links in the narrowest desktop navbar */
+@media (min-width: 1024px) and (max-width: 1099px) {
+    .theme-switcher {
+        --bulma-theme-switcher-option-size: 1.625em;
     }
 }
 </style>
