@@ -217,7 +217,7 @@ export default defineComponent({
                 }
             },
         },
-        /** Its `statusIcon` wins over the prop of the same name, so the template binds it later. */
+        /** Props for the inner Datepicker. Its `statusIcon` wins over the prop of the same name. */
         datepicker: Object,
         timepicker: Object,
         tzOffset: {

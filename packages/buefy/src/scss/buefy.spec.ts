@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { fileURLToPath } from 'node:url'
-import { compile } from 'sass'
+import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
 
 describe('buefy.scss', () => {
@@ -48,22 +48,60 @@ describe('buefy.scss', () => {
         expect(css).not.toMatch(/\.dropdown\.is-(top|bottom)-(left|right) \.dropdown-menu\b/)
     })
 
-    // #4690: both variables existed, but nothing read them
-    it('uses the height of icons and the ratio of slider ticks', () => {
-        expect(css).toMatch(/^\s*height: var\(--bulma-icon-svg-height\);/m)
-        expect(css).toMatch(
+    it('leaves sideways touch drags to a draggable carousel list', () => {
+        expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
+    })
+})
+
+// #4690: nothing read the height of icons and the ratio of slider ticks
+describe('icon height and slider tick ratio', () => {
+    const compileWith = (component: string, settings = '', rest = '') =>
+        compileString(
+            `@use "components/${component}" as c ${settings && `with (${settings})`};\n${rest}`,
+            {
+                loadPaths: ['.', '../../../../node_modules'].map((path) =>
+                    fileURLToPath(new URL(path, import.meta.url)),
+                ),
+                quietDeps: true,
+            },
+        ).css
+    const tickRatio = (css: string) => /--bulma-slider-tick-to-track-ratio: (.+);/.exec(css)?.[1]
+    const iconHeight = (css: string) => /--bulma-icon-svg-height: (.+);/.exec(css)?.[1]
+
+    it('are used', () => {
+        expect(compileWith('icon')).toContain(
+            ' height: var(--bulma-icon-svg-height, var(--bulma-icon-svg-width));',
+        )
+        expect(compileWith('slider')).toMatch(
             /--bulma-tick-height: calc\(\s*var\(--bulma-track-height\) \* var\(--bulma-slider-tick-to-track-ratio\)\s*\)/,
         )
     })
 
-    it('follows the icon width and the thumb ratio unless an app sets these variables', () => {
-        expect(css).toContain('--bulma-icon-svg-height: var(--bulma-icon-svg-width);')
-        expect(css).toContain(
-            '--bulma-slider-tick-to-track-ratio: var(--bulma-slider-thumb-to-track-ratio);',
-        )
+    it.each(['', '$slider-thumb-to-track-ratio: 3'])(
+        'follow the variables of the width and the thumb by default (%s)',
+        (settings) => {
+            expect(tickRatio(compileWith('slider', settings))).toBe(
+                'var(--bulma-slider-thumb-to-track-ratio)',
+            )
+            expect(iconHeight(compileWith('icon', settings && '$icon-svg-width: 60%'))).toBe(
+                undefined,
+            )
+        },
+    )
+
+    it('have the value that an app sets in Sass', () => {
+        expect(tickRatio(compileWith('slider', '$slider-tick-to-track-ratio: 0.5'))).toBe('0.5')
+        expect(iconHeight(compileWith('icon', '$icon-svg-height: 50%'))).toBe('50%')
     })
 
-    it('leaves sideways touch drags to a draggable carousel list', () => {
-        expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
+    it('stay numbers in Sass, so that apps can calculate with them', () => {
+        const ticks = compileWith(
+            'slider',
+            '',
+            '.app { height: c.$slider-tick-to-track-ratio * 8px }',
+        )
+        const icons = compileWith('icon', '', '.app { height: c.$icon-svg-height * 0.5 }')
+        expect(ticks).toMatch(/\.app \{\s*height: 16px;/)
+        expect(icons).toMatch(/\.app \{\s*height: 50%;/)
     })
 })

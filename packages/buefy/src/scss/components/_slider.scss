@@ -13,8 +13,7 @@ $slider-thumb-radius: cv.getVar("radius") !default;
 $slider-thumb-border: 1px solid cv.getVar("grey-light") !default;
 $slider-thumb-shadow: none !default;
 $slider-thumb-to-track-ratio: 2 !default;
-// Follows the thumb, so that the ticks are as high as the thumb
-$slider-tick-to-track-ratio: cv.getVar("slider-thumb-to-track-ratio") !default;
+$slider-tick-to-track-ratio: $slider-thumb-to-track-ratio !default;
 $slider-tick-width: 3px !default;
 $slider-tick-radius: cv.getVar("radius") !default;
 $slider-tick-background: cv.getVar("grey-light") !default;
@@ -35,13 +34,28 @@ $slider-colors: dv.$colors !default;
             "slider-thumb-border": #{$slider-thumb-border},
             "slider-thumb-shadow": #{$slider-thumb-shadow},
             "slider-thumb-to-track-ratio": #{$slider-thumb-to-track-ratio},
-            "slider-tick-to-track-ratio": #{$slider-tick-to-track-ratio},
             "slider-tick-width": #{$slider-tick-width},
             "slider-tick-radius": #{$slider-tick-radius},
             "slider-tick-background": #{$slider-tick-background},
             "slider-mark-size": #{$slider-mark-size},
         )
     );
+
+    // With equal ratios, the ticks follow the variable of the thumb: they stay as high as
+    // the thumb when an app overrides only that one. The size is the same until then.
+    @if $slider-tick-to-track-ratio == $slider-thumb-to-track-ratio {
+        @include cv.register-vars(
+            (
+                "slider-tick-to-track-ratio": cv.getVar("slider-thumb-to-track-ratio"),
+            )
+        );
+    } @else {
+        @include cv.register-vars(
+            (
+                "slider-tick-to-track-ratio": #{$slider-tick-to-track-ratio},
+            )
+        );
+    }
 
     @each $name, $pair in $slider-colors {
         &.is-#{$name} {
