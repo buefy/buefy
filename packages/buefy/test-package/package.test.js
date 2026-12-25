@@ -153,19 +153,22 @@ describe('files', () => {
         assert.match(css, /\.b-table/)
     })
 
-    it('has types', () => {
-        const tsc = require.resolve('typescript/bin/tsc')
-        // `--types` leaves out the other `@types` packages of the bundlers, whose newest
-        // versions may not work with this TypeScript. The option can't be empty.
-        const options =
-            '--noEmit --strict --types estree --target es2022 --module esnext --moduleResolution bundler'
-        try {
-            execFileSync(process.execPath, [tsc, ...options.split(' '), 'src/types.ts'], {
-                cwd: root,
-                encoding: 'utf-8',
-            })
-        } catch (error) {
-            assert.fail(error.stdout)
-        }
-    })
+    // The second one is for Node without a bundler
+    for (const resolution of ['bundler', 'nodenext']) {
+        it(`has types for ${resolution}`, () => {
+            const tsc = require.resolve('typescript/bin/tsc')
+            // `--types` leaves out the other `@types` packages of the bundlers, whose newest
+            // versions may not work with this TypeScript. The option can't be empty.
+            const module = resolution === 'bundler' ? 'esnext' : resolution
+            const options = `--noEmit --strict --types estree --target es2022 --module ${module} --moduleResolution ${resolution}`
+            try {
+                execFileSync(process.execPath, [tsc, ...options.split(' '), 'src/types.ts'], {
+                    cwd: root,
+                    encoding: 'utf-8',
+                })
+            } catch (error) {
+                assert.fail(error.stdout)
+            }
+        })
+    }
 })
