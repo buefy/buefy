@@ -69,7 +69,7 @@ When adding/renaming/removing a docs page, update all three navigation sources t
 
 ## Comments
 
-Explain _why_, not _what_. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete work. Remove stale comments.
+Follow [Code comments](CODE_COMMENTS.md): explain _why_, not _what_, and use `/** … */` above declarations. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete work. Remove stale comments.
 
 ## Change Hygiene
 
