@@ -19,7 +19,7 @@
                 closeIcon ? 'has-delete-icon' : 'is-delete',
             ]"
             @click="close"
-            @keydown.enter.space.prevent="close"
+            @keydown.enter.space.prevent="!$event.repeat && close($event)"
             @keyup.delete.prevent="close">
             <b-icon
                 custom-class=""
@@ -45,7 +45,7 @@
             :disabled="disabledOrUndefined"
             :tabindex="tabstop ? 0 : undefined"
             @click="close"
-            @keydown.enter.space.prevent="close"
+            @keydown.enter.space.prevent="!$event.repeat && close($event)"
             @keyup.delete.prevent="close" />
     </span>
 </template>

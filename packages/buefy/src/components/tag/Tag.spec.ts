@@ -64,6 +64,11 @@ describe('BTag', () => {
             expect(tag.emitted().close).toEqual([[event]])
             // Space would scroll the page
             expect(event.defaultPrevented).toBe(true)
+
+            // a held key must not close the next tag, which can get the focus
+            await tag.vm.$nextTick()
+            button.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, repeat: true }))
+            expect(tag.emitted().close).toHaveLength(1)
         })
 
         it('emits click for the label', async () => {
