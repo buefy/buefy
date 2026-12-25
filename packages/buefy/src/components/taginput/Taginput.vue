@@ -42,6 +42,7 @@
                 :size="size"
                 :disabled="disabledOrUndefined"
                 :loading="loading"
+                :status-icon="statusIcon"
                 :autocomplete="nativeAutocomplete"
                 :open-on-focus="openOnFocus"
                 :keep-open="keepOpen"

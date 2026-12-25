@@ -97,6 +97,13 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>status-icon</code>',
+                description: 'Show status icon using field and variant prop',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>defaultStatusIcon</code> config, <code>true</code> by default',
+            },
+            {
                 name: '<code>icon</code>',
                 description: 'Icon name to be added',
                 type: 'String',

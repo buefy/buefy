@@ -65,6 +65,7 @@
                                     type="number"
                                     v-model.number="computedValue.red"
                                     :disabled="disabled || undefined"
+                                    :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
                                     aria-label="Red" />
@@ -74,6 +75,7 @@
                                     type="number"
                                     v-model.number="computedValue.green"
                                     :disabled="disabled || undefined"
+                                    :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
                                     aria-label="Green" />
@@ -83,6 +85,7 @@
                                     type="number"
                                     v-model.number="computedValue.blue"
                                     :disabled="disabled || undefined"
+                                    :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
                                     aria-label="Blue" />
@@ -103,6 +106,7 @@
             :size="size"
             :rounded="rounded"
             :loading="loading"
+            :status-icon="statusIcon"
             :disabled="disabled || undefined"
             :compat-fallthrough="false"
             :use-html5-validation="useHtml5Validation"

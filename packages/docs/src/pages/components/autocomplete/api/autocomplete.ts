@@ -91,6 +91,13 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>status-icon</code>',
+                description: 'Show status icon using field and variant prop',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>defaultStatusIcon</code> config, <code>true</code> by default',
+            },
+            {
                 name: '<code>rounded</code>',
                 description: 'Makes the input rounded',
                 type: 'Boolean',
