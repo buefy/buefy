@@ -1,6 +1,6 @@
 # Buefy Changelog
 
-## [3.4.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0)
+## [3.4.0-rc.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0-rc.0)
 
 ### Features
 
