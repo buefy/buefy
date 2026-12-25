@@ -98,7 +98,7 @@ After changing a component's public API, its docs `api/*.ts` table or its exampl
 
 - Keep existing component APIs and plugin registration stable.
 - Respect established patterns (Options API + `defineComponent`, mixins in `src/utils/`).
-- Only use Vue APIs available in `3.4.13`; no 3.5+ APIs such as `useId()` or `useTemplateRef()`.
+- Only use Vue APIs available in Vue 3.2; no newer APIs such as `defineModel()`, `useId()` or `useTemplateRef()`.
 - Compare user-supplied objects (rows, options, selections) with `toRaw()` on both sides rather than `===`/`indexOf`.
 - Preserve accessibility and event contracts.
 - Keep browser/SSR edge-case handling explicit.

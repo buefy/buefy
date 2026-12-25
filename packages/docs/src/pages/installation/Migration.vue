@@ -67,7 +67,7 @@
             <CodeView :code="install" lang="bash" expanded />
             <div class="content">
                 <p>
-                    Buefy needs Vue 3.4 or later. The CSS file has moved from
+                    Buefy needs Vue 3.2 or later. The CSS file has moved from
                     <code>buefy/dist/buefy.css</code> to <code>buefy/dist/css/buefy.css</code>, also
                     on CDNs. The options of Buefy 0.9 still work.
                 </p>
