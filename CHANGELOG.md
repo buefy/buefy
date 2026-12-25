@@ -1,5 +1,17 @@
 # Buefy Changelog
 
+## [3.3.3](https://github.com/buefy/buefy/compare/v3.3.2...v3.3.3)
+
+### Fixes
+
+- [#4503](https://github.com/buefy/buefy/pull/4503) Fix the right arrow key freezing the page on the last date of a `BDatepicker` with `selectable-dates` and no `max-date`.
+- [#4503](https://github.com/buefy/buefy/pull/4503) Fix the arrow keys of `BDatepicker` at the edge of a month: the right arrow on April 30, 2020 went to April 1, 2021 instead of May 1. They also skip months that can't be selected with `type="month"`, and the focus stays where it is when there is nothing further to select.
+- [#4501](https://github.com/buefy/buefy/issues/4501) Fix `BToast` and `BSnackbar` in a template not showing again after they were closed with `v-if`, and errors when the elements next to them changed. They now render through a `<Teleport>`, so `$el` is no longer the notice element, and tests that use `shallowMount` need `teleport: false` in `stubs`.
+- [#4501](https://github.com/buefy/buefy/issues/4501) Remove a `BToast` or `BSnackbar` in a template together with its parent, such as when the user leaves the page. It used to stay until its time was up, or forever with `indefinite`. It doesn't emit `close` in this case. Notices opened from code are not affected.
+- [#4502](https://github.com/buefy/buefy/issues/4502) Fix hydration mismatches for `BTabItem` and `BStepItem` without a `value`. Their `id` and `aria-labelledby` are now added after mount, so they are no longer in the server's HTML.
+- [#4506](https://github.com/buefy/buefy/pull/4506) Fix `BTabs` and `BSteps` opening the wrong item when `v-model` starts as `undefined` or `null` and the items have no `value`. `update:modelValue` now emits the index of such an item instead of an internal number.
+- [#4506](https://github.com/buefy/buefy/pull/4506) Fix the buttons of `BTabs` and `BSteps` keeping their old order when a `v-for` list is reordered. `order` is now only needed to show the items in a different order than in the template.
+
 ## [3.3.2](https://github.com/buefy/buefy/compare/v3.3.1...v3.3.2)
 
 ### Fixes
