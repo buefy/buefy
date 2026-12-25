@@ -329,4 +329,53 @@ describe('BCarousel', () => {
             'slide2',
         ])
     })
+
+    describe('without items', () => {
+        const mountWithItems = (items: number[], value = 0) =>
+            mount(
+                // eslint-disable-next-line vue/one-component-per-file
+                defineComponent({
+                    components: { BCarousel, BCarouselItem },
+                    data: () => ({ items, value }),
+                    template: `
+                        <BCarousel v-model="value" :interval="1000">
+                            <BCarouselItem v-for="item in items" :key="item">{{ item }}</BCarouselItem>
+                        </BCarousel>`,
+                }),
+            )
+
+        it('should show the first item when items arrive after the interval', async () => {
+            vi.useFakeTimers()
+            const root = mountWithItems([])
+            vi.advanceTimersByTime(3000)
+            await root.vm.$nextTick()
+            expect(root.vm.value).toBe(0)
+
+            await root.setData({ items: [1, 2] })
+            expect(root.findComponent(BCarousel).vm.activeChild).toBe(0)
+            vi.advanceTimersByTime(1000)
+            await root.vm.$nextTick()
+            expect(root.vm.value).toBe(1)
+        })
+
+        it('should keep working when all items are replaced', async () => {
+            const root = mountWithItems([1, 2, 3], 2)
+            const { vm } = root.findComponent(BCarousel)
+            await root.setData({ items: [] })
+            expect(root.vm.value).toBe(2)
+
+            await root.setData({ items: [4, 5] })
+            await root.vm.$nextTick()
+            expect(vm.activeChild).toBe(1)
+            expect(root.vm.value).toBe(1)
+        })
+
+        it('should follow v-model', async () => {
+            const root = mountWithItems([])
+            await root.setData({ value: 1 })
+            await root.setData({ items: [1, 2] })
+            expect(root.vm.value).toBe(1)
+            expect(root.findComponent(BCarousel).vm.activeChild).toBe(1)
+        })
+    })
 })

@@ -228,6 +228,11 @@ export default defineComponent({
          * When v-model is changed set the new active item.
          */
         modelValue(value) {
+            if (this.childItems.length === 0) {
+                // the items may come later
+                this.activeChild = value
+                return
+            }
             this.changeActive(value)
         },
         /*
@@ -288,6 +293,8 @@ export default defineComponent({
          */
         changeActive(newIndex: number, direction: number = 0) {
             if (this.activeChild === newIndex || isNaN(newIndex)) return
+            // no index is valid without items
+            if (this.childItems.length === 0) return
 
             direction = direction || newIndex - this.activeChild
 
