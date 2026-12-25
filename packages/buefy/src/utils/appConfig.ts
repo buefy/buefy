@@ -1,5 +1,5 @@
 import { getCurrentInstance } from 'vue'
-import type { App } from 'vue'
+import type { App, ComponentPublicInstance } from 'vue'
 
 import config, { setOptions } from './config'
 import type { BuefyConfig, BuefyConfigOptions } from './config'
@@ -19,6 +19,8 @@ interface SharedChange {
 }
 
 interface AppState {
+    /** The `config` of the app, because an app can copy the `globalProperties` of another one. */
+    owner: App['config']
     config: BuefyConfig
     /** The last shared change that `config` includes. */
     seen: SharedChange
@@ -45,7 +47,8 @@ let shared: BuefyConfig | undefined
 
 /**
  * The end of a list that only points forward. Apps catch up when they read their options, so
- * nothing has to know all apps, and changes that every app has seen are freed.
+ * nothing has to know all apps, and changes that every app has seen are freed. An app that is
+ * installed but never reads its options keeps the later changes in memory until it is freed itself.
  */
 let lastChange: SharedChange = {}
 
@@ -72,17 +75,31 @@ export const getConfig = (app: AppLike | null | undefined): BuefyConfig => {
 }
 
 /**
- * The app of the component whose props Vue is resolving.
+ * The options for the default value of a prop.
  *
  * @remarks
- * Only for the `default` function of a prop. Vue uses the default of a `type: Function` prop as the
- * value and calls it at any time, when there is no current component. Declare `type: [Function]`
- * there: then Vue calls `default` first, and it can return a function that remembers the app.
+ * Only for a `default` that Vue calls to get the value, because only then is there a current
+ * component. Vue uses the `default` of a `type: Function` prop as the value itself and calls it at
+ * any time: use {@link withConfig} there.
  */
-export const currentApp = (): AppLike | undefined => getCurrentInstance()?.appContext
+export const currentConfig = () => getConfig(getCurrentInstance()?.appContext)
 
-/** The options for the default value of a prop. The limits of {@link currentApp} apply. */
-export const currentConfig = () => getConfig(currentApp())
+/**
+ * Makes the `default` of a `type: Function` prop, which gets the options as its first argument.
+ *
+ * @remarks
+ * It finds the app through `this`, so call such a prop as a method: `this.dateFormatter(date, this)`.
+ * An app can also call it without a component, and gets the options of all apps merged. Don't use
+ * a factory with `type: [Function]` instead: apps that only replace `default` in the props of a
+ * component would then break. Call it outside of `defineComponent()`, where TypeScript would lose the
+ * types of the other props.
+ */
+export const withConfig = <Args extends unknown[], Result>(
+    run: (config: BuefyConfig, ...args: Args) => Result,
+): ((...args: Args) => Result) =>
+    function (this: ComponentPublicInstance | undefined, ...args: Args) {
+        return run(getConfig(this?.$?.appContext), ...args)
+    }
 
 /**
  * Changes the options of one app: `app.use(Buefy, options)`, `$buefy.config` and
@@ -94,12 +111,17 @@ export const currentConfig = () => getConfig(currentApp())
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     const properties = app.config.globalProperties as GlobalProperties
     shared ??= config
-    const before = properties[stateKey] ? getConfig(app) : shared
+    const own = properties[stateKey]
+    const state = own?.owner === app.config ? own : undefined
+    const before = state ? optionsOf(state) : shared
     const after = merge<BuefyConfig>(config, options, true)
-    properties[stateKey] = {
-        // the same object for the only app, so that nothing can differ there
-        config: before === config ? after : merge<BuefyConfig>(before, options, true),
-        seen: lastChange,
+    // the same object for the only app, so that nothing can differ there
+    const next = before === config ? after : merge<BuefyConfig>(before, options, true)
+    if (state) {
+        // not a new state, because another app can have a copy of these `globalProperties`
+        state.config = next
+    } else {
+        properties[stateKey] = { owner: app.config, config: next, seen: lastChange }
     }
     setOptions(after)
 }

@@ -301,6 +301,71 @@ describe('options of an app', () => {
         })
     })
 
+    // apps do this to change a default everywhere
+    describe('a component with another default for a function', () => {
+        const date = new Date(2026, 0, 15)
+        const format = (component: Component, options?: BuefyConfigOptions) => {
+            const app = install(options, {
+                render: () => h(component, { ref: 'picker', mobileNative: false }),
+            })
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const picker = show(app).vm.$refs.picker as any
+            return picker.dateFormatter(date, picker)
+        }
+        const mine = () => 'mine'
+
+        it('uses a default that is replaced in a copy of the prop', () => {
+            const { props } = library.BDatepicker
+            const dateFormatter = { ...props.dateFormatter, default: mine }
+            expect(
+                format({ extends: library.BDatepicker, props: { dateFormatter } } as Component),
+            ).toBe('mine')
+        })
+
+        it('uses a default that is replaced in the component', () => {
+            library.BDatepicker.props.dateFormatter.default = mine
+            expect(format(library.BDatepicker)).toBe('mine')
+        })
+
+        it('can pass on the default of Buefy', () => {
+            const { default: original } = library.BDatepicker.props.dateFormatter
+            const Wrapper = {
+                props: { formatter: { type: Function, default: original } },
+                render(this: { formatter: typeof original }) {
+                    return h(library.BDatepicker, {
+                        dateFormatter: this.formatter,
+                        mobileNative: false,
+                    })
+                },
+            }
+            const views = ['a', 'b'].map((text) =>
+                show(install({ defaultDateFormatter: () => text }, { render: () => h(Wrapper) })),
+            )
+            const picker = views[0].vm.$.subTree.component!.subTree.component!.proxy as unknown as {
+                formattedValue: string
+                dateFormatter: typeof original
+            }
+            expect(picker.dateFormatter(date, picker as never)).toBe('a')
+            // without a component
+            expect(original(date, picker as never)).toBe('b')
+        })
+    })
+
+    describe('an app with a copy of the globalProperties of another one', () => {
+        it('sees changes, but does not change the other one when Buefy is installed', () => {
+            const first = install({ defaultIconPrev: 'a' })
+            install()
+            const copy = createApp(defaultsOf(library.BPagination as Component, 'iconPrev'))
+            apps.push(copy)
+            Object.assign(copy.config.globalProperties, first.config.globalProperties)
+            const { config } = first.config.globalProperties.$buefy
+            config.setOptions({ defaultIconPrev: 'b' })
+            expect(show(copy).text()).toBe('"b"')
+            copy.use(library.default, { defaultIconPrev: 'c' })
+            expect(config.getOptions().defaultIconPrev).toBe('b')
+        })
+    })
+
     describe('without an app', () => {
         it('uses the options of all apps, as before 3.6', async () => {
             install({ defaultDialogConfirmText: 'First', defaultDialogCancelText: 'First' })

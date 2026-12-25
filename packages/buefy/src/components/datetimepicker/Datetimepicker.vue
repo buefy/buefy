@@ -92,7 +92,7 @@ import type { PropType } from 'vue'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
-import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
@@ -145,6 +145,15 @@ const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
     const isMonth = (value: number) => value >= 1 && value <= 12
     return [...pairs].some(([, a, b]) => +a !== +b && isMonth(+a) && isMonth(+b))
 }
+
+// the options of the app are used if they are set
+const configuredDatetimeCreator = withConfig((config, date: Date) => {
+    if (typeof config.defaultDatetimeCreator === 'function') {
+        return config.defaultDatetimeCreator(date)
+    } else {
+        return date
+    }
+})
 
 export default defineComponent({
     name: 'BDatetimepicker',
@@ -208,18 +217,8 @@ export default defineComponent({
             type: Function as PropType<DatetimeParser>,
         },
         datetimeCreator: {
-            type: [Function] as PropType<DatetimeCreator>,
-            default: () => {
-                const app = currentApp()
-                return (date: Date) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultDatetimeCreator === 'function') {
-                        return config.defaultDatetimeCreator(date)
-                    } else {
-                        return date
-                    }
-                }
-            },
+            type: Function as PropType<DatetimeCreator>,
+            default: configuredDatetimeCreator,
         },
         datepicker: Object,
         timepicker: Object,

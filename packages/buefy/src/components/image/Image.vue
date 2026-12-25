@@ -34,7 +34,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
-import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 import { isWebpSupported } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -74,6 +74,17 @@ export type SrcsetFormatter = (
     vm: { formatSrcset: (src: string, size: number) => string },
 ) => string
 
+// the options of the app are used if they are set
+const configuredSrcsetFormatter: SrcsetFormatter = withConfig(
+    (config, src: string, size: number, vm: Parameters<SrcsetFormatter>[2]) => {
+        if (typeof config.defaultImageSrcsetFormatter === 'function') {
+            return config.defaultImageSrcsetFormatter(src, size)
+        } else {
+            return vm.formatSrcset(src, size)
+        }
+    },
+)
+
 export default defineComponent({
     name: 'BImage',
     props: {
@@ -108,18 +119,8 @@ export default defineComponent({
         srcset: String,
         srcsetSizes: Array as PropType<number[]>,
         srcsetFormatter: {
-            type: [Function] as PropType<SrcsetFormatter>,
-            default: () => {
-                const app = currentApp()
-                return ((src, size, vm) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultImageSrcsetFormatter === 'function') {
-                        return config.defaultImageSrcsetFormatter(src, size)
-                    } else {
-                        return vm.formatSrcset(src, size)
-                    }
-                }) as SrcsetFormatter
-            },
+            type: Function as PropType<SrcsetFormatter>,
+            default: configuredSrcsetFormatter,
         },
         rounded: {
             type: Boolean,

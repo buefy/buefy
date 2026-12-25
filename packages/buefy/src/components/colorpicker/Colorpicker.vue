@@ -119,7 +119,7 @@ import type { DefineComponent, PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
-import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 import Color from '../../utils/color'
 import type { Rgb } from '../../utils/color'
 
@@ -167,6 +167,27 @@ const defaultColorFormatter: ColorFormatter = (color) => {
 const defaultColorParser: ColorParser = (color) => {
     return Color.parse(color)
 }
+
+// the options of the app are used if they are set
+const configuredColorFormatter: (color: Color, vm?: IColorpicker) => string = withConfig(
+    (config, color: Color, vm?: IColorpicker) => {
+        if (typeof config.defaultColorFormatter === 'function') {
+            return config.defaultColorFormatter(color)
+        } else {
+            return defaultColorFormatter(color, vm)
+        }
+    },
+)
+
+const configuredColorParser: (color: string, vm?: IColorpicker) => Color | null = withConfig(
+    (config, color: string, vm?: IColorpicker) => {
+        if (typeof config.defaultColorParser === 'function') {
+            return config.defaultColorParser(color)
+        } else {
+            return defaultColorParser(color, vm)
+        }
+    },
+)
 
 export default defineComponent({
     name: 'BColorpicker',
@@ -221,32 +242,12 @@ export default defineComponent({
             default: false,
         },
         colorFormatter: {
-            type: [Function] as PropType<ColorFormatter>,
-            default: () => {
-                const app = currentApp()
-                return (color: Color, vm?: IColorpicker) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultColorFormatter === 'function') {
-                        return config.defaultColorFormatter(color)
-                    } else {
-                        return defaultColorFormatter(color, vm)
-                    }
-                }
-            },
+            type: Function as PropType<ColorFormatter>,
+            default: configuredColorFormatter,
         },
         colorParser: {
-            type: [Function] as PropType<ColorParser>,
-            default: () => {
-                const app = currentApp()
-                return (color: string, vm?: IColorpicker) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultColorParser === 'function') {
-                        return config.defaultColorParser(color)
-                    } else {
-                        return defaultColorParser(color, vm)
-                    }
-                }
-            },
+            type: Function as PropType<ColorParser>,
+            default: configuredColorParser,
         },
         alpha: {
             type: Boolean,

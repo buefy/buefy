@@ -8,7 +8,7 @@ import { BInput } from '../components/input'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayPeriod'
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
-import { currentApp, currentConfig, getConfig } from './appConfig'
+import { currentConfig, withConfig } from './appConfig'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -168,6 +168,31 @@ function isMidnight(time: Date | null | undefined): boolean {
     return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
 }
 
+// the options of the app are used if they are set
+const configuredTimeFormatter = withConfig((config, date: Date, vm: ITimepickerMixin) => {
+    if (typeof config.defaultTimeFormatter === 'function') {
+        return config.defaultTimeFormatter(date)
+    } else {
+        return defaultTimeFormatter(date, vm)
+    }
+})
+
+const configuredTimeParser = withConfig((config, date: string, vm: ITimepickerMixin) => {
+    if (typeof config.defaultTimeParser === 'function') {
+        return config.defaultTimeParser(date)
+    } else {
+        return defaultTimeParser(date, vm)
+    }
+})
+
+const configuredTimeCreator = withConfig((config) => {
+    if (typeof config.defaultTimeCreator === 'function') {
+        return config.defaultTimeCreator()
+    } else {
+        return new Date()
+    }
+})
+
 export default defineComponent({
     mixins: [CompatFallthroughMixin, FormElementMixin],
     props: {
@@ -197,32 +222,12 @@ export default defineComponent({
             default: 1,
         },
         timeFormatter: {
-            type: [Function] as PropType<TimeFormatter>,
-            default: () => {
-                const app = currentApp()
-                return (date: Date, vm: ITimepickerMixin) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultTimeFormatter === 'function') {
-                        return config.defaultTimeFormatter(date)
-                    } else {
-                        return defaultTimeFormatter(date, vm)
-                    }
-                }
-            },
+            type: Function as PropType<TimeFormatter>,
+            default: configuredTimeFormatter,
         },
         timeParser: {
-            type: [Function] as PropType<TimeParser>,
-            default: () => {
-                const app = currentApp()
-                return (date: string, vm: ITimepickerMixin) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultTimeParser === 'function') {
-                        return config.defaultTimeParser(date)
-                    } else {
-                        return defaultTimeParser(date, vm)
-                    }
-                }
-            },
+            type: Function as PropType<TimeParser>,
+            default: configuredTimeParser,
         },
         mobileNative: {
             type: Boolean,
@@ -233,18 +238,8 @@ export default defineComponent({
             default: () => currentConfig().defaultTimepickerMobileModal,
         },
         timeCreator: {
-            type: [Function] as PropType<TimeCreator>,
-            default: () => {
-                const app = currentApp()
-                return () => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultTimeCreator === 'function') {
-                        return config.defaultTimeCreator()
-                    } else {
-                        return new Date()
-                    }
-                }
-            },
+            type: Function as PropType<TimeCreator>,
+            default: configuredTimeCreator,
         },
         position: String,
         unselectableTimes: Array<Date>,

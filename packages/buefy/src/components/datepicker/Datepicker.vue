@@ -210,7 +210,7 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
-import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BDropdownItem from '../dropdown/DropdownItem.vue'
@@ -305,6 +305,31 @@ function toFocusedDate(date: Date, min?: Date | null, max?: Date | null): Focuse
     return { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() }
 }
 
+// the options of the app are used if they are set
+const configuredDateFormatter = withConfig((config, date: Date, vm: IDatepicker) => {
+    if (typeof config.defaultDateFormatter === 'function') {
+        return config.defaultDateFormatter(date)
+    } else {
+        return defaultDateFormatter(date, vm)
+    }
+})
+
+const configuredDateParser = withConfig((config, date: string, vm: IDatepicker) => {
+    if (typeof config.defaultDateParser === 'function') {
+        return config.defaultDateParser(date)
+    } else {
+        return defaultDateParser(date, vm) as Date | null
+    }
+})
+
+const configuredDateCreator = withConfig((config) => {
+    if (typeof config.defaultDateCreator === 'function') {
+        return config.defaultDateCreator()
+    } else {
+        return new Date()
+    }
+})
+
 export default defineComponent({
     name: 'BDatepicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -376,46 +401,16 @@ export default defineComponent({
         },
         selectableDates: [Array, Function] as PropType<Date[] | DateSelector>,
         dateFormatter: {
-            type: [Function] as PropType<DateFormatter>,
-            default: () => {
-                const app = currentApp()
-                return (date: Date, vm: IDatepicker) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultDateFormatter === 'function') {
-                        return config.defaultDateFormatter(date)
-                    } else {
-                        return defaultDateFormatter(date, vm)
-                    }
-                }
-            },
+            type: Function as PropType<DateFormatter>,
+            default: configuredDateFormatter,
         },
         dateParser: {
-            type: [Function] as PropType<DateParser>,
-            default: () => {
-                const app = currentApp()
-                return (date: string, vm: IDatepicker) => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultDateParser === 'function') {
-                        return config.defaultDateParser(date)
-                    } else {
-                        return defaultDateParser(date, vm) as Date | null
-                    }
-                }
-            },
+            type: Function as PropType<DateParser>,
+            default: configuredDateParser,
         },
         dateCreator: {
-            type: [Function] as PropType<() => Date>,
-            default: () => {
-                const app = currentApp()
-                return () => {
-                    const config = getConfig(app)
-                    if (typeof config.defaultDateCreator === 'function') {
-                        return config.defaultDateCreator()
-                    } else {
-                        return new Date()
-                    }
-                }
-            },
+            type: Function as PropType<() => Date>,
+            default: configuredDateCreator,
         },
         mobileNative: {
             type: Boolean,
