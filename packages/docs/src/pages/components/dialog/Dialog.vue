@@ -22,7 +22,7 @@
             <p>
                 Call <code>alert()</code>, <code>confirm()</code> and <code>prompt()</code> in the
                 browser, for example in <code>onMounted()</code> or in an event handler, because
-                they throw an error on a server.
+                they fail with an error on a server.
             </p>
         </Example>
 
