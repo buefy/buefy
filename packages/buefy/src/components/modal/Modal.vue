@@ -161,7 +161,6 @@ const Modal = defineComponent({
     data() {
         return {
             isActive: this.modelValue || false,
-            newWidth: typeof this.width === 'number' ? this.width + 'px' : this.width,
             animating: !this.modelValue,
             destroyed: !(this.modelValue || this.renderOnMounted),
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
@@ -178,6 +177,9 @@ const Modal = defineComponent({
         },
         showX() {
             return this.cancelOptions.indexOf('x') >= 0
+        },
+        newWidth() {
+            return typeof this.width === 'number' ? this.width + 'px' : this.width
         },
         customStyle() {
             if (!this.fullScreen) {

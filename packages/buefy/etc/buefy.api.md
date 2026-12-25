@@ -3772,13 +3772,13 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -5297,13 +5297,13 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -12200,13 +12200,13 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -12986,13 +12986,13 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
