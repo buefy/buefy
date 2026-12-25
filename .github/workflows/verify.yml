@@ -199,6 +199,32 @@ jobs:
             - name: Check that mcp.txt is up to date
               run: npm -w buefy run test:mcp
 
+    # The build updates packages/buefy/etc, which lists all public types. If that
+    # changes a file, the change to the types wasn't committed.
+    api-report:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            - run: npm -w buefy run build:dts
+
+            - name: Check that the API report is up to date
+              run: |
+                  if ! git diff --exit-code -- packages/buefy/etc; then
+                      echo "::error::The public types changed. Run 'npm -w buefy run build:dts', review the diff of packages/buefy/etc and commit it."
+                      exit 1
+                  fi
+
     format:
         runs-on: ubuntu-latest
         timeout-minutes: 10
