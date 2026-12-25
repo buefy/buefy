@@ -18,7 +18,7 @@ const WrapperComp = defineComponent({
             <BTableColumn />
         </BTable>`,
 })
-let wrapper: VueWrapper<InstanceType<typeof WrapperComp>>
+let wrapper: VueWrapper
 
 describe('BTableColumn', () => {
     beforeEach(() => {
