@@ -1591,7 +1591,7 @@ A slider to select a value or range from a given range
 | v-model | Number, Array | — | — | Binding value |
 | min | Number | — | `0` | Minimum value |
 | max | Number | — | `100` | Maximum value |
-| step | Number | — | `1` | Step interval of ticks. If the last step would be above `max`, it is `max` |
+| step | Number | — | `1` | Step interval of ticks. Values are rounded to the nearest step, but are never above `max` |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the slider, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Thickness of the slider, optional |
 | ticks | Boolean | — | `false` | Show tick marks |
