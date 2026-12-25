@@ -464,4 +464,14 @@ describe('BDropdown automatic position (#3037)', () => {
         wrapper.unmount()
         expect(remove).toHaveBeenCalledWith('resize', expect.any(Function))
     })
+
+    it('is only modal as a dialog', async () => {
+        const wrapper = shallowMount(BDropdown, { props: { ariaRole: 'dialog' } })
+        const content = wrapper.get('.dropdown-content')
+        expect(content.attributes('aria-modal')).toBe('true')
+        await wrapper.setProps({ ariaRole: 'menu' })
+        expect(content.attributes('aria-modal')).toBeUndefined()
+        await wrapper.setProps({ ariaRole: 'dialog', inline: true })
+        expect(content.attributes('aria-modal')).toBeUndefined()
+    })
 })

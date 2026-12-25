@@ -40,7 +40,7 @@
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
-                    :aria-modal="!inline"
+                    :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :style="contentStyle">
                     <slot />
                 </div>

@@ -11,7 +11,7 @@
             role="slider"
             class="alpha-range-thumb"
             tabindex="0"
-            aria-label="Tranparency"
+            aria-label="Transparency"
             aria-valuemin="0"
             :aria-valuenow="percent"
             aria-valuemax="100"
