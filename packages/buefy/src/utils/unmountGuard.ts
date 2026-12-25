@@ -5,8 +5,8 @@
 const unmounting = new WeakSet<object>()
 
 /**
- * Call it at the start of `beforeUnmount()`, so that {@link isUnmounting} knows about it. Vue has
- * no public way to ask for this (#4402).
+ * Call it at the start of `beforeUnmount()`, so that {@link isUnmounting} knows about it. Vue's own
+ * `isUnmounted` is still false when a late `mounted()` or `activated()` runs (#4402).
  */
 export function markUnmounting(vm: object) {
     unmounting.add(vm)
