@@ -2,11 +2,11 @@ import { ref } from 'vue'
 
 // Also change public/js/theme-init.js when you add a theme
 export const siteThemes = [
-    'light',
-    'dark',
-    { value: 'ocean', label: 'Ocean', icon: 'waves' },
-    { value: 'night', label: 'Night', icon: 'star' },
-    'system',
+    { value: 'light', icon: 'sun' },
+    { value: 'dark', icon: 'moon' },
+    { value: 'ocean', label: 'Ocean', icon: 'water' },
+    { value: 'night', label: 'Night', icon: 'star', iconPack: 'far' },
+    { value: 'system', icon: 'desktop' },
 ]
 const darkThemes = ['dark', 'night']
 

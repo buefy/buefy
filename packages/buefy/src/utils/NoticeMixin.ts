@@ -3,6 +3,8 @@ import type { PropType } from 'vue'
 import config, { NOTICE_POSITIONS } from './config'
 import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
+import { isHydrating } from './ssr'
+import { isUnmounting, markUnmounting } from './unmountGuard'
 
 // the notice shown in each element, so a queued notice can close the ones it
 // replaces (#4404). Kept on `document` under a global symbol, so the separate
@@ -53,6 +55,11 @@ export default defineComponent({
             isPaused: false,
             parentTop: null as Element | null,
             parentBottom: null as Element | null,
+            // kept because the notice is still needed after its ref is cleared
+            noticeElement: null as Element | null,
+            // Toast and Snackbar render nothing until this is set. The server has no
+            // container to render into, and hydration has to match the server.
+            isReady: false,
             newContainer: this.container || config.defaultContainerElement,
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
             // host container should override `newDuration`
@@ -60,6 +67,15 @@ export default defineComponent({
         }
     },
     computed: {
+        /*
+         * Attributes for the notice element when a Teleport is the root, which
+         * stops Vue from passing them down: `$attrs` and the parent's scoped
+         * style id.
+         */
+        noticeAttrs(): Record<string, unknown> {
+            const scopeId = this.$.vnode.scopeId
+            return scopeId ? { ...this.$attrs, [scopeId]: '' } : this.$attrs
+        },
         correctParent() {
             switch (this.position) {
                 case 'is-top-right':
@@ -101,6 +117,15 @@ export default defineComponent({
         },
     },
     methods: {
+        /*
+         * The element to show in the notice container. Toast and Snackbar have a
+         * Teleport to that container as their root, so `$el` isn't the notice
+         * there. It marks their place in the parent's template, which Vue would
+         * lose if the root itself were moved (#4501).
+         */
+        getNoticeElement(): Element {
+            return this.noticeElement ?? this.$el
+        },
         pause() {
             if (this.pauseOnHover && !this.indefinite) {
                 this.isPaused = true
@@ -122,7 +147,11 @@ export default defineComponent({
 
             if (!queue) return false
 
-            return this.parentTop!.childElementCount > 0 || this.parentBottom!.childElementCount > 0
+            // a teleported notice is in its container already
+            const el = this.getNoticeElement()
+            return [this.parentTop!, this.parentBottom!].some((parent) =>
+                Array.from(parent.children).some((child) => child !== el),
+            )
         },
         click() {
             this.$emit('click')
@@ -135,7 +164,7 @@ export default defineComponent({
 
                 // Timeout for the animation complete before destroying
                 setTimeout(() => {
-                    removeElement(this.$el)
+                    removeElement(this.getNoticeElement())
                     this.removeEmptyContainers()
                 }, 150)
             }
@@ -147,7 +176,7 @@ export default defineComponent({
          * is unmounted (#4404).
          */
         displace() {
-            removeElement(this.$el)
+            removeElement(this.getNoticeElement())
             if (!this.isActive) return // already closing
             this.isPaused = false
             this.close()
@@ -170,9 +199,14 @@ export default defineComponent({
         },
 
         showNotice() {
-            const displaced = this.shouldQueue() ? Array.from(this.correctParent.children) : []
-            this.correctParent.insertAdjacentElement('afterbegin', this.$el)
-            getNotices().set(this.$el, this)
+            this.noticeElement = (this.$refs.notice as Element | undefined) ?? null
+            const el = this.getNoticeElement()
+            const displaced = this.shouldQueue()
+                ? Array.from(this.correctParent.children).filter((child) => child !== el)
+                : []
+            // a Teleport appends its content, but the newest notice goes first
+            this.correctParent.insertAdjacentElement('afterbegin', el)
+            getNotices().set(el, this)
             this.isActive = true
 
             if (!this.indefinite) {
@@ -222,8 +256,25 @@ export default defineComponent({
     },
     beforeMount() {
         this.setupContainer()
+        this.isReady = !isHydrating(this)
     },
     mounted() {
-        this.showNotice()
+        if (isUnmounting(this)) return
+        if (this.isReady) {
+            this.showNotice()
+            return
+        }
+        // hydrated: render the notice now that it no longer has to match the server
+        this.isReady = true
+        this.$nextTick(() => {
+            if (!isUnmounting(this)) this.showNotice()
+        })
+    },
+    beforeUnmount() {
+        markUnmounting(this)
+        clearTimeout(this.timer)
+    },
+    unmounted() {
+        this.removeEmptyContainers()
     },
 })

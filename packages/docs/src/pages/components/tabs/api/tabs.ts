@@ -84,7 +84,8 @@ export default [
         events: [
             {
                 name: '<code>update:modelValue</code>',
-                description: 'Triggers when tab is changed',
+                description:
+                    'Triggers when tab is changed. The value is the index of the tab if it has no <code>value</code>, or if the binding value is a number',
                 parameters: '<code>value: String|Number</code>',
             },
         ],
@@ -161,7 +162,7 @@ export default [
             {
                 name: '<code>order</code>',
                 description:
-                    'Order of the tab. <code>Tabs</code> sorts the tabs in ascending order of this value. By default, the order is determined according to when tabs are mounted in sequence. You have to give an explicit value if you want to keep the ordering when the number of tabs in <code>Tabs</code> may vary.',
+                    'Order of the tab. <code>Tabs</code> sorts the tabs in ascending order of this value. By default, the tabs keep the order they have in <code>Tabs</code>, also when you add, remove or move them. Set it to show them in a different order.',
                 type: 'Number',
                 values: '-',
                 default: '-',

@@ -6,6 +6,7 @@ import type { InjectedChild, ProviderParent } from './ProvideInjectTypes'
 
 // Interface that `TabbedChildMixin` is supposed to implement.
 export interface TabbedChild extends InjectedChild {
+    value?: string | null
     visible: boolean
     disabled?: boolean
     isActive: boolean

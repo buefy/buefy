@@ -28,11 +28,20 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                 transitionName: null as TransitionName | null,
                 elementClass: 'item' as string,
                 elementRole: null as string | null,
+                isMounted: false,
             }
         },
         computed: {
             isActive(): boolean {
                 return this.parent.activeItem === this
+            },
+            /*
+             * Prefix of the ids. Without a `value` it comes from Vue's `uid`, which
+             * differs between the server and the browser. So it's left out until the
+             * item is mounted, or hydration would find different ids (#4502).
+             */
+            idPrefix(): string | number | undefined {
+                return this.value != null || this.isMounted ? this.uniqueValue : undefined
             },
         },
         methods: {
@@ -64,7 +73,11 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                           : 'slide-prev'
             },
         },
+        mounted() {
+            this.isMounted = true
+        },
         render() {
+            const hasId = this.idPrefix !== undefined
             // if destroy apply v-if
             if (this.parent.destroyOnHide) {
                 if (!this.isActive || !this.visible) {
@@ -79,8 +92,9 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                         // https://github.com/buefy/buefy/issues/3272
                         class: this.elementClass,
                         role: this.elementRole,
-                        id: `${this.uniqueValue}-content`,
-                        'aria-labelledby': this.elementRole ? `${this.uniqueValue}-label` : null,
+                        id: hasId ? `${this.idPrefix}-content` : undefined,
+                        'aria-labelledby':
+                            hasId && this.elementRole ? `${this.idPrefix}-label` : null,
                         tabindex: this.isActive ? 0 : -1,
                     },
                     this.$slots,
