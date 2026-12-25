@@ -2717,6 +2717,7 @@ value: string;
 };
 }): void;
 updateInternalState(value: Date | Date[] | null | undefined): void;
+focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;
 togglePicker(active: boolean): void;
 handleOnFocus(event?: Event): void;
@@ -3700,6 +3701,7 @@ dialogClass(): (string | {
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+moveToContainer(): void;
 confirm(): void;
 close(): void;
 startLoading(): void;
@@ -3772,13 +3774,14 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -4448,6 +4451,7 @@ computedNativeLazy(): "lazy" | undefined;
 isDisplayed(): boolean;
 placeholderExt(): string | undefined;
 isPlaceholderWepb(): boolean;
+needsWebpSupport(): boolean;
 computedPlaceholder(): string | undefined;
 isPlaceholderDisplayed(): boolean | "" | Slot<any> | undefined;
 computedSrcset(): string | undefined;
@@ -4455,6 +4459,7 @@ computedSizes(): string | undefined;
 isCaptionFirst(): boolean | undefined;
 isCaptionLast(): boolean | undefined;
 }, {
+verifyWebpSupport(): void;
 getExt(filename?: string, clean?: boolean): string | undefined;
 setWidth(): void;
 formatSrcset(src: string, size: number): string;
@@ -5297,13 +5302,14 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -7174,6 +7180,7 @@ isDelayOver: boolean;
 transitionName: string | undefined;
 animating: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 hasLeaved: boolean;
 timer: ReturnType<typeof setTimeout> | undefined;
 }, {
@@ -7870,6 +7877,7 @@ isTransitioning: boolean;
 activeItem(): IStepItem | null | undefined;
 items(): IStepItem[];
 }, {
+activateModelValue(): void;
 childClick(child: TabbedChild): void;
 getNextItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
 getPrevItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
@@ -8267,8 +8275,8 @@ $slots: Slots;
 label?: string | undefined;
 meta?: any;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
-numeric?: boolean | undefined;
 field?: string | undefined;
+numeric?: boolean | undefined;
 width?: string | number | undefined;
 visible?: boolean | undefined;
 centered?: boolean | undefined;
@@ -8305,8 +8313,8 @@ $slots: Slots;
 label?: string | undefined;
 meta?: any;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
-numeric?: boolean | undefined;
 field?: string | undefined;
+numeric?: boolean | undefined;
 width?: string | number | undefined;
 visible?: boolean | undefined;
 centered?: boolean | undefined;
@@ -8325,6 +8333,7 @@ isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;
 hasCustomFooterSlot(): boolean;
 hasBottomLeftSlot(): boolean;
+onArrowKey(event: KeyboardEvent, pos: number): void;
 pressedArrow(pos: number): void;
 focus(): void;
 emitEventForRow(eventName: string, event: Event, row: TableRow): void | null;
@@ -8713,6 +8722,7 @@ firstTimeSort: boolean;
 sortMultipleDataComputed(): TableColumnOrder[];
 hasSortablenewColumns(): boolean;
 }, {
+getAriaSort(column: ITableColumn): "none" | "ascending" | "descending" | undefined;
 getMultiSortEntry(column: ITableColumn): TableColumnOrder | undefined;
 findIndexOfSortData(column: ITableColumn): number;
 removeSortingPriority(column: ITableColumn): void;
@@ -9080,6 +9090,7 @@ isTransitioning: boolean;
 activeItem(): TabbedChild | null | undefined;
 items(): TabbedChild[];
 }, {
+activateModelValue(): void;
 childClick(child: TabbedChild): void;
 getNextItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
 getPrevItemIdx(fromIdx: number, skipDisabled?: boolean): number | null;
@@ -10584,6 +10595,7 @@ onContextMenu(e: {
 preventDefault: Event["preventDefault"];
 }): void;
 onFocus(): void;
+cancelClose(): void;
 open(): void;
 close(): void;
 clickedOutside(event: MouseEvent): void;
@@ -12131,6 +12143,7 @@ dialogClass(): (string | {
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+moveToContainer(): void;
 confirm(): void;
 close(): void;
 startLoading(): void;
@@ -12203,13 +12216,14 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;
@@ -12989,13 +13003,14 @@ default: boolean;
 };
 }, unknown, {
 isActive: boolean;
-newWidth: string;
 animating: boolean;
 destroyed: boolean;
 _scrollLock: ScrollLockMode | null;
+_isDeactivated: boolean;
 }, {
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
+newWidth(): string;
 customStyle(): {
 maxWidth: string;
 } | null;

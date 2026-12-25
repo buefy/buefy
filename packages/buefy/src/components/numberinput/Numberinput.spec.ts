@@ -461,4 +461,13 @@ describe('BNumberinput', () => {
             expect(input.attributes('id')).toBe(attrs.id)
         })
     })
+
+    it('should use the default step again when `step` is removed', async () => {
+        const wrapper = mount(BNumberinput, {
+            props: { modelValue: 1, step: 2 as number | undefined },
+        })
+        await wrapper.setProps({ step: undefined })
+        wrapper.vm.increment()
+        expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
+    })
 })

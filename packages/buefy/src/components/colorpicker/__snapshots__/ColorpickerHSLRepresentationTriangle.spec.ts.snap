@@ -25,11 +25,11 @@ exports[`BColorpickerHSLRepresentationTriangle > render correctly 1`] = `
       </foreignObject>
     </g>
   </g>
-  <g class="colorpicker-triangle-slider-sl" style="transform: rotate(210deg) translate(50%, 50%);" role="graphics-datagroup" aria-datascales="lightness, saturation">
+  <g class="colorpicker-triangle-slider-sl" style="transform: rotate(210deg) translate(50%, 50%);">
     <path d="M0 -78L67.54998149484 39H-67.54998149484z" fill="url(#cp-triangle-gradient-ligthness-0)"></path>
     <path d="M0 -78L67.54998149484 39H-67.54998149484z" fill="url(#cp-triangle-gradient-saturation-0)" style="mix-blend-mode: overlay;"></path>
     <foreignObject x="34.010373654636" y="-44.885000000000005" width="12" height="12">
-      <div class="sl-range-thumb" style="background-color: rgb(17, 51, 85);" tabindex="0" aria-datavalues="67%, 20%"></div>
+      <div class="sl-range-thumb" style="background-color: rgb(17, 51, 85);" tabindex="0" role="slider" aria-label="Saturation and lightness" aria-valuemin="0" aria-valuenow="67" aria-valuemax="100" aria-valuetext="67%, 20%"></div>
     </foreignObject>
   </g>
 </svg>"

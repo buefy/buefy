@@ -331,4 +331,25 @@ describe('BTaginput', () => {
             expect(autocomplete.attributes('id')).toBe(attrs.id)
         })
     })
+
+    describe('maxtags', () => {
+        it('should not be exceeded by several tags at once', async () => {
+            const wrapper = mount(BTaginput, { props: { modelValue: ['a'], maxtags: 3 } })
+            await wrapper.get('input').setValue('b,c,d')
+            await wrapper.get('input').trigger('keydown', { key: 'Enter' })
+            expect(wrapper.findAllComponents(BTag).map((tag) => tag.text())).toEqual([
+                'a',
+                'b',
+                'c',
+            ])
+            expect(wrapper.emitted('add')).toEqual([['b'], ['c']])
+        })
+
+        it('should replace the tag when it is 1', async () => {
+            const wrapper = mount(BTaginput, { props: { modelValue: ['a'], maxtags: 1 } })
+            await wrapper.get('input').setValue('b')
+            await wrapper.get('input').trigger('keydown', { key: 'Enter' })
+            expect(wrapper.findAllComponents(BTag).map((tag) => tag.text())).toEqual(['b'])
+        })
+    })
 })

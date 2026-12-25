@@ -217,18 +217,16 @@ export default defineComponent({
                     })
                     return newData
                 } else {
+                    // a Map keeps the order of the data, also for groups like "2024"
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const tmp: Record<string, any[]> = {}
+                    const groups = new Map<string, any[]>()
                     this.data.forEach((option) => {
-                        const group = getValueByPath(option, groupField)
-                        if (!tmp[group]) tmp[group] = []
-                        tmp[group].push(option)
+                        const group = `${getValueByPath(option, groupField)}`
+                        const items = groups.get(group)
+                        if (items) items.push(option)
+                        else groups.set(group, [option])
                     })
-                    const newData: DataItem[] = []
-                    Object.keys(tmp).forEach((group) => {
-                        newData.push({ group, items: tmp[group] })
-                    })
-                    return newData
+                    return Array.from(groups, ([group, items]) => ({ group, items }))
                 }
             }
             return [{ items: this.data }]
@@ -418,7 +416,7 @@ export default defineComponent({
                     // reset hovered if list doesn't contain it
                     const hoveredValue = this.getValue(this.hovered)
                     const data = this.computedData
-                        .map((d) => d.items)
+                        .map((d) => d.items || [])
                         .reduce((a, b) => [...a, ...b], [])
                     if (!data.some((d) => this.getValue(d) === hoveredValue)) {
                         this.setHovered(null)
@@ -701,7 +699,7 @@ export default defineComponent({
             const sum = direction === 'down' ? 1 : -1
             if (this.isActive) {
                 const data = this.computedData
-                    .map((d) => d.items)
+                    .map((d) => d.items || [])
                     .reduce((a, b) => [...a, ...b], [])
                 if (this.hasHeaderSlot && this.selectableHeader) {
                     data.unshift(undefined)

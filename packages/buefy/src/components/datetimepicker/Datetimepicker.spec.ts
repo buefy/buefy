@@ -162,4 +162,30 @@ describe('Datetimepicker', () => {
 
         expect(wrapper.find('input').attributes('name')).toBe('bar')
     })
+
+    it('uses the default minutes for the first hour after picking a date', async () => {
+        const wrapper = mount(Datetimepicker, {
+            props: {
+                locale: 'en-GB',
+                inline: true,
+                timepicker: { defaultMinutes: 30 },
+                'onUpdate:modelValue': (modelValue) => wrapper.setProps({ modelValue }),
+            },
+        })
+        const time = () => {
+            const value = wrapper.props('modelValue') as Date
+            return [value.getHours(), value.getMinutes()]
+        }
+        await wrapper.find('a.datepicker-cell.is-selectable').trigger('click')
+        expect(time()).toEqual([0, 0])
+
+        const [hours, minutes] = wrapper.findAll('.timepicker select')
+        await hours.setValue(11)
+        expect(time()).toEqual([11, 30])
+
+        await minutes.setValue(0)
+        await hours.setValue(12)
+        expect(time()).toEqual([12, 0])
+        wrapper.unmount()
+    })
 })

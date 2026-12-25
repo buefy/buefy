@@ -100,8 +100,9 @@ export default defineComponent({
          * See naming convetion of navbaritem
          */
         closeMenu() {
-            this.newActive = !this.closeOnClick
-            if (this.hoverable && this.closeOnClick) {
+            if (!this.closeOnClick) return
+            this.newActive = false
+            if (this.hoverable) {
                 this.isHoverable = false
             }
         },

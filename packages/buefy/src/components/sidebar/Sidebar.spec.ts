@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BSidebar from '@components/sidebar/Sidebar.vue'
 
@@ -160,5 +160,18 @@ describe('BSidebar scroll lock', () => {
 
         open.unmount()
         expect(document.documentElement.classList.contains('is-clipped')).toBe(false)
+    })
+
+    it('closes with a click outside when it is open from the start', async () => {
+        vi.useFakeTimers()
+        const wrapper = mount(BSidebar, { props: { modelValue: true } })
+        // the click that rendered the sidebar arrives at the document afterwards
+        document.body.click()
+        expect(wrapper.emitted('close')).toBeUndefined()
+        vi.runAllTimers()
+        document.body.click()
+        expect(wrapper.emitted('close')).toHaveLength(1)
+        wrapper.unmount()
+        vi.useRealTimers()
     })
 })

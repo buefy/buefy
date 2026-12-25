@@ -27,6 +27,7 @@
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
+import { looseEqual } from '../../utils/looseEqual'
 
 const RadioButon = defineComponent({
     name: 'BRadioButton',
@@ -45,7 +46,7 @@ const RadioButon = defineComponent({
     },
     computed: {
         isSelected() {
-            return this.newValue === this.nativeValue
+            return looseEqual(this.newValue, this.nativeValue)
         },
         labelClass() {
             return [

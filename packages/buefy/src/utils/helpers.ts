@@ -248,13 +248,31 @@ export interface MultiColumnSortPriority<T> {
     customSort?: (a: Record<string, T>, b: Record<string, T>, isAscending: boolean) => number
 }
 
+/*
+ * Compares two values for sorting. Missing values come last in ascending order,
+ * and the case of texts doesn't matter.
+ *
+ * @internal
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function compareValues(a: any, b: any, isAsc: boolean): number {
+    const direction = isAsc ? 1 : -1
+    // `NaN` is neither less nor greater than a number, which would mix up the others
+    const isMissing = (value: unknown) => isNil(value) || Number.isNaN(value)
+    if (isMissing(a) || isMissing(b)) return direction * (+isMissing(a) - +isMissing(b))
+    if (typeof a === 'string') a = a.toUpperCase()
+    if (typeof b === 'string') b = b.toUpperCase()
+    return a > b ? direction : a < b ? -direction : 0
+}
+
 export function multiColumnSort<T>(
     inputArray: Record<string, T>[],
     sortingPriority: MultiColumnSortPriority<T>[],
 ): Record<string, T>[] {
     // NOTE: this function is intended to be used by BTable
-    // clone it to prevent the any watchers from triggering every sorting iteration
-    const array: Record<string, T>[] = JSON.parse(JSON.stringify(inputArray))
+    // copy the array to prevent any watchers from triggering every sorting iteration,
+    // but keep the rows, which the selection and events refer to
+    const array = [...inputArray]
     const fieldSorter =
         (fields: MultiColumnSortPriority<T>[]) => (a: Record<string, T>, b: Record<string, T>) =>
             fields
@@ -263,10 +281,11 @@ export function multiColumnSort<T>(
                     if (typeof customSort === 'function') {
                         return customSort(a, b, order !== 'desc')
                     } else {
-                        const aValue = getValueByPath(a, field!)
-                        const bValue = getValueByPath(b, field!)
-                        const ord = aValue > bValue ? 1 : aValue < bValue ? -1 : 0
-                        return order === 'desc' ? -ord : ord
+                        return compareValues(
+                            getValueByPath(a, field!),
+                            getValueByPath(b, field!),
+                            order !== 'desc',
+                        )
                     }
                 })
                 .reduce((p, n) => p || n, 0)
