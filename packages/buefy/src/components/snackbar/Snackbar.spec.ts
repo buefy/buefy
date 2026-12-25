@@ -17,6 +17,12 @@ describe('BSnackbar', () => {
             props: {
                 onAction: vi.fn(),
             },
+            global: {
+                stubs: {
+                    // renders the notice, which is inside a teleport
+                    teleport: false,
+                },
+            },
         })
     })
 

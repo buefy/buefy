@@ -15,6 +15,8 @@ describe('BToast', () => {
                     // intentionally stubs transition
                     // to avoid flaky snapshots
                     transition: true,
+                    // renders the notice, which is inside a teleport
+                    teleport: false,
                 },
             },
         })

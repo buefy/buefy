@@ -1,31 +1,35 @@
 <template>
-    <transition :enter-active-class="transition.enter" :leave-active-class="transition.leave">
-        <div
-            v-show="isActive"
-            class="snackbar"
-            :class="[type, position]"
-            @mouseenter="pause"
-            @mouseleave="removePause"
-            :role="actionText ? 'alertdialog' : 'alert'">
-            <template v-if="$slots.default">
-                <slot />
-            </template>
-            <template v-else>
-                <!-- eslint-disable-next-line vue/no-v-html -->
-                <div class="text" v-html="message" />
-            </template>
-            <div v-if="cancelText" class="action is-light is-cancel" @click="close">
-                <button class="button">
-                    {{ cancelText }}
-                </button>
+    <teleport to="body" disabled>
+        <transition :enter-active-class="transition.enter" :leave-active-class="transition.leave">
+            <div
+                ref="notice"
+                v-show="isActive"
+                class="snackbar"
+                :class="[type, position]"
+                @mouseenter="pause"
+                @mouseleave="removePause"
+                :role="actionText ? 'alertdialog' : 'alert'"
+                v-bind="noticeAttrs">
+                <template v-if="$slots.default">
+                    <slot />
+                </template>
+                <template v-else>
+                    <!-- eslint-disable-next-line vue/no-v-html -->
+                    <div class="text" v-html="message" />
+                </template>
+                <div v-if="cancelText" class="action is-light is-cancel" @click="close">
+                    <button class="button">
+                        {{ cancelText }}
+                    </button>
+                </div>
+                <div v-if="actionText" class="action" @click="action" :class="type">
+                    <button class="button">
+                        {{ actionText }}
+                    </button>
+                </div>
             </div>
-            <div v-if="actionText" class="action" @click="action" :class="type">
-                <button class="button">
-                    {{ actionText }}
-                </button>
-            </div>
-        </div>
-    </transition>
+        </transition>
+    </teleport>
 </template>
 
 <script lang="ts">
@@ -37,7 +41,11 @@ import NoticeMixin from '../../utils/NoticeMixin'
 
 const Snackbar = defineComponent({
     name: 'BSnackbar',
+    // In vue/compat mode, these default to true and strip listeners, class and
+    // style out of $attrs, which the template binds to the notice element.
+    compatConfig: { INSTANCE_LISTENERS: false, INSTANCE_ATTRS_CLASS_STYLE: false },
     mixins: [NoticeMixin],
+    inheritAttrs: false,
     props: {
         actionText: {
             type: String,

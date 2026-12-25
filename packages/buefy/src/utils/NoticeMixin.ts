@@ -53,6 +53,9 @@ export default defineComponent({
             isPaused: false,
             parentTop: null as Element | null,
             parentBottom: null as Element | null,
+            // kept because the notice can outlive its ref, e.g. when the parent is
+            // removed while the notice is shown
+            noticeElement: null as Element | null,
             newContainer: this.container || config.defaultContainerElement,
             timer: undefined as ReturnType<typeof setTimeout> | undefined,
             // host container should override `newDuration`
@@ -60,6 +63,15 @@ export default defineComponent({
         }
     },
     computed: {
+        /*
+         * Attributes for the notice element when a Teleport is the root, which
+         * stops Vue from passing them down: `$attrs` and the parent's scoped
+         * style id.
+         */
+        noticeAttrs(): Record<string, unknown> {
+            const scopeId = this.$.vnode.scopeId
+            return scopeId ? { ...this.$attrs, [scopeId]: '' } : this.$attrs
+        },
         correctParent() {
             switch (this.position) {
                 case 'is-top-right':
@@ -101,6 +113,15 @@ export default defineComponent({
         },
     },
     methods: {
+        /*
+         * The element to show in the notice container. Toast and Snackbar have a
+         * disabled Teleport as their root, so `$el` isn't the notice there. It
+         * stays in the parent when the notice moves, which keeps Vue's place in
+         * the parent's template (#4501).
+         */
+        getNoticeElement(): Element {
+            return this.noticeElement ?? this.$el
+        },
         pause() {
             if (this.pauseOnHover && !this.indefinite) {
                 this.isPaused = true
@@ -135,7 +156,7 @@ export default defineComponent({
 
                 // Timeout for the animation complete before destroying
                 setTimeout(() => {
-                    removeElement(this.$el)
+                    removeElement(this.getNoticeElement())
                     this.removeEmptyContainers()
                 }, 150)
             }
@@ -147,7 +168,7 @@ export default defineComponent({
          * is unmounted (#4404).
          */
         displace() {
-            removeElement(this.$el)
+            removeElement(this.getNoticeElement())
             if (!this.isActive) return // already closing
             this.isPaused = false
             this.close()
@@ -171,8 +192,10 @@ export default defineComponent({
 
         showNotice() {
             const displaced = this.shouldQueue() ? Array.from(this.correctParent.children) : []
-            this.correctParent.insertAdjacentElement('afterbegin', this.$el)
-            getNotices().set(this.$el, this)
+            this.noticeElement = (this.$refs.notice as Element | undefined) ?? null
+            const el = this.getNoticeElement()
+            this.correctParent.insertAdjacentElement('afterbegin', el)
+            getNotices().set(el, this)
             this.isActive = true
 
             if (!this.indefinite) {
