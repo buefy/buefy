@@ -68,8 +68,8 @@ export default [
     {
         sass: '<code>$slider-tick-to-track-ratio</code>',
         css: '<code>--bulma-slider-tick-to-track-ratio</code>',
-        description: 'The ratio of the tick size to the track size',
-        default: '<code>0.5</code>',
+        description: 'The ratio of the tick height to the track height',
+        default: '<code>$slider-thumb-to-track-ratio</code>',
     },
     {
         sass: '<code>$slider-tick-width</code>',

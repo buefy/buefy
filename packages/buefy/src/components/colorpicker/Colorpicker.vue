@@ -214,7 +214,7 @@ export default defineComponent({
         representation: {
             type: String,
             default: 'triangle',
-            value(value: string) {
+            validator(value: string) {
                 return ['triangle', 'square'].some((r) => r === value)
             },
         },

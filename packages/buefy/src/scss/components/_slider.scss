@@ -13,7 +13,8 @@ $slider-thumb-radius: cv.getVar("radius") !default;
 $slider-thumb-border: 1px solid cv.getVar("grey-light") !default;
 $slider-thumb-shadow: none !default;
 $slider-thumb-to-track-ratio: 2 !default;
-$slider-tick-to-track-ratio: 0.5 !default;
+// Follows the thumb, so that the ticks are as high as the thumb
+$slider-tick-to-track-ratio: cv.getVar("slider-thumb-to-track-ratio") !default;
 $slider-tick-width: 3px !default;
 $slider-tick-radius: cv.getVar("radius") !default;
 $slider-tick-background: cv.getVar("grey-light") !default;
@@ -58,7 +59,7 @@ $slider-colors: dv.$colors !default;
                     #{cv.getVar("size-normal")} / #{cv.getVar("slider-thumb-to-track-ratio")}
                 ),
             "tick-height": calc(
-                    #{cv.getVar("track-height")} * #{cv.getVar("slider-thumb-to-track-ratio")}
+                    #{cv.getVar("track-height")} * #{cv.getVar("slider-tick-to-track-ratio")}
                 ),
             "thumb-size": cv.getVar("size-normal"),
         )

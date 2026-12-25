@@ -9,6 +9,6 @@ export default [
         sass: '<code>$icon-svg-height</code>',
         css: '<code>--bulma-icon-svg-height</code>',
         description: 'The height of the icon SVG',
-        default: '<code>100%</code>',
+        default: '<code>$icon-svg-width</code>',
     },
 ]

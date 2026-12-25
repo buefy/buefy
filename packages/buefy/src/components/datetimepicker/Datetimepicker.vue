@@ -199,7 +199,7 @@ export default defineComponent({
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: config.defaultDatepickerNearbyMonthDays,
+            default: () => config.defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
             type: Function as PropType<DatetimeFormatter>,

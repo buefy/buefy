@@ -48,6 +48,21 @@ describe('buefy.scss', () => {
         expect(css).not.toMatch(/\.dropdown\.is-(top|bottom)-(left|right) \.dropdown-menu\b/)
     })
 
+    // #4690: both variables existed, but nothing read them
+    it('uses the height of icons and the ratio of slider ticks', () => {
+        expect(css).toMatch(/^\s*height: var\(--bulma-icon-svg-height\);/m)
+        expect(css).toMatch(
+            /--bulma-tick-height: calc\(\s*var\(--bulma-track-height\) \* var\(--bulma-slider-tick-to-track-ratio\)\s*\)/,
+        )
+    })
+
+    it('follows the icon width and the thumb ratio unless an app sets these variables', () => {
+        expect(css).toContain('--bulma-icon-svg-height: var(--bulma-icon-svg-width);')
+        expect(css).toContain(
+            '--bulma-slider-tick-to-track-ratio: var(--bulma-slider-thumb-to-track-ratio);',
+        )
+    })
+
     it('leaves sideways touch drags to a draggable carousel list', () => {
         expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
     })

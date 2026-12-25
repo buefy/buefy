@@ -645,7 +645,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | min-datetime | Date | — | — | Earliest datetime available for selection |
 | max-datetime | Date | — | — | Latest datetime available for selection |
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
-| nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
+| nearby-month-days | Boolean | - | `defaultDatepickerNearbyMonthDays` config, `true` by default | Show/Hide nearby month days (prev and next month) |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Datimepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |

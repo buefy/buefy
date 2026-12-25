@@ -2018,7 +2018,7 @@ const __VLS_Colorpicker: DefineComponent<{
     representation: {
         type: StringConstructor;
         default: string;
-        value(value: string): boolean;
+        validator(value: string): boolean;
     };
     inline: BooleanConstructor;
     disabled: BooleanConstructor;
@@ -2392,7 +2392,7 @@ default: boolean;
 representation: {
 type: StringConstructor;
 default: string;
-value(value: string): boolean;
+validator(value: string): boolean;
 };
 inline: BooleanConstructor;
 disabled: BooleanConstructor;
@@ -3284,7 +3284,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;
@@ -3637,7 +3637,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;

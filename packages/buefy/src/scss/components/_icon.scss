@@ -3,7 +3,8 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 
 $icon-svg-width: 100% !default;
-$icon-svg-height: 100% !default;
+// Follows the width, so that an app that only sets the width keeps square icons
+$icon-svg-height: cv.getVar("icon-svg-width") !default;
 
 .#{iv.$class-prefix}icon {
     @include cv.register-vars(
@@ -24,6 +25,6 @@ $icon-svg-height: 100% !default;
         stroke: currentColor;
         pointer-events: none;
         width: cv.getVar("icon-svg-width");
-        height: cv.getVar("icon-svg-width");
+        height: cv.getVar("icon-svg-height");
     }
 }
