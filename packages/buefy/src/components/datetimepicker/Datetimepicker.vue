@@ -106,6 +106,35 @@ export type DatetimeCreator = (date: Date) => Date
 
 const AM = 'AM'
 const PM = 'PM'
+
+const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
+    parts
+        .map((part, idx) => {
+            if (part.type === 'literal') {
+                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
+                    return '[^\\d]+'
+                }
+                return literalToPattern(part.value)
+            } else if (part.type === 'dayPeriod') {
+                // read by findDayPeriod
+                return '\\D*'
+            }
+            return `((?!=<${part.type}>)\\d+)`
+        })
+        .join('')
+
+// also removes the separator before the seconds
+const withoutSeconds = (parts: Intl.DateTimeFormatPart[]) => {
+    const second = parts.findIndex((part) => part.type === 'second')
+    return second < 0 ? parts : [...parts.slice(0, second - 1), ...parts.slice(second + 1)]
+}
+
+// keeps the parts from the first to the last one of the date
+const withoutTime = (parts: Intl.DateTimeFormatPart[]) => {
+    const isDate = parts.map(({ type }) => ['year', 'month', 'day'].includes(type))
+    return parts.slice(isDate.indexOf(true), isDate.lastIndexOf(true) + 1)
+}
+
 export default defineComponent({
     name: 'BDatetimepicker',
     components: {
@@ -392,24 +421,16 @@ export default defineComponent({
             } else {
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
                     const parts = this.dtf.formatToParts(new Date())
-                    const formatRegex = parts
-                        .map((part, idx) => {
-                            if (part.type === 'literal') {
-                                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
-                                    return '[^\\d]+'
-                                }
-                                return literalToPattern(part.value)
-                            } else if (part.type === 'dayPeriod') {
-                                // read by findDayPeriod below
-                                return '\\D*'
-                            }
-                            return `((?!=<${part.type}>)\\d+)`
-                        })
-                        .join('')
-                    const datetimeGroups = matchWithGroups(formatRegex, date)
+                    // the seconds and the time can be left out
+                    const pattern = [
+                        toPattern(parts),
+                        `^\\s*${toPattern(withoutSeconds(parts))}\\s*$`,
+                        `^\\s*${toPattern(withoutTime(parts))}\\D*$`,
+                    ].find((pattern) => date.match(pattern))
+                    const datetimeGroups = pattern ? matchWithGroups(pattern, date) : {}
 
                     // We do a simple validation for the group.
-                    // If it is not valid, it will fallback to Date.parse below
+                    // If it is not valid, it may fall back to Date.parse below
                     if (
                         datetimeGroups.year &&
                         datetimeGroups.year.length === 4 &&
@@ -417,12 +438,8 @@ export default defineComponent({
                         +datetimeGroups.month <= 12 &&
                         datetimeGroups.day &&
                         +datetimeGroups.day <= 31 &&
-                        datetimeGroups.hour &&
-                        +datetimeGroups.hour >= 0 &&
-                        +datetimeGroups.hour < 24 &&
-                        datetimeGroups.minute &&
-                        +datetimeGroups.minute >= 0 &&
-                        +datetimeGroups.minute <= 59
+                        +(datetimeGroups.hour ?? 0) < 24 &&
+                        +(datetimeGroups.minute ?? 0) <= 59
                     ) {
                         const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
                         const dayPeriod = parts.some((part) => part.type === 'dayPeriod')
@@ -436,11 +453,20 @@ export default defineComponent({
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
                             +datetimeGroups.day,
-                            toHour24(+datetimeGroups.hour, dayPeriod),
-                            +datetimeGroups.minute,
+                            toHour24(+(datetimeGroups.hour ?? 0), dayPeriod),
+                            +(datetimeGroups.minute ?? 0),
                             +(datetimeGroups.second || 0),
                         )
                         return d
+                    }
+
+                    // Date.parse reads 07/06/2020 as July 6, also where the day comes first
+                    const position = (type: string) => parts.findIndex((part) => part.type === type)
+                    if (
+                        position('day') < position('month') &&
+                        /^\s*\d{1,2}\D+\d{1,2}\D+\d/.test(date)
+                    ) {
+                        return null
                     }
                 }
 
