@@ -54,6 +54,32 @@ describe('BCarouselList', () => {
         expect(wrapper.vm.$options.name).toBe('BCarouselList')
     })
 
+    it('moves with the keyboard and keeps the focus on an arrow', async () => {
+        const list = mount(BCarouselList, {
+            props: {
+                data: data.slice(0, 3),
+                itemsToShow: 2,
+                ariaPreviousLabel: 'Previous',
+                ariaNextLabel: 'Next',
+            },
+            attachTo: document.body,
+        })
+        const previous = list.get('[role="button"][aria-label="Previous"]')
+        const next = list.get<HTMLElement>('[role="button"][aria-label="Next"]')
+        next.element.focus()
+
+        await next.trigger('keydown', { key: 'Enter' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(1)
+        expect(document.activeElement).toBe(previous.element)
+
+        await previous.trigger('keydown', { key: ' ' })
+        await flushPromises()
+        expect(list.vm.scrollIndex).toBe(0)
+        expect(document.activeElement).toBe(next.element)
+        list.unmount()
+    })
+
     it('render correctly', () => {
         expect(wrapper.html()).toMatchSnapshot()
     })
@@ -404,32 +430,6 @@ describe('BCarouselList click after a drag', () => {
         ;(link.element as HTMLElement).click()
 
         expect(onClick).toHaveBeenCalledTimes(1)
-        list.unmount()
-    })
-
-    it('moves with the keyboard and keeps the focus on an arrow', async () => {
-        const list = mount(BCarouselList, {
-            props: {
-                data: data.slice(0, 3),
-                itemsToShow: 2,
-                ariaPreviousLabel: 'Previous',
-                ariaNextLabel: 'Next',
-            },
-            attachTo: document.body,
-        })
-        const previous = list.get('[role="button"][aria-label="Previous"]')
-        const next = list.get<HTMLElement>('[role="button"][aria-label="Next"]')
-        next.element.focus()
-
-        await next.trigger('keydown', { key: 'Enter' })
-        await flushPromises()
-        expect(list.vm.scrollIndex).toBe(1)
-        expect(document.activeElement).toBe(previous.element)
-
-        await previous.trigger('keydown', { key: ' ' })
-        await flushPromises()
-        expect(list.vm.scrollIndex).toBe(0)
-        expect(document.activeElement).toBe(next.element)
         list.unmount()
     })
 })
