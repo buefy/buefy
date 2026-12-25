@@ -1,9 +1,10 @@
 {
     "extends": "./tsconfig.json",
+    "include": ["src/**/*", "src/**/*.vue", "test-browser/**/*"],
     "exclude": ["node_modules", "src/scss/*"],
     "compilerOptions": {
         "lib": [],
-        "types": ["node", "jsdom"],
+        "types": ["node", "jsdom", "vite/client"],
         "paths": {
             "@components/*": ["./src/components/*"],
             "@utils/*": ["./src/utils/*"]

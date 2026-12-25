@@ -42,6 +42,7 @@
   "scripts": {
     "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
+    "test:browser": "vitest run --config vitest.browser.config.mts",
     "unit:update": "vitest -u --run",
     "coverage": "vitest --run --coverage --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml",
     "lint": "eslint src",
@@ -71,11 +72,13 @@
     "@rollup/plugin-terser": "^1.0.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@types/jsdom": "^21.1.7",
+    "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.6.0",
     "clean-css": "^5.3.3",
     "esbuild": "^0.28.1",
     "jsdom": "^26.0.0",
+    "playwright": "^1.66.1",
     "rimraf": "^6.1.4",
     "rollup-plugin-esbuild": "^6.1.0",
     "vitest": "^4.1.12"

@@ -9,6 +9,7 @@
 - Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
 - `etc/buefy.api.md` lists every public type, except `$buefy`, which is in `etc/vue-augmentation.d.ts`. `npm run build` updates both, and CI fails if they are out of date. Commit them with your change, and read the diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit them by hand.
 - `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
+- `npm run test:browser` runs `test-browser/` in the installed Chrome. Set `BROWSER_PATH` to use another Chromium. Add a test there for what jsdom can't check: layout, focus, scrolling, and real key presses and clicks. Everything else belongs in the unit tests, which are faster.
 
 ## Component structure
 
