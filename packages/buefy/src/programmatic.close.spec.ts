@@ -6,6 +6,7 @@ import type { ComponentPublicInstance } from 'vue'
 import {
     BLoading,
     BModal,
+    BSnackbar,
     DialogProgrammatic,
     LoadingProgrammatic,
     ModalProgrammatic,
@@ -64,6 +65,7 @@ describe('closing what was opened from code', () => {
     afterEach(async () => {
         await vi.runAllTimersAsync()
         vi.useRealTimers()
+        vi.restoreAllMocks()
         document.body.innerHTML = ''
     })
 
@@ -205,6 +207,46 @@ describe('closing what was opened from code', () => {
         })
     })
 
+    describe.each(['created', 'mounted'])('a modal whose component emits close in %s()', (hook) => {
+        it.each([{ renderOnMounted: true }, { modelValue: true }, {}])(
+            'is unmounted without a warning, with %o',
+            async (options) => {
+                const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                const closed = vi.fn()
+                const Child = {
+                    emits: ['close'],
+                    [hook](this: ComponentPublicInstance) {
+                        this.$emit('close')
+                    },
+                    render: () => h('p'),
+                }
+                const instance = open.modal({ component: Child, onClose: closed, ...options })
+                await wait(2000)
+                expect(closed).toHaveBeenCalledTimes(1)
+                expect((instance as unknown as ComponentPublicInstance).$.isUnmounted).toBe(true)
+                expect(document.querySelector('.modal')).toBeNull()
+                expect(warn).not.toHaveBeenCalled()
+            },
+        )
+    })
+
+    it('never shows a dialog that is closed before it is mounted', async () => {
+        const input = document.body.appendChild(document.createElement('input'))
+        input.focus()
+        const page = mount({
+            render: () => h('p'),
+            mounted() {
+                open.dialog({ message: 'Text' }).close()
+            },
+        })
+        for (const ms of [0, 20, 100, 1500]) {
+            await wait(ms)
+            expect(document.querySelector('.dialog')).toBeNull()
+            expect(document.activeElement).toBe(input)
+        }
+        page.unmount()
+    })
+
     it('calls the onClose that a modal was opened with', async () => {
         const handlers = [vi.fn(), vi.fn()]
         const options = { content: 'Text', onClose: handlers[0] }
@@ -226,6 +268,19 @@ describe('closing what was opened from code', () => {
         click('.snackbar button')
         expect(onAction).toHaveBeenCalledTimes(1)
         expect(closed).toHaveBeenCalledTimes(1)
+    })
+
+    it('closes a snackbar with its action although the mouse is over it', async () => {
+        const onAction = vi.fn()
+        const { closed } = await setup('snackbar', { onAction, pauseOnHover: true })
+        const notice = document.querySelector('.snackbar')!
+        notice.dispatchEvent(new MouseEvent('mouseenter'))
+        click('.snackbar button')
+        click('.snackbar button')
+        expect(onAction).toHaveBeenCalledTimes(1)
+        expect(closed).toHaveBeenCalledTimes(1)
+        await wait(2000)
+        expect(document.querySelector('.snackbar')).toBeNull()
     })
 
     it('closes a modal again that the app opened again while it was closing', async () => {
@@ -269,6 +324,17 @@ describe('closing in a template', () => {
         wrapper.vm.close()
         expect(wrapper.vm.isActive).toBe(true)
         expect(wrapper.emitted('close')).toHaveLength(2)
+        wrapper.unmount()
+    })
+
+    it('emits close of a snackbar once if the mouse leaves it after its action', async () => {
+        const wrapper = mount(BSnackbar, { props: { message: 'Text', pauseOnHover: true } })
+        await nextTick()
+        const notice = document.querySelector('.snackbar')!
+        notice.dispatchEvent(new MouseEvent('mouseenter'))
+        click('.snackbar button')
+        notice.dispatchEvent(new MouseEvent('mouseleave'))
+        expect(wrapper.emitted('close')).toHaveLength(1)
         wrapper.unmount()
     })
 

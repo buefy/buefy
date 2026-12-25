@@ -74,6 +74,8 @@ const Snackbar = defineComponent({
             // ignore repeated clicks while it is closing (leave transition)
             if (!this.isActive) return
             this.onAction()
+            // close although the mouse is over it
+            this.isPaused = false
             this.close()
         },
     },

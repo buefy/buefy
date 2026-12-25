@@ -95,6 +95,7 @@ import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import config from '../../utils/config'
 import { findStatusColor, removeElement } from '../../utils/helpers'
+import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -262,7 +263,8 @@ const Dialog = defineComponent({
          * Close the Dialog.
          */
         close() {
-            this.isActive = false
+            // only so that mounted() knows: a dialog in a template can close more than once
+            startClosing(this)
             this.isLoading = false
             // Timeout for the animation complete before destroying
             setTimeout(() => {
@@ -298,6 +300,7 @@ const Dialog = defineComponent({
         }
     },
     mounted() {
+        if (isClosedBeforeMounted(this)) return
         this.isActive = true
 
         this.$nextTick(() => {

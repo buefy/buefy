@@ -303,8 +303,11 @@ const Modal = defineComponent({
         if (isUnmounting(this)) return
         if (this.programmatic) {
             if (isClosedBeforeMounted(this)) {
-                // it was never visible, so there is no transition that would emit this
-                this.$emit('after-leave')
+                // It was never visible, so there is no transition that would emit this. Not at once:
+                // it unmounts the app, which Vue may still be mounting.
+                this.$nextTick(() => {
+                    if (!isUnmounting(this)) this.$emit('after-leave')
+                })
                 return
             }
             // Insert the Modal component in body tag
