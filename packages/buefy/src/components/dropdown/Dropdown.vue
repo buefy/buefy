@@ -184,6 +184,10 @@ export default defineComponent({
         }
     },
     computed: {
+        // an inline menu is a part of the page
+        isInBody() {
+            return this.appendToBody && !this.inline
+        },
         rootClasses() {
             return [
                 this.actualPosition,
@@ -272,6 +276,13 @@ export default defineComponent({
             }
         },
 
+        isInBody: {
+            handler(value) {
+                value ? this.moveToBody() : this.moveFromBody()
+            },
+            flush: 'post',
+        },
+
         isOpen(value) {
             this.stopAutoPosition()
             if (value && this.isAutoPosition) {
@@ -280,6 +291,21 @@ export default defineComponent({
         },
     },
     methods: {
+        moveToBody() {
+            // Unmounted in the same flush that rendered it, Vue runs mounted() after
+            // beforeUnmount(); creating _bodyEl then would leak it into the body
+            if (this.$data._isUnmounting) return
+            this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdownMenu as Element)
+            this.updateAppendToBody()
+        },
+        moveFromBody() {
+            if (!this.$data._bodyEl) return
+            // back first, or it is removed too
+            ;(this.$refs.dropdown as Element).appendChild(this.$refs.dropdownMenu as Element)
+            removeElement(this.$data._bodyEl)
+            this.$data._bodyEl = undefined
+            this.style = {}
+        },
         handleScroll() {
             if (typeof window === 'undefined') return
 
@@ -514,6 +540,8 @@ export default defineComponent({
                 border: '0',
                 overflow: 'visible',
                 'box-shadow': 'none',
+                // for pseudo-elements, like the spinner of `is-loading`
+                visibility: 'hidden',
             }
             Object.entries(layout).forEach(([name, value]) => {
                 root.style.setProperty(name, value, 'important')
@@ -523,6 +551,7 @@ export default defineComponent({
                 position: 'absolute',
                 top: '0px',
                 left: '0px',
+                visibility: 'visible',
             })
         },
         updateAppendToBody() {
@@ -535,7 +564,7 @@ export default defineComponent({
             if (dropdownMenu && trigger) {
                 // update wrapper dropdown
                 const dropdownWrapper = bodyEl.children[0]
-                dropdownWrapper.classList.forEach((item) => dropdownWrapper.classList.remove(item))
+                dropdownWrapper.className = ''
                 dropdownWrapper.classList.add('dropdown')
                 dropdownWrapper.classList.add('dropdown-menu-animation')
                 // TODO: The following test never becomes true on Vue 3.
@@ -560,7 +589,7 @@ export default defineComponent({
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl
-                    parent.classList.forEach((item) => parent.classList.remove(item))
+                    parent.className = ''
                     ;(parentNode as Element).classList.forEach((item) => {
                         parent.classList.add(item)
                     })
@@ -588,12 +617,7 @@ export default defineComponent({
         },
     },
     mounted() {
-        // Unmounted in the same flush that rendered it, Vue runs mounted() after
-        // beforeUnmount(); creating _bodyEl then would leak it into the body
-        if (this.appendToBody && !this.$data._isUnmounting) {
-            this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdownMenu as Element)
-            this.updateAppendToBody()
-        }
+        if (this.isInBody) this.moveToBody()
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -623,7 +647,7 @@ export default defineComponent({
         // _bodyEl is only created in mounted(), which has not run yet when the
         // dropdown is unmounted in the same flush that rendered it, and will not
         // create it afterwards
-        if (this.appendToBody && this.$data._bodyEl) {
+        if (this.$data._bodyEl) {
             removeElement(this.$data._bodyEl)
             this.$data._bodyEl = undefined
         }

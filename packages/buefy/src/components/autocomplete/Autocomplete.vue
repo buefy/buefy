@@ -833,7 +833,7 @@ export default defineComponent({
                 }
                 // update wrapper dropdown
                 const root = this.$data._bodyEl!
-                root.classList.forEach((item) => root.classList.remove(item))
+                root.className = ''
                 root.classList.add('autocomplete')
                 root.classList.add('control')
                 if (this.expanded) {

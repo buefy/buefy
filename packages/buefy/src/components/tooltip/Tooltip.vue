@@ -184,7 +184,7 @@ export default defineComponent({
             if (tooltip && trigger) {
                 // update wrapper tooltip
                 const tooltipEl = this.$data._bodyEl!.children[0] as HTMLElement
-                tooltipEl.classList.forEach((item) => tooltipEl.classList.remove(item))
+                tooltipEl.className = ''
                 // the following block no longer works in Vue 3, which was
                 // introduced to address the following issue:
                 // https://github.com/buefy/buefy/issues/2780

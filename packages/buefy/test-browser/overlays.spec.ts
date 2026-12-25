@@ -122,6 +122,7 @@ it('opens a dropdown in the body below its trigger', async () => {
 
 it.each([
     'control',
+    'control is-loading',
     'box',
     'navbar',
     'navbar-item',
@@ -148,6 +149,13 @@ it.each([
     const root = menu.parentElement!.parentElement!
     expect(root.className).toBe(classes)
     expect(root.getBoundingClientRect().height).toBe(0)
+    // the spinner of is-loading was in this corner
+    for (let x = 1; x < 40; x += 3) {
+        for (let y = 1; y < 40; y += 3) {
+            const hit = document.elementFromPoint(window.innerWidth - x, y)
+            expect(root.contains(hit)).toBe(false)
+        }
+    }
 
     const trigger = page.getByText('Menu')
     await trigger.click()
@@ -158,4 +166,48 @@ it.each([
     expect(top).toBeCloseTo(expected.bottom, 0)
     await item.click()
     await expect.element(item).not.toBeVisible()
+})
+
+it('shows an inline dropdown in its place with append-to-body', async () => {
+    const state = mount(
+        `<div id="place">
+            <b-dropdown append-to-body :inline="inline">
+                <template #trigger><button class="button">Menu</button></template>
+                <b-dropdown-item>Item</b-dropdown-item>
+            </b-dropdown>
+        </div>`,
+        { inline: true },
+    )
+    const item = page.getByText('Item')
+    const isInPlace = () => item.element().closest('#place') != null
+    for (let i = 0; i < 2; i++) {
+        await expect.element(item).toBeVisible()
+        expect(isInPlace()).toBe(true)
+
+        state.inline = false
+        await expect.element(item).not.toBeVisible()
+        await page.getByText('Menu').click()
+        await expect.element(item).toBeVisible()
+        expect(isInPlace()).toBe(false)
+        await page.getByText('Menu').click()
+
+        state.inline = true
+    }
+})
+
+it('removes all old classes from a tooltip in the body', async () => {
+    const state = mount(
+        `<b-tooltip append-to-body always label="Hint" :type="type" :size="size" multilined>
+            <button>Save</button>
+        </b-tooltip>`,
+        { type: 'is-dark', size: 'is-small' },
+    )
+    const classes = () => page.getByText('Hint').element().parentElement!.classList
+    expect(classes()).toContain('is-dark')
+    state.type = 'is-danger'
+    state.size = 'is-large'
+    await userEvent.hover(page.getByText('Save'))
+    await expect.poll(() => [...classes()]).toContain('is-danger')
+    expect(classes()).not.toContain('is-dark')
+    expect(classes()).not.toContain('is-small')
 })
