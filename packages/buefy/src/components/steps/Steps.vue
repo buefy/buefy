@@ -18,7 +18,11 @@
                     <a
                         class="step-link"
                         :class="{ 'is-clickable': isItemClickable(childItem) }"
-                        @click="isItemClickable(childItem) && childClick(childItem)">
+                        :role="isItemClickable(childItem) ? 'button' : undefined"
+                        :tabindex="isItemClickable(childItem) ? 0 : -1"
+                        :aria-current="childItem.isActive ? 'step' : undefined"
+                        @click="stepClick(childItem)"
+                        @keydown.enter.space.prevent="stepClick(childItem)">
                         <div class="step-marker">
                             <b-icon
                                 v-if="childItem.icon"
@@ -43,7 +47,10 @@
                     role="button"
                     class="pagination-previous"
                     :disabled="navigationProps.previous.disabled || undefined"
+                    :aria-disabled="navigationProps.previous.disabled || undefined"
+                    :tabindex="navigationProps.previous.disabled ? -1 : 0"
                     @click.prevent="navigationProps.previous.action"
+                    @keydown.enter.space.prevent="navigationProps.previous.action"
                     :aria-label="ariaPreviousLabel">
                     <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
                 </a>
@@ -51,7 +58,10 @@
                     role="button"
                     class="pagination-next"
                     :disabled="navigationProps.next.disabled || undefined"
+                    :aria-disabled="navigationProps.next.disabled || undefined"
+                    :tabindex="navigationProps.next.disabled ? -1 : 0"
                     @click.prevent="navigationProps.next.action"
+                    @keydown.enter.space.prevent="navigationProps.next.action"
                     :aria-label="ariaNextLabel">
                     <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
                 </a>
@@ -239,6 +249,10 @@ export default defineComponent({
                 return stepItem.index < this.activeItem.index
             }
             return stepItem.clickable
+        },
+
+        stepClick(stepItem: IStepItem) {
+            if (this.isItemClickable(stepItem)) this.childClick(stepItem)
         },
 
         /*

@@ -1,6 +1,11 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode" />
+        <Example :component="ExSimple" :code="ExSimpleCode">
+            <p>
+                With the keyboard, <kbd>Tab</kbd> reaches the steps that can be clicked and the
+                navigation buttons. <kbd>Enter</kbd> or <kbd>Space</kbd> activates them.
+            </p>
+        </Example>
 
         <Example :component="ExDynamic" :code="ExDynamicCode" title="Dynamic">
             <p>

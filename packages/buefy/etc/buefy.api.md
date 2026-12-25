@@ -7838,6 +7838,7 @@ action: () => void;
 };
 }, {
 isItemClickable(stepItem: IStepItem): boolean;
+stepClick(stepItem: IStepItem): void;
 prev(): void;
 next(): void;
 }, DefineComponent<    {
