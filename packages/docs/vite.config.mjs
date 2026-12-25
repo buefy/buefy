@@ -4,6 +4,7 @@ import * as util from 'node:util'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+import { pagesPlugin } from './src/router/pagesPlugin'
 import { supportersPlugin } from './src/supporters/vitePlugin'
 
 const readFile = util.promisify(fs.readFile)
@@ -43,6 +44,7 @@ export default defineConfig({
         vue(),
         copyFontsPlugin(),
         supportersPlugin(),
+        pagesPlugin(),
         {
             // replaces `buefy` with the path to the source code so that we do not
             // have to run `npm run build` every time we edit Buefy code during

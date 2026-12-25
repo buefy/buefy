@@ -1,5 +1,4 @@
 # Public mock API for documentation examples (fictional sample data).
-# These rules come before the SPA fallback so API paths never return the HTML app.
 
 # Allow the extensionless form, e.g. /api/v1/throwbacks
 [[redirects]]
@@ -15,11 +14,14 @@
   status = 404
   force = false
 
+# The page's address before the component was renamed
 [[redirects]]
-  from = "/*"
-  to = "/"
-  status = 200
-  force = false
+  from = "/documentation/themeswitch"
+  to = "/documentation/themeswitcher"
+  status = 301
+
+# There is no fallback to the home page: the build writes an HTML file for every
+# page, and Netlify serves 404.html for all other addresses.
 
 # Baseline security headers for every page.
 [[headers]]
