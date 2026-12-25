@@ -11671,7 +11671,7 @@ export type BTreeProps = ComponentProps<typeof BTree>;
 
 // @public (undocumented)
 const Buefy: {
-    install(Vue: App, options?: BuefyConfigOptions): void;
+    install: typeof install;
 };
 export default Buefy;
 
@@ -12714,6 +12714,9 @@ type InjectedChildMixinPropOptions<Flags extends FeatureFlags_2, IsSorted = Flag
 export const Input: {
     install(Vue: App): void;
 };
+
+// @public (undocumented)
+export function install(Vue: App, options?: BuefyConfigOptions): void;
 
 // @public (undocumented)
 export function isCustomElement(vm: Pick<ComponentPublicInstance, '$root'>): boolean;
