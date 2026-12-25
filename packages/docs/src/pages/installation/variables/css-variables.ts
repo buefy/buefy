@@ -38,17 +38,17 @@ export const colorVariables = [
     {
         name: 'Info color hue',
         css: '<code>--bulma-info-h</code>',
-        default: '<code>207deg</code>',
+        default: '<code>198deg</code>',
     },
     {
         name: 'Info color saturation',
         css: '<code>--bulma-info-s</code>',
-        default: '<code>61%</code>',
+        default: '<code>100%</code>',
     },
     {
         name: 'Info color lightness',
         css: '<code>--bulma-info-l</code>',
-        default: '<code>53%</code>',
+        default: '<code>70%</code>',
     },
     // Success
     {
@@ -102,12 +102,12 @@ export const colorVariables = [
     {
         name: 'White color hue',
         css: '<code>--bulma-white-h</code>',
-        default: '<code>0deg</code>',
+        default: '<code>221deg</code>',
     },
     {
         name: 'White color saturation',
         css: '<code>--bulma-white-s</code>',
-        default: '<code>0%</code>',
+        default: '<code>14%</code>',
     },
     {
         name: 'White color lightness',
@@ -117,12 +117,12 @@ export const colorVariables = [
     {
         name: 'Black color hue',
         css: '<code>--bulma-black-h</code>',
-        default: '<code>0deg</code>',
+        default: '<code>221deg</code>',
     },
     {
         name: 'Black color saturation',
         css: '<code>--bulma-black-s</code>',
-        default: '<code>0%</code>',
+        default: '<code>14%</code>',
     },
     {
         name: 'Black color lightness',
@@ -133,112 +133,77 @@ export const colorVariables = [
     {
         name: 'Main background surface',
         css: '<code>--bulma-scheme-main</code>',
-        default: '<code>white</code>',
+        default: '<code>#ffffff</code>',
     },
     {
         name: 'Secondary background surface',
         css: '<code>--bulma-scheme-main-bis</code>',
-        default: '<code>#fafafa</code>',
+        default: '<code>#f9fafb</code>',
     },
     {
         name: 'Tertiary background surface',
         css: '<code>--bulma-scheme-main-ter</code>',
-        default: '<code>#f5f5f5</code>',
+        default: '<code>#f3f4f6</code>',
     },
     {
         name: 'Inverse surface (overlays)',
         css: '<code>--bulma-scheme-invert</code>',
-        default: '<code>#0a0a0a</code>',
+        default: '<code>#090a0c</code>',
     },
     // Text
     {
         name: 'Default body text color',
         css: '<code>--bulma-text</code>',
-        default: '<code>#4a4a4a</code>',
+        default: '<code>#404654</code>',
     },
     {
         name: 'Strong/emphasis text',
         css: '<code>--bulma-text-strong</code>',
-        default: '<code>#363636</code>',
+        default: '<code>#2e333d</code>',
     },
     {
-        name: 'Muted/light text',
+        name: 'Light text',
         css: '<code>--bulma-text-light</code>',
-        default: '<code>#b5b5b5</code>',
+        default: '<code>#dfe2e7</code>',
     },
     // Background & Border
     {
         name: 'Generic background color',
         css: '<code>--bulma-background</code>',
-        default: '<code>#f5f5f5</code>',
+        default: '<code>#f3f4f6</code>',
     },
     {
         name: 'Default border color',
         css: '<code>--bulma-border</code>',
-        default: '<code>#dbdbdb</code>',
+        default: '<code>#d6d9e0</code>',
     },
     {
         name: 'Border color on hover/focus',
         css: '<code>--bulma-border-hover</code>',
-        default: '<code>#b5b5b5</code>',
+        default: '<code>#b9bfca</code>',
     },
     {
-        name: 'Light border variant',
-        css: '<code>--bulma-border-light</code>',
-        default: '<code>#ededed</code>',
+        name: 'Weak border variant',
+        css: '<code>--bulma-border-weak</code>',
+        default: '<code>#ebecf0</code>',
     },
 ]
 
 export const typographyVariables = [
     {
-        name: 'Default sans-serif font stack',
-        css: '<code>--bulma-family-sans-serif</code>',
-        default: '<code>BlinkMacSystemFont, "Segoe UI", ...</code>',
+        name: 'Default font stack',
+        css: '<code>--bulma-family-primary</code>',
+        default: '<code>Inter, SF Pro, "Segoe UI", ...</code>',
     },
     {
-        name: 'Monospace font stack',
-        css: '<code>--bulma-family-monospace</code>',
-        default: '<code>monospace</code>',
+        name: 'Code font stack',
+        css: '<code>--bulma-family-code</code>',
+        default: '<code>Inconsolata, Hack, "SF Mono", ...</code>',
     },
     {
-        name: 'Largest type scale step',
-        css: '<code>--bulma-size-1</code>',
-        default: '<code>3rem</code>',
-    },
-    {
-        name: 'Type scale step 2',
-        css: '<code>--bulma-size-2</code>',
-        default: '<code>2.5rem</code>',
-    },
-    {
-        name: 'Type scale step 3',
-        css: '<code>--bulma-size-3</code>',
-        default: '<code>2rem</code>',
-    },
-    {
-        name: 'Type scale step 4',
-        css: '<code>--bulma-size-4</code>',
-        default: '<code>1.5rem</code>',
-    },
-    {
-        name: 'Type scale step 5',
-        css: '<code>--bulma-size-5</code>',
-        default: '<code>1.25rem</code>',
-    },
-    {
-        name: 'Base / default font size',
-        css: '<code>--bulma-size-6</code>',
-        default: '<code>1rem</code>',
-    },
-    {
-        name: 'Smallest type scale step',
-        css: '<code>--bulma-size-7</code>',
-        default: '<code>0.75rem</code>',
-    },
-    {
-        name: 'Light font weight',
-        css: '<code>--bulma-weight-light</code>',
-        default: '<code>300</code>',
+        name: 'Font size of the page',
+        css: '<code>--bulma-body-font-size</code>',
+        default: '<code>1em</code>',
     },
     {
         name: 'Normal font weight',
@@ -267,7 +232,7 @@ export const typographyVariables = [
     },
     {
         name: 'Default line height',
-        css: '<code>--bulma-line-height</code>',
+        css: '<code>--bulma-body-line-height</code>',
         default: '<code>1.5</code>',
     },
 ]
@@ -298,28 +263,23 @@ export const spacingVariables = [
         css: '<code>--bulma-column-gap</code>',
         default: '<code>0.75rem</code>',
     },
-    {
-        name: 'Base gap unit',
-        css: '<code>--bulma-gap</code>',
-        default: '<code>32px</code>',
-    },
 ]
 
 export const borderVariables = [
     {
         name: 'Small border radius (tags, badges)',
         css: '<code>--bulma-radius-small</code>',
-        default: '<code>2px</code>',
+        default: '<code>0.25rem</code>',
     },
     {
         name: 'Default border radius',
         css: '<code>--bulma-radius</code>',
-        default: '<code>4px</code>',
+        default: '<code>0.375rem</code>',
     },
     {
         name: 'Large border radius (cards, modals)',
         css: '<code>--bulma-radius-large</code>',
-        default: '<code>6px</code>',
+        default: '<code>0.75rem</code>',
     },
     {
         name: 'Fully rounded / pill shape',
@@ -329,17 +289,17 @@ export const borderVariables = [
     {
         name: 'Default border color',
         css: '<code>--bulma-border</code>',
-        default: '<code>#dbdbdb</code>',
+        default: '<code>#d6d9e0</code>',
     },
     {
         name: 'Border color on hover/focus',
         css: '<code>--bulma-border-hover</code>',
-        default: '<code>#b5b5b5</code>',
+        default: '<code>#b9bfca</code>',
     },
     {
-        name: 'Light border variant',
-        css: '<code>--bulma-border-light</code>',
-        default: '<code>#ededed</code>',
+        name: 'Weak border variant',
+        css: '<code>--bulma-border-weak</code>',
+        default: '<code>#ebecf0</code>',
     },
 ]
 
@@ -350,23 +310,18 @@ export const shadowVariables = [
         default: '<code>0 0.5em 1em -0.125em rgba(10,10,10,.1), ...</code>',
     },
     {
-        name: 'Horizontal shadow offset',
-        css: '<code>--bulma-shadow-x</code>',
-        default: '<code>0</code>',
+        name: 'Shadow color hue',
+        css: '<code>--bulma-shadow-h</code>',
+        default: '<code>221deg</code>',
     },
     {
-        name: 'Vertical shadow offset',
-        css: '<code>--bulma-shadow-y</code>',
-        default: '<code>0.5em</code>',
+        name: 'Shadow color saturation',
+        css: '<code>--bulma-shadow-s</code>',
+        default: '<code>14%</code>',
     },
     {
-        name: 'Shadow blur radius',
-        css: '<code>--bulma-shadow-blur</code>',
-        default: '<code>1em</code>',
-    },
-    {
-        name: 'Shadow base color',
-        css: '<code>--bulma-shadow-color</code>',
-        default: '<code>rgba(10, 10, 10, 0.1)</code>',
+        name: 'Shadow color lightness',
+        css: '<code>--bulma-shadow-l</code>',
+        default: '<code>4%</code>',
     },
 ]
