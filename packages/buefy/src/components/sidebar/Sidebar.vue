@@ -290,6 +290,13 @@ export default defineComponent({
         if (this.overlay && this.modelValue) {
             this.handleScroll()
         }
+        if (this.isOpen) {
+            // open from the start, so there is no transition. Wait for the current click,
+            // which would close the sidebar if it also rendered it
+            setTimeout(() => {
+                this.animating = false
+            })
+        }
     },
     activated() {
         // it also runs after the first mounted(), and after beforeUnmount() when a parent
