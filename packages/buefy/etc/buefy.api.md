@@ -2451,7 +2451,7 @@ default: (date: Date, vm: IDatepicker) => string;
 };
 dateParser: {
 type: PropType<DateParser>;
-default: (date: string, vm: IDatepicker) => Date | Date[] | null;
+default: (date: string, vm: IDatepicker) => Date | null;
 };
 dateCreator: {
 type: PropType<() => Date>;
@@ -3063,7 +3063,7 @@ default: (date: Date, vm: IDatepicker) => string;
 };
 dateParser: {
 type: PropType<DateParser>;
-default: (date: string, vm: IDatepicker) => Date | Date[] | null;
+default: (date: string, vm: IDatepicker) => Date | null;
 };
 dateCreator: {
 type: PropType<() => Date>;
@@ -11711,7 +11711,7 @@ export interface BuefyConfig {
     // (undocumented)
     defaultDateFormatter?: ((date: Date) => string) | null;
     // (undocumented)
-    defaultDateParser?: ((date: string) => Date | Date[] | null) | null;
+    defaultDateParser?: ((date: string) => Date | null) | null;
     // (undocumented)
     defaultDatepickerMobileModal: boolean;
     // (undocumented)
@@ -12052,7 +12052,7 @@ interface DataItem {
 type DateFormatter = (date: Date | Date[], vm: IDatepicker) => string;
 
 // @public (undocumented)
-type DateParser = (date: string, vm: IDatepicker) => Date | Date[] | null;
+type DateParser = (date: string, vm: IDatepicker) => Date | null;
 
 // @public (undocumented)
 export const Datepicker: {

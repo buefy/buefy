@@ -73,11 +73,22 @@ describe('BDatepicker', () => {
             await picker.setProps({
                 inline: false,
                 editable: true,
-                dateParser: () => range([2030, 4, 28], [2030, 5, 3]),
+                dateParser: () => range([2030, 4, 28], [2030, 5, 3]) as unknown as Date,
             })
             await picker.find('input').setValue('May 28 - June 3')
             expect(picker.emitted('update:modelValue')).toBeTruthy()
             expect(shown(picker)).toEqual([2030, 4])
+        })
+
+        it('can be emptied by a custom parser that returns an empty list', async () => {
+            const picker = mountRange(range([2030, 5, 1], [2030, 5, 3]))
+            await picker.setProps({
+                inline: false,
+                editable: true,
+                dateParser: () => [] as unknown as Date,
+            })
+            await picker.find('input').setValue('none')
+            expect(picker.emitted('update:modelValue')).toEqual([[[]]])
         })
 
         it('does not change when a part of the new range is visible', async () => {

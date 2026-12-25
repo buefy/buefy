@@ -307,7 +307,7 @@ export interface BuefyConfig {
      * Default function that `dateParser` prop of `Datepicker` uses.
      * Buefy provides a default implementation if omitted.
      */
-    defaultDateParser?: ((date: string) => Date | Date[] | null) | null
+    defaultDateParser?: ((date: string) => Date | null) | null
     /*
      * Default date creator.
      * Default function that `dateCreator` prop of `Datepicker` uses.

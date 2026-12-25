@@ -388,7 +388,7 @@ export default defineComponent({
                 if (typeof config.defaultDateParser === 'function') {
                     return config.defaultDateParser(date)
                 } else {
-                    return defaultDateParser(date, vm)
+                    return defaultDateParser(date, vm) as Date | null
                 }
             },
         },
@@ -693,11 +693,13 @@ export default defineComponent({
          * Parse string into date
          */
         onChange(value: string) {
-            const date = this.dateParser(value, this)
-            // a custom parser returns an empty list if it can't read any of multiple dates
+            // the type has no lists, although a range or multiple dates need them
+            const date = this.dateParser(value, this) as Date | Date[] | null
+            // with multiple, an empty list means that none of the dates could be read
             const isValid = Array.isArray(date)
-                ? (this.multiple ? date.length > 0 && date.every(Boolean) : date.length === 2) &&
-                  date.every((d) => !isNaN(+d))
+                ? (this.multiple
+                      ? date.length > 0 && date.every(Boolean)
+                      : date.length === 0 || date.length === 2) && date.every((d) => !isNaN(+d))
                 : date && !isNaN(date.valueOf())
             if (date && isValid) {
                 if (this.range && Array.isArray(date)) this.focusOnRange(date)

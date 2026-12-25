@@ -38,4 +38,4 @@ export type IDatepicker = ComponentPublicInstance<
 /* eslint-enable @typescript-eslint/no-empty-object-type */
 
 export type DateFormatter = (date: Date | Date[], vm: IDatepicker) => string
-export type DateParser = (date: string, vm: IDatepicker) => Date | Date[] | null
+export type DateParser = (date: string, vm: IDatepicker) => Date | null
