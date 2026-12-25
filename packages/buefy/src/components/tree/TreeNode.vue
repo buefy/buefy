@@ -99,7 +99,6 @@ import {
     getNodeKey,
     isNodeDisabled,
     computeCheckState,
-    nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -161,7 +160,9 @@ export default defineComponent({
         },
 
         effectiveChildren(): TreeNodeData[] {
-            return this.ownChildren.length > 0 ? this.ownChildren : this.lazyChildren
+            return this.tree.filterNodes(
+                this.ownChildren.length > 0 ? this.ownChildren : this.lazyChildren,
+            )
         },
 
         isLeafNode(): boolean {
@@ -208,14 +209,10 @@ export default defineComponent({
 
         hasExpandToggle(): boolean {
             if (this.isLeafNode) return false
-            if (this.ownChildren.length > 0) return true
+            // the filter may hide all children
+            if (this.ownChildren.length > 0) return this.effectiveChildren.length > 0
             if (this.tree.lazy && !this.isLoading) return true
             return false
-        },
-
-        isVisible(): boolean {
-            if (!this.tree.filter) return true
-            return nodeOrDescendantMatches(this.data, this.tree.filter, this.fields)
         },
 
         labelSlotComponent(): Component | null {

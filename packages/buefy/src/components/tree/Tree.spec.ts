@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { mount, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
@@ -589,5 +589,98 @@ describe('BTree controlled props', () => {
         await wrapper.find('[data-node-key="1"]').trigger('click')
 
         expect(wrapper.emitted()['update:selected']).toEqual([[['2']]])
+    })
+
+    describe('filter', () => {
+        const nodes = [
+            {
+                id: 1,
+                label: 'Fruit',
+                children: [
+                    { id: 2, label: 'Apple' },
+                    { id: 3, label: 'Banana', children: [{ id: 4, label: 'Green apple' }] },
+                    { id: 5, label: 'Cherry' },
+                ],
+            },
+            { id: 6, label: 'Vegetable', children: [{ id: 7, label: 'Leek' }] },
+        ]
+        const mountTree = (props: object = {}) =>
+            mount(BTree, {
+                props: { data: nodes, expandedKeys: [1, 3, 6], ...props },
+                attachTo: document.body,
+            })
+        type TreeWrapper = ReturnType<typeof mountTree>
+        const labels = (tree: TreeWrapper) =>
+            tree.findAll('.b-tree-node-label').map((label) => label.text())
+        const tabStops = (tree: TreeWrapper) =>
+            tree
+                .findAll('[role="treeitem"][tabindex="0"]')
+                .map((item) => item.attributes('data-node-key'))
+
+        it.each([
+            ['a text', 'APPLE'],
+            ['a function', (node: Record<string, unknown>) => /apple/i.test(node.label as string)],
+        ])('should only show matches and their ancestors with %s', async (_, filter) => {
+            const tree = mountTree()
+            expect(labels(tree)).toHaveLength(7)
+
+            await tree.setProps({ filter })
+            expect(labels(tree)).toEqual(['Fruit', 'Apple', 'Banana', 'Green apple'])
+            const banana = tree.get('[data-node-key="3"]')
+            expect(banana.attributes('aria-setsize')).toBe('2')
+            expect(banana.attributes('aria-posinset')).toBe('2')
+
+            await tree.setProps({ filter: '' })
+            expect(labels(tree)).toHaveLength(7)
+            tree.unmount()
+        })
+
+        it('should not offer to expand a node whose children are hidden', () => {
+            const tree = mountTree({ filter: 'veg' })
+            expect(labels(tree)).toEqual(['Vegetable'])
+            expect(tree.get('[data-node-key="6"]').attributes('aria-expanded')).toBeUndefined()
+            tree.unmount()
+        })
+
+        it('should keep ancestors of loaded children', async () => {
+            const load = () => Promise.resolve([{ id: 8, label: 'Child', isLeaf: true }])
+            const tree = mountTree({
+                data: [{ id: 1, label: 'Parent' }],
+                expandedKeys: [],
+                lazy: true,
+                load,
+            })
+            await tree.get('.b-tree-node-toggle').trigger('click')
+            await flushPromises()
+            await tree.setProps({ filter: 'child' })
+            expect(labels(tree)).toEqual(['Parent', 'Child'])
+            tree.unmount()
+        })
+
+        it('should stay reachable with Tab when the focused node is hidden', async () => {
+            const tree = mountTree()
+            await tree.get('[data-node-key="5"]').trigger('focus')
+            expect(tabStops(tree)).toEqual(['5'])
+
+            await tree.setProps({ filter: 'leek' })
+            await tree.vm.$nextTick()
+            expect(tabStops(tree)).toEqual(['6'])
+            tree.unmount()
+        })
+    })
+
+    it('should not expand a leaf on click', async () => {
+        const load = vi.fn(() => Promise.resolve([]))
+        const plain = mount(BTree, { props: { data: [{ id: 1, label: 'Leaf' }] } })
+        await plain.get('[role="treeitem"]').trigger('click')
+        expect(plain.emitted('node-click')).toHaveLength(1)
+        expect(plain.emitted('expand')).toBeUndefined()
+        expect(plain.emitted('update:expandedKeys')).toBeUndefined()
+
+        const lazy = mount(BTree, {
+            props: { data: [{ id: 1, label: 'Leaf', isLeaf: true }], lazy: true, load },
+        })
+        await lazy.get('[role="treeitem"]').trigger('click')
+        expect(load).not.toHaveBeenCalled()
     })
 })
