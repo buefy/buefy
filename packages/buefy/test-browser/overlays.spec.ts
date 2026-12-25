@@ -75,3 +75,47 @@ it('shows a toast on top of the page, and removes it', async () => {
     expect(document.elementFromPoint(x + 2, y + 2)).toBe(toast.element())
     await expect.element(toast).not.toBeInTheDocument()
 })
+
+it.each([
+    `<b-dropdown append-to-body>
+        <template #trigger><button class="button">Open</button></template>
+        <b-dropdown-item>Item</b-dropdown-item>
+    </b-dropdown>`,
+    '<b-datepicker append-to-body placeholder="Open" />',
+    '<b-timepicker append-to-body placeholder="Open" />',
+    '<b-clockpicker append-to-body placeholder="Open" />',
+    '<b-datetimepicker append-to-body placeholder="Open" />',
+    '<b-autocomplete append-to-body open-on-focus :data="[\'Item\']" placeholder="Open" />',
+    '<b-tooltip append-to-body label="Item"><button>Open</button></b-tooltip>',
+])('does not block the top of the page with %s', async (template) => {
+    mount(`<div style="padding: 100px 0 500px">${template}</div>`)
+    // the element for the body is created when the component is mounted
+    const strips = [...document.body.children].filter(
+        (el) => (el as HTMLElement).style.position === 'absolute',
+    )
+    expect(strips).toHaveLength(1)
+    for (const y of [1, 10, 20]) {
+        const hit = document.elementFromPoint(window.innerWidth / 2, y)
+        expect(strips[0].contains(hit)).toBe(false)
+    }
+})
+
+it('opens a dropdown in the body below its trigger', async () => {
+    mount(
+        `<div style="padding-top: 100px">
+            <b-dropdown append-to-body>
+                <template #trigger><button class="button">Menu</button></template>
+                <b-dropdown-item>Item</b-dropdown-item>
+            </b-dropdown>
+        </div>`,
+    )
+    const trigger = page.getByText('Menu')
+    await trigger.click()
+    const item = page.getByText('Item')
+    await expect.element(item).toBeVisible()
+    const { bottom } = trigger.element().getBoundingClientRect()
+    const menu = item.element().closest('.dropdown-menu')!
+    expect(menu.getBoundingClientRect().top).toBeCloseTo(bottom, 0)
+    await item.click()
+    await expect.element(item).not.toBeVisible()
+})
