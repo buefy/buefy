@@ -1,7 +1,7 @@
 import { defineComponent } from 'vue'
 import type { StyleValue } from 'vue'
 
-import config from './config'
+import { currentConfig } from './appConfig'
 
 // the parts of `BField` this mixin reads
 interface LabelingField {
@@ -20,7 +20,7 @@ export default defineComponent({
     props: {
         compatFallthrough: {
             type: Boolean,
-            default: () => config.defaultCompatFallthrough,
+            default: () => currentConfig().defaultCompatFallthrough,
         },
     },
     computed: {

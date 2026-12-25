@@ -3,12 +3,12 @@ import type { App } from 'vue'
 import './utils/vue-augmentation'
 import allComponents from './components'
 
-import { merge } from './utils/helpers'
-import config, { setOptions, setVueInstance } from './utils/config'
-import type { BuefyConfig, BuefyConfigOptions } from './utils/config'
+import { setAppOptions } from './utils/appConfig'
+import { setVueInstance } from './utils/config'
+import type { BuefyConfigOptions } from './utils/config'
 import { registerComponentProgrammatic } from './utils/plugins'
 
-import ConfigComponent, { configInjectionKey } from './utils/ConfigComponent'
+import { configInjectionKey, createConfigComponent } from './utils/ConfigComponent'
 
 /*
  * Also a named export, because the default import of a CommonJS module is its
@@ -17,11 +17,11 @@ import ConfigComponent, { configInjectionKey } from './utils/ConfigComponent'
 export function install(Vue: App, options: BuefyConfigOptions = {}) {
     setVueInstance(Vue)
     // Options
-    setOptions(merge<BuefyConfig>(config, options, true))
+    setAppOptions(Vue, options)
     // Components
     allComponents.forEach((component) => Vue.use(component))
     // Config component
-    registerComponentProgrammatic(Vue, 'config', ConfigComponent, configInjectionKey)
+    registerComponentProgrammatic(Vue, 'config', createConfigComponent(Vue), configInjectionKey)
 
     Vue.config.globalProperties.$buefy.globalNoticeInterval = undefined
 }

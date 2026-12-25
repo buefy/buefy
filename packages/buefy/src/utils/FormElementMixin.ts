@@ -1,5 +1,6 @@
 import { defineComponent } from 'vue'
 
+import { currentConfig } from '../utils/appConfig'
 import config from '../utils/config'
 import BField from '../components/field/Field.vue'
 import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
@@ -34,19 +35,19 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             maxlength: [Number, String],
             useHtml5Validation: {
                 type: Boolean,
-                default: () => config.defaultUseHtml5Validation,
+                default: () => currentConfig().defaultUseHtml5Validation,
             },
             validationMessage: String,
             locale: {
                 type: [String, Array<string>],
                 default: () => {
-                    return config.defaultLocale
+                    return currentConfig().defaultLocale
                 },
             },
             statusIcon: {
                 type: Boolean,
                 default: () => {
-                    return config.defaultStatusIcon
+                    return currentConfig().defaultStatusIcon
                 },
             },
         },

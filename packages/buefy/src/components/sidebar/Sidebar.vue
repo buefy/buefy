@@ -25,7 +25,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -68,7 +68,7 @@ export default defineComponent({
         expandOnHoverFixed: Boolean,
         delay: {
             type: [Number, null] as PropType<number | null>,
-            default: () => config.defaultSidebarDelay,
+            default: () => currentConfig().defaultSidebarDelay,
         },
         canCancel: {
             type: [Array<CancelMethod>, Boolean],
@@ -81,7 +81,7 @@ export default defineComponent({
         scroll: {
             type: String as PropType<ScrollBehavior>,
             default: () => {
-                return config.defaultModalScroll ? config.defaultModalScroll : 'clip'
+                return currentConfig().defaultModalScroll || 'clip'
             },
             validator: (value: ScrollBehavior) => {
                 return SCROLL_BEHAVIORS.indexOf(value) >= 0

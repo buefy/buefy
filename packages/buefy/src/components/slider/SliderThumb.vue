@@ -34,7 +34,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import BTooltip from '../tooltip/Tooltip.vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 
 import { DISPLAY_FORMATS } from './types'
@@ -77,7 +77,7 @@ export default defineComponent({
         locale: {
             type: [String, Array<string>],
             default: () => {
-                return config.defaultLocale
+                return currentConfig().defaultLocale
             },
         },
         tooltipAlways: {

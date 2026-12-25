@@ -80,7 +80,7 @@ import BIcon from '../icon/Icon.vue'
 
 import TabbedMixin from '../../utils/TabbedMixin'
 import type { TabbedChild } from '../../utils/TabbedTypes'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
 
 export interface IStepItem extends TabbedChild {
@@ -107,13 +107,13 @@ export default defineComponent({
         iconPrev: {
             type: String,
             default: () => {
-                return config.defaultIconPrev
+                return currentConfig().defaultIconPrev
             },
         },
         iconNext: {
             type: String,
             default: () => {
-                return config.defaultIconNext
+                return currentConfig().defaultIconNext
             },
         },
         hasNavigation: {

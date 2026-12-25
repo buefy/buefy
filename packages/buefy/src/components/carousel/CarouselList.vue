@@ -67,7 +67,7 @@ import type { PropType } from 'vue'
 
 import { sign, mod, bound } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 
 import { keepArrowFocus } from './arrowFocus'
 
@@ -147,13 +147,13 @@ export default defineComponent({
         iconPrev: {
             type: String,
             default: () => {
-                return config.defaultIconPrev
+                return currentConfig().defaultIconPrev
             },
         },
         iconNext: {
             type: String,
             default: () => {
-                return config.defaultIconNext
+                return currentConfig().defaultIconNext
             },
         },
         breakpoints: {

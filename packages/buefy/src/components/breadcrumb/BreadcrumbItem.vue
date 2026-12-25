@@ -9,7 +9,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 
 export default defineComponent({
@@ -22,7 +22,7 @@ export default defineComponent({
         tag: {
             type: [String, Object],
             default: () => {
-                return config.defaultBreadcrumbTag
+                return currentConfig().defaultBreadcrumbTag
             },
         },
         active: Boolean,

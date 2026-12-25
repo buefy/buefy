@@ -119,7 +119,7 @@ import type { DefineComponent, PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
-import config from '../../utils/config'
+import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
 import Color from '../../utils/color'
 import type { Rgb } from '../../utils/color'
 
@@ -221,22 +221,30 @@ export default defineComponent({
             default: false,
         },
         colorFormatter: {
-            type: Function as PropType<ColorFormatter>,
-            default: (color: Color, vm?: IColorpicker) => {
-                if (typeof config.defaultColorFormatter === 'function') {
-                    return config.defaultColorFormatter(color)
-                } else {
-                    return defaultColorFormatter(color, vm)
+            type: [Function] as PropType<ColorFormatter>,
+            default: () => {
+                const app = currentApp()
+                return (color: Color, vm?: IColorpicker) => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultColorFormatter === 'function') {
+                        return config.defaultColorFormatter(color)
+                    } else {
+                        return defaultColorFormatter(color, vm)
+                    }
                 }
             },
         },
         colorParser: {
-            type: Function as PropType<ColorParser>,
-            default: (color: string, vm?: IColorpicker) => {
-                if (typeof config.defaultColorParser === 'function') {
-                    return config.defaultColorParser(color)
-                } else {
-                    return defaultColorParser(color, vm)
+            type: [Function] as PropType<ColorParser>,
+            default: () => {
+                const app = currentApp()
+                return (color: string, vm?: IColorpicker) => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultColorParser === 'function') {
+                        return config.defaultColorParser(color)
+                    } else {
+                        return defaultColorParser(color, vm)
+                    }
                 }
             },
         },
@@ -248,7 +256,7 @@ export default defineComponent({
         position: String,
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileModal,
+            default: () => currentConfig().defaultDatepickerMobileModal,
         },
         focusable: {
             type: Boolean,
@@ -256,7 +264,7 @@ export default defineComponent({
         },
         trapFocus: {
             type: Boolean,
-            default: () => config.defaultTrapFocus,
+            default: () => currentConfig().defaultTrapFocus,
         },
         openOnFocus: Boolean,
         closeOnClick: Boolean,

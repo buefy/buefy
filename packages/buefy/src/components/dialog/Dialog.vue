@@ -93,7 +93,7 @@ import trapFocus from '../../directives/trapFocus'
 import BIcon from '../icon/Icon.vue'
 import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import { findStatusColor, removeElement } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
@@ -132,13 +132,13 @@ const Dialog = defineComponent({
         confirmText: {
             type: String,
             default: () => {
-                return config.defaultDialogConfirmText ? config.defaultDialogConfirmText : 'OK'
+                return currentConfig().defaultDialogConfirmText || 'OK'
             },
         },
         cancelText: {
             type: String,
             default: () => {
-                return config.defaultDialogCancelText ? config.defaultDialogCancelText : 'Cancel'
+                return currentConfig().defaultDialogCancelText || 'Cancel'
             },
         },
         hasInput: Boolean, // Used internally to know if it's prompt
@@ -159,7 +159,7 @@ const Dialog = defineComponent({
         container: {
             type: String,
             default: () => {
-                return config.defaultContainerElement
+                return currentConfig().defaultContainerElement
             },
         },
         focusOn: {

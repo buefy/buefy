@@ -92,6 +92,7 @@ import type { PropType } from 'vue'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
+import { currentApp, currentConfig, getConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
@@ -171,6 +172,7 @@ export default defineComponent({
         firstDayOfWeek: {
             type: Number,
             default: () => {
+                const config = currentConfig()
                 if (typeof config.defaultFirstDayOfWeek === 'number') {
                     return config.defaultFirstDayOfWeek
                 } else {
@@ -197,7 +199,7 @@ export default defineComponent({
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: config.defaultDatepickerNearbyMonthDays,
+            default: () => currentConfig().defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
             type: Function as PropType<DatetimeFormatter>,
@@ -206,12 +208,16 @@ export default defineComponent({
             type: Function as PropType<DatetimeParser>,
         },
         datetimeCreator: {
-            type: Function as PropType<DatetimeCreator>,
-            default: (date: Date) => {
-                if (typeof config.defaultDatetimeCreator === 'function') {
-                    return config.defaultDatetimeCreator(date)
-                } else {
-                    return date
+            type: [Function] as PropType<DatetimeCreator>,
+            default: () => {
+                const app = currentApp()
+                return (date: Date) => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultDatetimeCreator === 'function') {
+                        return config.defaultDatetimeCreator(date)
+                    } else {
+                        return date
+                    }
                 }
             },
         },

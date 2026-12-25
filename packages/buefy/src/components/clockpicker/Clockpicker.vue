@@ -169,7 +169,7 @@
 import { defineComponent } from 'vue'
 
 import TimepickerMixin from '../../utils/TimepickerMixin'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BInput from '../input/Input.vue'
@@ -206,11 +206,11 @@ export default defineComponent({
         },
         hoursLabel: {
             type: String,
-            default: () => config.defaultClockpickerHoursLabel || 'Hours',
+            default: () => currentConfig().defaultClockpickerHoursLabel || 'Hours',
         },
         minutesLabel: {
             type: String,
-            default: () => config.defaultClockpickerMinutesLabel || 'Min',
+            default: () => currentConfig().defaultClockpickerMinutesLabel || 'Min',
         },
     },
     data() {

@@ -37,7 +37,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import BIcon from '../icon/Icon.vue'
 
 const Rate = defineComponent({
@@ -70,7 +70,7 @@ const Rate = defineComponent({
         locale: {
             type: [String, Array<string>],
             default: () => {
-                return config.defaultLocale
+                return currentConfig().defaultLocale
             },
         },
     },

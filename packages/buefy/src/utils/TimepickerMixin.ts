@@ -8,7 +8,7 @@ import { BInput } from '../components/input'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayPeriod'
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
-import config from './config'
+import { currentApp, currentConfig, getConfig } from './appConfig'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -197,40 +197,52 @@ export default defineComponent({
             default: 1,
         },
         timeFormatter: {
-            type: Function as PropType<TimeFormatter>,
-            default: (date: Date, vm: ITimepickerMixin) => {
-                if (typeof config.defaultTimeFormatter === 'function') {
-                    return config.defaultTimeFormatter(date)
-                } else {
-                    return defaultTimeFormatter(date, vm)
+            type: [Function] as PropType<TimeFormatter>,
+            default: () => {
+                const app = currentApp()
+                return (date: Date, vm: ITimepickerMixin) => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultTimeFormatter === 'function') {
+                        return config.defaultTimeFormatter(date)
+                    } else {
+                        return defaultTimeFormatter(date, vm)
+                    }
                 }
             },
         },
         timeParser: {
-            type: Function as PropType<TimeParser>,
-            default: (date: string, vm: ITimepickerMixin) => {
-                if (typeof config.defaultTimeParser === 'function') {
-                    return config.defaultTimeParser(date)
-                } else {
-                    return defaultTimeParser(date, vm)
+            type: [Function] as PropType<TimeParser>,
+            default: () => {
+                const app = currentApp()
+                return (date: string, vm: ITimepickerMixin) => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultTimeParser === 'function') {
+                        return config.defaultTimeParser(date)
+                    } else {
+                        return defaultTimeParser(date, vm)
+                    }
                 }
             },
         },
         mobileNative: {
             type: Boolean,
-            default: () => config.defaultTimepickerMobileNative,
+            default: () => currentConfig().defaultTimepickerMobileNative,
         },
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultTimepickerMobileModal,
+            default: () => currentConfig().defaultTimepickerMobileModal,
         },
         timeCreator: {
-            type: Function as PropType<TimeCreator>,
+            type: [Function] as PropType<TimeCreator>,
             default: () => {
-                if (typeof config.defaultTimeCreator === 'function') {
-                    return config.defaultTimeCreator()
-                } else {
-                    return new Date()
+                const app = currentApp()
+                return () => {
+                    const config = getConfig(app)
+                    if (typeof config.defaultTimeCreator === 'function') {
+                        return config.defaultTimeCreator()
+                    } else {
+                        return new Date()
+                    }
                 }
             },
         },

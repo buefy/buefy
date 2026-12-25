@@ -45,7 +45,7 @@
 import { defineComponent } from 'vue'
 import type { PropType, VNode } from 'vue'
 
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import { isFragment, isTag } from '../../utils/helpers'
 import BFieldBody from './FieldBody.vue'
 
@@ -108,7 +108,7 @@ const Field = defineComponent({
         labelPosition: {
             type: String,
             default: () => {
-                return config.defaultFieldLabelPosition
+                return currentConfig().defaultFieldLabelPosition
             },
         },
     },

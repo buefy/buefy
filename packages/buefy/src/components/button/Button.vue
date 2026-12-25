@@ -33,6 +33,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BIcon from '../icon/Icon.vue'
+import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 
 // Allowed native types.
@@ -56,7 +57,7 @@ export default defineComponent({
         rounded: {
             type: Boolean,
             default: () => {
-                return config.defaultButtonRounded
+                return currentConfig().defaultButtonRounded
             },
         },
         loading: Boolean,

@@ -1356,11 +1356,11 @@ default: number;
 };
 timeFormatter: {
 type: PropType<TimeFormatter>;
-default: (date: Date, vm: ITimepickerMixin) => string;
+default: () => (date: Date, vm: ITimepickerMixin) => string;
 };
 timeParser: {
 type: PropType<TimeParser>;
-default: (date: string, vm: ITimepickerMixin) => Date | null;
+default: () => (date: string, vm: ITimepickerMixin) => Date | null;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -1372,7 +1372,7 @@ default: () => boolean;
 };
 timeCreator: {
 type: PropType<TimeCreator>;
-default: () => Date;
+default: () => () => Date;
 };
 position: StringConstructor;
 unselectableTimes: {
@@ -1850,11 +1850,11 @@ default: number;
 };
 timeFormatter: {
 type: PropType<TimeFormatter>;
-default: (date: Date, vm: ITimepickerMixin) => string;
+default: () => (date: Date, vm: ITimepickerMixin) => string;
 };
 timeParser: {
 type: PropType<TimeParser>;
-default: (date: string, vm: ITimepickerMixin) => Date | null;
+default: () => (date: string, vm: ITimepickerMixin) => Date | null;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -1866,7 +1866,7 @@ default: () => boolean;
 };
 timeCreator: {
 type: PropType<TimeCreator>;
-default: () => Date;
+default: () => () => Date;
 };
 position: StringConstructor;
 unselectableTimes: {
@@ -2028,11 +2028,11 @@ const __VLS_Colorpicker: DefineComponent<{
     };
     colorFormatter: {
         type: PropType<ColorFormatter>;
-        default: (color: Color, vm?: IColorpicker) => string;
+        default: () => (color: Color, vm?: IColorpicker) => string;
     };
     colorParser: {
         type: PropType<ColorParser>;
-        default: (color: string, vm?: IColorpicker) => Color | null;
+        default: () => (color: string, vm?: IColorpicker) => Color | null;
     };
     alpha: {
         type: BooleanConstructor;
@@ -2402,11 +2402,11 @@ default: boolean;
 };
 colorFormatter: {
 type: PropType<ColorFormatter>;
-default: (color: Color, vm?: IColorpicker) => string;
+default: () => (color: Color, vm?: IColorpicker) => string;
 };
 colorParser: {
 type: PropType<ColorParser>;
-default: (color: string, vm?: IColorpicker) => Color | null;
+default: () => (color: string, vm?: IColorpicker) => Color | null;
 };
 alpha: {
 type: BooleanConstructor;
@@ -2483,15 +2483,15 @@ default: () => number[] | null | undefined;
 selectableDates: PropType<Date[] | DateSelector>;
 dateFormatter: {
 type: PropType<DateFormatter>;
-default: (date: Date, vm: IDatepicker) => string;
+default: () => (date: Date, vm: IDatepicker) => string;
 };
 dateParser: {
 type: PropType<DateParser>;
-default: (date: string, vm: IDatepicker) => Date | null;
+default: () => (date: string, vm: IDatepicker) => Date | null;
 };
 dateCreator: {
 type: PropType<() => Date>;
-default: () => Date;
+default: () => () => Date;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -3095,15 +3095,15 @@ default: () => number[] | null | undefined;
 selectableDates: PropType<Date[] | DateSelector>;
 dateFormatter: {
 type: PropType<DateFormatter>;
-default: (date: Date, vm: IDatepicker) => string;
+default: () => (date: Date, vm: IDatepicker) => string;
 };
 dateParser: {
 type: PropType<DateParser>;
-default: (date: string, vm: IDatepicker) => Date | null;
+default: () => (date: string, vm: IDatepicker) => Date | null;
 };
 dateCreator: {
 type: PropType<() => Date>;
-default: () => Date;
+default: () => () => Date;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -3284,7 +3284,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;
@@ -3294,7 +3294,7 @@ type: PropType<DatetimeParser>;
 };
 datetimeCreator: {
 type: PropType<DatetimeCreator>;
-default: (date: Date) => Date;
+default: () => (date: Date) => Date;
 };
 datepicker: ObjectConstructor;
 timepicker: ObjectConstructor;
@@ -3637,7 +3637,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;
@@ -3647,7 +3647,7 @@ type: PropType<DatetimeParser>;
 };
 datetimeCreator: {
 type: PropType<DatetimeCreator>;
-default: (date: Date) => Date;
+default: () => (date: Date) => Date;
 };
 datepicker: ObjectConstructor;
 timepicker: ObjectConstructor;
@@ -4466,7 +4466,7 @@ srcset: StringConstructor;
 srcsetSizes: PropType<number[]>;
 srcsetFormatter: {
 type: PropType<SrcsetFormatter>;
-default: SrcsetFormatter;
+default: () => SrcsetFormatter;
 };
 rounded: {
 type: BooleanConstructor;
@@ -4545,7 +4545,7 @@ srcset: StringConstructor;
 srcsetSizes: PropType<number[]>;
 srcsetFormatter: {
 type: PropType<SrcsetFormatter>;
-default: SrcsetFormatter;
+default: () => SrcsetFormatter;
 };
 rounded: {
 type: BooleanConstructor;
@@ -9900,11 +9900,11 @@ default: number;
 };
 timeFormatter: {
 type: PropType<TimeFormatter>;
-default: (date: Date, vm: ITimepickerMixin) => string;
+default: () => (date: Date, vm: ITimepickerMixin) => string;
 };
 timeParser: {
 type: PropType<TimeParser>;
-default: (date: string, vm: ITimepickerMixin) => Date | null;
+default: () => (date: string, vm: ITimepickerMixin) => Date | null;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -9916,7 +9916,7 @@ default: () => boolean;
 };
 timeCreator: {
 type: PropType<TimeCreator>;
-default: () => Date;
+default: () => () => Date;
 };
 position: StringConstructor;
 unselectableTimes: {
@@ -10394,11 +10394,11 @@ default: number;
 };
 timeFormatter: {
 type: PropType<TimeFormatter>;
-default: (date: Date, vm: ITimepickerMixin) => string;
+default: () => (date: Date, vm: ITimepickerMixin) => string;
 };
 timeParser: {
 type: PropType<TimeParser>;
-default: (date: string, vm: ITimepickerMixin) => Date | null;
+default: () => (date: string, vm: ITimepickerMixin) => Date | null;
 };
 mobileNative: {
 type: BooleanConstructor;
@@ -10410,7 +10410,7 @@ default: () => boolean;
 };
 timeCreator: {
 type: PropType<TimeCreator>;
-default: () => Date;
+default: () => () => Date;
 };
 position: StringConstructor;
 unselectableTimes: {
@@ -12041,7 +12041,7 @@ interface ConfigComponent {
     setOptions(options: BuefyConfigOptions): void;
 }
 
-// @public (undocumented)
+// @public
 export const ConfigProgrammatic: ConfigComponent;
 
 // @public (undocumented)
