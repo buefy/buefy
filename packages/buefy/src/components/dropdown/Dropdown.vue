@@ -62,8 +62,14 @@ import {
     toCssWidth,
 } from '../../utils/helpers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
+import {
+    forgetContextOrigin,
+    getFocusTarget,
+    returnFocus,
+    setContextOrigin,
+} from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
-import { isEscapeTarget, losesFocus, trackOverlay } from '../../utils/openOverlays'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import {
     followTrigger,
     getBodyPosition,
@@ -78,12 +84,6 @@ const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 export const DROPDOWN_TRIGGERS = ['click', 'contextmenu', 'focus', 'hover'] as const
 
 export type DropdownTrigger = (typeof DROPDOWN_TRIGGERS)[number]
-
-/** What gets the focus in a trigger: what the slot has for that, or else the trigger itself. */
-const getFocusTarget = (trigger: HTMLElement) =>
-    trigger.querySelector<HTMLElement>(
-        'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
-    ) ?? trigger
 
 export const DROPDOWN_INJECTION_KEY = Symbol('bdropdown')
 
@@ -313,6 +313,7 @@ export default defineComponent({
         isOpen(value) {
             this.stopAutoPosition()
             if (value) this.$nextTick(this.startAutoPosition)
+            else forgetContextOrigin(this.$refs.trigger as Element | undefined)
         },
     },
     methods: {
@@ -441,12 +442,7 @@ export default defineComponent({
             if (!this.isOpen || (key !== 'Escape' && key !== 'Esc')) return
             if (this.cancelOptions.indexOf('escape') < 0) return
             if (!isEscapeTarget(this, event)) return
-            // Before closing, because a trigger can open the menu when it gets the focus. That
-            // does nothing while the menu is still open.
-            if (losesFocus(this.$refs.dropdownMenu as Element, event)) {
-                getFocusTarget(this.$refs.trigger as HTMLElement).focus()
-                clearTimeout(this.timeOutID2)
-            }
+            returnFocus(this)
             this.isHoverable = false
             this.isActive = false
         },
@@ -483,6 +479,7 @@ export default defineComponent({
         },
         onContextMenu() {
             if (this.triggers.indexOf('contextmenu') < 0) return
+            if (!this.isActive && !this.disabled) setContextOrigin(this.$refs.trigger as Element)
             this.toggle()
         },
         onHover() {

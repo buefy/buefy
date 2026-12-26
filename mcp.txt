@@ -704,7 +704,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | animation | String | — | `zoom-out` | Custom animation (transition name) |
 | confirmText | String | — | `OK` | Text of the confirm button |
 | cancelText | String | — | `Cancel` | Text of the cancel button |
-| canCancel | Boolean, Array | `escape`, `button`, `outside` | `true` for Confirm/Prompt, `false` for Alert | Can close dialog by clicking cancel button, pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. An open dropdown, autocomplete or picker closes before them. A dialog that can't be canceled keeps the ones below it open. |
+| canCancel | Boolean, Array | `escape`, `button`, `outside` | `true` for Confirm/Prompt, `false` for Alert | Can close dialog by clicking cancel button, pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A dialog that can't be canceled keeps the ones below it open. |
 | inputAttrs | Object | Any HTML5 input attribute | — | Prompt only: input's attributes |
 | onConfirm | Function (value: String, dialog: VueInstance) | — | — | Callback function when the confirm button is clicked |
 | closeOnConfirm | Boolean | `true`, `false` | `true` | Turning this prop into false allows to make async requests in `onConfirm` callback |
@@ -945,7 +945,7 @@ A simple loading overlay
 | container | Object, Function, HTMLElement | — | `document.body` | DOM element where the loading component will be created on (for programmatic usage) |
 | animation | String | — | `fade` | Custom animation (transition name) |
 | is-full-page | Boolean | — | `true` | Loader will overlay the full page |
-| can-cancel | Boolean | — | `false` | Can close Loading by pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. An open dropdown, autocomplete or picker closes before them. A full page Loading that can't be canceled keeps the ones below it open. |
+| can-cancel | Boolean | — | `false` | Can close Loading by pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A full page Loading that can't be canceled keeps the ones below it open. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (pressed escape / clicked outside) |
 
 #### Events
@@ -1080,7 +1080,7 @@ Classic modal overlay to include any content you may need
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
 | animation | String | — | `zoom-out` | Custom animation (transition name) |
-| can-cancel | Boolean, Array | `escape`, `x`, `outside` | `['escape', 'x', 'outside']` | Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. An open dropdown, autocomplete or picker closes before them. A modal that can't be canceled keeps the ones below it open. |
+| can-cancel | Boolean, Array | `escape`, `x`, `outside` | `['escape', 'x', 'outside']` | Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A modal that can't be canceled keeps the ones below it open. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | scroll | String | `clip`, `keep` | `clip` | `clip` to remove the `<body>` scrollbar, `keep` to have a non scrollable scrollbar to avoid shifting background, but will set `<body>` to position fixed, might break some layouts |
 | trap-focus | Boolean | — | `true` | Trap focus inside the modal. |
@@ -1536,7 +1536,7 @@ A sidebar to use as left/right overlay or static
 | v-model | Boolean | — | `false` | To control the behaviour of the sidebar programmatically (two-way binding) |
 | position | String | `fixed`,`static`,`absolute` | `fixed` | Set display position of sidebar |
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
-| can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside. Only applies when `position` is `fixed`. Escape closes only the modal, dialog, sidebar or loading that was opened last. An open dropdown, autocomplete or picker closes before them. A sidebar that Escape can't close leaves it to the ones below. |
+| can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside. Only applies when `position` is `fixed`. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A sidebar that Escape can't close leaves it to the ones below. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | fullwidth | Boolean | - | `false` | Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar. |
 | fullheight | Boolean | - | `false` | Show sidebar in fullheight. |

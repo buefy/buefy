@@ -11,7 +11,8 @@ interface OpenOverlay {
      * {@link isOnScreen} finds this out too, but not in jsdom and in browsers from before 2024.
      */
     isHidden: boolean
-    handlesEscape: () => boolean
+    /** Older copies call it without an argument. */
+    handlesEscape: (isKeydown?: boolean) => boolean
     /** What the user sees, if that isn't the root: a menu can be in the body. */
     getElement?: () => Element | undefined
     /** It closes with the `keydown` of Escape. All others close with the `keyup`. */
@@ -25,14 +26,10 @@ interface OpenOverlaysState {
     escapeTargets: WeakMap<object, OpenOverlay>
     /** Ends `trackPresses()`, which runs at most once, maybe from another copy. */
     stopTracking?: () => void
-    /** Set while a `keydown` looks for its overlay. */
-    isKeydown?: boolean
     /** Who the key that is down belongs to, if its `keydown` already decided that. */
     pressTarget?: OpenOverlay
-    /** Where the focus was when the key went down. */
+    /** Where the focus was when Escape went down the last time. */
     pressPath?: EventTarget[]
-    /** The same for each `keyup`. */
-    pressPaths?: WeakMap<object, EventTarget[]>
 }
 
 /** Gets the presses of Escape that no overlay may react to. */
@@ -67,7 +64,6 @@ const isComposing = (event: KeyboardEvent) =>
 function trackPresses() {
     const state = getState()
     if (state.stopTracking) return
-    const pressPaths = (state.pressPaths ??= new WeakMap())
 
     const onKeydown = (event: KeyboardEvent) => {
         if (isComposing(event)) state.pressTarget = NOBODY
@@ -81,9 +77,7 @@ function trackPresses() {
         if (!isEscape(event)) return
         const target = isComposing(event) ? NOBODY : (state.pressTarget ?? findTarget(false))
         state.escapeTargets.set(event, target ?? NOBODY)
-        if (state.pressPath) pressPaths.set(event, state.pressPath)
         state.pressTarget = undefined
-        state.pressPath = undefined
         stopIfUnused()
     }
     window.addEventListener('keydown', onKeydown, { capture: true })
@@ -130,15 +124,13 @@ export function trackOverlay(
     } = {},
 ) {
     if (typeof window === 'undefined') return
-    const state = getState()
-    const { overlays } = state
+    const { overlays } = getState()
     const { getElement, onKeydown } = options
     const overlay: OpenOverlay = {
         vm,
         isHidden: false,
         // If it is still open at the `keyup`, it didn't want the key, so the next one gets it.
-        // This is a part of the function because older copies don't know `closesOnKeydown`.
-        handlesEscape: onKeydown ? () => !!state.isKeydown && handlesEscape() : handlesEscape,
+        handlesEscape: onKeydown ? (isKeydown) => !!isKeydown && handlesEscape() : handlesEscape,
         getElement,
         closesOnKeydown: !!onKeydown,
     }
@@ -185,13 +177,9 @@ function isOnScreen({ vm, getElement }: OpenOverlay): boolean {
 
 /** The overlay that was opened last, of those that want Escape. */
 function findTarget(isKeydown: boolean): OpenOverlay | undefined {
-    const state = getState()
-    state.isKeydown = isKeydown
-    const target = [...state.overlays]
+    return [...getState().overlays]
         .reverse()
-        .find((item) => !item.isHidden && item.handlesEscape() && isOnScreen(item))
-    state.isKeydown = false
-    return target
+        .find((item) => !item.isHidden && item.handlesEscape(isKeydown) && isOnScreen(item))
 }
 
 /**
@@ -205,7 +193,11 @@ export function isEscapeTarget(vm: OverlayInstance, event: object): boolean {
     const state = getState()
     let target = state.escapeTargets.get(event)
     if (!target) {
-        const isKeydown = state.overlays.some((item) => item.vm === vm && item.closesOnKeydown)
+        // A closed Autocomplete asks too, for the open list of another one. Tests of apps pass
+        // objects without a type.
+        const isKeydown =
+            (event as Event).type === 'keydown' ||
+            state.overlays.some((item) => item.vm === vm && item.closesOnKeydown)
         target = findTarget(isKeydown)
         if (target) state.escapeTargets.set(event, target)
     }
@@ -223,10 +215,10 @@ export function isEscapeTarget(vm: OverlayInstance, event: object): boolean {
  * The focus can already be gone at the `keyup`, for example if Escape also removed a text field in
  * the menu. It only counts as gone if nothing else on the page has it.
  */
-export function losesFocus(menu: Element, event: object): boolean {
+export function losesFocus(menu: Element): boolean {
     // in a custom element, the document only knows that the focus is somewhere in there
     if (menu.contains((menu.getRootNode() as Document | ShadowRoot).activeElement)) return true
     const { activeElement, body } = document
     if (activeElement && activeElement !== body) return false
-    return !!getState().pressPaths?.get(event)?.includes(menu)
+    return !!getState().pressPath?.includes(menu)
 }

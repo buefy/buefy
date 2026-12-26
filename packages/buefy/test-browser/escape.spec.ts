@@ -425,3 +425,122 @@ it.each([
         expect(state.open).toBe(false)
     }
 })
+
+it('closes the open list of another autocomplete first', async () => {
+    const state = mount(
+        inModal(`<b-autocomplete class="b" :data="items" open-on-focus>
+                <template #header><button class="hb">Header</button></template>
+            </b-autocomplete>
+            <b-autocomplete class="a" :data="items" />`),
+        data(),
+    )
+    await settle()
+    await click('.b input')
+    await click('.hb')
+    const input = document.querySelectorAll('.autocomplete input')[1]
+    for (let tabs = 0; tabs < 9 && focused() !== input; tabs++) await userEvent.tab()
+    expect(focused()).toBe(input)
+    await expect.poll(menus).toBe(1)
+    await escape()
+    await expect.poll(menus).toBe(0)
+    expect(state.open).toBe(true)
+    expect(focused()).toBe(input)
+    await escape()
+    expect(state.open).toBe(false)
+})
+
+it('does not open a list after Escape when the suggestions load', async () => {
+    const state = mount(
+        '<b-autocomplete :data="items" open-on-focus />',
+        data({ items: [] as string[] }),
+    )
+    await click('.autocomplete input')
+    await escape()
+    state.items = ['Vue']
+    await settle()
+    expect(menus()).toBe(0)
+})
+
+it('does not open again with the focus if the pointer opened it', async () => {
+    mount(dropdown(`:triggers="['hover', 'focus']"`), {})
+    await userEvent.hover($('.trigger'))
+    await expect.poll(menus).toBe(1)
+    $('.item').focus()
+    await escape()
+    await expect.poll(menus).toBe(0)
+    expect(focused()).toBe($('.trigger'))
+})
+
+describe.each([`['contextmenu']`, `['contextmenu', 'click']`])('a context menu, %s', (triggers) => {
+    const mountArea = () =>
+        mount(
+            `<b-dropdown :triggers="${triggers}" append-to-body :mobile-modal="false">
+                <template #trigger>
+                    <a href="#top" class="top">Top</a>
+                    <div style="height: 3000px"></div>
+                    <button class="origin">Origin</button><p class="text">Text</p>
+                </template>
+                <b-dropdown-item custom><input class="field"></b-dropdown-item>
+            </b-dropdown><input class="outside">`,
+            {},
+        )
+    /** Opens the menu, moves the focus into it, and presses Escape. */
+    const openAndClose = async (selector: string) => {
+        $('.text').scrollIntoView({ block: 'center' })
+        await userEvent.click($(selector), { button: 'right' })
+        await expect.poll(menus).toBe(1)
+        const { scrollY } = window
+        expect(scrollY).toBeGreaterThan(1000)
+        $('.field').focus({ preventScroll: true })
+        await escape()
+        await expect.poll(menus).toBe(0)
+        expect(window.scrollY).toBe(scrollY)
+    }
+
+    it('returns the focus to what had it before', async () => {
+        mountArea()
+        $('.origin').focus()
+        // a real right click can move the focus, so the keyboard opens this one
+        $('.text').scrollIntoView({ block: 'center' })
+        $('.origin').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+        await expect.poll(menus).toBe(1)
+        $('.field').focus({ preventScroll: true })
+        const { scrollY } = window
+        await escape()
+        await expect.poll(menus).toBe(0)
+        expect(focused()).toBe($('.origin'))
+        expect(window.scrollY).toBe(scrollY)
+    })
+
+    it('does not scroll to the start of its area', async () => {
+        mountArea()
+        await openAndClose('.text')
+        expect(focused()).not.toBe($('.top'))
+    })
+
+    it('does not move the focus if what had it is gone', async () => {
+        mountArea()
+        $('.origin').focus()
+        $('.origin').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+        await expect.poll(menus).toBe(1)
+        $('.field').focus({ preventScroll: true })
+        $('.origin').remove()
+        await escape()
+        await expect.poll(menus).toBe(0)
+        expect(focused()).toBe(document.body)
+    })
+})
+
+it('gives the focus to the trigger if a click opened a menu that is also a context menu', async () => {
+    mount(dropdown(`:triggers="['contextmenu', 'click']"`), {})
+    await userEvent.click($('.trigger'), { button: 'right' })
+    await expect.poll(menus).toBe(1)
+    await escape()
+    await expect.poll(menus).toBe(0)
+    await click('.trigger')
+    $('.item').focus()
+    $('.trigger').blur()
+    await escape()
+    await expect.poll(menus).toBe(0)
+    expect(focused()).toBe($('.trigger'))
+})

@@ -210,6 +210,8 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
+import { isEscapeTarget } from '../../utils/openOverlays'
+import { returnFocus } from '../../utils/returnFocus'
 import config from '../../utils/config'
 
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -937,8 +939,12 @@ export default defineComponent({
          * Keypress event that is bound to the document.
          */
         keyPress(event: KeyboardEvent) {
-            // it decides whether Escape is meant for it, and returns the focus
-            ;(this.$refs.dropdown as BDropdownInstance | undefined)?.keyPress(event)
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            if (!dropdown?.isActive || (event.key !== 'Escape' && event.key !== 'Esc')) return
+            // the dropdown listens too, but components that extend this one may use the call
+            if (!isEscapeTarget(dropdown, event)) return
+            returnFocus(dropdown)
+            this.togglePicker(false)
         },
 
         /*

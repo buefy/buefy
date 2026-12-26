@@ -75,7 +75,7 @@ export default [
             },
             {
                 name: '<code>can-cancel</code>',
-                description: `Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. An open dropdown, autocomplete or picker closes before them. A modal that can't be canceled keeps the ones below it open.`,
+                description: `Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A modal that can't be canceled keeps the ones below it open.`,
                 type: 'Boolean, Array',
                 values: '<code>escape</code>, <code>x</code>, <code>outside</code>',
                 default: `<code>['escape', 'x', 'outside']</code>`,

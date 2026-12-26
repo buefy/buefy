@@ -8,6 +8,8 @@ import { BInput } from '../components/input'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayPeriod'
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
+import { isEscapeTarget } from './openOverlays'
+import { returnFocus } from './returnFocus'
 import config from './config'
 
 type BInputInstance = InstanceType<typeof BInput>
@@ -850,8 +852,12 @@ export default defineComponent({
          * Keypress event that is bound to the document.
          */
         keyPress(event: { key: KeyboardEvent['key'] }) {
-            // it decides whether Escape is meant for it, and returns the focus
-            ;(this.$refs.dropdown as BDropdownInstance | undefined)?.keyPress(event)
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            if (!dropdown?.isActive || (event.key !== 'Escape' && event.key !== 'Esc')) return
+            // the dropdown listens too, but components that extend this one may use the call
+            if (!isEscapeTarget(dropdown, event)) return
+            returnFocus(dropdown)
+            this.toggle(false)
         },
         /*
          * Emit 'blur' event on dropdown is not active (closed)

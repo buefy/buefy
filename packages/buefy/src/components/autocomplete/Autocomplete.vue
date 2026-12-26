@@ -201,7 +201,7 @@ const closeWithEscape = (autocomplete: AutocompleteWithEscape, event: KeyboardEv
     if (isEscapeTarget(autocomplete, event)) {
         // before closing, because the focus opens the list with `open-on-focus`
         const list = autocomplete.$refs.dropdown as Element
-        if (losesFocus(list, event)) autocomplete.getElement()?.focus()
+        if (losesFocus(list)) autocomplete.getElement()?.focus()
         autocomplete.isActive = false
     } else if (!hasList(autocomplete)) {
         // or it would open when the suggestions load
