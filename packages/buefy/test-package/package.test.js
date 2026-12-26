@@ -86,6 +86,14 @@ for (const [bundler, build] of Object.entries(bundlers)) {
             const size = kilobytes(await build('single')) - kilobytes(await build('vue'))
             assert.ok(size < 7, `one BButton adds ${size.toFixed(1)} KB`)
         })
+
+        it('sets options without unused components', async () => {
+            const code = await build('options')
+            const document = await run(code)
+            assert.ok(document.querySelector('#app button.is-rounded'))
+            const size = kilobytes(code) - kilobytes(await build('single'))
+            assert.ok(size < 1.5, `BuefyOptions adds ${size.toFixed(1)} KB`)
+        })
     })
 }
 

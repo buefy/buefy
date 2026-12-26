@@ -3,12 +3,9 @@ import type { App } from 'vue'
 import './utils/vue-augmentation'
 import allComponents from './components'
 
-import { setAppOptions } from './utils/appConfig'
+import { BuefyOptions } from './utils/BuefyOptions'
 import { setVueInstance } from './utils/config'
 import type { BuefyConfigOptions } from './utils/config'
-import { registerComponentProgrammatic } from './utils/plugins'
-
-import { configInjectionKey, createConfigComponent } from './utils/ConfigComponent'
 
 /*
  * Also a named export, because the default import of a CommonJS module is its
@@ -16,12 +13,10 @@ import { configInjectionKey, createConfigComponent } from './utils/ConfigCompone
  */
 export function install(Vue: App, options: BuefyConfigOptions = {}) {
     setVueInstance(Vue)
-    // Options
-    setAppOptions(Vue, options)
+    // Not with `Vue.use()`, so that an app can still use it to change the options
+    BuefyOptions.install(Vue, options)
     // Components
     allComponents.forEach((component) => Vue.use(component))
-    // Config component
-    registerComponentProgrammatic(Vue, 'config', createConfigComponent(Vue), configInjectionKey)
 
     Vue.config.globalProperties.$buefy.globalNoticeInterval = undefined
 }
@@ -42,6 +37,7 @@ export { NotificationProgrammatic, useNotification } from './components/notifica
 export { SnackbarProgrammatic, useSnackbar } from './components/snackbar'
 export { ToastProgrammatic, useToast } from './components/toast'
 export { default as ConfigProgrammatic, useConfigComponent } from './utils/ConfigComponent'
+export { BuefyOptions } from './utils/BuefyOptions'
 export { default as Color } from './utils/color'
 // export helpers
 export * from './utils/helpers'

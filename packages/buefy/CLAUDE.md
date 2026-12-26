@@ -2,7 +2,7 @@
 
 ## How the library fits together
 
-- `src/index.ts` is the entry point. Its default export is the full `Buefy` plugin, which keeps the options for that app (`src/utils/appConfig.ts`) and then `Vue.use()`s every plugin listed in `src/components/index.ts`. It also re-exports every component, the programmatic APIs, and the helpers.
+- `src/index.ts` is the entry point. Its default export is the full `Buefy` plugin, which keeps the options for that app (`src/utils/BuefyOptions.ts`, also a plugin of its own) and then `Vue.use()`s every plugin listed in `src/components/index.ts`. It also re-exports every component, the programmatic APIs, and the helpers.
 - **A new component must be added to `src/components/index.ts`** (import and `export *`). If you skip this, it won't be in the full bundle or the named exports.
 - Programmatic components (dialog, loading, modal, notification, snackbar, toast, and config) expose both `XProgrammatic` and a `useX()` composable from their `index.ts`. They're registered through `registerComponentProgrammatic` in `src/utils/plugins.ts`. Look at an existing one before you add one.
 - Options belong to an app (`src/utils/appConfig.ts`). The `default` of a prop reads them with `currentConfig().defaultXxx`, always in a function. The `default` of a `type: Function` prop is the value itself: make it with `withConfig()`, and call the prop as a method (`this.dateFormatter(date, this)`). Code that runs later uses `getConfig(this.$.appContext)`. A new configurable default needs a new field in `BuefyConfig`.

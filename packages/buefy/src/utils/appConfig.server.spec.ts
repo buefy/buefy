@@ -49,4 +49,30 @@ describe('options on a server', () => {
         )
         html.forEach((text) => expect(text).toContain('fas fa-home'))
     })
+
+    // the way of the Nuxt module, which registers the components itself (#4717)
+    it('of BuefyOptions stay in their request', async () => {
+        const request = async (n: number) => {
+            const app = createSSRApp({
+                async setup() {
+                    await new Promise((resolve) => setTimeout(resolve, 5 * (4 - n)))
+                    return () => [h(Icon), h(library.BPagination, { total: 50 })]
+                },
+            })
+            app.use(library.BuefyOptions, {
+                defaultIconPack: `pack${n}`,
+                defaultPaginationAriaNextLabel: `next ${n}`,
+            })
+            await new Promise((resolve) => setTimeout(resolve, 5 * n))
+            app.use(library.Toast)
+            return await renderToString(app)
+        }
+        const html = await Promise.all([1, 2, 3].map(request))
+        html.forEach((text, index) => {
+            expect(new Set(text.match(/pack\d|next \d/g))).toEqual(
+                new Set([`pack${index + 1}`, `next ${index + 1}`]),
+            )
+        })
+        expect(library.ConfigProgrammatic.getOptions().defaultIconPack).toBe('mdi')
+    })
 })

@@ -18,17 +18,17 @@ app.mount('#app')`
 
 export const usageComponents = `
 import { createApp } from 'vue'
-import { ConfigProgrammatic, Table, Input } from 'buefy'
+import { BuefyOptions, Table, Input } from 'buefy'
 
 import App from './App.vue'
 
 const app = createApp(App)
-app.use(Table)
-app.use(Input)
-ConfigProgrammatic.setOptions({
+app.use(BuefyOptions, {
     defaultIconPack: 'fas',
     // ...
 })
+app.use(Table)
+app.use(Input)
 app.mount('#app')`
 
 export const usageCdn = `

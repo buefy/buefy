@@ -20,8 +20,12 @@ interface SharedChange {
 }
 
 interface AppState {
-    /** The `config` of the app, because an app can copy the `globalProperties` of another one. */
-    owner: App['config']
+    /**
+     * What this belongs to, because an app can copy the properties of another one. One of the two is
+     * enough: an opened modal shares the properties of the page, but can have its own `config`, and
+     * an app can replace its properties by a copy.
+     */
+    owner: { properties: GlobalProperties; config: App['config'] }
     config: BuefyConfig
     /** The last shared change that `config` includes. */
     seen: SharedChange
@@ -107,8 +111,8 @@ export const withConfig = <Args extends unknown[], Result>(
     }
 
 /**
- * Changes the options of one app: `app.use(Buefy, options)`, `$buefy.config` and
- * `useConfigComponent()`.
+ * Changes the options of one app: `app.use(Buefy, options)`, `app.use(BuefyOptions, options)`,
+ * `$buefy.config` and `useConfigComponent()`.
  *
  * @remarks
  * In a browser, also merges them into `config`, for code without an app. See {@link getConfig}.
@@ -116,7 +120,8 @@ export const withConfig = <Args extends unknown[], Result>(
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     const properties = app.config.globalProperties as GlobalProperties
     const own = properties[stateKey]
-    const state = own?.owner === app.config ? own : undefined
+    const isOwn = own?.owner.properties === properties || own?.owner.config === app.config
+    const state = isOwn ? own : undefined
     const before = state ? optionsOf(state) : (shared ?? config)
     const after = merge<BuefyConfig>(before, options, true)
     if (!isSSR) {
@@ -127,8 +132,13 @@ export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     if (state) {
         // not a new state, because another app can have a copy of these `globalProperties`
         state.config = after
+        if (state.owner.config === app.config) state.owner.properties = properties
     } else {
-        properties[stateKey] = { owner: app.config, config: after, seen: lastChange }
+        properties[stateKey] = {
+            owner: { properties, config: app.config },
+            config: after,
+            seen: lastChange,
+        }
     }
 }
 

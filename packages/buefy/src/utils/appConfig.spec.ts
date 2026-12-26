@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createApp, createSSRApp, h, nextTick } from 'vue'
 import type { App, Component, ComponentPublicInstance } from 'vue'
@@ -420,6 +420,118 @@ describe('options of an app', () => {
         })
     })
 
+    describe('BuefyOptions', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+        beforeEach(() => void warn.mockClear())
+        afterAll(() => warn.mockRestore())
+
+        const create = (root: Component = { render: () => null }) => {
+            const app = createApp(root)
+            apps.push(app)
+            return app
+        }
+        const optionsOf = (app: App) => app.config.globalProperties.$buefy.config.getOptions()
+
+        it('sets the options of its app only, without components', () => {
+            const Prev = defaultsOf(library.BPagination as Component, 'iconPrev')
+            const first = create(Prev).use(library.BuefyOptions, { defaultIconPrev: 'a' })
+            const second = create(Prev).use(library.BuefyOptions)
+            expect(show(first).text()).toBe('"a"')
+            expect(show(second).text()).toBe('"chevron-left"')
+            expect(Object.keys(first._context.components)).toEqual([])
+            expect(Object.keys(first.config.globalProperties.$buefy)).toEqual(['config'])
+        })
+
+        it.each(['before', 'after'])('works %s the full plugin', (order) => {
+            let injected: unknown
+            const app = create({
+                setup() {
+                    injected = library.useConfigComponent()
+                    return () => null
+                },
+            })
+            const options = { defaultIconPrev: 'options', defaultIconNext: 'options' }
+            if (order === 'before') app.use(library.BuefyOptions, options)
+            app.use(library.default, { defaultIconPrev: 'full', defaultLocale: 'de' })
+            if (order === 'after') app.use(library.BuefyOptions, options)
+            show(app)
+            expect(optionsOf(app)).toMatchObject({
+                defaultIconPrev: order === 'before' ? 'full' : 'options',
+                defaultIconNext: 'options',
+                defaultLocale: 'de',
+            })
+            expect(injected).toBe(app.config.globalProperties.$buefy.config)
+            expect(warn).not.toHaveBeenCalled()
+        })
+
+        it('keeps its options if the full plugin has none', () => {
+            const app = create().use(library.BuefyOptions, { defaultLocale: 'de' })
+            expect(optionsOf(app.use(library.default)).defaultLocale).toBe('de')
+        })
+
+        it('is ignored by Vue the second time', () => {
+            const app = create().use(library.BuefyOptions, { defaultLocale: 'de' })
+            app.use(library.BuefyOptions, { defaultLocale: 'fr' })
+            expect(optionsOf(app).defaultLocale).toBe('de')
+            expect(warn).toHaveBeenCalledTimes(1)
+            app.config.globalProperties.$buefy.config.setOptions({ defaultLocale: 'fr' })
+            expect(optionsOf(app).defaultLocale).toBe('fr')
+        })
+
+        it.each(['before', 'after'])('works %s the plugin of a single component', (order) => {
+            const app = create()
+            const options = { defaultToastPosition: 'is-bottom-left' as const }
+            if (order === 'before') app.use(library.BuefyOptions, options)
+            app.use(library.Toast).use(library.Dialog)
+            if (order === 'after') app.use(library.BuefyOptions, options)
+            const { $buefy } = app.config.globalProperties
+            expect(Object.keys($buefy).sort()).toEqual(['config', 'dialog', 'toast'])
+            $buefy.toast.open('Hello')
+            expect(document.querySelector('.toast.is-bottom-left')).not.toBeNull()
+            expect(warn).not.toHaveBeenCalled()
+        })
+
+        // `default` is the full plugin
+        it.each(['BuefyOptions', 'default'] as const)(
+            '%s keeps apart an app that takes over what another one provides',
+            (name) => {
+                const plugin = library[name]
+                const first = create().use(plugin, { defaultLocale: 'de' })
+                const second = create()
+                Object.assign(second._context.provides, first._context.provides)
+                second.use(plugin, { defaultLocale: 'fr' })
+                expect(optionsOf(second).defaultLocale).toBe('fr')
+                second.config.globalProperties.$buefy.config.setOptions({ defaultLocale: 'it' })
+                expect(optionsOf(second).defaultLocale).toBe('it')
+                expect(optionsOf(first).defaultLocale).toBe('de')
+            },
+        )
+
+        it('leaves the rest of an existing $buefy alone', () => {
+            const app = create()
+            const mine = { mine: true } as unknown as typeof app.config.globalProperties.$buefy
+            app.config.globalProperties.$buefy = mine
+            app.use(library.BuefyOptions, { defaultLocale: 'de' })
+            expect(app.config.globalProperties.$buefy).toBe(mine)
+            expect(mine).toMatchObject({ mine: true })
+            expect(optionsOf(app).defaultLocale).toBe('de')
+        })
+
+        it('still works if another plugin replaces $buefy later', () => {
+            let locale: unknown
+            const app = create({
+                setup() {
+                    locale = library.useConfigComponent()!.getOptions().defaultLocale
+                    return () => null
+                },
+            }).use(library.BuefyOptions, { defaultLocale: 'de' })
+            app.config.globalProperties.$buefy = {} as never
+            show(app)
+            expect(locale).toBe('de')
+        })
+    })
+
     // apps do this to change a default everywhere
     describe('a component with another default for a function', () => {
         const date = new Date(2026, 0, 15)
@@ -484,6 +596,73 @@ describe('options of an app', () => {
             expect(config.getOptions().defaultIconPrev).toBe('b')
         })
     })
+
+    describe('an app that shares the globalProperties of the page, but not its config', () => {
+        // the app of an opened modal can have its own `config`, for example with another `idPrefix`
+        it.each(['BuefyOptions', 'default'] as const)('keeps the options with %s', (name) => {
+            const page = install({ defaultIconPrev: 'page' })
+            const { config } = page.config.globalProperties.$buefy
+            const opened = createApp({})
+            opened._context.config = { ...page.config }
+            opened._context.provides = page._context.provides
+            opened._context.components = page._context.components
+            // the full plugin provides its other parts again
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+
+            opened.use(library[name], { defaultIconNext: 'opened' })
+
+            expect(page.config.globalProperties.$buefy.config).toBe(config)
+            expect(config.getOptions()).toMatchObject({
+                defaultIconPrev: 'page',
+                defaultIconNext: 'opened',
+            })
+        })
+    })
+
+    it.each(['BuefyOptions', 'default'] as const)(
+        'keeps the options of %s if the app replaces its globalProperties',
+        (name) => {
+            const app = createApp({}).use(library[name], { defaultIconPrev: 'a' })
+            install({ defaultIconPrev: 'other' })
+            const { $buefy } = app.config.globalProperties
+            app.config.globalProperties = { ...app.config.globalProperties }
+
+            $buefy.config.setOptions({ defaultIconNext: 'b' })
+            $buefy.config.setOptions({ defaultLocale: 'de' })
+
+            expect($buefy.config.getOptions()).toMatchObject({
+                defaultIconPrev: 'a',
+                defaultIconNext: 'b',
+                defaultLocale: 'de',
+            })
+            // the other plugin finds the same object. The full one provides its other parts again
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+            app.use(name === 'default' ? library.BuefyOptions : library.default)
+            expect(app.config.globalProperties.$buefy.config).toBe($buefy.config)
+        },
+    )
+
+    it.each(['BuefyOptions', 'default'] as const)(
+        'gives %s to setup() of an app with the same globalProperties',
+        (name) => {
+            const page = createApp({}).use(library[name], { defaultIconPrev: 'a' })
+            const app = createApp({})
+            app.config.globalProperties = page.config.globalProperties
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+
+            app.use(library[name], { defaultIconNext: 'b' })
+
+            const provided = app._context.provides as Record<symbol, unknown>
+            const { config } = page.config.globalProperties.$buefy
+            expect(Object.getOwnPropertySymbols(provided).map((key) => provided[key])).toContain(
+                config,
+            )
+            expect(warn).not.toHaveBeenCalled()
+        },
+    )
 
     describe('without an app', () => {
         it('uses the options of all apps, as before 3.6', async () => {
