@@ -393,4 +393,26 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(separator('.own')).toBe('">"')
         })
     })
+
+    describe('Tree', () => {
+        it('opens and closes a node with the arrow key that points there', async () => {
+            mount(`<b-tree :data="state.nodes" />`, {
+                nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
+            })
+            const node = find('.b-tree-node')
+            const [open, close] = dir === 'ltr' ? ['Right', 'Left'] : ['Left', 'Right']
+            expect(side('.b-tree-node-toggle .icon')).toBe(toEnd)
+            node.focus()
+            await userEvent.keyboard(`{Arrow${close}}`)
+            expect(node.getAttribute('aria-expanded')).toBe('false')
+            await userEvent.keyboard(`{Arrow${open}}`)
+            expect(node.getAttribute('aria-expanded')).toBe('true')
+            await userEvent.keyboard(`{Arrow${open}}`)
+            expect(document.activeElement!.textContent).toContain('Child')
+            await userEvent.keyboard(`{Arrow${close}}`)
+            expect(document.activeElement).toBe(node)
+            await userEvent.keyboard(`{Arrow${close}}`)
+            expect(node.getAttribute('aria-expanded')).toBe('false')
+        })
+    })
 })

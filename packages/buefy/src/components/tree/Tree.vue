@@ -26,6 +26,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import BTreeNode from './TreeNode.vue'
+import { isRightToLeft } from '../../utils/direction'
 import type { BTreeProvide } from './TreeTypes'
 import {
     mergeFields,
@@ -343,6 +344,10 @@ export default defineComponent({
 
             let nextIdx = currentIdx
 
+            // a closed node points to its children, which are on the left in right-to-left pages
+            const [open, close] = isRightToLeft(el)
+                ? ['ArrowLeft', 'ArrowRight']
+                : ['ArrowRight', 'ArrowLeft']
             switch (e.key) {
                 case 'ArrowDown':
                     e.preventDefault()
@@ -360,7 +365,7 @@ export default defineComponent({
                     e.preventDefault()
                     nextIdx = items.length - 1
                     break
-                case 'ArrowRight': {
+                case open: {
                     e.preventDefault()
                     const cur = items[currentIdx]
                     if (!cur) break
@@ -381,7 +386,7 @@ export default defineComponent({
                     }
                     break
                 }
-                case 'ArrowLeft': {
+                case close: {
                     e.preventDefault()
                     const cur = items[currentIdx]
                     if (!cur) break

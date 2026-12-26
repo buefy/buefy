@@ -1,5 +1,6 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "../utils/mirror";
 
 $tree-indent-size: 1.5em !default;
 $tree-node-padding-v: 0.25em !default;
@@ -59,6 +60,10 @@ $tree-node-radius: cv.getVar("radius") !default;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+
+    .icon {
+        @include mirror.icon("right");
+    }
 
     &.is-invisible {
         visibility: hidden;
