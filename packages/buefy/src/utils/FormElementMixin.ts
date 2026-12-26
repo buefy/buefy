@@ -128,11 +128,10 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
              * Focus method that work dynamically depending on the component.
              */
             focus() {
-                const el = this.getElement()
-                if (el === undefined) return
-
+                // Not found earlier: a picker on a phone replaces its input after it took over the
+                // HTML of a server (#4651)
                 this.$nextTick(() => {
-                    if (el) el.focus()
+                    this.getElement()?.focus()
                 })
             },
 

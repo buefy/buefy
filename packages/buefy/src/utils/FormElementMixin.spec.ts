@@ -48,6 +48,37 @@ describe('FormElementMixin', () => {
         expect(wrapper.vm.iconSize).toBe('is-medium')
     })
 
+    describe('focus()', () => {
+        // eslint-disable-next-line vue/one-component-per-file
+        const swapping = defineComponent({
+            mixins: [FormElementMixin],
+            data: () => ({ _elementRef: 'input', tag: 'input' }),
+            template: '<component :is="tag" v-if="tag" ref="input" />',
+        })
+
+        // https://github.com/buefy/buefy/issues/4651
+        it('focuses the element that replaces the current one', async () => {
+            const wrapper = shallowMount(swapping, { attachTo: document.body })
+            wrapper.vm.tag = 'textarea'
+            wrapper.vm.focus()
+            await wrapper.vm.$nextTick()
+            expect(document.activeElement).toBe(wrapper.find('textarea').element)
+            wrapper.unmount()
+        })
+
+        it('does nothing if the element is removed meanwhile', async () => {
+            const wrapper = shallowMount(swapping, { attachTo: document.body })
+            wrapper.vm.tag = ''
+            wrapper.vm.focus()
+            await wrapper.vm.$nextTick()
+            expect(document.activeElement).toBe(document.body)
+
+            wrapper.vm.focus()
+            wrapper.unmount()
+            await expect(wrapper.vm.$nextTick()).resolves.toBeUndefined()
+        })
+    })
+
     // https://github.com/buefy/buefy/issues/4187
     it('narrows getElement() to the given type parameter instead of the full element union', () => {
         // eslint-disable-next-line vue/one-component-per-file
