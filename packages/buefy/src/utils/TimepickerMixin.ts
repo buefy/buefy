@@ -11,6 +11,7 @@ import { isMobile, matchWithGroups } from './helpers'
 import { currentConfig, withConfig } from './appConfig'
 import { isEscapeTarget } from './openOverlays'
 import { returnFocus } from './returnFocus'
+import { endTakeover, isLikeServer, startTakeover, withBrowserSpaces } from './ssr'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -340,7 +341,7 @@ export default defineComponent({
                 const parts = this.dtf.formatToParts(d)
                 const literal = parts.find((part, idx) => idx > 0 && parts[idx - 1].type === 'hour')
                 if (literal) {
-                    return literal.value
+                    return withBrowserSpaces(literal.value)
                 }
             }
             return ':'
@@ -353,7 +354,7 @@ export default defineComponent({
                     (part, idx) => idx > 0 && parts[idx - 1].type === 'minute',
                 )
                 if (literal) {
-                    return literal.value
+                    return withBrowserSpaces(literal.value)
                 }
             }
             return ':'
@@ -366,7 +367,7 @@ export default defineComponent({
                     (part, idx) => idx > 0 && parts[idx - 1].type === 'second',
                 )
                 if (literal) {
-                    return literal.value
+                    return withBrowserSpaces(literal.value)
                 }
             }
             return undefined
@@ -379,7 +380,7 @@ export default defineComponent({
                     .formatToParts(d)
                     .find((part) => part.type === 'dayPeriod')
                 if (dayPeriod) {
-                    return dayPeriod.value
+                    return withBrowserSpaces(dayPeriod.value)
                 }
             }
             return AM
@@ -392,7 +393,7 @@ export default defineComponent({
                     .formatToParts(d)
                     .find((part) => part.type === 'dayPeriod')
                 if (dayPeriod) {
-                    return dayPeriod.value
+                    return withBrowserSpaces(dayPeriod.value)
                 }
             }
             return PM
@@ -457,7 +458,9 @@ export default defineComponent({
         },
 
         isMobile() {
-            return this.mobileNative && isMobile.any()
+            const isNative = this.mobileNative && isMobile.any()
+            // a server doesn't know the device, and renders the dropdown (#4651)
+            return isNative && !this.inline && isLikeServer(this) ? false : isNative
         },
 
         isHourFormat24() {
@@ -879,6 +882,12 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
     beforeUnmount() {
         if (typeof window !== 'undefined') {
