@@ -33,7 +33,7 @@ $sticky-column-z: 6;
             .checkbox-cell {
                 display: block;
                 width: 100%;
-                text-align: right;
+                text-align: end;
                 margin-bottom: 1rem;
                 border: 0;
             }
@@ -79,13 +79,13 @@ $sticky-column-z: 6;
             display: flex;
             width: auto;
             justify-content: space-between;
-            text-align: right;
+            text-align: end;
             border-bottom: 1px solid cv.getVar("background");
             &:before {
                 content: attr(data-label);
                 font-weight: cv.getVar("weight-semibold");
-                padding-right: 0.5em;
-                text-align: left;
+                padding-inline-end: 0.5em;
+                text-align: start;
             }
         }
     }
@@ -141,8 +141,8 @@ $sticky-column-z: 6;
                 justify-content: space-between;
                 align-items: center;
                 .icon {
-                    margin-left: 0.5rem;
-                    margin-right: 0;
+                    margin-inline-start: 0.5rem;
+                    margin-inline-end: 0;
                     font-size: 1rem;
                 }
                 &.is-numeric {
@@ -154,6 +154,10 @@ $sticky-column-z: 6;
                         margin-right: 0.5rem;
                         left: 0;
                         right: auto;
+                    }
+                    // Numbers are on the right in both directions, and so is their label
+                    &:dir(rtl) {
+                        flex-direction: row;
                     }
                 }
                 &.is-centered {
@@ -179,14 +183,14 @@ $sticky-column-z: 6;
             .sort-icon {
                 position: absolute;
                 bottom: 50%;
-                right: 0;
+                inset-inline-end: 0;
                 transform: translateY(50%);
             }
             .multi-sort-icons {
                 display: flex;
                 align-items: center;
                 .multi-sort-cancel-icon {
-                    margin-left: 10px;
+                    margin-inline-start: 10px;
                 }
             }
             &.is-sticky {
@@ -346,12 +350,12 @@ $sticky-column-z: 6;
             td {
                 display: flex;
                 justify-content: space-between;
-                text-align: right;
+                text-align: end;
                 &:before {
                     content: attr(data-label);
                     font-weight: cv.getVar("weight-semibold");
-                    padding-right: 0.5em;
-                    text-align: left;
+                    padding-inline-end: 0.5em;
+                    text-align: start;
                 }
             }
         }
