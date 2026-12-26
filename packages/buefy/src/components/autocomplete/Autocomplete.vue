@@ -153,19 +153,6 @@ const scrollToFirstItem = (dropdown: Element | undefined) => {
     scrollToItem(list, element)
 }
 
-/** The first item and the number of items, without a copy: there can be thousands. */
-const getStart = (data: unknown[] | undefined, groupField?: string, groupOptions?: string) => {
-    if (!groupField || !groupOptions) return { first: data?.[0], count: data?.length ?? 0 }
-    let first: unknown
-    let count = 0
-    data?.forEach((group) => {
-        const items: unknown[] = getValueByPath(group, groupOptions) ?? []
-        if (count === 0) first = items[0]
-        count += items.length
-    })
-    return { first, count }
-}
-
 /** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
 const getTrigger = ({
     $parent,
@@ -177,6 +164,9 @@ const getTrigger = ({
 
 /** Per open list. Not in `data()`, which is public. */
 const listObservers = new WeakMap<Element, ResizeObserver>()
+
+/** The text that the items are for, per Autocomplete. Not in `data()` either. */
+const searchedTexts = new WeakMap<object, unknown>()
 
 /** What `observeList()` needs of an Autocomplete. */
 type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
@@ -512,27 +502,24 @@ export default defineComponent({
         /*
          * Select first option if "keep-first
          */
-        data(value?: unknown[], oldValue?: unknown[]) {
+        data() {
             // Keep first option always pre-selected
             if (this.keepFirst) {
-                // The user may be further down in the same items: the parent rendered again, or
-                // infinite scroll added some (#4710).
-                const start = getStart(value, this.groupField, this.groupOptions)
-                const oldStart = getStart(oldValue, this.groupField, this.groupOptions)
-                const text = this.getValue(start.first ?? null)
-                const isSameList =
-                    oldStart.count > 0 &&
-                    (this.checkInfiniteScroll || start.count === oldStart.count) &&
-                    (toRaw(start.first) === toRaw(oldStart.first) ||
-                        // often new objects, which only their text can tell apart
-                        (text != null &&
-                            text !== '' &&
-                            text === this.getValue(oldStart.first ?? null)))
                 this.$nextTick(() => {
+                    // Without another text these are the same results: the parent rendered again, or
+                    // infinite scroll added some. The user may be further down in them. The text
+                    // of a chosen item is no search either: the parent may only have removed that
+                    // item. `data` can change before `v-model`, so the watcher itself is too early
+                    // to read the text (#4710).
+                    const isNewSearch =
+                        this.newValue !== searchedTexts.get(this) &&
+                        this.newValue !== this.getValue(this.selected)
+                    if (isNewSearch) searchedTexts.set(this, this.newValue)
                     if (this.isActive) {
                         this.selectFirstOption(this.computedData)
-                        const dropdown = this.$refs.dropdown as Element | undefined
-                        if (!isSameList) scrollToFirstItem(dropdown)
+                        if (isNewSearch) {
+                            scrollToFirstItem(this.$refs.dropdown as Element | undefined)
+                        }
                     } else {
                         this.setHovered(null)
                     }
@@ -987,6 +974,7 @@ export default defineComponent({
         },
     },
     created() {
+        searchedTexts.set(this, this.newValue)
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
             this.syncWindowListeners()
