@@ -88,6 +88,21 @@ it('stays where the user is when infinite scroll adds items', async () => {
     expect(list().scrollTop).toBe(505)
 })
 
+it('stays where the user is when infinite scroll adds items after a text without results', async () => {
+    const state = mount(
+        page('check-infinite-scroll @infinite-scroll="data = [...data, ...data]"'),
+        { data: items('Item') },
+    )
+    await userEvent.click(document.querySelector('input')!)
+    // the app ignores it, for example because it is too short
+    await type('I')
+    await settle()
+    const end = list().scrollHeight - list().clientHeight
+    await scrollTo(end)
+    expect(state.data).toHaveLength(60)
+    expect(list().scrollTop).toBeCloseTo(end, 0)
+})
+
 it.each([
     ['new objects', `field="n"`, (names: string[]) => names.map((n) => ({ n }))],
     [
@@ -132,8 +147,8 @@ it('stays where the user is when the parent renders again', async () => {
     expect(list().scrollTop).toBe(505)
 })
 
-it('stays where the user is for other data without another text', async () => {
-    const state = mount(page(''), { data: items('Old') })
+it.each(['', 'Old'])('stays where the user is for other data with the text "%s"', async (text) => {
+    const state = mount(page('v-model="text"'), { data: items('Old'), text })
     await userEvent.click(document.querySelector('input')!)
     await scrollTo(505)
     state.data = items('New')
