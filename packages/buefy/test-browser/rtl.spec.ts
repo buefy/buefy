@@ -22,12 +22,73 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
     const indent = (outer: DOMRect, inner: DOMRect) =>
         dir === 'ltr' ? inner.left - outer.left : outer.right - inner.right
 
-    it('keeps the space for the arrow of a select at its end', () => {
-        mount(`<b-select><option>One</option></b-select>`)
-        const style = getComputedStyle(find('select'))
-        expect(parseFloat(style[`padding${end}`])).toBeCloseTo(40)
-        expect(parseFloat(style[`padding${start}`])).toBeLessThan(20)
+    it('has even spaces around the fields of a timepicker', () => {
+        mount(`<b-timepicker inline />`)
+        const { paddingLeft, paddingRight } = getComputedStyle(find('.timepicker select'))
+        expect(paddingLeft).toBe(paddingRight)
+        expect(parseFloat(paddingLeft)).toBeLessThan(20)
     })
+
+    it.each(['', 'ltr', 'rtl', 'auto'])('keeps two dropdowns apart, with dir="%s"', (own) => {
+        mount(
+            `<div style="display: flex">
+                <b-dropdown><template #trigger>One</template></b-dropdown>
+                <b-dropdown :dir="state.own || undefined"><template #trigger>Two</template></b-dropdown>
+            </div>`,
+            { own },
+        )
+        const [one, two] = Array.from(document.querySelectorAll('.dropdown'), (dropdown) =>
+            dropdown.getBoundingClientRect(),
+        )
+        expect(indent(one, two) - one.width).toBeCloseTo(8)
+    })
+
+    it.each(['', 'ltr', 'rtl', 'auto'])('keeps two tags apart, with dir="%s"', (own) => {
+        mount(
+            `<div style="display: flex">
+                <b-tag attached closable :dir="state.own || undefined">One</b-tag>
+                <b-tag attached closable>Two</b-tag>
+            </div>`,
+            { own },
+        )
+        const [one, two] = Array.from(document.querySelectorAll('.inline-tags'), (tags) =>
+            tags.getBoundingClientRect(),
+        )
+        expect(indent(one, two) - one.width).toBeCloseTo(8)
+    })
+
+    // `is-right` puts the name before the button
+    it.each([
+        ['', '', end],
+        ['', 'ltr', end],
+        ['', 'rtl', end],
+        ['is-right', '', start],
+        ['is-right', 'ltr', start],
+        ['is-right', 'rtl', start],
+    ] as const)(
+        'rounds the outer side of a file name, with "%s" and dir="%s"',
+        (type, own, outer) => {
+            mount(
+                `<div class="file has-name" :class="state.type">
+                <b-upload class="file-label" rounded>
+                    <span class="file-cta">Upload</span>
+                    <span class="file-name" :dir="state.own || undefined">photo.png</span>
+                </b-upload>
+            </div>`,
+                { type, own },
+            )
+            const inner = outer === 'Left' ? 'Right' : 'Left'
+            const style = getComputedStyle(find('.file-name'))
+            // the name is on the side that gets round
+            const button = box('.file-cta')
+            const name = box('.file-name')
+            expect(name.left < button.left).toBe(outer === 'Left')
+            for (const edge of ['Top', 'Bottom'] as const) {
+                expect(parseFloat(style[`border${edge}${outer}Radius`])).toBeGreaterThan(100)
+                expect(parseFloat(style[`border${edge}${inner}Radius`])).toBeLessThan(10)
+            }
+        },
+    )
 
     it('indents the children of a tree node at the start', async () => {
         mount(`<b-tree :data="state.nodes" default-expand-all />`, {
@@ -72,4 +133,10 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(last[`borderTop${start}Radius`]).toBe('0px')
         expect(last[`borderTop${end}Radius`]).not.toBe('0px')
     })
+})
+
+it.each(['ltr', 'rtl', 'auto'])('keeps room for the arrow of a select with dir="%s"', (dir) => {
+    // `dir` goes to the native select, the arrow stays on the right
+    mount(`<b-select :dir="state.dir"><option>One</option></b-select>`, { dir })
+    expect(parseFloat(getComputedStyle(find('select')).paddingRight)).toBeCloseTo(40)
 })
