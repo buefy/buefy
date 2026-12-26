@@ -223,7 +223,8 @@ export default [
             },
             {
                 name: '<code>type</code>',
-                description: 'Input type',
+                description:
+                    'Input type. With <code>textarea</code>, Enter adds a new line if no item is highlighted, and Shift+Enter always does. The up and down arrow keys move the cursor while the list is closed',
                 type: 'String',
                 values: '—',
                 default: '<code>text</code>',

@@ -75,7 +75,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | selectable-header | Boolean | — | `false` | Allows the header in the autocomplete to be selectable |
 | selectable-footer | Boolean | — | `false` | Allows the footer in the autocomplete to be selectable |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
-| type | String | — | `text` | Input type |
+| type | String | — | `text` | Input type. With `textarea`, Enter adds a new line if no item is highlighted, and Shift+Enter always does. The up and down arrow keys move the cursor while the list is closed |
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
 | Any native attribute | — | — | — | — |
 
