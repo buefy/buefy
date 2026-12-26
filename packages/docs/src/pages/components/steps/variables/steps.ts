@@ -36,7 +36,6 @@ export default [
         default: '<code>$primary</code>',
     },
     {
-        sass: '<code>$step-previous-color</code>',
         css: '<code>--bulma-step-previous-color</code>',
         description: 'The color for previous steps',
         default: '<code>$primary-invert</code>',

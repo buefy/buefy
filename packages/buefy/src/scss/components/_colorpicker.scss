@@ -18,7 +18,7 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
 
 .#{iv.$class-prefix}colorpicker {
     .color-name {
-        font-family: cv.getVar("family-monospace");
+        font-family: cv.getVar("family-code");
         text-transform: uppercase;
     }
     // keeps the color visible where the field shrinks to its content

@@ -6,7 +6,6 @@ export default [
         default: '<code>$primary</code>',
     },
     {
-        sass: '<code>$checkbox-shadow</code>',
         css: '<code>--bulma-checkbox-shadow</code>',
         description: 'The shadow of the checkbox',
         default: '<code>$input-shadow</code>',
