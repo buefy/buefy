@@ -415,4 +415,52 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(node.getAttribute('aria-expanded')).toBe('false')
         })
     })
+
+    describe('Arrow keys', () => {
+        const middle = (element: Element) => {
+            const { left, top, width, height } = element.getBoundingClientRect()
+            return { x: left + width / 2, y: top + height / 2 }
+        }
+        /** Presses a key, and tells how far that moves what has the focus on the screen. */
+        const press = async (key: string) => {
+            const before = middle(document.activeElement!)
+            await userEvent.keyboard(`{${key}}`)
+            await nextTick()
+            const after = middle(document.activeElement!)
+            return { x: Math.round(after.x - before.x), y: Math.round(after.y - before.y) }
+        }
+
+        const tabs = `<b-tabs :vertical="state.vertical">
+            <b-tab-item v-for="name in ['One', 'Two', 'Three']" :key="name" :label="name" />
+        </b-tabs>`
+
+        it('moves to the tab on that side', async () => {
+            mount(tabs, { vertical: false })
+            await nextTick()
+            const [first, second, third] = Array.from(
+                document.querySelectorAll<HTMLElement>('[role="tab"]'),
+            )
+            second.focus()
+            expect((await press('ArrowRight')).x).toBeGreaterThan(0)
+            expect(document.activeElement).toBe(dir === 'ltr' ? third : first)
+            expect((await press('ArrowLeft')).x).toBeLessThan(0)
+            expect(document.activeElement).toBe(second)
+            // and from the last one on a side to the one on the other side
+            await press('ArrowRight')
+            await press('ArrowRight')
+            expect(document.activeElement).toBe(dir === 'ltr' ? first : third)
+        })
+
+        it('keeps the keys of vertical tabs', async () => {
+            mount(tabs, { vertical: true })
+            await nextTick()
+            const second = document.querySelectorAll<HTMLElement>('[role="tab"]')[1]
+            second.focus()
+            expect((await press('ArrowDown')).y).toBeGreaterThan(0)
+            expect((await press('ArrowUp')).y).toBeLessThan(0)
+            expect(await press('ArrowRight')).toEqual({ x: 0, y: 0 })
+            expect(await press('ArrowLeft')).toEqual({ x: 0, y: 0 })
+            expect(document.activeElement).toBe(second)
+        })
+    })
 })

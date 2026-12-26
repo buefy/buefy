@@ -64,6 +64,7 @@ import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
+import { isRightToLeft } from '../../utils/direction'
 import BSlotComponent from '../../utils/SlotComponent'
 import type { TabbedChild } from '../../utils/TabbedTypes'
 
@@ -144,9 +145,12 @@ export default defineComponent({
         manageTablistKeydown(event: KeyboardEvent) {
             // https://developer.mozilla.org/fr/docs/Web/API/KeyboardEvent/key/Key_Values#Navigation_keys
             const { key } = event
+            // the next tab is on the left in right-to-left pages
+            const horizontal = isRightToLeft(this.$el) ? ['Right', 'Left'] : ['Left', 'Right']
+            const [previous, next] = this.vertical ? ['Up', 'Down'] : horizontal
             switch (key) {
-                case this.vertical ? 'ArrowUp' : 'ArrowLeft':
-                case this.vertical ? 'Up' : 'Left': {
+                case `Arrow${previous}`:
+                case previous: {
                     let prevIdx = this.getPrevItemIdx(this.currentFocus!, true)
                     if (prevIdx === null) {
                         // We try to give focus back to the last visible element
@@ -162,8 +166,8 @@ export default defineComponent({
                     event.preventDefault()
                     break
                 }
-                case this.vertical ? 'ArrowDown' : 'ArrowRight':
-                case this.vertical ? 'Down' : 'Right': {
+                case `Arrow${next}`:
+                case next: {
                     let nextIdx = this.getNextItemIdx(this.currentFocus!, true)
                     if (nextIdx === null) {
                         // We try to give focus back to the first visible element
