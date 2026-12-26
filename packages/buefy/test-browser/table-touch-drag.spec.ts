@@ -1,9 +1,12 @@
-import { cdp } from 'vitest/browser'
-import { expect, it, onTestFinished } from 'vitest'
+import { cdp, server } from 'vitest/browser'
+import { beforeEach, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 
 type Point = { x: number; y: number }
+
+// only Chromium has CDP, and only that can send a real touch
+beforeEach(({ skip }) => skip(server.browser !== 'chromium'))
 
 const session = cdp() as unknown as {
     send: (method: string, params: object) => Promise<void>
