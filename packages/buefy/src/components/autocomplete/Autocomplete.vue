@@ -161,6 +161,7 @@ import {
     reuseStyle,
     stopFollowing,
 } from '../../utils/menuPosition'
+import { isEscapeTarget, losesFocus, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -283,6 +284,36 @@ const followInput = (autocomplete: AutocompleteWithList) => {
         onScroll: autocomplete.appendToBody ? place : undefined,
         onSizeChange,
     })
+}
+
+/** What `closeWithEscape()` needs of an Autocomplete. */
+type AutocompleteWithEscape = Pick<ComponentPublicInstance, '$' | '$el' | '$refs' | '$watch'> & {
+    isActive: boolean
+    isEmpty: boolean
+    hasEmptySlot: boolean
+    hasHeaderSlot: boolean
+    hasFooterSlot: boolean
+    getElement: () => HTMLElement | undefined
+}
+
+/** An active Autocomplete without suggestions shows no list. */
+const hasList = (autocomplete: AutocompleteWithEscape) =>
+    !autocomplete.isEmpty ||
+    autocomplete.hasEmptySlot ||
+    autocomplete.hasHeaderSlot ||
+    autocomplete.hasFooterSlot
+
+/** Closes the list, unless Escape is meant for a menu that was opened later (#4709). */
+const closeWithEscape = (autocomplete: AutocompleteWithEscape, event: KeyboardEvent) => {
+    if (isEscapeTarget(autocomplete, event)) {
+        // before closing, because the focus opens the list with `open-on-focus`
+        const list = autocomplete.$refs.dropdown as Element
+        if (losesFocus(list)) autocomplete.getElement()?.focus()
+        autocomplete.isActive = false
+    } else if (!hasList(autocomplete)) {
+        // or it would open when the suggestions load
+        autocomplete.isActive = false
+    }
 }
 
 export default defineComponent({
@@ -812,9 +843,8 @@ export default defineComponent({
             // prevent emit submit event
             if (key === 'Enter') event.preventDefault()
             // Close dropdown on Tab & no hovered
-            if (key === 'Escape' || key === 'Tab') {
-                this.isActive = false
-            }
+            if (key === 'Tab') this.isActive = false
+            if (key === 'Escape') closeWithEscape(this, event)
 
             if (this.confirmKeys.indexOf(key) >= 0) {
                 // If adding by comma, don't add the comma to the input
@@ -1095,6 +1125,21 @@ export default defineComponent({
     },
     created() {
         searchedTexts.set(this, this.newValue)
+        trackOverlay(
+            this,
+            () => this.isActive,
+            () => hasList(this),
+            {
+                getElement: () => this.$refs.dropdown as Element | undefined,
+                // for a focus in the list, or anywhere else
+                onKeydown: (event) => {
+                    const input = this.getElement()
+                    // `keydown()` has already decided, also in components that override it
+                    if (input && event.composedPath().includes(input)) return
+                    if (event.key === 'Escape') closeWithEscape(this, event)
+                },
+            },
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
         }

@@ -39,7 +39,7 @@ export default [
             },
             {
                 name: '<code>can-cancel</code>',
-                description: `Can close Loading by pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. A full page Loading that can't be canceled keeps the ones below it open.`,
+                description: `Can close Loading by pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A full page Loading that can't be canceled keeps the ones below it open.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

@@ -450,6 +450,8 @@ export default defineComponent({
         onTriggerFocus(event: Event) {
             if (!this.openOnFocus || this.disabled || this.isPointerFocus) return
             if (!this.isTriggerEvent(event)) return
+            // Escape returns the focus right before it closes the picker (#4709)
+            if ((this.$refs.dropdown as BDropdownInstance).isActive) return
             this.cancelOpenOnFocus()
             this.openOnFocusTimer = setTimeout(() => {
                 if (!this.disabled) this.togglePicker(true)

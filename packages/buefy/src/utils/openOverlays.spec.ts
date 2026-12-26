@@ -1,8 +1,9 @@
-import { mount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { markRaw, nextTick, reactive, toRefs } from 'vue'
 
+import BDatepicker from '@components/datepicker/Datepicker.vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import { DialogProgrammatic } from '@components/dialog'
 import BLoading from '@components/loading/Loading.vue'
@@ -10,6 +11,8 @@ import { LoadingProgrammatic } from '@components/loading'
 import BModal from '@components/modal/Modal.vue'
 import { ModalProgrammatic } from '@components/modal'
 import BSidebar from '@components/sidebar/Sidebar.vue'
+import BClockpicker from '@components/clockpicker/Clockpicker.vue'
+import BTimepicker from '@components/timepicker/Timepicker.vue'
 
 const pressEscape = async () => {
     document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
@@ -333,4 +336,50 @@ describe('Escape with more than one overlay', () => {
         expect(state.first).toBe(false)
         expect(calls).toEqual(['Escape', 'Escape', 'escape'])
     })
+})
+
+describe('Escape with a picker (#4709)', () => {
+    const pickers = [
+        ['BDatepicker', BDatepicker, 'togglePicker'],
+        ['BTimepicker', BTimepicker, 'toggle'],
+        ['BClockpicker', BClockpicker, 'toggle'],
+    ] as const
+
+    // tests of apps do this
+    it.each(pickers)('ignores keys in %s with a stubbed dropdown', (_name, picker) => {
+        const errors = vi.fn()
+        window.addEventListener('error', errors)
+        const wrapper = shallowMount(picker as typeof BDatepicker)
+        for (const key of ['a', 'Escape']) {
+            document.dispatchEvent(new KeyboardEvent('keyup', { key }))
+        }
+        wrapper.unmount()
+        window.removeEventListener('error', errors)
+        expect(errors).not.toHaveBeenCalled()
+    })
+
+    it.each(pickers)(
+        'calls the method of %s that apps can override',
+        async (_n, picker, method) => {
+            const close = vi.fn()
+            const extended = { extends: picker, methods: { [method]: close } }
+            const wrapper = mount(extended as unknown as typeof BDatepicker, {
+                attachTo: document.body,
+            })
+            const dropdown = wrapper.findComponent({ name: 'BDropdown' })
+            dropdown.vm.isActive = true
+            await nextTick()
+            // meant for the modal above the picker
+            const modal = mount(BModal, { props: { modelValue: true }, attachTo: document.body })
+            await pressEscape()
+            expect(close).not.toHaveBeenCalled()
+            modal.unmount()
+
+            await pressEscape()
+            expect(close).toHaveBeenCalledExactlyOnceWith(false)
+            // as before, also if the method does nothing
+            expect(dropdown.vm.isActive).toBe(false)
+            wrapper.unmount()
+        },
+    )
 })

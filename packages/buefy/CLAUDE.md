@@ -77,6 +77,7 @@ export { Button as BButton }
 | `createId.ts`                                      | Ids that are unique on the page, only in the browser (#4648)               |
 | `getTargetInside.ts`                               | Tell clicks inside from outside, also in custom elements (#4686)           |
 | `menuPosition.ts`                                  | Side and place of the menus of Dropdown and Autocomplete (#4707, #4708)    |
+| `returnFocus.ts`                                   | Focus of a trigger after Escape closed its menu (#4709)                    |
 
 ## SCSS conventions
 
