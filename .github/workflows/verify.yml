@@ -295,3 +295,34 @@ jobs:
 
             - name: Test in Chrome
               run: npm -w buefy run test:browser
+
+    # The same tests in the browsers of Playwright, which have to be downloaded. They have
+    # their own jobs, so that the one above stays fast.
+    other-browsers:
+        strategy:
+            fail-fast: false
+            matrix:
+                browser: [firefox, webkit]
+
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            # also installs the system libraries that they need
+            - name: Install ${{ matrix.browser }}
+              run: npx playwright install --with-deps ${{ matrix.browser }}
+
+            - name: Test in ${{ matrix.browser }}
+              run: npm -w buefy run test:browser
+              env:
+                  TEST_BROWSER: ${{ matrix.browser }}
