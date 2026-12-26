@@ -150,9 +150,10 @@
                 </p>
                 <ul>
                     <li>
-                        Keep the order: Bulma's folders as above, with <code>layout</code> and
-                        <code>base/skeleton</code> before the helpers, then Buefy. Sort the files in
-                        a folder by name. In another order, some styles override the wrong ones.
+                        Keep the order: Bulma's folders as above, with <code>grid</code>,
+                        <code>layout</code> and <code>base/skeleton</code> between the components
+                        and the helpers, then Buefy. Sort the files in a folder by name. In another
+                        order, some styles override the wrong ones.
                     </li>
                     <li>
                         Keep <code>as *</code>. Bulma and Buefy have files with the same name, and
@@ -160,11 +161,18 @@
                     </li>
                     <li>
                         Colors such as <code>is-primary</code> are part of each component, so they
-                        still work. Set your own variables on <code>bulma/sass/utilities</code>.
+                        still work.
+                    </li>
+                    <li>
+                        Set your own colors, fonts, sizes and radius on
+                        <code>bulma/sass/utilities</code>. Set other variables on the file that
+                        defines them, such as <code>$speed-slow</code> on
+                        <code>buefy/src/scss/utils/all</code>.
                     </li>
                     <li>
                         The rule at the end of the example colors icons, such as the icon of a field
-                        with an error.
+                        with an error. Add other colors that you use for icons, such as
+                        <code>white</code>.
                     </li>
                     <li>
                         Classes that you write yourself need their files too, such as
@@ -178,8 +186,8 @@
                     </li>
                 </ul>
                 <p>
-                    Add these files for each component. Those in the last column need their own rows
-                    too. Bulma's files are in <code>bulma/sass/</code>, and Buefy's in
+                    Add these files for each component, and the rows of the components in the last
+                    column. Bulma's files are in <code>bulma/sass/</code>, and Buefy's in
                     <code>buefy/src/scss/components/</code>.
                 </p>
                 <div class="table-container">

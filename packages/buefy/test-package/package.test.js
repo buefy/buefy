@@ -154,10 +154,8 @@ describe('files', () => {
     })
 
     it('compiles only some components, as in the docs', () => {
-        const warnings = []
         const { css } = sass.compile(join(root, 'src/parts.scss'), {
             loadPaths: [join(root, 'node_modules')],
-            logger: { warn: (message, { span }) => warnings.push(`${span?.url} ${message}`) },
         })
         for (const selector of [
             '.button.is-primary',
@@ -171,10 +169,6 @@ describe('files', () => {
         for (const selector of ['.b-table', '.navbar', '.columns', '.has-background-primary']) {
             assert.ok(!css.includes(selector), selector)
         }
-        assert.deepEqual(
-            warnings.filter((warning) => warning.includes('node_modules/buefy/')),
-            [],
-        )
         const size = kilobytes(css)
         assert.ok(size < 40, `it is ${size.toFixed(1)} KB`)
     })

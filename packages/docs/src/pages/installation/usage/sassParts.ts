@@ -16,7 +16,7 @@ export const sassParts: SassPart[] = [
     { component: 'Button', bulma: ['elements/button'] },
     {
         component: 'Carousel',
-        bulma: ['elements/progress'],
+        bulma: ['elements/progress', 'elements/tag'],
         buefy: ['carousel'],
         needs: ['Image'],
     },
@@ -102,7 +102,7 @@ export const sassParts: SassPart[] = [
     { component: 'Switch', buefy: ['switch'] },
     {
         component: 'Table',
-        bulma: ['elements/table', 'layout/level'],
+        bulma: ['elements/delete', 'elements/table', 'layout/level'],
         buefy: ['table'],
         needs: ['Button', 'Checkbox', 'Loading', 'Pagination', 'Select'],
     },
