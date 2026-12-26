@@ -3597,6 +3597,8 @@ value: string;
 }): void;
 onActiveChange(value: boolean): void;
 formatNative(value: Date | null | undefined): string;
+getElement(): HTMLInputElement;
+checkHtml5Validity(): boolean;
 toggle(): void;
 }, DefineComponent<    {
 size: StringConstructor;
