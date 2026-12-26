@@ -1082,7 +1082,7 @@ Classic modal overlay to include any content you may need
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
 | animation | String | — | `zoom-out` | Custom animation (transition name) |
-| can-cancel | Boolean, Array | `escape`, `x`, `outside` | `['escape', 'x', 'outside']` | Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. A modal that can't be canceled keeps the ones below it open. |
+| can-cancel | Boolean, Array | `escape`, `x`, `outside` | `['escape', 'x', 'outside']` | Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. A modal that can't be canceled keeps the ones below it open, unless it is in a `container` outside of them. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | scroll | String | `clip`, `keep` | `clip` | `clip` to remove the `<body>` scrollbar, `keep` to have a non scrollable scrollbar to avoid shifting background, but will set `<body>` to position fixed, might break some layouts |
 | trap-focus | Boolean | — | `true` | Trap focus inside the modal. |

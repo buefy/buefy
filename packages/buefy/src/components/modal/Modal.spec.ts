@@ -1,5 +1,5 @@
 import { transformVNodeArgs } from 'vue'
-import { enableAutoUnmount, shallowMount } from '@vue/test-utils'
+import { enableAutoUnmount, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BModal, ModalProgrammatic } from '@components/modal'
@@ -175,6 +175,28 @@ describe('BModal', () => {
             expect(el.parentElement).toBe(document.body)
             expect(el.classList).not.toContain('has-custom-container')
         })
+
+        it('does not hold up Escape if it can not be canceled', async () => {
+            const below = mount(BModal, { props: { modelValue: true } })
+            modal = new ModalProgrammatic().open({ container: '#main', canCancel: false })
+            await modal.$nextTick()
+            document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
+            expect(below.emitted('close')).toHaveLength(1)
+            below.unmount()
+        })
+
+        it.each(['modal', 'b-sidebar'])(
+            'holds up Escape if its container is in a %s',
+            async (overlay) => {
+                const below = mount(BModal, { props: { modelValue: true } })
+                document.querySelector('#main')!.classList.add(overlay)
+                modal = new ModalProgrammatic().open({ container: '#main', canCancel: false })
+                await modal.$nextTick()
+                document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
+                expect(below.emitted('close')).toBeUndefined()
+                below.unmount()
+            },
+        )
 
         it('does not move a modal in a template', () => {
             const wrapper = shallowMount(BModal, {
