@@ -60,8 +60,8 @@
         border-radius: cv.getVar("radius-rounded");
 
         .file-name {
-            border-top-right-radius: cv.getVar("radius-rounded");
-            border-bottom-right-radius: cv.getVar("radius-rounded");
+            border-start-end-radius: cv.getVar("radius-rounded");
+            border-end-end-radius: cv.getVar("radius-rounded");
         }
     }
 }
