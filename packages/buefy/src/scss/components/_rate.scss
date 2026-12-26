@@ -24,7 +24,7 @@ $rate-text-spaced: 0.35rem !default;
         margin-bottom: calc(cv.getVar("block-spacing") * 0.5);
     }
     &.is-spaced .rate-item:not(:last-child) {
-        margin-right: cv.getVar("rate-spaced");
+        margin-inline-end: cv.getVar("rate-spaced");
     }
     &.is-disabled .rate-item {
         cursor: initial;
@@ -37,8 +37,8 @@ $rate-text-spaced: 0.35rem !default;
             order: 1;
         }
         .rate-text {
-            margin-left: 0;
-            margin-right: cv.getVar("rate-text-spaced");
+            margin-inline-start: 0;
+            margin-inline-end: cv.getVar("rate-text-spaced");
         }
     }
     .rate-item {
@@ -55,7 +55,7 @@ $rate-text-spaced: 0.35rem !default;
         }
         &.set-half .is-half {
             position: absolute;
-            left: 0;
+            inset-inline-start: 0;
             top: 0;
             overflow: hidden;
         }
@@ -68,11 +68,11 @@ $rate-text-spaced: 0.35rem !default;
     }
     .is-half > i {
         position: absolute;
-        left: 0;
+        inset-inline-start: 0;
     }
     .rate-text {
         font-size: calc(#{cv.getVar("size-normal")} / 1.25);
-        margin-left: cv.getVar("rate-text-spaced");
+        margin-inline-start: cv.getVar("rate-text-spaced");
         &.is-small {
             font-size: calc(#{cv.getVar("size-small")} / 1.25);
         }

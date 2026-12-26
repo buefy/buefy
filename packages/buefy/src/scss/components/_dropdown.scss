@@ -22,6 +22,11 @@ $dropdown-disabled-opacity: 0.5 !default;
     & + .dropdown {
         margin-left: 0.5em;
     }
+    // The parent decides the order, and a dropdown can have its own `dir`
+    :dir(rtl) > & + .dropdown {
+        margin-left: 0;
+        margin-right: 0.5em;
+    }
     .background {
         @extend %overlay;
         position: fixed;
@@ -53,7 +58,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         }
         .has-link a {
             @extend .dropdown-item;
-            padding-right: 3rem;
+            padding-inline-end: 3rem;
             white-space: nowrap;
         }
     }

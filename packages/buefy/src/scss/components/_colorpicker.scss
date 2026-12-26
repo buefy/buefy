@@ -38,7 +38,7 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
                 flex-grow: 1;
 
                 .field-label {
-                    margin-right: 0.5rem;
+                    margin-inline-end: 0.5rem;
                 }
                 .control {
                     display: flex;
@@ -49,7 +49,7 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
                         flex-grow: 1;
                         width: 0;
                         min-width: 42px;
-                        text-align: right;
+                        text-align: end;
 
                         &::-webkit-outer-spin-button,
                         &::-webkit-inner-spin-button {
@@ -70,11 +70,12 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
         flex-direction: row;
 
         .colorpicker-footer {
-            border-width: 0 0 0 1px;
+            border-width: 0;
+            border-inline-start-width: 1px;
             margin-top: 0;
             padding-top: 0;
-            margin-left: 0.875rem;
-            padding-left: 0.875rem;
+            margin-inline-start: 0.875rem;
+            padding-inline-start: 0.875rem;
         }
     }
 }
