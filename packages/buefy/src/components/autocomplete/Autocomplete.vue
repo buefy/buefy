@@ -764,6 +764,9 @@ export default defineComponent({
                 list.scrollTop + list.parentElement!.clientHeight + footerHeight >=
                     list.scrollHeight
             ) {
+                // The next items belong to what the user reads now, also if the app ignored the last
+                // text, for example because it is too short to search (#4710).
+                searchedTexts.set(this, this.newValue)
                 this.$emit('infinite-scroll')
             }
         },
