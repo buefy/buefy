@@ -21,8 +21,18 @@
             @focus="focused"
             @blur="onBlur"
             @keydown="keydown"
-            @keydown.up="keyArrows('up', $event)"
-            @keydown.down="keyArrows('down', $event)"
+            @keydown.up="
+                (event: KeyboardEvent) => {
+                    if (type !== 'textarea') event.preventDefault()
+                    keyArrows('up', event)
+                }
+            "
+            @keydown.down="
+                (event: KeyboardEvent) => {
+                    if (type !== 'textarea') event.preventDefault()
+                    keyArrows('down', event)
+                }
+            "
             @icon-right-click="rightIconClick"
             @icon-click="(event: MouseEvent) => $emit('icon-click', event)" />
 
@@ -692,14 +702,11 @@ export default defineComponent({
                 const canSelect =
                     this.isActive &&
                     this.confirmKeys.indexOf(key) >= 0 &&
-                    (this.hovered !== null ||
+                    ((this.hovered !== null && !this.isEmpty) ||
                         (this.selectableHeader && this.headerHovered) ||
                         (this.selectableFooter && this.footerHovered))
                 // a new line (#4743)
                 if (key === 'Enter' && (event.shiftKey || !canSelect)) return
-            } else if (key === 'ArrowUp' || key === 'ArrowDown') {
-                // here too, for components that extend this one with their own `keyArrows()`
-                event.preventDefault()
             }
             // prevent emit submit event
             if (key === 'Enter') event.preventDefault()
@@ -839,8 +846,8 @@ export default defineComponent({
                     (this.hasHeaderSlot && this.selectableHeader) ||
                     (this.hasFooterSlot && this.selectableFooter)
                 if (!this.isActive || !canMove || isComposing(event)) return
+                event.preventDefault()
             }
-            event?.preventDefault()
             if (this.isActive) {
                 const data = this.computedData
                     .map((d) => d.items || [])

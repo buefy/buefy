@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished } from 'vitest'
+import { defineComponent, reactive } from 'vue'
 
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 
@@ -78,6 +79,16 @@ describe('BAutocomplete with a textarea', () => {
         expect(await press('ArrowUp')).toBe(false)
     })
 
+    it('adds a new line in an emptied list', async () => {
+        const data = reactive(['Angular', 'Vue'])
+        const { press, selected } = await create({ data })
+        await press('ArrowDown')
+        data.splice(0)
+        await flushPromises()
+        expect(await press('Enter')).toBe(false)
+        expect(selected()).toBeUndefined()
+    })
+
     it.each([
         ['header', 'Up', { selectableHeader: true }],
         ['footer', 'Down', { selectableFooter: true }],
@@ -103,6 +114,20 @@ describe('BAutocomplete with a textarea', () => {
 })
 
 describe('BAutocomplete with another type', () => {
+    it('keeps the cursor in place for a component with its own key methods', () => {
+        const extended = defineComponent({
+            extends: BAutocomplete,
+            methods: { keydown() {}, keyArrows() {} },
+        })
+        const wrapper = mount(extended, { props: { data: ['Vue'] } })
+        for (const key of ['ArrowUp', 'ArrowDown']) {
+            const event = new KeyboardEvent('keydown', { key, cancelable: true })
+            wrapper.get('input').element.dispatchEvent(event)
+            expect(event.defaultPrevented).toBe(true)
+        }
+        wrapper.unmount()
+    })
+
     it.each(['text', 'search'])('handles all these keys: %s', async (type) => {
         const { wrapper, press, selected } = await create({ type })
         expect(await press('Enter')).toBe(true)
