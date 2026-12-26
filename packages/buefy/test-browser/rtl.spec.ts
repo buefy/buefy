@@ -30,6 +30,91 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(parseFloat(paddingLeft)).toBeLessThan(20)
     })
 
+    /** The texts of the elements, in the order in which they are on the screen. */
+    const fromLeft = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLElement>(selector), (element) => ({
+            left: element.getBoundingClientRect().left,
+            text:
+                element instanceof HTMLSelectElement
+                    ? element.selectedOptions[0].text.trim()
+                    : element.textContent!.trim(),
+        }))
+            .sort((a, b) => a.left - b.left)
+            .map(({ text }) => text)
+    const time = new Date(2026, 0, 1, 10, 30, 5)
+    // AM and PM are at the end of the line, which is on the left in a right-to-left page
+    const withAm = (...parts: string[]) => (dir === 'ltr' ? [...parts, 'AM'] : ['AM', ...parts])
+
+    it.each([
+        ['24', false, ['10', '30']],
+        ['24', true, ['10', '30', '05']],
+        ['12', false, withAm('10', '30')],
+        ['12', true, withAm('10', '30', '05')],
+    ] as const)(
+        'shows hours first, with %s hours and seconds: %s',
+        async (format, seconds, order) => {
+            mount(
+                `<div class="alone">
+                <b-timepicker inline v-model="state.time" v-bind="state.props" />
+            </div>
+            <div class="with-date">
+                <b-datetimepicker inline v-model="state.time" :timepicker="state.props" />
+            </div>`,
+                { time, props: { hourFormat: format, enableSeconds: seconds } },
+            )
+            try {
+                for (const width of [1200, 400]) {
+                    await page.viewport(width, 800)
+                    expect(fromLeft('.alone select')).toEqual(order)
+                    expect(fromLeft('.with-date .timepicker select')).toEqual(order)
+                }
+            } finally {
+                await page.viewport(1200, 800)
+            }
+        },
+    )
+
+    it('shows hours first in the menu of a timepicker', async () => {
+        mount(`<b-timepicker v-model="state.time" hour-format="12" />`, { time })
+        await page.getByRole('textbox').click()
+        await expect.element(page.getByRole('combobox').first()).toBeVisible()
+        expect(fromLeft('.timepicker select')).toEqual(withAm('10', '30'))
+    })
+
+    it('shows hours first in a clockpicker', () => {
+        mount(`<b-clockpicker inline v-model="state.time" hour-format="12" />`, { time })
+        expect(fromLeft('.b-clockpicker-header .b-clockpicker-time > span')).toEqual([
+            '10',
+            ':',
+            '30',
+        ])
+        const timeIsFirst =
+            box('.b-clockpicker-header .b-clockpicker-time').left <
+            box('.b-clockpicker-header .b-clockpicker-period').left
+        expect(timeIsFirst).toBe(dir === 'ltr')
+    })
+
+    it.each([
+        ['a field', ['', '']],
+        // it has the same structure as the fields of the picker
+        [
+            'a field in a dropdown',
+            ['<b-dropdown inline><b-dropdown-item custom>', '</b-dropdown-item></b-dropdown>'],
+        ],
+    ])('keeps the direction of %s that an app puts in a timepicker', (_name, [before, after]) => {
+        mount(
+            `<b-timepicker inline v-model="state.time">
+                ${before}<b-field grouped>
+                    <p class="control own">A</p><p class="control own">B</p>
+                    <p class="control own">C</p><p class="control own">D</p>
+                </b-field>${after}
+            </b-timepicker>`,
+            { time },
+        )
+        const order = ['A', 'B', 'C', 'D']
+        expect(fromLeft('.own')).toEqual(dir === 'ltr' ? order : order.reverse())
+    })
+
     it.each(['', 'ltr', 'rtl', 'auto'])('keeps two dropdowns apart, with dir="%s"', (own) => {
         mount(
             `<div style="display: flex">

@@ -118,6 +118,8 @@ $padding-inner: 5px;
 
         // time display in the title for inline display
         .b-clockpicker-time {
+            // A time is written from left to right in right-to-left languages too
+            direction: ltr;
             white-space: nowrap;
             span {
                 height: cv.getVar("time-font-size");
