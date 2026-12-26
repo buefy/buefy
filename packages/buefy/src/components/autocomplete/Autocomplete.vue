@@ -162,6 +162,28 @@ interface DataItem {
     items: any[]
 }
 
+/** Scrolls only the list: `scrollIntoView()` would move the page too. */
+const scrollToItem = (list: Element, element: HTMLElement) => {
+    const visMin = list.scrollTop
+    const visMax = list.scrollTop + list.clientHeight - element.clientHeight
+
+    if (element.offsetTop < visMin) {
+        list.scrollTop = element.offsetTop
+    } else if (element.offsetTop >= visMax) {
+        list.scrollTop = element.offsetTop - list.clientHeight + element.clientHeight
+    }
+}
+
+/** Shows the first item of a list that is still scrolled down. */
+const scrollToFirstItem = (dropdown: Element | undefined) => {
+    const list = dropdown?.querySelector('.dropdown-content')
+    const element = list?.querySelector<HTMLElement>('a.dropdown-item')
+    if (!list || !element) return
+    // up to the header and the name of the group, if there is room for them
+    list.scrollTop = 0
+    scrollToItem(list, element)
+}
+
 /** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
 const getTrigger = ({
     $parent,
@@ -194,6 +216,9 @@ const getListLabel = (input: HTMLInputElement | HTMLTextAreaElement | undefined)
 
 /** Per open list. Not in `data()`, which is public. */
 const listObservers = new WeakMap<Element, ResizeObserver>()
+
+/** The text that the items are for, per Autocomplete. Not in `data()` either. */
+const searchedTexts = new WeakMap<object, unknown>()
 
 /** What `observeList()` needs of an Autocomplete. */
 type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
@@ -589,8 +614,20 @@ export default defineComponent({
             // Keep first option always pre-selected
             if (this.keepFirst) {
                 this.$nextTick(() => {
+                    // Without another text these are the same results: the parent rendered again, or
+                    // infinite scroll added some. The user may be further down in them. The text
+                    // of a chosen item is no search either: the parent may only have removed that
+                    // item. `data` can change before `v-model`, so the watcher itself is too early
+                    // to read the text (#4710).
+                    const isNewSearch =
+                        this.newValue !== searchedTexts.get(this) &&
+                        this.newValue !== this.getValue(this.selected)
+                    if (isNewSearch) searchedTexts.set(this, this.newValue)
                     if (this.isActive) {
                         this.selectFirstOption(this.computedData)
+                        if (isNewSearch) {
+                            scrollToFirstItem(this.$refs.dropdown as Element | undefined)
+                        }
                     } else {
                         this.setHovered(null)
                     }
@@ -751,6 +788,7 @@ export default defineComponent({
 
         keydown(event: KeyboardEvent) {
             const { key } = event // cannot destructure preventDefault (https://stackoverflow.com/a/49616808/2774496)
+            const wasActive = this.isActive // Tab closes the list below
             // prevent emit submit event
             if (key === 'Enter') event.preventDefault()
             // Close dropdown on Tab & no hovered
@@ -761,9 +799,12 @@ export default defineComponent({
             if (this.confirmKeys.indexOf(key) >= 0) {
                 // If adding by comma, don't add the comma to the input
                 if (key === ',') event.preventDefault()
+                // `hovered` outlives the list, but the user can't see it anymore (#4710)
+                if (!wasActive) return
                 // Close dropdown on select by Tab
                 const closeDropdown = !this.keepOpen || key === 'Tab'
-                if (this.hovered === null) {
+                // items removed from the same array leave `hovered` behind
+                if (this.hovered === null || this.isEmpty) {
                     // header and footer uses headerHovered && footerHovered. If header or footer
                     // was selected then fire event otherwise just return so a value isn't selected
                     this.checkIfHeaderOrFooterSelected(event, null, closeDropdown)
@@ -810,7 +851,8 @@ export default defineComponent({
          */
         clickedOutside(event: MouseEvent) {
             if (!this.hasFocus && !getTargetInside(event, this.whiteList)) {
-                if (this.keepFirst && this.hovered && this.selectOnClickOutside) {
+                const canSelect = this.isActive && this.keepFirst && this.selectOnClickOutside
+                if (canSelect && this.hovered && !this.isEmpty) {
                     this.setSelected(this.hovered, true)
                 } else {
                     this.isActive = false
@@ -847,6 +889,9 @@ export default defineComponent({
                 list.scrollTop + list.parentElement!.clientHeight + footerHeight >=
                     list.scrollHeight
             ) {
+                // The next items belong to what the user reads now, also if the app ignored the last
+                // text, for example because it is too short to search (#4710).
+                searchedTexts.set(this, this.newValue)
                 this.$emit('infinite-scroll')
             }
         },
@@ -923,14 +968,7 @@ export default defineComponent({
 
                 if (!element) return
 
-                const visMin = list.scrollTop
-                const visMax = list.scrollTop + list.clientHeight - element.clientHeight
-
-                if (element.offsetTop < visMin) {
-                    list.scrollTop = element.offsetTop
-                } else if (element.offsetTop >= visMax) {
-                    list.scrollTop = element.offsetTop - list.clientHeight + element.clientHeight
-                }
+                scrollToItem(list, element)
             } else {
                 this.isActive = true
             }
@@ -1025,6 +1063,7 @@ export default defineComponent({
         },
     },
     created() {
+        searchedTexts.set(this, this.newValue)
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
             this.syncWindowListeners()

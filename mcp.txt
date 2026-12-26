@@ -61,7 +61,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
-| confirm-keys | Array | — | `["Tab", "Enter"]` | Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will select an option when typing (default tab and enter) |
+| confirm-keys | Array | — | `["Tab", "Enter"]` | Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will select the highlighted option while the list is open (default tab and enter) |
 | clearable | Boolean | — | false | Add a button to clear the inputed text |
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-right-clickable | Boolean | — | `false` | Makes the right icon clickable |
@@ -71,7 +71,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | max-height | String, Number | — | `200px` | Max height of dropdown content |
 | dropdown-position | String | `top`, `bottom`, `auto` | `auto` | Position of dropdown |
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
-| select-on-click-outside | Boolean | — | `false` | Trigger the `@select` event for the first pre-selected option when clicking outside and `keep-first` is enabled |
+| select-on-click-outside | Boolean | — | `false` | Trigger the `@select` event for the first pre-selected option when clicking outside while the list is open, and `keep-first` is enabled |
 | selectable-header | Boolean | — | `false` | Allows the header in the autocomplete to be selectable |
 | selectable-footer | Boolean | — | `false` | Allows the footer in the autocomplete to be selectable |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
@@ -2060,7 +2060,7 @@ A simple tag input field that can have autocomplete functionality
 | open-on-focus | Boolean | — | `false` | Opens a dropdown with choices when the input field is focused |
 | keep-open | Boolean | — | `true` | Keep the dropdown list open after selecting |
 | keep-first | Boolean | — | `false` | Keep the first option selected |
-| select-on-click-outside | Boolean | — | `false` | Add the first pre-selected option when clicking outside and `keep-first` is enabled. With `allow-new`, the typed text is added if no option matches |
+| select-on-click-outside | Boolean | — | `false` | Add the first pre-selected option when clicking outside while the list is open, and `keep-first` is enabled. With `allow-new`, the typed text is added if no option matches or the list is closed |
 | native-autocomplete | String | — | — | Same as native `autocomplete` options to use in HTML5 validation |
 | remove-on-keys | Array | — | `["Backspace"]` | Allow removing last tag when pressing given keys, if input is empty |
 | confirm-keys | Array | — | `[",", "Tab", "Enter"]` | Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will add a tag when typing (default comma, tab and enter) |

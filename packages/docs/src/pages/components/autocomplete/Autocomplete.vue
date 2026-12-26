@@ -40,7 +40,8 @@
             </div>
             <p>
                 You can select the first option when pressing enter or tab with
-                <code>keep-first</code>.
+                <code>keep-first</code>. After <kbd>Escape</kbd> has closed the list, nothing is
+                selected.
             </p>
             <p>
                 Additionally, use <code>select-on-click-outside</code> to automatically select the

@@ -121,7 +121,7 @@ export default [
             {
                 name: '<code>confirm-keys</code>',
                 description:
-                    'Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will select an option when typing (default tab and enter)',
+                    'Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will select the highlighted option while the list is open (default tab and enter)',
                 type: 'Array',
                 values: '—',
                 default: '<code>["Tab", "Enter"]</code>',
@@ -193,7 +193,7 @@ export default [
             {
                 name: '<code>select-on-click-outside</code>',
                 description:
-                    'Trigger the <code>@select</code> event for the first pre-selected option when clicking outside and <code>keep-first</code> is enabled',
+                    'Trigger the <code>@select</code> event for the first pre-selected option when clicking outside while the list is open, and <code>keep-first</code> is enabled',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
