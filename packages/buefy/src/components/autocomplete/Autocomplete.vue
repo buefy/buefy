@@ -94,6 +94,11 @@
                             </a>
                         </div>
                         <div
+                            v-if="isEmpty && hasEmptySlot && hasFooterSlot && selectableFooter"
+                            class="dropdown-item is-disabled">
+                            <slot name="empty" />
+                        </div>
+                        <div
                             v-if="hasFooterSlot && selectableFooter"
                             :id="$data._listId && `${$data._listId}-footer`"
                             class="dropdown-item dropdown-footer"
@@ -105,7 +110,9 @@
                             <slot name="footer" />
                         </div>
                     </div>
-                    <div v-if="isEmpty && hasEmptySlot" class="dropdown-item is-disabled">
+                    <div
+                        v-if="isEmpty && hasEmptySlot && !(hasFooterSlot && selectableFooter)"
+                        class="dropdown-item is-disabled">
                         <slot name="empty" />
                     </div>
                     <div
@@ -162,6 +169,9 @@ const getTrigger = ({
     ($parent?.$data as TaginputData | undefined)?._isTaginput
         ? $parent!.$el
         : ($refs.input as BInputComponent).$el
+
+/** Only these inputs may have `role="combobox"`: not a password, a number or a textarea. */
+const COMBOBOX_TYPES = ['text', 'search', 'email', 'tel', 'url']
 
 /**
  * Names the list like its input: a list without a name is an error in accessibility checks.
@@ -428,13 +438,21 @@ export default defineComponent({
             // object, so changes in it would be missed here.
             const { role } = this.$attrs
             const attrs = this.fallthroughAttrs as Record<string, unknown>
-            // The attributes below don't fit another role. Taginput uses `null`, for no role.
-            if (role !== undefined && role !== 'combobox') return { ...attrs }
+            // The attributes below don't fit another role. Taginput sets `null`, for no role.
+            const isCombobox =
+                role === undefined ? COMBOBOX_TYPES.includes(this.type) : role === 'combobox'
+            if (!isCombobox) return { ...attrs }
 
             const { _listId: listId } = this.$data
             const hasHeader = this.hasHeaderSlot && this.selectableHeader
             const hasFooter = this.hasFooterSlot && this.selectableFooter
             const isExpanded = this.isActive && (!this.isEmpty || hasHeader || hasFooter)
+
+            // An id only works in its own tree: not from a custom element to a list in the body.
+            const canUseIds =
+                isExpanded &&
+                this.getElement()?.getRootNode() ===
+                    (this.$refs.dropdown as Element | undefined)?.getRootNode()
 
             let active: string | undefined
             if (hasHeader && this.headerHovered) {
@@ -450,9 +468,9 @@ export default defineComponent({
             }
             return {
                 'aria-expanded': String(isExpanded),
-                'aria-controls': isExpanded ? listId : undefined,
+                'aria-controls': canUseIds ? listId : undefined,
                 'aria-activedescendant':
-                    isExpanded && active !== undefined ? `${listId}-${active}` : undefined,
+                    canUseIds && active !== undefined ? `${listId}-${active}` : undefined,
                 ...attrs,
                 role: 'combobox',
             }

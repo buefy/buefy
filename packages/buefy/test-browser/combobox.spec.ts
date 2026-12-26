@@ -159,6 +159,10 @@ it.each([
         `aria-label="Name" :data="['a']" selectable-header selectable-footer>${slots}`,
     ],
     ['the empty slot', `aria-label="Name" :data="[]">${slots}`],
+    [
+        'the empty slot and a selectable footer',
+        `aria-label="Name" :data="[]" selectable-footer>${slots}`,
+    ],
     ['a placeholder', `placeholder="Name" :data="['a']">`],
 ])('has no accessibility problems with %s in the open list', async (_name, content) => {
     mount(`<main><b-autocomplete open-on-focus ${content}</b-autocomplete></main>`)
@@ -167,6 +171,15 @@ it.each([
     await expect.poll(() => document.querySelector('.dropdown-content')!.clientHeight).not.toBe(0)
     expect(await findProblems()).toEqual([])
 })
+
+it.each(['text', 'search', 'email', 'tel', 'url', 'password', 'number', 'textarea'])(
+    'has a role that is allowed with type %s',
+    async (type) => {
+        mount(`<main><b-autocomplete aria-label="Name" type="${type}" :data="['a']" /></main>`)
+        const { violations } = await axe.run(document.body, { runOnly: ['aria-allowed-role'] })
+        expect(violations).toEqual([])
+    },
+)
 
 it.each(['', 'append-to-body'])(
     'has no accessibility problems in a taginput %s',

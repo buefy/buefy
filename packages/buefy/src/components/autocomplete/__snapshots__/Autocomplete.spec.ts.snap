@@ -17,6 +17,7 @@ exports[`BAutocomplete > render correctly 1`] = `
             <!--v-if-->
           </div>
           <!--v-if-->
+          <!--v-if-->
         </div>
         <!--v-if-->
         <!--v-if-->

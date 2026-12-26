@@ -1087,7 +1087,7 @@ describe('BAutocomplete as a combobox', () => {
             props: { data: ['Angular', 'Vue'], openOnFocus: true, ...options.props },
         })
         onTestFinished(() => wrapper.unmount())
-        const input = wrapper.get('input')
+        const input = wrapper.get('input, textarea')
         const press = (key: string) => input.trigger('keydown', { key })
         /** The text of the item that the input points to, if that is the highlighted one. */
         const active = () => {
@@ -1212,6 +1212,43 @@ describe('BAutocomplete as a combobox', () => {
         expect(input.attributes('aria-activedescendant')).toBeUndefined()
     })
 
+    it.each([
+        [{ selectableFooter: true }, 'HeaderNoneFooter'],
+        [{ selectableHeader: true }, 'HeaderNoneFooter'],
+        [{}, 'HeaderNoneFooter'],
+    ])('shows the empty slot before the footer with %o', async (props, text) => {
+        const slots = { header: 'Header', footer: 'Footer', empty: 'None' }
+        const { wrapper } = create({ slots, props: { ...props, data: [] } })
+        expect(wrapper.get('.dropdown-content').text()).toBe(text)
+    })
+
+    it.each([
+        ['search', 'combobox'],
+        ['email', 'combobox'],
+        ['tel', 'combobox'],
+        ['url', 'combobox'],
+        ['password', undefined],
+        ['number', undefined],
+        ['textarea', undefined],
+    ])('has the role only where it is allowed: %s', (type, role) => {
+        const { input } = create({ props: { type } })
+        expect(input.attributes('role')).toBe(role)
+    })
+
+    it('does not use ids of another tree', async () => {
+        const host = document.createElement('div')
+        document.body.append(host)
+        const root = document.createElement('div')
+        host.attachShadow({ mode: 'open' }).append(root)
+        const { input, press } = create({ attachTo: root, props: { appendToBody: true } })
+        await input.trigger('focus')
+        await press('Down')
+        expect(input.attributes('aria-expanded')).toBe('true')
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
+        host.remove()
+    })
+
     it('has no attributes of a combobox with another role', async () => {
         const { input } = create({ attrs: { role: 'searchbox' } })
         await input.trigger('focus')
@@ -1253,6 +1290,8 @@ describe('BTaginput as a combobox', () => {
         expect(input.attributes('aria-expanded')).toBe(autocomplete ? 'false' : undefined)
         await wrapper.setProps({ role: 'searchbox' } as object)
         expect(input.attributes('role')).toBe('searchbox')
+        await wrapper.setProps({ role: undefined } as object)
+        expect(input.attributes('role')).toBe(autocomplete ? 'combobox' : undefined)
         wrapper.unmount()
     })
 })
