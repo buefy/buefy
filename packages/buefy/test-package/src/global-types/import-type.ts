@@ -1,1 +1,1 @@
-import type {} from 'buefy/global'
+import type {} from 'buefy/global.d.ts'

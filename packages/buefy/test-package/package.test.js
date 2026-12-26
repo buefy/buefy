@@ -311,12 +311,30 @@ describe('global component types', () => {
     })
 
     it('works with nodenext module resolution', () => {
-        const result = runVueTsc(['src/global-types/global-invalid.vue'], {
+        const nodenext = {
             module: 'nodenext',
             moduleResolution: 'nodenext',
+        }
+
+        const viaTsconfig = runVueTsc(['src/global-types/global-invalid.vue'], {
+            ...nodenext,
             types: ['buefy/global'],
         })
-        assert.notEqual(result.status, 0, 'expected wrong prop type error')
-        assert.match(result.output, /TS2322/)
+        assert.notEqual(viaTsconfig.status, 0, 'expected wrong prop type error')
+        assert.match(viaTsconfig.output, /TS2322/)
+
+        const viaRef = runVueTsc(
+            ['src/global-types/ref.d.ts', 'src/global-types/global-invalid.vue'],
+            nodenext,
+        )
+        assert.notEqual(viaRef.status, 0, 'expected wrong prop type error')
+        assert.match(viaRef.output, /TS2322/)
+
+        const viaImport = runVueTsc(
+            ['src/global-types/import-type.ts', 'src/global-types/global-invalid.vue'],
+            nodenext,
+        )
+        assert.notEqual(viaImport.status, 0, 'expected wrong prop type error')
+        assert.match(viaImport.output, /TS2322/)
     })
 })

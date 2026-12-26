@@ -101,11 +101,13 @@ export const typescriptGlobalTsconfig = `
 `
 
 export const typescriptGlobalReference = `
-// In env.d.ts (or vite-env.d.ts):
-/// <reference types="buefy/global" />
+// env.d.ts (or vite-env.d.ts)
+/// <reference types="buefy/global.d.ts" />
+`
 
-// Or in main.ts:
-import type {} from 'buefy/global'
+export const typescriptGlobalImport = `
+// main.ts
+import type {} from 'buefy/global.d.ts'
 `
 
 export const githubPackagesNpmrc = `

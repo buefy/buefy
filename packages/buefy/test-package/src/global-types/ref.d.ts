@@ -1,1 +1,1 @@
-/// <reference types="buefy/global" />
+/// <reference types="buefy/global.d.ts" />
