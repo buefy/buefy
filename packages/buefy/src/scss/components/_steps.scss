@@ -551,14 +551,6 @@ $steps-colors: dv.$colors !default;
         outline-offset: cv.getVar("focus-offset");
     }
     &:not(.is-vertical) {
-        // The color of a line comes from the previous step. Flipping the line
-        // also works for apps that set their own gradient.
-        .steps .step-items .step-item:dir(rtl) {
-            &::before,
-            &::after {
-                transform: scaleX(-1);
-            }
-        }
         .steps {
             @include mixins.until($steps-mobile-max-width) {
                 &.mobile-minimalist {
@@ -600,5 +592,14 @@ $steps-colors: dv.$colors !default;
                 }
             }
         }
+    }
+}
+
+// The color of a line comes from the previous step. Flipping the line also works
+// for apps that set their own gradient, and `:where()` lets them change it.
+:where(.#{iv.$class-prefix}b-steps:not(.is-vertical) .step-items .step-item:dir(rtl)) {
+    &::before,
+    &::after {
+        transform: scaleX(-1);
     }
 }
