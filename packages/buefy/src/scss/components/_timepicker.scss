@@ -23,14 +23,15 @@
         padding: 0;
     }
     // A time is written from left to right in right-to-left languages too.
-    // The path leaves out fields that an app puts in the picker.
-    :where(.dropdown-item > .field > .field-body) > .field {
+    // This leaves out fields that an app puts in the picker, which are in its footer.
+    :where(.dropdown-item:not(.timepicker-footer *) > .field > .field-body) > .field {
         direction: ltr;
     }
     // AM and PM stay on the left there, and their names keep their direction.
     // They are the 4th field, or the 7th with seconds. A 24-hour time ends with
     // the 3rd or 6th.
-    :where(.dropdown-item > .field > .field-body:dir(rtl) > .field) > .control {
+    :where(.dropdown-item:not(.timepicker-footer *) > .field > .field-body:dir(rtl) > .field)
+        > .control {
         &:where(:last-child:nth-child(3n + 4)) {
             direction: rtl;
             order: -1;

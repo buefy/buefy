@@ -93,13 +93,20 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(timeIsFirst).toBe(dir === 'ltr')
     })
 
-    it('keeps the direction of what an app puts in a timepicker', () => {
+    it.each([
+        ['a field', ['', '']],
+        // it has the same structure as the fields of the picker
+        [
+            'a field in a dropdown',
+            ['<b-dropdown inline><b-dropdown-item custom>', '</b-dropdown-item></b-dropdown>'],
+        ],
+    ])('keeps the direction of %s that an app puts in a timepicker', (_name, [before, after]) => {
         mount(
             `<b-timepicker inline v-model="state.time">
-                <b-field grouped>
+                ${before}<b-field grouped>
                     <p class="control own">A</p><p class="control own">B</p>
                     <p class="control own">C</p><p class="control own">D</p>
-                </b-field>
+                </b-field>${after}
             </b-timepicker>`,
             { time },
         )
