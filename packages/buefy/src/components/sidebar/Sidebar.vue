@@ -29,6 +29,7 @@ import { currentConfig } from '../../utils/appConfig'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
+import { getTargetInside } from '../../utils/getTargetInside'
 import { returnFocusOnClose } from '../../utils/overlayFocus'
 import { listenForKeys, moveOffPage, moveToEnd } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -207,7 +208,7 @@ export default defineComponent({
             }
 
             if (
-                !event.composedPath().includes(this.$refs.sidebarContent as HTMLElement) &&
+                !getTargetInside(event, [this.$refs.sidebarContent as HTMLElement]) &&
                 !isClickAbove(this, event)
             ) {
                 this.cancel('outside')

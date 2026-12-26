@@ -97,7 +97,8 @@ export default [
             },
             {
                 name: '<code>append-to-body</code>',
-                description: 'Append dropdown content to body (prevents event bubbling)',
+                description:
+                    "Append dropdown content to body (prevents event bubbling). The menu then doesn't open with the <code>hover</code> trigger",
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
