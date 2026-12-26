@@ -14,16 +14,15 @@ export const titleSubtitleExample = `
 `
 
 export const fontFamilyExample = `
-/* In your global CSS / _tokens.scss */
+/* In your global CSS, after Buefy's stylesheet */
 :root {
-  --font-body:    'DM Sans', system-ui, sans-serif;
-  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
-  --font-display: 'DM Sans', system-ui, sans-serif;
-}
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
-/* Apply globally */
-body       { font-family: var(--font-body); }
-code, pre  { font-family: var(--font-mono); }
+  /* Bulma's variables: the page and the components, then code and pre */
+  --bulma-family-primary: var(--font-body);
+  --bulma-family-code: var(--font-mono);
+}
 `
 
 export const fontFaceLocalExample = `
@@ -111,15 +110,22 @@ export const fluidTypographyExample = `
 export const darkModeTypographyExample = `
 /* Light mode defaults */
 :root {
-  --color-text:         #1A1523;
-  --color-text-muted:   #6B6880;
-  --color-text-on-dark: #F0EDFF;
+  --color-text:       #1A1523;
+  --color-text-muted: #6B6880;
 }
 
-/* Dark mode override via data attribute */
+/* Dark mode chosen with the data-theme attribute */
 [data-theme="dark"] {
   --color-text:       #F0EDFF;
   --color-text-muted: #9D9AAD;
+}
+
+/* Dark mode from the system setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-text:       #F0EDFF;
+    --color-text-muted: #9D9AAD;
+  }
 }
 
 /* Apply in component */
@@ -164,18 +170,20 @@ defineProps<{
 `
 
 export const lineHeightExample = `
-/* Bulma's content class adds comfortable reading line-height automatically */
+<!-- Text in .content has the line-height of the page, 1.5 -->
 <div class="content">
-  <p>Long-form body copy gets line-height: 1.5 and sensible
-     paragraph spacing automatically from the .content class.</p>
+  <p>Long-form body copy gets paragraph spacing from the
+     .content class.</p>
   <ul>
     <li>Lists are also styled</li>
     <li>No extra CSS needed</li>
   </ul>
 </div>
 
-/* For custom headings outside .content, set explicitly: */
+<style>
+/* For your own text outside .content, set it explicitly */
 .hero-headline { line-height: 1.1; }   /* tight — good for large display text */
 .body-copy     { line-height: 1.6; }   /* relaxed — good for readable paragraphs */
 .caption       { line-height: 1.4; }
+</style>
 `

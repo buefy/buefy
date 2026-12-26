@@ -19,7 +19,7 @@ export default [
             {
                 name: '<code>date-parser</code>',
                 description:
-                    'Function to parse string to a date for set a date from the input to the component',
+                    'Function that turns the text of the input into a date. With <code>multiple</code>, it can return a list of dates. By default, commas separate multiple dates',
                 type: 'Function',
                 values: '—',
                 default:
@@ -62,7 +62,8 @@ export default [
             },
             {
                 name: '<code>focused-date</code>',
-                description: 'Date that should be initially focused upon',
+                description:
+                    'Date that should be initially focused upon when there is no value. Moved to <code>min-date</code> or <code>max-date</code> when it is outside them',
                 type: 'Date',
                 values: '—',
                 default: '<code>new Date()</code>',
@@ -257,7 +258,7 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the datepicker relative to the input',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {

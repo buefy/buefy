@@ -3,6 +3,7 @@ CHANGELOG.md
 package-lock.json
 mcp.txt
 mcp-examples.json
+packages/buefy/etc/
 **/dist/
 **/temp-dts/
 **/__snapshots__/

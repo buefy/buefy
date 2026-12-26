@@ -16,24 +16,31 @@ If packages/docs changed, also run npm run lint, npm run type-check and npm run 
 
 If full execution is blocked, report which steps were skipped and why.
 
-PR Rules
-PRs target main and are squash-merged; merging does not publish to npm.
-Contributors must not bump package.json versions or edit CHANGELOG.md; maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of CHANGELOG.md while preparing the next release, so don't flag those.
-Do not change the vue version (pinned to 3.4.13, the version Buefy is built with; apps can use 3.2 or later).
-mcp.txt and mcp-examples.json are generated (npm run generate:mcp in packages/buefy); never edit them by hand. Regenerate them after changing a component's public API, its docs api/*.ts table or its examples, and when bumping the version; CI (npm -w buefy run test:mcp) fails if they are stale.
-Component Conventions
-defineComponent() + Options API (not Composition API).
-Only Vue APIs available in Vue 3.2; no newer APIs such as defineModel(), useId() or useTemplateRef().
-Shared behavior via mixins in src/utils/ (CheckRadioMixin, FormElementMixin, etc.).
-Compare user-supplied objects (rows, options, selections) with toRaw() on both sides, not ===/indexOf: props may be raw while component state holds reactive proxies.
-Exports use B prefix: export { Button as BButton }.
-SCSS lives in src/scss/components/_componentname.scss — not colocated.
-Each component folder: Component.vue, Component.spec.ts, __snapshots__/, index.ts.
-Test Requirements
-Update or create tests for every component change.
-Bug fixes require a regression test that fails before the fix and passes after.
-Use shallowMount; include snapshot tests for rendered HTML.
-Docs Updates (packages/docs)
+## PR Rules
+
+- PRs target `main` and are squash-merged; merging does not publish to npm.
+- Contributors must not bump `package.json` versions or edit `CHANGELOG.md`; maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
+- Do not change the `vue` version (pinned to `3.4.13`, the version Buefy is built with; apps can use 3.2 or later).
+- `mcp.txt` and `mcp-examples.json` are generated (`npm run generate:mcp` in `packages/buefy`); never edit them by hand. Regenerate them after changing a component's public API, its docs `api/*.ts` table or its examples, and when bumping the version; CI (`npm -w buefy run test:mcp`) fails if they are stale.
+
+## Component Conventions
+
+- `defineComponent()` + Options API (not Composition API).
+- Only Vue APIs available in Vue 3.2; no newer APIs such as `defineModel()`, `useId()` or `useTemplateRef()`.
+- Shared behavior via mixins in `src/utils/` (`CheckRadioMixin`, `FormElementMixin`, etc.).
+- Compare user-supplied objects (rows, options, selections) with `toRaw()` on both sides, not `===`/`indexOf`: props may be raw while component state holds reactive proxies.
+- Exports use `B` prefix: `export { Button as BButton }`.
+- SCSS lives in `src/scss/components/_componentname.scss` — not colocated.
+- Each component folder: `Component.vue`, `Component.spec.ts`, `__snapshots__/`, `index.ts`.
+
+## Test Requirements
+
+- Update or create tests for every component change.
+- Bug fixes require a regression test that fails before the fix and passes after.
+- Use `shallowMount`; include snapshot tests for rendered HTML.
+
+## Docs Updates (`packages/docs`)
+
 Update docs for any user-visible change: props, events, slots, defaults, CSS variables, behavior, or install/config changes. If no update is needed, state why explicitly.
 
 Per-component docs structure:
@@ -44,21 +51,21 @@ src/pages/components/<component>/api/<component>.ts — API table
 src/pages/components/<component>/variables/<component>.ts — CSS vars table
 When adding/renaming/removing a docs page, update all three navigation sources together:
 
-src/router/index.ts
-src/data/routes.json (title, breadcrumbs, githubPath, flags)
-src/data/menu.json
-Typing and Safety
-Avoid new any types without justification.
-@ts-expect-error requires a short inline reason; link to an issue when possible.
-Keep eslint-disable scoped as narrowly as possible; stale disable comments are lint errors (reportUnusedDisableDirectives), so remove them.
-Comments
-Follow Code comments: explain why, not what, and use /** … */ above declarations. Use TODO(#issue) / FIXME(#issue) for incomplete work. Remove stale comments.
+1. `src/router/index.ts`
+2. `src/data/routes.json` (title, breadcrumbs, `githubPath`, flags)
+3. `src/data/menu.json`
 
-Change Hygiene
-Touch only files relevant to the task; do not reformat unrelated code.
-Formatting comes from Prettier (prettier.config.mjs: single quotes, no semicolons, trailing commas, 100 columns; double quotes in .scss) — run npm run lint:fix instead of formatting by hand. Keep LF line endings.
-Commit Messages
-Conventional Commits — subject line ≤ 50 chars, imperative mood, no trailing period.
+## Typing and Safety
+
+- Avoid new `any` types without justification.
+- `@ts-expect-error` requires a short inline reason; link to an issue when possible.
+- Keep `eslint-disable` scoped as narrowly as possible; stale disable comments are lint errors (`reportUnusedDisableDirectives`), so remove them.
+
+## Comments
+
+Follow [Code comments](CODE_COMMENTS.md): explain _why_, not _what_, and use `/** … */` above declarations. Use `TODO(#issue)` / `FIXME(#issue)` for incomplete work. Remove stale comments.
+
+## Change Hygiene
 
 <type>(<scope>): <subject>
 

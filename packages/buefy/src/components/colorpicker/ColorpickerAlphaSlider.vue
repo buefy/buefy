@@ -11,7 +11,7 @@
             role="slider"
             class="alpha-range-thumb"
             tabindex="0"
-            aria-label="Tranparency"
+            aria-label="Transparency"
             aria-valuemin="0"
             :aria-valuenow="percent"
             aria-valuemax="100"
@@ -102,7 +102,7 @@ export default defineComponent({
         increaseAlpha(value = 1) {
             this.percent = Math.max(0, Math.min(100, this.percent + value))
         },
-        decreaseAlpha(value = 0.01) {
+        decreaseAlpha(value = 1) {
             this.increaseAlpha(-value)
         },
         alphaKeyPress(event: KeyboardEvent) {
@@ -131,7 +131,7 @@ export default defineComponent({
                     handled = true
                     break
                 case 'PageDown':
-                    this.decreaseAlpha(this.percent % 10)
+                    this.decreaseAlpha(this.percent % 10 || 10)
                     handled = true
                     break
             }

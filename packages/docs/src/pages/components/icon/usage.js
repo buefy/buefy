@@ -1,3 +1,5 @@
+import { createApp } from 'vue'
+import Buefy from 'buefy'
 import { library } from '@fortawesome/fontawesome-svg-core'
 // internal icons
 import {
@@ -18,6 +20,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
+import App from './App.vue'
+
 library.add(
     faCheck,
     faCheckCircle,
@@ -34,12 +38,11 @@ library.add(
     faCaretUp,
     faUpload,
 )
-Vue.component('vue-fontawesome', FontAwesomeIcon)
 
-// ...
-
-import Buefy from 'buefy'
-Vue.use(Buefy, {
+const app = createApp(App)
+app.component('vue-fontawesome', FontAwesomeIcon)
+app.use(Buefy, {
     defaultIconComponent: 'vue-fontawesome',
     defaultIconPack: 'fas',
 })
+app.mount('#app')

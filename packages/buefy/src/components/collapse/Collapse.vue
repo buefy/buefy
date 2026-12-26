@@ -5,6 +5,15 @@ import type { PropType } from 'vue'
 export const COLLAPSE_POSITIONS = ['is-top', 'is-bottom'] as const
 export type CollapsePosition = (typeof COLLAPSE_POSITIONS)[number]
 
+/**
+ * Shows and hides content below or above a trigger.
+ *
+ * @remarks
+ * The trigger is a plain element with a click listener. It can't be reached with the keyboard,
+ * so the app has to put a button in the `trigger` slot, with `aria-expanded` and `aria-controls`.
+ *
+ * Closed content is hidden but stays rendered, so fields in it keep their values.
+ */
 export default defineComponent({
     name: 'BCollapse',
     props: {
@@ -12,14 +21,17 @@ export default defineComponent({
             type: Boolean,
             default: true,
         },
+        /** Name of a Vue transition. Its classes have to exist in the CSS of the app or Buefy. */
         animation: {
             type: String,
             default: 'fade',
         },
+        /** The `id` of the content, for `aria-controls` on the button in the `trigger` slot. */
         ariaId: {
             type: String,
             default: '',
         },
+        /** Where the trigger is, seen from the content. */
         position: {
             type: String as PropType<CollapsePosition>,
             default: 'is-top',
@@ -45,9 +57,7 @@ export default defineComponent({
         },
     },
     methods: {
-        /*
-         * Toggle and emit events
-         */
+        /** Also changes its own state, so that a collapse without `v-model` works. */
         toggle() {
             this.isOpen = !this.isOpen
             this.$emit('update:modelValue', this.isOpen)

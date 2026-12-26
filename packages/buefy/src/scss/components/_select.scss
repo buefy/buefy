@@ -1,5 +1,6 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "../utils/functions" as fn;
 
 .#{iv.$class-prefix}select {
     select {
@@ -20,7 +21,7 @@
         }
     }
     &.is-empty select {
-        color: cv.getRgbaVar("grey", 0.7);
+        color: fn.fade("text", 0.7);
     }
     // fix Bulma 0.8.2
     &.is-loading::after {

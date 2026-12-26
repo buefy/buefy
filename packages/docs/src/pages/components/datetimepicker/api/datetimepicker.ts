@@ -22,7 +22,7 @@ export default [
                 type: 'Function',
                 values: '—',
                 default:
-                    'Tries to parse the time using the locale specific format. Fallback to <code>HH:mm</code> or <code>HH:mm AM/PM</code>',
+                    'Reads the text in the format of the locale. The seconds and the time can be left out. Other text is read with <code>Date.parse</code>, but not when that could swap the day and the month',
             },
             {
                 name: '<code>datetime-creator</code>',
@@ -199,7 +199,7 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the timepicker relative to the input',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {

@@ -2,7 +2,7 @@
 
 exports[`BTabs > render correctly 1`] = `
 "<div class="b-tabs">
-  <nav class="tabs">
+  <nav class="tabs" role="presentation">
     <ul aria-orientation="horizontal" role="tablist">
       <li class="is-active" role="presentation"><a id="tab1-label" tabindex="0" role="tab" aria-controls="tab1-content" aria-selected="true">
           <!--v-if--><span></span>
@@ -25,7 +25,7 @@ exports[`BTabs > render correctly 1`] = `
 
 exports[`BTabs > still renders if there is no item 1`] = `
 "<div class="b-tabs">
-  <nav class="tabs">
+  <nav class="tabs" role="presentation">
     <ul aria-orientation="horizontal" role="tablist"></ul>
   </nav>
   <section class="tab-content"></section>

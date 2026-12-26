@@ -6,7 +6,7 @@
 
         <p class="content">
             Closable tags have a button that can be focused, it emits a <code>close</code> event
-            when clicked or when <b>delete</b> key is pressed.
+            when clicked or when the <b>enter</b>, <b>space</b> or <b>delete</b> key is pressed.
         </p>
         <Example :component="ExClosable" :code="ExClosableCode" title="Closable" vertical />
 

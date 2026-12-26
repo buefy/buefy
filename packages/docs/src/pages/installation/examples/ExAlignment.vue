@@ -16,6 +16,5 @@
         <p class="is-capitalized">is-capitalized — first letter of each word</p>
         <p class="is-italic">is-italic — slanted text</p>
         <p class="is-underlined">is-underlined — underlined text</p>
-        <p class="is-strikethrough">is-strikethrough — struck through</p>
     </section>
 </template>

@@ -10,6 +10,8 @@
             ref="trigger"
             class="dropdown-trigger"
             @click="onClick"
+            @keydown.enter.self="onTriggerKeydown"
+            @keydown.space.self="onTriggerKeydown"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -29,16 +31,16 @@
         </transition>
         <transition :name="animation">
             <div
-                v-show="(!disabled && (isActive || isHoverable)) || inline"
+                v-show="isOpen || inline"
                 ref="dropdownMenu"
                 class="dropdown-menu"
                 :style="style"
-                :aria-hidden="!isActive"
+                :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapFocus">
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
-                    :aria-modal="!inline"
+                    :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :style="contentStyle">
                     <slot />
                 </div>
@@ -102,9 +104,14 @@ export default defineComponent({
             type: String,
             validator(value) {
                 return (
-                    ['is-top-right', 'is-top-left', 'is-bottom-left', 'is-bottom-right'].indexOf(
-                        value as string,
-                    ) > -1
+                    [
+                        'is-top-right',
+                        'is-top-left',
+                        'is-bottom-left',
+                        'is-bottom-right',
+                        'is-auto-right',
+                        'is-auto-left',
+                    ].indexOf(value as string) > -1
                 )
             },
         },
@@ -167,17 +174,23 @@ export default defineComponent({
             isHoverable: false,
             maybeTap: false,
             isTouchEnabled: false,
+            opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
+            _menuObserver: undefined as ResizeObserver | undefined,
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
     computed: {
+        // an inline menu is a part of the page
+        isInBody() {
+            return this.appendToBody && !this.inline
+        },
         rootClasses() {
             return [
-                this.position,
+                this.actualPosition,
                 {
                     'is-disabled': this.disabled,
                     'is-hoverable': this.hoverable,
@@ -188,6 +201,19 @@ export default defineComponent({
                     'is-touch-enabled': this.isTouchEnabled,
                 } as Record<string, boolean | undefined>,
             ]
+        },
+        isAutoPosition() {
+            return this.position === 'is-auto-right' || this.position === 'is-auto-left'
+        },
+        /*
+         * `position` with an automatic side replaced by the chosen one
+         */
+        actualPosition() {
+            if (!this.isAutoPosition) return this.position
+            return this.position!.replace('auto', this.opensUpward ? 'top' : 'bottom')
+        },
+        isOpen() {
+            return !this.inline && !this.disabled && (this.isActive || this.isHoverable)
         },
         isMobileModal() {
             return this.mobileModal && !this.inline
@@ -249,8 +275,39 @@ export default defineComponent({
                 this.$emit('active-change', value)
             }
         },
+
+        isInBody: {
+            handler(value) {
+                value ? this.moveToBody() : this.moveFromBody()
+            },
+            flush: 'post',
+        },
+
+        isOpen(value) {
+            this.stopAutoPosition()
+            if (value && this.isAutoPosition) {
+                this.$nextTick(this.startAutoPosition)
+            }
+        },
     },
     methods: {
+        moveToBody() {
+            // Unmounted in the same flush that rendered it, Vue runs mounted() after
+            // beforeUnmount(); creating _bodyEl then would leak it into the body
+            if (this.$data._isUnmounting) return
+            // a prop that changes in that flush runs both mounted() and the watcher
+            if (this.$data._bodyEl) return
+            this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdownMenu as Element)
+            this.updateAppendToBody()
+        },
+        moveFromBody() {
+            if (!this.$data._bodyEl) return
+            // back first, or it is removed too
+            ;(this.$refs.dropdown as Element).appendChild(this.$refs.dropdownMenu as Element)
+            removeElement(this.$data._bodyEl)
+            this.$data._bodyEl = undefined
+            this.style = {}
+        },
         handleScroll() {
             if (typeof window === 'undefined') return
 
@@ -362,6 +419,30 @@ export default defineComponent({
             if (this.triggers.indexOf('click') < 0) return
             this.toggle()
         },
+        /*
+         * Enter or Space on the trigger itself; a button inside it clicks on its own.
+         */
+        onTriggerKeydown(event: KeyboardEvent) {
+            if (this.triggers.indexOf('click') < 0) return
+            // Space would scroll the page
+            event.preventDefault()
+            if (!event.repeat) this.onClick()
+        },
+        /*
+         * Moves the focus from a menu that closed back to the trigger. The keyboard would
+         * otherwise start from the top of the page.
+         */
+        focusTrigger() {
+            // focus would open the menu again
+            if (this.isActive || this.inline || this.triggers.indexOf('focus') >= 0) return
+            const trigger = this.$refs.trigger as HTMLElement
+            // a listener may have moved the focus, e.g. to a dialog
+            if (!(this.$refs.dropdownMenu as Element).contains(document.activeElement)) return
+            const target = trigger.querySelector<HTMLElement>(
+                'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
+            )
+            ;(target ?? trigger).focus()
+        },
         onContextMenu() {
             if (this.triggers.indexOf('contextmenu') < 0) return
             this.toggle()
@@ -416,6 +497,65 @@ export default defineComponent({
             }
         },
 
+        startAutoPosition() {
+            // it may have closed or unmounted in the meantime
+            if (!this.isOpen || this.$data._isUnmounting) return
+            this.chooseSide()
+            window.addEventListener('resize', this.chooseSide)
+            // a menu appended to the body doesn't follow its own size
+            if (this.appendToBody && typeof ResizeObserver !== 'undefined') {
+                this.$data._menuObserver = new ResizeObserver(() => this.updateAppendToBody())
+                this.$data._menuObserver.observe(this.$refs.dropdownMenu as Element)
+            }
+        },
+        stopAutoPosition() {
+            if (typeof window === 'undefined') return
+            window.removeEventListener('resize', this.chooseSide)
+            this.$data._menuObserver?.disconnect()
+            this.$data._menuObserver = undefined
+        },
+        /*
+         * Opens upward if the menu doesn't fit below and there is more room above (#3037)
+         */
+        chooseSide() {
+            const trigger = this.$refs.trigger as Element | undefined
+            const menu = this.$refs.dropdownMenu as HTMLElement | undefined
+            if (!trigger || !menu) return
+            const { top, bottom } = trigger.getBoundingClientRect()
+            const roomBelow = window.innerHeight - bottom
+            this.opensUpward = menu.offsetHeight > roomBelow && top > roomBelow
+            if (this.appendToBody) this.updateAppendToBody()
+        },
+
+        /*
+         * The classes of the parent are copied for its colors and so on. Their
+         * layout would move the menu and cover the top of the page. Bulma's
+         * helpers are important, so this has to be too.
+         */
+        resetBodyLayout() {
+            const root = this.$data._bodyEl as HTMLElement
+            const layout = {
+                position: 'absolute',
+                'min-height': '0',
+                margin: '0',
+                padding: '0',
+                border: '0',
+                overflow: 'visible',
+                'box-shadow': 'none',
+                // for pseudo-elements, like the spinner of `is-loading`
+                visibility: 'hidden',
+            }
+            Object.entries(layout).forEach(([name, value]) => {
+                root.style.setProperty(name, value, 'important')
+            })
+            // not aligned by the parent, like a centered text
+            Object.assign((root.children[0] as HTMLElement).style, {
+                position: 'absolute',
+                top: '0px',
+                left: '0px',
+                visibility: 'visible',
+            })
+        },
         updateAppendToBody() {
             // _bodyEl does not exist before mounted() or after beforeUnmount()
             const bodyEl = this.$data._bodyEl
@@ -426,7 +566,7 @@ export default defineComponent({
             if (dropdownMenu && trigger) {
                 // update wrapper dropdown
                 const dropdownWrapper = bodyEl.children[0]
-                dropdownWrapper.classList.forEach((item) => dropdownWrapper.classList.remove(item))
+                dropdownWrapper.className = ''
                 dropdownWrapper.classList.add('dropdown')
                 dropdownWrapper.classList.add('dropdown-menu-animation')
                 // TODO: The following test never becomes true on Vue 3.
@@ -451,20 +591,21 @@ export default defineComponent({
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl
-                    parent.classList.forEach((item) => parent.classList.remove(item))
+                    parent.className = ''
                     ;(parentNode as Element).classList.forEach((item) => {
                         parent.classList.add(item)
                     })
+                    this.resetBodyLayout()
                 }
                 const rect = trigger.getBoundingClientRect()
                 let top = rect.top + window.scrollY
                 let left = rect.left + window.scrollX
-                if (!this.position || this.position.indexOf('bottom') >= 0) {
+                if (!this.actualPosition || this.actualPosition.indexOf('bottom') >= 0) {
                     top += trigger.clientHeight
                 } else {
                     top -= dropdownMenu.clientHeight
                 }
-                if (this.position && this.position.indexOf('left') >= 0) {
+                if (this.actualPosition && this.actualPosition.indexOf('left') >= 0) {
                     left -= dropdownMenu.clientWidth - trigger.clientWidth
                 }
                 this.style = {
@@ -478,12 +619,7 @@ export default defineComponent({
         },
     },
     mounted() {
-        // Unmounted in the same flush that rendered it, Vue runs mounted() after
-        // beforeUnmount(); creating _bodyEl then would leak it into the body
-        if (this.appendToBody && !this.$data._isUnmounting) {
-            this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdownMenu as Element)
-            this.updateAppendToBody()
-        }
+        if (this.isInBody) this.moveToBody()
     },
     created() {
         if (typeof window !== 'undefined') {
@@ -491,8 +627,14 @@ export default defineComponent({
             document.addEventListener('keyup', this.keyPress)
         }
     },
+    deactivated() {
+        // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
+        clearTimeout(this.timeOutID2)
+        if (!this.inline) this.isActive = false
+    },
     beforeUnmount() {
         this.$data._isUnmounting = true
+        this.stopAutoPosition()
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
             document.removeEventListener('keyup', this.keyPress)
@@ -507,7 +649,7 @@ export default defineComponent({
         // _bodyEl is only created in mounted(), which has not run yet when the
         // dropdown is unmounted in the same flush that rendered it, and will not
         // create it afterwards
-        if (this.appendToBody && this.$data._bodyEl) {
+        if (this.$data._bodyEl) {
             removeElement(this.$data._bodyEl)
             this.$data._bodyEl = undefined
         }

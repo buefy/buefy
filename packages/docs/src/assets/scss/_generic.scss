@@ -21,6 +21,39 @@ body {
     font-family: var(--font-body);
 }
 
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    text-decoration: underline;
+
+    &:not(:focus) {
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+}
+
+// Links inside running text need more than color to stand out
+.docs-main .content > :is(p, ul, ol, blockquote) a:not(.button) {
+    text-decoration: underline;
+}
+
+.docs-main .content > blockquote a {
+    color: var(--color-link-text);
+}
+
+#main-content:focus {
+    outline: none;
+}
+
 code,
 pre,
 kbd {

@@ -38,14 +38,6 @@ export default [
                 default: '<code>1</code>',
             },
             {
-                name: '<code>current</code>',
-                description:
-                    'Current page number, use the <code>.sync</code> modifier to make it two-way binding',
-                type: 'Number',
-                values: '—',
-                default: '<code>1</code>',
-            },
-            {
                 name: '<code>order</code>',
                 description: 'Buttons order, optional',
                 type: 'String',
@@ -95,18 +87,26 @@ export default [
                 default: '<code>chevron-right</code>',
             },
             {
+                name: '<code>aria-label</code>',
+                description:
+                    'Accessible name of the pagination. Set it so that screen reader users can tell it apart from other navigation areas.',
+                type: 'String',
+                values: '—',
+                default: '<code>defaultPaginationAriaLabel</code>',
+            },
+            {
                 name: '<code>aria-next-label</code>',
                 description: 'Accessibility label for the next page link.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaNextLabel</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
                 description: 'Accessibility label for the previous page link.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaPreviousLabel</code>',
             },
             {
                 name: '<code>aria-page-label</code>',

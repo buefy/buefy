@@ -8,12 +8,8 @@
 
     &.is-scrolled {
         backdrop-filter: blur(12px) saturate(180%);
-        background: rgba(255, 255, 255, 0.85) !important;
+        background: var(--color-bg-blur) !important;
         box-shadow: var(--shadow-sm);
-    }
-
-    [data-theme="dark"] &.is-scrolled {
-        background: rgba(28, 23, 40, 0.88) !important;
     }
 
     .navbar-cta {

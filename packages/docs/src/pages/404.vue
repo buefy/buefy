@@ -1,8 +1,10 @@
 <template>
     <section>
-        <TheNavbar :light="isLightTheme" @theme-changed="handleThemeChange" />
+        <SkipLink />
+        <SiteAnnouncement />
+        <TheNavbar />
 
-        <section class="hero is-medium is-light">
+        <main id="main-content" class="hero is-medium is-light" tabindex="-1">
             <div class="hero-body">
                 <div class="container has-text-centered">
                     <b-icon icon="emoticon-sad" size="is-large" type="is-primary" />
@@ -15,7 +17,7 @@
                     <b-button tag="router-link" to="/" type="is-primary"> Go to Homepage </b-button>
                 </div>
             </div>
-        </section>
+        </main>
 
         <TheFooter />
     </section>
@@ -24,6 +26,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { BButton, BIcon } from 'buefy'
+import SkipLink from '../components/SkipLink.vue'
+import SiteAnnouncement from '../components/SiteAnnouncement.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
 
@@ -32,27 +36,10 @@ export default defineComponent({
     components: {
         BButton,
         BIcon,
+        SkipLink,
+        SiteAnnouncement,
         TheNavbar,
         TheFooter,
-    },
-    data() {
-        return {
-            isLightTheme:
-                localStorage.getItem('theme') === 'light' || localStorage.getItem('theme') === null,
-        }
-    },
-    methods: {
-        handleThemeChange(isLight: boolean) {
-            this.isLightTheme = isLight
-            const theme = isLight ? 'light' : 'dark'
-            localStorage.setItem('theme', theme)
-            document.documentElement.classList.toggle('theme-dark', !isLight)
-            document.documentElement.classList.toggle('theme-light', isLight)
-        },
-    },
-    mounted() {
-        // Apply initial theme
-        this.handleThemeChange(this.isLightTheme)
     },
 })
 </script>

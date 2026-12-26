@@ -15,6 +15,7 @@
                     :model-value="newCurrentPage"
                     :rounded="rounded"
                     @change="pageChanged"
+                    :aria-label="ariaPaginationLabel"
                     :aria-next-label="ariaNextLabel"
                     :aria-previous-label="ariaPreviousLabel"
                     :aria-page-label="ariaPageLabel"
@@ -46,6 +47,7 @@ export default defineComponent({
         paginationSize: String,
         rounded: Boolean,
         iconPack: String,
+        ariaPaginationLabel: String,
         ariaNextLabel: String,
         ariaPreviousLabel: String,
         ariaPageLabel: String,

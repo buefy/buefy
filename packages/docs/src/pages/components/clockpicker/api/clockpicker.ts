@@ -118,14 +118,16 @@ export default [
             },
             {
                 name: '<code>default-minutes</code>',
-                description: 'Default minutes to set when selecting an hour',
+                description:
+                    'Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '—',
                 default: '—',
             },
             {
                 name: '<code>default-seconds</code>',
-                description: 'Default seconds to set when selecting a minute',
+                description:
+                    'Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '—',
                 default: '—',
@@ -257,16 +259,8 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the timepicker relative to the input',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: '<code>Bottom Right</code>',
-            },
-            {
-                name: '<code>auto-switch</code>',
-                description:
-                    'Automatically switches between hour and minutes selection after click',
-                type: 'Boolean',
-                values: '<code>true</code>, <code>false</code>',
-                default: '<code>true</code>',
             },
             {
                 name: '<code>open-on-focus</code>',

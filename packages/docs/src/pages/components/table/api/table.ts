@@ -18,7 +18,7 @@ export default [
             },
             {
                 name: '<code>default-sort</code>',
-                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>`,
+                description: `Sets the default sort column and order — e.g. <code>['first_name', 'desc']</code>. Also applies with <code>sort-multiple</code>, unless <code>sort-multiple-data</code> is set`,
                 type: 'String, Array',
                 values: '—',
                 default: 'order: <code>default-sort-direction</code> prop',
@@ -68,7 +68,7 @@ export default [
             {
                 name: '<code>selected</code>',
                 description:
-                    'Set which row is selected, use the <code>.sync</code> modifier to make it two-way binding',
+                    'Set which row is selected, use <code>v-model:selected</code> to make it two-way binding',
                 type: 'Object',
                 values: '—',
                 default: '—',
@@ -76,7 +76,7 @@ export default [
             {
                 name: '<code>focusable</code>',
                 description:
-                    'Table can be focused and user can navigate with keyboard arrows (require <code>selected.sync</code>) and rows are highlighted when hovering',
+                    'Table can be focused and user can navigate with keyboard arrows (require <code>v-model:selected</code>) and rows are highlighted when hovering',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -113,7 +113,7 @@ export default [
             {
                 name: '<code>checked-rows</code>',
                 description:
-                    'Set which rows are checked, use the <code>.sync</code> modifier to make it two-way binding',
+                    'Set which rows are checked, use <code>v-model:checked-rows</code> to make it two-way binding',
                 type: 'Array<Object>',
                 values: '—',
                 default: '—',
@@ -447,12 +447,19 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>aria-pagination-label</code>',
+                description: 'Accessible name of the pagination (if <code>paginated</code>)',
+                type: 'String',
+                values: '—',
+                default: '<code>defaultPaginationAriaLabel</code>',
+            },
+            {
                 name: '<code>aria-next-label</code>',
                 description:
                     'Accessibility label for the next page link (if <code>paginated</code>)',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaNextLabel</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
@@ -460,7 +467,7 @@ export default [
                     'Accessibility label for the previous page link (if <code>paginated</code>)',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>defaultPaginationAriaPreviousLabel</code>',
             },
             {
                 name: '<code>aria-page-label</code>',
@@ -561,7 +568,7 @@ export default [
             },
             {
                 name: '<code>sort</code>',
-                description: 'Triggers when a sortable column is clicked',
+                description: 'Triggers when a column is sorted, with the mouse or the keyboard',
                 parameters: '<code>field: String</code>, <code>order: String</code>',
             },
             {
@@ -707,8 +714,8 @@ export default [
             {
                 name: '<code>filters-event-[filters-event]</code>',
                 description:
-                    'Triggers <code>filters-event</code> event from filter (it works only with Vue 2.6.x)',
-                parameters: '<code> event: Event </code>, <code> filter: Object </code>',
+                    'Triggers when the native event set in <code>filters-event</code> happens in a filter, e.g. <code>filters-event-keyup</code>',
+                parameters: '<code>{ event: Event, filters: Object }</code>',
             },
         ],
         methods: [
@@ -762,7 +769,8 @@ export default [
             },
             {
                 name: '<code>field</code>',
-                description: 'Property of the object the column is attributed, used for sorting',
+                description:
+                    'Property of the row object the column displays, also used for sorting and searching. Use a dot-separated path to access a nested property, e.g. <code>geo.coords.longitude</code>',
                 type: 'String',
                 values: '—',
                 default: '—',

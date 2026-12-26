@@ -69,7 +69,7 @@
      *
      * DEFAULT VALUE: "crlf"
      */
-    // "newlineKind": "crlf",
+    "newlineKind": "lf",
 
     /**
      * Set to true when invoking API Extractor's test harness. When `testMode` is true, the `toolVersion` field in the
@@ -135,7 +135,7 @@
         /**
          * (REQUIRED) Whether to generate an API report.
          */
-        "enabled": false
+        "enabled": true,
 
         /**
          * The filename for the API report files.  It will be combined with "reportFolder" or "reportTempFolder" to produce
@@ -176,7 +176,7 @@
          * SUPPORTED TOKENS: <projectFolder>, <packageName>, <unscopedPackageName>
          * DEFAULT VALUE: "<projectFolder>/temp/"
          */
-        // "reportTempFolder": "<projectFolder>/temp/",
+        "reportTempFolder": "<projectFolder>/temp-dts/",
 
         /**
          * Whether "forgotten exports" should be included in the API report file. Forgotten exports are declarations
@@ -185,7 +185,7 @@
          *
          * DEFAULT VALUE: "false"
          */
-        // "includeForgottenExports": false
+        "includeForgottenExports": true
     },
 
     /**
@@ -402,7 +402,8 @@
             //
             // . . .
             "ae-forgotten-export": {
-                "logLevel": "none" // Suppress forgotten export warnings
+                "logLevel": "none", // Suppress forgotten export warnings
+                "addToApiReportFile": false // Their line numbers would change all the time
             },
             "ae-missing-release-tag": {
                 "logLevel": "none" // Suppress missing release tag warnings

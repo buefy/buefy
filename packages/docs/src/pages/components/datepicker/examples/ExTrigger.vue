@@ -6,7 +6,7 @@
                     <b-button icon-left="calendar-today" type="is-primary" />
                 </template>
             </b-datepicker>
-            <b-input expanded readonly :value="selectedString" />
+            <b-input expanded readonly :model-value="selectedString" />
         </b-field>
     </section>
 </template>

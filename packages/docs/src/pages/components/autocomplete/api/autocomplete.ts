@@ -300,9 +300,10 @@ export default [
                 parameters: '<code>value: Boolean</code>',
             },
             {
-                name: '<code>[any].native</code>',
-                description: 'Listen to any native event, e.g. <code>click.native</code>',
-                parameters: '<code>event: $event</code>',
+                name: 'Any native event',
+                description:
+                    'Listeners such as <code>@click</code> are added to the underlying input element, not to the list or the icons',
+                parameters: '<code>event: Event</code>',
             },
             {
                 name: '<code>infinite-scroll</code>',

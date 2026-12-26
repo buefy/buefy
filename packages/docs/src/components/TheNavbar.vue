@@ -22,7 +22,8 @@
                 tag="a"
                 href="https://github.com/buefy/buefy"
                 target="_blank"
-                title="Github">
+                title="GitHub"
+                aria-label="Buefy on GitHub">
                 <b-icon icon="github" />
             </b-navbar-item>
 
@@ -30,11 +31,17 @@
                 tag="a"
                 href="https://discord.buefy.org/"
                 target="_blank"
-                title="Discord">
+                title="Discord"
+                aria-label="Buefy on Discord">
                 <b-icon icon="discord" />
             </b-navbar-item>
 
-            <b-navbar-item tag="a" href="https://x.com/buefycss" target="_blank" title="Twitter">
+            <b-navbar-item
+                tag="a"
+                href="https://x.com/buefycss"
+                target="_blank"
+                title="X"
+                aria-label="Buefy on X">
                 <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
             </b-navbar-item>
         </template>
@@ -73,9 +80,9 @@
                 </router-link>
             </b-navbar-item>
 
-            <b-navbar-item tag="div">
-                <ThemeToggle />
-            </b-navbar-item>
+            <div class="navbar-item">
+                <ThemeSwitcher />
+            </div>
         </template>
     </b-navbar>
 </template>
@@ -84,13 +91,13 @@
 import { defineComponent } from 'vue'
 import { BNavbar, BNavbarItem, BNavbarDropdown, BIcon } from 'buefy'
 
-import ThemeToggle from '@/components/ThemeToggle.vue'
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import buefyPackage from '../../../../package.json'
 import bulmaPackage from 'bulma/package.json'
 import { useTheme } from '@/composables/useTheme'
 
 export default defineComponent({
-    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeToggle },
+    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeSwitcher },
     data() {
         return {
             isMenuOpen: false,
@@ -105,7 +112,8 @@ export default defineComponent({
         },
         onScroll() {
             const navEl = (this.$refs.navbar as InstanceType<typeof BNavbar>).$el as HTMLElement
-            navEl.classList.toggle('is-scrolled', window.scrollY > 60)
+            // From the navbar's own top, because an announcement can sit above it
+            navEl.classList.toggle('is-scrolled', navEl.getBoundingClientRect().top < -60)
         },
     },
     mounted() {
@@ -116,8 +124,6 @@ export default defineComponent({
         const navEl = (this.$refs.navbar as InstanceType<typeof BNavbar>).$el as HTMLElement
         navEl.classList.add('docs-navbar')
         window.addEventListener('scroll', this.onScroll, { passive: true })
-
-        useTheme().setTheme(useTheme().getTheme())
     },
     beforeUnmount() {
         this.$eventHub.off('navigate', this.closeMenu)

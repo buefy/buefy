@@ -38,7 +38,7 @@ export default [
                 name: '<code>alias</code>',
                 description: `Named icon alias from the global <code>iconAliases</code> config
                     (e.g. <code>"chevronLeft"</code>, <code>"check"</code>).
-                    When set, renders an inline SVG or delegated component instead of a CSS-class icon.
+                    When set, renders what the alias defines: an inline SVG, a delegated component, or the icon of a pack.
                     Takes precedence over <code>icon</code> and <code>pack</code>.`,
                 type: 'String',
                 values: `Any key defined in <code>IconAliases</code>:
@@ -46,7 +46,8 @@ export default [
                     <code>chevronLeft</code>, <code>chevronRight</code>, <code>chevronDown</code>, <code>chevronUp</code>,
                     <code>menuDown</code>, <code>menuUp</code>, <code>check</code>, <code>alertCircle</code>,
                     <code>alert</code>, <code>information</code>, <code>close</code>, <code>closeCircle</code>,
-                    <code>eye</code>, <code>eyeOff</code>, or any custom key added via <code>iconAliases</code>`,
+                    <code>eye</code>, <code>eyeOff</code>, <code>themeLight</code>, <code>themeDark</code>,
+                    <code>themeSystem</code>, <code>themeCustom</code>, or any custom key added via <code>iconAliases</code>`,
                 default: '—',
             },
             {

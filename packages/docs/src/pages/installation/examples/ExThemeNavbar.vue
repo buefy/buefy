@@ -1,44 +1,22 @@
 <template>
     <section>
-        <b-navbar shadow>
+        <b-navbar>
             <template #brand>
-                <b-navbar-item tag="span">My App</b-navbar-item>
+                <b-navbar-item href="#in-a-navbar"> My app </b-navbar-item>
+            </template>
+            <template #start>
+                <b-navbar-item href="#in-a-navbar"> Home </b-navbar-item>
+                <b-navbar-item href="#in-a-navbar"> Documentation </b-navbar-item>
             </template>
             <template #end>
-                <b-navbar-item tag="div">
-                    <b-switch v-model="isDark" @update:model-value="onToggle"> Dark </b-switch>
-                </b-navbar-item>
+                <div class="navbar-item">
+                    <b-theme-switcher variant="dropdown" position="is-bottom-left" />
+                </div>
             </template>
         </b-navbar>
-        <div class="section">
-            <div class="container">
-                <p>
-                    Current theme: <strong>{{ isDark ? 'dark' : 'light' }}</strong>
-                </p>
-            </div>
-        </div>
     </section>
 </template>
 
-<script>
-import { defineComponent } from 'vue'
-import { BNavbar, BNavbarItem, BSwitch } from 'buefy'
-
-export default defineComponent({
-    components: { BNavbar, BNavbarItem, BSwitch },
-    data() {
-        const stored = localStorage.getItem('theme')
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        return {
-            isDark: stored === 'dark' || (!stored && prefersDark),
-        }
-    },
-    methods: {
-        onToggle(isDark) {
-            const theme = isDark ? 'dark' : 'light'
-            localStorage.setItem('theme', theme)
-            document.documentElement.setAttribute('data-theme', theme)
-        },
-    },
-})
+<script setup lang="ts">
+import { BNavbar, BNavbarItem, BThemeSwitcher } from 'buefy'
 </script>

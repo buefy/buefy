@@ -1,7 +1,7 @@
 <template>
     <article class="content expo">
         <header class="expo-header">
-            <h1 class="expo-title">Built with Buefy</h1>
+            <h2 class="expo-title">Built with Buefy</h2>
             <p class="expo-subtitle">Projects and apps from the community</p>
             <div class="expo-head-actions">
                 <button class="expo-action-btn" @click="tweet">

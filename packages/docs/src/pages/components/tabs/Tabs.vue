@@ -3,10 +3,9 @@
         <Example :component="ExSimple" :code="ExSimpleCode" />
 
         <Example :component="ExDynamic" :code="ExDynamicCode" title="Dynamic">
-            <p>Items can be created / modified / deleted and will always keep the defined order.</p>
             <p>
-                You can also use <code>v-if</code> to show (or not) a Tab Item. In this case, you
-                have to specify <code>order</code> to maintain the consistent order.
+                You can add, remove and move items, also with <code>v-if</code>. They keep the order
+                they have in the template. Set <code>order</code> to show them in a different order.
             </p>
         </Example>
 

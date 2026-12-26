@@ -89,9 +89,7 @@
             transform: translateY(-3px);
         }
 
-        [data-theme="dark"] & {
-            background: var(--color-bg-raised);
-        }
+        background: var(--color-bg-card);
     }
 
     .expo-card-link-overlay {
@@ -104,7 +102,11 @@
         position: relative;
         aspect-ratio: 16 / 9;
         overflow: hidden;
-        background: linear-gradient(135deg, var(--color-bg-invert-card), #3d2d60);
+        background: linear-gradient(
+            135deg,
+            var(--color-bg-invert-card),
+            var(--color-bg-invert-accent)
+        );
     }
 
     .card-thumb {
@@ -168,7 +170,7 @@
     .card-tag {
         background: var(--color-bg-subtle);
         border: 1px solid var(--color-border-subtle);
-        color: var(--color-text-faint);
+        color: var(--color-text-muted);
         font-size: var(--text-xs);
         padding: 2px 8px;
         border-radius: 100px;
@@ -176,7 +178,7 @@
 
     .card-date {
         font-size: var(--text-sm);
-        color: var(--color-text-faint);
+        color: var(--color-text-muted);
     }
 
     // --- Submission CTA ---

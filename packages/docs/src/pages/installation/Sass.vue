@@ -14,9 +14,16 @@
             </div>
             <div class="media-content">
                 <h3 class="subtitle">Install Dependencies</h3>
-                <p class="content">Install Buefy and modern Sass:</p>
-                <CodeView code="npm install buefy sass" lang="bash" expanded />
-                <p class="content">For build tools, you may also need:</p>
+                <p class="content">Install Buefy and Dart Sass 1:</p>
+                <CodeView code="npm install buefy sass@1" lang="bash" expanded />
+                <p class="content mt-4">
+                    Keep the <code>@1</code> for now. Vite 8 does not accept Sass 2 yet, so npm can
+                    stop with an <code>ERESOLVE</code> error.
+                </p>
+                <p class="content">
+                    Buefy needs Sass 1.79.0 or later. These versions work in
+                    <code>package.json</code>. Only webpack needs <code>sass-loader</code>:
+                </p>
                 <CodeView :code="preformat(packageJsonSetup)" lang="json" expanded />
             </div>
         </div>
@@ -55,16 +62,24 @@
             <div class="media-content">
                 <h3 class="subtitle">Legacy Sass with @import</h3>
                 <p class="content">
-                    If you need to use the legacy <code>@import</code> syntax (not recommended for
-                    new projects):
+                    If your project still uses <code>@import</code>, this also works. Don't use it
+                    in new projects:
                 </p>
                 <CodeView :code="preformat(sassLegacy)" lang="scss" expanded />
                 <b-message type="is-warning">
                     <div class="content">
                         <p>
                             <b>Note:</b> The <code>@import</code> directive is deprecated and will
-                            be removed in Dart Sass 2.0. Consider migrating to <code>@use</code> for
-                            new projects.
+                            be removed in Dart Sass 3.0. Move to <code>@use</code> as in step 2. The
+                            <a
+                                href="https://sass-lang.com/documentation/cli/migrator/"
+                                target="_blank"
+                                rel="noopener"
+                                >Sass migrator</a
+                            >
+                            can help, but check that your variables are inside
+                            <code>with (...)</code> afterwards. If they are not, Sass builds without
+                            an error and ignores your values.
                         </p>
                     </div>
                 </b-message>
@@ -77,12 +92,19 @@
             </div>
             <div class="media-content">
                 <h3 class="subtitle">Build Tool Configuration</h3>
-                <p class="content">Configure your build tool to use Dart Sass:</p>
-
-                <h5 class="title is-5">Vite Configuration</h5>
+                <h5 class="title is-5 mt-4">Vite Configuration</h5>
+                <p class="content">
+                    Vite 6 and later need no settings for Sass. With Vite 5, choose the new Sass
+                    API. Vite 5 uses the old one by default, which Sass 2 no longer has:
+                </p>
                 <CodeView :code="preformat(viteConfig)" lang="javascript" expanded />
 
                 <h5 class="title is-5 mt-5">Webpack Configuration</h5>
+                <p class="content">
+                    Install the loaders with
+                    <code>npm install -D sass-loader@16 css-loader style-loader</code>, then add
+                    this rule:
+                </p>
                 <CodeView :code="preformat(webpackConfig)" lang="javascript" expanded />
             </div>
         </div>

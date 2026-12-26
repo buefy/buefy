@@ -6,11 +6,13 @@
 
 // Buefy
 @use "buefy/src/scss/buefy";
+@use "_themes";
 
 // Design tokens (CSS custom properties)
 @use "_tokens";
 
 // Docs elements / components
+@use "_announcement";
 @use "_apiview";
 @use "_codeview";
 @use "_example";
@@ -21,6 +23,7 @@
 @use "_footer";
 @use "_home";
 @use "_sidebar";
+@use "_sponsors";
 @use "_templates";
 @use "_customizer";
 

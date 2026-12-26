@@ -112,14 +112,15 @@ $dropdown-disabled-opacity: 0.5 !default;
             padding: 0;
         }
     }
+    // only this dropdown's own menu, not those of dropdowns nested inside it (#4041)
     &.is-top-right {
-        .dropdown-menu {
+        > .dropdown-menu {
             top: auto;
             bottom: 100%;
         }
     }
     &.is-top-left {
-        .dropdown-menu {
+        > .dropdown-menu {
             top: auto;
             bottom: 100%;
             right: 0;
@@ -127,7 +128,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         }
     }
     &.is-bottom-left {
-        .dropdown-menu {
+        > .dropdown-menu {
             right: 0;
             left: auto;
         }

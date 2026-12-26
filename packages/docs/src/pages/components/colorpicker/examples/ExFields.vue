@@ -47,8 +47,8 @@
                             <b-field horizontal label="S">
                                 <b-input
                                     type="number"
-                                    :value="Math.round(color.saturation * 100)"
-                                    @input="color.saturation = $event / 100"
+                                    :model-value="Math.round(color.saturation * 100)"
+                                    @update:model-value="color.saturation = Number($event) / 100"
                                     size="is-small"
                                     aria-label="Saturation"
                                     min="0"
@@ -58,8 +58,8 @@
                             <b-field horizontal label="L">
                                 <b-input
                                     type="number"
-                                    :value="Math.round(color.lightness * 100)"
-                                    @input="color.lightness = $event / 100"
+                                    :model-value="Math.round(color.lightness * 100)"
+                                    @update:model-value="color.lightness = Number($event) / 100"
                                     size="is-small"
                                     aria-label="Lightness"
                                     min="0"

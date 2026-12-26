@@ -1,6 +1,6 @@
 {
   "name": "docs",
-  "version": "3.1.1",
+  "version": "3.4.0-rc.2",
   "private": true,
   "author": "Rafael Beraldo <rafael.pimpa@gmail.com>",
   "maintainers": [
@@ -24,7 +24,8 @@
     "type-check": "vue-tsc --noEmit -p tsconfig.types.json",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix && prettier --write src",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "unit": "vitest run"
   },
   "dependencies": {
     "buefy": "*",
@@ -38,15 +39,17 @@
     "@types/cleave.js": "^1.4.12",
     "@types/lodash": "^4.17.15",
     "@types/sortablejs": "^1.15.8",
+    "@vue/test-utils": "^2.6.0",
     "cleave.js": "1.6.0",
     "clipboard": "^2.0.11",
     "highlight.js": "^11.9.0",
+    "jsdom": "^26.1.0",
     "lodash": "^4.17.21",
     "npm-run-all2": "^9.1.0",
     "sortablejs": "1.15.6",
     "tiny-emitter": "^2.1.0",
     "vite": "^6.4.6",
-    "vue-breakpoint-mixin": "1.5.0",
+    "vitest": "^4.1.12",
     "vue-router": "^4.5.1"
   }
 }

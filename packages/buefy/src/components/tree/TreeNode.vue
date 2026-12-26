@@ -44,7 +44,9 @@
             <span
                 v-if="tree.selectionMode === 'checkbox'"
                 class="b-tree-node-checkbox"
-                @click.stop="onCheckboxClick">
+                @click.stop
+                @keydown.enter.stop
+                @keydown.space.stop>
                 <b-checkbox
                     :model-value="checkState === 'checked'"
                     :indeterminate="checkState === 'indeterminate'"
@@ -93,11 +95,9 @@ import type { BTreeProvide } from './TreeTypes'
 import {
     getLabel,
     getChildren,
-    getIsLeaf,
     getNodeKey,
     isNodeDisabled,
     computeCheckState,
-    nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -159,11 +159,9 @@ export default defineComponent({
         },
 
         effectiveChildren(): TreeNodeData[] {
-            return this.ownChildren.length > 0 ? this.ownChildren : this.lazyChildren
-        },
-
-        isLeafNode(): boolean {
-            return getIsLeaf(this.data, this.fields)
+            return this.tree.filterNodes(
+                this.ownChildren.length > 0 ? this.ownChildren : this.lazyChildren,
+            )
         },
 
         isDisabled(): boolean {
@@ -205,15 +203,8 @@ export default defineComponent({
         },
 
         hasExpandToggle(): boolean {
-            if (this.isLeafNode) return false
-            if (this.ownChildren.length > 0) return true
-            if (this.tree.lazy && !this.isLoading) return true
-            return false
-        },
-
-        isVisible(): boolean {
-            if (!this.tree.filter) return true
-            return nodeOrDescendantMatches(this.data, this.tree.filter, this.fields)
+            if (this.isLoading && this.ownChildren.length === 0) return false
+            return this.tree.isExpandable(this.data)
         },
 
         labelSlotComponent(): Component | null {

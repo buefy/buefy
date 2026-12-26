@@ -33,6 +33,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
+import { looseEqual } from '../../utils/looseEqual'
 
 export default defineComponent({
     name: 'BCheckboxButton',
@@ -51,10 +52,12 @@ export default defineComponent({
     },
     computed: {
         checked() {
-            if (Array.isArray(this.newValue)) {
-                return this.newValue.indexOf(this.nativeValue) >= 0
+            const val = this.newValue
+            if (Array.isArray(val)) {
+                return val.some((item) => looseEqual(item, this.nativeValue))
             }
-            return this.newValue === this.nativeValue
+            if (val instanceof Set) return val.has(this.nativeValue)
+            return looseEqual(val, true)
         },
     },
 })

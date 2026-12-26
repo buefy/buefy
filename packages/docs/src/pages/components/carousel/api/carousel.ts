@@ -209,6 +209,20 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            {
+                name: '<code>aria-next-label</code>',
+                description: 'Accessibility label for the next arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>aria-previous-label</code>',
+                description: 'Accessibility label for the previous arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
         ],
         slots: [
             {
@@ -229,14 +243,14 @@ export default [
         ],
         events: [
             {
-                name: '<code>change</code>',
-                description: 'Triggers when carousel item value is changed',
-                parameters: '<code>value: Boolean</code>, <code>value: String</code>',
+                name: '<code>update:modelValue</code>',
+                description: 'Triggers when the active item changes (v-model event)',
+                parameters: '<code>index: Number</code>',
             },
             {
-                name: '<code>input</code>',
-                description: 'Triggers when <code>indicator-mode</code> value is changed',
-                parameters: '<code>value: Boolean</code>, <code>value: String</code>',
+                name: '<code>change</code>',
+                description: 'Triggers when carousel item value is changed',
+                parameters: '<code>index: Number</code>',
             },
             {
                 name: '<code>click</code>',
@@ -278,7 +292,8 @@ export default [
             {
                 name: '<code>click</code>',
                 description:
-                    'Non-native click event, will trigger only on an element that should normally not be clickable/focusable',
+                    'Click on the item. A press on something draggable, such as an image, can also call the listener without an event',
+                parameters: '<code>event: MouseEvent | undefined</code>',
             },
         ],
     },
@@ -404,6 +419,20 @@ export default [
                 type: 'String',
                 values: '—',
                 default: '<code>chevron-right</code>',
+            },
+            {
+                name: '<code>aria-next-label</code>',
+                description: 'Accessibility label for the next arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>aria-previous-label</code>',
+                description: 'Accessibility label for the previous arrow',
+                type: 'String',
+                values: '—',
+                default: '—',
             },
         ],
         slots: [

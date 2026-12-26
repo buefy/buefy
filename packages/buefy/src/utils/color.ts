@@ -319,7 +319,7 @@ class Color {
     }
 
     setLightness(value: number) {
-        const color = Color.fromHSL(this.hue, this.lightness, value, this.alpha / 255)
+        const color = Color.fromHSL(this.hue, this.saturation, value, this.alpha / 255)
         colorChannels.forEach((_, i) => (this.$channels[i] = color.$channels[i]))
     }
 
@@ -368,22 +368,26 @@ class Color {
     static parse(...args: any[]): Color {
         if (typeof args[0] === 'object') {
             return Color.parseObject(args[0])
-        } else if (args.every((arg) => !Number.isNaN(arg / 1))) {
+        } else if (args.length >= 3 && args.every((arg) => !Number.isNaN(arg / 1))) {
             const color = new Color()
-            if (args.length > 3) {
-                color.red = args[0]
-                color.green = args[1]
-                color.blue = args[2]
+            color.red = args[0]
+            color.green = args[1]
+            color.blue = args[2]
+            color.alpha = args.length > 3 ? args[3] : 255
 
-                if (args[3]) {
-                    color.alpha = args[3]
-                }
-            } else if (args.length === 1) {
-                const index = Number(args[0])
+            return color
+        } else if (typeof args[0] === 'number') {
+            const index = args[0]
 
-                return Color.parseIndex(index, index > 2 ** 24 ? 3 : 4)
+            if (Number.isInteger(index) && index >= 0 && index < 2 ** 32) {
+                // 0xRRGGBB, or 0xRRGGBBAA if it doesn't fit
+                return Color.parseIndex(index, index < 2 ** 24 ? 3 : 4)
             }
         } else if (typeof args[0] === 'string') {
+            if (args[0].trim() === '') {
+                return new Color()
+            }
+
             let match: RegExpMatchArray | null
 
             if (typeof colorsNammed[args[0].toLowerCase() as ColorName] === 'string') {
@@ -421,6 +425,8 @@ class Color {
             return object.clone()
         }
 
+        // opaque unless the object says otherwise
+        color.alpha = 255
         colorChannels.forEach((channel) => {
             if (!Number.isNaN((object as Rgba)[channel])) {
                 color[channel] = (object as Rgba)[channel]
@@ -460,8 +466,9 @@ class Color {
     static parseIndex(value: number, channels: number = 3) {
         const color = new Color()
 
-        for (let i = 0; i < 4; i++) {
-            color[colorChannels[i]] = value >> ((channels - i) * 8) && 0xff
+        color.alpha = 255
+        for (let i = 0; i < channels; i++) {
+            color[colorChannels[i]] = (value >> ((channels - 1 - i) * 8)) & 0xff
         }
 
         return color

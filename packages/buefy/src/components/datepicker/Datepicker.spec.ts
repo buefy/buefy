@@ -39,6 +39,266 @@ const defaultProps = () => ({
 })
 
 describe('BDatepicker', () => {
+    describe('month shown for a range', () => {
+        const range = (...days: [number, number, number][]) => days.map((day) => new Date(...day))
+        const mountRange = (modelValue: Date[] | null) =>
+            mount(BDatepicker, {
+                props: {
+                    range: true,
+                    inline: true,
+                    dateCreator: () => new Date(2026, 11, 24),
+                    modelValue,
+                },
+            })
+        const shown = (picker: ReturnType<typeof mountRange>) => {
+            const { year, month } = picker.vm.focusedDateData
+            return [year, month]
+        }
+
+        it.each([
+            ['no range', null],
+            ['an empty range', []],
+            ['another range', range([2026, 0, 3], [2026, 0, 9])],
+        ])('is the start of a range that replaces %s', async (_, value) => {
+            const picker = mountRange(value)
+            await picker.setProps({ modelValue: range([2030, 4, 28], [2030, 5, 3]) })
+            expect(shown(picker)).toEqual([2030, 4])
+        })
+
+        it.each([
+            ['no range', null],
+            ['an empty range', []],
+        ])('is the start of a typed range that replaces %s', async (_, value) => {
+            const picker = mountRange(value)
+            await picker.setProps({
+                inline: false,
+                editable: true,
+                dateParser: () => range([2030, 4, 28], [2030, 5, 3]) as unknown as Date,
+            })
+            await picker.find('input').setValue('May 28 - June 3')
+            expect(picker.emitted('update:modelValue')).toBeTruthy()
+            expect(shown(picker)).toEqual([2030, 4])
+        })
+
+        it('can be emptied by a custom parser that returns an empty list', async () => {
+            const picker = mountRange(range([2030, 5, 1], [2030, 5, 3]))
+            await picker.setProps({
+                inline: false,
+                editable: true,
+                dateParser: () => [] as unknown as Date,
+            })
+            await picker.find('input').setValue('none')
+            expect(picker.emitted('update:modelValue')).toEqual([[[]]])
+        })
+
+        it('does not change when a part of the new range is visible', async () => {
+            const picker = mountRange(range([2030, 5, 1], [2030, 5, 3]))
+            await picker.setProps({ modelValue: range([2030, 4, 28], [2030, 6, 3]) })
+            expect(shown(picker)).toEqual([2030, 5])
+        })
+
+        it('does not change for an incomplete range, which empties the field', async () => {
+            // the calendar can't draw such a range yet
+            const picker = mount(BDatepicker, {
+                props: { range: true, modelValue: range([2030, 4, 28], [2030, 5, 3]) },
+                global: { stubs: { BDatepickerTable: true } },
+            })
+            expect(picker.find('input').element.value).not.toBe('')
+            await picker.setProps({ modelValue: [null, null] as unknown as Date[] })
+            expect(picker.find('input').element.value).toBe('')
+        })
+
+        it('does not change when the range is replaced by an equal one', async () => {
+            const picker = mountRange(range([2030, 4, 1], [2030, 4, 3]))
+            picker.vm.next()
+            await picker.setProps({ modelValue: range([2030, 4, 1], [2030, 4, 3]) })
+            expect(shown(picker)).toEqual([2030, 5])
+        })
+
+        it.each([
+            ['end', 'next', null, 0],
+            ['end', 'next', [], 0],
+            ['start', 'prev', null, 10],
+            ['start', 'prev', [], 10],
+        ] as const)('is the month of the %s after %s() from %o', async (_, move, value, month) => {
+            const picker = mountRange(value && [...value])
+            await picker.setProps({
+                'onUpdate:modelValue': (modelValue) =>
+                    picker.setProps({ modelValue: [...(modelValue as Date[])] }),
+            })
+            const pick = (day: string) =>
+                picker
+                    .findAll('a.datepicker-cell.is-selectable')
+                    .find((cell) => cell.text() === day)!
+                    .trigger('click')
+
+            await pick('15')
+            picker.vm[move]()
+            await picker.vm.$nextTick()
+            await pick('16')
+
+            expect(picker.emitted('update:modelValue')).toHaveLength(1)
+            expect(picker.vm.focusedDateData.month).toBe(month)
+        })
+
+        it('does not change when the user picks days of the next month', async () => {
+            const picker = mountRange([])
+            await picker.setProps({
+                nearbySelectableMonthDays: true,
+                'onUpdate:modelValue': (modelValue) =>
+                    picker.setProps({ modelValue: [...(modelValue as Date[])] }),
+            })
+            // the last row ends with January 8 and 9
+            const cells = () => picker.findAll('a.datepicker-cell.is-selectable').slice(-2)
+
+            await cells()[0].trigger('click')
+            await cells()[1].trigger('click')
+
+            expect(picker.props('modelValue')).toEqual(range([2027, 0, 8], [2027, 0, 9]))
+            expect(shown(picker)).toEqual([2026, 11])
+        })
+    })
+
+    describe('month shown without a value (#4285)', () => {
+        const today = new Date(2026, 11, 24)
+        const mountPicker = (props = {}) =>
+            shallowMount(BDatepicker, { props: { dateCreator: () => new Date(today), ...props } })
+
+        it.each([
+            ['today without limits', {}, [2026, 11, 24]],
+            ['today within the limits', { minDate: new Date(2026, 0, 1) }, [2026, 11, 24]],
+            ['min-date when it is later', { minDate: new Date(2028, 2, 5) }, [2028, 2, 5]],
+            ['max-date when it is earlier', { maxDate: new Date(2026, 5, 10) }, [2026, 5, 10]],
+            [
+                'min-date when focused-date is earlier',
+                { focusedDate: new Date(2027, 0, 1), minDate: new Date(2028, 2, 5) },
+                [2028, 2, 5],
+            ],
+            [
+                'min-date for an empty range',
+                { range: true, modelValue: [], minDate: new Date(2028, 2, 5) },
+                [2028, 2, 5],
+            ],
+        ])('is %s', (_, props, [year, month, day]) => {
+            expect(mountPicker(props).vm.focusedDateData).toEqual({ year, month, day })
+        })
+
+        it('keeps showing a value outside the limits', () => {
+            const picker = mountPicker({
+                modelValue: new Date(2025, 4, 6),
+                minDate: new Date(2028, 2, 5),
+            })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2025, month: 4, day: 6 })
+        })
+
+        it('follows limits that change, unless there is a value', async () => {
+            const picker = mountPicker()
+            await picker.setProps({ minDate: new Date(2028, 2, 5) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2028, month: 2, day: 5 })
+            await picker.setProps({ minDate: null, maxDate: new Date(2027, 5, 10) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2027, month: 5, day: 10 })
+
+            await picker.setProps({ modelValue: new Date(2027, 1, 1) })
+            await picker.setProps({ minDate: new Date(2027, 3, 1) })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2027, month: 1, day: 1 })
+        })
+
+        it('stays on the month the user moved to when a limit changes around it', async () => {
+            const picker = mountPicker({ minDate: new Date(2026, 0, 1) })
+            picker.vm.next()
+            await picker.setProps({ minDate: new Date(2026, 1, 1) })
+            expect(picker.vm.focusedDateData).toMatchObject({ year: 2027, month: 0 })
+        })
+
+        it('returns to min-date after clearing the value', async () => {
+            const picker = mountPicker({
+                modelValue: new Date(2029, 0, 1),
+                minDate: new Date(2028, 2, 5),
+            })
+            await picker.setProps({ modelValue: null })
+            expect(picker.vm.focusedDateData).toEqual({ year: 2028, month: 2, day: 5 })
+        })
+
+        it('does not change the dates it is given', () => {
+            const focusedDate = new Date(2026, 11, 24)
+            mountPicker({ focusedDate, maxDate: new Date(2025, 5, 10) })
+            expect(focusedDate).toEqual(new Date(2026, 11, 24))
+        })
+    })
+
+    describe('typed text with multiple dates', () => {
+        const june = (day: number) => new Date(2020, 5, day, 12)
+        const mountPicker = (props: object = {}) =>
+            mount(BDatepicker, {
+                props: {
+                    multiple: true,
+                    editable: true,
+                    locale: 'en-US',
+                    dateCreator: () => new Date(2026, 11, 24),
+                    ...props,
+                },
+            })
+        const type = async (text: string, props?: object) => {
+            const picker = mountPicker(props)
+            await picker.find('input').setValue(text)
+            return picker.emitted('update:modelValue')!.map(([value]) => value)
+        }
+
+        it.each([
+            ['6/7/2020', [june(7)]],
+            ['6/7/2020, 6/9/2020', [june(7), june(9)]],
+            ['6/7/2020,6/9/2020,', [june(7), june(9)]],
+            // not in the format of the locale
+            ['June 7, 2020', [new Date(2020, 5, 7)]],
+            ['abc', null],
+            ['', null],
+        ])('reads "%s" as a list', async (text, expected) => {
+            expect(await type(text)).toEqual([expected])
+        })
+
+        it('replaces the dates, because the text contains all of them', async () => {
+            const modelValue = [june(7), june(9)]
+            expect(await type('6/7/2020, 6/9/2020, 6/11/2020', { modelValue })).toEqual([
+                [june(7), june(9), june(11)],
+            ])
+        })
+
+        it('reads a list of months', async () => {
+            expect(await type('6/2020, 8/2020', { type: 'month' })).toEqual([
+                [new Date(2020, 5), new Date(2020, 7)],
+            ])
+        })
+
+        it.each([
+            ['a date', june(7), [june(7)]],
+            ['a list', [june(7), june(8), june(9)], [june(7), june(8), june(9)]],
+            ['an invalid list', [june(7), new Date(NaN)], null],
+            ['an empty list', [], null],
+            ['a list with null', [june(7), null], null],
+        ])('accepts %s from a custom parser', async (_, parsed, expected) => {
+            expect(await type('June', { dateParser: () => parsed })).toEqual([expected])
+        })
+
+        it('shows the month of the date and can be clicked afterwards', async () => {
+            const picker = mountPicker({
+                'onUpdate:modelValue': (modelValue: Date[]) => picker.setProps({ modelValue }),
+            })
+            await picker.find('input').setValue('6/7/2020')
+            expect(picker.vm.focusedDateData).toEqual({ year: 2020, month: 5, day: 7 })
+
+            const cells = picker.findAll('a.datepicker-cell.is-selectable')
+            await cells.find((cell) => cell.text() === '9')!.trigger('click')
+            expect(picker.props('modelValue')).toEqual([june(7), new Date(2020, 5, 9)])
+        })
+
+        it('gets a list from the native picker', () => {
+            const picker = mountPicker()
+            picker.vm.onChangeNativePicker({ target: { value: '2020-06-07' } })
+            picker.vm.onChangeNativePicker({ target: { value: '' } })
+            expect(picker.emitted('update:modelValue')).toEqual([[[new Date(2020, 5, 7)]], [null]])
+        })
+    })
+
     describe('with invalid value from config config', () => {
         beforeEach(() => {
             setOptions(
@@ -150,6 +410,15 @@ describe('BDatepicker', () => {
         expect(wrapper.vm.updateInternalState).toHaveBeenCalledWith(null)
         expect(wrapper.vm.togglePicker).toHaveBeenCalled()
         expect(wrapper.emitted()['update:modelValue']).toEqual([[null]])
+    })
+
+    // Regression for #4047: `<input type="month">` has no day in its value, so
+    // picking a month on mobile cleared the datepicker
+    it('handles the native month picker', async () => {
+        await wrapper.setProps({ type: 'month' })
+        wrapper.vm.onChangeNativePicker({ target: { value: '2020-03' } })
+        wrapper.vm.onChangeNativePicker({ target: { value: '' } })
+        expect(wrapper.emitted()['update:modelValue']).toEqual([[new Date(2020, 2, 1)], [null]])
     })
 
     it('react accordingly when changing v-model', async () => {
@@ -541,4 +810,17 @@ describe('BDatepicker value attribute', () => {
             wrapper.unmount()
         },
     )
+
+    it('can be reached with the keyboard when only the last day is selectable', async () => {
+        const picker = mount(BDatepicker, {
+            props: {
+                inline: true,
+                focusedDate: new Date(2024, 0, 10),
+                selectableDates: [new Date(2024, 0, 31)],
+            },
+        })
+        await picker.vm.$nextTick()
+        const cells = picker.findAll('a.datepicker-cell:not([tabindex="-1"])')
+        expect(cells.map((cell) => cell.text())).toEqual(['31'])
+    })
 })

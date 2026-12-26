@@ -12,12 +12,16 @@
                     :aria-id="'faq-item-' + index"
                     @update:model-value="openItems[index] = $event">
                     <template #trigger="props">
-                        <div class="faq-header" role="button" :aria-controls="'faq-item-' + index">
+                        <button
+                            type="button"
+                            class="faq-header"
+                            :aria-expanded="props.open"
+                            :aria-controls="'faq-item-' + index">
                             <span class="faq-question">{{ item.question }}</span>
                             <b-icon
                                 class="faq-chevron"
                                 :icon="props.open ? 'chevron-up' : 'chevron-down'" />
-                        </div>
+                        </button>
                     </template>
                     <div class="faq-body">
                         <p>{{ item.answer }}</p>

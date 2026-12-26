@@ -314,6 +314,13 @@ export default [
                 default: '—',
             },
             {
+                name: '<code>iconAliases</code>',
+                description: `Replaces icons that Buefy shows by name, see <code>alias</code> of <code>Icon</code>. An alias is an inline SVG (<code>type: 'svg'</code>), an icon of a pack (<code>type: 'css'</code>), or a component (<code>type: 'component'</code>).`,
+                type: 'Object',
+                values: '—',
+                default: '—',
+            },
+            {
                 name: '<code>defaultClockpickerHoursLabel</code>',
                 description: `Default clockpicker <code>hours-label</code> attribute`,
                 type: 'String',
@@ -326,6 +333,69 @@ export default [
                 type: 'String',
                 values: '—',
                 default: `<code>Min</code>`,
+            },
+            {
+                name: '<code>defaultPaginationAriaLabel</code>',
+                description:
+                    'Default accessible name of <code>Pagination</code>, including the one in <code>Table</code>. Set it in the language of your app.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultPaginationAriaNextLabel</code>',
+                description:
+                    'Default <code>aria-next-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultPaginationAriaPreviousLabel</code>',
+                description:
+                    'Default <code>aria-previous-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultThemeSwitcherLabel</code>',
+                description: 'Default <code>label</code> attribute of <code>ThemeSwitcher</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Color theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitcherLightLabel</code>',
+                description:
+                    'Default label of the <code>light</code> theme in <code>ThemeSwitcher</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Light theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitcherDarkLabel</code>',
+                description:
+                    'Default label of the <code>dark</code> theme in <code>ThemeSwitcher</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Dark theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitcherSystemLabel</code>',
+                description:
+                    'Default label of the <code>system</code> theme in <code>ThemeSwitcher</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Match system theme</code>',
+            },
+            {
+                name: '<code>defaultThemeSwitcherThemes</code>',
+                description:
+                    'Default <code>themes</code> of <code>ThemeSwitcher</code>: names, or objects with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>',
+                type: 'Array&lt;String | Object&gt;',
+                values: '—',
+                default: `<code>['light', 'dark', 'system']</code>`,
             },
             {
                 name: '<code>defaultTrapFocus</code>',

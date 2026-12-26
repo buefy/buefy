@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router } from 'vue-router'
-import { afterEachGlobal } from './guards'
+import { afterEachGlobal, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
 
@@ -47,6 +47,14 @@ export function createDocsRouter(vueApp: App) {
                     // Documentation
                     route('documentation', () => import('@/pages/Documentation.vue')),
                     route('documentation/start', () => import('@/pages/installation/Start.vue')),
+                    route(
+                        'documentation/migration',
+                        () => import('@/pages/installation/Migration.vue'),
+                    ),
+                    route(
+                        'documentation/change-the-look',
+                        () => import('@/pages/installation/ChangeLook.vue'),
+                    ),
                     route('documentation/sass', () => import('@/pages/installation/Sass.vue')),
                     route(
                         'documentation/css-variables',
@@ -173,6 +181,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/components/taginput/Taginput.vue'),
                     ),
                     route(
+                        'documentation/themeswitcher',
+                        () => import('@/pages/components/themeswitcher/ThemeSwitcher.vue'),
+                    ),
+                    route(
                         'documentation/upload',
                         () => import('@/pages/components/upload/Upload.vue'),
                     ),
@@ -250,9 +262,8 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/extensions/veevalidate/VeeValidate.vue'),
                     ),
                     route(
-                        'extensions/vuebreakpointmixin',
-                        () =>
-                            import('@/pages/extensions/vuebreakpointmixin/VueBreakpointMixin.vue'),
+                        'extensions/breakpoints',
+                        () => import('@/pages/extensions/breakpoints/Breakpoints.vue'),
                     ),
                     // Expo
                     route('expo', () => import('@/pages/Expo.vue')),
@@ -264,6 +275,16 @@ export function createDocsRouter(vueApp: App) {
                     route('sponsors', () => import('@/pages/Sponsors.vue')),
                     route('support', () => import('@/pages/Support.vue')),
                 ],
+            },
+            // The page's address before the component was renamed
+            {
+                path: '/documentation/themeswitch',
+                redirect: '/documentation/themeswitcher',
+            },
+            // The page about vue-breakpoint-mixin, which a composable replaced
+            {
+                path: '/extensions/vuebreakpointmixin',
+                redirect: '/extensions/breakpoints',
             },
             // Global redirect
             // { path: '*', redirect: '404' }
@@ -285,6 +306,7 @@ export function createDocsRouter(vueApp: App) {
     })
 
     router.afterEach(afterEachGlobal.bind(null, vueApp))
+    router.onError(onErrorGlobal)
 
     return router
 }

@@ -1,14 +1,18 @@
 <template>
     <section class="home">
+        <SkipLink />
+        <SiteAnnouncement />
         <TheNavbar />
-        <HomeHero :version="version" />
-        <HomeStats />
-        <HomeFeatures />
-        <HomeCompat />
-        <HomeInstall />
-        <HomeComponentBrowser />
-        <HomeFaq />
-        <HomeCommunity />
+        <main id="main-content" tabindex="-1">
+            <HomeHero :version="version" />
+            <HomeStats />
+            <HomeFeatures />
+            <HomeCompat />
+            <HomeInstall />
+            <HomeComponentBrowser />
+            <HomeFaq />
+            <HomeCommunity />
+        </main>
         <TheFooter />
     </section>
 </template>
@@ -16,6 +20,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import SkipLink from '../components/SkipLink.vue'
+import SiteAnnouncement from '../components/SiteAnnouncement.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
 import HomeHero from '../components/home/HomeHero.vue'
@@ -31,6 +37,8 @@ import Package from '../../../../package.json'
 export default defineComponent({
     name: 'HomePage',
     components: {
+        SkipLink,
+        SiteAnnouncement,
         TheNavbar,
         TheFooter,
         HomeHero,
