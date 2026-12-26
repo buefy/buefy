@@ -50,6 +50,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { findFocusableDate } from '../../utils/dateFocus'
+import { isRightToLeft } from '../../utils/direction'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import type { DatepickerEvent, DateSelector, IDatepicker } from './types'
 
@@ -402,12 +403,20 @@ export default defineComponent({
 
                 case 'ArrowLeft':
                 case 'Left': {
-                    this.changeFocus(weekDay, -1)
+                    // The next day is on the left in right-to-left pages. `$el` is no element in a
+                    // development build, because of the comments around the root.
+                    this.changeFocus(
+                        weekDay,
+                        isRightToLeft(event.currentTarget as Element) ? 1 : -1,
+                    )
                     break
                 }
                 case 'ArrowRight':
                 case 'Right': {
-                    this.changeFocus(weekDay, 1)
+                    this.changeFocus(
+                        weekDay,
+                        isRightToLeft(event.currentTarget as Element) ? -1 : 1,
+                    )
                     break
                 }
                 case 'ArrowUp':

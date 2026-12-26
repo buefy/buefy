@@ -462,5 +462,25 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(await press('ArrowLeft')).toEqual({ x: 0, y: 0 })
             expect(document.activeElement).toBe(second)
         })
+
+        it.each([
+            // in the middle of a row of the calendar
+            ['day', undefined, new Date(2026, 5, 17)],
+            ['month', 'month', new Date(2026, 4, 1)],
+        ])('moves to the %s on that side', async (_name, type, date) => {
+            mount(`<b-datepicker inline :type="state.type" :model-value="state.date" />`, {
+                type,
+                date,
+            })
+            await nextTick()
+            find('.datepicker-cell.is-selected').focus()
+            const right = await press('ArrowRight')
+            expect(right.x).toBeGreaterThan(0)
+            expect(right.y).toBe(0)
+            const left = await press('ArrowLeft')
+            expect(left).toEqual({ x: -right.x, y: 0 })
+            expect((await press('ArrowDown')).y).toBeGreaterThan(0)
+            expect((await press('ArrowUp')).y).toBeLessThan(0)
+        })
     })
 })

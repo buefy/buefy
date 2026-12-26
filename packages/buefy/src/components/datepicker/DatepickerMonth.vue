@@ -42,6 +42,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { findFocusableDate } from '../../utils/dateFocus'
+import { isRightToLeft } from '../../utils/direction'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import { isDefined } from '../../utils/helpers'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
@@ -383,7 +384,7 @@ export default defineComponent({
             }
         },
 
-        manageKeydown({ key }: KeyboardEvent, date: Date) {
+        manageKeydown({ key, currentTarget }: KeyboardEvent, date: Date) {
             // https://developer.mozilla.org/fr/docs/Web/API/KeyboardEvent/key/Key_Values#Navigation_keys
             switch (key) {
                 case ' ':
@@ -396,12 +397,13 @@ export default defineComponent({
 
                 case 'ArrowLeft':
                 case 'Left': {
-                    this.changeFocus(date, -1)
+                    // the next month is on the left in right-to-left pages
+                    this.changeFocus(date, isRightToLeft(currentTarget as Element) ? 1 : -1)
                     break
                 }
                 case 'ArrowRight':
                 case 'Right': {
-                    this.changeFocus(date, 1)
+                    this.changeFocus(date, isRightToLeft(currentTarget as Element) ? -1 : 1)
                     break
                 }
                 case 'ArrowUp':
