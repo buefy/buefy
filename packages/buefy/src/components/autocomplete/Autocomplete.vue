@@ -132,7 +132,7 @@
 
 <script lang="ts">
 import { defineComponent, toRaw } from 'vue'
-import type { ComponentPublicInstance, PropType } from 'vue'
+import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 
 import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
@@ -198,6 +198,7 @@ const listObservers = new WeakMap<Element, ResizeObserver>()
 type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
     appendToBody: boolean
     isListInViewportVertically: boolean
+    style: CSSProperties
     updateAppendToBody: () => void
 }
 
@@ -225,7 +226,13 @@ const observeList = (autocomplete: AutocompleteWithList, list: HTMLElement) => {
             autocomplete.isListInViewportVertically = false
         }
         // a list above the input has to stay next to it
-        if (autocomplete.appendToBody) autocomplete.updateAppendToBody()
+        if (autocomplete.appendToBody) {
+            // Another width would change the observed size again, which the browser reports as an
+            // error of the page. Opening the list and resizing the window still update the width.
+            const { width, maxWidth } = autocomplete.style
+            autocomplete.updateAppendToBody()
+            Object.assign(autocomplete.style, { width, maxWidth })
+        }
     })
     observer.observe(list)
     listObservers.set(list, observer)

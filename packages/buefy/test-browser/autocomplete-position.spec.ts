@@ -186,6 +186,27 @@ it.each(['', 'append-to-body'])('stays below when only the page moves %s', async
     expect(side()).toBe('below')
 })
 
+it('causes no ResizeObserver error when the input gets another width', async () => {
+    const errors: string[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.message)
+    window.addEventListener('error', onError)
+    onTestFinished(() => window.removeEventListener('error', onError))
+
+    const { template, scroll } = at(300, 'append-to-body')
+    const state = mount(`<div :style="{ width }">${template}</div>`, {
+        data: createItems().slice(0, 1),
+        width: '400px',
+    })
+    await scroll()
+    await focus()
+    state.width = '300px'
+    await settle()
+    state.data = createItems()
+    await settle()
+    expect(side()).toBe('below')
+    expect(errors).toEqual([])
+})
+
 it('moves up when an image in the list loads', async () => {
     await resize(1200, 700)
     const { template, scroll } = at(560, 'append-to-body')
