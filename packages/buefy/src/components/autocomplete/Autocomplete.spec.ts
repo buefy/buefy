@@ -387,6 +387,31 @@ describe('BAutocomplete', () => {
         expect(wrapper.vm.hovered).toBe(DATA_LIST[0])
     })
 
+    it('selects the text of a textarea and opens the list on focus', async () => {
+        const errorHandler = vi.fn()
+        const wrapper = mount(BAutocomplete, {
+            attachTo: document.body,
+            props: { type: 'textarea', data: DATA_LIST, openOnFocus: true },
+            global: { stubs, config: { errorHandler } },
+        })
+        const textarea = wrapper.get('textarea')
+        await textarea.trigger('focus')
+        expect(wrapper.get(dropdownMenu).isVisible()).toBe(true)
+
+        await wrapper.findAll('.dropdown-item')[0].trigger('click')
+        await textarea.trigger('blur')
+        const select = vi.spyOn(textarea.element, 'select')
+        await textarea.trigger('focus')
+        expect(select).toHaveBeenCalledOnce()
+        expect(errorHandler).not.toHaveBeenCalled()
+
+        // a click in the textarea isn't one outside of the list
+        await textarea.trigger('blur')
+        await textarea.trigger('click')
+        expect(wrapper.emitted('click-outside')).toBeUndefined()
+        wrapper.unmount()
+    })
+
     it('clear button does not exist when the search input is empty', async () => {
         await wrapper.setData({ newValue: '' })
         await wrapper.setProps({ clearable: true })
