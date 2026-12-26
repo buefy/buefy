@@ -44,6 +44,49 @@ describe('BSnackbar', () => {
         expect(wrapper.vm.close).toHaveBeenCalled()
     })
 
+    // #4722
+    describe('the Cancel button', () => {
+        beforeEach(async () => {
+            await wrapper.setProps({ cancelText: 'Cancel', pauseOnHover: true })
+            await wrapper.setData({ isActive: true })
+        })
+        // the notice is teleported, where `wrapper.find` doesn't look
+        const notice = () => wrapper.vm.$refs.notice as HTMLElement
+        const hover = () => notice().dispatchEvent(new MouseEvent('mouseenter'))
+        const cancel = () => notice().querySelector<HTMLElement>('.is-cancel')!.click()
+
+        it('closes while the mouse is over the notice, once', async () => {
+            hover()
+
+            cancel()
+            cancel()
+            expect(wrapper.vm.isActive).toBe(false)
+            expect(wrapper.emitted('close')).toHaveLength(1)
+            notice().dispatchEvent(new MouseEvent('mouseleave'))
+
+            expect(wrapper.vm.isActive).toBe(false)
+            expect(wrapper.emitted('close')).toHaveLength(1)
+            expect(wrapper.vm.onAction).not.toHaveBeenCalled()
+        })
+
+        it('passes the click event to close(), for apps that override it', async () => {
+            wrapper.vm.close = vi.fn()
+
+            cancel()
+
+            expect(wrapper.vm.close).toHaveBeenCalledWith(expect.any(MouseEvent))
+        })
+
+        it('leaves close() alone while the mouse is over the notice', async () => {
+            hover()
+
+            wrapper.vm.close()
+
+            expect(wrapper.vm.isActive).toBe(true)
+            expect(wrapper.emitted('close')).toBeUndefined()
+        })
+    })
+
     describe('programmatically opened', () => {
         const savedNoticeQueue = config.defaultNoticeQueue
 
