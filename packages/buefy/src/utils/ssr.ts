@@ -1,4 +1,5 @@
-import type { ComponentInternalInstance } from 'vue'
+import { ref } from 'vue'
+import type { ComponentInternalInstance, Ref } from 'vue'
 
 // Polyfills for SSR
 
@@ -33,4 +34,46 @@ export function assertBrowser(call: string): void {
         `Buefy: ${call} only works in a browser, not on a server. ` +
             'Call it in the browser, for example in onMounted() or in an event handler.',
     )
+}
+
+/** Only has components that took over HTML of the server. */
+const takeovers = new WeakMap<ComponentInternalInstance, Ref<boolean>>()
+
+/**
+ * Lets a component render the same as the server first, and what only the browser knows after that.
+ *
+ * @remarks
+ * Vue doesn't correct classes and attributes that differ from the HTML of the server, so they
+ * would stay wrong. Call this in `beforeMount()` and {@link endTakeover} in `mounted()`, and check
+ * {@link isLikeServer} while rendering. Costs nothing if the server didn't render the component.
+ */
+export function startTakeover(vm: { $: ComponentInternalInstance }) {
+    if (isHydrating(vm)) takeovers.set(vm.$, ref(true))
+}
+
+/** Renders the component again, if it checked {@link isLikeServer}. */
+export function endTakeover(vm: { $: ComponentInternalInstance }) {
+    const takeover = takeovers.get(vm.$)
+    if (takeover) takeover.value = false
+}
+
+/**
+ * Whether to render what a server would: on a server, and until the browser took over its HTML.
+ *
+ * @remarks
+ * Reactive, so check it last in a condition. A component that didn't need it isn't rendered again.
+ */
+export function isLikeServer(vm: { $: ComponentInternalInstance }): boolean {
+    return isSSR || !!takeovers.get(vm.$)?.value
+}
+
+/**
+ * Writes a part of a formatted time like browsers do.
+ *
+ * @remarks
+ * Some versions of Node.js, such as 24, put a narrow no-break space before and in AM and PM.
+ * Browsers use a normal space, so Vue would find another text. Changes nothing in a browser.
+ */
+export function withBrowserSpaces(text: string): string {
+    return isSSR ? text.replace(/\u202f/g, ' ') : text
 }

@@ -20,9 +20,7 @@
                 @click.prevent="emitChosenDate(weekDay)"
                 @mouseenter="setRangeHoverEndDate(weekDay)"
                 @keydown="manageKeydown($event, weekDay)"
-                :tabindex="
-                    day === weekDay.getDate() && month === weekDay.getMonth() ? undefined : -1
-                ">
+                :tabindex="isTabStop(weekDay) ? undefined : -1">
                 <span>{{ weekDay.getDate() }}</span>
                 <div class="events" v-if="eventsDateMatch(weekDay)">
                     <div
@@ -52,6 +50,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { findFocusableDate } from '../../utils/dateFocus'
+import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import type { DatepickerEvent, DateSelector, IDatepicker } from './types'
 
 const addDays = (date: Date, days: number) => {
@@ -130,6 +129,15 @@ export default defineComponent({
         },
     },
     methods: {
+        /**
+         * Not on a server: without a value this is today, which is another day in other time zones,
+         * and Vue doesn't correct attributes when it takes over the HTML (#4651).
+         */
+        isTabStop(date: Date) {
+            return (
+                this.day === date.getDate() && this.month === date.getMonth() && !isLikeServer(this)
+            )
+        },
         firstWeekOffset(year: number, dow: number, doy: number) {
             // first-week day -- which january is always in the first week (4 for iso, 1 for other)
             const fwd = 7 + dow - doy
@@ -355,7 +363,8 @@ export default defineComponent({
                     day,
                     Array.isArray(this.hoveredDateRange) ? this.hoveredDateRange[1] : undefined,
                 ),
-                'is-today': dateMatch(day, this.dateCreator!()),
+                // see isTabStop
+                'is-today': dateMatch(day, this.dateCreator!()) && !isLikeServer(this),
                 'is-selectable': this.selectableDate(day) && !this.disabled,
                 'is-unselectable': !this.selectableDate(day) || this.disabled,
                 'is-invisible': !this.nearbyMonthDays && day.getMonth() !== this.month,
@@ -427,6 +436,12 @@ export default defineComponent({
             this.setRangeHoverEndDate(nextDay)
             this.$emit('change-focus', nextDay)
         },
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
 })
 </script>

@@ -124,6 +124,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import { currentConfig, withConfig } from '../../utils/appConfig'
+import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import Color from '../../utils/color'
 import type { Rgb } from '../../utils/color'
 
@@ -344,7 +345,9 @@ export default defineComponent({
         },
 
         isMobile() {
-            return this.mobileNative && isMobile.any()
+            const isNative = this.mobileNative && isMobile.any()
+            // a server doesn't know the device, and renders the dropdown (#4651)
+            return isNative && !this.inline && isLikeServer(this) ? false : isNative
         },
 
         ariaRole() {
@@ -474,6 +477,12 @@ export default defineComponent({
              */
             this.$emit('active-change', value)
         },
+    },
+    beforeMount() {
+        startTakeover(this)
+    },
+    mounted() {
+        endTakeover(this)
     },
     beforeUnmount() {
         clearTimeout(this.pointerFocusTimer)

@@ -117,6 +117,47 @@
             <p>Multiple dates can be selected and don't have to be contiguous.</p>
         </Example>
 
+        <div class="content">
+            <h2 id="server-side-rendering" class="title is-4">
+                <router-link to="#server-side-rendering"> # </router-link>
+                Server-side rendering
+            </h2>
+            <p>
+                A server knows neither the language nor the time zone of the visitor, and a page
+                that was built in advance has the date of the build. Vue corrects texts when it
+                takes over the HTML of the server, but not all colors, positions and disabled
+                options. This applies to all date and time pickers. To get the same result in both
+                places:
+            </p>
+            <ul>
+                <li>
+                    Set <code>locale</code>, or the constructor option <code>defaultLocale</code>.
+                    For time pickers and clockpickers, also set <code>hour-format</code>, because
+                    browsers don't know every language that a server knows.
+                </li>
+                <li>
+                    Create dates from their parts, such as <code>new Date(2026, 0, 15)</code>. A
+                    moment such as <code>new Date('2026-01-15T23:30:00Z')</code> is another day or
+                    hour in other time zones. This includes the limits and the events.
+                </li>
+                <li>
+                    Without a value, the browser changes to its current month by itself. Some things
+                    can keep the look of the server's month: nearby days that are hidden or can be
+                    selected, days with events, and the list of months with <code>min-date</code> or
+                    <code>max-date</code>. If you use them, set <code>focused-date</code>. The
+                    calendar then always opens in that month.
+                </li>
+                <li>
+                    The mark on today is only added in the browser, so you don't have to do anything
+                    for it.
+                </li>
+            </ul>
+            <p>
+                If a picker has to depend on the visitor, render it only in the browser, for example
+                in <code>&lt;ClientOnly&gt;</code> of Nuxt.
+            </p>
+        </div>
+
         <ApiView :data="api" />
         <VariablesView :data="variables" />
     </div>

@@ -95,6 +95,7 @@ import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
@@ -320,7 +321,9 @@ export default defineComponent({
             return this.mobileNative && this.tzOffset === 0
         },
         isMobile() {
-            return this.isMobileNative && isMobile.any()
+            const isNative = this.isMobileNative && isMobile.any()
+            // a server doesn't know the device, and renders the dropdown (#4651)
+            return isNative && !this.inline && isLikeServer(this) ? false : isNative
         },
         minDate() {
             if (!this.minDatetime) {
@@ -590,7 +593,11 @@ export default defineComponent({
             ;(this.$refs.datepicker as BDatepickerInstance).toggle()
         },
     },
+    beforeMount() {
+        startTakeover(this)
+    },
     mounted() {
+        endTakeover(this)
         if (!this.isMobile || this.inline) {
             // $refs attached, it's time to refresh datepicker (input)
             if (this.newValue) {
