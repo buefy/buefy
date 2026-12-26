@@ -13,8 +13,11 @@
                 @blur="onBlur"
                 @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
+                    <option v-if="marksPlaceholder" :value="null" disabled hidden selected>
+                        {{ placeholder }}
+                    </option>
                     <option
-                        v-if="computedValue == null"
+                        v-else-if="computedValue == null"
                         :value="null"
                         disabled
                         hidden
@@ -37,6 +40,8 @@ import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { markSelected } from '../../utils/selectedOption'
+import { isSSR } from '../../utils/ssr'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ModelValue = any
@@ -92,6 +97,13 @@ export default defineComponent({
                 !this.isValid && this.checkHtml5Validity()
             },
         },
+        /**
+         * Only on a server: in the browser, `v-model` selects the placeholder. A `selected` there
+         * would stay with `multiple` and `null`, so that `required` accepts the placeholder.
+         */
+        marksPlaceholder(): boolean {
+            return isSSR && !this.multiple && this.computedValue == null
+        },
         spanClasses() {
             return [
                 this.size,
@@ -127,6 +139,17 @@ export default defineComponent({
         clearPlaceholderValue({ el }: VNode) {
             ;(el as HTMLOptionElement).value = ''
         },
+    },
+    created() {
+        const options = this.$slots.default
+        if (!isSSR || !options) return
+        // A server would send no selected option, and the page would show the first one until it is
+        // hydrated (#4719). Not in the template, because the HTML and the options that `v-model`
+        // finds have to stay the same in the browser.
+        this.$.slots = {
+            ...this.$.slots,
+            default: () => markSelected(options(), this.computedValue, this.multiple) as VNode[],
+        }
     },
 })
 </script>

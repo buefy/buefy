@@ -123,6 +123,23 @@ describe('node', () => {
         assert.match(await renderToString(app), /<button class="button is-primary".*Save/)
     })
 
+    // not a unit test, because newer Vue versions compile the source differently for a server
+    it('marks the selected options of BSelect, but not the placeholder with `multiple`', async () => {
+        const { default: Buefy } = await import('buefy')
+        const selected = async (attributes, value) => {
+            const template = `<b-select v-model="value" placeholder="Choose" ${attributes}>
+                <option value="a">A</option><option value="b">B</option>
+            </b-select>`
+            const app = createSSRApp({ template, data: () => ({ value }) }).use(Buefy)
+            const { document } = new JSDOM(await renderToString(app)).window
+            return Array.from(document.querySelectorAll('[selected]'), (el) => el.textContent)
+        }
+        assert.deepEqual(await selected('', 'b'), ['B'])
+        assert.deepEqual(await selected('', null), ['Choose'])
+        assert.deepEqual(await selected('multiple', ['a', 'b']), ['A', 'B'])
+        assert.deepEqual(await selected('multiple', null), [])
+    })
+
     it('requires the plugin and named exports', () => {
         const buefy = require('buefy')
         assert.equal(typeof buefy.default.install, 'function')
