@@ -20,6 +20,7 @@ import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { HTMLElement } from '../../utils/ssr'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const Loading = defineComponent({
@@ -95,14 +96,23 @@ const Loading = defineComponent({
                 }, 150)
             }
         },
-        /*
-         * Keypress event that is bound to the document.
+        /**
+         * Bound to the document, so every open overlay gets each key press. Only the one that was
+         * opened last closes with Escape (#4645).
          */
-        keyPress({ key }: KeyboardEvent) {
-            if (key === 'Escape' || key === 'Esc') this.cancel()
+        keyPress(event: KeyboardEvent) {
+            const { key } = event
+            if (key !== 'Escape' && key !== 'Esc') return
+            if (isEscapeTarget(this, event)) this.cancel()
         },
     },
     created() {
+        trackOverlay(
+            this,
+            () => this.isActive,
+            // one in a container leaves the rest of the page usable, so it doesn't hold up Escape
+            () => this.canCancel || this.displayInFullPage,
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }

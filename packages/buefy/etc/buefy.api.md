@@ -3963,7 +3963,7 @@ acquireScrollLock(): void;
 releaseScrollLock(): void;
 cancel(method: ModalCancellableOption): void;
 close(): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 afterEnter(): void;
 beforeLeave(): void;
 afterLeave(): void;
@@ -5142,7 +5142,7 @@ displayInFullPage: boolean;
 }, {}, {
 cancel(): void;
 close(...args: any[]): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 close: () => true;
 'update:is-full-page': (_flag: boolean) => true;
@@ -5528,7 +5528,7 @@ acquireScrollLock(): void;
 releaseScrollLock(): void;
 cancel(method: ModalCancellableOption): void;
 close(): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 afterEnter(): void;
 beforeLeave(): void;
 afterLeave(): void;
@@ -7459,7 +7459,7 @@ isStatic(): boolean;
 isFixed(): boolean;
 isAbsolute(): boolean;
 }, {
-keyPress(input: {
+keyPress(event: {
 key?: KeyboardEvent["key"];
 }): void;
 cancel(method: CancelMethod, ...args: any[]): void;
@@ -12587,7 +12587,7 @@ acquireScrollLock(): void;
 releaseScrollLock(): void;
 cancel(method: ModalCancellableOption): void;
 close(): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 afterEnter(): void;
 beforeLeave(): void;
 afterLeave(): void;
@@ -13188,7 +13188,7 @@ displayInFullPage: boolean;
 }, {}, {
 cancel(): void;
 close(...args: any[]): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 close: () => true;
 'update:is-full-page': (_flag: boolean) => true;
@@ -13377,7 +13377,7 @@ acquireScrollLock(): void;
 releaseScrollLock(): void;
 cancel(method: ModalCancellableOption): void;
 close(): void;
-keyPress(input: KeyboardEvent): void;
+keyPress(event: KeyboardEvent): void;
 afterEnter(): void;
 beforeLeave(): void;
 afterLeave(): void;
