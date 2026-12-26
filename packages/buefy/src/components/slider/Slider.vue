@@ -58,6 +58,7 @@ import BSliderTick from './SliderTick.vue'
 import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat } from './types'
 import config from '../../utils/config'
+import FieldControlMixin from '../../utils/FieldControlMixin'
 import { bound } from '../../utils/helpers'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
@@ -68,6 +69,7 @@ export default defineComponent({
         BSliderThumb,
         BSliderTick,
     },
+    mixins: [FieldControlMixin],
     props: {
         modelValue: {
             type: [Number, Array<number>],

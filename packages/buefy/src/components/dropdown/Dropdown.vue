@@ -84,6 +84,8 @@ export default defineComponent({
     provide() {
         return {
             [DROPDOWN_INJECTION_KEY]: this,
+            // the label of a field around it isn't for the controls inside
+            BLabelScope: this as unknown,
         }
     },
     props: {
