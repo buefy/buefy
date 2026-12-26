@@ -10,6 +10,7 @@ import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
+import { assertBrowser } from '../../utils/ssr'
 
 export type NotificationOpenParams = Omit<NotificationNoticeProps, 'message'> &
     Omit<NotificationProps, 'duration' | 'message' | 'modelValue' | 'position' | 'type'> & {
@@ -38,6 +39,7 @@ class NotificationProgrammatic {
     }
 
     open(params: NotificationOpenParams | string) {
+        assertBrowser('notification.open()')
         if (typeof params === 'string') {
             params = {
                 message: params,

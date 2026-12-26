@@ -15,8 +15,15 @@
         </Example>
 
         <Example :component="ExCompositionApi" :code="ExCompositionApiCode" title="Composition API">
-            When using the Composition API, you can access the current Dialog instance with
-            <code>useDialog()</code>:
+            <p>
+                When using the Composition API, you can access the current Dialog instance with
+                <code>useDialog()</code>.
+            </p>
+            <p>
+                Call <code>alert()</code>, <code>confirm()</code> and <code>prompt()</code> in the
+                browser, for example in <code>onMounted()</code> or in an event handler, because
+                they fail with an error on a server.
+            </p>
         </Example>
 
         <VNodesExample call="dialog.confirm" />

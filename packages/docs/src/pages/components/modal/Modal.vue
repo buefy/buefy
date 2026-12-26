@@ -19,8 +19,14 @@
         </Example>
 
         <Example :component="ExCompositionApi" :code="ExCompositionApiCode" title="Composition API">
-            When using the Composition API, you can access the current Model instance with
-            <code>useModal()</code>:
+            <p>
+                When using the Composition API, you can access the current Modal instance with
+                <code>useModal()</code>.
+            </p>
+            <p>
+                Call <code>open()</code> in the browser, for example in <code>onMounted()</code> or
+                in an event handler, because it throws an error on a server.
+            </p>
         </Example>
 
         <VNodesExample call="modal.open" option="content" box />

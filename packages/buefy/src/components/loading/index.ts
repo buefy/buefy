@@ -7,6 +7,7 @@ import type { LoadingProps } from './Loading.vue'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
+import { assertBrowser } from '../../utils/ssr'
 
 export type LoadingOpenParams = Omit<LoadingProps, 'programmatic'>
 
@@ -32,6 +33,7 @@ class LoadingProgrammatic {
     }
 
     open(params: LoadingOpenParams) {
+        assertBrowser('loading.open()')
         const propsData = params
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
