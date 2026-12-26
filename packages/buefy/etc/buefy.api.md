@@ -8000,7 +8000,7 @@ ariaNextLabel: StringConstructor;
 ariaPreviousLabel: StringConstructor;
 }>>, {
 rounded: boolean;
-labelPosition: "left" | "bottom" | "right";
+labelPosition: "bottom" | "left" | "right";
 iconPrev: string;
 iconNext: string;
 hasNavigation: boolean;

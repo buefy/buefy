@@ -73,6 +73,7 @@ export { Button as BButton }
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |
 | `getTargetInside.ts`                               | Tell clicks inside from outside, also in custom elements (#4686)           |
+| `menuPosition.ts`                                  | Side and place of the menus of Dropdown and Autocomplete (#4707)           |
 
 ## SCSS conventions
 

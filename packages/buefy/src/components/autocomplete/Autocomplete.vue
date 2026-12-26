@@ -28,6 +28,7 @@
 
         <transition name="fade">
             <div
+                @vue:updated="isActive && calcDropdownInViewportVertical()"
                 class="dropdown dropdown-menu"
                 :class="{ 'is-opened-top': isOpenedTop && !appendToBody }"
                 :style="style"
@@ -88,7 +89,7 @@
 
 <script lang="ts">
 import { defineComponent, toRaw } from 'vue'
-import type { PropType } from 'vue'
+import type { ComponentPublicInstance, PropType } from 'vue'
 
 import { getTargetInside } from '../../utils/getTargetInside'
 import {
@@ -97,6 +98,7 @@ import {
     createAbsoluteElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { getBodyPosition, opensUpward } from '../../utils/menuPosition'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -114,6 +116,18 @@ interface DataItem {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: any[]
 }
+
+/** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
+const getTrigger = ({
+    $parent,
+    $refs,
+}: Pick<ComponentPublicInstance, '$parent' | '$refs'>): Element =>
+    ($parent?.$data as TaginputData | undefined)?._isTaginput
+        ? $parent!.$el
+        : ($refs.input as BInputComponent).$el
+
+/** Open lists that stay on their side until they close (#4707). Not in `data()`, which is public. */
+const listsWithSide = new WeakSet<Element>()
 
 export default defineComponent({
     name: 'BAutocomplete',
@@ -195,7 +209,7 @@ export default defineComponent({
             newValue: this.modelValue,
             newAutocomplete: this.autocomplete || 'off',
             ariaAutocomplete: this.keepFirst ? 'both' : 'list',
-            isListInViewportVertically: true,
+            isListInViewportVertically: true, // false opens the list upward
             hasFocus: false,
             style: {},
             _isAutocomplete: true,
@@ -330,19 +344,18 @@ export default defineComponent({
     },
     watch: {
         /*
-         * When dropdown is toggled, check the visibility to know when
-         * to open upwards.
+         * A list that opens needs its place for every `dropdownPosition`: while it was hidden it
+         * had no size, and the input may have been hidden too (#4707).
          */
         isActive(active) {
-            if (this.dropdownPosition === 'auto') {
-                if (active) {
+            if (active) {
+                listsWithSide.delete(this.$refs.dropdown as Element)
+                this.calcDropdownInViewportVertical()
+            } else if (this.dropdownPosition === 'auto') {
+                // a closed list needs no side, but components that extend this one may use the call
+                this.timeOutID = setTimeout(() => {
                     this.calcDropdownInViewportVertical()
-                } else {
-                    // Timeout to wait for the animation to finish before recalculating
-                    this.timeOutID = setTimeout(() => {
-                        this.calcDropdownInViewportVertical()
-                    }, 100)
-                }
+                }, 100)
             }
 
             this.$nextTick(() => {
@@ -430,8 +443,8 @@ export default defineComponent({
          */
         appendToBody(newValue, oldValue) {
             if (newValue && !oldValue) {
-                // Changing from false to true - need to create _bodyEl if dropdown is active
-                if (this.isActive && this.$refs.dropdown && !this.$data._bodyEl) {
+                // also while closed, because opening only places the list (#4707)
+                if (this.$refs.dropdown && !this.$data._bodyEl) {
                     this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdown as Element)
                     this.updateAppendToBody()
                 }
@@ -668,8 +681,15 @@ export default defineComponent({
         },
 
         /*
-         * Calculate if the dropdown is vertically visible when activated,
-         * otherwise it is openened upwards.
+         * Choose the side of a list that opened, and move a list in the body to its place.
+         *
+         * The side stays the same until the list closes, or the list would jump while the user
+         * types or scrolls. It is only final once there are items: they often load after the list
+         * opened, and are higher than an "empty" slot (#4707).
+         *
+         * The list calls this after each of its updates, because other items change its height, and
+         * a list above the input has to move with that. An `updated()` hook of the component would
+         * miss items added to the same array: only the transition renders again then.
          */
         async calcDropdownInViewportVertical() {
             await this.$nextTick()
@@ -682,9 +702,15 @@ export default defineComponent({
             // Only `typeof` can guard an undeclared global.
             if (typeof window === 'undefined') return
 
-            const rect = (this.$refs.dropdown as Element).getBoundingClientRect()
-
-            this.isListInViewportVertically = rect.top >= 0 && rect.bottom <= window.innerHeight
+            const dropdown = this.$refs.dropdown as HTMLElement
+            if (this.isActive && this.dropdownPosition === 'auto' && !listsWithSide.has(dropdown)) {
+                const trigger = getTrigger(this)
+                this.isListInViewportVertically = !opensUpward(trigger, dropdown.offsetHeight)
+                // a list in the body gets its width below, which can change its height
+                const hasWidth =
+                    !this.appendToBody || dropdown.style.width === `${trigger.clientWidth}px`
+                if (!this.isEmpty && hasWidth) listsWithSide.add(dropdown)
+            }
             if (this.appendToBody) {
                 this.updateAppendToBody()
             }
@@ -822,9 +848,7 @@ export default defineComponent({
         },
         updateAppendToBody() {
             const dropdownMenu = this.$refs.dropdown as Element
-            const trigger = (this.$parent!.$data as TaginputData)._isTaginput
-                ? this.$parent!.$el
-                : (this.$refs.input as BInputComponent).$el
+            const trigger = getTrigger(this)
             if (dropdownMenu && trigger) {
                 // Ensure _bodyEl exists before trying to update it
                 if (!this.$data._bodyEl) {
@@ -838,22 +862,13 @@ export default defineComponent({
                 if (this.expanded) {
                     root.classList.add('is-expanded')
                 }
-                const rect = trigger.getBoundingClientRect()
-                let top = rect.top + window.scrollY
-                const left = rect.left + window.scrollX
-                if (!this.isOpenedTop) {
-                    top += trigger.clientHeight
-                } else {
-                    top -= dropdownMenu.clientHeight
-                }
-                this.style = {
-                    position: 'absolute',
-                    top: `${top}px`,
-                    left: `${left}px`,
+                const style = {
+                    ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,
                     maxWidth: `${trigger.clientWidth}px`,
-                    zIndex: '99',
                 }
+                // every update of the list leads here, so an equal style must not cause another one
+                if (JSON.stringify(style) !== JSON.stringify(this.style)) this.style = style
             }
         },
     },
