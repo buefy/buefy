@@ -1,0 +1,66 @@
+import { userEvent } from 'vitest/browser'
+import { expect, it } from 'vitest'
+
+import { mount } from './mount'
+
+const isVisible = (selector: string) =>
+    (document.querySelector(selector)?.getBoundingClientRect().height ?? 0) > 0
+const click = async (selector: string) => {
+    await userEvent.click(document.querySelector(selector)!)
+    // longer than the transition of a menu
+    await new Promise((resolve) => setTimeout(resolve, 300))
+}
+const outer = (content: string, attributes = '') => `
+    <b-dropdown ${attributes}>
+        <template #trigger><button class="outer">Outer</button></template>
+        <b-dropdown-item custom>${content}</b-dropdown-item>
+    </b-dropdown>
+    <p style="margin-top: 400px">Outside</p>`
+
+it.each([
+    ['', ''],
+    ['', 'append-to-body'],
+    ['append-to-body', ''],
+    ['append-to-body', 'append-to-body'],
+])(
+    'keeps a dropdown open with a click in the menu of one inside: "%s", "%s"',
+    async (outerAttribute, innerAttribute) => {
+        const inner = `
+            <b-dropdown ${innerAttribute}>
+                <template #trigger><button class="inner">Inner</button></template>
+                <b-dropdown-item class="item">Item</b-dropdown-item>
+            </b-dropdown>`
+        mount(outer(inner, outerAttribute))
+        await click('.outer')
+        await click('.inner')
+        expect(isVisible('.item')).toBe(true)
+        await click('.item')
+        expect(isVisible('.item')).toBe(false)
+        expect(isVisible('.inner')).toBe(true)
+        await click('p')
+        expect(isVisible('.inner')).toBe(false)
+    },
+)
+
+it.each(['', 'append-to-body'])(
+    'keeps a dropdown open when an autocomplete inside selects an item: "%s"',
+    async (attribute) => {
+        const inner = `<b-autocomplete ${attribute} open-on-focus :data="['Angular', 'Vue']" />`
+        mount(outer(inner))
+        await click('.outer')
+        await click('input')
+        await click('.autocomplete a.dropdown-item')
+        expect(document.querySelector('input')!.value).toBe('Angular')
+        expect(isVisible('input')).toBe(true)
+    },
+)
+
+it('keeps a dropdown open when a date picker inside selects a day', async () => {
+    const inner = `<b-datepicker append-to-body :focused-date="new Date(2026, 0, 1)" />`
+    mount(outer(inner))
+    await click('.outer')
+    await click('input')
+    await click('.datepicker-cell.is-selectable')
+    expect(document.querySelector('input')!.value).not.toBe('')
+    expect(isVisible('input')).toBe(true)
+})

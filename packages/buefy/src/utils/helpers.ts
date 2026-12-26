@@ -1,6 +1,8 @@
 import { Comment, Fragment, Static, Text } from 'vue'
 import type { App, ComponentPublicInstance, VNode } from 'vue'
 
+import { setOrigin } from './getTargetInside'
+
 // `copyAppContext()` has to read this property, which `app.use(i18n)` of vue-i18n sets
 declare module '@vue/runtime-core' {
     interface App {
@@ -251,6 +253,7 @@ export function createAbsoluteElement(el: Element): HTMLElement {
     root.style.width = '100%'
     // the content is positioned, so an empty line would only block the page below (#3113)
     root.style.height = '0px'
+    if (el.parentNode) setOrigin(root, el.parentNode)
     const wrapper = document.createElement('div')
     root.appendChild(wrapper)
     wrapper.appendChild(el)

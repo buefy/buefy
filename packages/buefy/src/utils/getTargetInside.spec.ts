@@ -6,6 +6,7 @@ import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
 import BTooltip from '@components/tooltip/Tooltip.vue'
 import { getTargetInside } from './getTargetInside'
+import { createAbsoluteElement } from './helpers'
 
 const click = (element: Element) =>
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }))
@@ -54,6 +55,33 @@ describe('getTargetInside', () => {
             const b = root.querySelector('b')!
             expect(clicked(b, [root.querySelector('div')])).toBe(mode === 'open' ? b : undefined)
         }
+    })
+
+    it('goes back from an element in the body to where it was', () => {
+        const find = add('<div id="a"><p><i><b></b></i></p></div><div id="c"></div>')
+        const [i, b, p, c] = [find('i'), find('b'), find('p'), find('#c')]
+        createAbsoluteElement(b)
+        createAbsoluteElement(i)
+        // the outer one is in the body too
+        expect(clicked(b, [i])).toBe(i)
+        expect(clicked(b, [find('#a')])).toBe(p)
+        expect(clicked(b, [c])).toBeUndefined()
+    })
+
+    it('goes back into a shadow root and out of it', () => {
+        const find = add('<div><p></p></div>')
+        const root = find('p').attachShadow({ mode: 'open' })
+        root.innerHTML = '<b></b>'
+        const b = root.querySelector('b')!
+        createAbsoluteElement(b)
+        expect(clicked(b, [find('div')])).toBe(find('p'))
+    })
+
+    it('does not run in a circle', () => {
+        const find = add('<div><b></b></div><p></p>')
+        const root = createAbsoluteElement(find('b'))
+        root.appendChild(find('div'))
+        expect(clicked(find('b'), [find('p')])).toBeUndefined()
     })
 
     it('uses the target of an event without a path', () => {
