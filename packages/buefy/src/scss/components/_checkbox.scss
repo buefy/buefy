@@ -34,16 +34,17 @@ $checkbox-no-palette-colors: ("white", "black", "light", "dark");
 
     &.checkbox input[type="checkbox"] + .check {
         @each $name, $pair in $checkbox-colors {
+            $suffix: "-100";
+            @if list.index($checkbox-no-palette-colors, $name) {
+                $suffix: "-invert";
+            }
+
             &.#{iv.$class-prefix}is-#{$name} {
                 @include cv.register-vars(
                     (
                         "checkbox-active-background-color": #{cv.getVar($name)},
                         "checkbox-border-color": #{cv.getVar($name)},
-                        "checkbox-checkmark-color": #{if(
-                                list.index($checkbox-no-palette-colors, $name),
-                                cv.getVar($name, "", "-invert"),
-                                cv.getVar($name, "", "-100")
-                            )},
+                        "checkbox-checkmark-color": #{cv.getVar($name, "", $suffix)},
                     )
                 );
             }
