@@ -180,7 +180,7 @@ export default [
             {
                 name: '<code>close</code>',
                 description:
-                    'Triggers when user closed/canceled or called programmatically from the injected component',
+                    'Triggers when user closed/canceled or called programmatically from the injected component. The focus then returns to the element that had it before the modal opened, unless you move it somewhere else here or later.',
                 parameters: '—',
             },
             {

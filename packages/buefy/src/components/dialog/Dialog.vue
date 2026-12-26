@@ -97,6 +97,7 @@ import BButton from '../button/Button.vue'
 import { currentConfig } from '../../utils/appConfig'
 import { findStatusColor, removeElement } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
+import { getInitialFocus, setInitialFocus } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -290,6 +291,14 @@ const Dialog = defineComponent({
             this.isLoading = false
         },
     },
+    created() {
+        setInitialFocus(this, () => {
+            const { input, cancelButton, confirmButton } = this.$refs
+            if (this.hasInput) return input as HTMLInputElement
+            const isCancel = this.focusOn === 'cancel' && this.showCancel
+            return ((isCancel ? cancelButton : confirmButton) as BButtonInstance | undefined)?.$el
+        })
+    },
     beforeMount() {
         // Insert the Dialog component in the element container
         if (typeof window !== 'undefined') {
@@ -307,14 +316,7 @@ const Dialog = defineComponent({
         this.$nextTick(() => {
             // already closed (e.g. close() right after open()): the buttons are gone (#4416)
             if (!this.isActive || isUnmounting(this)) return
-            // Handle which element receives focus
-            if (this.hasInput) {
-                ;(this.$refs.input as HTMLInputElement).focus()
-            } else if (this.focusOn === 'cancel' && this.showCancel) {
-                ;(this.$refs.cancelButton as BButtonInstance).$el.focus()
-            } else {
-                ;(this.$refs.confirmButton as BButtonInstance).$el.focus()
-            }
+            getInitialFocus(this)?.focus()
         })
     },
     activated() {

@@ -61,6 +61,7 @@ import {
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { setMenuTrigger } from '../../utils/menuTriggers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
@@ -623,6 +624,15 @@ export default defineComponent({
         },
     },
     mounted() {
+        setMenuTrigger(this.$refs.dropdownMenu as Element, {
+            isOpen: () => this.isOpen || this.inline,
+            getTrigger: () => (this.$refs.trigger as Element | null) ?? undefined,
+            // The focus can open the menu. And what a right click opens can be a menu for a large
+            // part of the page.
+            returnsFocus: () =>
+                this.triggers.indexOf('focus') < 0 &&
+                this.triggers.some((trigger) => trigger !== 'contextmenu'),
+        })
         if (this.isInBody) this.moveToBody()
     },
     created() {

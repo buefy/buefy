@@ -29,6 +29,7 @@ import { currentConfig } from '../../utils/appConfig'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { returnFocusOnClose } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -287,6 +288,7 @@ export default defineComponent({
             // modals are drawn above sidebars
             () => this.isFixed && this.cancelOptions.indexOf('escape') >= 0,
         )
+        returnFocusOnClose(this, () => this.isOpen, { coversPage: () => this.overlay })
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
             document.addEventListener('click', this.clickedOutside)

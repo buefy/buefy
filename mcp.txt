@@ -758,7 +758,7 @@ Dialogs inform users about a specific task and may contain critical information 
 |---|---|---|
 | confirm | `value: String, dialog: VueInstance` | Triggers when the confirm button is clicked |
 | cancel | `method: String` | Triggers when the dialog is canceled |
-| close | — | Triggers when the dialog is closed |
+| close | — | Triggers when the dialog is closed. The focus then returns to the element that had it before the dialog opened, unless you move it somewhere else here or later. |
 | update:modelValue | `active: Boolean` | Triggers when the dialog visibility changes (v-model event) |
 | after-enter | — | Triggers after the dialog enter transition completes |
 | after-leave | — | Triggers after the dialog leave transition completes |
@@ -1127,7 +1127,7 @@ Classic modal overlay to include any content you may need
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| close | — | Triggers when user closed/canceled or called programmatically from the injected component |
+| close | — | Triggers when user closed/canceled or called programmatically from the injected component. The focus then returns to the element that had it before the modal opened, unless you move it somewhere else here or later. |
 | after-enter | — | Triggers when the modal transition `after-enter` hook is called. |
 | after-leave | — | Triggers when the modal transition `after-leave` hook is called. |
 | update:modelValue | `value: Boolean` | Triggers when the modal visibility changes |
@@ -1624,7 +1624,7 @@ A sidebar to use as left/right overlay or static
 | Event | Parameters | Description |
 |---|---|---|
 | update:modelValue | `value: Boolean` | Triggers when sidebar is opened/closed |
-| close | — | Triggers when user closed/canceled |
+| close | — | Triggers when user closed/canceled. If the focus is in the sidebar, it then returns to the element that had it before the sidebar opened, unless you move it somewhere else here or later. With `overlay`, it also returns after a click on the overlay. |
 
 #### Slots
 | Slot | Props | Description |

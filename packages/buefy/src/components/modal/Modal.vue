@@ -53,6 +53,7 @@ import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { returnFocusOnClose } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -323,6 +324,10 @@ const Modal = defineComponent({
                 this.cancelOptions.indexOf('escape') >= 0 ||
                 !!this.$el.parentElement?.closest('.modal, .b-sidebar'),
         )
+        returnFocusOnClose(this, () => this.isActive, {
+            coversPage: () => !this.isInContainer,
+            keepsFocus: () => !this.isInContainer && this.trapFocus,
+        })
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }

@@ -281,7 +281,8 @@ export default [
             },
             {
                 name: '<code>close</code>',
-                description: 'Triggers when the dialog is closed',
+                description:
+                    'Triggers when the dialog is closed. The focus then returns to the element that had it before the dialog opened, unless you move it somewhere else here or later.',
                 parameters: '—',
             },
             {

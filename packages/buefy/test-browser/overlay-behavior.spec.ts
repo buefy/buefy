@@ -89,14 +89,14 @@ describe('Modal', () => {
         expect(find('.modal-close')).toBeNull()
     })
 
-    it('takes the focus, and does not return it to the button', async () => {
+    it('takes the focus, and returns it to the button', async () => {
         mountModal()
         await button('Open').click()
         await expect.poll(() => document.activeElement).toBe(find('.modal'))
         await opened('.modal')
         await press('Escape')
         await closed('.modal')
-        await expectFocusOnPage()
+        await expect.element(button('Open')).toHaveFocus()
     })
 
     it('leaves the focus alone if it is open from the start, or with auto-focus off', async () => {
@@ -154,7 +154,7 @@ describe('Modal', () => {
         expect(document.activeElement).toBe(find('.modal'))
         await press('Escape')
         await expect.poll(() => find('.modal')).toBeNull()
-        await expectFocusOnPage()
+        await expect.element(button('Open')).toHaveFocus()
         expect(canceled).toEqual(['escape'])
 
         await button('Open').click()
@@ -226,12 +226,12 @@ describe('Dialog', () => {
         await removed()
     })
 
-    it('focuses the confirm button, and does not return the focus', async () => {
+    it('focuses the confirm button, and returns the focus', async () => {
         await openDialog()
         await expect.element(button('OK')).toHaveFocus()
         await press('Escape')
         await removed()
-        await expectFocusOnPage()
+        await expect.element(button('Open')).toHaveFocus()
     })
 
     it('can focus the cancel button', async () => {
@@ -312,7 +312,7 @@ describe('Sidebar', () => {
         expect(state.canceled).toEqual([])
     })
 
-    it('does not take, keep or return the focus', async () => {
+    it('does not take or keep the focus, but returns it', async () => {
         const state = mount(template, { open: false, props: { overlay: true }, canceled: [] })
         const trigger = button('Open')
         ;(trigger.element() as HTMLElement).focus()
@@ -328,7 +328,7 @@ describe('Sidebar', () => {
         await userEvent.tab()
         await press('Escape')
         await closed('.sidebar-content')
-        await expectFocusOnPage()
+        await expect.element(trigger).toHaveFocus()
     })
 })
 
@@ -629,7 +629,7 @@ describe('two overlays', () => {
         expect(state).toEqual({ first: false, second: true })
     })
 
-    it('opens a modal from code in a modal, and does not return the focus to the first', async () => {
+    it('opens a modal from code in a modal, and returns the focus to the first', async () => {
         const state = mount(
             `<b-modal v-model="open" custom-class="is-first">
                 <button @click="$buefy.modal.open({ content: 'Above', customClass: 'is-second' })">More</button>
@@ -641,7 +641,7 @@ describe('two overlays', () => {
         expect(document.activeElement).toBe(find('.is-second'))
         await clickBackground('.is-second .modal-background')
         await expect.poll(() => find('.is-second')).toBeNull()
-        await expectFocusOnPage()
+        await expect.element(button('More')).toHaveFocus()
         expect(state.open).toBe(true)
         expect(isClipped()).toBe(true)
     })

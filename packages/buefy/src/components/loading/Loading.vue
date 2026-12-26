@@ -21,6 +21,7 @@ import type { ExtractComponentProps } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { HTMLElement } from '../../utils/ssr'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { delayFocusReturn } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const Loading = defineComponent({
@@ -113,6 +114,7 @@ const Loading = defineComponent({
             // one in a container leaves the rest of the page usable, so it doesn't hold up Escape
             () => this.canCancel || this.displayInFullPage,
         )
+        delayFocusReturn(this, () => this.isActive && this.displayInFullPage)
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }

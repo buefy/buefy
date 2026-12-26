@@ -1,0 +1,790 @@
+import { page, userEvent } from 'vitest/browser'
+import { describe, expect, it } from 'vitest'
+import { markRaw, nextTick, ref, type ComponentCustomProperties } from 'vue'
+
+import { mount } from './mount'
+import './short-animations.css'
+
+const find = (selector: string) => document.querySelector<HTMLElement>(selector)
+const button = (name: string) => page.getByRole('button', { name, exact: true })
+const press = (key: string) => userEvent.keyboard(`{${key}}`)
+
+const opened = async (selector: string) => {
+    await expect.poll(() => find(selector)?.checkVisibility()).toBe(true)
+    await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
+}
+const closed = async (selector: string) => {
+    await expect.poll(() => find(selector)?.checkVisibility() ?? false).toBe(false)
+    await expect.poll(() => find('[class*="-leave-active"]')).toBeNull()
+}
+const expectFocusOnPage = () => expect.poll(() => document.activeElement).toBe(document.body)
+
+describe('the focus after an overlay closes', () => {
+    it.each([
+        ['destroyed', ''],
+        ['hidden', ':destroy-on-hide="false"'],
+        ['closed without a transition', 'animation=""'],
+    ])('returns if the modal is %s', async (_name, attrs) => {
+        const state = mount(
+            `<button @click="open = true">Open</button>
+            <b-modal v-model="open" ${attrs}><button @click="open = false">Done</button></b-modal>`,
+            { open: false },
+        )
+        for (let i = 0; i < 2; i++) {
+            await button('Open').click()
+            await opened('.modal')
+            await button('Done').click()
+            await closed('.modal')
+            expect(state.open).toBe(false)
+            await expect.element(button('Open')).toHaveFocus()
+        }
+    })
+
+    it.each([
+        ['modal', '.modal', '<b-modal v-if="open" model-value><button>In</button></b-modal>'],
+        ['dialog', '.dialog', '<b-dialog v-if="open" message="Text" />'],
+        [
+            'sidebar',
+            '.sidebar-content',
+            '<b-sidebar v-if="open" model-value><button>In</button></b-sidebar>',
+        ],
+    ])('returns if the app removes an open %s', async (_name, selector, template) => {
+        const state = mount(`<button @click="open = true">Open</button>${template}`, {
+            open: false,
+        })
+        await button('Open').click()
+        await opened(selector)
+        find(`${selector} button`)!.focus()
+        expect(document.activeElement).not.toBe(button('Open').element())
+        state.open = false
+        await closed(selector)
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('returns while the modal is still opening', async () => {
+        const state = mount(
+            `<button @click="open = true">Open</button><b-modal v-model="open">Text</b-modal>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await expect.poll(() => document.activeElement).toBe(find('.modal'))
+        state.open = false
+        await closed('.modal')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it.each([
+        ['in the close handler', (focus: () => void) => focus()],
+        ['after an update', (focus: () => void) => void nextTick(focus)],
+        ['later', (focus: () => void) => void setTimeout(focus, 50)],
+    ])('stays where the app moves it %s', async (_name, when) => {
+        mount(
+            `<button @click="open = true">Open</button><input aria-label="Name">
+            <b-modal v-model="open" @close="onClose">Text</b-modal>`,
+            { open: false, onClose: () => when(() => find('input')!.focus()) },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expect.element(page.getByLabelText('Name')).toHaveFocus()
+    })
+
+    it('stays where the app moves it when a modal from code closes', async () => {
+        mount(
+            `<button @click="$buefy.modal.open({ content: 'Text', onClose })">Open</button>
+            <input aria-label="Name">`,
+            { onClose: () => find('input')!.focus() },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expect.element(page.getByLabelText('Name')).toHaveFocus()
+    })
+
+    it.each([
+        ['removed', { exists: false }],
+        ['disabled', { disabled: true }],
+        ['hidden', { shown: false }],
+    ])('stays on the page if the button is %s', async (_name, change) => {
+        const state = mount(
+            `<button v-if="exists" v-show="shown" :disabled="disabled" @click="open = true">Open</button>
+            <b-modal v-model="open">Text</b-modal>`,
+            { open: false, exists: true, shown: true, disabled: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        Object.assign(state, change)
+        await press('Escape')
+        await closed('.modal')
+        expect(state.open).toBe(false)
+        await expectFocusOnPage()
+    })
+
+    it('returns to a button that is disabled while the modal is open', async () => {
+        mount(
+            `<button :disabled="open" @click="open = true">Open</button>
+            <b-modal v-model="open">Text</b-modal>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('stays on the page if the modal closes while keep-alive hides its page', async () => {
+        const open = ref(false)
+        const state = mount(
+            `<button @click="toggle">Open</button>
+            <keep-alive><component :is="show ? page : 'p'" /></keep-alive>`,
+            {
+                show: true,
+                toggle: () => (open.value = true),
+                page: markRaw({
+                    template: '<div><b-modal v-model="open">Text</b-modal></div>',
+                    setup: () => ({ open }),
+                }),
+            },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        state.show = false
+        await closed('.modal')
+        expect(document.activeElement).toBe(document.body)
+        open.value = false
+        await nextTick()
+        expect(document.activeElement).toBe(document.body)
+    })
+
+    it('returns into a custom element', async () => {
+        const host = document.createElement('div')
+        const inner = document.createElement('button')
+        host.attachShadow({ mode: 'open' }).append(inner)
+        const state = mount(
+            `<div id="place"></div><b-modal v-model="open"><button>In</button></b-modal>`,
+            { open: false },
+        )
+        find('#place')!.append(host)
+        inner.focus()
+        state.open = true
+        await opened('.modal')
+        expect(host.shadowRoot!.activeElement).toBeNull()
+        await press('Escape')
+        await closed('.modal')
+        expect(host.shadowRoot!.activeElement).toBe(inner)
+    })
+
+    it('does not scroll the page', async () => {
+        const state = mount(
+            `<button @click="open = true">Open</button><div style="height: 5000px"></div>
+            <b-modal v-model="open">Text</b-modal>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        window.scrollTo(0, 2000)
+        state.open = false
+        await closed('.modal')
+        await expect.element(button('Open')).toHaveFocus()
+        expect(window.scrollY).toBe(2000)
+    })
+
+    describe('if a field opens it when it gets the focus', () => {
+        const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+        const modal = '<b-modal v-model="open">Text</b-modal>'
+
+        it.each([
+            ['at once, after a click', 'click', undefined, 1],
+            ['after an update, after a click', 'click', () => nextTick(), 1],
+            // these can't be told apart from a button until the modal opens again
+            ['later, after a click', 'click', () => wait(20), 2],
+            ['at once, from code', 'code', undefined, 2],
+            ['later, from code', 'code', () => wait(20), 2],
+        ])('does not open it forever: %s', async (_name, how, delay, times) => {
+            const state = mount(
+                `<button @click="focus">Go</button><input aria-label="Name" @focus="onFocus">${modal}`,
+                {
+                    open: false,
+                    opened: 0,
+                    focus: () => find('input')!.focus(),
+                    onFocus: async () => {
+                        if (delay) await delay()
+                        state.opened++
+                        state.open = true
+                    },
+                },
+            )
+            await (how === 'click' ? page.getByLabelText('Name') : button('Go')).click()
+            for (let i = 0; i < times; i++) {
+                await opened('.modal')
+                await press('Escape')
+                await wait(150) // it can open again
+            }
+            await closed('.modal')
+            expect(state.opened).toBe(times)
+        })
+
+        it('does not open dialogs from code forever', async () => {
+            const state = mount(
+                `<button @click="focus">Go</button>
+                <input @focus="later(() => { opened++; $buefy.dialog.confirm({ message: 'Sure?' }) })">`,
+                {
+                    opened: 0,
+                    focus: () => find('input')!.focus(),
+                    later: (open: () => void) => void setTimeout(open, 20),
+                },
+            )
+            await button('Go').click()
+            await opened('.dialog')
+            for (let i = 0; i < 5 && find('.dialog'); i++) {
+                await press('Escape')
+                await wait(300)
+            }
+            expect(find('.dialog')).toBeNull()
+            expect(state.opened).toBeLessThanOrEqual(3)
+        })
+    })
+
+    it('returns after a message that follows a dialog', async () => {
+        mount(
+            `<button @click="$buefy.dialog.confirm({ message: 'Sure?', onConfirm })">Delete</button>
+            {{ use($buefy) }}`,
+            (() => {
+                let alert: () => void
+                return {
+                    use: (buefy: { dialog: { alert: (text: string) => unknown } }) => {
+                        alert = () => buefy.dialog.alert('Deleted')
+                    },
+                    onConfirm: () => setTimeout(() => alert(), 300),
+                }
+            })(),
+        )
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await expect.element(page.getByText('Deleted')).toBeVisible()
+        await opened('.dialog')
+        await expect.element(button('OK')).toHaveFocus()
+        await press('Enter')
+        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.element(button('Delete')).toHaveFocus()
+    })
+
+    // The tests can't send a real key press in which Ctrl comes up before Enter
+    it.each([
+        ['Enter is up', () => new KeyboardEvent('keyup', { key: 'Enter' })],
+        ['the window loses the focus', () => new Event('blur')],
+    ])('ignores Enter from Ctrl+Enter until %s', async (_name, createEnd) => {
+        mount(`<button @click="open = true">Open</button><b-modal v-model="open">Text</b-modal>`, {
+            open: false,
+        })
+        await button('Open').click()
+        await opened('.modal')
+        await button('close').click()
+        await closed('.modal')
+        await expect.element(button('Open')).toHaveFocus()
+        const isIgnored = () => {
+            const event = new KeyboardEvent('keydown', {
+                key: 'Enter',
+                repeat: true,
+                bubbles: true,
+                cancelable: true,
+            })
+            return !button('Open').element().dispatchEvent(event)
+        }
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control' }))
+        expect(isIgnored()).toBe(true)
+        window.dispatchEvent(new KeyboardEvent('keyup', { key: 'a' }))
+        expect(isIgnored()).toBe(true)
+        window.dispatchEvent(createEnd())
+        expect(isIgnored()).toBe(false)
+    })
+
+    // the browser sends the rest of the key press to the button, which has the focus by then
+    it('does not open a prompt again with the Enter that confirmed it', async () => {
+        const state = mount(
+            `<button @click="opened++; $buefy.dialog.prompt({ onConfirm: (value) => values.push(value) })">Open</button>`,
+            { opened: 0, values: [] as string[] },
+        )
+        await button('Open').click()
+        await opened('.dialog')
+        await userEvent.keyboard('Ada{Enter>3/}')
+        await closed('.dialog')
+        await expect.element(button('Open')).toHaveFocus()
+        expect(state).toEqual({ opened: 1, values: ['Ada'] })
+        // and the next one works again
+        await press('Enter')
+        await opened('.dialog')
+        expect(state.opened).toBe(2)
+        await press('Escape')
+        await closed('.dialog')
+    })
+})
+
+describe('the focus after a sidebar closes', () => {
+    const mountSidebar = async (attrs = '', open = false) => {
+        const state = mount(
+            `<button @click="open = true">Open</button>
+            <b-sidebar v-model="open" ${attrs}><button @click="open = false">Done</button></b-sidebar>
+            <p style="margin: 300px 0 0 600px">Outside <input aria-label="Name"></p>`,
+            { open },
+        )
+        if (!open) await button('Open').click()
+        await opened('.sidebar-content')
+        return state
+    }
+
+    it('returns after a click on its overlay', async () => {
+        await mountSidebar('overlay')
+        ;(button('Done').element() as HTMLElement).focus()
+        await page.getByText('Outside').click({ force: true })
+        await closed('.sidebar-content')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('stays where the user clicks if there is no overlay', async () => {
+        await mountSidebar()
+        ;(button('Done').element() as HTMLElement).focus()
+        await page.getByText('Outside').click({ position: { x: 2, y: 2 } })
+        await closed('.sidebar-content')
+        await expectFocusOnPage()
+
+        await button('Open').click()
+        await opened('.sidebar-content')
+        await page.getByLabelText('Name').click()
+        await closed('.sidebar-content')
+        await expect.element(page.getByLabelText('Name')).toHaveFocus()
+    })
+
+    it('stays in a field on the page if a static sidebar closes', async () => {
+        const state = await mountSidebar('position="static"')
+        await page.getByLabelText('Name').click()
+        state.open = false
+        await closed('.sidebar-content')
+        await expect.element(page.getByLabelText('Name')).toHaveFocus()
+    })
+
+    it('stays on the page if the sidebar was open from the start', async () => {
+        const state = await mountSidebar('position="static"', true)
+        expect(document.activeElement).toBe(document.body)
+        await button('Done').click()
+        await closed('.sidebar-content')
+        expect(state.open).toBe(false)
+        await expectFocusOnPage()
+    })
+})
+
+describe('the focus with two overlays', () => {
+    const mountTwo = async (attrs = '') => {
+        const state = mount(
+            `<button @click="first = true">Open</button>
+            <b-modal v-model="first" custom-class="is-first" ${attrs}>
+                <button :disabled="busy" @click="second = true">More</button>
+            </b-modal>
+            <b-modal v-model="second" custom-class="is-second">Above</b-modal>`,
+            { first: false, second: false, busy: false },
+        )
+        await button('Open').click()
+        await opened('.is-first')
+        await button('More').click()
+        await opened('.is-second')
+        return state
+    }
+
+    it('returns one step at a time', async () => {
+        await mountTwo()
+        await press('Escape')
+        await closed('.is-second')
+        await expect.element(button('More')).toHaveFocus()
+        await press('Escape')
+        await closed('.is-first')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it.each(['', ':destroy-on-hide="false"'])(
+        'returns to the page if the first one closes first: %s',
+        async (attrs) => {
+            const state = await mountTwo(attrs)
+            state.first = false
+            await closed('.is-first')
+            expect(document.activeElement).toBe(find('.is-second'))
+            state.second = false
+            await closed('.is-second')
+            await expect.element(button('Open')).toHaveFocus()
+        },
+    )
+
+    it('returns to the page if both close at once', async () => {
+        const state = await mountTwo()
+        Object.assign(state, { first: false, second: false })
+        await closed('.is-first')
+        await closed('.is-second')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('goes to the second one if the first closes while nothing has the focus', async () => {
+        const state = await mountTwo()
+        find('.is-second')!.blur()
+        expect(document.activeElement).toBe(document.body)
+        state.first = false
+        await closed('.is-first')
+        expect(document.activeElement).toBe(find('.is-second'))
+        await press('Escape')
+        await closed('.is-second')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+
+    it('stays in the first one if its button is disabled', async () => {
+        const state = await mountTwo()
+        state.busy = true
+        await nextTick()
+        state.second = false
+        await closed('.is-second')
+        expect(document.activeElement).toBe(find('.is-first'))
+    })
+
+    it('returns to the page after a dialog that replaces a modal', async () => {
+        mount(
+            `<button @click="open = true">Open</button>
+            <b-modal v-model="open">
+                <button @click="open = false; $buefy.dialog.alert('Saved')">Save</button>
+            </b-modal>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await button('Save').click()
+        await opened('.dialog')
+        await expect.element(button('OK')).toHaveFocus()
+        await button('OK').click()
+        await closed('.dialog')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+})
+
+describe('the focus with two overlays that open at once', () => {
+    it('goes from one dialog to the other', async () => {
+        const state = mount(
+            `<button @click="opened++; $buefy.dialog.alert('A'); $buefy.dialog.alert('B')">Both</button>`,
+            { opened: 0 },
+        )
+        await button('Both').click()
+        await expect.poll(() => document.querySelectorAll('.dialog').length).toBe(2)
+        await opened('.dialog')
+        const second = document.querySelectorAll('.dialog')[1]
+        await expect.poll(() => second.contains(document.activeElement)).toBe(true)
+        await press('Enter')
+        await expect.poll(() => document.querySelectorAll('.dialog').length).toBe(1)
+        // the button that it focuses when it opens
+        await expect.element(button('OK')).toHaveFocus()
+        await press('Enter')
+        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.element(button('Both')).toHaveFocus()
+        expect(state.opened).toBe(1)
+    })
+
+    const mountBoth = async (below: string, selector: string) => {
+        const state = mount(
+            `<button @click="first = second = true">Both</button>${below}
+            <b-modal v-model="second" custom-class="is-second">Above</b-modal>`,
+            { first: false, second: false },
+        )
+        await button('Both').click()
+        await opened(selector)
+        await opened('.is-second')
+        state.second = false
+        await closed('.is-second')
+        return state
+    }
+
+    it('goes from one modal to the other', async () => {
+        const state = await mountBoth(
+            '<b-modal v-model="first" custom-class="is-first">Below</b-modal>',
+            '.is-first',
+        )
+        expect(document.activeElement).toBe(find('.is-first'))
+        state.first = false
+        await closed('.is-first')
+        await expect.element(button('Both')).toHaveFocus()
+    })
+
+    // the user can go behind these
+    it.each([
+        ['a static sidebar', '<b-sidebar v-model="first" position="static">Below</b-sidebar>'],
+        ['a sidebar with an overlay', '<b-sidebar v-model="first" overlay>Below</b-sidebar>'],
+        [
+            'a modal without a trap',
+            '<b-modal v-model="first" :trap-focus="false" custom-class="sidebar-content">Below</b-modal>',
+        ],
+    ])('returns to the page above %s', async (_name, below) => {
+        await mountBoth(below, '.sidebar-content')
+        await expect.element(button('Both')).toHaveFocus()
+    })
+
+    it('returns to the page next to a modal in a container', async () => {
+        mount(
+            `<button @click="$buefy.modal.open({ content: 'Below', container: '#main' })">Below</button>
+            <button @click="open = true">Open</button>
+            <div id="main" style="position: relative; height: 300px"></div>
+            <b-modal v-model="open" custom-class="is-second">Above</b-modal>`,
+            { open: false },
+        )
+        await button('Below').click()
+        await opened('#main .modal')
+        await button('Open').click()
+        await opened('.is-second')
+        await press('Escape')
+        await closed('.is-second')
+        await expect.element(button('Open')).toHaveFocus()
+        await press('Escape')
+        await closed('#main .modal')
+    })
+})
+
+describe('the focus above an open modal', () => {
+    it.each([
+        ['a sidebar', '<b-sidebar v-model="more" overlay>', '</b-sidebar>'],
+        ['a popup of the app', '<teleport to="body"><div v-if="more">', '</div></teleport>'],
+    ])('returns to a button in %s', async (_name, start, end) => {
+        mount(
+            `<button @click="open = true">Open</button>
+            <b-modal v-model="open"><button @click="more = true">More</button></b-modal>
+            ${start}
+                <button id="ask" style="position: relative; z-index: 50"
+                    @click="$buefy.dialog.confirm({ message: 'Sure?' })">Ask</button>
+            ${end}`,
+            { open: false, more: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await button('More').click()
+        await opened('#ask')
+        // a modal can cover it
+        find('#ask')!.focus()
+        await press('Enter')
+        await opened('.dialog')
+        await press('Escape')
+        await expect.poll(() => find('.dialog')).toBeNull()
+        expect(document.activeElement).toBe(find('#ask'))
+    })
+})
+
+describe('the focus after a menu item opened something', () => {
+    const cases = ['', 'append-to-body'].flatMap((attrs) =>
+        (['mouse', 'keyboard'] as const).flatMap((how) =>
+            (['code', 'v-model'] as const).map((kind) => [attrs, how, kind] as const),
+        ),
+    )
+    const click = {
+        code: "$buefy.dialog.confirm({ message: 'Sure?' })",
+        'v-model': 'open = true',
+    }
+
+    it.each(cases)('returns to the trigger: %s %s %s', async (attrs, how, kind) => {
+        const state = mount(
+            `<b-dropdown ${attrs}>
+                <template #trigger><button>Menu</button></template>
+                <b-dropdown-item id="item" @click="opened++; ${click[kind]}">Delete</b-dropdown-item>
+            </b-dropdown>
+            <b-modal v-model="open"><button>In</button></b-modal>`,
+            { open: false, opened: 0 },
+        )
+        await button('Menu').click()
+        await opened('#item')
+        if (how === 'mouse') await userEvent.click(find('#item')!)
+        else {
+            find('#item')!.focus()
+            await press('Enter')
+        }
+        const selector = kind === 'code' ? '.dialog' : '.modal'
+        await opened(selector)
+        await press('Escape')
+        await closed(selector)
+        await expect.element(button('Menu')).toHaveFocus()
+        expect(find('#item')!.checkVisibility()).toBe(false)
+        expect(state.opened).toBe(1)
+    })
+
+    it('returns to the item if the menu is still open', async () => {
+        mount(
+            `<b-dropdown :close-on-click="false" :can-close="false">
+                <template #trigger><button>Menu</button></template>
+                <b-dropdown-item id="item" @click="open = true">Edit</b-dropdown-item>
+            </b-dropdown>
+            <b-modal v-model="open">Text</b-modal>`,
+            { open: false },
+        )
+        await button('Menu').click()
+        await opened('#item')
+        await userEvent.click(find('#item')!)
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        expect(document.activeElement).toBe(find('#item'))
+    })
+
+    it.each(['focus', 'contextmenu'])('stays on the page if %s opens the menu', async (trigger) => {
+        mount(
+            `<b-dropdown :triggers="['${trigger}']">
+                <template #trigger><button>Menu</button></template>
+                <b-dropdown-item id="item" @click="open = true">Edit</b-dropdown-item>
+            </b-dropdown>
+            <b-modal v-model="open">Text</b-modal>`,
+            { open: false },
+        )
+        await button('Menu').click({ button: trigger === 'focus' ? 'left' : 'right' })
+        await opened('#item')
+        await userEvent.click(find('#item')!)
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expectFocusOnPage()
+        expect(find('#item')!.checkVisibility()).toBe(false)
+    })
+
+    it('returns from a dialog to the trigger in a modal, and then to the page', async () => {
+        mount(
+            `<button @click="open = true">Open</button>
+            <b-modal v-model="open">
+                <b-dropdown append-to-body>
+                    <template #trigger><button>Menu</button></template>
+                    <b-dropdown-item id="ask" @click="$buefy.dialog.alert('Hi')">Ask</b-dropdown-item>
+                    <b-dropdown-item id="close" @click="open = false">Close</b-dropdown-item>
+                </b-dropdown>
+            </b-modal>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await button('Menu').click()
+        await opened('#ask')
+        await userEvent.click(find('#ask')!)
+        await opened('.dialog')
+        await press('Enter')
+        await closed('.dialog')
+        await expect.element(button('Menu')).toHaveFocus()
+        await button('Menu').click()
+        await opened('#close')
+        await userEvent.click(find('#close')!)
+        await closed('.modal')
+        await expect.element(button('Open')).toHaveFocus()
+    })
+})
+
+describe('the focus under a loading', () => {
+    const mountDelete = (loading = '', onConfirm = 'busy = true') =>
+        mount(
+            `<button @click="opened++; $buefy.dialog.confirm({ message: 'Sure?', onConfirm: () => { ${onConfirm} } })">
+                Delete
+            </button>
+            <div style="position: relative"><b-loading v-model="busy" ${loading} /></div>`,
+            { busy: false, opened: 0 },
+        )
+
+    it('returns once the loading is gone', async () => {
+        const state = mountDelete()
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await opened('.loading-overlay')
+        await closed('.dialog')
+        await expectFocusOnPage()
+        await press('Enter')
+        expect(state.opened).toBe(1)
+        state.busy = false
+        await closed('.loading-overlay')
+        await expect.element(button('Delete')).toHaveFocus()
+    })
+
+    it('returns after a message that opens before the loading is gone', async () => {
+        const state = mountDelete()
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await opened('.loading-overlay')
+        await closed('.dialog')
+        const message = mount(`<b-modal v-model="open">Deleted</b-modal>`, { open: false })
+        message.open = true
+        await opened('.modal')
+        state.busy = false
+        await closed('.loading-overlay')
+        expect(document.activeElement).toBe(find('.modal'))
+        message.open = false
+        await closed('.modal')
+        await expect.element(button('Delete')).toHaveFocus()
+    })
+
+    it('returns at once if the loading covers only a part of the page', async () => {
+        const state = mountDelete(':is-full-page="false"')
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await closed('.dialog')
+        expect(state.busy).toBe(true)
+        await expect.element(button('Delete')).toHaveFocus()
+    })
+
+    it('returns after a message that opens when the loading closes', async () => {
+        mount(
+            `{{ use($buefy) }}<button @click="ask">Delete</button>`,
+            (() => {
+                let buefy: ComponentCustomProperties['$buefy']
+                const onConfirm = () => {
+                    const loading = buefy.loading.open({})
+                    setTimeout(() => {
+                        loading.close()
+                        buefy.dialog.alert('Deleted')
+                    }, 300)
+                }
+                return {
+                    use: (value: typeof buefy) => {
+                        buefy = value
+                    },
+                    ask: () => buefy.dialog.confirm({ message: 'Sure?', onConfirm }),
+                }
+            })(),
+        )
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await expect.element(page.getByText('Deleted')).toBeVisible()
+        await expect.element(button('OK')).toHaveFocus()
+        await press('Enter')
+        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.element(button('Delete')).toHaveFocus()
+    })
+
+    it('forgets the button if keep-alive hides the page of the loading', async () => {
+        const busy = ref(false)
+        const state = mount(
+            `<button @click="$buefy.dialog.confirm({ message: 'Sure?', onConfirm })">Delete</button>
+            <keep-alive><component :is="show ? page : 'p'" /></keep-alive>
+            <b-modal v-model="open">Later</b-modal>`,
+            {
+                show: true,
+                open: false,
+                onConfirm: () => (busy.value = true),
+                page: markRaw({
+                    template: '<div><b-loading v-model="busy" /></div>',
+                    setup: () => ({ busy }),
+                }),
+            },
+        )
+        await button('Delete').click()
+        await opened('.dialog')
+        await press('Enter')
+        await opened('.loading-overlay')
+        await closed('.dialog')
+        state.show = false
+        await expect.poll(() => find('.loading-overlay')).toBeNull()
+        await expectFocusOnPage()
+        state.open = true
+        await opened('.modal')
+        await press('Escape')
+        await closed('.modal')
+        await expectFocusOnPage()
+    })
+})

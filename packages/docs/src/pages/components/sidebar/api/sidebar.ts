@@ -131,7 +131,8 @@ export default [
             },
             {
                 name: '<code>close</code>',
-                description: 'Triggers when user closed/canceled',
+                description:
+                    'Triggers when user closed/canceled. If the focus is in the sidebar, it then returns to the element that had it before the sidebar opened, unless you move it somewhere else here or later. With <code>overlay</code>, it also returns after a click on the overlay.',
                 parameters: '—',
             },
         ],
