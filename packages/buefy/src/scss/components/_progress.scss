@@ -3,8 +3,8 @@
 @use "bulma/sass/utilities/functions" as functions;
 @use "bulma/sass/elements/progress" as progress;
 
-$progress-value-color: progress.$progress-value-background-color;
-$progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-color);
+$progress-value-color: progress.$progress-value-background-color !default;
+$progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-color) !default;
 
 .#{iv.$class-prefix}progress-wrapper {
     @include cv.register-vars(

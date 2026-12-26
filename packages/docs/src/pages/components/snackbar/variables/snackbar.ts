@@ -2,7 +2,8 @@ export default [
     {
         sass: '<code>$notices-box-shadow</code>',
         css: '<code>--bulma-notices-box-shadow</code>',
-        description: 'The box shadow for notices (snackbar, toast, notification)',
+        description:
+            'The box shadow of snackbars and toasts. Set the CSS variable on <code>.notices</code>',
         default: '<code>0 1px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04)</code>',
     },
     {

@@ -24,13 +24,6 @@ export default [
         default: '<code>$grey</code>',
     },
     {
-        sass: '<code>$switch-shadow</code>',
-        css: '<code>--bulma-switch-shadow</code>',
-        description: 'The shadow of the switch',
-        default: '<code>$input-shadow</code>',
-    },
-    {
-        sass: '<code>$switch-active-background-color</code>',
         css: '<code>--bulma-switch-active-background-color</code>',
         description: 'The background color of the active switch',
         default: '<code>$primary</code>',

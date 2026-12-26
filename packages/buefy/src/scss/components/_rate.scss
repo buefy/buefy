@@ -61,7 +61,7 @@ $rate-text-spaced: 0.35rem !default;
         }
     }
     .icon {
-        color: $rate-color;
+        color: cv.getVar("rate-color");
         line-height: 1;
         pointer-events: none;
         width: inherit;

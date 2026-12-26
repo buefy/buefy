@@ -1,9 +1,8 @@
 export default [
     {
         sass: '<code>$dropdown-mobile-breakpoint</code>',
-        css: '<code>--bulma-dropdown-mobile-breakpoint</code>',
         description: 'The breakpoint below which the dropdown is displayed as a modal',
-        default: '<code>$desktop</code>',
+        default: '<code>$desktop - 1px</code>',
     },
     {
         sass: '<code>$dropdown-background-color</code>',

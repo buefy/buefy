@@ -25,7 +25,6 @@ export default [
     },
     {
         sass: '<code>$sidebar-mobile-breakpoint</code>',
-        css: '<code>--bulma-sidebar-mobile-breakpoint</code>',
         description: 'The breakpoint for mobile sidebar',
         default: '<code>$tablet</code>',
     },

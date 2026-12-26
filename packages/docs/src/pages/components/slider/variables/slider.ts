@@ -12,7 +12,6 @@ export default [
         default: '<code>$grey-lighter</code>',
     },
     {
-        sass: '<code>$slider-fill-background</code>',
         css: '<code>--bulma-slider-fill-background</code>',
         description: 'The background color of the filled slider track',
         default: '<code>$grey-lighter</code>',
