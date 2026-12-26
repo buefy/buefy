@@ -620,6 +620,30 @@ describe('options of an app', () => {
         })
     })
 
+    it.each(['BuefyOptions', 'default'] as const)(
+        'keeps the options of %s if the app replaces its globalProperties',
+        (name) => {
+            const app = createApp({}).use(library[name], { defaultIconPrev: 'a' })
+            install({ defaultIconPrev: 'other' })
+            const { $buefy } = app.config.globalProperties
+            app.config.globalProperties = { ...app.config.globalProperties }
+
+            $buefy.config.setOptions({ defaultIconNext: 'b' })
+            $buefy.config.setOptions({ defaultLocale: 'de' })
+
+            expect($buefy.config.getOptions()).toMatchObject({
+                defaultIconPrev: 'a',
+                defaultIconNext: 'b',
+                defaultLocale: 'de',
+            })
+            // the other plugin finds the same object. The full one provides its other parts again
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+            app.use(name === 'default' ? library.BuefyOptions : library.default)
+            expect(app.config.globalProperties.$buefy.config).toBe($buefy.config)
+        },
+    )
+
     describe('without an app', () => {
         it('uses the options of all apps, as before 3.6', async () => {
             install({ defaultDialogConfirmText: 'First', defaultDialogCancelText: 'First' })
