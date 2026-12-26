@@ -311,8 +311,18 @@ const Modal = defineComponent({
         },
     },
     created() {
-        // also if it can't be canceled: it covers the page, so the overlays below stay open
-        trackOverlay(this, () => this.isActive)
+        trackOverlay(
+            this,
+            () => this.isActive,
+            // Also if it can't be canceled: it covers the page, so the overlays below stay open. One
+            // in a container leaves the rest of the page usable, so it doesn't hold up Escape. But if
+            // the container is in an overlay, closing that would remove this modal and leave the page
+            // locked.
+            () =>
+                !this.isInContainer ||
+                this.cancelOptions.indexOf('escape') >= 0 ||
+                !!this.$el.parentElement?.closest('.modal, .b-sidebar'),
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
         }
