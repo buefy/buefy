@@ -328,6 +328,18 @@ $floating-in-height: 3.25em !default;
             cursor: pointer;
         }
     }
+    // Bulma makes room for icons only in inputs and selects
+    &.has-icons-left .textarea {
+        padding-left: cv.getVar("input-height");
+    }
+    &.has-icons-right .textarea {
+        padding-right: cv.getVar("input-height");
+    }
+    @each $size in small, medium, large {
+        .textarea.is-#{$size} ~ .icon {
+            font-size: cv.getVar("size-#{$size}");
+        }
+    }
     // fix Bulma 0.8.2
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));

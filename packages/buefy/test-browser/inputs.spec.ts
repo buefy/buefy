@@ -43,6 +43,25 @@ it('moves a slider with the keyboard and the mouse', async () => {
     await expect.poll(() => state.value).toBe(75)
 })
 
+it.each(['', 'is-small', 'is-medium', 'is-large'])(
+    'keeps the text of a textarea next to its icons: %s',
+    (size) => {
+        mount(
+            `<b-input type="textarea" size="${size}" icon="email" icon-right="close" model-value="Text" />`,
+        )
+        const textarea = document.querySelector('textarea')!
+        const { left, right } = textarea.getBoundingClientRect()
+        const { borderLeftWidth, paddingLeft, paddingRight } = getComputedStyle(textarea)
+        const border = parseFloat(borderLeftWidth)
+        const start = left + border + parseFloat(paddingLeft)
+        const end = right - border - parseFloat(paddingRight)
+        const icon = (side: string) =>
+            document.querySelector(`.icon.${side}`)!.getBoundingClientRect()
+        expect(start).toBeGreaterThanOrEqual(icon('is-left').right)
+        expect(end).toBeLessThanOrEqual(icon('is-right').left)
+    },
+)
+
 it('toggles a checkbox and a switch with a click on the label', async () => {
     const state = mount(
         `<b-checkbox v-model="state.a">Agree</b-checkbox><b-switch v-model="state.b">Dark</b-switch>`,
