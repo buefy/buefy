@@ -54,6 +54,8 @@ class ToastProgrammatic {
             ...restParams,
         }
         const container = document.createElement('div')
+        // it closes only once, whoever closes it first (#4704)
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -63,6 +65,7 @@ class ToastProgrammatic {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const toast = getComponentFromVNode(this.toastVNode)
                     if (toast) {
                         ;(toast as InstanceType<typeof Toast>).close()
@@ -77,6 +80,8 @@ class ToastProgrammatic {
                         // On Vue 3, $destroy is no longer available.
                         // A toast has to be unmounted manually.
                         onClose: () => {
+                            if (closed) return
+                            closed = true
                             if (typeof propsData.onClose === 'function') {
                                 propsData.onClose()
                             }

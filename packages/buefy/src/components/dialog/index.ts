@@ -42,7 +42,7 @@ function open(propsData: DialogProps, app?: App) {
         onCancel?: (method: ModalCancellableOption) => void,
     ) {
         const container = document.createElement('div')
-        // unmount only once, even if the dialog is closed more than once
+        // close and unmount only once, whoever closes it first (#4704)
         let closed = false
         let unmounted = false
         let fallback: ReturnType<typeof setTimeout> | undefined
@@ -61,6 +61,7 @@ function open(propsData: DialogProps, app?: App) {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const dialog = getComponentFromVNode(this.dialogVNode)
                     if (dialog) {
                         ;(dialog as DialogInstance).close()

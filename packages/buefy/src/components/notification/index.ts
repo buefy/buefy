@@ -55,6 +55,8 @@ class NotificationProgrammatic {
             ...restParams,
         }
         const container = document.createElement('div')
+        // it closes only once, whoever closes it first (#4704)
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -64,6 +66,7 @@ class NotificationProgrammatic {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const notice = getComponentFromVNode(this.noticeVNode)
                     if (notice) {
                         ;(notice as InstanceType<typeof NotificationNotice>).close()
@@ -76,6 +79,8 @@ class NotificationProgrammatic {
                     {
                         ...propsData,
                         onClose: () => {
+                            if (closed) return
+                            closed = true
                             if (propsData.onClose != null) {
                                 propsData.onClose()
                             }
