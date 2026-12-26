@@ -6,6 +6,12 @@ import { configInjectionKey, createConfigComponent } from './ConfigComponent'
 import type { ConfigComponent } from './ConfigComponent'
 
 /**
+ * By app, and not looked up in what the app provides, because an app can take that over from another
+ * one. It would then change the options of the other app.
+ */
+const configs = new WeakMap<App['config'], ConfigComponent>()
+
+/**
  * Sets the options of an app without registering any components, for apps that import only the
  * ones they need: `app.use(BuefyOptions, { defaultIconPack: 'fas' })`.
  *
@@ -19,12 +25,11 @@ export const BuefyOptions = {
     install(app: App, options: BuefyConfigOptions = {}) {
         setAppOptions(app, options)
 
-        const provides = app._context.provides as Record<symbol, ConfigComponent | undefined>
-        const key = configInjectionKey as symbol
-        let config = provides[key]
+        let config = configs.get(app.config)
         // only once, because Vue warns if an app provides something twice
         if (!config) {
             config = createConfigComponent(app)
+            configs.set(app.config, config)
             app.provide(configInjectionKey, config)
         }
         // a plugin of a single component may have made it already

@@ -492,6 +492,22 @@ describe('options of an app', () => {
             expect(warn).not.toHaveBeenCalled()
         })
 
+        // `default` is the full plugin
+        it.each(['BuefyOptions', 'default'] as const)(
+            '%s keeps apart an app that takes over what another one provides',
+            (name) => {
+                const plugin = library[name]
+                const first = create().use(plugin, { defaultLocale: 'de' })
+                const second = create()
+                Object.assign(second._context.provides, first._context.provides)
+                second.use(plugin, { defaultLocale: 'fr' })
+                expect(optionsOf(second).defaultLocale).toBe('fr')
+                second.config.globalProperties.$buefy.config.setOptions({ defaultLocale: 'it' })
+                expect(optionsOf(second).defaultLocale).toBe('it')
+                expect(optionsOf(first).defaultLocale).toBe('de')
+            },
+        )
+
         it('leaves the rest of an existing $buefy alone', () => {
             const app = create()
             const mine = { mine: true } as unknown as typeof app.config.globalProperties.$buefy
