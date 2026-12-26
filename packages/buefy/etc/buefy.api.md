@@ -4089,7 +4089,6 @@ isTouchEnabled: boolean;
 opensUpward: boolean;
 _bodyEl: Element | undefined;
 _isUnmounting: boolean;
-_menuObserver: ResizeObserver | undefined;
 _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;

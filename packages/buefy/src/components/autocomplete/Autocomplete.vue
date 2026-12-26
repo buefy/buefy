@@ -97,7 +97,14 @@ import {
     createAbsoluteElement,
     toCssWidth,
 } from '../../utils/helpers'
-import { getBodyPosition, opensUpward } from '../../utils/menuPosition'
+import {
+    followTrigger,
+    getBodyPosition,
+    opensUpward,
+    placeWithSameWidth,
+    reuseStyle,
+    stopFollowing,
+} from '../../utils/menuPosition'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -125,19 +132,19 @@ const getTrigger = ({
         ? $parent!.$el
         : ($refs.input as BInputComponent).$el
 
-/** Per open list. Not in `data()`, which is public. */
-const listObservers = new WeakMap<Element, ResizeObserver>()
-
-/** What `observeList()` needs of an Autocomplete. */
+/** What `followInput()` needs of an Autocomplete. */
 type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
+    isActive: boolean
     appendToBody: boolean
     isListInViewportVertically: boolean
     style: CSSProperties
+    calcDropdownInViewportVertical: () => void
     updateAppendToBody: () => void
 }
 
 /**
- * Moves an open list above the input once it doesn't fit below and there is more room above.
+ * Keeps an open list in the body at the input (#4708), and moves any open list above the input
+ * once it doesn't fit below and there is more room above. Stops when the list is closed.
  *
  * @remarks
  * Only a list that grows does that, for example because its items load later or the user deletes
@@ -149,27 +156,26 @@ type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
  * another height in each update can't freeze the page, because the browser calls this at most once
  * per frame. It does so before it paints, so nobody sees the list below first.
  */
-const observeList = (autocomplete: AutocompleteWithList, list: HTMLElement) => {
-    // missing in jsdom, where nothing has a size
-    if (typeof ResizeObserver === 'undefined') return
+const followInput = (autocomplete: AutocompleteWithList) => {
+    const list = autocomplete.$refs.dropdown as HTMLElement | undefined
+    stopFollowing(list)
+    if (!list || !autocomplete.isActive) return
+    const place = () => autocomplete.calcDropdownInViewportVertical()
     let height = 0
-    const observer = new ResizeObserver(() => {
+    const onSizeChange = () => {
         const hasGrown = list.offsetHeight > height
         height = list.offsetHeight
         if (hasGrown && opensUpward(getTrigger(autocomplete), height)) {
             autocomplete.isListInViewportVertically = false
         }
-        // a list above the input has to stay next to it
-        if (autocomplete.appendToBody) {
-            // Another width would change the observed size again, which the browser reports as an
-            // error of the page. The width is right again when the list opens the next time.
-            const { width, maxWidth } = autocomplete.style
-            autocomplete.updateAppendToBody()
-            Object.assign(autocomplete.style, { width, maxWidth })
-        }
+        if (autocomplete.appendToBody) placeWithSameWidth(autocomplete)
+    }
+    followTrigger(getTrigger(autocomplete), list, {
+        onResize: place,
+        // a list that isn't in the body moves with its input
+        onScroll: autocomplete.appendToBody ? place : undefined,
+        onSizeChange,
     })
-    observer.observe(list)
-    listObservers.set(list, observer)
 }
 
 export default defineComponent({
@@ -391,11 +397,10 @@ export default defineComponent({
          * had no size, and the input may have been hidden too (#4707).
          */
         isActive(active) {
-            const list = this.$refs.dropdown as HTMLElement | undefined
-            if (list) listObservers.get(list)?.disconnect()
+            stopFollowing(this.$refs.dropdown as Element | undefined)
             if (active) {
                 this.isListInViewportVertically = true
-                if (list) observeList(this, list)
+                followInput(this)
                 this.calcDropdownInViewportVertical()
             } else if (this.dropdownPosition === 'auto') {
                 // a closed list needs no side, but components that extend this one may use the call
@@ -514,22 +519,11 @@ export default defineComponent({
     },
     methods: {
         /*
-         * Attach or detach the window listeners to match the current props, so
+         * Listens only while the list is open (#4708), and to what the current props need, so
          * changing them after mount neither leaks nor skips listeners (#4401).
-         * Adding is idempotent because the handler reference is stable.
          */
         syncWindowListeners() {
-            if (typeof window === 'undefined') return
-            if (this.dropdownPosition === 'auto') {
-                window.addEventListener('resize', this.calcDropdownInViewportVertical)
-            } else {
-                window.removeEventListener('resize', this.calcDropdownInViewportVertical)
-            }
-            if (this.appendToBody) {
-                window.addEventListener('scroll', this.calcDropdownInViewportVertical)
-            } else {
-                window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
-            }
+            followInput(this)
         },
         /*
          * Set which option is currently hovered.
@@ -727,7 +721,7 @@ export default defineComponent({
         },
 
         /*
-         * Move a list in the body to its place. `observeList()` chooses the side.
+         * Move a list in the body to its place. `followInput()` chooses the side.
          */
         async calcDropdownInViewportVertical() {
             await this.$nextTick()
@@ -891,18 +885,17 @@ export default defineComponent({
                 if (this.expanded) {
                     root.classList.add('is-expanded')
                 }
-                this.style = {
+                this.style = reuseStyle(this.style, {
                     ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,
                     maxWidth: `${trigger.clientWidth}px`,
-                }
+                })
             }
         },
     },
     created() {
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
-            this.syncWindowListeners()
         }
     },
     mounted() {
@@ -939,9 +932,6 @@ export default defineComponent({
         markUnmounting(this)
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
-            // always remove: the props may have changed since the listeners were added
-            window.removeEventListener('resize', this.calcDropdownInViewportVertical)
-            window.removeEventListener('scroll', this.calcDropdownInViewportVertical)
         }
         if (
             this.checkInfiniteScroll &&
@@ -955,7 +945,7 @@ export default defineComponent({
             removeElement(this.$data._bodyEl)
         }
         clearTimeout(this.timeOutID)
-        listObservers.get(this.$refs.dropdown as Element)?.disconnect()
+        stopFollowing(this.$refs.dropdown as Element | undefined)
     },
 })
 </script>

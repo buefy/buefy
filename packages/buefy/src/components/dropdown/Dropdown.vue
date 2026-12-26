@@ -63,7 +63,14 @@ import {
 } from '../../utils/helpers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { getTargetInside } from '../../utils/getTargetInside'
-import { getBodyPosition, opensUpward } from '../../utils/menuPosition'
+import {
+    followTrigger,
+    getBodyPosition,
+    opensUpward,
+    placeWithSameWidth,
+    reuseStyle,
+    stopFollowing,
+} from '../../utils/menuPosition'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
@@ -179,7 +186,6 @@ export default defineComponent({
             opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
-            _menuObserver: undefined as ResizeObserver | undefined,
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -290,15 +296,14 @@ export default defineComponent({
         isInBody: {
             handler(value) {
                 value ? this.moveToBody() : this.moveFromBody()
+                this.startAutoPosition()
             },
             flush: 'post',
         },
 
         isOpen(value) {
             this.stopAutoPosition()
-            if (value && this.isAutoPosition) {
-                this.$nextTick(this.startAutoPosition)
-            }
+            if (value) this.$nextTick(this.startAutoPosition)
         },
     },
     methods: {
@@ -516,21 +521,25 @@ export default defineComponent({
         },
 
         startAutoPosition() {
+            this.stopAutoPosition()
             // it may have closed or unmounted in the meantime
             if (!this.isOpen || this.$data._isUnmounting) return
-            this.chooseSide()
-            window.addEventListener('resize', this.chooseSide)
-            // a menu appended to the body doesn't follow its own size
-            if (this.appendToBody && typeof ResizeObserver !== 'undefined') {
-                this.$data._menuObserver = new ResizeObserver(() => this.updateAppendToBody())
-                this.$data._menuObserver.observe(this.$refs.dropdownMenu as Element)
+            if (!this.isAutoPosition && !this.appendToBody) return
+            const place = () => {
+                this.isAutoPosition ? this.chooseSide() : this.updateAppendToBody()
             }
+            place()
+            followTrigger(this.$refs.trigger as Element, this.$refs.dropdownMenu as Element, {
+                onResize: place,
+                // a menu that isn't in the body moves with its trigger
+                ...(this.appendToBody && {
+                    onScroll: () => this.updateAppendToBody(),
+                    onSizeChange: () => placeWithSameWidth(this),
+                }),
+            })
         },
         stopAutoPosition() {
-            if (typeof window === 'undefined') return
-            window.removeEventListener('resize', this.chooseSide)
-            this.$data._menuObserver?.disconnect()
-            this.$data._menuObserver = undefined
+            stopFollowing(this.$refs.dropdownMenu as Element | undefined)
         },
         /*
          * Opens upward if the menu doesn't fit below and there is more room above (#3037)
@@ -614,13 +623,13 @@ export default defineComponent({
                     this.resetBodyLayout()
                 }
                 const position = this.actualPosition || 'is-bottom-right'
-                this.style = {
+                this.style = reuseStyle(this.style, {
                     ...getBodyPosition(trigger, dropdownMenu, {
                         upward: position.indexOf('bottom') < 0,
                         alignRight: position.indexOf('left') >= 0,
                     }),
                     width: this.expanded ? `${dropdown.offsetWidth}px` : undefined,
-                }
+                })
             }
         },
     },
@@ -636,6 +645,8 @@ export default defineComponent({
     deactivated() {
         // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
         clearTimeout(this.timeOutID2)
+        // the pointer doesn't leave a trigger that is removed
+        this.isHoverable = false
         if (!this.inline) this.isActive = false
     },
     beforeUnmount() {
