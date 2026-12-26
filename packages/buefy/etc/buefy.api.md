@@ -1105,6 +1105,7 @@ activeItem: number;
 scrollIndex: number;
 delta: number;
 dragX: number | false;
+isDragReversed: boolean;
 hold: number;
 pressX: number | null;
 pressTime: number;
@@ -1123,6 +1124,7 @@ listClass(): {
 }[];
 itemStyle(): string;
 translation(): number;
+slidesStyle(): string;
 total(): number;
 hasPrev(): boolean;
 hasNext(): boolean;

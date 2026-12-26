@@ -150,10 +150,10 @@
     position: absolute;
     width: 100%;
 }
-// Only for tabs and steps, which have the next item on the left in right-to-left
-// pages. The arrows of a carousel and the side of a sidebar don't change there.
+// Only for tabs, steps and carousels, which have the next item on the left in
+// right-to-left pages. The side of a sidebar doesn't change there.
 // `:where()` lets apps still change these with a single class.
-:where(:dir(rtl) > .tab-item, :dir(rtl) > .step-item) {
+:where(:dir(rtl) > .tab-item, :dir(rtl) > .step-item, :dir(rtl) > .carousel-item) {
     &.slide-prev-leave-to,
     &.slide-next-enter-from {
         transform: translate3d(100%, 0, 0);

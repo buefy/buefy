@@ -365,11 +365,20 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(x('.slide-next-enter-from') * sign).toBeLessThan(0)
     })
 
-    it('slides a carousel the same way in both directions, like its arrows', () => {
-        mount(`<div class="carousel-item slide-prev-enter-from">Next</div>`)
-        const { transform } = getComputedStyle(find('.carousel-item'))
-        expect(new DOMMatrix(transform).e).toBeGreaterThan(0)
-    })
+    it.each(['', 'ltr', 'rtl'])(
+        'slides the next item of a carousel in from the end, with dir="%s"',
+        (own) => {
+            mount(
+                `<div class="carousel-items">
+                    <div class="carousel-item slide-prev-enter-from" :dir="state.own || undefined">Next</div>
+                </div>`,
+                { own },
+            )
+            const { transform } = getComputedStyle(find('.carousel-item'))
+            const sign = dir === 'ltr' ? 1 : -1
+            expect(new DOMMatrix(transform).e * sign).toBeGreaterThan(0)
+        },
+    )
 
     it('lets an app style what has a rule for right-to-left', async () => {
         // the same weight as the left-to-right rules, or less

@@ -23,6 +23,39 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
     /** `amount` in reading direction, as a distance to the right. */
     const toRight = (amount: number) => (dir === 'ltr' ? amount : -amount)
 
+    /** Presses, moves and releases the mouse. `dx` is to the right. */
+    const drag = async (selector: string, ...moves: number[]) => {
+        const { left, top, width, height } = box(selector)
+        const at = { clientX: left + width / 2, clientY: top + height / 2 }
+        const target = find(selector)
+        const send = (type: string, dx: number) =>
+            target.dispatchEvent(
+                new MouseEvent(type, {
+                    ...at,
+                    clientX: at.clientX + dx,
+                    bubbles: true,
+                    cancelable: true,
+                }),
+            )
+        send('mousedown', 0)
+        for (const dx of moves) {
+            send('mousemove', dx)
+            await nextTick()
+        }
+        send('mouseup', moves[moves.length - 1])
+        await nextTick()
+    }
+
+    /** Where an icon points: the side in its name, or the other one if it is turned around. */
+    const side = (selector: string) => {
+        const icon = find(`${selector} > *`)
+        const { a } = new DOMMatrix(getComputedStyle(icon).transform)
+        const named = icon.getAttribute('class')!.includes('left') ? 'left' : 'right'
+        if (a > 0) return named
+        return named === 'left' ? 'right' : 'left'
+    }
+    const [toStart, toEnd] = dir === 'ltr' ? ['left', 'right'] : ['right', 'left']
+
     describe('Table', () => {
         const rows = [{ id: 1, name: 'Anna', city: 'Utrecht', date: 'May' }]
         // `own` is for a cell with numbers or names in another direction than the page
@@ -85,27 +118,6 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
     })
 
     describe('Slider', () => {
-        /** Presses, moves and releases the mouse. `dx` is to the right. */
-        const drag = async (selector: string, ...moves: number[]) => {
-            const { left, top, width, height } = box(selector)
-            const at = { clientX: left + width / 2, clientY: top + height / 2 }
-            const send = (type: string, dx: number, target: EventTarget) =>
-                target.dispatchEvent(
-                    new MouseEvent(type, {
-                        ...at,
-                        clientX: at.clientX + dx,
-                        bubbles: true,
-                        cancelable: true,
-                    }),
-                )
-            send('mousedown', 0, find(selector))
-            for (const dx of moves) {
-                send('mousemove', dx, document)
-                await nextTick()
-            }
-            send('mouseup', moves[moves.length - 1], document)
-            await nextTick()
-        }
         /** How far the middle of an element is from the start of the track, from 0 to 100. */
         const place = (element: Element) => {
             const rect = element.getBoundingClientRect()
@@ -206,6 +218,93 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(place(thumb)).toBeCloseTo(state.value, 0)
             await userEvent.keyboard('{ArrowRight}')
             expect(state.value).toBe(20)
+        })
+    })
+
+    describe('Carousel', () => {
+        const carousel = `<div style="width: 400px">
+            <b-carousel v-model="state.value" :autoplay="false" :arrow-hover="false">
+                <b-carousel-item v-for="i in 3" :key="i">
+                    <div style="height: 200px">Item {{ i }}</div>
+                </b-carousel-item>
+            </b-carousel>
+        </div>`
+
+        it('has the next arrow and the last indicator at the end', async () => {
+            mount(carousel, { value: 1 })
+            await nextTick()
+            const outer = box('.carousel')
+            expect(indent(outer, box('.carousel-arrow .has-icons-left'))).toBeCloseTo(24, 0)
+            const next = box('.carousel-arrow .has-icons-right')
+            expect(indent(outer, next) + next.width).toBeCloseTo(400 - 24, 0)
+            const first = box('.indicator-item:first-child')
+            const last = box('.indicator-item:last-child')
+            expect(indent(first, last)).toBeGreaterThan(0)
+            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
+            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
+        })
+
+        it('goes to the item that is dragged in', async () => {
+            const state = mount(carousel, { value: 1 })
+            await nextTick()
+            // only elements with `draggable` start a drag
+            find('.carousel-item:nth-child(2) > div').draggable = true
+            await drag('.carousel-item:nth-child(2) > div', -100)
+            expect(state.value).toBe(1 + toRight(1))
+            state.value = 1
+            await nextTick()
+            await drag('.carousel-item:nth-child(2) > div', 100)
+            expect(state.value).toBe(1 - toRight(1))
+        })
+    })
+
+    describe('CarouselList', () => {
+        const list = `<div style="width: 400px">
+            <b-carousel-list v-model="state.value" :data="state.data" :items-to-show="2"
+                :arrow-hover="false">
+                <template #item="{ list }"><div style="height: 100px">{{ list.name }}</div></template>
+            </b-carousel-list>
+        </div>`
+        const data = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name }))
+        const slide = (index: number) =>
+            indent(box('.carousel-list'), box(`.carousel-slide:nth-child(${index + 1})`))
+
+        it('shows the chosen item at the start', async () => {
+            const state = mount(list, { value: 0, data })
+            await expect.poll(() => slide(0)).toBeCloseTo(0, 0)
+            expect(slide(1)).toBeCloseTo(200, 0)
+            state.value = 2
+            await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
+            // before the last item, which hides the next arrow
+            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
+            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
+            await userEvent.click(find('.carousel-arrow .has-icons-right'))
+            expect(state.value).toBe(3)
+            await expect.poll(() => slide(3)).toBeCloseTo(0, 0)
+            const outer = box('.carousel-list')
+            expect(indent(outer, box('.carousel-arrow .has-icons-left'))).toBeCloseTo(24, 0)
+        })
+
+        it('moves the items with the pointer', async () => {
+            const state = mount(list, { value: 2, data })
+            await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
+            const item = find('.carousel-slide:nth-child(3)')
+            const { left, top } = item.getBoundingClientRect()
+            const at = { clientX: left + 100, clientY: top + 50, bubbles: true, cancelable: true }
+            item.dispatchEvent(new MouseEvent('mousedown', at))
+            window.dispatchEvent(new MouseEvent('mousemove', { ...at, clientX: at.clientX - 150 }))
+            // no transition while dragging
+            await expect.poll(() => item.getBoundingClientRect().left).toBeCloseTo(left - 150, 0)
+            window.dispatchEvent(new MouseEvent('mouseup', { ...at, clientX: at.clientX - 150 }))
+            expect(state.value).toBe(2 + toRight(1))
+        })
+
+        it('follows a `dir` that changes', async () => {
+            const state = mount(`<div :dir="state.own">${list}</div>`, { value: 2, data, own: dir })
+            await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
+            state.own = dir === 'ltr' ? 'rtl' : 'ltr'
+            // the start edge of the other direction
+            await expect.poll(() => slide(2)).toBeCloseTo(200, 0)
         })
     })
 })

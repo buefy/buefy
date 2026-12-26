@@ -95,6 +95,7 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
+import { isRightToLeft } from '../../utils/direction'
 
 import { keepArrowFocus } from './arrowFocus'
 import type { ICarouselItem } from './types'
@@ -404,7 +405,8 @@ export default defineComponent({
                 : (event as MouseEvent).pageX
             const diffX = detected - this.dragX
             if (Math.abs(diffX) > 30) {
-                if (diffX < 0) {
+                // the next item is on the left in right-to-left pages
+                if (diffX < 0 !== isRightToLeft(this.$el)) {
                     this.next()
                 } else {
                     this.prev()

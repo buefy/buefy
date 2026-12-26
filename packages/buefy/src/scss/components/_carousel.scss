@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/functions" as fn;
+@use "../utils/mirror";
 
 $carousel-min-height: 120px !default;
 
@@ -169,6 +170,10 @@ $carousel-overlay-z: 40 !default;
         position: relative;
         display: flex;
         width: 100%;
+        // `CarouselList.vue` sets an inline `transform`, which only `!important` can undo
+        &:where(:dir(rtl)) {
+            transform: translateX(var(--b-carousel-list-shift)) !important;
+        }
         &:not(.is-dragging) {
             transition: all cv.getVar("speed-slower") ease-out 0s;
         }
@@ -238,10 +243,24 @@ $carousel-overlay-z: 40 !default;
             z-index: 1;
         }
         &.has-icons-left {
+            @include mirror.icon("left");
             left: cv.getVar("carousel-arrow-icon-spaced");
         }
         &.has-icons-right {
+            @include mirror.icon("right");
             right: cv.getVar("carousel-arrow-icon-spaced");
+        }
+        // The previous item is on the right there. With `:dir()`, a browser that doesn't know
+        // it keeps the arrows on the side that the items come from.
+        &:where(:dir(rtl)) {
+            &.has-icons-left {
+                left: auto;
+                right: cv.getVar("carousel-arrow-icon-spaced");
+            }
+            &.has-icons-right {
+                left: cv.getVar("carousel-arrow-icon-spaced");
+                right: auto;
+            }
         }
     }
 }

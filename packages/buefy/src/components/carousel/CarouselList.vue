@@ -6,10 +6,7 @@
         @touchstart="dragStart"
         @click.capture="cancelClickAfterDrag"
         @scroll.self="undoScroll">
-        <div
-            class="carousel-slides"
-            :class="listClass"
-            :style="'transform:translateX(' + translation + 'px)'">
+        <div class="carousel-slides" :class="listClass" :style="slidesStyle">
             <div
                 v-for="(list, index) in data"
                 class="carousel-slide"
@@ -73,6 +70,7 @@ import { camelize, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { sign, mod, bound } from '../../utils/helpers'
+import { isRightToLeft } from '../../utils/direction'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { currentConfig } from '../../utils/appConfig'
 
@@ -204,6 +202,7 @@ export default defineComponent({
             scrollIndex: this.asIndicator ? this.scrollValue : this.modelValue,
             delta: 0,
             dragX: false as number | false,
+            isDragReversed: false,
             hold: 0,
             // where and when the last press started, for as-indicator clicks
             pressX: null as number | null,
@@ -239,6 +238,13 @@ export default defineComponent({
                 this.delta + this.scrollIndex * this.itemWidth,
                 0,
                 (this.data.length - this.settings.itemsToShow) * this.itemWidth,
+            )
+        },
+        slidesStyle() {
+            // the styles use the variable in right-to-left pages
+            return (
+                `transform:translateX(${this.translation}px);` +
+                `--b-carousel-list-shift:${-this.translation}px`
             )
         },
         total() {
@@ -462,6 +468,7 @@ export default defineComponent({
             this.hold = this.pressTime
             this.touch = touch
             this.dragX = startX
+            this.isDragReversed = isRightToLeft(this.$el)
             if (touch) {
                 window.addEventListener('touchmove', this.dragMove)
                 window.addEventListener('touchend', this.dragEnd)
@@ -477,7 +484,7 @@ export default defineComponent({
                 ? ((event as TouchEvent).changedTouches[0] || (event as TouchEvent).touches[0])
                       .clientX
                 : (event as MouseEvent).clientX
-            this.delta = +this.dragX - dragEndX
+            this.delta = this.isDragReversed ? dragEndX - +this.dragX : +this.dragX - dragEndX
             if (Math.abs(this.delta) > CLICK_TOLERANCE) this.hasDragged = true
             if (!(event as TouchEvent).touches) {
                 event.preventDefault()
