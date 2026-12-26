@@ -618,6 +618,31 @@ describe('options of an app', () => {
                 defaultIconNext: 'opened',
             })
         })
+
+        it.each(['BuefyOptions', 'default'] as const)(
+            'keeps them in a modal with %s',
+            async (name) => {
+                const page = install({ defaultIconPrev: 'page' })
+                const { $buefy } = page.config.globalProperties
+                const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+                onTestFinished(() => warn.mockRestore())
+                const content = {
+                    created(this: ComponentPublicInstance) {
+                        this.$.appContext.app.use(library[name], { defaultIconNext: 'opened' })
+                    },
+                    render: () => h('p'),
+                }
+
+                $buefy.modal.open({ component: content })
+                await nextTick()
+
+                expect(document.querySelector('.modal p')).not.toBeNull()
+                expect($buefy.config.getOptions()).toMatchObject({
+                    defaultIconPrev: 'page',
+                    defaultIconNext: 'opened',
+                })
+            },
+        )
     })
 
     it.each(['BuefyOptions', 'default'] as const)(
