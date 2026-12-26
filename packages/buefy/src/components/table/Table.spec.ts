@@ -1508,10 +1508,10 @@ describe('BTable touch listeners', () => {
         })
 
         await wrapper.setProps({ draggable: true })
-        expect(registrations.filter((r) => r.tag === 'TR')).toHaveLength(data.length * 3)
+        expect(registrations.filter((r) => r.tag === 'TR')).toHaveLength(data.length * 4)
 
         await wrapper.setProps({ draggable: false })
-        expect(removed).toHaveLength(data.length * 3)
+        expect(removed).toHaveLength(data.length * 4)
         wrapper.unmount()
     })
 

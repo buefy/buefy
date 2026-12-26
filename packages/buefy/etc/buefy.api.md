@@ -8659,6 +8659,7 @@ default: boolean;
 isDraggingRow: boolean;
 isDraggingColumn: boolean;
 mayBeTouchDragging: boolean;
+touchDragId: number | undefined;
 touchDragoverTarget: Element | null;
 _draggedCellEl: Element | undefined;
 draggedCellContent: string;
@@ -8687,6 +8688,8 @@ handleTouchEnd(event: TouchEvent): void;
 handleColumnTouchStart(event: TouchEvent): void;
 handleColumnTouchMove(event: TouchEvent): void;
 handleColumnTouchEnd(event: TouchEvent): void;
+_releaseLostTouchDrag(event: TouchEvent): void;
+_resetTouchDrag(): void;
 _updateTouchDragoverTarget(event: TouchEvent, touch: Touch): void;
 _dispatchTouchDropAndDragEnd(event: TouchEvent): void;
 updateDraggedCell(input: {
