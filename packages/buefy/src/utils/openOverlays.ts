@@ -1,6 +1,8 @@
 import { onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
+import { isInside } from './menuTriggers'
+
 // without $emit, which has another type in each component
 type OverlayInstance = Pick<ComponentPublicInstance, '$' | '$el' | '$watch'>
 
@@ -12,6 +14,8 @@ interface OpenOverlay {
      */
     isHidden: boolean
     handlesEscape: () => boolean
+    /** Not there if a version before 3.6 added the overlay. */
+    isPartOfPage?: () => boolean
 }
 
 interface OpenOverlaysState {
@@ -43,15 +47,18 @@ function getState(): OpenOverlaysState {
  * @param isOpen - Has to be reactive.
  * @param handlesEscape - Whether Escape stops at this overlay: because it closes, or because it
  * covers the page and has to stay open. Return `false` to leave Escape to the overlays below.
+ * @param options.isPartOfPage - Whether it lies in the page instead of above it. A click on it is
+ * then a click on the page for {@link isClickAbove}.
  */
 export function trackOverlay(
     vm: OverlayInstance,
     isOpen: () => boolean,
     handlesEscape: () => boolean = () => true,
+    options: { isPartOfPage?: () => boolean } = {},
 ) {
     if (typeof window === 'undefined') return
     const { overlays } = getState()
-    const overlay: OpenOverlay = { vm, isHidden: false, handlesEscape }
+    const overlay: OpenOverlay = { vm, isHidden: false, handlesEscape, ...options }
     const remove = () => {
         const index = overlays.indexOf(overlay)
         if (index >= 0) overlays.splice(index, 1)
@@ -104,4 +111,43 @@ export function isEscapeTarget(vm: OverlayInstance, event: object): boolean {
         if (target) escapeTargets.set(event, target)
     }
     return target?.vm === vm
+}
+
+/** The clicks in an overlay above, for each overlay that asks for them. */
+const clicksAbove = new WeakMap<OverlayInstance, WeakSet<Event>>()
+
+/**
+ * Lets {@link isClickAbove} work for this overlay. Call it once, in `created()`. Does nothing on a
+ * server.
+ */
+export function trackClicks(vm: OverlayInstance) {
+    if (typeof window === 'undefined') return
+    const { overlays } = getState()
+    const clicks = new WeakSet<Event>()
+    clicksAbove.set(vm, clicks)
+    // Before any other listener: the click can close the modal that it is in, which is then no
+    // longer in the list, or on the page, when the click reaches the document
+    const onClick = (event: Event) => {
+        // of a custom element, `event.target` is only the outer element
+        const target = event.composedPath()[0] as Node
+        const isAbove = overlays
+            .slice(overlays.findIndex((item) => item.vm === vm) + 1)
+            .some((item) => !item.isPartOfPage?.() && isInside(item.vm.$el, target))
+        if (isAbove) clicks.add(event)
+    }
+    window.addEventListener('click', onClick, true)
+    onBeforeUnmount(() => {
+        // the tests of an app can have removed it
+        if (typeof window !== 'undefined') window.removeEventListener('click', onClick, true)
+    }, vm.$)
+}
+
+/**
+ * Whether a click is in an overlay that opened after this one, so it isn't a click on the page
+ * (#4681).
+ *
+ * @param event - The event itself, not a copy.
+ */
+export function isClickAbove(vm: OverlayInstance, event: Event): boolean {
+    return clicksAbove.get(vm)?.has(event) ?? false
 }

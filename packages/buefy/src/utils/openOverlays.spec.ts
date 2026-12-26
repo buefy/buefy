@@ -334,3 +334,26 @@ describe('Escape with more than one overlay', () => {
         expect(calls).toEqual(['Escape', 'Escape', 'escape'])
     })
 })
+
+describe('clicks outside of a sidebar', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals()
+        vi.restoreAllMocks()
+    })
+
+    it('stops listening when the sidebar is removed', () => {
+        const added = vi.spyOn(window, 'addEventListener')
+        const removed = vi.spyOn(window, 'removeEventListener')
+        const wrapper = mount(BSidebar)
+        const listener = added.mock.calls.find(([type]) => type === 'click')
+        expect(listener).toBeDefined()
+        wrapper.unmount()
+        expect(removed).toHaveBeenCalledWith(...listener!)
+    })
+
+    it('does nothing when the sidebar is removed after the window is gone', () => {
+        const wrapper = mount(BSidebar)
+        vi.stubGlobal('window', undefined)
+        expect(() => wrapper.unmount()).not.toThrow()
+    })
+})

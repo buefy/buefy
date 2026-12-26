@@ -752,16 +752,121 @@ describe('two overlays', () => {
         expect(isClipped()).toBe(false)
     })
 
-    it('closes a sidebar below with a click in a modal', async () => {
+    const sidebarAnd = (above: string) =>
+        mount(
+            `<b-sidebar v-model="first">Below</b-sidebar>${above}
+            <p style="margin: 300px 0 0 600px">Outside</p>`,
+            { first: true, second: false },
+        )
+
+    it.each([
+        ['its content', '', () => page.getByText('Above').click(), true],
+        ['its background', '', () => clickBackground('.modal-background'), false],
+        ['its X', '', () => button('close').click(), false],
+        // the modal is gone before the click reaches the document
+        ['its X, without a transition', 'animation=""', () => button('close').click(), false],
+    ])(
+        'keeps a sidebar below a modal open with a click on %s',
+        async (_name, attrs, click, open) => {
+            const state = sidebarAnd(
+                `<b-modal v-model="second" ${attrs}><div class="box">Above</div></b-modal>`,
+            )
+            await opened('.sidebar-content')
+            state.second = true
+            await opened('.modal')
+            await click()
+            expect(state).toEqual({ first: true, second: open })
+            state.second = false
+            await closed('.modal')
+            await page.getByText('Outside').click()
+            expect(state.first).toBe(false)
+        },
+    )
+
+    it('keeps a sidebar below a dialog from code open', async () => {
         const state = mount(
-            `<b-sidebar v-model="first">Below</b-sidebar>
-            <b-modal v-model="second"><div class="box">Above</div></b-modal>`,
-            { first: true, second: true },
+            `<b-sidebar v-model="open">
+                <button @click="$buefy.dialog.confirm({ message: 'Sure?' })">Ask</button>
+            </b-sidebar>`,
+            { open: true },
         )
         await opened('.sidebar-content')
-        await opened('.modal')
+        await button('Ask').click()
+        await opened('.dialog')
+        await button('OK').click()
+        await expect.poll(() => find('.dialog')).toBeNull()
+        expect(state.open).toBe(true)
+        await expect.element(button('Ask')).toHaveFocus()
+    })
+
+    it.each(['', 'append-to-body'])(
+        'keeps a sidebar below a modal open with a click in its menu: %s',
+        async (attrs) => {
+            const state = sidebarAnd(
+                `<b-modal v-model="second">
+                    <b-dropdown ${attrs}>
+                        <template #trigger><button>Menu</button></template>
+                        <b-dropdown-item id="item">Item</b-dropdown-item>
+                    </b-dropdown>
+                </b-modal>`,
+            )
+            await opened('.sidebar-content')
+            state.second = true
+            await opened('.modal')
+            await button('Menu').click()
+            await opened('#item')
+            await userEvent.click(find('#item')!)
+            await closed('#item')
+            expect(state).toEqual({ first: true, second: true })
+        },
+    )
+
+    it('keeps a sidebar below another sidebar open', async () => {
+        const state = sidebarAnd('<b-sidebar v-model="second" right>Above</b-sidebar>')
+        await opened('.sidebar-content')
+        state.second = true
+        await expect.element(page.getByText('Above')).toBeVisible()
+        await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
         await page.getByText('Above').click()
+        expect(state).toEqual({ first: true, second: true })
+        // the first one is not above the second
+        await page.getByText('Below').click()
+        expect(state).toEqual({ first: true, second: false })
+    })
+
+    // both are part of the page, and not above it
+    it.each([
+        [
+            'a static sidebar',
+            '<div style="margin-left: 600px"><b-sidebar v-model="second" position="static">Part</b-sidebar></div>',
+        ],
+        [
+            'a loading in a part of the page',
+            `<div style="position: relative; margin-left: 600px; height: 100px">
+                <b-loading v-model="second" :is-full-page="false">Part</b-loading>
+            </div>`,
+        ],
+    ])('closes a sidebar with a click on %s that opened later', async (_name, template) => {
+        const state = sidebarAnd(template)
+        await opened('.b-sidebar .is-fixed')
+        state.second = true
+        await expect.element(page.getByText('Part')).toBeVisible()
+        await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
+        await page.getByText('Part').click()
         expect(state).toEqual({ first: false, second: true })
+    })
+
+    it('closes a sidebar with a click in a modal that opened before it', async () => {
+        const state = mount(
+            `<b-modal v-model="first"><div class="box">Below</div></b-modal>
+            <b-sidebar v-model="second">Above</b-sidebar>`,
+            { first: true, second: false },
+        )
+        await opened('.modal')
+        state.second = true
+        await opened('.sidebar-content')
+        await page.getByText('Below').click()
+        expect(state).toEqual({ first: true, second: false })
     })
 
     it('opens a modal from code in a modal, and returns the focus to the first', async () => {

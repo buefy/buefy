@@ -28,7 +28,7 @@ import type { PropType } from 'vue'
 import { currentConfig } from '../../utils/appConfig'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
-import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
 import { returnFocusOnClose } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
@@ -196,15 +196,19 @@ export default defineComponent({
             this.$emit('update:modelValue', false)
         },
 
-        /*
-         * Close fixed sidebar if clicked outside.
+        /**
+         * Closes a fixed sidebar with a click on the page. A click in an overlay that opened later,
+         * such as a modal, leaves it open (#4681).
          */
         clickedOutside(event: MouseEvent) {
             if (!this.isFixed || !this.isOpen || this.animating) {
                 return
             }
 
-            if (!event.composedPath().includes(this.$refs.sidebarContent as HTMLElement)) {
+            if (
+                !event.composedPath().includes(this.$refs.sidebarContent as HTMLElement) &&
+                !isClickAbove(this, event)
+            ) {
                 this.cancel('outside')
             }
         },
@@ -287,7 +291,9 @@ export default defineComponent({
             // One that Escape can't close must not keep a modal from closing, also with an overlay:
             // modals are drawn above sidebars
             () => this.isFixed && this.cancelOptions.indexOf('escape') >= 0,
+            { isPartOfPage: () => !this.isFixed },
         )
+        trackClicks(this)
         returnFocusOnClose(this, () => this.isOpen, { coversPage: () => this.overlay })
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)

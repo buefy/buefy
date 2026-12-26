@@ -69,7 +69,7 @@ export { Button as BButton }
 | `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection                                                     |
 | `unmountGuard.ts`                                  | Skip `mounted()` setup after `beforeUnmount()` (same-flush unmount, #4402) |
 | `scrollLock.ts`                                    | Page scroll lock shared by overlays, reference counted (#4407)             |
-| `openOverlays.ts`                                  | Order of the open overlays, so Escape closes only the last one (#4645)     |
+| `openOverlays.ts`                                  | Order of the open overlays, for Escape (#4645) and clicks outside (#4681)  |
 | `overlayFocus.ts`                                  | Returns the focus when an overlay closes (#4679)                           |
 | `menuTriggers.ts`                                  | Finds the trigger of a menu, also if the menu is in the body (#4679)       |
 | `config.ts`                                        | The defaults, and the options of all apps merged                           |

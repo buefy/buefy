@@ -113,6 +113,7 @@ const Loading = defineComponent({
             () => this.isActive,
             // one in a container leaves the rest of the page usable, so it doesn't hold up Escape
             () => this.canCancel || this.displayInFullPage,
+            { isPartOfPage: () => !this.displayInFullPage },
         )
         delayFocusReturn(this, () => this.isActive && this.displayInFullPage)
         if (typeof window !== 'undefined') {
