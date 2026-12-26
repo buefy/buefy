@@ -98,7 +98,6 @@ import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
 
-type BInputInstance = InstanceType<typeof BInput>
 type BDatepickerInstance = InstanceType<typeof BDatepicker>
 type BTimepickerInstance = InstanceType<typeof BTimepicker>
 
@@ -576,12 +575,14 @@ export default defineComponent({
         },
         /**
          * The input is the one of the datepicker, or the native one on a phone. There is none with
-         * `inline`, like in the other pickers.
+         * `inline`, like in the other pickers. Apps can extend this component with an own template
+         * and `_elementRef`, or replace the components inside, for example in tests.
          */
-        getElement() {
+        getElement(): HTMLInputElement {
+            const own = FormElementMixin.methods!.getElement.call(this)
             const picker = (this.$refs.datepicker ?? this.$refs.input) as
-                BDatepickerInstance | BInputInstance | undefined
-            return picker?.getElement() as HTMLInputElement
+                { getElement?: () => HTMLInputElement } | undefined
+            return (own ?? picker?.getElement?.()) as HTMLInputElement
         },
         toggle() {
             ;(this.$refs.datepicker as BDatepickerInstance).toggle()

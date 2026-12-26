@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { shallowMount, mount } from '@vue/test-utils'
+import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Field from '@components/field/Field.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
@@ -453,6 +453,30 @@ describe('Datetimepicker', () => {
         expect(document.activeElement).toBe(document.body)
         expect(wrapper.vm.getElement()).toBeUndefined()
         expect(wrapper.vm.checkHtml5Validity()).toBe(false)
+        wrapper.unmount()
+    })
+    it('focuses the element of an own template with _elementRef', async () => {
+        const wrapper = mount(
+            {
+                extends: Datetimepicker,
+                data: () => ({ _elementRef: 'mine' }),
+                template: '<input ref="mine" />',
+            },
+            { attachTo: document.body },
+        )
+        ;(wrapper.vm as unknown as InstanceType<typeof Datetimepicker>).focus()
+        await flushPromises()
+        expect(document.activeElement).toBe(wrapper.element)
+        wrapper.unmount()
+    })
+
+    it.each([
+        ['a stub', { BDatepicker: true }],
+        ['a plain input', { BDatepicker: { template: '<input />' } }],
+    ])('has no input to focus if %s replaces the datepicker', async (_, stubs) => {
+        const wrapper = mount(Datetimepicker, { global: { stubs } })
+        expect(() => wrapper.vm.checkHtml5Validity()).not.toThrow()
+        expect(wrapper.vm.getElement()).toBeUndefined()
         wrapper.unmount()
     })
 })
