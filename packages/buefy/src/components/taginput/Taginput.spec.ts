@@ -1,6 +1,6 @@
 import { shallowMount, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import BTaginput from '@components/taginput/Taginput.vue'
 import BTag from '@components/tag/Tag.vue'
 
@@ -136,6 +136,21 @@ describe('BTaginput', () => {
             },
         )
 
+        it('adds the typed text in an emptied list', async () => {
+            const data = reactive(['Andrew', 'Anna'])
+            const wrapper = mountTaginput({ data })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('An')
+            await input.trigger('keydown', { key: 'ArrowDown' })
+            data.splice(0)
+            await nextTick()
+            await input.trigger('keydown', { key: 'Enter' })
+
+            expect(wrapper.vm.tags).toEqual(['An'])
+            wrapper.unmount()
+        })
+
         it('adds the typed text when no option is hovered', async () => {
             const wrapper = mountTaginput()
             const input = wrapper.find('input')
@@ -146,6 +161,22 @@ describe('BTaginput', () => {
             expect(wrapper.vm.tags).toEqual(['An'])
             wrapper.unmount()
         })
+
+        it.each(['Enter', 'Tab', ','])(
+            'adds the typed text with %s after Escape has closed the list (#4710)',
+            async (key) => {
+                const wrapper = mountTaginput()
+                const input = wrapper.find('input')
+                await input.trigger('focus')
+                await input.setValue('An')
+                await input.trigger('keydown', { key: 'ArrowDown' })
+                await input.trigger('keydown', { key: 'Escape' })
+                await input.trigger('keydown', { key })
+
+                expect(wrapper.vm.tags).toEqual(['An'])
+                wrapper.unmount()
+            },
+        )
 
         it('adds only the first option with keep-first', async () => {
             const wrapper = mountTaginput({ keepFirst: true, data: [] })
@@ -253,6 +284,48 @@ describe('BTaginput', () => {
 
             expect(wrapper.vm.tags).toEqual([])
             wrapper.unmount()
+        })
+
+        it('adds the typed text, not a hidden option (#4710)', async () => {
+            const wrapper = mount(BTaginput, {
+                props: { data: ['Zeb'], autocomplete: true, allowNew: true, keepFirst: true },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Ze')
+            await input.trigger('keydown', { key: 'ArrowDown' })
+            await input.trigger('keydown', { key: 'Escape' })
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+
+            expect(wrapper.vm.tags).toEqual(['Ze'])
+            wrapper.unmount()
+        })
+
+        it.each(['disabled', 'fieldset'])('adds nothing to a disabled input: %s', async (how) => {
+            const fieldset = document.createElement('fieldset')
+            document.body.append(fieldset)
+            const wrapper = mount(BTaginput, {
+                props: { data: ['Zeb'], autocomplete: true, allowNew: true, keepFirst: true },
+                attrs: { selectOnClickOutside: true },
+                attachTo: fieldset,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Ze')
+            await input.trigger('keydown', { key: 'Escape' })
+            await input.trigger('blur')
+            if (how === 'fieldset') fieldset.disabled = true
+            else await wrapper.setProps({ disabled: true })
+            document.body.click()
+            await nextTick()
+
+            expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+            fieldset.remove()
         })
 
         it('adds nothing for blank text', async () => {

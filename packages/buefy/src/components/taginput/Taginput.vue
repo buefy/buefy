@@ -366,6 +366,7 @@ export default defineComponent({
          * nothing to pre-select, add the typed text instead (#4063).
          */
         onClickOutside() {
+            if (this.getElement()?.matches(':disabled')) return
             // `select-on-click-outside` reaches the Autocomplete through $attrs
             const attrs = this.$attrs
             const value = attrs.selectOnClickOutside ?? attrs['select-on-click-outside']
@@ -411,7 +412,10 @@ export default defineComponent({
                 // The autocomplete adds the hovered option itself (through
                 // `select`), so adding the typed text too would add two tags.
                 const autocomplete = this.$refs.autocomplete as BAutocompleteInstance | undefined
-                if (this.autocomplete && autocomplete && autocomplete.hovered != null) return
+                // A closed or empty list adds nothing (#4710). This handler has to run before the
+                // one of the autocomplete, which closes the list and clears `hovered`.
+                const canSelect = autocomplete?.isActive && !autocomplete.isEmpty
+                if (this.autocomplete && canSelect && autocomplete.hovered != null) return
                 this.addTag()
                 // Tab moves the focus right away, and the blur handler adds the
                 // input text again before addTag clears it on the next frame.
