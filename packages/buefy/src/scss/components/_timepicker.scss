@@ -34,6 +34,9 @@
 
                 select {
                     font-weight: cv.getVar("weight-semibold");
+                    // The select has room for its arrow on the right, and in
+                    // right-to-left pages on the left as well
+                    padding-right: cv.getVar("control-padding-horizontal");
                     padding-inline-end: cv.getVar("control-padding-horizontal");
                     border: 0;
                     option {
