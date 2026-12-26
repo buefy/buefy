@@ -24,6 +24,12 @@ export function setMenuTrigger(menu: Element, options: Menu) {
     getMenus().set(menu, options)
 }
 
+/** What gets the focus in a trigger: what the slot has for that, or else the trigger itself. */
+export const getFocusTarget = (trigger: HTMLElement) =>
+    trigger.querySelector<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
+    ) ?? trigger
+
 /** The element around a node. Leads out of custom elements, and from a menu to its trigger. */
 function getParent(node: Node, menus: WeakMap<Node, Menu>): Node | null {
     const trigger = menus.get(node)?.getTrigger()
@@ -59,12 +65,7 @@ export function getVisibleOrigin(element: HTMLElement): HTMLElement | null {
         const menu = menus.get(current)
         if (!menu || menu.isOpen()) continue
         const trigger = menu.getTrigger() as HTMLElement | undefined
-        origin =
-            trigger && menu.returnsFocus()
-                ? (trigger.querySelector<HTMLElement>(
-                      'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
-                  ) ?? trigger)
-                : null
+        origin = trigger && menu.returnsFocus() ? getFocusTarget(trigger) : null
     }
     return origin
 }

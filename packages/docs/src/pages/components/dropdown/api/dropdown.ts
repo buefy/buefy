@@ -83,7 +83,7 @@ export default [
             },
             {
                 name: '<code>can-close</code>',
-                description: 'Can close dropdown by pressing escape or by clicking outside',
+                description: `Can close dropdown by pressing escape or by clicking outside. Escape closes only the menu that was opened last, and then the modal around it. A dropdown that escape can't close leaves the key to the modal.`,
                 type: 'Boolean, Array',
                 values: '<code>escape</code>, <code>outside</code>',
                 default: '<code>true</code>',

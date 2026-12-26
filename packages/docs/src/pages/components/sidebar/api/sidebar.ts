@@ -29,7 +29,7 @@ export default [
             },
             {
                 name: '<code>can-cancel</code>',
-                description: `Can close Sidebar pressing escape or clicking outside. Only applies when <code>position</code> is <code>fixed</code>. Escape closes only the modal, dialog, sidebar or loading that was opened last. A sidebar that Escape can't close leaves it to the ones below. A click in one that was opened later, such as a modal, doesn't count as a click outside.`,
+                description: `Can close Sidebar pressing escape or clicking outside. Only applies when <code>position</code> is <code>fixed</code>. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A sidebar that Escape can't close leaves it to the ones below. A click in one that was opened later, such as a modal, doesn't count as a click outside.`,
                 type: 'Boolean, Array',
                 values: '<code>escape</code>, <code>outside</code>',
                 default: `<code>['escape', 'outside']</code>`,

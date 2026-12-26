@@ -9,6 +9,8 @@ import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayP
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import { currentConfig, withConfig } from './appConfig'
+import { isEscapeTarget } from './openOverlays'
+import { returnFocus } from './returnFocus'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDropdownInstance = InstanceType<typeof BDropdown>
@@ -856,14 +858,13 @@ export default defineComponent({
         /*
          * Keypress event that is bound to the document.
          */
-        keyPress({ key }: { key: KeyboardEvent['key'] }) {
-            if (
-                this.$refs.dropdown &&
-                (this.$refs.dropdown as BDropdownInstance).isActive &&
-                (key === 'Escape' || key === 'Esc')
-            ) {
-                this.toggle(false)
-            }
+        keyPress(event: { key: KeyboardEvent['key'] }) {
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            if (!dropdown?.isActive || (event.key !== 'Escape' && event.key !== 'Esc')) return
+            // the dropdown listens too, but components that extend this one may use the call
+            if (!isEscapeTarget(dropdown, event)) return
+            returnFocus(dropdown)
+            this.toggle(false)
         },
         /*
          * Emit 'blur' event on dropdown is not active (closed)
