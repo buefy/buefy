@@ -6,11 +6,11 @@
     &.has-navbar-centered {
         .navbar-start {
             justify-content: center;
-            margin-left: auto;
+            margin-inline-start: auto;
         }
 
         .navbar-end {
-            margin-left: 0;
+            margin-inline-start: 0;
         }
     }
 
