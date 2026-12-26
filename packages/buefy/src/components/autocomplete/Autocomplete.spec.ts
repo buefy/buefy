@@ -1,8 +1,9 @@
-import { mount, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
+import BTaginput from '@components/taginput/Taginput.vue'
 
 const findStringsStartingWith = (array: string[], value: string) =>
     array.filter((x) => x.startsWith(value))
@@ -463,7 +464,8 @@ describe('BAutocomplete', () => {
         expect(wrapper.emitted()['icon-right-click']).toBeTruthy()
     })
 
-    it('cleans up event listeners on unmount', () => {
+    it('cleans up event listeners on unmount', async () => {
+        await wrapper.setData({ isActive: true })
         document.removeEventListener = vi.fn()
         window.removeEventListener = vi.fn()
 
@@ -931,16 +933,19 @@ describe('BAutocomplete window listeners', () => {
         const tracker = trackWindowListeners()
         for (let i = 0; i < 5; i++) {
             const wrapper = shallowMount(BAutocomplete, { props: { appendToBody: true } })
+            await wrapper.setData({ isActive: true })
+            expect(tracker.count('scroll')).toBe(1)
             await wrapper.setProps({ appendToBody: false })
             wrapper.unmount()
         }
         expect(tracker.count('scroll')).toBe(0)
     })
 
-    it('removes the resize listener after dropdown-position changes from auto', async () => {
+    it('removes the resize listener after dropdown-position changes', async () => {
         const tracker = trackWindowListeners()
         for (let i = 0; i < 5; i++) {
             const wrapper = shallowMount(BAutocomplete, { props: { dropdownPosition: 'auto' } })
+            await wrapper.setData({ isActive: true })
             await wrapper.setProps({ dropdownPosition: 'bottom' })
             wrapper.unmount()
         }
@@ -952,12 +957,18 @@ describe('BAutocomplete window listeners', () => {
         const wrapper = shallowMount(BAutocomplete, {
             props: { appendToBody: false, dropdownPosition: 'bottom' },
         })
+        await wrapper.setData({ isActive: true })
         expect(tracker.count('scroll')).toBe(0)
-        expect(tracker.count('resize')).toBe(0)
 
         await wrapper.setProps({ appendToBody: true, dropdownPosition: 'auto' })
         expect(tracker.count('scroll')).toBe(1)
         expect(tracker.count('resize')).toBe(1)
+
+        // #4708
+        await wrapper.setData({ isActive: false })
+        expect(tracker.count('scroll')).toBe(0)
+        expect(tracker.count('resize')).toBe(0)
+        await wrapper.setData({ isActive: true })
 
         wrapper.unmount()
         expect(tracker.count('scroll')).toBe(0)
@@ -1032,5 +1043,47 @@ describe('BAutocomplete arrow keys with raw object data', () => {
             await wrapper.setProps({ data: [{ type: 'Fruit' }] })
             expect(wrapper.find('.is-hovered').exists()).toBe(false)
         })
+    })
+})
+
+describe('BAutocomplete that becomes disabled', () => {
+    it.each([
+        ['BAutocomplete', BAutocomplete],
+        ['BTaginput', BTaginput],
+    ])('closes the list of %s', async (_name, component) => {
+        const wrapper = mount(component as typeof BTaginput, {
+            props: { data: ['Vue'], openOnFocus: true, autocomplete: true },
+            attachTo: document.body,
+        })
+        await wrapper.get('input').trigger('focus')
+        const autocomplete = wrapper.findComponent(BAutocomplete)
+        expect(autocomplete.vm.isActive).toBe(true)
+
+        await wrapper.setProps({ disabled: true })
+        await wrapper.vm.$nextTick()
+        expect(autocomplete.vm.isActive).toBe(false)
+        await wrapper.vm.$nextTick()
+        await wrapper.vm.$nextTick()
+        expect(autocomplete.emitted('active')).toEqual([[true], [false]])
+
+        await wrapper.setProps({ disabled: false })
+        expect(autocomplete.vm.isActive).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('emits that it closed last, if it is disabled in the tick in which it opens', async () => {
+        const wrapper = mount(BAutocomplete, {
+            props: {
+                data: ['Vue'],
+                onTyping: () => wrapper.setProps({ disabled: true } as object),
+            },
+            attachTo: document.body,
+        })
+        await wrapper.get('input').trigger('focus')
+        await wrapper.get('input').setValue('V')
+        await flushPromises()
+        expect(wrapper.vm.isActive).toBe(false)
+        expect(wrapper.emitted('active')).toEqual([[true], [false]])
+        wrapper.unmount()
     })
 })

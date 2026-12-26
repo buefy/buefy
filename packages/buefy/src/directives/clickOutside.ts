@@ -1,5 +1,7 @@
 import type { Directive } from 'vue'
 
+import { getTargetInside } from '../utils/getTargetInside'
+
 // msMaxTouchPoints is for IE10 which is no longer supported
 const isTouch =
     typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0)
@@ -57,7 +59,7 @@ function onEvent({
     handler: EventHandlerFn
     middleware: Middleware
 }) {
-    const isClickOutside = event.target !== el && !el.contains(event.target as Element)
+    const isClickOutside = !getTargetInside(event, [el])
 
     if (!isClickOutside || !middleware(event, el)) {
         return
