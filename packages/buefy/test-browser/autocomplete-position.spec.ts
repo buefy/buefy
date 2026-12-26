@@ -132,10 +132,7 @@ describe.each(variants)('$component $append', ({ component, append }) => {
         await resize(1200, 700)
         const { template, scroll } = at(560, append, component)
         const state = mount(
-            template.replace(
-                ' />',
-                '><template #empty>None</template></$>'.replace('$', component),
-            ),
+            template.replace(' />', `><template #empty>None</template></${component}>`),
             {
                 data: [] as string[],
             },
