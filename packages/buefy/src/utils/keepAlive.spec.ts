@@ -2,11 +2,13 @@ import { KeepAlive, h, nextTick, reactive } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
 import BLoading from '@components/loading/Loading.vue'
 import BModal from '@components/modal/Modal.vue'
 import BSidebar from '@components/sidebar/Sidebar.vue'
+import BTaginput from '@components/taginput/Taginput.vue'
 
 // <keep-alive> hides a page without unmounting it, for example when the route changes
 describe('Overlays on a page inside of <keep-alive>', () => {
@@ -165,6 +167,29 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         expect(changed).toHaveBeenLastCalledWith(true)
         await show(false)
         expect(changed).toHaveBeenLastCalledWith(false)
+    })
+
+    it.each([
+        ['BAutocomplete', false, BAutocomplete],
+        ['BAutocomplete', true, BAutocomplete],
+        ['BTaginput', false, BTaginput],
+        ['BTaginput', true, BTaginput],
+    ])('closes the list of %s, with append-to-body %s', async (_name, appendToBody, component) => {
+        const props = { data: ['Vue'], openOnFocus: true, autocomplete: true, appendToBody }
+        await mountPage(() => h(component as typeof BTaginput, props))
+        const list = document.querySelector<HTMLElement>('.dropdown-menu')!
+        await wrapper.get('input').trigger('focus')
+        await nextTick()
+        expect(list.style.display).toBe('')
+
+        await show(false)
+        vi.runAllTimers()
+        await nextTick()
+        expect(list.style.display).toBe('none')
+        await show(true)
+        vi.runAllTimers()
+        await nextTick()
+        expect(list.style.display).toBe('none')
     })
 
     it('keeps a dropdown closed when the click on it also hides the page', async () => {

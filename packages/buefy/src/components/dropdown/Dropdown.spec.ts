@@ -213,6 +213,45 @@ describe('BDropdown', () => {
         expect(wrapper.vm.isActive).toBeTruthy()
     })
 
+    it('closes completely when it becomes disabled', async () => {
+        const dropdown = mount(BDropdown, { props: { mobileModal: true } })
+        const isLocked = () => document.documentElement.classList.contains('is-clipped-touch')
+        dropdown.vm.isActive = true
+        await dropdown.vm.$nextTick()
+        expect(isLocked()).toBe(true)
+
+        await dropdown.setProps({ disabled: true })
+        expect(dropdown.vm.isActive).toBe(false)
+        expect(isLocked()).toBe(false)
+        expect(dropdown.emitted('active-change')).toEqual([[true], [false]])
+
+        await dropdown.setProps({ disabled: false })
+        expect(dropdown.vm.isOpen).toBe(false)
+        dropdown.unmount()
+    })
+
+    it('does not open after it became disabled', async () => {
+        vi.useFakeTimers()
+        const dropdown = mount(BDropdown)
+        await dropdown.get('.dropdown-trigger').trigger('click') // opens later
+        await dropdown.setProps({ disabled: true })
+        vi.runAllTimers()
+        expect(dropdown.vm.isActive).toBe(false)
+        dropdown.unmount()
+        vi.useRealTimers()
+    })
+
+    it('closes a menu that a hover opened when it becomes disabled', async () => {
+        const dropdown = mount(BDropdown, { props: { triggers: ['hover'] } })
+        await dropdown.get('.dropdown-trigger').trigger('mouseenter')
+        expect(dropdown.vm.isOpen).toBe(true)
+        await dropdown.setProps({ disabled: true })
+        await dropdown.setProps({ disabled: false })
+        expect(dropdown.vm.isOpen).toBe(false)
+        expect(dropdown.emitted('active-change')).toEqual([[true], [false]])
+        dropdown.unmount()
+    })
+
     it('close on escape', async () => {
         await wrapper.setData({ isActive: true })
         const event = new KeyboardEvent('keyup', { key: 'Escape' })
@@ -227,8 +266,8 @@ describe('BDropdown', () => {
     })
 
     it('manage toggle function accordingly', async () => {
-        await wrapper.setData({ isActive: true })
         await wrapper.setProps({ disabled: true })
+        await wrapper.setData({ isActive: true })
         wrapper.vm.toggle()
         expect(wrapper.vm.isActive).toBeTruthy()
 
