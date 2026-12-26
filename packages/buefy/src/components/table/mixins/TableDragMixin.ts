@@ -275,7 +275,6 @@ export default defineComponent({
                         this.touchDragoverTarget.dispatchEvent(
                             translateTouchAsDragEvent(event, {
                                 type: 'dragleave',
-                                target: this.touchDragoverTarget,
                             }),
                         )
                     }
@@ -283,7 +282,6 @@ export default defineComponent({
                     target.dispatchEvent(
                         translateTouchAsDragEvent(event, {
                             type: 'dragover',
-                            target,
                         }),
                     )
                 }
@@ -291,7 +289,6 @@ export default defineComponent({
                 this.touchDragoverTarget.dispatchEvent(
                     translateTouchAsDragEvent(event, {
                         type: 'dragleave',
-                        target: this.touchDragoverTarget,
                     }),
                 )
                 this.touchDragoverTarget = null
@@ -310,7 +307,6 @@ export default defineComponent({
                 target.dispatchEvent(
                     translateTouchAsDragEvent(event, {
                         type: 'drop',
-                        target,
                     }),
                 )
             }

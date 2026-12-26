@@ -616,8 +616,9 @@ export function copyAppContext(src: App, dest: App) {
 export interface TranslateTouchAsDragEventOptions {
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave'
     /**
-     * The element that the event is for, if it isn't `event.target`. It only shifts `clientX` and
-     * `clientY`: you still dispatch the event on it yourself.
+     * Has no effect. It is still here because the type is published.
+     *
+     * @deprecated since 3.5. Leave it out, and dispatch the event on the element yourself.
      */
     target?: Element
 }
@@ -628,32 +629,25 @@ export interface TranslateTouchAsDragEventOptions {
  *
  * @remarks
  * Dispatch the returned event yourself. Each event has a new, empty `dataTransfer`, so data that
- * is set on `dragstart` is not there on `drop`. With another `target`, `clientX` and `clientY` are
- * shifted by the distance between the two elements and no longer say where the finger is. Only the
- * first touch counts.
+ * is set on `dragstart` is not there on `drop`. The position is that of the finger, whichever
+ * element you dispatch the event on. Only the first touch counts.
  */
 export const translateTouchAsDragEvent = (
     event: TouchEvent,
     options: TranslateTouchAsDragEventOptions,
 ) => {
-    const { type, target } = options
-    let translateX = 0
-    let translateY = 0
-    if (target != null && target !== event.target) {
-        const baseRect = (event.target! as HTMLElement).getBoundingClientRect()
-        const targetRect = target.getBoundingClientRect()
-        translateX = targetRect.left - baseRect.left
-        translateY = targetRect.top - baseRect.top
-    }
+    const { type } = options
     // `touches` is empty when the last finger is lifted
     const touch = event.touches[0] || event.changedTouches[0]
     return new DragEvent(type, {
         dataTransfer: new DataTransfer(),
         bubbles: true,
+        // without it, `pageX` and `pageY` of a made event don't count the scrolling of the page
+        view: event.view,
         screenX: touch.screenX,
         screenY: touch.screenY,
-        clientX: touch.clientX + translateX,
-        clientY: touch.clientY + translateY,
+        clientX: touch.clientX,
+        clientY: touch.clientY,
         ctrlKey: event.ctrlKey,
         shiftKey: event.shiftKey,
         altKey: event.altKey,
