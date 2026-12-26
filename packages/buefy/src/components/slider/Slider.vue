@@ -247,6 +247,10 @@ export default defineComponent({
         },
     },
     methods: {
+        // from FieldControlMixin; a range has two thumbs
+        getDescribedElements(): HTMLElement[] {
+            return Array.from(this.$el.querySelectorAll('.b-slider-thumb'))
+        },
         setValues(newValue: number | number[]) {
             if (this.min > this.max) {
                 return

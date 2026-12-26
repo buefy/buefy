@@ -126,6 +126,10 @@ const Switch = defineComponent({
         },
     },
     methods: {
+        // from FieldControlMixin
+        getDescribedElements(): HTMLElement[] {
+            return [this.$refs.input as HTMLElement]
+        },
         focus() {
             // MacOS FireFox and Safari do not focus when clicked
             ;(this.$refs.input as HTMLElement).focus()

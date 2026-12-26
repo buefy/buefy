@@ -3,7 +3,8 @@
         class="field"
         :class="rootClasses"
         :role="labelId ? 'group' : undefined"
-        :aria-labelledby="$attrs['aria-label'] ? undefined : labelId">
+        :aria-labelledby="$attrs['aria-label'] ? undefined : labelId"
+        :aria-describedby="labelId && isGroupDescribed ? messageId : undefined">
         <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
             <label
                 v-if="hasLabel"
@@ -45,7 +46,12 @@
         <template v-else>
             <slot />
         </template>
-        <p v-if="hasMessage && !horizontal" class="help" :class="newType">
+        <p
+            v-if="hasMessage && !horizontal"
+            ref="message"
+            :id="getMessageId()"
+            class="help"
+            :class="newType">
             <slot v-if="$slots.message" name="message" :messages="formattedMessage" />
             <template v-else>
                 <template v-for="(mess, i) in formattedMessage">
@@ -91,11 +97,15 @@ export type FieldMessageProp = FieldMessagePropItem | FieldMessagePropItem[]
  * fields use `unknown` instead, which keeps this out of the published types.
  */
 interface FieldControl {
+    // not an element if the control renders nothing or has several roots
     $el: Node
     // the closest field
     labelingField: unknown
+    $attrs: Record<string, unknown>
     // the element for the `for` of a label, if there is one
     getLabelTarget(): HTMLElement | null | undefined
+    // the elements that a message describes
+    getDescribedElements(): HTMLElement[]
 }
 
 // the members that fields use of each other
@@ -104,7 +114,12 @@ interface FieldInstance {
     labelScope: unknown
     hasLabel: unknown
     controls: Set<unknown>
+    messageId: string | undefined
+    isInvalid: boolean
+    $refs: Record<string, unknown>
     updateLabel(): void
+    messageRequests: number
+    isMessageFor(control: unknown): boolean
 }
 
 // the field, and the fields around it in the same scope, from the inside out
@@ -116,6 +131,49 @@ function withOuterFields(inner: unknown) {
         field = (field.parent as FieldInstance | false) || null
     }
     return fields
+}
+
+// a checkbox in a label, or a form component in a message
+function isInLabelOrMessage({ $el }: FieldControl, fields: FieldInstance[]) {
+    return fields.some(({ $refs }) =>
+        [$refs.label, $refs.message].some((el) => (el as HTMLElement | undefined)?.contains($el)),
+    )
+}
+
+function isHidden(element: HTMLElement) {
+    return (element as HTMLInputElement).type === 'hidden'
+}
+
+// what fields added to controls, to tell it from what the app or another library added
+const addedAttributes = new WeakMap<HTMLElement, Record<string, string | undefined>>()
+
+/*
+ * Adds, changes or removes an attribute of a control, unless the app sets it.
+ * Checkboxes and others put the attributes of the app on their root instead of
+ * the native element. It gets those of the field then.
+ *
+ * Not a part of the templates of the controls, because the native element can
+ * be several components deep.
+ */
+function setControlAttribute(
+    { $attrs, $el }: FieldControl,
+    element: HTMLElement,
+    name: 'aria-describedby' | 'aria-invalid',
+    value: string | undefined,
+) {
+    // the root is a comment or text if the server rendered no control here, or
+    // if the control has several roots
+    const isOnRoot = $el instanceof Element && $el !== element && $el.hasAttribute(name)
+    if ($attrs[name] != null && !isOnRoot) return
+    const current = element.getAttribute(name)
+    const added = addedAttributes.get(element) ?? {}
+    if (current !== null && current !== added[name]) return
+    if (value === undefined) {
+        element.removeAttribute(name)
+    } else if (current !== value) {
+        element.setAttribute(name, value)
+    }
+    addedAttributes.set(element, { ...added, [name]: value })
 }
 
 // one counter for the page, so that separate apps can't use the same id
@@ -190,6 +248,13 @@ const Field = defineComponent({
             // for computed properties, because `$slots` isn't reactive
             hasLabelSlot: !!this.$slots.label,
             hasMessageSlot: !!this.$slots.message,
+            // set while a message describes a form component inside
+            messageId: undefined as string | undefined,
+            // for form components without an element for the message
+            isGroupDescribed: false,
+            // form components to describe at the end of this tick
+            pendingControls: markRaw(new Set<unknown>()),
+            messageRequests: 0,
             _isField: true, // Used internally by Input and Select
         }
     },
@@ -273,6 +338,14 @@ const Field = defineComponent({
             }
             return messages.filter((m) => !!m)
         },
+        isInvalid(): boolean {
+            const type = this.newType
+            const types =
+                typeof type === 'string'
+                    ? [type]
+                    : Object.entries(type ?? {}).map(([name, isActive]) => (isActive ? name : ''))
+            return types.some((name) => name.split(/\s+/).includes('is-danger'))
+        },
         hasLabel() {
             return this.label || (this.hasLabelSlot ? this.$slots.label : undefined)
         },
@@ -285,6 +358,24 @@ const Field = defineComponent({
         },
     },
     watch: {
+        // the app can change an object in place, which renders nothing
+        isInvalid: {
+            handler() {
+                this.describeControls()
+            },
+            flush: 'post',
+        },
+        // Once for all controls that change together, and never after unmounting
+        messageRequests: {
+            handler() {
+                const { messageId } = this
+                this.updateMessage()
+                if (this.messageId !== messageId) this.describeControls()
+                else this.pendingControls.forEach((control) => this.describeControl(control))
+                this.pendingControls.clear()
+            },
+            flush: 'post',
+        },
         hasLabel() {
             this.updateLabels()
         },
@@ -336,11 +427,24 @@ const Field = defineComponent({
         registerControl(control: unknown) {
             if ((control as FieldInstance).labelScope !== this.labelScope) return
             withOuterFields(this).forEach(({ controls }) => controls.add(control))
-            this.updateLabels()
+            this.updateControl(control)
         },
         unregisterControl(control: unknown) {
             withOuterFields(this).forEach(({ controls }) => controls.delete(control))
+            this.pendingControls.delete(control)
             this.updateLabels()
+            this.requestMessageUpdate()
+        },
+        // Called by FieldControlMixin when the element of a control may have changed
+        updateControl(control: unknown) {
+            this.updateLabels()
+            if (!this.controls.has(control)) return
+            this.pendingControls.add(control)
+            this.requestMessageUpdate()
+        },
+        // The message of an outer field can be for the same controls
+        requestMessageUpdate() {
+            withOuterFields(this).forEach((field) => field.messageRequests++)
         },
         // Outer fields may lose or get a control when this one changes
         updateLabels() {
@@ -367,8 +471,7 @@ const Field = defineComponent({
             for (const control of this.controls) {
                 const { $el } = control as FieldControl
                 const target = (control as FieldControl).getLabelTarget()
-                const isHidden = (target as HTMLInputElement | null | undefined)?.type === 'hidden'
-                if (!isHidden && !label?.contains($el)) found.push(control)
+                if (!(target && isHidden(target)) && !label?.contains($el)) found.push(control)
                 if (found.length === 2) break
             }
             return found
@@ -380,6 +483,102 @@ const Field = defineComponent({
         isClosestLabelOf(control: unknown) {
             const fields = withOuterFields((control as FieldControl).labelingField)
             return fields.find((field) => field.hasLabel) === (this as unknown)
+        },
+        /*
+         * Creates the id of the message when there is a form component to
+         * describe. Every render can add or remove the message.
+         */
+        updateMessage() {
+            const controls = this.showsMessage() ? this.getDescribedControls() : []
+            this.messageId =
+                controls.length > 0 ? (this.messageId ?? createId('b-message')) : undefined
+            this.isGroupDescribed = controls.some((elements) => elements.length === 0)
+        },
+        // The elements of each control that the message describes
+        getDescribedControls() {
+            return ([...this.controls] as FieldControl[])
+                .filter((control) => this.isMessageFor(control))
+                .filter(
+                    (control) =>
+                        !isInLabelOrMessage(control, withOuterFields(control.labelingField)),
+                )
+                .map((control) => control.getDescribedElements())
+                .filter((elements) => elements.length === 0 || !elements.every(isHidden))
+        },
+        /*
+         * Whether a message of this field is on the page. A horizontal field
+         * shows it in the field around its first control.
+         */
+        showsMessage(): boolean {
+            if (this.showsOuterMessage()) return false
+            // An empty slot counts too: a component in it can show an error later,
+            // which this field doesn't notice. No description is read until then.
+            return !!this.$slots.message || (!!this.newMessage && this.formattedMessage.length > 0)
+        },
+        /*
+         * Whether the message was passed on by the horizontal field around this
+         * one. It describes all controls of that field, so that has the id.
+         */
+        showsOuterMessage(): boolean {
+            return (
+                this.$parent?.$options.name === BFieldBody.name &&
+                !!(this.message || this.$slots.message)
+            )
+        },
+        getMessageId(): string | undefined {
+            return this.showsOuterMessage()
+                ? (this.parent as unknown as FieldInstance).messageId
+                : this.messageId
+        },
+        /*
+         * A message of the app describes everything inside. One of the HTML5
+         * validation isn't about the controls in nested fields.
+         */
+        isMessageFor(control: unknown): boolean {
+            if (this.message || this.$slots.message) return true
+            const closest = (control as FieldControl).labelingField
+            return (
+                closest === (this as unknown) ||
+                // the field that this one adds around its controls
+                (this.hasInnerField && (closest as FieldInstance).parent === (this as unknown))
+            )
+        },
+        describeControls() {
+            this.controls.forEach((control) => this.describeControl(control))
+        },
+        /*
+         * Every control gets the attributes itself, also in a group: screen
+         * readers don't read the description of a group reliably, and
+         * `aria-invalid` isn't for groups.
+         */
+        describeControl(control: unknown) {
+            const fields = withOuterFields((control as FieldControl).labelingField)
+            const isIgnored = isInLabelOrMessage(control as FieldControl, fields)
+            const ids = fields
+                .filter(({ messageId }) => messageId)
+                .filter((field) => field.isMessageFor(control))
+                .map(({ messageId }) => messageId)
+                .join(' ')
+            // the closest field, which also gives the control its color
+            const { isInvalid } = fields[0]
+            for (const element of (control as FieldControl).getDescribedElements()) {
+                const isSkipped = isIgnored || isHidden(element)
+                // ARIA has it for a radio group, but not for a radio button or a button
+                const canBeInvalid =
+                    element.tagName !== 'BUTTON' && (element as HTMLInputElement).type !== 'radio'
+                setControlAttribute(
+                    control as FieldControl,
+                    element,
+                    'aria-describedby',
+                    isSkipped || !ids ? undefined : ids,
+                )
+                setControlAttribute(
+                    control as FieldControl,
+                    element,
+                    'aria-invalid',
+                    !isSkipped && isInvalid && canBeInvalid ? 'true' : undefined,
+                )
+            }
         },
         /*
          * Field has addons if there are more than one slot
@@ -432,6 +631,11 @@ const Field = defineComponent({
                 this.fieldLabelSize = 'is-normal'
             }
         }
+    },
+    updated() {
+        this.updateMessage()
+        // the message may be for other controls now, without a new id
+        this.describeControls()
     },
 })
 

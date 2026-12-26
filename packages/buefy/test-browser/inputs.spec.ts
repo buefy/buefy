@@ -72,6 +72,20 @@ it('focuses the control with a click on the label of its field', async () => {
     await expect.element(page.getByRole('dialog')).toBeVisible()
 })
 
+it('describes a control with the message of its field', async () => {
+    const state = mount(
+        `<b-field label="Name" :message="message" :type="type"><b-input /></b-field>
+        <b-field label="Day" message="Closed on Sunday" horizontal><b-datepicker /></b-field>`,
+        { message: '', type: '' },
+    )
+    const name = page.getByLabelText('Name')
+    await expect.element(name).not.toHaveAccessibleDescription()
+    await expect.element(page.getByLabelText('Day')).toHaveAccessibleDescription('Closed on Sunday')
+    Object.assign(state, { message: 'Required', type: 'is-danger' })
+    await expect.element(name).toHaveAccessibleDescription('Required')
+    await expect.element(name).toBeInvalid()
+})
+
 it('keeps a timepicker with open-on-focus open after a click', async () => {
     mount(
         `<button>Other</button>

@@ -33,6 +33,27 @@
                 <code>id</code> puts it on its native element, even with
                 <code>compat-fallthrough</code>.
             </p>
+            <p>
+                The message is linked too: screen readers read it after the label of every form
+                component in the field, with <code>aria-describedby</code>. With
+                <code>type="is-danger"</code> the form components also get
+                <code>aria-invalid="true"</code>, except Radio and the button of a Colorpicker,
+                because ARIA doesn't have it for those. For an inline picker, the message describes
+                the group, which needs a label.
+            </p>
+            <p>
+                Only the type of the closest field counts, and a message describes everything inside
+                its field, also nested fields. The message of HTML5 validation is only for the
+                components directly in the field. A message isn't announced at the moment it
+                appears.
+            </p>
+            <p>
+                To use your own value instead, set <code>aria-describedby</code> or
+                <code>aria-invalid</code> on the form component. This doesn't work for Checkbox,
+                Radio, Switch and Slider, also not for the buttons of Checkbox and Radio: they put
+                these attributes on their outer element, and the field still adds its own to the
+                control inside.
+            </p>
         </div>
 
         <hr />
