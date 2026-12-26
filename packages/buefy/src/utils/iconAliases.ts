@@ -96,6 +96,10 @@ const defaultIconAliases: IconAliases = {
  * @param app - The app, or `this.$.appContext` in a component. Without it, these are the aliases of
  * all apps merged, and on a server only those of `ConfigProgrammatic.setOptions()`.
  */
+export function getIconAliases(app: Pick<App, 'config'>): IconAliases
+// Last, because TypeScript uses the last one for a callback. With one optional parameter instead,
+// `names.map(resolveAlias)` would be an error: `map` passes the index.
+export function getIconAliases(): IconAliases
 export function getIconAliases(app?: Pick<App, 'config'>): IconAliases {
     const { iconAliases } = getConfig(app)
     if (iconAliases) {
@@ -104,9 +108,15 @@ export function getIconAliases(app?: Pick<App, 'config'>): IconAliases {
     return defaultIconAliases
 }
 
-/** One of the aliases of {@link getIconAliases}, or `undefined` if there is none with this name. */
+/**
+ * One of the aliases of {@link getIconAliases}, or `undefined` if there is none with this name.
+ *
+ * @param app - The same as for {@link getIconAliases}. Anything that isn't an app is ignored.
+ */
+export function resolveAlias(name: string, app: Pick<App, 'config'>): IconAlias | undefined
+export function resolveAlias(name: string): IconAlias | undefined
 export function resolveAlias(name: string, app?: Pick<App, 'config'>): IconAlias | undefined {
-    return getIconAliases(app)[name]
+    return getIconAliases(app!)[name]
 }
 
 export default defaultIconAliases

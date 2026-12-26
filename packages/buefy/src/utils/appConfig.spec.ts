@@ -515,8 +515,9 @@ describe('options of an app', () => {
             expect(resolveAlias('first', first)).toEqual(alias('a'))
             expect(resolveAlias('first', second)).toBeUndefined()
             expect(resolveAlias('second', second._context)).toEqual(alias('b'))
-            // @ts-expect-error - passes the index as the app, which has to be harmless
-            expect(['first'].map(resolveAlias)).toEqual([alias('a')])
+            // `map` passes the index as the app, which has to be valid and harmless
+            expect(['first', 'second'].map(resolveAlias)).toEqual([alias('a'), alias('b')])
+            expect([0, 1].map(getIconAliases)).toEqual([getIconAliases(), getIconAliases()])
         })
     })
 
