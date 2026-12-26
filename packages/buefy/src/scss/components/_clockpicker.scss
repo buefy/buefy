@@ -130,7 +130,8 @@ $padding-inner: 5px;
             align-self: flex-end;
             display: flex;
             flex-direction: column;
-            margin: 8px 0 6px 8px;
+            margin: 8px 0 6px;
+            margin-inline-start: 8px;
         }
     }
 
@@ -151,13 +152,13 @@ $padding-inner: 5px;
         .b-clockpicker-period {
             position: absolute;
             top: 5px;
-            right: 5px;
+            inset-inline-end: 5px;
         }
 
         .b-clockpicker-time {
             position: absolute;
             top: 5px;
-            left: 5px;
+            inset-inline-start: 5px;
             font-size: cv.getVar("period-font-size");
         }
 
