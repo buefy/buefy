@@ -86,8 +86,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
-import { currentConfig } from '../../utils/appConfig'
-import config from '../../utils/config'
+import { currentConfig, getConfig } from '../../utils/appConfig'
 
 import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
@@ -290,15 +289,18 @@ export default defineComponent({
         startTimer() {
             if (!this.autoplay || this.timer) return
             this.isPause = false
-            this.timer = setInterval(() => {
-                const { length } = this.childItems
-                // keep waiting for items that arrive later
-                if (!this.repeat && length > 0 && this.activeChild >= length - 1) {
-                    this.pauseTimer()
-                } else {
-                    this.next()
-                }
-            }, this.interval || config.defaultCarouselInterval)
+            this.timer = setInterval(
+                () => {
+                    const { length } = this.childItems
+                    // keep waiting for items that arrive later
+                    if (!this.repeat && length > 0 && this.activeChild >= length - 1) {
+                        this.pauseTimer()
+                    } else {
+                        this.next()
+                    }
+                },
+                this.interval || getConfig(this.$.appContext).defaultCarouselInterval,
+            )
         },
         pauseTimer() {
             this.isPause = true

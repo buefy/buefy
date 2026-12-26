@@ -26,11 +26,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import config, {
-    type SvgIconAlias,
-    type ComponentIconAlias,
-    type CssIconAlias,
-} from '../../utils/config'
+import { type SvgIconAlias, type ComponentIconAlias, type CssIconAlias } from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import getIcons, { type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 
@@ -55,7 +52,7 @@ export default defineComponent({
     computed: {
         resolvedAlias() {
             if (!this.alias) return null
-            return resolveAlias(this.alias) ?? null
+            return resolveAlias(this.alias, this.$.appContext) ?? null
         },
         isSvgAlias(): boolean {
             return this.resolvedAlias?.type === 'svg'
@@ -77,7 +74,7 @@ export default defineComponent({
             return this.resolvedAlias?.type === 'css' ? this.resolvedAlias : null
         },
         iconConfig() {
-            const allIcons = getIcons()
+            const allIcons = getIcons(getConfig(this.$.appContext))
             return allIcons[this.newPack]
         },
         iconPrefix() {
@@ -96,7 +93,7 @@ export default defineComponent({
             return `${this.iconPrefix}${this.getEquivalentIconOf(this.icon ?? '')}`
         },
         newPack() {
-            return this.cssAlias?.pack || this.pack || config.defaultIconPack
+            return this.cssAlias?.pack || this.pack || getConfig(this.$.appContext).defaultIconPack
         },
         newType() {
             if (!this.type) return
@@ -131,7 +128,7 @@ export default defineComponent({
             return null
         },
         useIconComponent() {
-            return this.component || config.defaultIconComponent
+            return this.component || getConfig(this.$.appContext).defaultIconComponent
         },
     },
     methods: {

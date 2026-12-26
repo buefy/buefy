@@ -1,4 +1,4 @@
-import config, { type IconPack } from '../utils/config'
+import type { BuefyConfig, IconPack } from '../utils/config'
 import { merge } from '../utils/helpers'
 
 /*
@@ -21,8 +21,8 @@ const mdiIcons: IconPack = {
     iconPrefix: 'mdi-',
 }
 
-const faIcons: () => InternalIconPack = () => {
-    const faIconPrefix = config && config.defaultIconComponent ? '' : 'fa-'
+const faIcons = (config: BuefyConfig): InternalIconPack => {
+    const faIconPrefix = config.defaultIconComponent ? '' : 'fa-'
     return {
         sizes: {
             default: null,
@@ -46,24 +46,25 @@ const faIcons: () => InternalIconPack = () => {
     }
 }
 
-const getIcons: () => Record<string, IconPack> = () => {
+/** The icon packs of an app: the built-in ones and its `customIconPacks`. */
+const getIcons = (config: BuefyConfig): Record<string, IconPack> => {
     let icons: Record<string, IconPack> = {
         mdi: mdiIcons,
-        fa: faIcons(),
-        fas: faIcons(),
-        far: faIcons(),
-        fad: faIcons(),
-        fab: faIcons(),
-        fal: faIcons(),
-        'fa-solid': faIcons(),
-        'fa-regular': faIcons(),
-        'fa-light': faIcons(),
-        'fa-thin': faIcons(),
-        'fa-duotone': faIcons(),
-        'fa-brands': faIcons(),
+        fa: faIcons(config),
+        fas: faIcons(config),
+        far: faIcons(config),
+        fad: faIcons(config),
+        fab: faIcons(config),
+        fal: faIcons(config),
+        'fa-solid': faIcons(config),
+        'fa-regular': faIcons(config),
+        'fa-light': faIcons(config),
+        'fa-thin': faIcons(config),
+        'fa-duotone': faIcons(config),
+        'fa-brands': faIcons(config),
     }
 
-    if (config && config.customIconPacks) {
+    if (config.customIconPacks) {
         icons = merge<Record<string, IconPack>>(icons, config.customIconPacks, true)
     }
 

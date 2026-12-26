@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { expect, it, onTestFinished } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import Buefy, { type BuefyConfigOptions } from '../src'
+import Buefy, { ToastProgrammatic, type BuefyConfigOptions } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
 
 const show = (id: string, options?: BuefyConfigOptions) => {
@@ -47,4 +47,23 @@ it('uses the options of each app on the same page', async () => {
         await userEvent.click(confirm)
         await expect.element(confirm).not.toBeInTheDocument()
     }
+})
+
+it('shows a toast where each app wants it, and one without an app where the page does', async () => {
+    const open = (options?: BuefyConfigOptions) => {
+        const app = createApp({}).use(Buefy, options)
+        app.config.globalProperties.$buefy.toast.open({ message: 'From an app', queue: false })
+    }
+    const top = (toast: Element) => toast.getBoundingClientRect().top < window.innerHeight / 2
+    open({ defaultToastPosition: 'is-bottom', defaultToastDuration: 500 })
+    open({ defaultToastDuration: 500 })
+    const toasts = page.getByText('From an app')
+    await expect.poll(() => toasts.elements().length).toBe(2)
+    expect(toasts.elements().map(top).sort()).toEqual([false, true])
+
+    new ToastProgrammatic().open({ message: 'Without an app', queue: false })
+    const toast = page.getByText('Without an app')
+    await expect.element(toast).toBeVisible()
+    expect(top(toast.element())).toBe(false)
+    await expect.poll(() => document.querySelectorAll('.toast').length, { timeout: 5000 }).toBe(0)
 })

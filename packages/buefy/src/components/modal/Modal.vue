@@ -56,8 +56,7 @@ import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
-import { currentConfig } from '../../utils/appConfig'
-import config from '../../utils/config'
+import { currentConfig, getConfig } from '../../utils/appConfig'
 import type { ModalCancellableOption } from '../../utils/config'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 
@@ -188,7 +187,7 @@ const Modal = defineComponent({
         cancelOptions() {
             return typeof this.canCancel === 'boolean'
                 ? this.canCancel
-                    ? config.defaultModalCanCancel
+                    ? getConfig(this.$.appContext).defaultModalCanCancel
                     : []
                 : this.canCancel
         },

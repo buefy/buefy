@@ -32,7 +32,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
@@ -49,7 +49,7 @@ const NotificationNotice = defineComponent({
     mixins: [NoticeMixin],
     data() {
         return {
-            newDuration: this.duration || config.defaultNotificationDuration,
+            newDuration: this.duration || getConfig(this.$.appContext).defaultNotificationDuration,
         }
     },
     emits: {

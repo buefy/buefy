@@ -42,15 +42,22 @@
                 their props.
             </p>
             <p>
-                Some options are still shared by all apps: <code>defaultIconPack</code>,
-                <code>defaultIconComponent</code>, <code>customIconPacks</code>,
-                <code>iconAliases</code>, <code>defaultLinkTags</code>,
-                <code>defaultCarouselInterval</code>, <code>defaultInputAutocomplete</code>,
-                <code>defaultNoticeQueue</code>, <code>defaultProgrammaticPromise</code>,
-                <code>defaultModalCanCancel</code> for <code>can-cancel="true"</code>, the formatter
-                and parser of Datetimepicker, the labels of the ThemeSwitcher options, and the
-                duration, position and container of toasts, snackbars and notifications. If two apps
-                set one of these, the last one wins.
+                Code that has no app, such as <code>new ToastProgrammatic().open()</code>, uses the
+                options of all apps on the page. If two apps set the same option, the last one wins.
+                On a server, such code only knows the options of
+                <code>ConfigProgrammatic.setOptions()</code>, because the others can belong to
+                another visitor.
+            </p>
+            <p>
+                So with <code>app.use(Buefy, options)</code>, the result of
+                <code>ConfigProgrammatic.getOptions()</code> can differ between the server and the
+                browser. Use <code>useConfigComponent()</code> to read the options of an app.
+            </p>
+            <p>
+                Install Buefy on every app that uses its components. An app without it, next to one
+                that has options, can render something else on the server than in the browser. If
+                you can't install it there, set the options with
+                <code>ConfigProgrammatic.setOptions()</code>.
             </p>
         </div>
 

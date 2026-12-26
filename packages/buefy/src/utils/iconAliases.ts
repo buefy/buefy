@@ -1,4 +1,6 @@
-import config, { type IconAliases, type IconAlias } from './config'
+import { getConfig } from './appConfig'
+import type { IconAliases, IconAlias } from './config'
+import type { App } from 'vue'
 
 // Checkmark and indeterminate paths use viewBox "0 0 1 1" (extracted from _functions.scss).
 // All other paths use viewBox "0 0 24 24" (MDI standard).
@@ -88,15 +90,36 @@ const defaultIconAliases: IconAliases = {
     },
 }
 
-export function getIconAliases(): IconAliases {
-    if (config.iconAliases) {
-        return { ...defaultIconAliases, ...config.iconAliases } as IconAliases
+/**
+ * The icon aliases of an app: the built-in ones and its `iconAliases` option.
+ *
+ * @param app - The app, or `this.$.appContext` in a component. Without it, these are the aliases of
+ * all apps merged, and on a server only those of `ConfigProgrammatic.setOptions()`.
+ */
+export function getIconAliases(app: Pick<App, 'config'> | undefined): IconAliases
+// Last, because TypeScript uses the last one for a callback. With one optional parameter instead,
+// `names.map(resolveAlias)` would be an error: `map` passes the index.
+export function getIconAliases(): IconAliases
+export function getIconAliases(app?: Pick<App, 'config'>): IconAliases {
+    const { iconAliases } = getConfig(app)
+    if (iconAliases) {
+        return { ...defaultIconAliases, ...iconAliases } as IconAliases
     }
     return defaultIconAliases
 }
 
-export function resolveAlias(name: string): IconAlias | undefined {
-    return getIconAliases()[name]
+/**
+ * One of the aliases of {@link getIconAliases}, or `undefined` if there is none with this name.
+ *
+ * @param app - The same as for {@link getIconAliases}. Anything that isn't an app is ignored.
+ */
+export function resolveAlias(
+    name: string,
+    app: Pick<App, 'config'> | undefined,
+): IconAlias | undefined
+export function resolveAlias(name: string): IconAlias | undefined
+export function resolveAlias(name: string, app?: Pick<App, 'config'>): IconAlias | undefined {
+    return getIconAliases(app)[name]
 }
 
 export default defaultIconAliases

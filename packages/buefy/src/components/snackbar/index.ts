@@ -4,7 +4,7 @@ import type { App, ComponentPublicInstance, VNode, InjectionKey } from 'vue'
 import Snackbar from './Snackbar.vue'
 import type { SnackbarProps } from './Snackbar.vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
@@ -51,6 +51,7 @@ class SnackbarProgrammatic {
             slot = message
             message = undefined
         }
+        const config = getConfig(this.app)
         const propsData: SnackbarProps = {
             type: 'is-success',
             position: config.defaultSnackbarPosition || 'is-bottom-right',
