@@ -80,7 +80,7 @@ $carousel-overlay-z: 40 !default;
         pointer-events: none;
         position: absolute;
         top: 0;
-        right: 0.15rem;
+        inset-inline-end: 0.15rem;
         z-index: 1;
     }
     .carousel-indicator {
@@ -116,7 +116,7 @@ $carousel-overlay-z: 40 !default;
         }
         .indicator-item {
             &:not(:last-child) {
-                margin-right: cv.getVar("carousel-indicator-spaced");
+                margin-inline-end: cv.getVar("carousel-indicator-spaced");
             }
             &.is-active .indicator-style,
             .indicator-style:hover {

@@ -99,9 +99,9 @@ $snackbar-box-shadow: cv.getVar("notices-box-shadow") !default;
             padding: 0.5em 1em;
         }
         .action {
-            margin-left: auto;
+            margin-inline-start: auto;
             padding: 0.5em;
-            padding-left: 0;
+            padding-inline-start: 0;
             .button {
                 // font-weight: cv.getVar("weight-semibold");
                 text-transform: cv.getVar("snackbar-button-text-transform");

@@ -15,7 +15,7 @@ $tree-node-radius: cv.getVar("radius") !default;
 .b-tree-children {
     list-style: none;
     margin: 0;
-    padding-left: $tree-indent-size;
+    padding-inline-start: $tree-indent-size;
 }
 
 .b-tree-node {

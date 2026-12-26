@@ -131,8 +131,8 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                         &.is-first-hovered {
                             background-color: cv.getVar("grey");
                             color: cv.getVar("grey-lighter");
-                            border-bottom-right-radius: 0;
-                            border-top-right-radius: 0;
+                            border-end-end-radius: 0;
+                            border-start-end-radius: 0;
                         }
                         &.is-within-hovered {
                             background-color: cv.getVar("datepicker-item-hover-background-color");
@@ -142,8 +142,8 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                         &.is-last-hovered {
                             background-color: cv.getVar("grey");
                             color: cv.getVar("grey-lighter");
-                            border-bottom-left-radius: 0;
-                            border-top-left-radius: 0;
+                            border-end-start-radius: 0;
+                            border-start-start-radius: 0;
                         }
                     }
                 }
@@ -153,8 +153,8 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                     &.is-first-selected {
                         background-color: cv.getVar("datepicker-item-selected-background-color");
                         color: cv.getVar("datepicker-item-selected-color");
-                        border-bottom-right-radius: 0;
-                        border-top-right-radius: 0;
+                        border-end-end-radius: 0;
+                        border-start-end-radius: 0;
                     }
                     &.is-within-selected {
                         background-color: rgb(
@@ -165,8 +165,8 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
                     &.is-last-selected {
                         background-color: cv.getVar("datepicker-item-selected-background-color");
                         color: cv.getVar("datepicker-item-selected-color");
-                        border-bottom-left-radius: 0;
-                        border-top-left-radius: 0;
+                        border-end-start-radius: 0;
+                        border-start-start-radius: 0;
                     }
                 }
                 &.is-nearby:not(.is-selected) {
@@ -234,15 +234,15 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
     @media screen and (min-width: iv.$desktop) {
         .footer-horizontal-timepicker {
             border: none;
-            padding-left: 10px;
-            margin-left: 5px;
+            padding-inline-start: 10px;
+            margin-inline-start: 5px;
             display: flex;
         }
         .dropdown-horizontal-timepicker {
             display: flex;
         }
         .content-horizontal-timepicker {
-            border-right: 1px solid #dbdbdb;
+            border-inline-end: 1px solid #dbdbdb;
         }
     }
 }

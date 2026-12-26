@@ -1,7 +1,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/utilities/mixins" as mixins;
 
 .#{iv.$class-prefix}tag {
     // see _notification.scss
@@ -53,6 +53,11 @@
         margin-bottom: 0px;
         &:not(:last-child) {
             @include mixins.ltr-property("margin", 0.5rem);
+        }
+        // The parent decides the order, and the tags can have their own `dir`
+        :dir(rtl) > &:not(:last-child) {
+            margin-right: 0;
+            margin-left: 0.5rem;
         }
     }
 }

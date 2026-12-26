@@ -61,7 +61,7 @@ $taginput-height: calc(2em - 1px) !default;
 
         > .tag,
         > .tags {
-            margin-left: 0.275rem;
+            margin-inline-start: 0.275rem;
             margin-bottom: calc(0.275em - 1px);
             font-size: 0.9em;
             height: cv.getVar("taginput-height");
