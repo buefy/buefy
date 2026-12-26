@@ -1,5 +1,4 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
-@use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 
@@ -46,7 +45,7 @@
     &.inline-tags {
         margin-bottom: 0px;
         &:not(:last-child) {
-            @include mixins.ltr-property("margin", 0.5rem);
+            margin-inline-end: 0.5rem;
         }
     }
 }
