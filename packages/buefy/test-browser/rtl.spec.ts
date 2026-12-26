@@ -235,6 +235,21 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         const step = box('.step-items .step-item:nth-child(2)')
         const offset = dir === 'ltr' ? line.left : line.right
         expect(parseFloat(offset)).toBeCloseTo(-step.width / 2, 0)
+        // so that a new color fills the line from the previous step
+        expect(line.transform).toBe(dir === 'ltr' ? 'none' : 'matrix(-1, 0, 0, 1, 0, 0)')
+    })
+
+    it('keeps the space around the attached tags of a taginput', () => {
+        mount(`<b-taginput attached :model-value="['One', 'Two']" />`)
+        const style = getComputedStyle(find('.taginput-container .tags'))
+        const [one, two] = Array.from(document.querySelectorAll('.taginput .tags'), (tags) =>
+            tags.getBoundingClientRect(),
+        )
+        expect(parseFloat(style[`margin${start}`])).toBeGreaterThan(0)
+        expect(parseFloat(style[`margin${end}`])).toBeGreaterThan(
+            parseFloat(style[`margin${start}`]),
+        )
+        expect(indent(one, two) - one.width).toBeGreaterThan(8)
     })
 
     it.each(['left', 'right'])(
