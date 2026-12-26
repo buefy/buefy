@@ -74,6 +74,7 @@ export { Button as BButton }
 | `appConfig.ts`                                     | The options of each app (#4521)                                            |
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |
+| `getTargetInside.ts`                               | Tell clicks inside from outside, also in custom elements (#4686)           |
 
 ## SCSS conventions
 

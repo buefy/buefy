@@ -62,6 +62,7 @@ import {
     toCssWidth,
 } from '../../utils/helpers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
+import { getTargetInside } from '../../utils/getTargetInside'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
@@ -401,7 +402,11 @@ export default defineComponent({
             if (this.cancelOptions.indexOf('outside') < 0) return
             if (this.inline) return
 
-            const target = isCustomElement(this) ? event.composedPath()[0] : event.target
+            const elements = [this.$refs.dropdownMenu, this.$refs.trigger] as Element[]
+            // isInWhiteList() decides, because apps can override it
+            const target =
+                getTargetInside(event, elements) ??
+                (isCustomElement(this) ? event.composedPath()[0] : event.target)
             if (!this.isInWhiteList(target)) this.isActive = false
         },
 
@@ -439,7 +444,10 @@ export default defineComponent({
             if (this.isActive || this.inline || this.triggers.indexOf('focus') >= 0) return
             const trigger = this.$refs.trigger as HTMLElement
             // a listener may have moved the focus, e.g. to a dialog
-            if (!(this.$refs.dropdownMenu as Element).contains(document.activeElement)) return
+            const menu = this.$refs.dropdownMenu as Element
+            // in a custom element, the document only knows that the focus is somewhere in there
+            const { activeElement } = menu.getRootNode() as Document | ShadowRoot
+            if (!menu.contains(activeElement)) return
             const target = trigger.querySelector<HTMLElement>(
                 'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
             )

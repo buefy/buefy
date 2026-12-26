@@ -389,7 +389,11 @@ export default defineComponent({
                 await this.$nextTick()
                 const input = menu.querySelector('input:checked') ?? menu.querySelector('input')
                 ;(input as HTMLElement | null)?.focus()
-            } else if (menu.contains(document.activeElement)) {
+                return
+            }
+            // in a custom element, the document only knows that the focus is somewhere in there
+            const { activeElement } = menu.getRootNode() as Document | ShadowRoot
+            if (menu.contains(activeElement)) {
                 ;((this.$refs.trigger as ComponentPublicInstance).$el as HTMLElement).focus()
             }
         },
