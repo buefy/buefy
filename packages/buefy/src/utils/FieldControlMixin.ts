@@ -6,15 +6,16 @@ import { isUnmounting, markUnmounting } from './unmountGuard'
 interface LabelingField {
     registerControl?(control: unknown): void
     unregisterControl?(control: unknown): void
-    updateLabels?(): void
+    updateControl?(control: unknown): void
 }
 
 /*
- * Tells the field around a form component about it, for the label of the field.
+ * Tells the field around a form component about it, for the label and the message
+ * of the field.
  *
  * `BLabelScope` is provided by components with controls of their own inside,
- * like pickers, dropdowns and tables. A field only labels controls in the same
- * scope as itself.
+ * like pickers, dropdowns and tables. A field only labels and describes
+ * controls in the same scope as itself.
  */
 export default defineComponent({
     inject: {
@@ -28,6 +29,14 @@ export default defineComponent({
          */
         getLabelTarget(): HTMLElement | null | undefined {
             return undefined
+        },
+        /*
+         * The elements that get `aria-describedby` and `aria-invalid` from a
+         * field. Without one, the message describes the group.
+         */
+        getDescribedElements(): HTMLElement[] {
+            const target = this.getLabelTarget()
+            return target ? [target] : []
         },
         // called again by `activated`, which a field allows
         registerInField() {
@@ -46,8 +55,8 @@ export default defineComponent({
         this.registerInField()
     },
     updated() {
-        // the element or its id may have changed
-        ;(this.labelingField as LabelingField | null)?.updateLabels?.()
+        // the element, its id or the attributes of the app may have changed
+        ;(this.labelingField as LabelingField | null)?.updateControl?.(this)
     },
     deactivated() {
         this.unregisterInField()

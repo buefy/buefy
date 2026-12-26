@@ -22,6 +22,7 @@
             <template #trigger v-if="!inline">
                 <slot name="trigger">
                     <b-button
+                        ref="button"
                         v-bind="inputAttrs"
                         :style="triggerStyle"
                         :expanded="expanded"
@@ -357,6 +358,12 @@ export default defineComponent({
     },
 
     methods: {
+        // from FieldControlMixin; none for an inline picker or a custom trigger
+        getDescribedElements(): HTMLElement[] {
+            const button = this.$refs.button as InstanceType<typeof BButton> | undefined
+            const element = button ? (button.$el as HTMLElement) : this.getLabelTarget()
+            return element ? [element] : []
+        },
         // the default trigger is a button, and the native picker on mobile an input
         hasFallthroughInput(): boolean {
             return !this.inline && (!!this.isMobile || !this.$slots.trigger)

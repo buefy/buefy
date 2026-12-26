@@ -123,6 +123,10 @@ const Rate = defineComponent({
         },
     },
     methods: {
+        // from FieldControlMixin; the root is the slider
+        getDescribedElements(): HTMLElement[] {
+            return [this.$el]
+        },
         resetNewValue() {
             if (this.disabled) return
             this.hoverValue = 0
