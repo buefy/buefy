@@ -3,7 +3,7 @@
         v-if="!isMobile || inline"
         ref="datepicker"
         v-model="computedValue"
-        v-bind="{ ...$attrs, ...datepicker }"
+        v-bind="{ useHtml5Validation, validationMessage, ...$attrs, ...datepicker }"
         :rounded="rounded"
         :open-on-focus="openOnFocus"
         :position="position"
@@ -80,6 +80,7 @@
         :readonly="false"
         v-bind="$attrs"
         :use-html5-validation="useHtml5Validation"
+        :validation-message="validationMessage"
         @change="onChangeNativePicker"
         @focus="onFocus"
         @blur="onBlur" />
