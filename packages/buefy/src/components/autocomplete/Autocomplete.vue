@@ -896,7 +896,11 @@ export default defineComponent({
     },
     updated() {
         // `disabled` is no prop here, so it can't be watched. It can also come from a fieldset.
-        if (this.isActive && this.getElement()?.matches(':disabled')) this.isActive = false
+        if (!this.isActive || !this.getElement()?.matches(':disabled')) return
+        // later, or `active` with `false` comes before the `true` of a list that just opened
+        this.$nextTick(() => {
+            this.isActive = false
+        })
     },
     deactivated() {
         // the page is hidden by <keep-alive>, but not a list in the body

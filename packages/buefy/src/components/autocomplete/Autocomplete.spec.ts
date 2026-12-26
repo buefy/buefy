@@ -1,4 +1,4 @@
-import { mount, shallowMount } from '@vue/test-utils'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
@@ -1050,12 +1050,30 @@ describe('BAutocomplete that becomes disabled', () => {
         expect(autocomplete.vm.isActive).toBe(true)
 
         await wrapper.setProps({ disabled: true })
+        await wrapper.vm.$nextTick()
         expect(autocomplete.vm.isActive).toBe(false)
+        await wrapper.vm.$nextTick()
         await wrapper.vm.$nextTick()
         expect(autocomplete.emitted('active')).toEqual([[true], [false]])
 
         await wrapper.setProps({ disabled: false })
         expect(autocomplete.vm.isActive).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('emits that it closed last, if it is disabled in the tick in which it opens', async () => {
+        const wrapper = mount(BAutocomplete, {
+            props: {
+                data: ['Vue'],
+                onTyping: () => wrapper.setProps({ disabled: true } as object),
+            },
+            attachTo: document.body,
+        })
+        await wrapper.get('input').trigger('focus')
+        await wrapper.get('input').setValue('V')
+        await flushPromises()
+        expect(wrapper.vm.isActive).toBe(false)
+        expect(wrapper.emitted('active')).toEqual([[true], [false]])
         wrapper.unmount()
     })
 })
