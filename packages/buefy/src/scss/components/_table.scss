@@ -156,7 +156,7 @@ $sticky-column-z: 6;
                         right: auto;
                     }
                     // Numbers are on the right in both directions, and so is their label
-                    &:dir(rtl) {
+                    &:where(:dir(rtl)) {
                         flex-direction: row;
                     }
                 }
