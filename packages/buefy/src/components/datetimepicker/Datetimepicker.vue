@@ -286,6 +286,8 @@ export default defineComponent({
                 this.typedTime = undefined
                 const adjustedValue = this.adjustValue(this.newValue, true) // reverse adjust
                 this.$emit('update:modelValue', adjustedValue)
+                // the message of the field can be from here, not from the component inside
+                if (!this.isValid) this.$nextTick(() => this.checkHtml5Validity())
             },
         },
         localeOptions() {

@@ -420,6 +420,25 @@ describe('Datetimepicker', () => {
             expect(picker.vm.checkHtml5Validity()).toBe(true)
         })
 
+        it('removes the message as soon as there is a value', async () => {
+            const { wrapper, picker, input } = mountInField('required')
+            picker.vm.checkHtml5Validity()
+            await flushPromises()
+            expect(wrapper.findAll('.help')).toHaveLength(1)
+
+            await input.setValue(device === 'phone' ? '2026-01-15T10:30' : '1/15/2026, 10:30 AM')
+            await input.trigger('change')
+            await flushPromises()
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+
+        it('shows no message for a missing value before it loses the focus', async () => {
+            const { wrapper, picker } = mountInField('required')
+            picker.vm.computedValue = null
+            await flushPromises()
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+
         it('shows one message after it loses the focus', async () => {
             const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
             input.element.focus()
@@ -455,6 +474,26 @@ describe('Datetimepicker', () => {
         expect(wrapper.vm.checkHtml5Validity()).toBe(false)
         wrapper.unmount()
     })
+    it('removes the message when a time is chosen', async () => {
+        const wrapper = mount(
+            {
+                components: { BField: Field, BDatetimepicker: Datetimepicker },
+                template:
+                    '<b-field><b-datetimepicker editable required locale="en-GB" /></b-field>',
+            },
+            { attachTo: document.body },
+        )
+        wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
+        await flushPromises()
+        expect(wrapper.findAll('.help')).toHaveLength(1)
+        const [hours, minutes] = wrapper.findAll('.timepicker select')
+        await hours.setValue(11)
+        await minutes.setValue(30)
+        await flushPromises()
+        expect(wrapper.find('.help').exists()).toBe(false)
+        wrapper.unmount()
+    })
+
     it('focuses the element of an own template with _elementRef', async () => {
         const wrapper = mount(
             {
