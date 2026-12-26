@@ -43,11 +43,13 @@ export interface ServerEnvironment {
     /** The time in milliseconds, like `Date.now()`. */
     now: number
     locale?: string
+    /** Writes AM and PM with a narrow no-break space, like Node.js 24. */
+    hasNarrowSpaces?: boolean
 }
 
 /** Runs in a process of its own, because the time zone and the clock belong to the process. */
 const script = `
-const { template, now, locale, url } = JSON.parse(process.argv[1])
+const { template, now, locale, hasNarrowSpaces, url } = JSON.parse(process.argv[1])
 const RealDate = Date
 globalThis.Date = class extends RealDate {
     constructor(...args) {
@@ -55,6 +57,15 @@ globalThis.Date = class extends RealDate {
     }
     static now() {
         return now
+    }
+}
+if (hasNarrowSpaces) {
+    const { formatToParts } = Intl.DateTimeFormat.prototype
+    Intl.DateTimeFormat.prototype.formatToParts = function (date) {
+        return formatToParts.call(this, date).map(({ type, value }) => ({
+            type,
+            value: value.replaceAll(' ', '\\u202f'),
+        }))
     }
 }
 const { render } = await import(url)
@@ -65,14 +76,19 @@ process.stdout.write(await render(template, locale))
 const renderOnServerIn: BrowserCommand<[template: string, environment: ServerEnvironment]> = async (
     _context,
     template,
-    { timeZone, now, locale },
+    { timeZone, ...environment },
 ) => {
     server ??= buildServer()
     await server
     const url = pathToFileURL(serverPath).href
     const { stdout } = await promisify(execFile)(
         process.execPath,
-        ['--input-type=module', '--eval', script, JSON.stringify({ template, now, locale, url })],
+        [
+            '--input-type=module',
+            '--eval',
+            script,
+            JSON.stringify({ ...environment, template, url }),
+        ],
         { env: { ...process.env, TZ: timeZone }, maxBuffer: 1e8 },
     )
     return stdout

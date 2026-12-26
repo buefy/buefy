@@ -47,3 +47,14 @@ export function endTakeover(vm: { $: ComponentInternalInstance }) {
 export function isLikeServer(vm: { $: ComponentInternalInstance }): boolean {
     return isSSR || !!takeovers.get(vm.$)?.value
 }
+
+/**
+ * Writes a part of a formatted time like browsers do.
+ *
+ * @remarks
+ * Some versions of Node.js, such as 24, put a narrow no-break space before and in AM and PM.
+ * Browsers use a normal space, so Vue would find another text. Changes nothing in a browser.
+ */
+export function withBrowserSpaces(text: string): string {
+    return isSSR ? text.replace(/\u202f/g, ' ') : text
+}

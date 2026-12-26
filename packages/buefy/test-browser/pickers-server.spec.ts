@@ -24,6 +24,7 @@ const describeHtml = (host: Element) =>
         const text = Array.from(el.childNodes, (node) => (node instanceof Text ? node.data : ''))
         return [
             el.tagName,
+            el.id,
             [...el.classList].sort().join('.'),
             el.getAttribute('tabindex'),
             el.getAttribute('type'),
@@ -39,6 +40,8 @@ const takeOver = async (template: string, server = sameServer, browserTime = now
     vi.useFakeTimers({ toFake: ['Date'], now: browserTime })
     const host = document.createElement('div')
     host.innerHTML = await commands.renderOnServerIn(template, server)
+    // otherwise a server that renders nothing would look like a difference
+    expect(host.querySelector('.control')).not.toBeNull()
     document.body.append(host)
     const mounted = document.createElement('div')
 
@@ -63,7 +66,7 @@ const takeOver = async (template: string, server = sameServer, browserTime = now
     app.mount(host)
     newApp.mount(mounted)
     await new Promise((resolve) => setTimeout(resolve))
-    return { host, problems, html: describeHtml(host), expected: describeHtml(mounted) }
+    return { host, mounted, problems, html: describeHtml(host), expected: describeHtml(mounted) }
 }
 
 const pickers = ['datepicker', 'datetimepicker', 'timepicker', 'clockpicker']
@@ -111,25 +114,63 @@ it('shows the new month if midnight passes on the way', async () => {
 })
 
 describe('on a phone', () => {
-    const cases = pickers.flatMap((name) => [
-        `<b-${name} />`,
-        `<b-${name} :model-value="date" class="mine" icon="calendar" />`,
-        `<b-${name} inline :model-value="date" />`,
-        `<b-${name} :mobile-native="false" />`,
-        `<b-field label="Label" label-for="a"><b-${name} id="a" /></b-field>`,
-    ])
-
-    it.each(cases)('%s is right', async (template) => {
+    const usePhone = () => {
         vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(phone)
         onTestFinished(() => {
             vi.restoreAllMocks()
         })
+    }
+
+    const cases = pickers.flatMap((name) => [
+        `<b-${name} />`,
+        `<b-${name} :model-value="date" class="mine" icon="calendar" />`,
+        `<b-${name} append-to-body />`,
+        `<b-${name} inline :model-value="date" />`,
+        `<b-${name} :mobile-native="false" />`,
+        `<b-field label="Label" label-for="a"><b-${name} id="a" /></b-field>`,
+    ])
+    const slot = '<template #trigger><button>Open</button></template>'
+
+    it.each([
+        ...cases,
+        `<b-field label-for="a"><b-datepicker id="a">${slot}</b-datepicker></b-field>`,
+        '<b-colorpicker mobile-native class="mine" />',
+        '<b-colorpicker mobile-native inline representation="square" />',
+        `<b-field label-for="a"><b-colorpicker mobile-native id="a">${slot}</b-colorpicker></b-field>`,
+    ])('%s is right', async (template) => {
+        usePhone()
+        const bodyChildren = document.body.childElementCount
         const { host, problems, html, expected } = await takeOver(template)
         expect(problems).toEqual([])
         expect(html).toEqual(expected)
-        const isNative = !/inline|mobile-native/.test(template)
-        expect(!!host.querySelector('input:not([type="text"])')).toBe(isNative)
+        expect(document.body.childElementCount).toBe(bodyChildren + 1)
+        const isNative = !/inline|="false"/.test(template)
+        const native = '[type=date], [type=time], [type=datetime-local], [type=color]'
+        expect(!!host.querySelector(native)).toBe(isNative)
     })
+
+    // their input is replaced after the parent is mounted
+    it.each(['datepicker', 'timepicker', 'clockpicker', 'colorpicker mobile-native'])(
+        'b-%s can get the focus as soon as the parent is mounted',
+        async (name) => {
+            usePhone()
+            const template = `<b-${name} @vue:mounted="({ component }) => component.proxy.focus()" />`
+            const { host } = await takeOver(template)
+            expect(document.activeElement).toBe(host.querySelector('input'))
+        },
+    )
+})
+
+it.each([
+    '<b-timepicker inline enable-seconds />',
+    '<b-timepicker inline locale="es-CO" />',
+    '<b-timepicker locale="es-CO" :model-value="date" />',
+    '<b-clockpicker inline locale="es-CO" />',
+])('%s is right from a server with other spaces before AM', async (template) => {
+    const server = { ...sameServer, hasNarrowSpaces: true }
+    const { problems, html, expected } = await takeOver(template, server)
+    expect(problems).toEqual([])
+    expect(html).toEqual(expected)
 })
 
 describe('from a server in another language', () => {
@@ -152,25 +193,81 @@ describe('from a server in another language', () => {
     })
 })
 
-// Known to stay wrong, because the first render can't match. Move a case up with its fix.
+// Known to stay wrong, because the first render can't match. Turn a case around with its fix.
 describe('known differences', () => {
     const paris = { ...sameServer, timeZone: 'Europe/Paris' }
+    const german = { ...sameServer, locale: 'de-DE' }
+    const november = { ...sameServer, now: Date.UTC(2025, 10, 30) }
+    const december = { ...sameServer, now: Date.UTC(2025, 11, 31) }
 
-    it.fails.each([
+    // what is shown, and what is right
+    it.each([
         // the numbers of a 24 hour clock have other positions
-        ['<b-clockpicker inline :model-value="date" />', { ...sameServer, locale: 'de-DE' }],
+        [
+            '<b-clockpicker inline :model-value="date" />',
+            german,
+            '[style*="translate(0px, -108px)"]',
+            ['1'],
+            ['12'],
+        ],
         // the same moment is another day or hour
-        [`<b-datepicker inline :model-value="new Date('2026-01-10T23:30Z')" />`, paris],
-        [`<b-datepicker inline :events="[new Date('2026-01-10T23:30Z')]" />`, paris],
-        [`<b-clockpicker inline :min-time="new Date('2026-01-10T23:30Z')" />`, paris],
-        [`<b-clockpicker inline :model-value="new Date('2026-01-10T12:30Z')" />`, paris],
-        // other days belong to the month
+        [
+            `<b-datepicker inline :model-value="new Date('2026-01-10T23:30Z')" />`,
+            paris,
+            '.is-selected',
+            ['11'],
+            ['10'],
+        ],
+        [
+            `<b-datepicker inline :events="[new Date('2026-01-10T23:30Z')]" />`,
+            paris,
+            '.has-event',
+            ['11'],
+            ['10'],
+        ],
+        [
+            `<b-clockpicker inline :min-time="new Date('2026-01-10T11:30Z')" />`,
+            paris,
+            '.b-clockpicker-face-number:not(.disabled)',
+            [],
+            ['11'],
+        ],
+        [
+            `<b-clockpicker inline :model-value="new Date('2026-01-10T12:30Z')" />`,
+            paris,
+            '.b-clockpicker-face-number.active',
+            ['1'],
+            ['12'],
+        ],
+        // the browser is in another month
         [
             '<b-datepicker inline nearby-month-days nearby-selectable-month-days />',
-            { ...sameServer, now: Date.UTC(2025, 11, 31) },
+            november,
+            '.is-nearby',
+            ['28', '29', '30', '31', '1', '2', '2', '3', '4', '5', '6', '7'],
+            ['28', '29', '30', '31', '1', '2', '3', '4', '5', '6', '7'],
         ],
-    ])('%s is right', async (template, server) => {
-        const { html, expected } = await takeOver(template, server)
+        [
+            '<b-datepicker inline :events="[new Date(2026, 0, 12)]" />',
+            december,
+            '.has-event',
+            [],
+            ['12'],
+        ],
+    ])('%s', async (template, server, selector, shown, right) => {
+        const { host, mounted } = await takeOver(template, server)
+        const texts = (root: Element) =>
+            Array.from(root.querySelectorAll(selector), (el) => el.textContent!.trim())
+        expect(texts(mounted)).toEqual(right)
+        expect(texts(host)).toEqual(shown)
+    })
+
+    it.each([
+        '<b-datepicker inline :focused-date="date" nearby-month-days nearby-selectable-month-days />',
+        '<b-datepicker inline :focused-date="date" :events="[new Date(2026, 0, 12)]" />',
+    ])('focused-date avoids those of another month: %s', async (template) => {
+        const { problems, html, expected } = await takeOver(template, december)
+        expect(problems).toEqual([])
         expect(html).toEqual(expected)
     })
 })
