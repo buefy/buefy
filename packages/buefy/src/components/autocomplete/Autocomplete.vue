@@ -456,10 +456,12 @@ export default defineComponent({
             const isExpanded = this.isActive && (!this.isEmpty || hasHeader || hasFooter)
 
             // An id only works in its own tree: not from a custom element to a list in the body.
+            const input = this.$refs.input as BInputComponent | undefined
             const canUseIds =
                 isExpanded &&
-                this.getElement()?.getRootNode() ===
-                    (this.$refs.dropdown as Element | undefined)?.getRootNode()
+                (!this.appendToBody ||
+                    input?.$el.getRootNode() ===
+                        (this.$refs.dropdown as Element | undefined)?.getRootNode())
 
             let active: string | undefined
             if (hasHeader && this.headerHovered) {

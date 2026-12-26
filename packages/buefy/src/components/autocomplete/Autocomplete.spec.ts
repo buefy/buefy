@@ -1240,14 +1240,38 @@ describe('BAutocomplete as a combobox', () => {
         document.body.append(host)
         const root = document.createElement('div')
         host.attachShadow({ mode: 'open' }).append(root)
-        const { input, press } = create({ attachTo: root, props: { appendToBody: true } })
+        const { wrapper, input, press } = create({
+            attachTo: root,
+            props: { appendToBody: true },
+        })
         await input.trigger('focus')
         await press('Down')
         expect(input.attributes('aria-expanded')).toBe('true')
         expect(input.attributes('aria-controls')).toBeUndefined()
         expect(input.attributes('aria-activedescendant')).toBeUndefined()
+
+        await wrapper.setProps({ appendToBody: false })
+        expect(input.attributes('aria-controls')).toBeDefined()
+        expect(input.attributes('aria-activedescendant')).toBeDefined()
+
+        await wrapper.setProps({ appendToBody: true })
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
         host.remove()
     })
+
+    it.each([false, true])(
+        'points to its list after a textarea became an input, append-to-body: %s',
+        async (appendToBody) => {
+            const { wrapper } = create({ props: { type: 'textarea', appendToBody } })
+            await wrapper.setProps({ type: 'text' })
+            const input = wrapper.get('input')
+            await input.trigger('focus')
+            await input.trigger('keydown', { key: 'Down' })
+            expect(input.attributes('aria-controls')).toBeDefined()
+            expect(input.attributes('aria-activedescendant')).toBeDefined()
+        },
+    )
 
     it('has no attributes of a combobox with another role', async () => {
         const { input } = create({ attrs: { role: 'searchbox' } })
