@@ -31,7 +31,11 @@
                 ref="autocomplete"
                 v-if="hasInput"
                 v-model="newTag"
-                v-bind="fallthroughAttrs"
+                v-bind="
+                    autocomplete
+                        ? fallthroughAttrs
+                        : { ...fallthroughAttrs, role: fallthroughAttrs.role ?? null }
+                "
                 :compat-fallthrough="false"
                 :data="data"
                 :field="field"

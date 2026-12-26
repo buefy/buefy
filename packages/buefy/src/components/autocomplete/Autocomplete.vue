@@ -16,7 +16,7 @@
             :autocomplete="newAutocomplete"
             :use-html5-validation="false"
             :aria-autocomplete="ariaAutocomplete"
-            v-bind="fallthroughAttrs"
+            v-bind="comboboxAttrs"
             :compat-fallthrough="false"
             @update:model-value="onInput"
             @focus="focused"
@@ -36,7 +36,7 @@
                 ref="dropdown">
                 <div class="dropdown-content" v-show="isActive" :style="contentStyle">
                     <div
-                        v-if="hasHeaderSlot"
+                        v-if="hasHeaderSlot && !selectableHeader"
                         class="dropdown-item dropdown-header"
                         role="button"
                         tabindex="0"
@@ -44,36 +44,80 @@
                         @click="selectHeaderOrFoterByClick($event, 'header')">
                         <slot name="header" />
                     </div>
-                    <template v-for="(element, groupindex) in computedData">
-                        <div v-if="element.group" :key="groupindex + 'group'" class="dropdown-item">
-                            <slot
-                                v-if="hasGroupSlot"
-                                name="group"
-                                :group="element.group"
-                                :index="groupindex" />
-                            <span class="has-text-weight-bold" v-else>
-                                {{ element.group }}
-                            </span>
-                        </div>
-                        <a
-                            v-for="(option, index) in element.items"
-                            :key="groupindex + ':' + index"
-                            class="dropdown-item"
-                            role="button"
+                    <div role="listbox" :id="$data._listId" v-bind="$data._listLabel">
+                        <div
+                            v-if="hasHeaderSlot && selectableHeader"
+                            :id="$data._listId && `${$data._listId}-header`"
+                            class="dropdown-item dropdown-header"
+                            role="option"
                             tabindex="0"
-                            :class="{ 'is-hovered': isHovered(option) }"
-                            @click.stop="setSelected(option, !keepOpen, $event)">
-                            <slot v-if="hasDefaultSlot" :option="option" :index="index" />
-                            <span v-else>
-                                {{ getValue(option) }}
-                            </span>
-                        </a>
-                    </template>
-                    <div v-if="isEmpty && hasEmptySlot" class="dropdown-item is-disabled">
+                            :aria-selected="headerHovered ? 'true' : 'false'"
+                            :class="{ 'is-hovered': headerHovered }"
+                            @click="selectHeaderOrFoterByClick($event, 'header')">
+                            <slot name="header" />
+                        </div>
+                        <div
+                            v-for="(element, groupindex) in computedData"
+                            :key="groupindex"
+                            :role="element.group ? 'group' : undefined"
+                            :aria-labelledby="
+                                element.group && $data._listId
+                                    ? `${$data._listId}-${groupindex}`
+                                    : undefined
+                            ">
+                            <div
+                                v-if="element.group"
+                                :id="$data._listId && `${$data._listId}-${groupindex}`"
+                                class="dropdown-item">
+                                <slot
+                                    v-if="hasGroupSlot"
+                                    name="group"
+                                    :group="element.group"
+                                    :index="groupindex" />
+                                <span class="has-text-weight-bold" v-else>
+                                    {{ element.group }}
+                                </span>
+                            </div>
+                            <a
+                                v-for="(option, index) in element.items"
+                                :key="index"
+                                :id="$data._listId && `${$data._listId}-${groupindex}-${index}`"
+                                class="dropdown-item"
+                                role="option"
+                                tabindex="0"
+                                :aria-selected="isHovered(option) ? 'true' : 'false'"
+                                :class="{ 'is-hovered': isHovered(option) }"
+                                @click.stop="setSelected(option, !keepOpen, $event)">
+                                <slot v-if="hasDefaultSlot" :option="option" :index="index" />
+                                <span v-else>
+                                    {{ getValue(option) }}
+                                </span>
+                            </a>
+                        </div>
+                        <div
+                            v-if="isEmpty && hasEmptySlot && hasFooterSlot && selectableFooter"
+                            class="dropdown-item is-disabled">
+                            <slot name="empty" />
+                        </div>
+                        <div
+                            v-if="hasFooterSlot && selectableFooter"
+                            :id="$data._listId && `${$data._listId}-footer`"
+                            class="dropdown-item dropdown-footer"
+                            role="option"
+                            tabindex="0"
+                            :aria-selected="footerHovered ? 'true' : 'false'"
+                            :class="{ 'is-hovered': footerHovered }"
+                            @click="selectHeaderOrFoterByClick($event, 'footer')">
+                            <slot name="footer" />
+                        </div>
+                    </div>
+                    <div
+                        v-if="isEmpty && hasEmptySlot && !(hasFooterSlot && selectableFooter)"
+                        class="dropdown-item is-disabled">
                         <slot name="empty" />
                     </div>
                     <div
-                        v-if="hasFooterSlot"
+                        v-if="hasFooterSlot && !selectableFooter"
                         class="dropdown-item dropdown-footer"
                         role="button"
                         tabindex="0"
@@ -91,6 +135,7 @@
 import { defineComponent, toRaw } from 'vue'
 import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 
+import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
 import {
     getValueByPath,
@@ -125,6 +170,27 @@ const getTrigger = ({
     ($parent?.$data as TaginputData | undefined)?._isTaginput
         ? $parent!.$el
         : ($refs.input as BInputComponent).$el
+
+/** Only these inputs may have `role="combobox"`: not a password, a number or a textarea. */
+const COMBOBOX_TYPES = ['text', 'search', 'email', 'tel', 'url']
+
+/**
+ * Names the list like its input: a list without a name is an error in accessibility checks.
+ *
+ * @remarks
+ * Read when the list opens, because Vue doesn't know about a `<label>` elsewhere on the page.
+ */
+const getListLabel = (input: HTMLInputElement | HTMLTextAreaElement | undefined) => {
+    const labelledby = input?.getAttribute('aria-labelledby')
+    if (labelledby) return { 'aria-labelledby': labelledby }
+    const labels = Array.from(input?.labels ?? [])
+        // a label around the whole component contains the list too
+        .filter((label) => !label.contains(input!))
+        .map((label) => label.textContent?.trim())
+    const label =
+        input?.getAttribute('aria-label') || labels.join(' ') || input?.title || input?.placeholder
+    return label ? { 'aria-label': label } : {}
+}
 
 /** Per open list. Not in `data()`, which is public. */
 const listObservers = new WeakMap<Element, ResizeObserver>()
@@ -259,6 +325,8 @@ export default defineComponent({
             _isAutocomplete: true,
             _elementRef: 'input',
             _bodyEl: undefined as Element | undefined, // Used to append to body
+            _listId: undefined as string | undefined, // Set when the list opens (#4648)
+            _listLabel: {} as { 'aria-label'?: string; 'aria-labelledby'?: string },
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
@@ -368,6 +436,58 @@ export default defineComponent({
             )
         },
 
+        /*
+         * What tells screen readers about the list. The focus stays in the input, so
+         * `aria-activedescendant` names the highlighted item. Attributes of the app win (#4648).
+         *
+         * Without suggestions the list counts as closed, also if it shows an "empty" slot or a
+         * header that can't be selected: there is nothing to reach with the arrow keys.
+         */
+        comboboxAttrs(): Record<string, unknown> {
+            // Read `$attrs` itself: without `compat-fallthrough`, `fallthroughAttrs` stays the same
+            // object, so changes in it would be missed here.
+            const { role } = this.$attrs
+            const attrs = this.fallthroughAttrs as Record<string, unknown>
+            // The attributes below don't fit another role. Taginput sets `null`, for no role.
+            const isCombobox =
+                role === undefined ? COMBOBOX_TYPES.includes(this.type) : role === 'combobox'
+            if (!isCombobox) return { ...attrs }
+
+            const { _listId: listId } = this.$data
+            const hasHeader = this.hasHeaderSlot && this.selectableHeader
+            const hasFooter = this.hasFooterSlot && this.selectableFooter
+            const isExpanded = this.isActive && (!this.isEmpty || hasHeader || hasFooter)
+
+            // An id only works in its own tree: not from a custom element to a list in the body.
+            const input = this.$refs.input as BInputComponent | undefined
+            const canUseIds =
+                isExpanded &&
+                (!this.appendToBody ||
+                    input?.$el.getRootNode() ===
+                        (this.$refs.dropdown as Element | undefined)?.getRootNode())
+
+            let active: string | undefined
+            if (hasHeader && this.headerHovered) {
+                active = 'header'
+            } else if (hasFooter && this.footerHovered) {
+                active = 'footer'
+            } else {
+                this.computedData.some(({ items }, group) => {
+                    const index = items ? items.findIndex((item) => this.isHovered(item)) : -1
+                    if (index !== -1) active = `${group}-${index}`
+                    return index !== -1
+                })
+            }
+            return {
+                'aria-expanded': String(isExpanded),
+                'aria-controls': canUseIds ? listId : undefined,
+                'aria-activedescendant':
+                    canUseIds && active !== undefined ? `${listId}-${active}` : undefined,
+                ...attrs,
+                role: 'combobox',
+            }
+        },
+
         newIconRight() {
             if (this.clearable && this.newValue) {
                 return 'close-circle'
@@ -397,6 +517,8 @@ export default defineComponent({
             const list = this.$refs.dropdown as HTMLElement | undefined
             if (list) listObservers.get(list)?.disconnect()
             if (active) {
+                this.$data._listId ??= createId('b-list')
+                this.$data._listLabel = getListLabel(this.getElement())
                 this.isListInViewportVertically = true
                 if (list) observeList(this, list)
                 this.calcDropdownInViewportVertical()
