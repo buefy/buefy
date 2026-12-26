@@ -224,3 +224,48 @@ describe('an element that its own click removes', () => {
         await expect.element(text('All')).toBeVisible()
     })
 })
+
+// Vue removes the item between the two listeners of a real click. A click from code doesn't do that.
+describe('a navbar item that its own click removes', () => {
+    const item = '<b-navbar-item v-if="loggedIn" @click="loggedIn = false">Log out</b-navbar-item>'
+
+    it('closes the open burger menu', async () => {
+        await page.viewport(400, 800)
+        onTestFinished(() => page.viewport(1200, 800))
+        const state = mount(
+            `<b-navbar v-model="open"><template #start>${item}</template></b-navbar>`,
+            { open: false, loggedIn: true },
+        )
+        await page.getByRole('button', { name: 'menu' }).click()
+        expect(state.open).toBe(true)
+        await text('Log out').click()
+        await expect.element(text('Log out')).not.toBeInTheDocument()
+        expect(state).toEqual({ open: false, loggedIn: false })
+    })
+
+    it('closes its dropdown', async () => {
+        const state = mount(
+            `<b-navbar><template #start>
+                <b-navbar-dropdown label="Open" @active-change="open = $event">${item}</b-navbar-dropdown>
+            </template></b-navbar>`,
+            { open: false, loggedIn: true },
+        )
+        await text('Open').click()
+        await expect.poll(() => state.open).toBe(true)
+        await text('Log out').click()
+        await expect.poll(() => state).toEqual({ open: false, loggedIn: false })
+    })
+
+    it('can remove the whole navbar', async () => {
+        const state = mount(
+            `<b-navbar v-if="loggedIn"><template #start>
+                <b-navbar-dropdown label="Open">${item}</b-navbar-dropdown>
+            </template></b-navbar>`,
+            { loggedIn: true },
+        )
+        await text('Open').click()
+        await text('Log out').click()
+        await expect.element(text('Open')).not.toBeInTheDocument()
+        expect(state.loggedIn).toBe(false)
+    })
+})

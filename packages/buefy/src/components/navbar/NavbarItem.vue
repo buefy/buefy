@@ -99,7 +99,9 @@ export default defineComponent({
     beforeUnmount() {
         markUnmounting(this)
         if (typeof window !== 'undefined') {
-            this.$el.removeEventListener('click', this.handleClickEvent)
+            // The click listener stays. An item that its own click removes, such as "Log out", is
+            // unmounted before the listener runs, and still has to close the menu (#4686). It is on
+            // the item's own element, so it goes with it.
             document.removeEventListener('keyup', this.keyPress)
         }
     },
