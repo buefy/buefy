@@ -12562,7 +12562,7 @@ interface FocusedDate {
 export function getComponentFromVNode(vnode: VNode): ComponentPublicInstance | Record<string, any> | null | undefined;
 
 // @public
-export function getIconAliases(app: Pick<App, 'config'>): IconAliases;
+export function getIconAliases(app: Pick<App, 'config'> | undefined): IconAliases;
 
 // @public (undocumented)
 export function getIconAliases(): IconAliases;
@@ -13626,7 +13626,7 @@ export const Rate: {
 export function removeElement(el: Element): void;
 
 // @public
-export function resolveAlias(name: string, app: Pick<App, 'config'>): IconAlias | undefined;
+export function resolveAlias(name: string, app: Pick<App, 'config'> | undefined): IconAlias | undefined;
 
 // @public (undocumented)
 export function resolveAlias(name: string): IconAlias | undefined;
