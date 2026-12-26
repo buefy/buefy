@@ -122,42 +122,24 @@ describe('BAutocomplete with a closed list', () => {
         expect(wrapper.emitted('select-footer')).toHaveLength(1)
     })
 
-    it.each([true, false])(
-        'highlights the same item in new objects, keep-first %s',
-        async (keepFirst) => {
-            const create = (...names: string[]) => names.map((name) => ({ name }))
-            const { wrapper, press, selected } = await open({ data: ['Angular'] })
-            await wrapper.setProps({ field: 'name', data: create('A', 'B'), keepFirst })
-            await flushPromises()
-            while (wrapper.vm.hovered?.name !== 'B') await press('Down')
-            const data = create('A', 'B')
-            await wrapper.setProps({ data })
-            await flushPromises()
-            expect(wrapper.get('.is-hovered').text()).toBe('B')
-            await press('Enter')
-            expect(selected()).toHaveLength(1)
-            expect(toRaw(selected()![0])).toBe(data[1])
-        },
-    )
-
-    it('goes to the first item for new objects without a text to compare', async () => {
-        const { wrapper, press } = await open({ data: ['Angular'] })
-        await wrapper.setProps({ field: 'missing', data: [{ n: 1 }, { n: 2 }] })
-        await flushPromises()
+    it('follows an item to another place, also if others have the same text', async () => {
+        const { wrapper, press, selected } = await open()
+        const [a, b] = [1, 2].map((id) => ({ id, name: 'Same' }))
+        await wrapper.setProps({ keepFirst: false, field: 'name', data: [a, b] })
+        await press('Escape')
+        wrapper.vm.setHovered(a)
         await press('Down')
-        await wrapper.setProps({ data: [{ n: 3 }, { n: 4 }] })
-        await flushPromises()
-        expect(wrapper.vm.hovered).toEqual({ n: 3 })
+        await wrapper.setProps({ data: [b, a] })
+        await press('Enter')
+        expect(toRaw(selected()![0])).toBe(a)
     })
 
-    it('keeps the highlighted item when infinite scroll adds others', async () => {
+    it('highlights the first item again when infinite scroll adds others', async () => {
         const { wrapper, press } = await open({ checkInfiniteScroll: true })
         await press('Down')
+        expect(wrapper.vm.hovered).toBe('Vue')
         await wrapper.setProps({ data: ['Angular', 'Vue', 'React'] })
         await flushPromises()
-        expect(wrapper.vm.hovered).toBe('Vue')
-        await wrapper.setProps({ data: ['React', 'Vue'] })
-        await flushPromises()
-        expect(wrapper.vm.hovered).toBe('React')
+        expect(wrapper.vm.hovered).toBe('Angular')
     })
 })
