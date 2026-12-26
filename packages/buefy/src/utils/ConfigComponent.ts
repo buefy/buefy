@@ -3,7 +3,7 @@ import config from './config'
 import type { BuefyConfigOptions } from './config'
 import { inject, type App, type InjectionKey } from 'vue'
 
-interface ConfigComponent {
+export interface ConfigComponent {
     getOptions(): BuefyConfigOptions
     setOptions(options: BuefyConfigOptions): void
 }

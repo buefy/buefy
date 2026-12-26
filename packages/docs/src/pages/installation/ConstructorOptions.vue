@@ -21,10 +21,25 @@
         </div>
 
         <div class="content">
+            <h3 class="title is-5">Options without all components</h3>
+            <p>
+                <code>BuefyOptions</code> sets the options of an app and registers no components.
+                Use it if you import single components. It also adds <code>$buefy.config</code> and
+                <code>useConfigComponent()</code>. Before Buefy 3.6, use
+                <code>ConfigProgrammatic.setOptions()</code> instead, which changes every app.
+            </p>
+            <p>
+                <code>app.use(Buefy, options)</code> already does this. If an app uses both plugins,
+                the options are merged and the last ones win. Vue ignores a second
+                <code>app.use()</code> of the same plugin, so change the options with
+                <code>$buefy.config.setOptions()</code> later.
+            </p>
+
             <h3 class="title is-5">Which app uses the options</h3>
             <p>
-                The options of <code>app.use(Buefy, options)</code> belong to that app. A second app
-                on the same page or server starts with the defaults.
+                The options of <code>app.use(Buefy, options)</code> and
+                <code>app.use(BuefyOptions, options)</code> belong to that app. A second app on the
+                same page or server starts with the defaults.
             </p>
             <ul>
                 <li>
@@ -54,10 +69,9 @@
                 browser. Use <code>useConfigComponent()</code> to read the options of an app.
             </p>
             <p>
-                Install Buefy on every app that uses its components. An app without it, next to one
-                that has options, can render something else on the server than in the browser. If
-                you can't install it there, set the options with
-                <code>ConfigProgrammatic.setOptions()</code>.
+                Use one of the two plugins on every app that uses Buefy components. An app without
+                them, next to one that has options, can render something else on the server than in
+                the browser.
             </p>
         </div>
 

@@ -11892,6 +11892,11 @@ export interface BuefyConfig {
 // @public (undocumented)
 export type BuefyConfigOptions = Partial<BuefyConfig>;
 
+// @public
+export const BuefyOptions: {
+    install(app: App, options?: BuefyConfigOptions): void;
+};
+
 // @public (undocumented)
 export const BUpload: typeof __VLS_Upload;
 

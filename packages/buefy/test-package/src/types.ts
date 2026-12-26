@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import Buefy, { BButton, getIconAliases, resolveAlias, useToast } from 'buefy'
+import Buefy, { BButton, BuefyOptions, getIconAliases, resolveAlias, useToast } from 'buefy'
 import type { BTableProps, BuefyConfigOptions } from 'buefy'
 
 const options: BuefyConfigOptions = { defaultIconPack: 'fa' }
@@ -22,3 +22,8 @@ export const aliasOfApp = resolveAlias('check', app)
 export const aliasesOfApp = getIconAliases(app)
 // @ts-expect-error - a number is not an app. Fails if the parameter is `any`.
 export const wrongApp = resolveAlias('check', 1)
+
+export const withOptions = createApp(BButton).use(BuefyOptions, options).use(BuefyOptions)
+export const locale = withOptions.config.globalProperties.$buefy.config.getOptions().defaultLocale
+// @ts-expect-error - must be a string. Fails if the options are `any`.
+export const wrongOptions = () => BuefyOptions.install(app, { defaultIconPack: 1 })

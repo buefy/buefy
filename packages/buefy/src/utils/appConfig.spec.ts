@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createApp, createSSRApp, h, nextTick } from 'vue'
 import type { App, Component, ComponentPublicInstance } from 'vue'
@@ -417,6 +417,102 @@ describe('options of an app', () => {
                 defaultsOf(library.BDatetimepicker as Component, 'nearbyMonthDays'),
             )
             expect(show(app).text()).toBe('false')
+        })
+    })
+
+    describe('BuefyOptions', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+        beforeEach(() => void warn.mockClear())
+        afterAll(() => warn.mockRestore())
+
+        const create = (root: Component = { render: () => null }) => {
+            const app = createApp(root)
+            apps.push(app)
+            return app
+        }
+        const optionsOf = (app: App) => app.config.globalProperties.$buefy.config.getOptions()
+
+        it('sets the options of its app only, without components', () => {
+            const Prev = defaultsOf(library.BPagination as Component, 'iconPrev')
+            const first = create(Prev).use(library.BuefyOptions, { defaultIconPrev: 'a' })
+            const second = create(Prev).use(library.BuefyOptions)
+            expect(show(first).text()).toBe('"a"')
+            expect(show(second).text()).toBe('"chevron-left"')
+            expect(Object.keys(first._context.components)).toEqual([])
+            expect(Object.keys(first.config.globalProperties.$buefy)).toEqual(['config'])
+        })
+
+        it.each(['before', 'after'])('works %s the full plugin', (order) => {
+            let injected: unknown
+            const app = create({
+                setup() {
+                    injected = library.useConfigComponent()
+                    return () => null
+                },
+            })
+            const options = { defaultIconPrev: 'options', defaultIconNext: 'options' }
+            if (order === 'before') app.use(library.BuefyOptions, options)
+            app.use(library.default, { defaultIconPrev: 'full', defaultLocale: 'de' })
+            if (order === 'after') app.use(library.BuefyOptions, options)
+            show(app)
+            expect(optionsOf(app)).toMatchObject({
+                defaultIconPrev: order === 'before' ? 'full' : 'options',
+                defaultIconNext: 'options',
+                defaultLocale: 'de',
+            })
+            expect(injected).toBe(app.config.globalProperties.$buefy.config)
+            expect(warn).not.toHaveBeenCalled()
+        })
+
+        it('keeps its options if the full plugin has none', () => {
+            const app = create().use(library.BuefyOptions, { defaultLocale: 'de' })
+            expect(optionsOf(app.use(library.default)).defaultLocale).toBe('de')
+        })
+
+        it('is ignored by Vue the second time', () => {
+            const app = create().use(library.BuefyOptions, { defaultLocale: 'de' })
+            app.use(library.BuefyOptions, { defaultLocale: 'fr' })
+            expect(optionsOf(app).defaultLocale).toBe('de')
+            expect(warn).toHaveBeenCalledTimes(1)
+            app.config.globalProperties.$buefy.config.setOptions({ defaultLocale: 'fr' })
+            expect(optionsOf(app).defaultLocale).toBe('fr')
+        })
+
+        it.each(['before', 'after'])('works %s the plugin of a single component', (order) => {
+            const app = create()
+            const options = { defaultToastPosition: 'is-bottom-left' as const }
+            if (order === 'before') app.use(library.BuefyOptions, options)
+            app.use(library.Toast).use(library.Dialog)
+            if (order === 'after') app.use(library.BuefyOptions, options)
+            const { $buefy } = app.config.globalProperties
+            expect(Object.keys($buefy).sort()).toEqual(['config', 'dialog', 'toast'])
+            $buefy.toast.open('Hello')
+            expect(document.querySelector('.toast.is-bottom-left')).not.toBeNull()
+            expect(warn).not.toHaveBeenCalled()
+        })
+
+        it('leaves the rest of an existing $buefy alone', () => {
+            const app = create()
+            const mine = { mine: true } as unknown as typeof app.config.globalProperties.$buefy
+            app.config.globalProperties.$buefy = mine
+            app.use(library.BuefyOptions, { defaultLocale: 'de' })
+            expect(app.config.globalProperties.$buefy).toBe(mine)
+            expect(mine).toMatchObject({ mine: true })
+            expect(optionsOf(app).defaultLocale).toBe('de')
+        })
+
+        it('still works if another plugin replaces $buefy later', () => {
+            let locale: unknown
+            const app = create({
+                setup() {
+                    locale = library.useConfigComponent()!.getOptions().defaultLocale
+                    return () => null
+                },
+            }).use(library.BuefyOptions, { defaultLocale: 'de' })
+            app.config.globalProperties.$buefy = {} as never
+            show(app)
+            expect(locale).toBe('de')
         })
     })
 

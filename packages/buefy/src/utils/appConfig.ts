@@ -107,8 +107,8 @@ export const withConfig = <Args extends unknown[], Result>(
     }
 
 /**
- * Changes the options of one app: `app.use(Buefy, options)`, `$buefy.config` and
- * `useConfigComponent()`.
+ * Changes the options of one app: `app.use(Buefy, options)`, `app.use(BuefyOptions, options)`,
+ * `$buefy.config` and `useConfigComponent()`.
  *
  * @remarks
  * In a browser, also merges them into `config`, for code without an app. See {@link getConfig}.
