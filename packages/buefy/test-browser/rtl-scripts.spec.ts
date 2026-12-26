@@ -482,5 +482,36 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect((await press('ArrowDown')).y).toBeGreaterThan(0)
             expect((await press('ArrowUp')).y).toBeLessThan(0)
         })
+
+        it('chooses more or fewer stars, towards that side', async () => {
+            const state = mount(`<b-rate v-model="state.value" />`, { value: 3 })
+            const target = find('.rate [tabindex="0"], .rate[tabindex="0"]')
+            target.focus()
+            await userEvent.keyboard('{ArrowRight}')
+            expect(state.value).toBe(3 + toRight(1))
+            await userEvent.keyboard('{ArrowLeft}')
+            expect(state.value).toBe(3)
+        })
+
+        // The colors are at the same place in both directions, and so are the keys
+        it.each(['.alpha-range-thumb', '.sl-range-thumb'])(
+            'moves %s of a colorpicker to that side',
+            async (thumb) => {
+                mount(
+                    `<b-colorpicker inline alpha representation="square" model-value="#33669980" />`,
+                )
+                await nextTick()
+                find(thumb).focus()
+                const move = async (key: string) => {
+                    const before = middle(find(thumb)).x
+                    // one step can be less than a pixel
+                    await userEvent.keyboard(`{${key}}{${key}}{${key}}`)
+                    await nextTick()
+                    return middle(find(thumb)).x - before
+                }
+                expect(await move('ArrowRight')).toBeGreaterThan(0)
+                expect(await move('ArrowLeft')).toBeLessThan(0)
+            },
+        )
     })
 })
