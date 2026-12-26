@@ -1,5 +1,6 @@
 import { page } from 'vitest/browser'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest'
+import { nextTick } from 'vue'
 
 import { mount } from './mount'
 
@@ -132,6 +133,107 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(first[`borderTop${start}Radius`]).not.toBe('0px')
         expect(last[`borderTop${start}Radius`]).toBe('0px')
         expect(last[`borderTop${end}Radius`]).not.toBe('0px')
+    })
+
+    const rows = [{ name: 'Anna', amount: 5 }]
+    const table = `<b-table :data="state.rows" default-sort="name">
+        <b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column>
+        <b-table-column field="amount" label="Amount" numeric v-slot="{ row }">{{ row.amount }}</b-table-column>
+    </b-table>`
+
+    it('puts the sort icon of a table at the end of the header', () => {
+        mount(table, { rows })
+        const header = box('th .th-wrap')
+        const icon = box('th .sort-icon')
+        expect(indent(header, icon) + icon.width).toBeCloseTo(header.width, 0)
+    })
+
+    it('keeps the label of a numeric column on the right, above the numbers', () => {
+        mount(table, { rows })
+        const cell = box('th:nth-child(2)')
+        const text = document.createRange()
+        const nodes = Array.from(find('th:nth-child(2) .th-wrap').childNodes)
+        text.selectNodeContents(nodes.find((node) => node.textContent?.trim())!)
+        const label = text.getBoundingClientRect()
+        expect(label.left - cell.left).toBeGreaterThan(cell.right - label.right)
+    })
+
+    it('puts the space of a table card after the label', async () => {
+        onTestFinished(() => page.viewport(1200, 800))
+        await page.viewport(400, 800)
+        mount(table, { rows })
+        const label = getComputedStyle(find('td'), '::before')
+        expect(parseFloat(label[`padding${end}`])).toBeGreaterThan(0)
+        expect(label[`padding${start}`]).toBe('0px')
+    })
+
+    it.each([
+        ['', start, end],
+        ['is-right', end, start],
+    ] as const)(
+        'rounds the outer side of vertical tabs, with "%s"',
+        async (position, outer, inner) => {
+            mount(
+                `<b-tabs vertical type="is-boxed" :position="state.position || undefined">
+                <b-tab-item label="One" /><b-tab-item label="Two" />
+            </b-tabs>`,
+                { position },
+            )
+            await nextTick()
+            const style = getComputedStyle(find('.tabs li.is-active a'))
+            expect(style[`borderBottom${outer}Radius`]).not.toBe('0px')
+            expect(style[`borderBottom${inner}Radius`]).toBe('0px')
+            // open towards the content
+            expect(style[`border${inner}Color`]).toBe('rgba(0, 0, 0, 0)')
+            expect(style[`border${outer}Color`]).not.toBe('rgba(0, 0, 0, 0)')
+        },
+    )
+
+    const steps = `<b-steps :vertical="state.vertical" :label-position="state.label" :has-navigation="false">
+        <b-step-item step="1" label="One" /><b-step-item step="2" label="Two" />
+    </b-steps>`
+
+    it('draws the line of a step towards the previous step', async () => {
+        mount(steps, { vertical: false, label: 'bottom' })
+        await nextTick()
+        const line = getComputedStyle(find('.step-items .step-item:nth-child(2)'), '::before')
+        const step = box('.step-items .step-item:nth-child(2)')
+        const offset = dir === 'ltr' ? line.left : line.right
+        expect(parseFloat(offset)).toBeCloseTo(-step.width / 2, 0)
+    })
+
+    it.each(['left', 'right'])(
+        'draws the line of vertical steps, label on the %s',
+        async (label) => {
+            mount(steps, { vertical: true, label })
+            await nextTick()
+            const step = box('.step-items .step-item:nth-child(2)')
+            const marker = box('.step-items .step-item:nth-child(2) .step-marker')
+            const line = getComputedStyle(find('.step-items .step-item:nth-child(2)'), '::before')
+            const middle = step.left + parseFloat(line.left) + parseFloat(line.width) / 2
+            expect(middle).toBeCloseTo(marker.left + marker.width / 2, 0)
+        },
+    )
+
+    it.each(['', 'ltr', 'rtl'])('slides the next tab in from the end, with dir="%s"', (own) => {
+        // the classes of the first frame, which is too short to catch
+        mount(
+            `<div class="tab-content">
+                <div class="tab-item slide-prev-enter-from" :dir="state.own || undefined">Next</div>
+                <div class="tab-item slide-next-enter-from" :dir="state.own || undefined">Previous</div>
+            </div>`,
+            { own },
+        )
+        const x = (selector: string) => new DOMMatrix(getComputedStyle(find(selector)).transform).e
+        const sign = dir === 'ltr' ? 1 : -1
+        expect(x('.slide-prev-enter-from') * sign).toBeGreaterThan(0)
+        expect(x('.slide-next-enter-from') * sign).toBeLessThan(0)
+    })
+
+    it('slides a carousel the same way in both directions, like its arrows', () => {
+        mount(`<div class="carousel-item slide-prev-enter-from">Next</div>`)
+        const { transform } = getComputedStyle(find('.carousel-item'))
+        expect(new DOMMatrix(transform).e).toBeGreaterThan(0)
     })
 })
 
