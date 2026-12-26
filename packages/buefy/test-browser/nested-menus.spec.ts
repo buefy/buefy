@@ -64,3 +64,43 @@ it('keeps a dropdown open when a date picker inside selects a day', async () => 
     expect(document.querySelector('input')!.value).not.toBe('')
     expect(isVisible('input')).toBe(true)
 })
+
+it.each(['', 'append-to-body'])(
+    'keeps a dropdown open when a click removes the menu inside: "%s"',
+    async (attribute) => {
+        const inner = `
+            <section v-for="row in rows" :key="row">
+                <b-dropdown ${attribute}>
+                    <template #trigger><button class="inner">{{ row }}</button></template>
+                    <b-dropdown-item class="item" @click="rows = []">Delete</b-dropdown-item>
+                </b-dropdown>
+            </section>
+            <i class="rest">Rest</i>`
+        mount(outer(inner), { rows: ['Row'] })
+        await click('.outer')
+        await click('.inner')
+        await click('.item')
+        expect(document.querySelector('.inner')).toBeNull()
+        expect(isVisible('.rest')).toBe(true)
+    },
+)
+
+it.each(['', 'append-to-body'])(
+    'keeps a sidebar open with a click in a menu inside: "%s"',
+    async (attribute) => {
+        mount(
+            `<b-sidebar :model-value="true" :can-cancel="['outside']">
+                <b-dropdown ${attribute}>
+                    <template #trigger><button class="inner">Inner</button></template>
+                    <b-dropdown-item class="item">Item</b-dropdown-item>
+                </b-dropdown>
+            </b-sidebar>
+            <p style="margin: 400px">Outside</p>`,
+        )
+        await click('.inner')
+        await click('.item')
+        expect(isVisible('.inner')).toBe(true)
+        await click('p')
+        expect(isVisible('.inner')).toBe(false)
+    },
+)

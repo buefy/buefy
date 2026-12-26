@@ -68,6 +68,16 @@ describe('getTargetInside', () => {
         expect(clicked(b, [c])).toBeUndefined()
     })
 
+    it('goes back to where it was if the click removes that', () => {
+        // a link has a `host`, like a shadow root
+        const find = add('<div><a href="/"><b></b></a></div>')
+        const [a, b, div] = [find('a'), find('b'), find('div')]
+        createAbsoluteElement(b)
+        b.addEventListener('click', () => a.remove())
+        expect(clicked(b, [div])).toBe(div)
+        expect(clicked(b, [div])).toBeUndefined()
+    })
+
     it('goes back into a shadow root and out of it', () => {
         const find = add('<div><p></p></div>')
         const root = find('p').attachShadow({ mode: 'open' })

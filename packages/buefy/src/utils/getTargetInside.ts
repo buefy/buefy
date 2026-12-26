@@ -1,19 +1,44 @@
 /** Where the content of an element in the body was before `createAbsoluteElement()` moved it. */
 const origins = new WeakMap<Node, Node>()
 
-/** Lets `getTargetInside()` find the way back from an element in the body. */
+/** What `getPath()` found before the listeners of the app ran, per event. */
+const paths = new WeakMap<Event, Node[]>()
+
+/**
+ * Lets `getTargetInside()` find the way back from an element in the body.
+ *
+ * @remarks
+ * The listener of an app can remove the origin, for example the row of a list with its menu. Vue
+ * does that before the document gets the click, so the way back is stored before.
+ */
 export function setOrigin(bodyElement: Element, origin: Node) {
     origins.set(bodyElement, origin)
+    bodyElement.addEventListener('click', (event) => paths.set(event, getPath(event)), {
+        capture: true,
+    })
 }
 
-/** The node and everything around it, also outside of a shadow root. */
-function getAncestors(node: Node): Node[] {
-    const nodes: Node[] = []
-    for (let current: Node | null = node; current;) {
-        nodes.push(current)
-        current = current.parentNode ?? (current as Partial<ShadowRoot>).host ?? null
+/** The path of an event, and after it the nodes around the origins of the menus in it. */
+function getPath(event: Event): Node[] {
+    let path = event.composedPath?.() ?? []
+    // Tests of apps pass events to a component that were never dispatched, or that aren't real
+    if (path.length === 0 && event.target) path = [event.target]
+    // The path ends with the window, which `contains()` doesn't accept. `instanceof Node` would be
+    // false for elements of another frame.
+    const isNode = (target: EventTarget): target is Node => 'nodeType' in target
+
+    // The loop also gets to the nodes that are added in it, and a set has each one only once
+    const nodes = new Set(path.filter(isNode))
+    for (const node of nodes) {
+        let current: Node | null | undefined = origins.get(node)
+        while (current) {
+            nodes.add(current)
+            const isShadowRoot: boolean = current.nodeType === Node.DOCUMENT_FRAGMENT_NODE
+            // only there, because a link has a `host` too
+            current = current.parentNode ?? (isShadowRoot ? (current as ShadowRoot).host : null)
+        }
     }
-    return nodes
+    return [...nodes]
 }
 
 /**
@@ -39,26 +64,7 @@ export function getTargetInside(
     event: Event,
     elements: (Element | null | undefined)[],
 ): EventTarget | undefined {
-    let path = event.composedPath?.() ?? []
-    // Tests of apps pass events to a component that were never dispatched, or that aren't real
-    if (path.length === 0 && event.target) path = [event.target]
-    // The path ends with the window, which `contains()` doesn't accept. `instanceof Node` would be
-    // false for elements of another frame.
-    const isNode = (target: EventTarget): target is Node => 'nodeType' in target
-    const isInside = (node: Node) =>
-        elements.some((element) => element === node || element?.contains(node))
-
-    let nodes = path.filter(isNode)
-    // an app can move elements, so this must not run in a circle
-    const visited = new Set<Node>()
-    for (;;) {
-        const target = nodes.find(isInside)
-        if (target) return target
-        const origin = nodes
-            .map((node) => origins.get(node))
-            .find((node) => node && !visited.has(node))
-        if (!origin) return undefined
-        visited.add(origin)
-        nodes = getAncestors(origin)
-    }
+    return (paths.get(event) ?? getPath(event)).find((node) =>
+        elements.some((element) => element === node || element?.contains(node)),
+    )
 }
