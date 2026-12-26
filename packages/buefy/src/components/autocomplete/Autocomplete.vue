@@ -128,6 +128,29 @@ const scrollToItem = (list: Element, element: HTMLElement) => {
     }
 }
 
+/** Shows the first item of a list that is still scrolled down. */
+const scrollToFirstItem = (dropdown: Element | undefined) => {
+    const list = dropdown?.querySelector('.dropdown-content')
+    const element = list?.querySelector<HTMLElement>('a.dropdown-item')
+    if (!list || !element) return
+    // up to the header and the name of the group, if there is room for them
+    list.scrollTop = 0
+    scrollToItem(list, element)
+}
+
+/** The first item and the number of items, without a copy: there can be thousands. */
+const getStart = (data: unknown[] | undefined, groupField?: string, groupOptions?: string) => {
+    if (!groupField || !groupOptions) return { first: data?.[0], count: data?.length ?? 0 }
+    let first: unknown
+    let count = 0
+    data?.forEach((group) => {
+        const items: unknown[] = getValueByPath(group, groupOptions) ?? []
+        if (count === 0) first = items[0]
+        count += items.length
+    })
+    return { first, count }
+}
+
 /** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
 const getTrigger = ({
     $parent,
@@ -473,42 +496,26 @@ export default defineComponent({
          * Select first option if "keep-first
          */
         data(value?: unknown[], oldValue?: unknown[]) {
-            // The same items again, or others that infinite scroll adds at the end, leave the user
-            // where they are. Going back to the first one would scroll up (#4710).
-            const { groupField, groupOptions } = this
-            const flatten = (data: unknown[] | undefined): unknown[] =>
-                groupField && groupOptions
-                    ? (data ?? []).reduce<unknown[]>(
-                          (items, group) => items.concat(getValueByPath(group, groupOptions) ?? []),
-                          [],
-                      )
-                    : (data ?? [])
-            const items = flatten(value)
-            const oldItems = flatten(oldValue)
-            const isSame = (a: unknown, b: unknown) => {
-                if (toRaw(a) === toRaw(b)) return true
-                // often new objects, which only their text can tell apart
-                const text = this.getValue(a)
-                return text != null && text === this.getValue(b)
-            }
-            if (
-                oldItems.length > 0 &&
-                (this.checkInfiniteScroll || items.length === oldItems.length) &&
-                oldItems.every((item, index) => index < items.length && isSame(item, items[index]))
-            ) {
-                if (this.headerHovered || this.footerHovered) return
-                const index = this.findHoveredIndex(oldItems)
-                if (index !== -1) {
-                    this.setHovered(items[index])
-                    return
-                }
-            }
-
             // Keep first option always pre-selected
             if (this.keepFirst) {
+                // The user may be further down in the same items: the parent rendered again, or
+                // infinite scroll added some (#4710).
+                const start = getStart(value, this.groupField, this.groupOptions)
+                const oldStart = getStart(oldValue, this.groupField, this.groupOptions)
+                const text = this.getValue(start.first ?? null)
+                const isSameList =
+                    oldStart.count > 0 &&
+                    (this.checkInfiniteScroll || start.count === oldStart.count) &&
+                    (toRaw(start.first) === toRaw(oldStart.first) ||
+                        // often new objects, which only their text can tell apart
+                        (text != null &&
+                            text !== '' &&
+                            text === this.getValue(oldStart.first ?? null)))
                 this.$nextTick(() => {
                     if (this.isActive) {
                         this.selectFirstOption(this.computedData)
+                        const dropdown = this.$refs.dropdown as Element | undefined
+                        if (!isSameList) scrollToFirstItem(dropdown)
                     } else {
                         this.setHovered(null)
                     }
@@ -629,16 +636,6 @@ export default defineComponent({
                 if (nonEmptyElements.length) {
                     const option = nonEmptyElements[0].items[0]
                     this.setHovered(option)
-                    // the list may still be scrolled down from before (#4710)
-                    const list = (this.$refs.dropdown as Element | undefined)?.querySelector(
-                        '.dropdown-content',
-                    )
-                    const element = list?.querySelector<HTMLElement>('a.dropdown-item')
-                    if (list && element) {
-                        // up to the header and the name of the group, if there is room for them
-                        list.scrollTop = 0
-                        scrollToItem(list, element)
-                    }
                 } else {
                     this.setHovered(null)
                 }

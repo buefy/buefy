@@ -115,3 +115,21 @@ it('stays where the user is when the parent renders again', async () => {
     expect(document.querySelector('input')!.placeholder).toBe('b')
     expect(list().scrollTop).toBe(505)
 })
+
+it('stays where the user is after choosing an item of a taginput', async () => {
+    const state = mount(
+        `<b-taginput v-model="tags" autocomplete open-on-focus keep-first
+            :data="data.filter((x) => x)" />`,
+        { data: items('Item', 40), tags: [] as string[] },
+    )
+    await userEvent.click(document.querySelector('input')!)
+    await settle()
+    list().scrollTop = 500
+    await settle()
+    const box = list().getBoundingClientRect()
+    const item = document.elementFromPoint(box.left + 20, box.top + box.height / 2)!
+    await userEvent.click(item.closest('a')!)
+    await settle()
+    expect(state.tags).toHaveLength(1)
+    expect(list().scrollTop).toBe(500)
+})
