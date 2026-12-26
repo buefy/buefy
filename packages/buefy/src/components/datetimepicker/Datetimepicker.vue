@@ -294,6 +294,8 @@ export default defineComponent({
                 this.typedTime = undefined
                 const adjustedValue = this.adjustValue(this.newValue, true) // reverse adjust
                 this.$emit('update:modelValue', adjustedValue)
+                // the message of the field can be from here, not from the component inside
+                if (!this.isValid) this.$nextTick(() => this.checkHtml5Validity())
             },
         },
         localeOptions() {
@@ -588,6 +590,31 @@ export default defineComponent({
                 )
             }
             return ''
+        },
+        /**
+         * The input is the one of the datepicker, or the native one on a phone. There is none with
+         * `inline`, like in the other pickers. Apps can extend this component with an own template
+         * and `_elementRef`, or replace the components inside, for example in tests.
+         */
+        getElement(): HTMLInputElement {
+            const own = FormElementMixin.methods!.getElement.call(this)
+            const picker = (this.$refs.datepicker ?? this.$refs.input) as
+                { getElement?: () => HTMLInputElement } | undefined
+            return (own ?? picker?.getElement?.()) as HTMLInputElement
+        },
+        /**
+         * The datepicker inside validates its input, also with the options from `datepicker`. A
+         * second check with only the props from here could show a message that these turn off.
+         */
+        checkHtml5Validity(): boolean {
+            const datepicker = this.$refs.datepicker as Partial<BDatepickerInstance> | undefined
+            if (!datepicker?.checkHtml5Validity) {
+                return FormElementMixin.methods!.checkHtml5Validity.call(this)
+            }
+            if (!this.useHtml5Validation) return false
+            const result = datepicker.checkHtml5Validity()
+            this.isValid = datepicker.isValid!
+            return result
         },
         toggle() {
             ;(this.$refs.datepicker as BDatepickerInstance).toggle()

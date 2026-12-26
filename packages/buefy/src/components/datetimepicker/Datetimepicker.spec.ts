@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { shallowMount, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import config from '@utils/config'
+import Field from '@components/field/Field.vue'
+import Datepicker from '@components/datepicker/Datepicker.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
@@ -385,5 +387,162 @@ describe('Datetimepicker', () => {
         } finally {
             config.defaultDatepickerNearbyMonthDays = true
         }
+    })
+
+    // https://github.com/buefy/buefy/issues/4724
+    describe.each(['computer', 'phone'])('the input on a %s', (device) => {
+        const mountInField = (attributes: string) => {
+            if (device === 'phone') {
+                const userAgent = vi.spyOn(navigator, 'userAgent', 'get')
+                userAgent.mockReturnValue('Android')
+                onTestFinished(() => userAgent.mockRestore())
+            }
+            const wrapper = mount(
+                {
+                    components: { BField: Field, BDatetimepicker: Datetimepicker },
+                    template: `<b-field><b-datetimepicker editable ${attributes} /></b-field>`,
+                },
+                { attachTo: document.body },
+            )
+            onTestFinished(() => wrapper.unmount())
+            const picker = wrapper.findComponent(Datetimepicker)
+            const input = wrapper.find<HTMLInputElement>(
+                device === 'phone' ? 'input[type="datetime-local"]' : 'input[type="text"]',
+            )
+            return { wrapper, picker, input }
+        }
+
+        it('gets the focus with focus()', async () => {
+            const { picker, input } = mountInField('')
+            picker.vm.focus()
+            await picker.vm.$nextTick()
+            expect(document.activeElement).toBe(input.element)
+            input.element.blur()
+            expect(picker.emitted('focus')).toHaveLength(1)
+        })
+
+        it('is validated by checkHtml5Validity()', async () => {
+            const { wrapper, picker, input } = mountInField('required')
+            expect(picker.vm.checkHtml5Validity()).toBe(false)
+            expect(picker.vm.isValid).toBe(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+                input.element.validationMessage,
+            ])
+
+            await input.setValue(device === 'phone' ? '2026-01-15T10:30' : '1/15/2026, 10:30 AM')
+            expect(picker.vm.checkHtml5Validity()).toBe(true)
+        })
+
+        it('removes the message as soon as there is a value', async () => {
+            const { wrapper, picker, input } = mountInField('required')
+            picker.vm.checkHtml5Validity()
+            await flushPromises()
+            expect(wrapper.findAll('.help')).toHaveLength(1)
+
+            await input.setValue(device === 'phone' ? '2026-01-15T10:30' : '1/15/2026, 10:30 AM')
+            await input.trigger('change')
+            await flushPromises()
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+
+        it('shows no message for a missing value before it loses the focus', async () => {
+            const { wrapper, picker } = mountInField('required')
+            picker.vm.computedValue = null
+            await flushPromises()
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+
+        it('shows one message after it loses the focus', async () => {
+            const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
+            input.element.focus()
+            if (device === 'phone') input.element.blur()
+            else picker.findComponent(Datepicker).vm.onActiveChange(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(picker.emitted('blur')).toHaveLength(1)
+            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+                input.element.validationMessage,
+            ])
+        })
+
+        it('is not validated with use-html5-validation="false"', async () => {
+            const { wrapper, picker } = mountInField('required :use-html5-validation="false"')
+            expect(picker.vm.checkHtml5Validity()).toBe(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(picker.vm.isValid).toBe(true)
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+    })
+
+    it('has no input to focus or validate with inline', async () => {
+        const wrapper = mount(Datetimepicker, {
+            props: { inline: true },
+            attachTo: document.body,
+        })
+        wrapper.vm.focus()
+        await wrapper.vm.$nextTick()
+        expect(document.activeElement).toBe(document.body)
+        expect(wrapper.vm.getElement()).toBeUndefined()
+        expect(wrapper.vm.checkHtml5Validity()).toBe(false)
+        wrapper.unmount()
+    })
+    it('follows the validation options of the datepicker inside', async () => {
+        const wrapper = mount({
+            components: { BField: Field, BDatetimepicker: Datetimepicker },
+            template: `<b-field><b-datetimepicker editable required
+                :datepicker="{ useHtml5Validation: false }" /></b-field>`,
+        })
+        wrapper.findComponent(Datepicker).vm.onActiveChange(false)
+        await flushPromises()
+        expect(wrapper.find('.help').exists()).toBe(false)
+    })
+
+    it.each(['a check', 'blur'])('removes the message of %s when a time is chosen', async (by) => {
+        const wrapper = mount(
+            {
+                components: { BField: Field, BDatetimepicker: Datetimepicker },
+                template:
+                    '<b-field><b-datetimepicker editable required locale="en-GB" /></b-field>',
+            },
+            { attachTo: document.body },
+        )
+        if (by === 'blur') wrapper.findComponent(Datepicker).vm.onActiveChange(false)
+        else wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
+        await flushPromises()
+        expect(wrapper.findAll('.help')).toHaveLength(1)
+        const [hours, minutes] = wrapper.findAll('.timepicker select')
+        await hours.setValue(11)
+        await minutes.setValue(30)
+        await flushPromises()
+        expect(wrapper.find('.help').exists()).toBe(false)
+        wrapper.unmount()
+    })
+
+    it('focuses the element of an own template with _elementRef', async () => {
+        const wrapper = mount(
+            {
+                extends: Datetimepicker,
+                data: () => ({ _elementRef: 'mine' }),
+                template: '<input ref="mine" />',
+            },
+            { attachTo: document.body },
+        )
+        ;(wrapper.vm as unknown as InstanceType<typeof Datetimepicker>).focus()
+        await flushPromises()
+        expect(document.activeElement).toBe(wrapper.element)
+        wrapper.unmount()
+    })
+
+    it.each([
+        ['a stub', { BDatepicker: true }],
+        ['a plain input', { BDatepicker: { template: '<input />' } }],
+    ])('has no input to focus if %s replaces the datepicker', async (_, stubs) => {
+        const wrapper = mount(Datetimepicker, { global: { stubs } })
+        expect(() => wrapper.vm.checkHtml5Validity()).not.toThrow()
+        expect(wrapper.vm.getElement()).toBeUndefined()
+        wrapper.unmount()
     })
 })
