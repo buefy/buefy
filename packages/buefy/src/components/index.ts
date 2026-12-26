@@ -46,6 +46,8 @@ import Navbar from './navbar'
 export * from './navbar'
 import Numberinput from './numberinput'
 export * from './numberinput'
+import Otpinput from './otpinput'
+export * from './otpinput'
 import Pagination from './pagination'
 export * from './pagination'
 import Progress from './progress'
@@ -113,6 +115,7 @@ export {
     Navbar,
     Notification,
     Numberinput,
+    Otpinput,
     Pagination,
     Progress,
     Radio,
@@ -161,6 +164,7 @@ const allComponents = [
     Navbar,
     Notification,
     Numberinput,
+    Otpinput,
     Pagination,
     Progress,
     Radio,

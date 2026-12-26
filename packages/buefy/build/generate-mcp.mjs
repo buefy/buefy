@@ -32,6 +32,10 @@ const SECTION_NAME_OVERRIDES = {
     tabs: { Item: 'BTabItem' },
 }
 
+const COMPONENT_NAME_OVERRIDES = {
+    otpinput: 'BOtpinput',
+}
+
 // Presentational tags used in the API descriptions. Anything else in angle brackets
 // (e.g. `Array<String>`, `VNode<...>`) is part of a type expression and is kept.
 const PRESENTATIONAL_TAGS = /<\/?(?:a|b|br|code|div|em|i|p|small|span|strong)\b[^>]*>/gi
@@ -354,7 +358,7 @@ for (const dir of componentDirs) {
     const route = routes[`documentation/${dir}`]
     if (!route) fail(`missing route documentation/${dir} in packages/docs/src/data/routes.json`)
 
-    const parentName = 'B' + route.title.replace(/\s+/g, '')
+    const parentName = COMPONENT_NAME_OVERRIDES[dir] || 'B' + route.title.replace(/\s+/g, '')
     if (!exported.has(parentName)) fail(`${parentName} (${dir}) is not exported by the library`)
 
     const sections = apiData.map((section) => ({

@@ -1287,6 +1287,38 @@ A simple number input with controls
 | checkHtml5Validity | — | `isValid: Boolean` | Check validation of HTML5 (add the message and type/color), also updates the `isValid` property |
 | focus | — | — | Set focus (internally uses the native `.select()` method) |
 
+### BOtpinput
+Enter a one-time numeric verification code
+
+#### Props
+| Prop | Type | Values | Default | Description |
+|---|---|---|---|---|
+| v-model | String | — | `""` | OTP code as a string; leading zeroes are preserved |
+| length | Number | Positive integer | `6` | Number of characters in the code |
+| type | String | `numeric`, `text` | `numeric` | Character mode for the OTP code |
+| disabled | Boolean | — | `false` | Disable the input |
+| readonly | Boolean | — | `false` | Make the input read-only |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of the input |
+| rounded | Boolean | — | `false` | Make the digit boxes fully rounded |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | Message shown when HTML5 validation fails |
+| compat-fallthrough | Boolean | — | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether class, style, and id attributes are applied to the root element or the native input |
+| Any native attribute | — | — | — | — |
+
+#### Events
+| Event | Parameters | Description |
+|---|---|---|
+| update:modelValue | `value: String` | Triggers when the code changes |
+| complete | `value: String` | Triggers when a complete code is entered |
+| focus | `event: Event` | Triggers when the input receives focus |
+| blur | `event: Event` | Triggers when the input loses focus |
+
+#### Methods
+| Method | Parameters | Return | Description |
+|---|---|---|---|
+| focus | — | — | Focus the native input |
+| checkHtml5Validity | — | `isValid: Boolean` | Check the native input validity |
+
 ### BPagination
 A responsive and flexible pagination
 
