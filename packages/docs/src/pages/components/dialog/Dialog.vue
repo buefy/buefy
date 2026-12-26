@@ -19,6 +19,8 @@
             <code>useDialog()</code>:
         </Example>
 
+        <VNodesExample call="dialog.confirm" />
+
         <ApiView :data="api" />
     </div>
 </template>
@@ -30,6 +32,7 @@ import { preformat, shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
+import VNodesExample from '@/components/VNodesExample.vue'
 
 import api from './api/dialog'
 
@@ -52,6 +55,7 @@ export default defineComponent({
         ApiView,
         CodeView,
         Example,
+        VNodesExample,
     },
     data() {
         return {
