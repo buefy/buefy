@@ -7,6 +7,7 @@ import type { ModalProps } from './Modal.vue'
 import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type ModalOpenParams = Omit<ModalProps, 'programmatic' | 'cancelCallback'> & {
     onCancel?: (method: ModalCancellableOption) => void
@@ -89,6 +90,8 @@ class ModalProgrammatic {
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as ModalProgrammaticInstance
     }
