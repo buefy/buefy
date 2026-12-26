@@ -9,7 +9,7 @@
         // https://bugs.webkit.org/show_bug.cgi?id=202055
         text-rendering: auto !important;
 
-        padding-inline-end: 2.5em;
+        padding-right: 2.5em;
         option {
             padding: cv.getVar("control-padding-vertical") cv.getVar("control-padding-horizontal");
         }
@@ -26,6 +26,6 @@
     // fix Bulma 0.8.2
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
-        inset-inline-end: calc((2.5em * 0.5) - 0.5em);
+        right: calc((2.5em * 0.5) - 0.5em);
     }
 }
