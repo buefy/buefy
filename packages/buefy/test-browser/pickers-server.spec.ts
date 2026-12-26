@@ -254,6 +254,32 @@ describe('known differences', () => {
             [],
             ['12'],
         ],
+        [
+            '<b-datepicker inline :nearby-month-days="false" />',
+            november,
+            '.is-invisible',
+            ['28', '29', '30', '31', '1', '2', '2', '3', '4', '5', '6', '7'],
+            ['28', '29', '30', '31', '1', '2', '3', '4', '5', '6', '7'],
+        ],
+        // also in another year
+        [
+            '<b-datepicker inline :min-date="new Date(2025, 10, 10)" />',
+            december,
+            'option:disabled',
+            [
+                'January',
+                'February',
+                'March',
+                'April',
+                'May',
+                'June',
+                'July',
+                'August',
+                'September',
+                'October',
+            ],
+            [],
+        ],
     ])('%s', async (template, server, selector, shown, right) => {
         const { host, mounted } = await takeOver(template, server)
         const texts = (root: Element) =>
@@ -265,6 +291,9 @@ describe('known differences', () => {
     it.each([
         '<b-datepicker inline :focused-date="date" nearby-month-days nearby-selectable-month-days />',
         '<b-datepicker inline :focused-date="date" :events="[new Date(2026, 0, 12)]" />',
+        '<b-datepicker inline :focused-date="date" :nearby-month-days="false" />',
+        '<b-datepicker inline :focused-date="date" :min-date="new Date(2025, 10, 10)" />',
+        '<b-datepicker inline :focused-date="date" :max-date="new Date(2026, 0, 20)" />',
     ])('focused-date avoids those of another month: %s', async (template) => {
         const { problems, html, expected } = await takeOver(template, december)
         expect(problems).toEqual([])
