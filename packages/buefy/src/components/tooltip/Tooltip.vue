@@ -32,7 +32,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -52,16 +52,16 @@ export default defineComponent({
         },
         type: {
             type: String,
-            default: () => config.defaultTooltipType,
+            default: () => currentConfig().defaultTooltipType,
         },
         label: String,
         delay: {
             type: Number,
-            default: () => config.defaultTooltipDelay,
+            default: () => currentConfig().defaultTooltipDelay,
         },
         closeDelay: {
             type: Number,
-            default: () => config.defaultTooltipCloseDelay,
+            default: () => currentConfig().defaultTooltipCloseDelay,
         },
         position: {
             type: String as PropType<TooltipPosition>,

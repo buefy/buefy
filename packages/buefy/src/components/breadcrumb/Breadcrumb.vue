@@ -8,7 +8,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 
 export default defineComponent({
     name: 'BBreadcrumb',
@@ -16,19 +16,19 @@ export default defineComponent({
         align: {
             type: String,
             default: () => {
-                return config.defaultBreadcrumbAlign
+                return currentConfig().defaultBreadcrumbAlign
             },
         },
         separator: {
             type: String,
             default: () => {
-                return config.defaultBreadcrumbSeparator
+                return currentConfig().defaultBreadcrumbSeparator
             },
         },
         size: {
             type: String,
             default: () => {
-                return config.defaultBreadcrumbSize
+                return currentConfig().defaultBreadcrumbSize
             },
         },
     },

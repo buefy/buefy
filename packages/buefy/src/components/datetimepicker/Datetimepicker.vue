@@ -94,6 +94,7 @@ import type { PropType } from 'vue'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
@@ -148,6 +149,15 @@ const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
     return [...pairs].some(([, a, b]) => +a !== +b && isMonth(+a) && isMonth(+b))
 }
 
+// the options of the app are used if they are set
+const configuredDatetimeCreator = withConfig((config, date: Date) => {
+    if (typeof config.defaultDatetimeCreator === 'function') {
+        return config.defaultDatetimeCreator(date)
+    } else {
+        return date
+    }
+})
+
 export default defineComponent({
     name: 'BDatetimepicker',
     components: {
@@ -174,6 +184,7 @@ export default defineComponent({
         firstDayOfWeek: {
             type: Number,
             default: () => {
+                const config = currentConfig()
                 if (typeof config.defaultFirstDayOfWeek === 'number') {
                     return config.defaultFirstDayOfWeek
                 } else {
@@ -200,7 +211,7 @@ export default defineComponent({
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: () => config.defaultDatepickerNearbyMonthDays,
+            default: () => currentConfig().defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
             type: Function as PropType<DatetimeFormatter>,
@@ -210,13 +221,7 @@ export default defineComponent({
         },
         datetimeCreator: {
             type: Function as PropType<DatetimeCreator>,
-            default: (date: Date) => {
-                if (typeof config.defaultDatetimeCreator === 'function') {
-                    return config.defaultDatetimeCreator(date)
-                } else {
-                    return date
-                }
-            },
+            default: configuredDatetimeCreator,
         },
         /** Props for the inner Datepicker. Its `statusIcon` wins over the prop of the same name. */
         datepicker: Object,

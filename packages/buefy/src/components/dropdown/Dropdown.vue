@@ -54,7 +54,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import {
     removeElement,
     createAbsoluteElement,
@@ -124,7 +124,7 @@ export default defineComponent({
         mobileModal: {
             type: Boolean,
             default: () => {
-                return config.defaultDropdownMobileModal
+                return currentConfig().defaultDropdownMobileModal
             },
         },
         ariaRole: {
@@ -142,7 +142,7 @@ export default defineComponent({
         trapFocus: {
             type: Boolean,
             default: () => {
-                return config.defaultTrapFocus
+                return currentConfig().defaultTrapFocus
             },
         },
         closeOnClick: {

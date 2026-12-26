@@ -95,6 +95,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
+import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -123,7 +124,7 @@ export default defineComponent({
         iconClickable: Boolean,
         hasCounter: {
             type: Boolean,
-            default: () => config.defaultInputHasCounter,
+            default: () => currentConfig().defaultInputHasCounter,
         },
         customClass: {
             type: String,

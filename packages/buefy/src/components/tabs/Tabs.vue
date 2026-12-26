@@ -59,7 +59,7 @@ import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import TabbedMixin from '../../utils/TabbedMixin'
 import BSlotComponent from '../../utils/SlotComponent'
 import type { TabbedChild } from '../../utils/TabbedTypes'
@@ -75,19 +75,19 @@ export default defineComponent({
         expanded: {
             type: Boolean,
             default: () => {
-                return config.defaultTabsExpanded
+                return currentConfig().defaultTabsExpanded
             },
         },
         type: {
             type: [String, Object],
             default: () => {
-                return config.defaultTabsType
+                return currentConfig().defaultTabsType
             },
         },
         animated: {
             type: Boolean,
             default: () => {
-                return config.defaultTabsAnimated
+                return currentConfig().defaultTabsAnimated
             },
         },
         multiline: Boolean,

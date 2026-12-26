@@ -1,7 +1,7 @@
-import config, { setOptions } from './config'
+import { getConfig, setAppOptions, setSharedOptions } from './appConfig'
+import config from './config'
 import type { BuefyConfigOptions } from './config'
-import { merge } from './helpers'
-import { inject, type InjectionKey } from 'vue'
+import { inject, type App, type InjectionKey } from 'vue'
 
 interface ConfigComponent {
     getOptions(): BuefyConfigOptions
@@ -14,11 +14,18 @@ export function useConfigComponent() {
     return inject(configInjectionKey)
 }
 
+/** Makes the `$buefy.config` of an app, which only changes the options of that app. */
+export const createConfigComponent = (app: App): ConfigComponent => ({
+    getOptions: () => getConfig(app),
+    setOptions: (options) => setAppOptions(app, options),
+})
+
+/**
+ * Knows no app, so `setOptions()` changes the options of every app and of the ones to come.
+ */
 export default {
     getOptions() {
         return config
     },
-    setOptions(options: BuefyConfigOptions) {
-        setOptions(merge(config, options, true))
-    },
+    setOptions: setSharedOptions,
 } as ConfigComponent

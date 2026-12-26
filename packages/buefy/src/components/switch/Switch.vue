@@ -30,7 +30,7 @@
 </template>
 
 <script lang="ts">
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
@@ -59,7 +59,7 @@ const Switch = defineComponent({
         rounded: {
             type: Boolean,
             default: () => {
-                return config.defaultSwitchRounded
+                return currentConfig().defaultSwitchRounded
             },
         },
         outlined: {

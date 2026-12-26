@@ -19,7 +19,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 
 export const PROGRESS_INJECTION_KEY = Symbol('bprogress')
 
@@ -72,7 +72,7 @@ const Progress = defineComponent({
         locale: {
             type: [String, Array<string>],
             default: () => {
-                return config.defaultLocale
+                return currentConfig().defaultLocale
             },
             validator: (value) => {
                 if (Array.isArray(value)) {

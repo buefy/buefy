@@ -86,6 +86,7 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 
 import BIcon from '../icon/Icon.vue'
@@ -156,13 +157,13 @@ export default defineComponent({
         iconPrev: {
             type: String,
             default: () => {
-                return config.defaultIconPrev
+                return currentConfig().defaultIconPrev
             },
         },
         iconNext: {
             type: String,
             default: () => {
-                return config.defaultIconNext
+                return currentConfig().defaultIconNext
             },
         },
         indicator: {

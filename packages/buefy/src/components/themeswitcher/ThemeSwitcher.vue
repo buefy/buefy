@@ -138,6 +138,7 @@
 <script lang="ts">
 import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
+import { currentConfig } from '../../utils/appConfig'
 import config, { type ThemeSwitcherTheme } from '../../utils/config'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import BButton from '../button/Button.vue'
@@ -176,7 +177,7 @@ export default defineComponent({
         modelValue: String,
         themes: {
             type: Array as PropType<(string | ThemeSwitcherTheme)[]>,
-            default: () => config.defaultThemeSwitcherThemes,
+            default: () => currentConfig().defaultThemeSwitcherThemes,
             validator: (themes: unknown[]) => themes.length > 1,
         },
         variant: {
@@ -190,7 +191,7 @@ export default defineComponent({
         },
         label: {
             type: String,
-            default: () => config.defaultThemeSwitcherLabel,
+            default: () => currentConfig().defaultThemeSwitcherLabel,
         },
         iconPack: String,
         type: String,

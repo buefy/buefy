@@ -91,7 +91,7 @@ import { defineComponent } from 'vue'
 import BPaginationButton from './PaginationButton.vue'
 import type { PaginationPage } from './types'
 import BIcon from '../icon/Icon.vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import debounce from '../../utils/debounce'
 
 // Options for PaginationPage.
@@ -133,26 +133,26 @@ export default defineComponent({
         iconPrev: {
             type: String,
             default: () => {
-                return config.defaultIconPrev
+                return currentConfig().defaultIconPrev
             },
         },
         iconNext: {
             type: String,
             default: () => {
-                return config.defaultIconNext
+                return currentConfig().defaultIconNext
             },
         },
         ariaLabel: {
             type: String,
-            default: () => config.defaultPaginationAriaLabel || undefined,
+            default: () => currentConfig().defaultPaginationAriaLabel || undefined,
         },
         ariaNextLabel: {
             type: String,
-            default: () => config.defaultPaginationAriaNextLabel || undefined,
+            default: () => currentConfig().defaultPaginationAriaNextLabel || undefined,
         },
         ariaPreviousLabel: {
             type: String,
-            default: () => config.defaultPaginationAriaPreviousLabel || undefined,
+            default: () => currentConfig().defaultPaginationAriaPreviousLabel || undefined,
         },
         ariaPageLabel: String,
         ariaCurrentLabel: String,

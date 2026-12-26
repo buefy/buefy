@@ -13198,7 +13198,7 @@ interface ConfigComponent {
     setOptions(options: BuefyConfigOptions): void;
 }
 
-// @public (undocumented)
+// @public
 export const ConfigProgrammatic: ConfigComponent;
 
 // @public (undocumented)
