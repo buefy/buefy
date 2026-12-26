@@ -1,8 +1,21 @@
-import { defineComponent } from 'vue'
-import { shallowMount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import type { Component } from 'vue'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
+import BClockpicker from '@components/clockpicker/Clockpicker.vue'
+import BColorpicker from '@components/colorpicker/Colorpicker.vue'
+import BDatepicker from '@components/datepicker/Datepicker.vue'
+import BDatetimepicker from '@components/datetimepicker/Datetimepicker.vue'
+import BField from '@components/field/Field.vue'
+import BInput from '@components/input/Input.vue'
+import BNumberinput from '@components/numberinput/Numberinput.vue'
+import BTaginput from '@components/taginput/Taginput.vue'
+import BTimepicker from '@components/timepicker/Timepicker.vue'
+import config from '@utils/config'
 import FormElementMixin, { useFormElementMixin } from '@utils/FormElementMixin'
+import { isMobile } from '@utils/helpers'
 
 describe('FormElementMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
@@ -65,5 +78,63 @@ describe('FormElementMixin', () => {
         // `HTMLInputElement | undefined`.
         const element: HTMLInputElement | undefined = narrowedWrapper.vm.getElement()
         expect(element).toBeUndefined()
+    })
+
+    describe('status-icon', () => {
+        const mountInField = (host: Component, props = {}) =>
+            mount(BField, {
+                props: { type: 'is-danger' },
+                slots: { default: () => h(host, props) },
+            })
+        const statusIcons = (field: ReturnType<typeof mountInField>) =>
+            field.findAll('.icon.is-right').length
+
+        afterEach(() => {
+            vi.restoreAllMocks()
+            config.defaultStatusIcon = true
+        })
+
+        describe.each([
+            ['Autocomplete', BAutocomplete, false],
+            ['Clockpicker', BClockpicker, false],
+            ['Clockpicker', BClockpicker, true],
+            ['Datepicker', BDatepicker, false],
+            ['Datepicker', BDatepicker, true],
+            ['Datetimepicker', BDatetimepicker, false],
+            ['Datetimepicker', BDatetimepicker, true],
+            ['Numberinput', BNumberinput, false],
+            ['Taginput', BTaginput, false],
+            ['Timepicker', BTimepicker, false],
+            ['Timepicker', BTimepicker, true],
+            ['Colorpicker', BColorpicker, true],
+        ] as [string, Component, boolean][])('of %s', (_, host, native) => {
+            const props = { mobileNative: native }
+
+            beforeEach(() => {
+                vi.spyOn(isMobile, 'any').mockReturnValue(native)
+            })
+
+            it(`hides the icon only when it is false (native: ${native})`, () => {
+                expect(statusIcons(mountInField(host, props))).toBe(1)
+                expect(statusIcons(mountInField(host, { ...props, statusIcon: false }))).toBe(0)
+            })
+
+            it(`overrides defaultStatusIcon (native: ${native})`, () => {
+                config.defaultStatusIcon = false
+                expect(statusIcons(mountInField(host, props))).toBe(0)
+                expect(statusIcons(mountInField(host, { ...props, statusIcon: true }))).toBe(1)
+            })
+        })
+
+        it('reaches the color inputs of Colorpicker', () => {
+            const picker = mount(BColorpicker, { props: { inline: true, statusIcon: false } })
+            const inputs = picker.findAllComponents(BInput)
+            expect(inputs.map((input) => input.props('statusIcon'))).toEqual([false, false, false])
+        })
+
+        it('can be set in the datepicker object of Datetimepicker', () => {
+            const datepicker = { statusIcon: false }
+            expect(statusIcons(mountInField(BDatetimepicker, { datepicker }))).toBe(0)
+        })
     })
 })

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import config from '@utils/config'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
@@ -371,5 +372,18 @@ describe('Datetimepicker', () => {
         await hours.setValue(12)
         expect(time()).toEqual([12, 0])
         wrapper.unmount()
+    })
+
+    // #4690: it was read when the component was imported, before app.use() sets it
+    it('follows defaultDatepickerNearbyMonthDays', () => {
+        const nearbyMonthDays = () =>
+            shallowMount(Datetimepicker).props('nearbyMonthDays') as boolean
+        expect(nearbyMonthDays()).toBe(true)
+        config.defaultDatepickerNearbyMonthDays = false
+        try {
+            expect(nearbyMonthDays()).toBe(false)
+        } finally {
+            config.defaultDatepickerNearbyMonthDays = true
+        }
     })
 })

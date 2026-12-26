@@ -3,6 +3,7 @@
         v-if="!isMobile || inline"
         ref="datepicker"
         v-model="computedValue"
+        :status-icon="statusIcon"
         v-bind="{ ...$attrs, ...datepicker }"
         :rounded="rounded"
         :open-on-focus="openOnFocus"
@@ -74,6 +75,7 @@
         :icon-pack="iconPack"
         :rounded="rounded"
         :loading="loading"
+        :status-icon="statusIcon"
         :max="formatNative(maxDate)"
         :min="formatNative(minDate)"
         :disabled="disabledOrUndefined"
@@ -197,7 +199,7 @@ export default defineComponent({
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: config.defaultDatepickerNearbyMonthDays,
+            default: () => config.defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
             type: Function as PropType<DatetimeFormatter>,
@@ -215,6 +217,7 @@ export default defineComponent({
                 }
             },
         },
+        /** Props for the inner Datepicker. Its `statusIcon` wins over the prop of the same name. */
         datepicker: Object,
         timepicker: Object,
         tzOffset: {

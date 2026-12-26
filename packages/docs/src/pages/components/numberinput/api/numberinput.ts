@@ -143,7 +143,7 @@ export default [
             formProps.useHtml5Validation,
             noEffect(formProps.validationMessage, 'The message of the browser is shown.'),
             noEffect(formProps.locale),
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: '<code>compat-fallthrough</code>',
                 description:

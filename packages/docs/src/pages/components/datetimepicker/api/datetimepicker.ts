@@ -68,7 +68,7 @@ export default [
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
             formProps.validationMessage,
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: '<code>min-datetime</code>',
                 description: 'Earliest datetime available for selection',
@@ -95,7 +95,8 @@ export default [
                 description: 'Show/Hide nearby month days (prev and next month)',
                 type: 'Boolean',
                 values: '-',
-                default: '<code>true</code>',
+                default:
+                    '<code>defaultDatepickerNearbyMonthDays</code> config, <code>true</code> by default',
             },
             formProps.size,
             {

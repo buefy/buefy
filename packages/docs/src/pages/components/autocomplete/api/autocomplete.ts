@@ -191,7 +191,7 @@ export default [
             formProps.useHtml5Validation,
             formProps.validationMessage,
             noEffect(formProps.locale),
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: 'Any native attribute',
                 description: '—',

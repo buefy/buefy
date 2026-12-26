@@ -79,7 +79,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -410,7 +410,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | increment-hours | Number | — | `1` | Hour interval for increment |
 | increment-seconds | Number | — | `1` | Deprecated: has no effect. The clock can only choose hours and minutes. |
@@ -525,7 +525,7 @@ An Input that lets a user specify a color
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or to the trigger button, or the native \<input\> element on mobile. If `true`, they are applied to the root \<div\> element. An `id` that the `label-for` of the parent \<b-field\> points at goes to the button or the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
@@ -580,7 +580,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | icon-prev | String | — | `chevron-left` | Icon to use for previous month |
 | icon-next | String | — | `chevron-right` | Icon to use for next month |
 | unselectable-dates | Array, Function | — | - | Array of unselectable dates, or a function to identify unselectable dates |
@@ -662,11 +662,11 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | min-datetime | Date | — | — | Earliest datetime available for selection |
 | max-datetime | Date | — | — | Latest datetime available for selection |
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
-| nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
+| nearby-month-days | Boolean | - | `defaultDatepickerNearbyMonthDays` config, `true` by default | Show/Hide nearby month days (prev and next month) |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | inline | Boolean | — | `false` | Datimepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
@@ -1304,7 +1304,7 @@ A simple number input with controls
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | Has no effect here. The message of the browser is shown. |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | icon | String | — | — | Icon name to be added |
 | Any native attribute | — | — | — | — |
@@ -2119,7 +2119,7 @@ A simple tag input field that can have autocomplete functionality
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 
 #### Events
 | Event | Parameters | Description |
@@ -2221,7 +2221,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | Any native attribute | — | — | — | — |
 
 #### Events

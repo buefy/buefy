@@ -142,7 +142,7 @@ export default [
             formProps.useHtml5Validation,
             formProps.validationMessage,
             noEffect(formProps.locale),
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: '<code>compat-fallthrough</code>',
                 description:

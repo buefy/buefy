@@ -6,6 +6,7 @@
             :type="type"
             :size="size"
             :loading="loading"
+            :status-icon="statusIcon"
             :rounded="rounded"
             :icon="icon"
             :icon-right="newIconRight"
