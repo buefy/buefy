@@ -90,6 +90,41 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         },
     )
 
+    it.each(['is-boxed', 'is-centered is-boxed', 'is-right is-boxed'])(
+        'keeps the corners of a rounded upload with %s',
+        (type) => {
+            mount(
+                `<div :class="['file has-name', state.type]">
+                <b-upload class="file-label" rounded>
+                    <span class="file-cta">Upload</span>
+                    <span class="file-name">photo.png</span>
+                </b-upload>
+            </div>`,
+                { type },
+            )
+            // the name is below the button, so its upper corners stay square
+            const style = getComputedStyle(find('.file-name'))
+            expect(style.borderTopLeftRadius).toBe('0px')
+            expect(style.borderTopRightRadius).toBe('0px')
+            expect(parseFloat(style.borderBottomLeftRadius)).toBeLessThan(10)
+            expect(parseFloat(style.borderBottomRightRadius)).toBeLessThan(10)
+        },
+    )
+
+    it.each(['', 'is-right'])('lets an app style the name of an upload, %s', (type) => {
+        mount(
+            `<component is="style">.upload.is-rounded .file-name { border-radius: 3px }</component>
+            <div :class="['file has-name', state.type]">
+                <b-upload class="file-label" rounded>
+                    <span class="file-cta">Upload</span>
+                    <span class="file-name">photo.png</span>
+                </b-upload>
+            </div>`,
+            { type },
+        )
+        expect(getComputedStyle(find('.file-name')).borderRadius).toBe('3px')
+    })
+
     it('indents the children of a tree node at the start', async () => {
         mount(`<b-tree :data="state.nodes" default-expand-all />`, {
             nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
