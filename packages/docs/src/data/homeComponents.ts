@@ -50,6 +50,7 @@ const categories: ComponentCategory[] = [
             { name: 'Field', route: '/documentation/field' },
             { name: 'Input', route: '/documentation/input' },
             { name: 'Numberinput', route: '/documentation/numberinput' },
+            { name: 'OTP input', route: '/documentation/otpinput' },
             { name: 'Radio', route: '/documentation/radio' },
             { name: 'Rate', route: '/documentation/rate' },
             { name: 'Select', route: '/documentation/select' },
