@@ -28,6 +28,7 @@
                         v-bind="inputAttrs"
                         :compat-fallthrough="false"
                         :use-html5-validation="useHtml5Validation"
+                        @click="onInputClick"
                         @keyup.enter="toggle(true)"
                         @change="onChange($event.target.value)"
                         @focus="handleOnFocus" />
@@ -159,6 +160,13 @@ export default defineComponent({
             } else {
                 return undefined
             }
+        },
+    },
+    methods: {
+        // The focus already opened it, so the dropdown must not close it again
+        onInputClick(event: MouseEvent) {
+            const dropdown = this.$refs.dropdown as InstanceType<typeof BDropdown>
+            if (this.openOnFocus && dropdown.isActive) event.stopPropagation()
         },
     },
 })
