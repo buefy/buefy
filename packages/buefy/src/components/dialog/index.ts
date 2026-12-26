@@ -9,6 +9,7 @@ import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
+import { assertBrowser } from '../../utils/ssr'
 
 type DialogInstance = InstanceType<typeof Dialog>
 
@@ -33,7 +34,7 @@ type DialogProgrammaticInstance = ComponentPublicInstance<
     { close: () => void } // M
 >
 
-function open(propsData: DialogProps, app?: App) {
+function open(call: string, propsData: DialogProps, app?: App) {
     let slot: DialogProps['message']
     if (Array.isArray(propsData.message)) {
         slot = propsData.message
@@ -42,6 +43,9 @@ function open(propsData: DialogProps, app?: App) {
         onConfirm?: (value: string) => void,
         onCancel?: (method: ModalCancellableOption) => void,
     ) {
+        // In here, and not at the top of `open()`: with `defaultProgrammaticPromise` it has to
+        // reject the promise. A page that handles the rejection still renders.
+        assertBrowser(call)
         const container = document.createElement('div')
         // close and unmount only once, whoever closes it first (#4704)
         let closed = false
@@ -179,15 +183,15 @@ class DialogProgrammatic {
             canCancel: false,
             ...newParams,
         }
-        return open(newParams, this.app)
+        return open('dialog.alert()', newParams, this.app)
     }
 
     confirm(params: DialogOpenParams) {
-        return open(params, this.app)
+        return open('dialog.confirm()', params, this.app)
     }
 
     prompt(params: DialogOpenParams) {
-        return open({ hasInput: true, ...params }, this.app)
+        return open('dialog.prompt()', { hasInput: true, ...params }, this.app)
     }
 }
 

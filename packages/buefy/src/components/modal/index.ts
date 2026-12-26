@@ -8,6 +8,7 @@ import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
+import { assertBrowser } from '../../utils/ssr'
 
 export type ModalOpenParams = Omit<ModalProps, 'programmatic' | 'cancelCallback'> & {
     onCancel?: (method: ModalCancellableOption) => void
@@ -35,6 +36,7 @@ class ModalProgrammatic {
     }
 
     open(params: ModalOpenParams | string) {
+        assertBrowser('modal.open()')
         if (typeof params === 'string') {
             params = {
                 content: params,
