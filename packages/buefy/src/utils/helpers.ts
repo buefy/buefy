@@ -1,6 +1,8 @@
 import { Comment, Fragment, Static, Text } from 'vue'
 import type { App, ComponentPublicInstance, VNode } from 'vue'
 
+import { separateIds } from './separateIds'
+
 // `copyAppContext()` has to read this property, which `app.use(i18n)` of vue-i18n sets
 declare module '@vue/runtime-core' {
     interface App {
@@ -585,7 +587,7 @@ export function getComponentFromVNode(
  *
  * Call it before anything is registered on `dest` and before `dest` is mounted, because it
  * replaces what `dest` has. The two apps then share the same objects, so what is registered on one
- * of them later also shows in the other.
+ * of them later also shows in the other. Only the prefix of the ids from `useId()` is different.
  *
  * It depends on internals of Vue:
  * https://github.com/vuejs/core/blob/b775b71c788499ec7ee58bc2cf4cd04ed388e072/packages/runtime-core/src/apiCreateApp.ts#L170-L190
@@ -610,14 +612,16 @@ export function copyAppContext(src: App, dest: App) {
     if ('__VUE_I18N_SYMBOL__' in src) {
         dest.__VUE_I18N_SYMBOL__ = src.__VUE_I18N_SYMBOL__
     }
+    separateIds(dest)
 }
 
 /** Which drag event {@link translateTouchAsDragEvent} makes out of a touch event. */
 export interface TranslateTouchAsDragEventOptions {
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave'
     /**
-     * The element that the event is for, if it isn't `event.target`. It only shifts `clientX` and
-     * `clientY`: you still dispatch the event on it yourself.
+     * Has no effect. It is still here because the type is published.
+     *
+     * @deprecated since 3.5. Leave it out, and dispatch the event on the element yourself.
      */
     target?: Element
 }
@@ -628,32 +632,25 @@ export interface TranslateTouchAsDragEventOptions {
  *
  * @remarks
  * Dispatch the returned event yourself. Each event has a new, empty `dataTransfer`, so data that
- * is set on `dragstart` is not there on `drop`. With another `target`, `clientX` and `clientY` are
- * shifted by the distance between the two elements and no longer say where the finger is. Only the
- * first touch counts.
+ * is set on `dragstart` is not there on `drop`. The position is that of the finger, whichever
+ * element you dispatch the event on. Only the first touch counts.
  */
 export const translateTouchAsDragEvent = (
     event: TouchEvent,
     options: TranslateTouchAsDragEventOptions,
 ) => {
-    const { type, target } = options
-    let translateX = 0
-    let translateY = 0
-    if (target != null && target !== event.target) {
-        const baseRect = (event.target! as HTMLElement).getBoundingClientRect()
-        const targetRect = target.getBoundingClientRect()
-        translateX = targetRect.left - baseRect.left
-        translateY = targetRect.top - baseRect.top
-    }
+    const { type } = options
     // `touches` is empty when the last finger is lifted
     const touch = event.touches[0] || event.changedTouches[0]
     return new DragEvent(type, {
         dataTransfer: new DataTransfer(),
         bubbles: true,
+        // without it, `pageX` and `pageY` of a made event don't count the scrolling of the page
+        view: event.view,
         screenX: touch.screenX,
         screenY: touch.screenY,
-        clientX: touch.clientX + translateX,
-        clientY: touch.clientY + translateY,
+        clientX: touch.clientX,
+        clientY: touch.clientY,
         ctrlKey: event.ctrlKey,
         shiftKey: event.shiftKey,
         altKey: event.altKey,

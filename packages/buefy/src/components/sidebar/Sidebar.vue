@@ -46,6 +46,10 @@ export type CancelHandler = (method: CancelMethod, ...args: any[]) => void
 
 export default defineComponent({
     name: 'BSidebar',
+    provide() {
+        // the label of a field around it isn't for the controls inside
+        return { BLabelScope: this as unknown }
+    },
     props: {
         modelValue: Boolean,
         type: [String, Object] as PropType<VueClassAttribute>,

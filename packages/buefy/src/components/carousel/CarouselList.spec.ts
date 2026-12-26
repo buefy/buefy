@@ -348,6 +348,9 @@ describe('BCarouselList click after a drag', () => {
             props: { data, ...props },
             slots: { item: () => h('a', { class: 'link', href: '#item', onClick }) },
         })
+        // Vue ignores events from the millisecond in which it added the listener
+        const mounted = Date.now()
+        while (Date.now() === mounted);
         return { list, link: list.find('.link'), onClick }
     }
 

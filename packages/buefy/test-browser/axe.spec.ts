@@ -29,8 +29,6 @@ const known: Record<string, Record<string, number>> = {
     BTaginput: { 'aria-command-name': 2 },
     // also the checkboxes and the search field
     BTable: { 'aria-command-name': 2, label: 4, 'link-name': 2 },
-    // the label of a field isn't connected to the input
-    BField: { label: 1 },
 }
 
 it.each(Object.keys(templates))('%s has only known accessibility problems', async (name) => {

@@ -32,10 +32,12 @@
 <script lang="ts">
 import config from '../../utils/config'
 import { defineComponent, type PropType } from 'vue'
+import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
 const Switch = defineComponent({
     name: 'BSwitch',
+    mixins: [FieldControlMixin],
     props: {
         modelValue: [String, Number, Boolean, Function, Object, Array, Date],
         nativeValue: [String, Number, Boolean, Function, Object, Array, Date],

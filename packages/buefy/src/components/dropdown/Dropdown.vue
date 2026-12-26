@@ -84,6 +84,8 @@ export default defineComponent({
     provide() {
         return {
             [DROPDOWN_INJECTION_KEY]: this,
+            // the label of a field around it isn't for the controls inside
+            BLabelScope: this as unknown,
         }
     },
     props: {
@@ -485,12 +487,14 @@ export default defineComponent({
             if (this.disabled) return
 
             if (!this.isActive) {
-                // if not active, toggle after clickOutside event
+                // if not active, open after clickOutside event
                 // this fixes toggling programmatic
                 // $nextTick may not wait for other events since Vue 3.
+                // Always opens: a picker may have done so already. Safari clicks the control of a
+                // label before it focuses it, so a toggle would close what the focus opened (#4432).
+                clearTimeout(this.timeOutID2)
                 this.timeOutID2 = setTimeout(() => {
-                    const value = !this.isActive
-                    this.isActive = value
+                    this.isActive = true
                 })
             } else {
                 this.isActive = !this.isActive

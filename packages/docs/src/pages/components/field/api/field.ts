@@ -14,7 +14,8 @@ export default [
             },
             {
                 name: '<code>label</code>',
-                description: 'Field label',
+                description:
+                    'Field label. Belongs to the only text input, select or picker inside the field, or names the field as a group.',
                 type: 'String',
                 values: '—',
                 default: '—',
@@ -22,7 +23,7 @@ export default [
             {
                 name: '<code>label-for</code>',
                 description:
-                    'Same as native <code>for</code> set on the label. A form control inside the field with this <code>id</code> receives it on its native element (input, textarea, or select) whenever one is rendered, even with <code>compat-fallthrough</code>.',
+                    'Same as native <code>for</code> set on the label, instead of the automatic link to the form component. A form control inside the field with this <code>id</code> receives it on its native element (input, textarea, or select) whenever one is rendered, even with <code>compat-fallthrough</code>.',
                 type: 'String',
                 values: '—',
                 default: '—',

@@ -7,6 +7,7 @@ import type { ModalProps } from './Modal.vue'
 import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type ModalOpenParams = Omit<ModalProps, 'programmatic' | 'cancelCallback'> & {
     onCancel?: (method: ModalCancellableOption) => void
@@ -43,7 +44,6 @@ class ModalProgrammatic {
         let slot: ModalOpenParams['content']
         if (Array.isArray(params.content)) {
             slot = params.content
-            delete params.content
         }
         const propsData = params
         const container = document.createElement('div')
@@ -66,7 +66,10 @@ class ModalProgrammatic {
                 this.modalVNode = createElement(
                     Modal,
                     {
+                        // Not a copy made in `open()`: a reactive object updates the open modal
                         ...propsData,
+                        // `slot` shows an array. The prop would hide it (#4698)
+                        ...(Array.isArray(propsData.content) && { content: undefined }),
                         programmatic: true,
                         onAfterLeave: () => {
                             vueInstance.unmount()
@@ -87,6 +90,8 @@ class ModalProgrammatic {
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as ModalProgrammaticInstance
     }

@@ -7,6 +7,7 @@ import type { SnackbarProps } from './Snackbar.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type SnackbarOpenParams = Omit<SnackbarProps, 'message'> & {
     // programmatically opened snackbar can have VNode(s) as the message
@@ -56,6 +57,8 @@ class SnackbarProgrammatic {
             ...restParams,
         }
         const container = document.createElement('div')
+        // it closes only once, whoever closes it first (#4704)
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -65,6 +68,7 @@ class SnackbarProgrammatic {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const snackbar = getComponentFromVNode(this.snackbarVNode)
                     if (snackbar) {
                         ;(snackbar as InstanceType<typeof Snackbar>).close()
@@ -77,6 +81,8 @@ class SnackbarProgrammatic {
                     {
                         ...propsData,
                         onClose() {
+                            if (closed) return
+                            closed = true
                             if (typeof propsData.onClose === 'function') {
                                 propsData.onClose()
                             }
@@ -99,6 +105,7 @@ class SnackbarProgrammatic {
             // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as SnackbarProgrammaticInstance
     }

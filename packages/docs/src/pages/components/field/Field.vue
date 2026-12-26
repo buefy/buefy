@@ -15,11 +15,23 @@
                 <li><code>.control</code> elements (html class)</li>
             </ul>
             <p>
-                To associate the label with a control, set <code>label-for</code> to the
-                <code>id</code> of the control. That <code>id</code> is applied to the native input,
-                textarea, or select, so clicking the label focuses it and screen readers announce
-                the label, even with <code>compat-fallthrough</code>. Controls that render no input,
-                such as an inline Datepicker, keep the <code>id</code> on their root element.
+                If the only form component in the field is an Input, Select, Numberinput,
+                Autocomplete, Taginput, Upload, or a picker with an input, the label belongs to it.
+                Clicking the label focuses it, which also opens a picker, and screen readers
+                announce the label.
+            </p>
+            <p>
+                Otherwise the label becomes the name of the whole group: with several form
+                components, and with Checkbox, Radio, Switch, Slider, Rate, Colorpicker, or an
+                inline picker. The attributes for this are added in the browser, not in
+                server-rendered HTML.
+            </p>
+            <p>
+                Plain HTML controls, and controls inside a Dropdown, Table, Modal or Sidebar, don't
+                count. To choose the control yourself, set <code>label-for</code> to the
+                <code>id</code> of its native element. A form component with that
+                <code>id</code> puts it on its native element, even with
+                <code>compat-fallthrough</code>.
             </p>
         </div>
 

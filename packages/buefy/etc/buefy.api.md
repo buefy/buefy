@@ -14,6 +14,7 @@ import { DefineComponent } from 'vue';
 import { ExtractPropTypes } from 'vue';
 import { PropType } from 'vue';
 import { PublicProps } from 'vue';
+import { Raw } from 'vue';
 import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { Slot } from 'vue';
@@ -217,6 +218,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -234,6 +238,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -311,6 +321,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -328,6 +341,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -351,11 +370,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement | HTMLTextAreaElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -1193,7 +1217,11 @@ disabledOrUndefined(): true | undefined;
 requiredOrUndefined(): true | undefined;
 }, {
 focus(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1265,7 +1293,11 @@ disabledOrUndefined(): true | undefined;
 requiredOrUndefined(): true | undefined;
 }, {
 focus(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1637,6 +1669,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -1654,6 +1689,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -1731,6 +1772,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -1748,6 +1792,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -1771,11 +1821,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): ConstraintValidationElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -2018,7 +2073,7 @@ const __VLS_Colorpicker: DefineComponent<{
     representation: {
         type: StringConstructor;
         default: string;
-        value(value: string): boolean;
+        validator(value: string): boolean;
     };
     inline: BooleanConstructor;
     disabled: BooleanConstructor;
@@ -2192,6 +2247,9 @@ default: () => boolean;
     newMessage: FieldMessageProp | null;
     fieldLabelSize: string | null;
     numberInputClasses: string[];
+    controls: Raw<Set<unknown>>;
+    controlId: string | undefined;
+    labelId: string | undefined;
     _isField: boolean;
     }, {
     rootClasses(): (string[] | {
@@ -2209,6 +2267,12 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
+    registerControl(control: unknown): void;
+    unregisterControl(control: unknown): void;
+    updateLabels(): void;
+    updateLabel(): void;
+    getLabeledControls(): unknown[];
+    isClosestLabelOf(control: unknown): boolean;
     fieldType(): "is-grouped" | "has-addons" | undefined;
     hasAddons(): boolean;
     wrapNumberinput(input: {
@@ -2286,6 +2350,9 @@ default: () => boolean;
     newMessage: FieldMessageProp | null;
     fieldLabelSize: string | null;
     numberInputClasses: string[];
+    controls: Raw<Set<unknown>>;
+    controlId: string | undefined;
+    labelId: string | undefined;
     _isField: boolean;
     }, {
     rootClasses(): (string[] | {
@@ -2303,6 +2370,12 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
+    registerControl(control: unknown): void;
+    unregisterControl(control: unknown): void;
+    updateLabels(): void;
+    updateLabel(): void;
+    getLabeledControls(): unknown[];
+    isClosestLabelOf(control: unknown): boolean;
     fieldType(): "is-grouped" | "has-addons" | undefined;
     hasAddons(): boolean;
     wrapNumberinput(input: {
@@ -2326,11 +2399,16 @@ default: () => boolean;
     focus(): void;
     onBlur($event?: Event): void;
     onFocus($event?: Event): void;
+    getLabelTarget(): HTMLElement | null | undefined;
     getElement(): ConstraintValidationElement;
     setInvalid(): void;
     setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
     checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<{}, {}, {}, {}, {
+    getLabelTarget(): HTMLElement | null | undefined;
+    registerInField(): void;
+    unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
     blur: (event?: Event) => true;
     focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -2392,7 +2470,7 @@ default: boolean;
 representation: {
 type: StringConstructor;
 default: string;
-value(value: string): boolean;
+validator(value: string): boolean;
 };
 inline: BooleanConstructor;
 disabled: BooleanConstructor;
@@ -2869,6 +2947,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -2886,6 +2967,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -2963,6 +3050,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -2980,6 +3070,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -3003,11 +3099,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -3284,7 +3385,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;
@@ -3328,6 +3429,7 @@ timepickerSize(): any;
 timepickerDisabled(): any;
 disabledOrUndefined(): true | undefined;
 }, {
+getLabelTarget(): HTMLElement | null | undefined;
 enableSeconds(): boolean;
 isHourFormat24(): boolean;
 adjustValue(value: Date | null | undefined, reverse?: boolean): Date | null | undefined;
@@ -3412,6 +3514,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -3429,6 +3534,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -3506,6 +3617,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -3523,6 +3637,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -3546,11 +3666,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): ConstraintValidationElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -3637,7 +3762,7 @@ minDatetime: DateConstructor;
 maxDatetime: DateConstructor;
 nearbyMonthDays: {
 type: BooleanConstructor;
-default: boolean;
+default: () => boolean;
 };
 datetimeFormatter: {
 type: PropType<DatetimeFormatter>;
@@ -4330,6 +4455,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4347,6 +4475,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -4729,6 +4863,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4746,6 +4883,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -4823,6 +4966,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4840,6 +4986,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -4863,11 +5015,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement | HTMLTextAreaElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -5997,6 +6154,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -6014,6 +6174,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -6091,6 +6257,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -6108,6 +6277,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -6131,11 +6306,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -6233,8 +6413,8 @@ onBlur?: ((_event: Event) => any) | undefined;
 }, {
 type: string;
 disabled: boolean;
-editable: boolean;
 controls: boolean;
+editable: boolean;
 controlsAlignment: "center" | "left" | "right";
 controlsRounded: boolean;
 longPress: boolean;
@@ -6631,7 +6811,11 @@ disabledOrUndefined(): true | undefined;
 requiredOrUndefined(): true | undefined;
 }, {
 focus(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -6683,7 +6867,11 @@ disabledOrUndefined(): true | undefined;
 requiredOrUndefined(): true | undefined;
 }, {
 focus(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -6779,7 +6967,11 @@ confirmValue(index: number): void;
 onKeydown(event: KeyboardEvent): void;
 checkHalf(index: number): boolean;
 rateClass(index: number): string;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 change: (newValue: number) => true;
 'update:modelValue': (newValue: number) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -6973,6 +7165,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -6990,6 +7185,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -7067,6 +7268,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -7084,6 +7288,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -7107,11 +7317,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLSelectElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -7479,7 +7694,11 @@ onSliderClick(event: MouseEvent): void;
 onDragStart(): void;
 onDragEnd(): void;
 emitValue(type: "change" | "dragging" | "update:modelValue"): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 change: (_value: number | [number, number]) => true;
 dragend: () => true;
 dragging: (_value: number | [number, number]) => true;
@@ -8121,7 +8340,11 @@ showControlLabel(): boolean;
 disabledOrUndefined(): true | undefined;
 }, {
 focus(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
@@ -8659,6 +8882,7 @@ default: boolean;
 isDraggingRow: boolean;
 isDraggingColumn: boolean;
 mayBeTouchDragging: boolean;
+touchDragId: number | undefined;
 touchDragoverTarget: Element | null;
 _draggedCellEl: Element | undefined;
 draggedCellContent: string;
@@ -8687,6 +8911,8 @@ handleTouchEnd(event: TouchEvent): void;
 handleColumnTouchStart(event: TouchEvent): void;
 handleColumnTouchMove(event: TouchEvent): void;
 handleColumnTouchEnd(event: TouchEvent): void;
+_releaseLostTouchDrag(event: TouchEvent): void;
+_resetTouchDrag(): void;
 _updateTouchDragoverTarget(event: TouchEvent, touch: Touch): void;
 _dispatchTouchDropAndDragEnd(event: TouchEvent): void;
 updateDraggedCell(input: {
@@ -9470,6 +9696,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -9487,6 +9716,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -9564,6 +9799,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -9581,6 +9819,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -9604,11 +9848,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement | HTMLTextAreaElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -9874,7 +10123,9 @@ const __VLS_Timepicker: DefineComponent<    {}, {}, {
 _isTimepicker: boolean;
 }, {
 nativeStep(): "1" | undefined;
-}, {}, DefineComponent<    {
+}, {
+onInputClick(event: MouseEvent): void;
+}, DefineComponent<    {
 modelValue: PropType<Date | null>;
 inline: BooleanConstructor;
 minTime: PropType<Date | null>;
@@ -10181,6 +10432,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -10198,6 +10452,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -10275,6 +10535,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -10292,6 +10555,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -10315,11 +10584,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): ConstraintValidationElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -11039,6 +11313,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -11056,6 +11333,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -11133,6 +11416,9 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -11150,6 +11436,12 @@ formattedMessage(): string[] | "";
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
 fieldType(): "is-grouped" | "has-addons" | undefined;
 hasAddons(): boolean;
 wrapNumberinput(input: {
@@ -11173,11 +11465,16 @@ iconSize(): "" | "is-medium" | "is-small" | undefined;
 focus(): void;
 onBlur($event?: Event): void;
 onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
 getElement(): HTMLInputElement;
 setInvalid(): void;
 setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
 checkHtml5Validity(): boolean;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
 blur: (event?: Event) => true;
 focus: (event?: Event) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -14227,6 +14524,7 @@ export const translateTouchAsDragEvent: (event: TouchEvent, options: TranslateTo
 
 // @public
 export interface TranslateTouchAsDragEventOptions {
+    // @deprecated
     target?: Element;
     // (undocumented)
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave';

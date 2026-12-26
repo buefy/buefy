@@ -57,6 +57,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | loading | Boolean | — | `false` | Add the loading state to the input |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
@@ -644,7 +645,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | min-datetime | Date | — | — | Earliest datetime available for selection |
 | max-datetime | Date | — | — | Latest datetime available for selection |
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
-| nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
+| nearby-month-days | Boolean | - | `defaultDatepickerNearbyMonthDays` config, `true` by default | Show/Hide nearby month days (prev and next month) |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Datimepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
@@ -696,7 +697,7 @@ Dialogs inform users about a specific task and may contain critical information 
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the confirm button (and the icon if `hasIcon`) |
 | title | String | — | — | Dialog title |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | hasIcon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` or `icon` |
 | icon | String | — | — | Icon name if `hasIcon`, optional |
 | iconPack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | — | Icon pack to use if `hasIcon`, optional |
@@ -818,8 +819,8 @@ Fields are used to add functionality to controls and to attach/group components 
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the field and help message, also adds a matching icon, optional. Used by Input, Select and Autocomplete |
-| label | String | — | — | Field label |
-| label-for | String | — | — | Same as native `for` set on the label. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
+| label | String | — | — | Field label. Belongs to the only text input, select or picker inside the field, or names the field as a group. |
+| label-for | String | — | — | Same as native `for` set on the label, instead of the automatic link to the form component. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
 | custom-class | String | — | — | CSS classes to be applied on field label |
 | message | String, Object, Array\<String\>, Array\<Object\> | — | — | Help message text |
 | grouped | Boolean | — | `false` | Direct child components/elements of Field will be grouped horizontally (see which ones at the top of the page). Do not mix with `horizontal` because there is an issue that the validation error cannot be reset once it is set if combined with `horizontal`. |
@@ -1075,7 +1076,7 @@ Classic modal overlay to include any content you may need
 | programmatic | Boolean | — | `false` | Indicates if the modal was created programmatically |
 | props | Object | — | — | Props to be binded to the injected component |
 | events | Object | — | — | Events to be binded to the injected component |
-| content | String, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| content | String, Array\<VNode\> | — | — | HTML content, or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | width | Number, String | — | `960` | Width of the Modal |
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
@@ -1213,7 +1214,7 @@ Bold notification blocks to alert your users of something
 | icon | Boolean | — | — | Icon name to use with `has-icon` |
 | icon-size | String | `is-small`, `is-medium`, `is-large` | Depends on `size` prop | Size of the icon, optional |
 | aria-close-label | String | — | — | Label for the close button, to be read by accessibility screenreaders. |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top-right` | Which position the notification will appear when opened programmatically |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
 | indefinite | Boolean | — | `false` | Show the Notification indefinitely until it is dismissed when opened programmatically |
@@ -1641,7 +1642,7 @@ When a Dialog seems a bit overkill for the task, Snackbars are good candidates
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-success` | Type (color) of the action button. Please notice that it is the name of the parent class also |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-bottom-right` | Which position the snackbar will appear |
 | duration | Number | — | `3500` | Visibility duration in miliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
@@ -2046,6 +2047,7 @@ A simple tag input field that can have autocomplete functionality
 | size | String | `is-small`, `is-medium`, `is-large` | — | Tag and input size, optional |
 | rounded | Boolean | — | `false` | Makes the tags rounded, optional |
 | attached | Boolean | — | `false` | Makes the tags attached instead of having an appended delete button, optional |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | ellipsis | Boolean | — | `false` | Adds ellipsis on tags to not overflow the text. Title is then added to the tag with full text |
 | closable | Boolean | — | `true` | Add close/delete button to the tag |
 | aria-close-label | String | — | - | Accessibility label for the close button |
@@ -2145,6 +2147,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | inline | Boolean | — | `false` | Timepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
 | loading | Boolean | — | `false` | Add the loading state to the input |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
@@ -2188,7 +2191,7 @@ Toasts are simple text messages to inform the user
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-dark` | Type (color) of the toast |
-| message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top` | Which position the toast will appear |
 | duration | Number | — | `2000` | Visibility duration in milliseconds |
 | queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |

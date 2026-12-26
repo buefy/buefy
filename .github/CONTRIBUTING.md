@@ -166,6 +166,31 @@ npm run unit
 
 `npm test` runs lint first, then the unit tests. Snapshots are never updated automatically. If a snapshot change is intended, run `npm run unit:update` and review the changed `__snapshots__` files.
 
+### Running browser tests
+
+```bash
+npm run test:browser
+```
+
+These tests check layout, focus and real key presses in the Chrome that is installed on your computer. CI also runs them in Firefox and WebKit, the engine of Safari. To do the same, download these browsers once, and choose one with `TEST_BROWSER`:
+
+```bash
+npx playwright install firefox webkit
+TEST_BROWSER=firefox npm run test:browser
+TEST_BROWSER=webkit npm run test:browser
+```
+
+In PowerShell, set the variable first with `$env:TEST_BROWSER = 'firefox'`. WebKit doesn't start on every Linux distribution. If it doesn't on yours, let CI test it.
+
+If a test can't pass in one browser, skip it only there. Name the reason, and link to an issue if it is a bug in Buefy:
+
+```ts
+import { server } from 'vitest/browser'
+
+// Firefox: <reason>, see #1234
+it.skipIf(server.browser === 'firefox')('does something', async () => {})
+```
+
 ### Checking the code style and formatting
 
 ```bash
