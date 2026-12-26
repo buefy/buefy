@@ -504,6 +504,19 @@ describe('Datetimepicker', () => {
         expect(wrapper.find('.help').exists()).toBe(false)
     })
 
+    it('validates if only the datepicker inside should', async () => {
+        const wrapper = mount({
+            components: { BField: Field, BDatetimepicker: Datetimepicker },
+            template: `<b-field><b-datetimepicker editable required :use-html5-validation="false"
+                :datepicker="{ useHtml5Validation: true }" /></b-field>`,
+        })
+        const picker = wrapper.findComponent(Datetimepicker)
+        expect(picker.vm.checkHtml5Validity()).toBe(false)
+        await flushPromises()
+        expect(picker.vm.isValid).toBe(false)
+        expect(wrapper.findAll('.help')).toHaveLength(1)
+    })
+
     it('prefers the validation-message of the datepicker inside', async () => {
         const wrapper = mount({
             components: { BField: Field, BDatetimepicker: Datetimepicker },

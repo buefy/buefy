@@ -596,7 +596,6 @@ export default defineComponent({
             if (!datepicker?.checkHtml5Validity) {
                 return FormElementMixin.methods!.checkHtml5Validity.call(this)
             }
-            if (!this.useHtml5Validation) return false
             const result = datepicker.checkHtml5Validity()
             this.isValid = datepicker.isValid!
             return result
