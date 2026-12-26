@@ -3,15 +3,23 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 
 $icon-svg-width: 100% !default;
-$icon-svg-height: 100% !default;
+// null: the height follows the width, also when an app sets only the width
+$icon-svg-height: null !default;
 
 .#{iv.$class-prefix}icon {
     @include cv.register-vars(
         (
             "icon-svg-width": #{$icon-svg-width},
-            "icon-svg-height": #{$icon-svg-height},
         )
     );
+    // an empty variable would count as set and replace the fallback below
+    @if $icon-svg-height {
+        @include cv.register-vars(
+            (
+                "icon-svg-height": #{$icon-svg-height},
+            )
+        );
+    }
 }
 
 .#{iv.$class-prefix}icon {
@@ -24,6 +32,6 @@ $icon-svg-height: 100% !default;
         stroke: currentColor;
         pointer-events: none;
         width: cv.getVar("icon-svg-width");
-        height: cv.getVar("icon-svg-width");
+        height: cv.getVarWithBackup("icon-svg-height", "icon-svg-width");
     }
 }

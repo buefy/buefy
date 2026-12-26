@@ -12,7 +12,6 @@ export default [
         default: '<code>$grey-lighter</code>',
     },
     {
-        sass: '<code>$slider-fill-background</code>',
         css: '<code>--bulma-slider-fill-background</code>',
         description: 'The background color of the filled slider track',
         default: '<code>$grey-lighter</code>',
@@ -64,12 +63,6 @@ export default [
         css: '<code>--bulma-slider-thumb-to-track-ratio</code>',
         description: 'The ratio of the thumb size to the track size',
         default: '<code>2</code>',
-    },
-    {
-        sass: '<code>$slider-tick-to-track-ratio</code>',
-        css: '<code>--bulma-slider-tick-to-track-ratio</code>',
-        description: 'The ratio of the tick size to the track size',
-        default: '<code>0.5</code>',
     },
     {
         sass: '<code>$slider-tick-width</code>',

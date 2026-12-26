@@ -10,7 +10,8 @@ $notices-box-shadow:
 
 $toast-border-radius: 2em !default;
 $toast-opacity: 0.92 !default;
-$toast-box-shadow: $notices-box-shadow !default;
+// reads the CSS variable, so that an app can change both shadows with it
+$toast-box-shadow: cv.getVar("notices-box-shadow") !default;
 
 $snackbar-background-color: cv.getVar("dark") !default;
 $snackbar-color: cv.getVar("dark-invert") !default;
@@ -19,7 +20,7 @@ $notice-color: cv.getVar("dark-invert") !default;
 $notice-button-color: cv.getVar("success") !default;
 $snackbar-border-radius: cv.getVar("radius") !default;
 $snackbar-button-text-transform: uppercase !default;
-$snackbar-box-shadow: $notices-box-shadow !default;
+$snackbar-box-shadow: cv.getVar("notices-box-shadow") !default;
 
 .#{iv.$class-prefix}notices {
     @include cv.register-vars(
