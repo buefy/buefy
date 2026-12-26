@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import Field from '@components/field/Field.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
@@ -370,6 +371,88 @@ describe('Datetimepicker', () => {
         await minutes.setValue(0)
         await hours.setValue(12)
         expect(time()).toEqual([12, 0])
+        wrapper.unmount()
+    })
+
+    // https://github.com/buefy/buefy/issues/4724
+    describe.each(['computer', 'phone'])('the input on a %s', (device) => {
+        const mountInField = (attributes: string) => {
+            if (device === 'phone') {
+                const userAgent = vi.spyOn(navigator, 'userAgent', 'get')
+                userAgent.mockReturnValue('Android')
+                onTestFinished(() => userAgent.mockRestore())
+            }
+            const wrapper = mount(
+                {
+                    components: { BField: Field, BDatetimepicker: Datetimepicker },
+                    template: `<b-field><b-datetimepicker editable ${attributes} /></b-field>`,
+                },
+                { attachTo: document.body },
+            )
+            onTestFinished(() => wrapper.unmount())
+            const picker = wrapper.findComponent(Datetimepicker)
+            const input = wrapper.find<HTMLInputElement>(
+                device === 'phone' ? 'input[type="datetime-local"]' : 'input[type="text"]',
+            )
+            return { wrapper, picker, input }
+        }
+
+        it('gets the focus with focus()', async () => {
+            const { picker, input } = mountInField('')
+            picker.vm.focus()
+            await picker.vm.$nextTick()
+            expect(document.activeElement).toBe(input.element)
+            input.element.blur()
+            expect(picker.emitted('focus')).toHaveLength(1)
+        })
+
+        it('is validated by checkHtml5Validity()', async () => {
+            const { wrapper, picker, input } = mountInField('required')
+            expect(picker.vm.checkHtml5Validity()).toBe(false)
+            expect(picker.vm.isValid).toBe(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+                input.element.validationMessage,
+            ])
+
+            await input.setValue(device === 'phone' ? '2026-01-15T10:30' : '1/15/2026, 10:30 AM')
+            expect(picker.vm.checkHtml5Validity()).toBe(true)
+        })
+
+        it('shows one message after it loses the focus', async () => {
+            const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
+            input.element.focus()
+            if (device === 'phone') input.element.blur()
+            else picker.findComponent({ name: 'BDatepicker' }).vm.onActiveChange(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(picker.emitted('blur')).toHaveLength(1)
+            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+                input.element.validationMessage,
+            ])
+        })
+
+        it('is not validated with use-html5-validation="false"', async () => {
+            const { wrapper, picker } = mountInField('required :use-html5-validation="false"')
+            expect(picker.vm.checkHtml5Validity()).toBe(false)
+            await picker.vm.$nextTick()
+            await picker.vm.$nextTick()
+            expect(picker.vm.isValid).toBe(true)
+            expect(wrapper.find('.help').exists()).toBe(false)
+        })
+    })
+
+    it('has no input to focus or validate with inline', async () => {
+        const wrapper = mount(Datetimepicker, {
+            props: { inline: true },
+            attachTo: document.body,
+        })
+        wrapper.vm.focus()
+        await wrapper.vm.$nextTick()
+        expect(document.activeElement).toBe(document.body)
+        expect(wrapper.vm.getElement()).toBeUndefined()
+        expect(wrapper.vm.checkHtml5Validity()).toBe(false)
         wrapper.unmount()
     })
 })

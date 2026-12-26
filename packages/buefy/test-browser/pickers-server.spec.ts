@@ -150,7 +150,7 @@ describe('on a phone', () => {
     })
 
     // their input is replaced after the parent is mounted
-    it.each(['datepicker', 'timepicker', 'clockpicker', 'colorpicker mobile-native'])(
+    it.each([...pickers, 'colorpicker mobile-native'])(
         'b-%s can get the focus as soon as the parent is mounted',
         async (name) => {
             usePhone()

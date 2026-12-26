@@ -3341,6 +3341,7 @@ value: string;
 }): void;
 onActiveChange(value: boolean): void;
 formatNative(value: Date | null | undefined): string;
+getElement(): HTMLInputElement;
 toggle(): void;
 }, DefineComponent<    {
 size: StringConstructor;
