@@ -949,6 +949,38 @@
         "code": "<template>\n    <section>\n        <b-field label=\"Rounded controls\">\n            <b-numberinput controls-rounded></b-numberinput>\n        </b-field>\n\n        <b-field label=\"Compact and rounded controls\">\n            <b-numberinput controls-position=\"compact\" controls-rounded></b-numberinput>\n        </b-field>\n\n        <b-field label=\"Compact, rounded and right aligned controls\">\n            <b-numberinput\n                controls-alignment=\"right\"\n                controls-position=\"compact\"\n                controls-rounded></b-numberinput>\n        </b-field>\n\n        <b-field label=\"Grouped\">\n            <b-field grouped>\n                <p class=\"control\">\n                    <b-button label=\"Button\" />\n                </p>\n                <b-numberinput />\n            </b-field>\n        </b-field>\n\n        <b-field label=\"Grouped and expanded\">\n            <b-field grouped>\n                <p class=\"control\">\n                    <b-button label=\"Button\" />\n                </p>\n                <b-numberinput expanded />\n            </b-field>\n        </b-field>\n\n        <b-field label=\"With addons\">\n            <b-field>\n                <p class=\"control\">\n                    <b-button label=\"Button\" />\n                </p>\n                <b-numberinput controls-position=\"compact\" />\n            </b-field>\n        </b-field>\n\n        <b-field label=\"With addons and expanded\">\n            <b-field>\n                <p class=\"control\">\n                    <b-button label=\"Button\" />\n                </p>\n                <b-numberinput expanded controls-position=\"compact\" />\n            </b-field>\n        </b-field>\n\n        <b-field label=\"With addons, expanded and right aligned controls\">\n            <b-field>\n                <p class=\"control\">\n                    <b-button label=\"Button\" />\n                </p>\n                <b-numberinput expanded controls-position=\"compact\" controls-alignment=\"right\" />\n            </b-field>\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { BButton, BField, BNumberinput } from 'buefy'\n</script>\n"
       }
     ],
+    "BOtpinput": [
+      {
+        "id": "simple",
+        "title": null,
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExSimple.vue",
+        "code": "<template>\n    <section>\n        <b-field label=\"Verification code\">\n            <b-otpinput v-model=\"code\" @complete=\"onComplete\" />\n        </b-field>\n        <p v-if=\"completedCode\" class=\"help\">Entered code: {{ completedCode }}</p>\n    </section>\n</template>\n\n<script lang=\"ts\">\nimport { defineComponent } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nexport default defineComponent({\n    components: {\n        BField,\n        BOtpinput,\n    },\n    data() {\n        return {\n            code: '',\n            completedCode: '',\n        }\n    },\n    methods: {\n        onComplete(value: string) {\n            this.completedCode = value\n        },\n    },\n})\n</script>\n"
+      },
+      {
+        "id": "types",
+        "title": "Types",
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExTypes.vue",
+        "code": "<template>\n    <section>\n        <b-field label=\"Numeric code\">\n            <b-otpinput v-model=\"numericCode\" />\n        </b-field>\n\n        <b-field label=\"Text code\">\n            <b-otpinput v-model=\"textCode\" type=\"text\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst numericCode = ref('')\nconst textCode = ref('')\n</script>\n"
+      },
+      {
+        "id": "sizes",
+        "title": "Sizes",
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExSizes.vue",
+        "code": "<template>\n    <section>\n        <b-field label=\"Small\">\n            <b-otpinput v-model=\"smallCode\" size=\"is-small\" />\n        </b-field>\n\n        <b-field label=\"Default\">\n            <b-otpinput v-model=\"defaultCode\" />\n        </b-field>\n\n        <b-field label=\"Medium\">\n            <b-otpinput v-model=\"mediumCode\" size=\"is-medium\" />\n        </b-field>\n\n        <b-field label=\"Large\">\n            <b-otpinput v-model=\"largeCode\" size=\"is-large\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst smallCode = ref('')\nconst defaultCode = ref('')\nconst mediumCode = ref('')\nconst largeCode = ref('')\n</script>\n"
+      },
+      {
+        "id": "positions",
+        "title": "Positions",
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExPositions.vue",
+        "code": "<template>\n    <section>\n        <div class=\"mb-5\">\n            <p class=\"mb-2\">Left</p>\n            <div class=\"is-flex is-justify-content-flex-start\">\n                <b-otpinput v-model=\"leftCode\" />\n            </div>\n        </div>\n\n        <div class=\"mb-5\">\n            <p class=\"mb-2\">Center</p>\n            <div class=\"is-flex is-justify-content-center\">\n                <b-otpinput v-model=\"centerCode\" />\n            </div>\n        </div>\n\n        <div>\n            <p class=\"mb-2\">Right</p>\n            <div class=\"is-flex is-justify-content-flex-end\">\n                <b-otpinput v-model=\"rightCode\" />\n            </div>\n        </div>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BOtpinput } from 'buefy'\n\nconst leftCode = ref('')\nconst centerCode = ref('')\nconst rightCode = ref('')\n</script>\n"
+      },
+      {
+        "id": "rounded",
+        "title": "Rounded",
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExRounded.vue",
+        "code": "<template>\n    <section>\n        <b-field label=\"Rounded verification code\">\n            <b-otpinput v-model=\"code\" rounded />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst code = ref('')\n</script>\n"
+      }
+    ],
     "BPagination": [
       {
         "id": "simple",

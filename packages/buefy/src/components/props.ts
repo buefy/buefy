@@ -34,6 +34,7 @@ import type {
     BNavbarDropdown,
     BNotification,
     BNumberinput,
+    BOtpinput,
     BPagination,
     BPaginationButton,
     BProgress,
@@ -110,6 +111,7 @@ export type BNavbarItemProps = ComponentProps<typeof BNavbarItem>
 export type BNavbarDropdownProps = ComponentProps<typeof BNavbarDropdown>
 export type BNotificationProps = ComponentProps<typeof BNotification>
 export type BNumberinputProps = ComponentProps<typeof BNumberinput>
+export type BOtpinputProps = ComponentProps<typeof BOtpinput>
 export type BPaginationProps = ComponentProps<typeof BPagination>
 export type BPaginationButtonProps = ComponentProps<typeof BPaginationButton>
 export type BProgressProps = ComponentProps<typeof BProgress>

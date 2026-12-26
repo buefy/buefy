@@ -264,6 +264,14 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/input"]
     },
+    "documentation/otpinput": {
+        "title": "OTP input",
+        "subtitle": "Enter a one-time numeric verification code",
+        "path": "/documentation/otpinput",
+        "githubPath": "pages/components/otpinput/Otpinput.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/otpinput"]
+    },
     "documentation/select": {
         "title": "Select",
         "subtitle": "Select an item in a dropdown list. Use with <strong>Field</strong> to access all functionalities",
