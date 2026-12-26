@@ -34,6 +34,7 @@ import type { PropType } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
+import { getTargetInside } from '../../utils/getTargetInside'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -423,14 +424,19 @@ export default defineComponent({
         clickedOutside(event: MouseEvent) {
             if (this.isActive) {
                 if (Array.isArray(this.autoClose)) {
+                    const content = this.$refs.content as Element
+                    // isInWhiteList() decides, because apps can override it
+                    const isInside = this.isInWhiteList(
+                        getTargetInside(event, [content]) ?? event.target,
+                    )
                     if (this.autoClose.includes('outside')) {
-                        if (!this.isInWhiteList(event.target)) {
+                        if (!isInside) {
                             this.isActive = false
                             return
                         }
                     }
                     if (this.autoClose.includes('inside')) {
-                        if (this.isInWhiteList(event.target)) this.isActive = false
+                        if (isInside) this.isActive = false
                     }
                 }
             }

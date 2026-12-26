@@ -91,11 +91,11 @@
 import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
+import { getTargetInside } from '../../utils/getTargetInside'
 import {
     getValueByPath,
     removeElement,
     createAbsoluteElement,
-    isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -626,8 +626,7 @@ export default defineComponent({
          * Close dropdown if clicked outside.
          */
         clickedOutside(event: MouseEvent) {
-            const target = isCustomElement(this) ? event.composedPath()[0] : event.target
-            if (!this.hasFocus && this.whiteList.indexOf(target) < 0) {
+            if (!this.hasFocus && !getTargetInside(event, this.whiteList)) {
                 if (this.keepFirst && this.hovered && this.selectOnClickOutside) {
                     this.setSelected(this.hovered, true)
                 } else {
