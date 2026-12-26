@@ -586,6 +586,20 @@ export default defineComponent({
                 { getElement?: () => HTMLInputElement } | undefined
             return (own ?? picker?.getElement?.()) as HTMLInputElement
         },
+        /**
+         * The datepicker inside validates its input, also with the options from `datepicker`. A
+         * second check with only the props from here could show a message that these turn off.
+         */
+        checkHtml5Validity(): boolean {
+            const datepicker = this.$refs.datepicker as Partial<BDatepickerInstance> | undefined
+            if (!datepicker?.checkHtml5Validity) {
+                return FormElementMixin.methods!.checkHtml5Validity.call(this)
+            }
+            if (!this.useHtml5Validation) return false
+            const result = datepicker.checkHtml5Validity()
+            this.isValid = datepicker.isValid!
+            return result
+        },
         toggle() {
             ;(this.$refs.datepicker as BDatepickerInstance).toggle()
         },

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Field from '@components/field/Field.vue'
+import Datepicker from '@components/datepicker/Datepicker.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
@@ -443,7 +444,7 @@ describe('Datetimepicker', () => {
             const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
             input.element.focus()
             if (device === 'phone') input.element.blur()
-            else picker.findComponent({ name: 'BDatepicker' }).vm.onActiveChange(false)
+            else picker.findComponent(Datepicker).vm.onActiveChange(false)
             await picker.vm.$nextTick()
             await picker.vm.$nextTick()
             expect(picker.emitted('blur')).toHaveLength(1)
@@ -474,7 +475,18 @@ describe('Datetimepicker', () => {
         expect(wrapper.vm.checkHtml5Validity()).toBe(false)
         wrapper.unmount()
     })
-    it('removes the message when a time is chosen', async () => {
+    it('follows the validation options of the datepicker inside', async () => {
+        const wrapper = mount({
+            components: { BField: Field, BDatetimepicker: Datetimepicker },
+            template: `<b-field><b-datetimepicker editable required
+                :datepicker="{ useHtml5Validation: false }" /></b-field>`,
+        })
+        wrapper.findComponent(Datepicker).vm.onActiveChange(false)
+        await flushPromises()
+        expect(wrapper.find('.help').exists()).toBe(false)
+    })
+
+    it.each(['a check', 'blur'])('removes the message of %s when a time is chosen', async (by) => {
         const wrapper = mount(
             {
                 components: { BField: Field, BDatetimepicker: Datetimepicker },
@@ -483,7 +495,8 @@ describe('Datetimepicker', () => {
             },
             { attachTo: document.body },
         )
-        wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
+        if (by === 'blur') wrapper.findComponent(Datepicker).vm.onActiveChange(false)
+        else wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
         await flushPromises()
         expect(wrapper.findAll('.help')).toHaveLength(1)
         const [hours, minutes] = wrapper.findAll('.timepicker select')
