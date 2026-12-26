@@ -9,6 +9,7 @@ import type { NotificationNoticeProps } from './NotificationNotice.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type NotificationOpenParams = Omit<NotificationNoticeProps, 'message'> &
     Omit<NotificationProps, 'duration' | 'message' | 'modelValue' | 'position' | 'type'> & {
@@ -97,6 +98,7 @@ class NotificationProgrammatic {
             // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as NotificationProgrammaticInstance
     }

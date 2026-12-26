@@ -7,6 +7,7 @@ import type { ToastProps } from './Toast.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type ToastOpenParams = Omit<ToastProps, 'message'> & {
     // programmatically opened toast can have VNode(s) as the message
@@ -101,6 +102,7 @@ class ToastProgrammatic {
             // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as ToastProgrammaticInstance
     }

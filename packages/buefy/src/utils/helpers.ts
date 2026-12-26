@@ -1,6 +1,8 @@
 import { Comment, Fragment, Static, Text } from 'vue'
 import type { App, ComponentPublicInstance, VNode } from 'vue'
 
+import { separateIds } from './separateIds'
+
 // `copyAppContext()` has to read this property, which `app.use(i18n)` of vue-i18n sets
 declare module '@vue/runtime-core' {
     interface App {
@@ -585,7 +587,7 @@ export function getComponentFromVNode(
  *
  * Call it before anything is registered on `dest` and before `dest` is mounted, because it
  * replaces what `dest` has. The two apps then share the same objects, so what is registered on one
- * of them later also shows in the other.
+ * of them later also shows in the other. Only the prefix of the ids from `useId()` is different.
  *
  * It depends on internals of Vue:
  * https://github.com/vuejs/core/blob/b775b71c788499ec7ee58bc2cf4cd04ed388e072/packages/runtime-core/src/apiCreateApp.ts#L170-L190
@@ -610,6 +612,7 @@ export function copyAppContext(src: App, dest: App) {
     if ('__VUE_I18N_SYMBOL__' in src) {
         dest.__VUE_I18N_SYMBOL__ = src.__VUE_I18N_SYMBOL__
     }
+    separateIds(dest)
 }
 
 /** Which drag event {@link translateTouchAsDragEvent} makes out of a touch event. */
