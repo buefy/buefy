@@ -1,6 +1,6 @@
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BTaginput from '@components/taginput/Taginput.vue'
@@ -1099,6 +1099,248 @@ describe('BAutocomplete that becomes disabled', () => {
         await flushPromises()
         expect(wrapper.vm.isActive).toBe(false)
         expect(wrapper.emitted('active')).toEqual([[true], [false]])
+        wrapper.unmount()
+    })
+})
+
+describe('BAutocomplete as a combobox', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const create = (options: any = {}) => {
+        const wrapper = mount(BAutocomplete, {
+            attachTo: document.body,
+            ...options,
+            props: { data: ['Angular', 'Vue'], openOnFocus: true, ...options.props },
+        })
+        onTestFinished(() => wrapper.unmount())
+        const input = wrapper.get('input, textarea')
+        const press = (key: string) => input.trigger('keydown', { key })
+        /** The text of the item that the input points to, if that is the highlighted one. */
+        const active = () => {
+            const id = input.attributes('aria-activedescendant')
+            const highlighted = [...wrapper.element.querySelectorAll('[aria-selected="true"]')]
+            expect(highlighted).toEqual(id ? [document.getElementById(id)] : [])
+            return highlighted[0]?.textContent?.trim()
+        }
+        return { wrapper, input, press, active }
+    }
+
+    it('points to its list while that is open', async () => {
+        const { wrapper, input, press, active } = create()
+        expect(input.attributes('role')).toBe('combobox')
+        expect(input.attributes('aria-autocomplete')).toBe('list')
+        expect(input.attributes('aria-expanded')).toBe('false')
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        // ids would differ between a server and the browser
+        expect(wrapper.html()).not.toContain('b-list')
+
+        await input.trigger('focus')
+        const list = wrapper.get('[role="listbox"]')
+        expect(input.attributes('aria-expanded')).toBe('true')
+        expect(input.attributes('aria-controls')).toBe(list.attributes('id'))
+        expect(active()).toBeUndefined()
+
+        await press('Down')
+        expect(active()).toBe('Angular')
+        await press('Down')
+        expect(active()).toBe('Vue')
+        const { id } = list.attributes()
+
+        await press('Escape')
+        expect(input.attributes('aria-expanded')).toBe('false')
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
+        await press('Down')
+        expect(input.attributes('aria-controls')).toBe(id)
+    })
+
+    it('names each list differently', async () => {
+        const first = create()
+        const second = create()
+        await first.input.trigger('focus')
+        await second.input.trigger('focus')
+        expect(first.input.attributes('aria-controls')).not.toBe(
+            second.input.attributes('aria-controls'),
+        )
+    })
+
+    it('points to the pre-selected item with keep-first', async () => {
+        const { input, active } = create({ props: { keepFirst: true } })
+        await input.trigger('focus')
+        await flushPromises()
+        expect(active()).toBe('Angular')
+    })
+
+    it('finds the highlighted item in groups', async () => {
+        const data = [
+            { type: 'A', items: ['one'] },
+            { type: 'B', items: ['two', 'three'] },
+        ]
+        const { wrapper, input, press, active } = create({
+            props: { data, groupField: 'type', groupOptions: 'items' },
+        })
+        await input.trigger('focus')
+        const names = wrapper
+            .findAll('[role="group"]')
+            .map((group) => wrapper.get(`#${group.attributes('aria-labelledby')}`).text())
+        expect(names).toEqual(['A', 'B'])
+        for (const text of ['one', 'two', 'three']) {
+            await press('Down')
+            expect(active()).toBe(text)
+        }
+    })
+
+    it('has a selectable header and footer in the list', async () => {
+        const slots = { header: 'Header', footer: 'Footer' }
+        const { wrapper, input, press, active } = create({
+            slots,
+            props: { data: ['Vue'], selectableHeader: true, selectableFooter: true },
+        })
+        await input.trigger('focus')
+        for (const text of ['Header', 'Vue', 'Footer']) {
+            await press('Down')
+            expect(active()).toBe(text)
+        }
+        await wrapper.setProps({ data: [] })
+        expect(input.attributes('aria-expanded')).toBe('true')
+        expect(wrapper.get('[role="listbox"]').text()).toBe('HeaderFooter')
+    })
+
+    it('counts as closed without anything to select', async () => {
+        const slots = { header: 'Header', footer: 'Footer', empty: 'None' }
+        const { wrapper, input } = create({ slots })
+        await input.trigger('focus')
+        const list = wrapper.get('[role="listbox"]')
+        expect(list.text()).toBe('AngularVue')
+        expect(input.attributes('aria-expanded')).toBe('true')
+
+        await wrapper.setProps({ data: [] })
+        expect(input.attributes('aria-expanded')).toBe('false')
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        expect(list.text()).toBe('')
+    })
+
+    it.each([true, false])('keeps attributes of the app, compat-fallthrough %s', async (compat) => {
+        const { wrapper, input } = create({
+            props: { compatFallthrough: compat },
+            attrs: { 'aria-controls': 'mine', 'aria-expanded': 'mixed', id: 'name' },
+        })
+        await input.trigger('focus')
+        expect(input.attributes()).toMatchObject({
+            role: 'combobox',
+            'aria-controls': 'mine',
+            'aria-expanded': 'mixed',
+        })
+        expect((compat ? wrapper : input).attributes('id')).toBe('name')
+        await wrapper.setProps({ 'aria-controls': 'other' } as object)
+        expect(input.attributes('aria-controls')).toBe('other')
+        await wrapper.setProps({ role: 'searchbox' } as object)
+        expect(input.attributes('role')).toBe('searchbox')
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
+    })
+
+    it.each([
+        [{ selectableFooter: true }, 'HeaderNoneFooter'],
+        [{ selectableHeader: true }, 'HeaderNoneFooter'],
+        [{}, 'HeaderNoneFooter'],
+    ])('shows the empty slot before the footer with %o', async (props, text) => {
+        const slots = { header: 'Header', footer: 'Footer', empty: 'None' }
+        const { wrapper } = create({ slots, props: { ...props, data: [] } })
+        expect(wrapper.get('.dropdown-content').text()).toBe(text)
+    })
+
+    it.each([
+        ['search', 'combobox'],
+        ['email', 'combobox'],
+        ['tel', 'combobox'],
+        ['url', 'combobox'],
+        ['password', undefined],
+        ['number', undefined],
+        ['textarea', undefined],
+    ])('has the role only where it is allowed: %s', (type, role) => {
+        const { input } = create({ props: { type } })
+        expect(input.attributes('role')).toBe(role)
+    })
+
+    it('does not use ids of another tree', async () => {
+        const host = document.createElement('div')
+        document.body.append(host)
+        const root = document.createElement('div')
+        host.attachShadow({ mode: 'open' }).append(root)
+        const { wrapper, input, press } = create({
+            attachTo: root,
+            props: { appendToBody: true },
+        })
+        await input.trigger('focus')
+        await press('Down')
+        expect(input.attributes('aria-expanded')).toBe('true')
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
+
+        await wrapper.setProps({ appendToBody: false })
+        expect(input.attributes('aria-controls')).toBeDefined()
+        expect(input.attributes('aria-activedescendant')).toBeDefined()
+
+        await wrapper.setProps({ appendToBody: true })
+        expect(input.attributes('aria-controls')).toBeUndefined()
+        expect(input.attributes('aria-activedescendant')).toBeUndefined()
+        host.remove()
+    })
+
+    it.each([false, true])(
+        'points to its list after a textarea became an input, append-to-body: %s',
+        async (appendToBody) => {
+            const { wrapper } = create({ props: { type: 'textarea', appendToBody } })
+            await wrapper.setProps({ type: 'text' })
+            const input = wrapper.get('input')
+            await input.trigger('focus')
+            await input.trigger('keydown', { key: 'Down' })
+            expect(input.attributes('aria-controls')).toBeDefined()
+            expect(input.attributes('aria-activedescendant')).toBeDefined()
+        },
+    )
+
+    it('has no attributes of a combobox with another role', async () => {
+        const { input } = create({ attrs: { role: 'searchbox' } })
+        await input.trigger('focus')
+        expect(input.attributes('role')).toBe('searchbox')
+        expect(input.attributes('aria-expanded')).toBeUndefined()
+        expect(input.attributes('aria-controls')).toBeUndefined()
+    })
+
+    it.each([
+        ['aria-labelledby', { 'aria-labelledby': 'some-id', 'aria-label': 'no' }, 'some-id'],
+        ['aria-label', { 'aria-label': 'Framework', placeholder: 'no' }, 'Framework'],
+        ['aria-label', { placeholder: 'e.g. Vue' }, 'e.g. Vue'],
+    ])('names the list with %s of the input', async (attribute, attrs, expected) => {
+        const { wrapper, input } = create({ attrs })
+        await input.trigger('focus')
+        expect(wrapper.get('[role="listbox"]').attributes(attribute)).toBe(expected)
+    })
+
+    it('names the list like the label of the input', async () => {
+        const label = document.createElement('label')
+        label.htmlFor = 'labeled'
+        label.textContent = ' Framework '
+        document.body.append(label)
+        const { wrapper, input } = create({
+            props: { compatFallthrough: false },
+            attrs: { id: 'labeled', placeholder: 'no' },
+        })
+        await input.trigger('focus')
+        expect(wrapper.get('[role="listbox"]').attributes('aria-label')).toBe('Framework')
+        label.remove()
+    })
+})
+
+describe('BTaginput as a combobox', () => {
+    it.each([true, false])('has the role only with suggestions: %s', async (autocomplete) => {
+        const wrapper = mount(BTaginput, { props: { autocomplete } })
+        const input = wrapper.get('input')
+        expect(input.attributes('role')).toBe(autocomplete ? 'combobox' : undefined)
+        expect(input.attributes('aria-expanded')).toBe(autocomplete ? 'false' : undefined)
+        await wrapper.setProps({ role: 'searchbox' } as object)
+        expect(input.attributes('role')).toBe('searchbox')
+        await wrapper.setProps({ role: undefined } as object)
+        expect(input.attributes('role')).toBe(autocomplete ? 'combobox' : undefined)
         wrapper.unmount()
     })
 })
