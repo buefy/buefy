@@ -145,10 +145,11 @@
                 <CodeView :code="preformat(typescriptGlobalTsconfig)" lang="json" expanded />
                 <div class="content">
                     <p>
-                        Setting <code>types</code> stops TypeScript from automatically including
-                        other <code>@types/*</code> packages unless you list them too. If your
-                        config does not already set <code>types</code>, you can add a triple-slash
-                        reference in a <code>.d.ts</code> file (such as <code>env.d.ts</code>):
+                        In TypeScript 5 and earlier, setting <code>types</code> stops TypeScript
+                        from automatically including other <code>@types/*</code> packages unless you
+                        list them too. If your config does not already set <code>types</code>, you
+                        can add a triple-slash reference in a <code>.d.ts</code> file (such as
+                        <code>env.d.ts</code>):
                     </p>
                 </div>
                 <CodeView :code="preformat(typescriptGlobalReference)" lang="typescript" expanded />
