@@ -1,6 +1,6 @@
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import BSelect from '@components/select/Select.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof BSelect>>
@@ -91,5 +91,22 @@ describe('BSelect required with a placeholder', () => {
         await wrapper.setProps({ modelValue: null })
         expect(select.value).toBe('')
         expect(select.checkValidity()).toBe(false)
+    })
+
+    it('is invalid with `multiple` too, and leaves the placeholder out of the value', async () => {
+        // Vue says that `null` isn't an array
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        onTestFinished(() => warn.mockRestore())
+        const wrapper = shallowMount(BSelect, {
+            props: { modelValue: null, placeholder: 'Pick one', required: true, multiple: true },
+            slots: { default: '<option value="a">A</option>' },
+        })
+        const select = wrapper.find('select').element as HTMLSelectElement
+        expect(select.selectedOptions).toHaveLength(0)
+        expect(select.checkValidity()).toBe(false)
+
+        select.options[1].selected = true
+        await wrapper.find('select').trigger('change')
+        expect(wrapper.emitted('update:modelValue')).toEqual([[['a']]])
     })
 })

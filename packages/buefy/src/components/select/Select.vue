@@ -13,12 +13,14 @@
                 @blur="onBlur"
                 @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
+                    <option v-if="marksPlaceholder" :value="null" disabled hidden selected>
+                        {{ placeholder }}
+                    </option>
                     <option
-                        v-if="computedValue == null"
+                        v-else-if="computedValue == null"
                         :value="null"
                         disabled
                         hidden
-                        selected
                         @vue:mounted="clearPlaceholderValue">
                         {{ placeholder }}
                     </option>
@@ -94,6 +96,13 @@ export default defineComponent({
                 this.$emit('update:modelValue', value)
                 !this.isValid && this.checkHtml5Validity()
             },
+        },
+        /**
+         * Only on a server: in the browser, `v-model` selects the placeholder. A `selected` there
+         * would stay with `multiple` and `null`, so that `required` accepts the placeholder.
+         */
+        marksPlaceholder(): boolean {
+            return isSSR && !this.multiple && this.computedValue == null
         },
         spanClasses() {
             return [

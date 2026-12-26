@@ -84,6 +84,11 @@ describe('on a server', () => {
             const template = `<b-select v-model="value" placeholder="Choose">${options}</b-select>`
             expect((await selected(template, null)).map((text) => text?.trim())).toEqual(['Choose'])
         })
+
+        it('not the placeholder with `multiple`, as in the browser', async () => {
+            const template = `<b-select v-model="value" multiple placeholder="Choose">${options}</b-select>`
+            expect(await selected(template, null)).toEqual([])
+        })
     })
 
     it.each([
