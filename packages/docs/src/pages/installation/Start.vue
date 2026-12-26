@@ -128,6 +128,46 @@
                     </p>
                 </div>
                 <CodeView :code="preformat(typescriptProps)" lang="typescript" expanded />
+
+                <p class="has-text-weight-semibold mt-4 mb-2">Global component types</p>
+                <div class="content">
+                    <p>
+                        When you register the full plugin with <code>app.use(Buefy)</code>, you can
+                        opt in to template type-checking for all globally registered components by
+                        adding <code>buefy/global</code> to <code>types</code> in your
+                        <code>tsconfig.json</code>. In many Vite projects, add it to
+                        <code>tsconfig.app.json</code> instead, because <code>types</code> in the
+                        root <code>tsconfig.json</code> has no effect. If <code>types</code> is
+                        already set (for example, <code>"vite/client"</code>), add
+                        <code>"buefy/global"</code> to the existing list:
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalTsconfig)" lang="json" expanded />
+                <div class="content">
+                    <p>
+                        In TypeScript 5 and earlier, setting <code>types</code> stops TypeScript
+                        from automatically including other <code>@types/*</code> packages unless you
+                        list them too. If your config does not already set <code>types</code>, you
+                        can add a triple-slash reference in a <code>.d.ts</code> file (such as
+                        <code>env.d.ts</code>):
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalReference)" lang="typescript" expanded />
+                <div class="content">
+                    <p>Or add a type-only import in <code>main.ts</code>:</p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalImport)" lang="typescript" expanded />
+                <div class="content">
+                    <p>
+                        This is opt-in so existing builds do not gain new template type errors, and
+                        apps that import components individually do not get it. Apps that use the
+                        Nuxt module already get component types and do not need this file.
+                        <code>BSnackbar</code> and <code>BToast</code> are programmatic-only and are
+                        not registered by <code>app.use(Buefy)</code>, so they are omitted. Template
+                        prop checking requires Vue 3.4 or later (Vue 3.5 or later in ES module apps
+                        using <code>nodenext</code> or <code>node16</code> module resolution).
+                    </p>
+                </div>
             </b-tab-item>
 
             <!-- ── Tab 2: CDN ───────────────────────────────────────────── -->
@@ -504,6 +544,9 @@ import {
     githubPackagesInstall,
     githubPackagesNpmrc,
     githubPackagesUsage,
+    typescriptGlobalImport,
+    typescriptGlobalReference,
+    typescriptGlobalTsconfig,
     typescriptProps,
     importingBundle,
     importingCDNHtml,
@@ -542,6 +585,9 @@ export default defineComponent({
             githubPackagesNpmrc,
             githubPackagesInstall,
             githubPackagesUsage,
+            typescriptGlobalImport,
+            typescriptGlobalReference,
+            typescriptGlobalTsconfig,
             typescriptProps,
             materialIcons,
             fontAwesome6,
