@@ -71,19 +71,21 @@
             border-top-right-radius: cv.getVar("radius-rounded");
             border-bottom-right-radius: cv.getVar("radius-rounded");
         }
-        // The upload decides the order, and the name can have its own `dir`
-        &:dir(rtl) .file-name {
+        // The upload decides the order, and the name can have its own `dir`.
+        // `:where()` keeps the weight, so that Bulma's boxed style still wins.
+        &:where(:dir(rtl)) .file-name {
             @include round-left;
         }
     }
 }
 
-// Bulma puts the name before the button here
-.#{iv.$class-prefix}file.is-right:not(.is-boxed) .#{iv.$class-prefix}upload.is-rounded {
+// Bulma puts the name before the button here. `:where()` lets an app's own
+// `.upload.is-rounded .file-name` still win.
+:where(.#{iv.$class-prefix}file.is-right:not(.is-boxed)) .#{iv.$class-prefix}upload.is-rounded {
     .file-name {
         @include round-left;
     }
-    &:dir(rtl) .file-name {
+    &:where(:dir(rtl)) .file-name {
         @include round-right;
     }
 }
