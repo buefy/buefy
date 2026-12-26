@@ -88,15 +88,18 @@ export function followTrigger(
     stopFollowing(menu)
     const cleanups: (() => void)[] = []
 
-    if (onResize) {
-        window.addEventListener('resize', onResize)
-        cleanups.push(() => window.removeEventListener('resize', onResize))
-    }
-
     // A trigger on a hidden part of the page is nowhere, so the menu would jump to the corner
     const isHidden = () => {
         const { width, height } = trigger.getBoundingClientRect()
         return width === 0 && height === 0
+    }
+
+    if (onResize) {
+        const listener = () => {
+            if (!isHidden()) onResize()
+        }
+        window.addEventListener('resize', listener)
+        cleanups.push(() => window.removeEventListener('resize', listener))
     }
 
     if (onScroll) {
