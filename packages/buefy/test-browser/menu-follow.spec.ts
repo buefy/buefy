@@ -267,6 +267,9 @@ describe('sizes (B6)', () => {
         state.shown = false
         await settle()
         expect(menu()!.getBoundingClientRect().top).toBe(top)
+        window.dispatchEvent(new Event('resize'))
+        await settle()
+        expect(menu()!.getBoundingClientRect().top).toBe(top)
         state.shown = true
         await settle()
         expect(place()).toBe('below')
