@@ -161,11 +161,11 @@ const Modal = defineComponent({
     data() {
         return {
             isActive: this.modelValue || false,
-            newWidth: typeof this.width === 'number' ? this.width + 'px' : this.width,
             animating: !this.modelValue,
             destroyed: !(this.modelValue || this.renderOnMounted),
             // which scroll lock this instance applied, so it only ever releases its own (#4403)
             _scrollLock: null as ScrollLockMode | null,
+            _isDeactivated: false, // hidden, on a page inside of <keep-alive>
         }
     },
     computed: {
@@ -178,6 +178,9 @@ const Modal = defineComponent({
         },
         showX() {
             return this.cancelOptions.indexOf('x') >= 0
+        },
+        newWidth() {
+            return typeof this.width === 'number' ? this.width + 'px' : this.width
         },
         customStyle() {
             if (!this.fullScreen) {
@@ -212,7 +215,7 @@ const Modal = defineComponent({
         },
 
         acquireScrollLock() {
-            if (this.$data._scrollLock) return
+            if (this.$data._scrollLock || this.$data._isDeactivated) return
             const mode = this.scroll === 'clip' ? 'clip' : 'keep'
             lockScroll(mode)
             this.$data._scrollLock = mode
@@ -308,6 +311,19 @@ const Modal = defineComponent({
             document.body.appendChild(this.$el)
             this.isActive = true
         } else if (this.isActive) this.handleScroll()
+    },
+    activated() {
+        // it also runs after the first mounted(), and after beforeUnmount() when a parent
+        // removes the component while the page returns
+        if (!this.$data._isDeactivated || isUnmounting(this)) return
+        this.$data._isDeactivated = false
+        document.addEventListener('keyup', this.keyPress)
+        this.handleScroll()
+    },
+    deactivated() {
+        this.$data._isDeactivated = true
+        document.removeEventListener('keyup', this.keyPress)
+        this.releaseScrollLock()
     },
     beforeUnmount() {
         markUnmounting(this)

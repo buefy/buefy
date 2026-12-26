@@ -13,14 +13,16 @@ export default [
             },
             {
                 name: '<code>active</code>',
-                description: 'Whether tooltip is active or not',
+                description:
+                    'Whether the tooltip is enabled. Set it to <code>false</code> to never show it. This is not a <code>v-model</code>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
             },
             {
                 name: '<code>auto-close</code>',
-                description: 'The event(s) that should trigger the tooltip to close',
+                description:
+                    'The event(s) that should trigger the tooltip to close. With <code>true</code>, it closes when the pointer or the focus leaves. With <code>false</code>, it stays open.',
                 type: 'Boolean, Array',
                 values: `Boolean <code>true</code> or <code>false</code>, or an array containing any of <code>escape</code>, <code>outside</code>, <code>inside</code>`,
                 default: '<code>true</code>',
@@ -105,7 +107,8 @@ export default [
             },
             {
                 name: '<code>append-to-body</code>',
-                description: 'Append tooltip content to body (prevents event bubbling)',
+                description:
+                    'Append tooltip content to body (prevents event bubbling). Use it when a scrolling container, such as a <code>scrollable</code> table, cuts the tooltip off',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

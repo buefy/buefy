@@ -1,5 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { mount, shallowMount } from '@vue/test-utils'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
 import {
@@ -286,6 +289,66 @@ describe('BTree checkbox mode', () => {
 // Lazy load tests
 // ---------------------------------------------------------------------------
 
+describe('BTree checkbox and keyboard', () => {
+    // ids are often numbers
+    const data = [
+        { id: 1, label: 'A', children: [{ id: 2, label: 'A1', isLeaf: true }] },
+        { id: 3, label: 'B', isLeaf: true },
+    ]
+    const mountTree = (props: object = {}) =>
+        mount(BTree, { props: { data, ...props }, attachTo: document.body })
+
+    it.each(['.check', 'input'])('toggles once when "%s" is clicked', async (selector) => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const node = wrapper.find('[role="treeitem"]')
+
+        node.find<HTMLElement>(selector).element.click()
+        await wrapper.vm.$nextTick()
+        expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[1, 2]]])
+        expect(node.attributes('aria-checked')).toBe('true')
+
+        node.find<HTMLElement>(selector).element.click()
+        await wrapper.vm.$nextTick()
+        expect(node.attributes('aria-checked')).toBe('false')
+        expect(node.attributes('aria-expanded')).toBe('false')
+        wrapper.unmount()
+    })
+
+    it.each(['Enter', ' '])('toggles only its own node with "%s"', async (key) => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const input = wrapper.find('[data-node-key="3"] input')
+
+        await input.trigger('keydown', { key })
+
+        expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[3]]])
+        wrapper.unmount()
+    })
+
+    it('moves on from the node whose checkbox has the focus', async () => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const input = wrapper.find<HTMLElement>('[data-node-key="3"] input')
+        input.element.focus()
+
+        await input.trigger('keydown', { key: 'ArrowUp' })
+
+        expect(document.activeElement).toBe(wrapper.find('[data-node-key="1"]').element)
+        wrapper.unmount()
+    })
+
+    it('expands and collapses nodes with numeric ids', async () => {
+        const wrapper = mountTree()
+        const node = wrapper.find('[role="treeitem"]')
+
+        await node.trigger('keydown', { key: 'ArrowRight' })
+        expect(node.attributes('aria-expanded')).toBe('true')
+        expect(wrapper.emitted()['update:expandedKeys']).toEqual([[[1]]])
+
+        await node.trigger('keydown', { key: 'ArrowLeft' })
+        expect(node.attributes('aria-expanded')).toBe('false')
+        wrapper.unmount()
+    })
+})
+
 describe('BTree lazy loading', () => {
     it('shows expand toggle for lazy leaf-less node', () => {
         const roots = [{ id: 'root', label: 'Root' }]
@@ -362,6 +425,49 @@ describe('BTree defaultExpandAll', () => {
         // Should include children from both Root A and Root B
         expect(items.length).toBeGreaterThan(2)
     })
+
+    it('is expanded on a server and right after hydration, without events', async () => {
+        const logged = vi.fn()
+        vi.spyOn(console, 'warn').mockImplementation(logged)
+        vi.spyOn(console, 'error').mockImplementation(logged)
+        const emitted = vi.fn()
+        const props = {
+            data: [
+                { key: 1, label: 'A', nodes: [{ key: 2, label: 'B', nodes: [{ key: 3 }] }] },
+                { key: 4, label: 'C' },
+            ],
+            fields: { id: 'key', children: 'nodes' },
+            defaultExpandAll: true,
+            onExpand: emitted,
+            'onUpdate:expandedKeys': emitted,
+        }
+        const count = (html: string) => html.match(/role="treeitem"/g)!.length
+        const host = document.createElement('div')
+        host.innerHTML = await renderToString(createSSRApp(BTree, props))
+        expect(count(host.innerHTML)).toBe(4)
+
+        const app = createSSRApp(BTree, props)
+        app.mount(host)
+        expect(count(host.innerHTML)).toBe(4)
+        await nextTick()
+        expect(count(host.innerHTML)).toBe(4)
+        expect(emitted).not.toHaveBeenCalled()
+        expect(logged).not.toHaveBeenCalled()
+        app.unmount()
+        vi.restoreAllMocks()
+    })
+
+    it('keeps a collapsed node closed when the data changes', async () => {
+        const wrapper = mount(BTree, { props: { data: simpleData, defaultExpandAll: true } })
+        await wrapper.vm.$nextTick()
+        const count = () => wrapper.findAll('[role="treeitem"]').length
+        const before = count()
+        await wrapper.find('.b-tree-node-toggle').trigger('click')
+        const collapsed = count()
+        expect(collapsed).toBeLessThan(before)
+        await wrapper.setProps({ data: [...simpleData] })
+        expect(count()).toBe(collapsed)
+    })
 })
 
 // ---------------------------------------------------------------------------
@@ -410,5 +516,248 @@ describe('BTreeNode', () => {
             children: [{ id: '1-1', label: 'Child', isLeaf: true }],
         })
         expect(node.attributes('aria-expanded')).toBeDefined()
+    })
+})
+
+// ---------------------------------------------------------------------------
+// Keyboard
+// ---------------------------------------------------------------------------
+
+describe('BTree keyboard', () => {
+    let wrapper: VueWrapper
+
+    const mountTree = (props: object = {}) => {
+        wrapper = mount(BTree, {
+            props: { data: simpleData, ...props },
+            attachTo: document.body,
+        })
+        wrapper.find<HTMLElement>('[role="treeitem"]').element.focus()
+    }
+    const press = async (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        document.activeElement!.dispatchEvent(event)
+        await wrapper.vm.$nextTick()
+        return event
+    }
+    const focused = () => document.activeElement!.getAttribute('data-node-key')
+
+    afterEach(() => wrapper.unmount())
+
+    it('moves between the visible nodes and stops at both ends', async () => {
+        mountTree({ expandedKeys: ['1'] })
+
+        const order = []
+        for (const key of ['ArrowUp', 'ArrowDown', 'ArrowDown', 'End', 'ArrowDown', 'ArrowUp']) {
+            expect((await press(key)).defaultPrevented).toBe(true)
+            order.push(focused())
+        }
+        expect(order).toEqual(['1', '1-1', '1-2', '2', '2', '1-2'])
+
+        await press('Home')
+        expect(focused()).toBe('1')
+    })
+
+    it('expands with the right arrow, then moves to the first child', async () => {
+        mountTree()
+
+        await press('ArrowRight')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('true')
+        expect(focused()).toBe('1')
+
+        await press('ArrowRight')
+        expect(focused()).toBe('1-1')
+    })
+
+    it('moves to the parent with the left arrow, then collapses it', async () => {
+        mountTree({ expandedKeys: ['1'] })
+        await press('ArrowDown')
+        await press('ArrowDown')
+        expect(focused()).toBe('1-2')
+
+        await press('ArrowLeft')
+        expect(focused()).toBe('1')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('true')
+
+        await press('ArrowLeft')
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it.each(['Enter', ' '])('selects the focused node with "%s"', async (key) => {
+        mountTree({ selectionMode: 'single', expandOnClickNode: false })
+        await press('ArrowDown')
+
+        await press(key)
+
+        expect(wrapper.emitted()['update:selected']).toEqual([['2']])
+    })
+
+    it('leaves other keys alone', async () => {
+        mountTree()
+
+        expect((await press('Tab')).defaultPrevented).toBe(false)
+    })
+
+    it('ignores keys when there are no nodes', async () => {
+        wrapper = mount(BTree, { props: { data: [] } })
+        const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true })
+
+        wrapper.element.dispatchEvent(event)
+
+        expect(event.defaultPrevented).toBe(false)
+    })
+})
+
+describe('BTree controlled props', () => {
+    it('follows expanded-keys, checked-keys and selected', async () => {
+        const wrapper = mount(BTree, { props: { data: simpleData, selectionMode: 'single' } })
+        const node = (key: string) => wrapper.find(`[data-node-key="${key}"]`)
+
+        await wrapper.setProps({ expandedKeys: ['1'], selected: '1-2' })
+        expect(node('1-2').attributes('aria-selected')).toBe('true')
+        expect(node('1-1').attributes('aria-selected')).toBe('false')
+
+        await wrapper.setProps({ selectionMode: 'multiple', selected: ['1-1', '2'] })
+        expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(2)
+
+        await wrapper.setProps({ selected: null })
+        expect(wrapper.findAll('[aria-selected="true"]')).toHaveLength(0)
+
+        await wrapper.setProps({ selectionMode: 'checkbox', checkedKeys: ['1-1'] })
+        expect(node('1').attributes('aria-checked')).toBe('mixed')
+    })
+
+    it('removes a node from a multiple selection on the second click', async () => {
+        const wrapper = mount(BTree, {
+            props: { data: simpleData, selectionMode: 'multiple', selected: ['1', '2'] },
+        })
+
+        await wrapper.find('[data-node-key="1"]').trigger('click')
+
+        expect(wrapper.emitted()['update:selected']).toEqual([[['2']]])
+    })
+
+    describe('filter', () => {
+        const nodes = [
+            {
+                id: 1,
+                label: 'Fruit',
+                children: [
+                    { id: 2, label: 'Apple' },
+                    { id: 3, label: 'Banana', children: [{ id: 4, label: 'Green apple' }] },
+                    { id: 5, label: 'Cherry' },
+                ],
+            },
+            { id: 6, label: 'Vegetable', children: [{ id: 7, label: 'Leek' }] },
+        ]
+        const mountTree = (props: object = {}) =>
+            mount(BTree, {
+                props: { data: nodes, expandedKeys: [1, 3, 6], ...props },
+                attachTo: document.body,
+            })
+        type TreeWrapper = ReturnType<typeof mountTree>
+        const labels = (tree: TreeWrapper) =>
+            tree.findAll('.b-tree-node-label').map((label) => label.text())
+        const tabStops = (tree: TreeWrapper) =>
+            tree
+                .findAll('[role="treeitem"][tabindex="0"]')
+                .map((item) => item.attributes('data-node-key'))
+
+        it.each([
+            ['a text', 'APPLE'],
+            ['a function', (node: Record<string, unknown>) => /apple/i.test(node.label as string)],
+        ])('should only show matches and their ancestors with %s', async (_, filter) => {
+            const tree = mountTree()
+            expect(labels(tree)).toHaveLength(7)
+
+            await tree.setProps({ filter })
+            expect(labels(tree)).toEqual(['Fruit', 'Apple', 'Banana', 'Green apple'])
+            const banana = tree.get('[data-node-key="3"]')
+            expect(banana.attributes('aria-setsize')).toBe('2')
+            expect(banana.attributes('aria-posinset')).toBe('2')
+
+            await tree.setProps({ filter: '' })
+            expect(labels(tree)).toHaveLength(7)
+            tree.unmount()
+        })
+
+        it('should work with keys that every object has', async () => {
+            const load = () => Promise.resolve([{ id: 'toString', label: 'Child', isLeaf: true }])
+            const tree = mountTree({
+                data: [
+                    { id: 'constructor', label: 'Parent' },
+                    { id: 'valueOf', label: 'Other' },
+                ],
+                expandedKeys: [],
+                lazy: true,
+                load,
+                filter: 'parent',
+            })
+            expect(labels(tree)).toEqual(['Parent'])
+
+            await tree.setProps({ filter: '' })
+            await tree.get('.b-tree-node-toggle').trigger('click')
+            await flushPromises()
+            await tree.setProps({ filter: 'child' })
+            expect(labels(tree)).toEqual(['Parent', 'Child'])
+            tree.unmount()
+        })
+
+        it('should not offer to expand a node whose children are hidden', async () => {
+            const tree = mountTree({ filter: 'veg' })
+            expect(labels(tree)).toEqual(['Vegetable'])
+            expect(tree.get('[data-node-key="6"]').attributes('aria-expanded')).toBeUndefined()
+
+            // it would be collapsed after clearing the filter
+            await tree.get('[data-node-key="6"]').trigger('click')
+            expect(tree.emitted('node-click')).toHaveLength(1)
+            expect(tree.emitted('collapse')).toBeUndefined()
+            tree.unmount()
+        })
+
+        it('should keep ancestors of loaded children', async () => {
+            const load = () => Promise.resolve([{ id: 8, label: 'Child', isLeaf: true }])
+            const tree = mountTree({
+                data: [{ id: 1, label: 'Parent' }],
+                expandedKeys: [],
+                lazy: true,
+                load,
+            })
+            await tree.get('.b-tree-node-toggle').trigger('click')
+            await flushPromises()
+            await tree.setProps({ filter: 'child' })
+            expect(labels(tree)).toEqual(['Parent', 'Child'])
+
+            await tree.setProps({ filter: 'parent' })
+            expect(labels(tree)).toEqual(['Parent'])
+            const parent = tree.get('[data-node-key="1"]')
+            expect(parent.attributes('aria-expanded')).toBeUndefined()
+            tree.unmount()
+        })
+
+        it('should stay reachable with Tab when the focused node is hidden', async () => {
+            const tree = mountTree()
+            await tree.get('[data-node-key="5"]').trigger('focus')
+            expect(tabStops(tree)).toEqual(['5'])
+
+            await tree.setProps({ filter: 'leek' })
+            await tree.vm.$nextTick()
+            expect(tabStops(tree)).toEqual(['6'])
+            tree.unmount()
+        })
+    })
+
+    it('should not expand a leaf on click', async () => {
+        const load = vi.fn(() => Promise.resolve([]))
+        const plain = mount(BTree, { props: { data: [{ id: 1, label: 'Leaf' }] } })
+        await plain.get('[role="treeitem"]').trigger('click')
+        expect(plain.emitted('node-click')).toHaveLength(1)
+        expect(plain.emitted('expand')).toBeUndefined()
+        expect(plain.emitted('update:expandedKeys')).toBeUndefined()
+
+        const lazy = mount(BTree, {
+            props: { data: [{ id: 1, label: 'Leaf', isLeaf: true }], lazy: true, load },
+        })
+        await lazy.get('[role="treeitem"]').trigger('click')
+        expect(load).not.toHaveBeenCalled()
     })
 })

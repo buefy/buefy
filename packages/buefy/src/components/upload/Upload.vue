@@ -47,6 +47,17 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { File } from '../../utils/ssr'
 
+const matchesMimeType = (type: string, accepted: string) => {
+    if (accepted === '*' || accepted === '*/*') return true
+    if (type.toLowerCase() === accepted.toLowerCase()) return true
+    try {
+        // `image/*`, or a part of a type
+        return new RegExp(accepted, 'i').test(type)
+    } catch {
+        return false
+    }
+}
+
 const Upload = defineComponent({
     name: 'BUpload',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -176,7 +187,7 @@ const Upload = defineComponent({
                         }
                     } else {
                         // check mime type
-                        if (file.type.match(type)) {
+                        if (matchesMimeType(file.type, type)) {
                             valid = true
                         }
                     }

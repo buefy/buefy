@@ -20,6 +20,13 @@
             title="Lazy (async) child loading"
             vertical />
 
+        <Example :component="ExFilter" :code="ExFilterCode" title="Filter" vertical>
+            <p>
+                Only matches and their ancestors are shown. The filter doesn't expand nodes, so
+                expand the ones that should show their matches.
+            </p>
+        </Example>
+
         <Example
             :component="ExCustomNode"
             :code="ExCustomNodeCode"
@@ -49,6 +56,8 @@ import ExCheckbox from './examples/ExCheckbox.vue'
 import ExCheckboxCode from './examples/ExCheckbox.vue?raw'
 import ExLazyLoad from './examples/ExLazyLoad.vue'
 import ExLazyLoadCode from './examples/ExLazyLoad.vue?raw'
+import ExFilter from './examples/ExFilter.vue'
+import ExFilterCode from './examples/ExFilter.vue?raw'
 import ExCustomNode from './examples/ExCustomNode.vue'
 import ExCustomNodeCode from './examples/ExCustomNode.vue?raw'
 
@@ -67,12 +76,14 @@ export default defineComponent({
                 ExFieldMapping,
                 ExCheckbox,
                 ExLazyLoad,
+                ExFilter,
                 ExCustomNode,
             }),
             ExSimpleCode,
             ExFieldMappingCode,
             ExCheckboxCode,
             ExLazyLoadCode,
+            ExFilterCode,
             ExCustomNodeCode,
         }
     },

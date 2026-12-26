@@ -1,38 +1,45 @@
 import { Comment, Fragment, Static, Text } from 'vue'
 import type { App, ComponentPublicInstance, VNode } from 'vue'
 
-// augments Vue App to deal with plugins
+// `copyAppContext()` has to read this property, which `app.use(i18n)` of vue-i18n sets
 declare module '@vue/runtime-core' {
     interface App {
-        // introduced by vue-i18n
         __VUE_I18N_SYMBOL__?: symbol
     }
 }
 
-// Type utility that extracts props type from a component constructor.
+/**
+ * The props of a component as an object that can be filled in step by step.
+ *
+ * @remarks
+ * For the exported types of props, such as `DialogProps`, which `DialogProgrammatic.open()`
+ * takes. Every prop is optional and writable.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ExtractComponentProps<T> = T extends { new (...args: any[]): infer U }
-    ? // I thought `U extends ComponentPublicInstance<infer P>` would work,
-      // but it didn't
+    ? // `$props`, because `U extends ComponentPublicInstance<infer P>` doesn't match. It also
+      // has `key`, `ref`, `class` and `style`
       U extends { $props: infer P }
-        ? // makes fields of `$props` mutable and optional
-          { -readonly [Key in keyof P]?: P[Key] }
+        ? { -readonly [Key in keyof P]?: P[Key] }
         : Record<string, never>
     : Record<string, never>
 
-// Type utility that extracts data type from a component constructor.
+/**
+ * The `data()` of a component, with every field optional.
+ *
+ * @remarks
+ * For tests that mount a component with only some of its data.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ExtractComponentData<T> = T extends { new (...args: any[]): infer U }
-    ? // I thought `U extends ComponentPublicInstance<infer D>` would work,
-      // but it didn't
+    ? // `$data`, because `U extends ComponentPublicInstance<infer D>` doesn't match
       U extends { $data: infer D }
-        ? // makes fields of `$data` optional
-          { [Key in keyof D]?: D[Key] }
+        ? { [Key in keyof D]?: D[Key] }
         : Record<string, never>
     : Record<string, never>
 
-/*
- * +/- function to native math sign
+/**
+ * `Math.sign` for Internet Explorer, which Vue 3 doesn't support.
  *
  * @internal
  */
@@ -40,13 +47,13 @@ function signPoly(value: number): number {
     if (value < 0) return -1
     return value > 0 ? 1 : 0
 }
+/** `Math.sign`, with a fallback for browsers that lack it. New code can call `Math.sign`. */
 export const sign = Math.sign || signPoly
 
-/*
- * Checks if the flag is set
- * @param val
- * @param flag
- * @returns {boolean}
+/**
+ * Tests the bit flags that a provider parent and its children are set up with, such as `sorted`.
+ *
+ * @returns `true` only if every bit of `flag` is set in `val`
  *
  * @internal
  */
@@ -54,11 +61,9 @@ export function hasFlag(val: number, flag: number): boolean {
     return (val & flag) === flag
 }
 
-/*
- * Native modulo bug with negative numbers
- * @param n
- * @param mod
- * @returns {number}
+/**
+ * Remainder that is never negative for a positive `mod`, unlike `%`, so that the index before the
+ * first item of a carousel wraps to the last one.
  *
  * @internal
  */
@@ -66,12 +71,10 @@ export function mod(n: number, mod: number): number {
     return ((n % mod) + mod) % mod
 }
 
-/*
- * Asserts a value is beetween min and max
- * @param val
- * @param min
- * @param max
- * @returns {number}
+/**
+ * Keeps a value, such as an index or a slider position, between `min` and `max`.
+ *
+ * @returns `min` if `max` is smaller than `min`
  *
  * @internal
  */
@@ -79,16 +82,26 @@ export function bound(val: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, val))
 }
 
-/*
- * Get value of an object property/path even if it's nested
+/**
+ * Reads a property by a dot-separated path, so that props such as `field` can point into nested
+ * objects of the app.
+ *
+ * @remarks
+ * A key that contains a dot can't be reached.
+ *
+ * @returns `null` if a step on the way is missing or falsy, `undefined` if only the last key is
+ * missing
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function getValueByPath(obj: any, path: string): any {
     return path.split('.').reduce((o, i) => (o ? o[i] : null), obj)
 }
 
-/*
- * Extension of indexOf method by equality function if specified
+/**
+ * `Array.indexOf` with the app's own idea of equality, such as `customIsChecked` of BTable (#235).
+ *
+ * @param fn - gets an element of `array` first and `obj` second. Without it, `===` decides.
+ * @returns `-1` also when there is no array
  *
  * @internal
  */
@@ -110,16 +123,11 @@ export function indexOf<T>(
     return -1
 }
 
-// Deep partial type.
-//
-// There are some edge cases where this type is not sufficient in general,
-// but it works for this library.
-// https://stackoverflow.com/questions/61132262/typescript-deep-partial
+// Lets `merge()` take only the options to change, at any depth. The type has edge cases that
+// don't matter here: https://stackoverflow.com/questions/61132262/typescript-deep-partial
 type DeepPartial<T> = { [K in keyof T]?: DeepPartial<T[K]> }
 
-/*
- * Merge function to replace Object.assign with deep merging possibility
- *
+/**
  * @internal
  */
 const isObject = (item: unknown) => typeof item === 'object' && !Array.isArray(item)
@@ -150,11 +158,25 @@ const mergeFn = <T>(
         return Object.assign(target, source)
     }
 }
+/**
+ * Applies the options of an app on top of the defaults.
+ *
+ * @remarks
+ * Pass `deep` to merge nested objects too, such as icon packs (#1704). `target` then stays
+ * unchanged, so use the result. Without it, nested objects are replaced and `target` itself is
+ * changed. Arrays are always replaced. With `deep`, `null` doesn't replace an object.
+ */
 export const merge = mergeFn
 
-/*
- * Mobile detection
- * https://www.abeautifulsite.net/detecting-mobile-devices-with-javascript
+/**
+ * Recognizes phones and tablets by their user agent, for the pickers that switch to the native
+ * input there (`mobileNative`).
+ *
+ * @remarks
+ * Call `any()` and use the result as a boolean only: the checks return the match of the user agent.
+ * All of them are `false` on a server.
+ *
+ * Based on https://www.abeautifulsite.net/detecting-mobile-devices-with-javascript
  *
  * @internal
  */
@@ -166,6 +188,7 @@ export const isMobile = {
         return typeof window !== 'undefined' && window.navigator.userAgent.match(/BlackBerry/i)
     },
     iOS: function () {
+        // Safari on an iPad says that it is a Mac, so also look for a touch screen (#3343)
         return (
             typeof window !== 'undefined' &&
             (window.navigator.userAgent.match(/iPhone|iPad|iPod/i) ||
@@ -189,6 +212,13 @@ export const isMobile = {
     },
 } as const
 
+/**
+ * Removes an element from the page. Does nothing if it isn't in one.
+ *
+ * @remarks
+ * The fallback is for Internet Explorer, which has no `el.remove()` and which Vue 3 doesn't
+ * support. New code can call `el.remove()`.
+ */
 export function removeElement(el: Element) {
     if (typeof el.remove !== 'undefined') {
         el.remove()
@@ -197,12 +227,30 @@ export function removeElement(el: Element) {
     }
 }
 
+/**
+ * Moves an element into a new element at the end of `<body>`, so that a scrolling container
+ * can't cut it off.
+ *
+ * @remarks
+ * For `appendToBody`, and for the cell that is dragged in BTable. Needs a browser. The caller has
+ * to:
+ *
+ * - position the content, and give the new elements the classes that the CSS needs
+ * - remove the returned element when the component is unmounted
+ * - move `el` back before that, to keep it: it is moved here, not copied (#4413)
+ * - not call this from a `mounted()` that runs after `beforeUnmount()` (#4402)
+ *
+ * @returns the outer element, whose only child holds `el`
+ */
 export function createAbsoluteElement(el: Element): HTMLElement {
     const root = document.createElement('div')
     root.style.position = 'absolute'
     root.style.left = '0px'
     root.style.top = '0px'
+    // an `expanded` dropdown inside fills this width
     root.style.width = '100%'
+    // the content is positioned, so an empty line would only block the page below (#3113)
+    root.style.height = '0px'
     const wrapper = document.createElement('div')
     root.appendChild(wrapper)
     wrapper.appendChild(el)
@@ -210,6 +258,12 @@ export function createAbsoluteElement(el: Element): HTMLElement {
     return root
 }
 
+/**
+ * Tells a component instance from an element or another value.
+ *
+ * @remarks
+ * Nothing in Buefy calls it. It stays because it is published.
+ */
 export function isVueComponent(c: unknown): c is ComponentPublicInstance {
     return (
         c != null &&
@@ -218,9 +272,11 @@ export function isVueComponent(c: unknown): c is ComponentPublicInstance {
     )
 }
 
-/*
- * Escape regex characters
- * http://stackoverflow.com/a/6969486
+/**
+ * Makes the text of a user safe to search for with `RegExp`, such as a BTable filter (#315).
+ *
+ * @remarks
+ * Based on http://stackoverflow.com/a/6969486
  *
  * @internal
  */
@@ -230,9 +286,14 @@ export function escapeRegExpChars(value: string | null | undefined): string | nu
     // eslint-disable-next-line
     return value.replace(/[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|]/g, '\\$&')
 }
-/*
- * Remove accents/diacritics in a string in JavaScript
- * https://stackoverflow.com/a/37511463
+/**
+ * Lets a BTable filter find accented text when the user types no accents (#3606).
+ *
+ * @remarks
+ * Also search the original text, or a search that has accents finds nothing. Letters that Unicode
+ * doesn't split into a base letter and a mark, such as `ø`, stay as they are.
+ *
+ * Based on https://stackoverflow.com/a/37511463
  *
  * @internal
  */
@@ -242,19 +303,48 @@ export function removeDiacriticsFromString(value: string): string {
     return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 }
 
+/**
+ * One column of a sort by several columns in BTable.
+ *
+ * @remarks
+ * `field` is a path for {@link getValueByPath}. A `customSort` replaces the comparison and has to
+ * apply `isAscending` itself, because its result is not reversed.
+ */
 export interface MultiColumnSortPriority<T> {
     field?: string
     order: 'asc' | 'desc'
     customSort?: (a: Record<string, T>, b: Record<string, T>, isAscending: boolean) => number
 }
 
+/**
+ * The order that BTable uses for one column and for several, so that both sort alike (#4575).
+ * Missing values come last in ascending order, and the case of texts doesn't matter.
+ *
+ * @internal
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function compareValues(a: any, b: any, isAsc: boolean): number {
+    const direction = isAsc ? 1 : -1
+    // `NaN` is neither less nor greater than a number, which would mix up the others
+    const isMissing = (value: unknown) => isNil(value) || Number.isNaN(value)
+    if (isMissing(a) || isMissing(b)) return direction * (+isMissing(a) - +isMissing(b))
+    if (typeof a === 'string') a = a.toUpperCase()
+    if (typeof b === 'string') b = b.toUpperCase()
+    return a > b ? direction : a < b ? -direction : 0
+}
+
+/**
+ * Sorts the rows of BTable by several columns. An earlier column wins over a later one.
+ *
+ * @returns a new array with the same row objects
+ */
 export function multiColumnSort<T>(
     inputArray: Record<string, T>[],
     sortingPriority: MultiColumnSortPriority<T>[],
 ): Record<string, T>[] {
-    // NOTE: this function is intended to be used by BTable
-    // clone it to prevent the any watchers from triggering every sorting iteration
-    const array: Record<string, T>[] = JSON.parse(JSON.stringify(inputArray))
+    // copy the array to prevent any watchers from triggering every sorting iteration,
+    // but keep the rows, which the selection and events refer to (#4575)
+    const array = [...inputArray]
     const fieldSorter =
         (fields: MultiColumnSortPriority<T>[]) => (a: Record<string, T>, b: Record<string, T>) =>
             fields
@@ -263,10 +353,11 @@ export function multiColumnSort<T>(
                     if (typeof customSort === 'function') {
                         return customSort(a, b, order !== 'desc')
                     } else {
-                        const aValue = getValueByPath(a, field!)
-                        const bValue = getValueByPath(b, field!)
-                        const ord = aValue > bValue ? 1 : aValue < bValue ? -1 : 0
-                        return order === 'desc' ? -ord : ord
+                        return compareValues(
+                            getValueByPath(a, field!),
+                            getValueByPath(b, field!),
+                            order !== 'desc',
+                        )
                     }
                 })
                 .reduce((p, n) => p || n, 0)
@@ -274,6 +365,12 @@ export function multiColumnSort<T>(
     return array.sort(fieldSorter(sortingPriority))
 }
 
+/**
+ * `new Event()` with a fallback for Internet Explorer 11 (#2286), which Vue 3 doesn't support.
+ *
+ * @remarks
+ * The library doesn't call it. New code can call `new Event()`.
+ */
 export function createNewEvent(eventName: string): Event {
     let event
     if (typeof Event === 'function') {
@@ -285,6 +382,12 @@ export function createNewEvent(eventName: string): Event {
     return event
 }
 
+/**
+ * Lets props such as `width` and `maxHeight` take a number of pixels or any CSS length.
+ *
+ * @returns a number, also as a string, with `px`; other strings unchanged, but `px` for an empty
+ * one; `null` for `undefined`
+ */
 export function toCssWidth(width: number | string | undefined): string | null {
     return width === undefined ? null : isNaN(+width) ? `${width}` : width + 'px'
 }
@@ -302,11 +405,11 @@ export function findStatusColor(type: unknown): string | undefined {
     return type.split(/\s+/).find((c) => STATUS_COLORS.includes(c))
 }
 
-/*
- * Return month names according to a specified locale
- * @param  {String} locale A bcp47 localerouter. undefined will use the user browser locale
- * @param  {String} format long (ex. March), short (ex. Mar) or narrow (M)
- * @return {Array<String>} An array of month names
+/**
+ * The month names for the calendar, from `Intl`, so that Buefy ships no translations.
+ *
+ * @param locale - `undefined` uses the locale of the browser
+ * @returns the names by `Date.getMonth()`
  *
  * @internal
  */
@@ -324,11 +427,11 @@ export function getMonthNames(
     return dates.map((d) => dtf.format(d))
 }
 
-/*
- * Return weekday names according to a specified locale
- * @param  {String} locale A bcp47 localerouter. undefined will use the user browser locale
- * @param  {String} format long (ex. Thursday), short (ex. Thu) or narrow (T)
- * @return {Array<String>} An array of weekday names
+/**
+ * The weekday names for the calendar, from `Intl`, so that Buefy ships no translations.
+ *
+ * @param locale - `undefined` uses the locale of the browser
+ * @returns the names by `Date.getDay()`, so Sunday is first, whatever day the week starts on
  *
  * @internal
  */
@@ -337,6 +440,7 @@ export function getWeekdayNames(
     format: Intl.DateTimeFormatOptions['weekday'] = 'narrow',
 ): string[] {
     const dates = []
+    // local dates, as the formatter uses the local time zone: don't mix in UTC (#3278)
     for (let i = 0; i < 7; i++) {
         const dt = new Date(2000, 0, i + 1)
         dates[dt.getDay()] = dt
@@ -345,14 +449,20 @@ export function getWeekdayNames(
     return dates.map((d) => dtf.format(d))
 }
 
-/*
- * Accept a regex with group names and return an object
- * ex. matchWithGroups(/((?!=<year>)\d+)\/((?!=<month>)\d+)\/((?!=<day>)\d+)/, '2000/12/25')
- * will return { year: 2000, month: 12, day: 25 }
- * @param  {String} includes injections of (?!={groupname}) for each group
- * @param  {String} the string to run regex
- * @return {Object} an object with a property for each group having the group's match as the value
- * @throws {RangeError} if `pattern` does not contain any group.
+/**
+ * Reads the parts of a date or time that a user typed, with a pattern in the order of the locale.
+ *
+ * @remarks
+ * Put a name in angle brackets before each capturing group, as in `(?!=<day>)(\d+)`. This only
+ * looks like a named group: it carries the name and practically always matches. Names are
+ * given to the groups by their order, so a group without a name shifts the ones after it.
+ *
+ * @example
+ * `matchWithGroups('(?!=<hour>)(\\d+):(?!=<minute>)(\\d+)', '10:30')` returns
+ * `{ hour: '10', minute: '30' }`
+ *
+ * @returns every name with `null` if the text doesn't match
+ * @throws RangeError if the pattern has no name
  *
  * @internal
  */
@@ -364,13 +474,12 @@ export function matchWithGroups(pattern: string, str: string): Record<string, st
     }
     return (
         groupNames
-            // remove the braces
             .map((group) => {
                 const groupMatches = group.match(/<([^<>]+)>/)
                 // @ts-expect-error - groupMatches should never be null
                 return groupMatches[1]
             })
-            // create an object with a property for each group having the group's match as the value
+            // `matches[0]` is the whole match, so the name at `index` belongs to the next one
             .reduce(
                 (acc, curr, index) => {
                     if (matches && matches.length > index) {
@@ -385,9 +494,13 @@ export function matchWithGroups(pattern: string, str: string): Record<string, st
     )
 }
 
-/*
- * Based on
- * https://github.com/fregante/supports-webp
+/**
+ * Whether the browser can show WebP, for `webpFallback` of BImage.
+ *
+ * @remarks
+ * Loads a tiny image. Never rejects, and resolves `false` on a server.
+ *
+ * Based on https://github.com/fregante/supports-webp
  *
  * @internal
  */
@@ -401,39 +514,54 @@ export function isWebpSupported(): Promise<boolean> {
     }).catch(() => false)
 }
 
-// only `$root` of a component instance is our concern.
-// we may face type errors if we use `ComponentPublicInstance` directly.
+/**
+ * For click-outside checks: inside a shadow root, `event.target` seen from `document` is the host
+ * element, so use `event.composedPath()[0]` there (#2603).
+ *
+ * @remarks
+ * It only detects a root component that has a `shadowRoot` option. Vue 3.4's
+ * `defineCustomElement()` doesn't add one.
+ */
+// only `$root` is picked, because a whole `ComponentPublicInstance` gives type errors
 export function isCustomElement(vm: Pick<ComponentPublicInstance, '$root'>) {
     return vm.$root != null && 'shadowRoot' in vm.$root.$options
 }
 
+/** For `Array.filter`: drops `undefined` and narrows the type. Keeps `null`. */
 export const isDefined = <T>(d: T | undefined): d is T => d !== undefined
 
-/*
- * Checks if a value is null or undefined.
- * Based on
- * https://github.com/lodash/lodash/blob/master/isNil.js
- *
+/**
  * @internal
  */
 export const isNil = (value: unknown) => value === null || value === undefined
 
+/**
+ * A `<template v-for>` or several elements in a slot arrive as one fragment, so look at its
+ * children to see or count them.
+ */
 export function isFragment(vnode: VNode): boolean {
     return vnode.type === Fragment
 }
 
-// TODO: replacement of vnode.tag test
+/**
+ * Leaves out comments, such as the one of a false `v-if`, text and static HTML, when BField
+ * counts its children. Fragments pass, so check for them first with {@link isFragment}.
+ */
 export function isTag(vnode: VNode): boolean {
     return vnode.type !== Comment && vnode.type !== Text && vnode.type !== Static
 }
 
-// references
-// - https://github.com/vuejs/core/blob/1c525f75a3d17a6356d5f66765623c0ae7c0ebcc/packages/runtime-core/src/apiCreateApp.ts#L361
-// - https://github.com/vuejs/core/blob/1c525f75a3d17a6356d5f66765623c0ae7c0ebcc/packages/runtime-core/src/component.ts#L1036-L1054
-//
-// we cannot access getExposeProxy since it is not exported from `vue`, though,
-// its purpose seems to be one-time initialization of component.exposeProxy,
-// which should have been done by this function call
+/**
+ * Gets the component behind a vnode, so that a programmatic API can call its methods.
+ *
+ * @remarks
+ * A component that uses `expose` and has a template ref gives only what it exposes. Any other
+ * gives the whole instance.
+ *
+ * @returns `undefined` until the vnode has been mounted
+ */
+// `exposeProxy` is internal to Vue, which doesn't export the function that creates it:
+// https://github.com/vuejs/core/blob/1c525f75a3d17a6356d5f66765623c0ae7c0ebcc/packages/runtime-core/src/component.ts#L1036-L1054
 export function getComponentFromVNode(
     vnode: VNode,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -448,23 +576,23 @@ export function getComponentFromVNode(
     return (component.exposed && component.exposeProxy) || component.proxy
 }
 
-// Copies the context from a given app to another app.
-//
-// This function is necessary to programmatically mount a component; e.g.,
-// Modal.
-// Since Vue 3's app can mount only one component, we have to create a new app
-// to mount another new component.
-// If we create a new app with `createApp` API, no context (e.g., installed
-// components, directives) is available on the new app.
-// This function can copy the context from the host app to the new app.
-//
-// Depends on what Vue internally does: https://github.com/vuejs/core/blob/b775b71c788499ec7ee58bc2cf4cd04ed388e072/packages/runtime-core/src/apiCreateApp.ts#L170-L190
-//
-// This function also should take care of compatiblity with other plugins.
-// We need a generic solution, though, it fixes compatiblity issues of
-// individual plugins for now.
+/**
+ * Gives an app what was installed on another one, such as components, directives and plugins.
+ *
+ * @remarks
+ * A programmatic component, such as a modal, needs a new app, which would otherwise know nothing
+ * of the app that opens it (ntohq/buefy-next#101).
+ *
+ * Call it before anything is registered on `dest` and before `dest` is mounted, because it
+ * replaces what `dest` has. The two apps then share the same objects, so what is registered on one
+ * of them later also shows in the other.
+ *
+ * It depends on internals of Vue:
+ * https://github.com/vuejs/core/blob/b775b71c788499ec7ee58bc2cf4cd04ed388e072/packages/runtime-core/src/apiCreateApp.ts#L170-L190
+ * Other plugins that keep state on the app itself need a line here, as vue-i18n does.
+ */
 export function copyAppContext(src: App, dest: App) {
-    // replacing _context won't work because methods of app bypasses app._context
+    // replacing `_context` won't work, because the methods of an app don't read it from there
     const { _context: srcContext } = src
     const { _context: destContext } = dest
     destContext.config = srcContext.config
@@ -478,34 +606,31 @@ export function copyAppContext(src: App, dest: App) {
     destContext.propsCache = srcContext.propsCache
     // @ts-expect-error - emitsCache is internal field
     destContext.emitsCache = srcContext.emitsCache
-    // vue-i18n support: https://github.com/ntohq/buefy-next/issues/153
+    // without it, `useI18n()` of vue-i18n fails in the new app (ntohq/buefy-next#153)
     if ('__VUE_I18N_SYMBOL__' in src) {
         dest.__VUE_I18N_SYMBOL__ = src.__VUE_I18N_SYMBOL__
     }
 }
 
-/* Options for `translateTouchAsDragEvent`. */
+/** Which drag event {@link translateTouchAsDragEvent} makes out of a touch event. */
 export interface TranslateTouchAsDragEventOptions {
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave'
+    /**
+     * The element that the event is for, if it isn't `event.target`. It only shifts `clientX` and
+     * `clientY`: you still dispatch the event on it yourself.
+     */
     target?: Element
 }
 
-/*
- * Translates a touch event as a drag event.
+/**
+ * Makes a drag event from a touch event, so that the drag and drop of BTable also works on touch
+ * screens (buefy/buefy#3916).
  *
- * `event` must be a touch event.
- *
- * `options` must be an object with the following properties:
- * - `type`: new event type (required). must be one of the following:
- *     - `"dragstart"`
- *     - `"dragend"`
- *     - `"drop"`
- *     - `"dragover"`
- *     - `"dragleave"`
- * - `target`: new target element (optional). `clientX` and `clientY` will be
- *   translated if `target` is different from `event.target`.
- *
- * This function only works with single-touch events for now.
+ * @remarks
+ * Dispatch the returned event yourself. Each event has a new, empty `dataTransfer`, so data that
+ * is set on `dragstart` is not there on `drop`. With another `target`, `clientX` and `clientY` are
+ * shifted by the distance between the two elements and no longer say where the finger is. Only the
+ * first touch counts.
  */
 export const translateTouchAsDragEvent = (
     event: TouchEvent,
@@ -520,6 +645,7 @@ export const translateTouchAsDragEvent = (
         translateX = targetRect.left - baseRect.left
         translateY = targetRect.top - baseRect.top
     }
+    // `touches` is empty when the last finger is lifted
     const touch = event.touches[0] || event.changedTouches[0]
     return new DragEvent(type, {
         dataTransfer: new DataTransfer(),

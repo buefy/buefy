@@ -1,9 +1,10 @@
 <template>
     <div
         class="carousel carousel-list"
-        :class="{ 'has-shadow': scrollIndex > 0 }"
+        :class="{ 'has-shadow': scrollIndex > 0, 'has-drag': settings.hasDrag }"
         @mousedown.prevent="dragStart"
-        @touchstart="dragStart">
+        @touchstart="dragStart"
+        @click.capture="cancelClickAfterDrag">
         <div
             class="carousel-slides"
             :class="listClass"
@@ -27,11 +28,19 @@
                 </slot>
             </div>
         </div>
-        <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': settings.arrowHover }">
+        <div
+            v-if="arrow"
+            ref="arrows"
+            class="carousel-arrow"
+            :class="{ 'is-hovered': settings.arrowHover }">
             <b-icon
                 v-show="hasPrev"
                 class="has-icons-left"
+                role="button"
+                tabindex="0"
+                :aria-label="ariaPreviousLabel"
                 @click.prevent="prev"
+                @keydown.enter.space.prevent="!$event.repeat && prev()"
                 :pack="settings.iconPack"
                 :icon="settings.iconPrev"
                 :size="settings.iconSize"
@@ -39,7 +48,11 @@
             <b-icon
                 v-show="hasNext"
                 class="has-icons-right"
+                role="button"
+                tabindex="0"
+                :aria-label="ariaNextLabel"
                 @click.prevent="next"
+                @keydown.enter.space.prevent="!$event.repeat && next()"
                 :pack="settings.iconPack"
                 :icon="settings.iconNext"
                 :size="settings.iconSize"
@@ -55,6 +68,8 @@ import type { PropType } from 'vue'
 import { sign, mod, bound } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import config from '../../utils/config'
+
+import { keepArrowFocus } from './arrowFocus'
 
 import BIcon from '../icon/Icon.vue'
 import BImage from '../image/Image.vue'
@@ -78,6 +93,9 @@ export interface BreakpointSettings {
     iconPrev: string
     iconNext: string
 }
+
+// how far (in px) a press may move and still count as a click
+const CLICK_TOLERANCE = 10
 
 export type BreakpointOptions = Partial<BreakpointSettings>
 
@@ -142,6 +160,8 @@ export default defineComponent({
             type: Object as PropType<Record<number, BreakpointOptions>>,
             default: () => ({}),
         },
+        ariaNextLabel: String,
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -160,6 +180,8 @@ export default defineComponent({
             // where and when the last press started, for as-indicator clicks
             pressX: null as number | null,
             pressTime: 0,
+            // whether the last press moved far enough to be a drag
+            hasDragged: false,
             windowWidth: 0,
             touch: false,
             observer: null as ResizeObserver | null,
@@ -227,6 +249,12 @@ export default defineComponent({
         },
     },
     watch: {
+        hasPrev() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
+        hasNext() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
         /*
          * When v-model is changed set the new active item.
          */
@@ -250,13 +278,16 @@ export default defineComponent({
             }
 
             if (this.settings.repeat) {
-                newIndex = mod(newIndex, this.total + 1)
+                // `total` is negative with fewer items than `itemsToShow`
+                newIndex = mod(newIndex, Math.max(this.total, 0) + 1)
             }
             newIndex = bound(newIndex, 0, this.total)
+            const hasScrolled = newIndex !== this.scrollIndex
             this.scrollIndex = newIndex
             if (!this.asIndicator && this.modelValue !== newIndex) {
                 this.$emit('update:modelValue', newIndex)
-            } else if (this.scrollIndex !== newIndex) {
+            }
+            if (hasScrolled) {
                 this.$emit('updated:scroll', newIndex)
             }
         },
@@ -277,8 +308,9 @@ export default defineComponent({
             // only a short press that barely moved counts as a click (#4414)
             if (
                 pressX === null ||
+                this.hasDragged ||
                 Date.now() - pressTime > 2000 ||
-                Math.abs(pressX - dragEndX) > 10
+                Math.abs(pressX - dragEndX) > CLICK_TOLERANCE
             )
                 return
 
@@ -305,6 +337,7 @@ export default defineComponent({
             // recorded even without drag, so as-indicator clicks still work (#4414)
             this.pressX = startX
             this.pressTime = Date.now()
+            this.hasDragged = false
             if (!this.settings.hasDrag) return
             this.hold = this.pressTime
             this.touch = touch
@@ -325,6 +358,7 @@ export default defineComponent({
                       .clientX
                 : (event as MouseEvent).clientX
             this.delta = +this.dragX - dragEndX
+            if (Math.abs(this.delta) > CLICK_TOLERANCE) this.hasDragged = true
             if (!(event as TouchEvent).touches) {
                 event.preventDefault()
             }
@@ -345,6 +379,17 @@ export default defineComponent({
             this.delta = 0
             this.dragX = false
             this.hold = 0
+        },
+        /*
+         * Browsers fire a click when the mouse is released after a drag. Keep it from
+         * reaching the item under the pointer (#4122).
+         */
+        cancelClickAfterDrag(event: MouseEvent) {
+            // keyboard and programmatic clicks have no detail, and never end a drag
+            if (!this.hasDragged || event.detail === 0) return
+            this.hasDragged = false
+            event.preventDefault()
+            event.stopPropagation()
         },
         removeDragListeners() {
             // remove both pairs, in case the input type changed between gestures

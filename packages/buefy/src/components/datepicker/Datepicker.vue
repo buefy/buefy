@@ -248,7 +248,8 @@ const defaultDateFormatter: DateFormatter = (date, vm) => {
     return !vm.multiple ? dates.join(' - ') : dates.join(', ')
 }
 
-const defaultDateParser: DateParser = (date, vm) => {
+/** Reads a date in the format of the locale. */
+const parseLocaleDate = (date: string, vm: IDatepicker): Date | null => {
     if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
         const formatRegex = (vm.isTypeMonth ? vm.dtfMonth : vm.dtf)
             .formatToParts(new Date(2000, 11, 25))
@@ -275,6 +276,15 @@ const defaultDateParser: DateParser = (date, vm) => {
             }
         }
     }
+    return null
+}
+
+const defaultDateParser = (date: string, vm: IDatepicker): Date | Date[] | null => {
+    // the default formatter puts commas between multiple dates
+    const dates = (vm.multiple ? date.split(',') : [date])
+        .map((text) => parseLocaleDate(text, vm))
+        .filter((date): date is Date => date !== null)
+    if (dates.length) return vm.multiple ? dates : dates[0]
     // Fallback if formatToParts is not supported or if we were not able to parse a valid date
     if (!vm.isTypeMonth) return new Date(Date.parse(date))
     if (date) {
@@ -286,6 +296,13 @@ const defaultDateParser: DateParser = (date, vm) => {
         }
     }
     return null
+}
+
+/** Splits a date up, after moving it into the given limits. */
+function toFocusedDate(date: Date, min?: Date | null, max?: Date | null): FocusedDate {
+    if (max && date > max) date = max
+    if (min && date < min) date = min
+    return { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() }
 }
 
 export default defineComponent({
@@ -371,7 +388,7 @@ export default defineComponent({
                 if (typeof config.defaultDateParser === 'function') {
                     return config.defaultDateParser(date)
                 } else {
-                    return defaultDateParser(date, vm)
+                    return defaultDateParser(date, vm) as Date | null
                 }
             },
         },
@@ -477,26 +494,13 @@ export default defineComponent({
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
-        const focusedDate =
-            (Array.isArray(this.modelValue) ? this.modelValue[0] : this.modelValue) ||
-            this.focusedDate ||
-            this.dateCreator()
-
-        if (
-            !this.modelValue &&
-            this.maxDate &&
-            this.maxDate.getFullYear() < focusedDate.getFullYear()
-        ) {
-            focusedDate.setFullYear(this.maxDate.getFullYear())
-        }
+        const value = Array.isArray(this.modelValue) ? this.modelValue[0] : this.modelValue
 
         return {
             dateSelected: this.modelValue,
-            focusedDateData: {
-                day: focusedDate.getDate(),
-                month: focusedDate.getMonth(),
-                year: focusedDate.getFullYear(),
-            } as FocusedDate,
+            focusedDateData: value
+                ? toFocusedDate(value)
+                : toFocusedDate(this.focusedDate || this.dateCreator(), this.minDate, this.maxDate),
             _elementRef: 'input',
             _isDatepicker: true,
         }
@@ -649,18 +653,24 @@ export default defineComponent({
          *   2. If it's invalid, validate again.
          */
         modelValue(value) {
+            // a range picked by the user is the current value already
+            if (this.range && Array.isArray(value)) this.focusOnRange(value)
             this.updateInternalState(value)
             if (!this.multiple) this.togglePicker(false)
         },
 
         focusedDate(value) {
             if (value) {
-                this.focusedDateData = {
-                    day: value.getDate(),
-                    month: value.getMonth(),
-                    year: value.getFullYear(),
-                }
+                this.focusedDateData = toFocusedDate(value)
             }
+        },
+
+        minDate() {
+            this.keepFocusInRange()
+        },
+
+        maxDate() {
+            this.keepFocusInRange()
         },
 
         /*
@@ -683,16 +693,17 @@ export default defineComponent({
          * Parse string into date
          */
         onChange(value: string) {
-            const date = this.dateParser(value, this)
-            if (
-                date &&
-                (!isNaN(date.valueOf()) ||
-                    (Array.isArray(date) &&
-                        date.length === 2 &&
-                        !isNaN(date[0]) &&
-                        !isNaN(date[1])))
-            ) {
-                this.computedValue = date
+            // the type has no lists, although a range or multiple dates need them
+            const date = this.dateParser(value, this) as Date | Date[] | null
+            // with multiple, an empty list means that none of the dates could be read
+            const isValid = Array.isArray(date)
+                ? (this.multiple
+                      ? date.length > 0 && date.every(Boolean)
+                      : date.length === 0 || date.length === 2) && date.every((d) => !isNaN(+d))
+                : date && !isNaN(date.valueOf())
+            if (date && isValid) {
+                if (this.range && Array.isArray(date)) this.focusOnRange(date)
+                this.setEnteredValue(date)
             } else {
                 // Force refresh input value when not valid date
                 this.computedValue = null
@@ -795,15 +806,30 @@ export default defineComponent({
         onChangeNativePicker(event: { target?: { value: string } }) {
             const date = event.target!.value
             const s = date ? date.split('-') : []
-            if (s.length === 3) {
+            // a month input has no day: 'YYYY-MM' (#4047)
+            if (s.length === (this.isTypeMonth ? 2 : 3)) {
                 const year = parseInt(s[0], 10)
-                const month = parseInt(s[1]) - 1
-                const day = parseInt(s[2])
-                this.computedValue = new Date(year, month, day)
+                const month = parseInt(s[1], 10) - 1
+                const day = this.isTypeMonth ? 1 : parseInt(s[2], 10)
+                this.setEnteredValue(new Date(year, month, day))
             } else {
                 this.computedValue = null
             }
         },
+
+        /*
+         * Sets a typed value, or one of the native input. It replaces all of multiple dates.
+         */
+        setEnteredValue(value: Date | Date[]) {
+            if (this.multiple) {
+                const dates = Array.isArray(value) ? value : [value]
+                this.focusedDateData = toFocusedDate(dates[dates.length - 1])
+                this.computedValue = dates
+            } else {
+                this.computedValue = value
+            }
+        },
+
         updateInternalState(value: Date | Date[] | null | undefined) {
             if (this.dateSelected === value) return
             const isArray = Array.isArray(value)
@@ -816,15 +842,46 @@ export default defineComponent({
                   : value
             if (
                 !isArray ||
-                (this.dateSelected && value.length > (this.dateSelected as Date[]).length)
+                (!this.range &&
+                    this.dateSelected &&
+                    value.length > (this.dateSelected as Date[]).length)
             ) {
-                this.focusedDateData = {
-                    day: currentDate.getDate(),
-                    month: currentDate.getMonth(),
-                    year: currentDate.getFullYear(),
-                }
+                this.focusedDateData = value
+                    ? toFocusedDate(currentDate)
+                    : toFocusedDate(currentDate, this.minDate, this.maxDate)
             }
             this.dateSelected = value
+        },
+
+        /*
+         * Moves to the start of a new range, unless a part of it is visible
+         */
+        focusOnRange(range: Date[]) {
+            // incomplete ranges, such as [null, null], have no month to show
+            if (!range[0] || !range[1]) return
+            const old = this.dateSelected
+            // an equal range is no reason to leave the month that the user is looking at
+            if (Array.isArray(old) && range.every((date, i) => +date === +old[i])) return
+            const { year, month } = this.focusedDateData
+            const [start, end] = range.map((date) => date.getFullYear() * 12 + date.getMonth())
+            const visible = year * 12 + month
+            if (visible < start || visible > end) {
+                this.focusedDateData = toFocusedDate(range[0])
+            }
+        },
+
+        /*
+         * Without a value, moves to the nearest month with selectable dates
+         */
+        keepFocusInRange() {
+            const value = this.modelValue
+            if (Array.isArray(value) ? value.length : value) return
+            const { year, month, day } = this.focusedDateData
+            this.focusedDateData = toFocusedDate(
+                new Date(year, month, day),
+                this.minDate,
+                this.maxDate,
+            )
         },
 
         /*

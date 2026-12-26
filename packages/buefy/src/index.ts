@@ -10,24 +10,30 @@ import { registerComponentProgrammatic } from './utils/plugins'
 
 import ConfigComponent, { configInjectionKey } from './utils/ConfigComponent'
 
-const Buefy = {
-    install(Vue: App, options: BuefyConfigOptions = {}) {
-        setVueInstance(Vue)
-        // Options
-        setOptions(merge<BuefyConfig>(config, options, true))
-        // Components
-        allComponents.forEach((component) => Vue.use(component))
-        // Config component
-        registerComponentProgrammatic(Vue, 'config', ConfigComponent, configInjectionKey)
+/*
+ * Also a named export, because the default import of a CommonJS module is its
+ * whole `exports` in Node. This makes `app.use(Buefy)` work there (#4516).
+ */
+export function install(Vue: App, options: BuefyConfigOptions = {}) {
+    setVueInstance(Vue)
+    // Options
+    setOptions(merge<BuefyConfig>(config, options, true))
+    // Components
+    allComponents.forEach((component) => Vue.use(component))
+    // Config component
+    registerComponentProgrammatic(Vue, 'config', ConfigComponent, configInjectionKey)
 
-        Vue.config.globalProperties.$buefy.globalNoticeInterval = undefined
-    },
+    Vue.config.globalProperties.$buefy.globalNoticeInterval = undefined
 }
+
+const Buefy = { install }
 
 export default Buefy
 
 // export all components as vue plugin
 export * from './components'
+// export the props type of every component
+export type * from './components/props'
 // export programmatic component
 export { DialogProgrammatic, useDialog } from './components/dialog'
 export { LoadingProgrammatic, useLoading } from './components/loading'

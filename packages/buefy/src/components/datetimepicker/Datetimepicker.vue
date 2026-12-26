@@ -15,7 +15,7 @@
         :first-day-of-week="firstDayOfWeek"
         :rules-for-first-week="rulesForFirstWeek"
         :date-formatter="defaultDatetimeFormatter"
-        :date-parser="defaultDatetimeParser"
+        :date-parser="parseTypedText"
         :min-date="minDate"
         :max-date="maxDate"
         :nearby-month-days="nearbyMonthDays"
@@ -90,6 +90,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import FormElementMixin from '../../utils/FormElementMixin'
+import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import config from '../../utils/config'
 import BInput from '../input/Input.vue'
@@ -105,6 +106,45 @@ export type DatetimeCreator = (date: Date) => Date
 
 const AM = 'AM'
 const PM = 'PM'
+
+const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
+    parts
+        .map((part, idx) => {
+            if (part.type === 'literal') {
+                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
+                    return '[^\\d]+'
+                }
+                return literalToPattern(part.value)
+            } else if (part.type === 'dayPeriod') {
+                // read by findDayPeriod
+                return '\\D*'
+            }
+            return `((?!=<${part.type}>)\\d+)`
+        })
+        .join('')
+
+// reads only the date, which some languages end with a letter
+const toDatePattern = (parts: Intl.DateTimeFormatPart[]) => {
+    const isDate = parts.map(({ type }) => ['year', 'month', 'day'].includes(type))
+    const end = isDate.lastIndexOf(true) + 1
+    const date = toPattern(parts.slice(isDate.indexOf(true), end))
+    const letters = (parts[end]?.value ?? '').replace(/[^\p{L}]/gu, '')
+    return `^\\s*${date}[\\s.,${letters}]*$`
+}
+
+// Date.parse reads 07/06/2020 as July 6, also where the day comes first
+const canSwapDayAndMonth = (text: string, parts: Intl.DateTimeFormatPart[]) => {
+    const position = (type: string) => parts.findIndex((part) => part.type === type)
+    if (position('day') > position('month')) return false
+    const pairs = text
+        // 2020-06-07 is the same everywhere
+        .replace(/\d{4}[\s./-]+\d{1,2}[\s./-]+\d{1,2}/, '')
+        // two short numbers that aren't a part of a time
+        .matchAll(/(?:^|[^\d:])(\d{1,2})[\s.,;/-]+(\d{1,2})(?![\d:])/g)
+    const isMonth = (value: number) => value >= 1 && value <= 12
+    return [...pairs].some(([, a, b]) => +a !== +b && isMonth(+a) && isMonth(+b))
+}
+
 export default defineComponent({
     name: 'BDatetimepicker',
     components: {
@@ -199,6 +239,8 @@ export default defineComponent({
     data() {
         return {
             newValue: this.adjustValue(this.modelValue),
+            // the last typed value that included a time, even if that was midnight
+            typedTime: undefined as number | undefined,
         }
     },
     computed: {
@@ -212,6 +254,7 @@ export default defineComponent({
                     if (this.newValue) {
                         // restore time part
                         if (
+                            value.getTime() !== this.typedTime &&
                             (value.getDate() !== this.newValue.getDate() ||
                                 value.getMonth() !== this.newValue.getMonth() ||
                                 value.getFullYear() !== this.newValue.getFullYear()) &&
@@ -239,6 +282,7 @@ export default defineComponent({
                 } else {
                     this.newValue = this.adjustValue(value)
                 }
+                this.typedTime = undefined
                 const adjustedValue = this.adjustValue(this.newValue, true) // reverse adjust
                 this.$emit('update:modelValue', adjustedValue)
             },
@@ -383,6 +427,13 @@ export default defineComponent({
                 return new Date(value.getTime() + this.tzOffset * 60000)
             }
         },
+        parseTypedText(text: string) {
+            const value = this.defaultDatetimeParser(text)
+            // a date alone has at most three numbers
+            const hasTime = (text.match(/\p{Nd}+/gu) ?? []).length > 3
+            this.typedTime = hasTime ? value?.getTime() : undefined
+            return value
+        },
         defaultDatetimeParser(date: string) {
             if (typeof this.datetimeParser === 'function') {
                 return this.datetimeParser(date)
@@ -390,52 +441,64 @@ export default defineComponent({
                 return config.defaultDatetimeParser(date)
             } else {
                 if (this.dtf.formatToParts && typeof this.dtf.formatToParts === 'function') {
-                    const dayPeriods = [AM, PM, AM.toLowerCase(), PM.toLowerCase()]
-                    if (this.$refs.timepicker) {
-                        dayPeriods.push((this.$refs.timepicker as BTimepickerInstance).amString)
-                        dayPeriods.push((this.$refs.timepicker as BTimepickerInstance).pmString)
-                    }
                     const parts = this.dtf.formatToParts(new Date())
-                    const formatRegex = parts
-                        .map((part, idx) => {
-                            if (part.type === 'literal') {
-                                if (idx + 1 < parts.length && parts[idx + 1].type === 'hour') {
-                                    return '[^\\d]+'
-                                }
-                                return part.value.replace(/ /g, '\\s?')
-                            } else if (part.type === 'dayPeriod') {
-                                return `((?!=<${part.type}>)(${dayPeriods.join('|')})?)`
-                            }
-                            return `((?!=<${part.type}>)\\d+)`
-                        })
-                        .join('')
-                    const datetimeGroups = matchWithGroups(formatRegex, date)
+                    const hasDayPeriod = parts.some((part) => part.type === 'dayPeriod')
+                    // "am 7.6.2020" is German for "on 7.6.2020"
+                    const start = date.match(/^\P{Nd}*/u)![0]
+                    const typed = hasDayPeriod
+                        ? { dayPeriod: null, rest: date }
+                        : takeDayPeriod(date.slice(start.length), this.locale)
+                    const text = typed.dayPeriod ? start + typed.rest : date
+                    // the seconds and the time can be left out
+                    const patterns = [toPattern(parts)]
+                    if (!typed.dayPeriod) patterns.push(toDatePattern(parts))
+                    // Date.parse knows these time zones
+                    if (this.enableSeconds() && !/(?:\d\s*Z|GMT|UTC|[ECMP][SD]T)\b/i.test(date)) {
+                        const format = new Intl.DateTimeFormat(this.locale, {
+                            ...this.dtf.resolvedOptions(),
+                            second: undefined,
+                        } as Intl.DateTimeFormatOptions)
+                        patterns.push(`^\\s*${toPattern(format.formatToParts(new Date()))}\\s*$`)
+                    }
+                    const pattern = patterns.find((pattern) => text.match(pattern))
+                    const datetimeGroups = pattern ? matchWithGroups(pattern, text) : {}
 
                     // We do a simple validation for the group.
-                    // If it is not valid, it will fallback to Date.parse below
+                    // If it is not valid, it may fall back to Date.parse below
                     if (
                         datetimeGroups.year &&
                         datetimeGroups.year.length === 4 &&
                         datetimeGroups.month &&
+                        +datetimeGroups.month >= 1 &&
                         +datetimeGroups.month <= 12 &&
                         datetimeGroups.day &&
+                        +datetimeGroups.day >= 1 &&
                         +datetimeGroups.day <= 31 &&
-                        datetimeGroups.hour &&
-                        +datetimeGroups.hour >= 0 &&
-                        +datetimeGroups.hour < 24 &&
-                        datetimeGroups.minute &&
-                        +datetimeGroups.minute >= 0 &&
-                        +datetimeGroups.minute <= 59
+                        +(datetimeGroups.hour ?? 0) < 24 &&
+                        +(datetimeGroups.minute ?? 0) <= 59
                     ) {
+                        const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
+                        const dayPeriod = hasDayPeriod
+                            ? findDayPeriod(
+                                  date,
+                                  timepicker?.amString ?? AM,
+                                  timepicker?.pmString ?? PM,
+                              )
+                            : typed.dayPeriod
                         const d = new Date(
                             +datetimeGroups.year,
                             +datetimeGroups.month - 1,
                             +datetimeGroups.day,
-                            +datetimeGroups.hour,
-                            +datetimeGroups.minute,
+                            toHour24(+(datetimeGroups.hour ?? 0), dayPeriod),
+                            +(datetimeGroups.minute ?? 0),
                             +(datetimeGroups.second || 0),
                         )
-                        return d
+                        // new Date() turns June 31 into July 1
+                        return d.getDate() === +datetimeGroups.day ? d : null
+                    }
+
+                    if (canSwapDayAndMonth(date, parts)) {
+                        return null
                     }
                 }
 
@@ -468,7 +531,10 @@ export default defineComponent({
                 const minutes = parseInt(s[4], 10)
                 // Seconds are omitted intentionally; they are unsupported by input
                 // type=datetime-local and cause the control to fail native validation
-                this.computedValue = new Date(year, month, day, hours, minutes)
+                const value = new Date(year, month, day, hours, minutes)
+                // this field always has a time
+                this.typedTime = value.getTime()
+                this.computedValue = value
             } else {
                 this.computedValue = null
             }

@@ -292,21 +292,25 @@ export default defineComponent({
             const sliderOffsetLeft = (this.$refs.slider as HTMLElement).getBoundingClientRect().left
             const percent = ((event.clientX - sliderOffsetLeft) / this.sliderSize()) * 100
             const targetValue = this.min + (percent * (this.max - this.min)) / 100
+            let oldValue = this.value1
+            let newValue: number | undefined
             const diffFirst = Math.abs(targetValue - this.value1!)
             if (!this.isRange) {
                 if (diffFirst < this.step / 2) return
-                ;(this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
+                newValue = (this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
             } else {
                 const diffSecond = Math.abs(targetValue - this.value2!)
                 if (diffFirst <= diffSecond) {
                     if (diffFirst < this.step / 2) return
-                    ;(this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
+                    newValue = (this.$refs.button1 as BSliderThumbInstance).setPosition(percent)
                 } else {
                     if (diffSecond < this.step / 2) return
-                    ;(this.$refs.button2 as BSliderThumbInstance).setPosition(percent)
+                    oldValue = this.value2
+                    newValue = (this.$refs.button2 as BSliderThumbInstance).setPosition(percent)
                 }
             }
-            this.emitValue('change')
+            // rounding to `step` can give the same value again
+            if (newValue !== oldValue) this.emitValue('change')
         },
         onDragStart() {
             this.dragging = true
@@ -349,6 +353,9 @@ export default defineComponent({
         this.isThumbReversed = false
         this.isTrackClickDisabled = false
         this.setValues(this.modelValue)
+        // the watcher of `internal` doesn't run on a server
+        this.value1 = this.internal.value1
+        this.value2 = this.internal.value2
     },
 
     beforeUnmount() {

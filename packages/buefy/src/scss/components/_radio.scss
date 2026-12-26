@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/shared";
+@use "../utils/functions" as fn;
 
 $radio-active-background-color: cv.getVar("primary") !default;
 $radio-size: 1.25em !default;
@@ -26,7 +27,7 @@ $radio-shadow: cv.getVar("shadow") !default;
                 @include cv.register-vars(
                     (
                         "radio-active-background-color": #{cv.getVar($name)},
-                        "radio-shadow": 0 0 0.5em #{cv.getRgbaVar($name, 0.8)},
+                        "radio-shadow": 0 0 0.5em #{fn.fade($name, 0.8)},
                     )
                 );
             }

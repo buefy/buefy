@@ -177,6 +177,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { stripHtmlTags } from '@/utils'
+import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
 
 type ColorKey = 'primary' | 'link' | 'info' | 'success' | 'warning' | 'danger'
 
@@ -462,7 +463,7 @@ export default defineComponent({
             this.componentVarOverrides = {}
             this.removeGlobalVars()
             this.updateStyleTag()
-            localStorage.removeItem(STORAGE_KEY)
+            removeStorage(STORAGE_KEY)
         },
 
         copyCss() {
@@ -500,7 +501,7 @@ export default defineComponent({
         },
 
         saveToStorage() {
-            localStorage.setItem(
+            writeStorage(
                 STORAGE_KEY,
                 JSON.stringify({
                     values: this.values,
@@ -546,7 +547,7 @@ export default defineComponent({
             this.footerObserver.observe(footer)
         }
 
-        const saved = localStorage.getItem(STORAGE_KEY)
+        const saved = readStorage(STORAGE_KEY)
         if (saved) {
             try {
                 const parsed = JSON.parse(saved)

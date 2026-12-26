@@ -127,6 +127,22 @@ export type CssIconAlias = {
 export type IconAlias = SvgIconAlias | ComponentIconAlias | CssIconAlias
 
 /*
+ * A theme that `ThemeSwitcher` offers.
+ *
+ * @public
+ */
+export interface ThemeSwitcherTheme {
+    /* Value of `data-theme`, or "system" to follow the operating system. */
+    value: string
+    /* Name shown to the user. The built-in themes have one, others show `value`. */
+    label?: string
+    /* Icon name in `iconPack`. Without it, the theme shows its icon alias. */
+    icon?: string
+    /* Icon pack of `icon`. The `iconPack` prop of `ThemeSwitcher` by default. */
+    iconPack?: string
+}
+
+/*
  * Named icon aliases used by Buefy components.
  * Override any entry via the `iconAliases` config option.
  *
@@ -165,6 +181,14 @@ export interface IconAliases {
     eye: IconAlias
     /* Eye-off / hide-password icon. */
     eyeOff: IconAlias
+    /* Light theme icon (sun). */
+    themeLight: IconAlias
+    /* Dark theme icon (moon). */
+    themeDark: IconAlias
+    /* Icon for matching the theme of the operating system (monitor). */
+    themeSystem: IconAlias
+    /* Icon for a theme of your own (palette). */
+    themeCustom: IconAlias
     /* Additional user-defined aliases. */
     [key: string]: IconAlias
 }
@@ -356,6 +380,45 @@ export interface BuefyConfig {
      * Default "Minutes" label on `Clockpicker`.
      */
     defaultClockpickerMinutesLabel?: string | null
+    /*
+     * Default accessible name of `Pagination`. Not set by default, because the
+     * text depends on the language of the app.
+     */
+    defaultPaginationAriaLabel?: string | null
+    /*
+     * Default accessible name of the next page button on `Pagination`.
+     */
+    defaultPaginationAriaNextLabel?: string | null
+    /*
+     * Default accessible name of the previous page button on `Pagination`.
+     */
+    defaultPaginationAriaPreviousLabel?: string | null
+    /*
+     * Default accessible name of `ThemeSwitcher`.
+     * "Color theme" by default.
+     */
+    defaultThemeSwitcherLabel: string
+    /*
+     * Default accessible name of the light option on `ThemeSwitcher`.
+     * "Light theme" by default.
+     */
+    defaultThemeSwitcherLightLabel: string
+    /*
+     * Default accessible name of the dark option on `ThemeSwitcher`.
+     * "Dark theme" by default.
+     */
+    defaultThemeSwitcherDarkLabel: string
+    /*
+     * Default accessible name of the option on `ThemeSwitcher` that follows the
+     * operating system.
+     * "Match system theme" by default.
+     */
+    defaultThemeSwitcherSystemLabel: string
+    /*
+     * Default themes of `ThemeSwitcher`: names, or objects with a label and an icon.
+     * `['light', 'dark', 'system']` by default.
+     */
+    defaultThemeSwitcherThemes: (string | ThemeSwitcherTheme)[]
     /*
      * Default color formatter.
      * Default function that the `colorFormatter` prop of `Colorpicker` calls.
@@ -651,6 +714,14 @@ let config: BuefyConfig = {
     defaultDatetimeCreator: null,
     defaultClockpickerHoursLabel: null,
     defaultClockpickerMinutesLabel: null,
+    defaultPaginationAriaLabel: null,
+    defaultPaginationAriaNextLabel: null,
+    defaultPaginationAriaPreviousLabel: null,
+    defaultThemeSwitcherLabel: 'Color theme',
+    defaultThemeSwitcherLightLabel: 'Light theme',
+    defaultThemeSwitcherDarkLabel: 'Dark theme',
+    defaultThemeSwitcherSystemLabel: 'Match system theme',
+    defaultThemeSwitcherThemes: ['light', 'dark', 'system'],
     defaultColorFormatter: null,
     defaultColorParser: null,
     defaultModalCanCancel: ['escape', 'x', 'outside', 'button'],

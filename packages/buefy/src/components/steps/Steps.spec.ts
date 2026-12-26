@@ -139,4 +139,62 @@ describe('BSteps', () => {
 
         expect(stepsVm.items.map((i) => i.uniqueValue)).toEqual(['step0', 'step1', 'step2'])
     })
+
+    describe('with the keyboard', () => {
+        const mountSteps = () =>
+            mount(BSteps, {
+                props: { ariaPreviousLabel: 'Previous', ariaNextLabel: 'Next' },
+                slots: {
+                    default: `
+                        <BStepItem value="a" label="A" />
+                        <BStepItem value="b" label="B" />
+                        <BStepItem value="c" label="C" clickable />`,
+                },
+                global: { components: { BStepItem } },
+            })
+        type Steps = ReturnType<typeof mountSteps>
+        const reachable = (steps: Steps) =>
+            steps
+                .findAll('[role="button"][tabindex="0"]')
+                .map((button) => button.attributes('aria-label') ?? button.text())
+        const current = (steps: Steps) =>
+            steps.findAll('[aria-current="step"]').map((step) => step.text())
+
+        it('reaches the buttons and the steps that can be clicked', async () => {
+            const steps = mountSteps()
+            await steps.vm.$nextTick()
+            expect(reachable(steps)).toEqual(['C', 'Next'])
+            expect(current(steps)).toEqual(['A'])
+
+            steps.vm.next()
+            await steps.vm.$nextTick()
+            expect(reachable(steps)).toEqual(['A', 'C', 'Previous', 'Next'])
+            expect(current(steps)).toEqual(['B'])
+        })
+
+        it.each(['Enter', ' '])('moves with the key "%s"', async (key) => {
+            const steps = mountSteps()
+            const [previous, next] = steps.findAll('.step-navigation a')
+
+            await next.trigger('keydown', { key })
+            expect(current(steps)).toEqual(['B'])
+            // a held key moves only once, as with native buttons
+            await next.trigger('keydown', { key, repeat: true })
+            expect(current(steps)).toEqual(['B'])
+            await next.trigger('keydown', { key })
+            expect(current(steps)).toEqual(['C'])
+            expect(next.attributes()).toMatchObject({ 'aria-disabled': 'true', tabindex: '-1' })
+
+            await previous.trigger('keydown', { key })
+            expect(current(steps)).toEqual(['B'])
+
+            const [a] = steps.findAll('.step-link')
+            await a.trigger('keydown', { key })
+            expect(current(steps)).toEqual(['A'])
+
+            // a later step can't be clicked by default
+            await steps.findAll('.step-link')[1].trigger('keydown', { key })
+            expect(current(steps)).toEqual(['A'])
+        })
+    })
 })

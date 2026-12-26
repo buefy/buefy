@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BPagination from '@components/pagination/Pagination.vue'
+import BTable from '@components/table/Table.vue'
+import config, { setOptions } from '@utils/config'
 
 let wrapper: VueWrapper<InstanceType<typeof BPagination>>
 
@@ -127,5 +129,77 @@ describe('BPagination debounce-page-input change', () => {
         } finally {
             vi.useRealTimers()
         }
+    })
+
+    describe('accessible names', () => {
+        const names = (root: VueWrapper) =>
+            ['.pagination', '.pagination-previous', '.pagination-next'].map((selector) =>
+                root.find(selector).attributes('aria-label'),
+            )
+        const defaults = { ...config }
+
+        const setGlobalLabels = () =>
+            setOptions(
+                Object.assign(config, {
+                    defaultPaginationAriaLabel: 'Seiten',
+                    defaultPaginationAriaNextLabel: 'Weiter',
+                    defaultPaginationAriaPreviousLabel: 'Zurück',
+                }),
+            )
+
+        afterEach(() => {
+            setOptions(Object.assign(config, defaults))
+        })
+
+        it('are not set by default', () => {
+            expect(names(mount(BPagination))).toEqual([undefined, undefined, undefined])
+        })
+
+        it('come from the global config', () => {
+            setGlobalLabels()
+            expect(names(mount(BPagination))).toEqual(['Seiten', 'Zurück', 'Weiter'])
+        })
+
+        it('can be changed for one pagination', () => {
+            setGlobalLabels()
+            const attrs = {
+                'aria-label': 'Orders',
+                'aria-next-label': 'Newer',
+                'aria-previous-label': 'Older',
+            }
+            expect(names(mount(BPagination, { attrs }))).toEqual(['Orders', 'Older', 'Newer'])
+        })
+
+        it('reach the pagination of a table', () => {
+            setGlobalLabels()
+            const attrs = { paginated: true, 'pagination-position': 'both' }
+            expect(names(mount(BTable, { attrs }))).toEqual(['Seiten', 'Zurück', 'Weiter'])
+
+            const table = mount(BTable, { attrs: { ...attrs, 'aria-pagination-label': 'Orders' } })
+            const labels = table.findAll('.pagination').map((nav) => nav.attributes('aria-label'))
+            expect(labels).toEqual(['Orders', 'Orders'])
+        })
+    })
+
+    describe('with a string as `modelValue`', () => {
+        it('should mark the current page', () => {
+            const pagination = mount(BPagination, {
+                props: {
+                    total: 100,
+                    modelValue: '2',
+                    ariaPageLabel: 'Page',
+                    ariaCurrentLabel: 'Current',
+                },
+            })
+            const current = pagination.findAll('.is-current')
+            expect(current.map((page) => page.text())).toEqual(['2'])
+            expect(current[0].attributes('aria-label')).toBe('Current, Page 2.')
+        })
+
+        it('should not emit when the current page is clicked', async () => {
+            const pagination = mount(BPagination, { props: { total: 100, modelValue: '1' } })
+            pagination.vm.first()
+            expect(pagination.emitted('change')).toBeUndefined()
+        })
     })
 })

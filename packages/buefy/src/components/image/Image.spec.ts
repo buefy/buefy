@@ -1,5 +1,6 @@
-import { shallowMount } from '@vue/test-utils'
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, shallowMount } from '@vue/test-utils'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as helpers from '../../utils/helpers'
 import BImage from './Image.vue'
 
 const snapshotOptions = {
@@ -216,6 +217,109 @@ describe('BImage', () => {
             await wrapper.vm.$nextTick() // waits for DOM updates
 
             expect(wrapper.html()).toMatchSnapshot()
+        })
+    })
+
+    describe('when `src` changes or fails', () => {
+        const mockWebp = (supported: boolean) =>
+            vi.spyOn(helpers, 'isWebpSupported').mockResolvedValue(supported)
+
+        afterEach(() => {
+            vi.restoreAllMocks()
+        })
+
+        it('should show a new `src` after an earlier one failed', async () => {
+            const wrapper = mount(BImage, { props: { src: 'a.png', srcFallback: 'f.png' } })
+            await wrapper.get('img').trigger('error')
+            expect(wrapper.get('img').attributes('src')).toBe('f.png')
+
+            await wrapper.setProps({ src: 'b.png' })
+            expect(wrapper.get('img').attributes('src')).toBe('b.png')
+
+            await wrapper.get('img').trigger('error')
+            expect(wrapper.get('img').attributes('src')).toBe('f.png')
+        })
+
+        it('should show the placeholder until a new `src` is loaded', async () => {
+            const wrapper = mount(BImage, {
+                props: { src: 'a.png', srcFallback: 'f.png', placeholder: 'p.png' },
+            })
+            const image = () => wrapper.get('img:not(.placeholder)')
+            const hasPlaceholder = () => wrapper.find('img.placeholder').exists()
+            expect(hasPlaceholder()).toBe(true)
+            await image().trigger('load')
+            expect(hasPlaceholder()).toBe(false)
+
+            await wrapper.setProps({ src: 'b.png' })
+            expect(hasPlaceholder()).toBe(true)
+            await image().trigger('error')
+            expect(image().attributes('src')).toBe('f.png')
+            expect(hasPlaceholder()).toBe(true)
+            await image().trigger('load')
+            expect(hasPlaceholder()).toBe(false)
+        })
+
+        it('should show the placeholder slot until a new `src` is loaded', async () => {
+            const wrapper = mount(BImage, {
+                props: { src: 'a.png' },
+                slots: { placeholder: '<i class="waiting" />' },
+            })
+            await wrapper.get('img').trigger('load')
+            expect(wrapper.find('.waiting').exists()).toBe(false)
+            await wrapper.setProps({ src: 'b.png' })
+            expect(wrapper.find('.waiting').exists()).toBe(true)
+        })
+
+        // the browser loads nothing then, so no `load` would hide the placeholder
+        it('should not show the placeholder when the same image stays', async () => {
+            mockWebp(false)
+            const wrapper = mount(BImage, {
+                props: { src: 'a.webp', webpFallback: 'f.png', placeholder: 'p.png' },
+            })
+            await flushPromises()
+            await wrapper.get('img:not(.placeholder)').trigger('load')
+            await wrapper.setProps({ src: 'b.webp' })
+            expect(wrapper.get('img').attributes('src')).toBe('f.png')
+            expect(wrapper.find('img.placeholder').exists()).toBe(false)
+        })
+
+        it('should not let `srcset` override `srcFallback`', async () => {
+            const srcset = 'a.png 1x, a2.png 2x'
+            const wrapper = mount(BImage, {
+                props: { src: 'a.png', srcset, srcFallback: 'f.png' },
+            })
+            expect(wrapper.get('img').attributes('srcset')).toBe(srcset)
+
+            await wrapper.get('img').trigger('error')
+            expect(wrapper.get('img').attributes('src')).toBe('f.png')
+            expect(wrapper.get('img').attributes('srcset')).toBeUndefined()
+
+            await wrapper.setProps({ srcset: 'b.png 1x' })
+            expect(wrapper.get('img').attributes('srcset')).toBe('b.png 1x')
+        })
+
+        it('should keep `srcset` after a failure without `srcFallback`', async () => {
+            const wrapper = mount(BImage, { props: { src: 'a.png', srcset: 'a.png 1x' } })
+            await wrapper.get('img').trigger('error')
+            expect(wrapper.get('img').attributes('srcset')).toBe('a.png 1x')
+        })
+
+        it.each([
+            [true, 'b.webp'],
+            [false, 'b.jpg'],
+        ])('should show a WebP `src` set later (supported: %s)', async (supported, expected) => {
+            mockWebp(supported)
+            const wrapper = mount(BImage, { props: { src: 'a.png', webpFallback: '.jpg' } })
+            await wrapper.setProps({ src: 'b.webp' })
+            await flushPromises()
+            expect(wrapper.get('img').attributes('src')).toBe(expected)
+        })
+
+        it('should show a WebP placeholder when `src` has another format', async () => {
+            mockWebp(true)
+            const wrapper = mount(BImage, { props: { src: 'a.png', placeholder: 'p.webp' } })
+            await flushPromises()
+            expect(wrapper.get('img.placeholder').attributes('src')).toBe('p.webp')
         })
     })
 })

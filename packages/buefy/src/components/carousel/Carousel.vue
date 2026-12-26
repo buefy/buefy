@@ -19,11 +19,19 @@
             @touchstart.stop="dragStart"
             @touchend.stop="dragEnd">
             <slot />
-            <div v-if="arrow" class="carousel-arrow" :class="{ 'is-hovered': arrowHover }">
+            <div
+                v-if="arrow"
+                ref="arrows"
+                class="carousel-arrow"
+                :class="{ 'is-hovered': arrowHover }">
                 <b-icon
                     v-show="hasPrev"
                     class="has-icons-left"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaPreviousLabel"
                     @click="prev"
+                    @keydown.enter.space.prevent="!$event.repeat && prev()"
                     :pack="iconPack"
                     :icon="iconPrev"
                     :size="iconSize"
@@ -31,7 +39,11 @@
                 <b-icon
                     v-show="hasNext"
                     class="has-icons-right"
+                    role="button"
+                    tabindex="0"
+                    :aria-label="ariaNextLabel"
                     @click="next"
+                    @keydown.enter.space.prevent="!$event.repeat && next()"
                     :pack="iconPack"
                     :icon="iconNext"
                     :size="iconSize"
@@ -52,7 +64,12 @@
                 class="indicator-item"
                 :class="{ 'is-active': item.isActive }"
                 @mouseover="modeChange('hover', index)"
+                role="button"
+                tabindex="0"
+                :aria-label="$slots.indicators ? undefined : String(index + 1)"
+                :aria-current="item.isActive || undefined"
                 @click="modeChange('click', index)"
+                @keydown.enter.space.prevent="changeActive(index)"
                 :key="item.uniqueValue">
                 <slot :i="index" name="indicators">
                     <span class="indicator-style" :class="indicatorStyle" />
@@ -75,6 +92,7 @@ import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
 import { mod, bound } from '../../utils/helpers'
 
+import { keepArrowFocus } from './arrowFocus'
 import type { ICarouselItem } from './types'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -180,6 +198,8 @@ export default defineComponent({
             default: 'is-primary',
         },
         withCarouselList: Boolean,
+        ariaNextLabel: String,
+        ariaPreviousLabel: String,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -224,10 +244,21 @@ export default defineComponent({
         },
     },
     watch: {
+        hasPrev() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
+        hasNext() {
+            keepArrowFocus(this.$refs.arrows as HTMLElement | undefined)
+        },
         /*
          * When v-model is changed set the new active item.
          */
         modelValue(value) {
+            if (this.childItems.length === 0) {
+                // the items may come later
+                this.activeChild = value
+                return
+            }
             this.changeActive(value)
         },
         /*
@@ -259,7 +290,9 @@ export default defineComponent({
             if (!this.autoplay || this.timer) return
             this.isPause = false
             this.timer = setInterval(() => {
-                if (!this.repeat && this.activeChild >= this.childItems.length - 1) {
+                const { length } = this.childItems
+                // keep waiting for items that arrive later
+                if (!this.repeat && length > 0 && this.activeChild >= length - 1) {
                     this.pauseTimer()
                 } else {
                     this.next()
@@ -288,6 +321,8 @@ export default defineComponent({
          */
         changeActive(newIndex: number, direction: number = 0) {
             if (this.activeChild === newIndex || isNaN(newIndex)) return
+            // no index is valid without items
+            if (this.childItems.length === 0) return
 
             direction = direction || newIndex - this.activeChild
 

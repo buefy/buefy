@@ -12,8 +12,10 @@
                 tabindex="0"
                 aria-label="Hue"
                 aria-valuemin="0"
+                :aria-valuenow="hue"
                 aria-valuemax="359"
-                :style="hueThumbStyle" />
+                :style="hueThumbStyle"
+                @keydown="hueKeyPress" />
         </div>
         <div
             class="colorpicker-square-slider-sl"
@@ -21,7 +23,6 @@
                 background: SLBackground,
                 margin: `${thickness}px`,
             }"
-            aria-datascales="lightness, saturation"
             @click="clickSL"
             @mousedown.prevent="startMouseCapture"
             @touchstart.prevent="startMouseCapture">
@@ -30,7 +31,11 @@
                 role="slider"
                 class="sl-range-thumb"
                 tabindex="0"
-                :aria-datavalues="`${saturation * 100}%, ${lightness * 100}%`"
+                aria-label="Saturation and lightness"
+                aria-valuemin="0"
+                :aria-valuenow="Math.round(saturation * 100)"
+                aria-valuemax="100"
+                :aria-valuetext="`${Math.round(saturation * 100)}%, ${Math.round(lightness * 100)}%`"
                 :style="slThumbStyle"
                 @click="clickSL"
                 @keydown="slKeyPress"
@@ -223,7 +228,7 @@ export default defineComponent({
                     handled = true
                     break
                 case 'PageDown':
-                    this.decreaseHue(60 + (this.hue % 60))
+                    this.decreaseHue(this.hue % 60 || 60)
                     handled = true
                     break
             }
@@ -336,7 +341,7 @@ export default defineComponent({
                 this.saturation = Math.round(Math.min(1, Math.max(0, saturation)) * 1000) / 1000
                 this.lightness = 1 - Math.round(Math.min(1, Math.max(0, lightness)) * 1000) / 1000
             } else {
-                this.hue = Math.round((angle / Math.PI) * 180 + 90) % 360
+                this.hue = Math.round((angle / Math.PI) * 180 + 90 + 360) % 360
             }
             this.emitColor()
         },

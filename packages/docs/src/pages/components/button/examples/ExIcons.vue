@@ -15,7 +15,7 @@
 
             <b-button type="is-danger" icon-right="delete"> Delete </b-button>
 
-            <b-button type="is-danger" icon-right="delete" />
+            <b-button type="is-danger" icon-right="delete" aria-label="Delete" />
         </div>
     </section>
 </template>

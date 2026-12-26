@@ -1,5 +1,5 @@
 <template>
-    <nav class="pagination" :class="rootClasses">
+    <nav class="pagination" :class="rootClasses" :aria-label="ariaLabel">
         <slot
             v-if="$slots.previous"
             name="previous"
@@ -142,8 +142,18 @@ export default defineComponent({
                 return config.defaultIconNext
             },
         },
-        ariaNextLabel: String,
-        ariaPreviousLabel: String,
+        ariaLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaLabel || undefined,
+        },
+        ariaNextLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaNextLabel || undefined,
+        },
+        ariaPreviousLabel: {
+            type: String,
+            default: () => config.defaultPaginationAriaPreviousLabel || undefined,
+        },
         ariaPageLabel: String,
         ariaCurrentLabel: String,
         pageInput: {
@@ -316,7 +326,7 @@ export default defineComponent({
         },
 
         changePage(num: number, event?: Event) {
-            if (this.modelValue === num || num < 1 || num > this.pageCount) return
+            if (+this.modelValue === num || num < 1 || num > this.pageCount) return
 
             this.$emit('update:modelValue', num)
             this.$emit('change', num)
@@ -330,13 +340,13 @@ export default defineComponent({
         getPage(num: number, options: PaginationPageOptions = {}): PaginationPage {
             return {
                 number: num,
-                isCurrent: this.modelValue === num,
+                isCurrent: +this.modelValue === num,
                 click: (event) => this.changePage(num, event),
                 input: (event, inputNum) => this.changePage(+inputNum, event),
                 disabled: options.disabled || false,
                 class: options.class || '',
                 'aria-label':
-                    options['aria-label'] || this.getAriaPageLabel(num, this.modelValue === num),
+                    options['aria-label'] || this.getAriaPageLabel(num, +this.modelValue === num),
             }
         },
 

@@ -6,6 +6,10 @@
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
 
+// Above Bulma's control icons (4) and Buefy's floating labels (5), so controls scroll
+// under sticky cells (#4275). The sticky header uses the next two values.
+$sticky-column-z: 6;
+
 .#{iv.$class-prefix}b-table {
     @include cv.register-vars(
         (
@@ -44,8 +48,8 @@ $table-checkbox-cell-width: 40px !default;
     tr {
         // Card style — Cannot extend inside media query
         box-shadow:
-            0 2px 3px cv.getRgbaVar("black", 0.1),
-            0 0 0 1px cv.getRgbaVar("black", 0.1);
+            0 2px 3px fn.fade("black", 0.1),
+            0 0 0 1px fn.fade("black", 0.1);
         max-width: 100%;
         position: relative;
         display: block;
@@ -193,7 +197,7 @@ $table-checkbox-cell-width: 40px !default;
                 // sets an inline `left` for columns whose width can be
                 // summed, which overrides this. Not dead code.
                 left: 0;
-                z-index: 3 !important;
+                z-index: $sticky-column-z;
                 background: cv.getVar("table-head-background-color");
             }
         }
@@ -238,7 +242,7 @@ $table-checkbox-cell-width: 40px !default;
         }
         &:focus {
             border-color: cv.getVar("link");
-            box-shadow: 0 0 0 0.125em cv.getRgbaVar("link", 0.25);
+            box-shadow: 0 0 0 0.125em fn.fade("link", 0.25);
         }
 
         // Modifiers
@@ -259,7 +263,7 @@ $table-checkbox-cell-width: 40px !default;
                 // sets an inline `left` for columns whose width can be
                 // summed, which overrides this. Not dead code.
                 left: 0;
-                z-index: 1;
+                z-index: $sticky-column-z;
                 background: cv.getVar("table-background-color");
             }
         }
@@ -299,8 +303,11 @@ $table-checkbox-cell-width: 40px !default;
                     position: -webkit-sticky;
                     position: sticky;
                     top: 0;
-                    z-index: 2;
+                    z-index: $sticky-column-z + 1;
                     background: cv.getVar("table-background-color");
+                    &.is-sticky {
+                        z-index: $sticky-column-z + 2;
+                    }
                 }
             }
         }

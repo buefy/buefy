@@ -18,4 +18,6 @@ When adding or renaming a docs page, update all three navigation sources togethe
 2. `src/data/routes.json` — page metadata (title, breadcrumbs, `githubPath`, `isNew`/`isUpdated` flags)
 3. `src/data/menu.json` — sidebar placement
 
+The build writes one HTML file per entry of `routes.json`, with its title, description and canonical link, and `sitemap.xml` (`src/router/pagesPlugin.ts`). A page missing from `routes.json` returns 404 in production.
+
 The docs dev server uses a custom Vite plugin (`link-buefy-src`) that redirects `import 'buefy'` to `packages/buefy/src/index.ts`, so the library does not need to be rebuilt while editing docs.

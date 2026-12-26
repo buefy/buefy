@@ -229,8 +229,9 @@ export default [
             },
             {
                 name: '<code>input</code>',
-                description: 'Triggers when value is changed',
-                parameters: '<code>value: String|Number</code>',
+                description:
+                    'Native input event of the underlying &lt;input&gt; element. The plus and minus buttons do not trigger it, <code>update:modelValue</code> covers both',
+                parameters: '<code>event: Event</code>',
             },
             {
                 name: '<code>focus</code>',
@@ -243,9 +244,10 @@ export default [
                 parameters: '<code>event: $event</code>',
             },
             {
-                name: '<code>[any].native</code>',
-                description: 'Listen to any native event, e.g. <code>click.native</code>',
-                parameters: '<code>event: $event</code>',
+                name: 'Any native event',
+                description:
+                    'Listeners such as <code>@click</code> are added to the underlying &lt;input&gt; element, not to the plus and minus buttons',
+                parameters: '<code>event: Event</code>',
             },
         ],
         methods: [

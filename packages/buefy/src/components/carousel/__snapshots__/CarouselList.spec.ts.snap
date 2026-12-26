@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`BCarouselList > render correctly 1`] = `
-"<div class="carousel carousel-list">
+"<div class="carousel carousel-list has-drag">
   <div class="carousel-slides" style="transform: translateX(0px);">
     <div class="carousel-slide is-active" style="width: 0px;">
       <b-image-stub src="https://picsum.photos/id/0/1230/500" lazy="true" responsive="true" srcsetformatter="[Function]" rounded="false" captionfirst="false" title="Slide 1" image="https://picsum.photos/id/0/1230/500"></b-image-stub>
@@ -29,8 +29,8 @@ exports[`BCarouselList > render correctly 1`] = `
     </div>
   </div>
   <div class="carousel-arrow is-hovered">
-    <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" style="display: none;"></b-icon-stub>
-    <b-icon-stub icon="chevron-right" both="true" class="has-icons-right"></b-icon-stub>
+    <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" role="button" tabindex="0" style="display: none;"></b-icon-stub>
+    <b-icon-stub icon="chevron-right" both="true" class="has-icons-right" role="button" tabindex="0"></b-icon-stub>
   </div>
 </div>"
 `;

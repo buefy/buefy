@@ -1,5 +1,7 @@
 <template>
-    <main>
+    <div>
+        <SkipLink />
+        <SiteAnnouncement />
         <TheNavbar />
 
         <section class="documentation">
@@ -7,7 +9,7 @@
 
             <div class="container is-fullhd docs-template-horizontal">
                 <TheSidebar v-if="!meta.hideSidebar" :data="menu" />
-                <div class="docs-main">
+                <main id="main-content" class="docs-main" tabindex="-1">
                     <div class="docs-main-container">
                         <TheHeader v-bind="meta" />
 
@@ -19,18 +21,20 @@
                             <ImproveThis v-bind="meta" />
                         </template>
                     </div>
-                </div>
+                </main>
             </div>
         </section>
 
         <TheFooter />
         <TheCustomizer />
-    </main>
+    </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import SkipLink from '@/components/SkipLink.vue'
+import SiteAnnouncement from '@/components/SiteAnnouncement.vue'
 import TheHeader from '@/components/TheHeader.vue'
 import TheNavbar from '@/components/TheNavbar.vue'
 import TheFooter from '@/components/TheFooter.vue'
@@ -45,6 +49,8 @@ export default defineComponent({
     // eslint-disable-next-line vue/multi-word-component-names
     name: 'Documentation',
     components: {
+        SkipLink,
+        SiteAnnouncement,
         TheHeader,
         TheNavbar,
         TheFooter,
@@ -54,9 +60,12 @@ export default defineComponent({
         TheCustomizer,
     },
     data() {
+        // Start from the current route, so that the sidebar and its ad slot
+        // never mount on pages that hide them.
+        const meta = this.$router.currentRoute.value.meta as unknown as Route
         return {
-            menu: [] as PageTree[],
-            meta: {} as Partial<Route>,
+            menu: (menuData[meta.menu!] ?? []) as PageTree[],
+            meta: meta as Partial<Route>,
         }
     },
     methods: {

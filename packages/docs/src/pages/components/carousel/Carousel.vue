@@ -16,7 +16,11 @@
             items may change.
         </Example>
 
-        <Example title="Arrow" :component="ExArrow" :code="ExArrowCode" paddingless />
+        <Example title="Arrow" :component="ExArrow" :code="ExArrowCode" paddingless>
+            With the keyboard, <kbd>Tab</kbd> reaches the arrows and the indicators, and
+            <kbd>Enter</kbd> or <kbd>Space</kbd> activates them. Name the arrows for screen readers
+            with <code>aria-previous-label</code> and <code>aria-next-label</code>.
+        </Example>
 
         <Example title="Progress" :component="ExProgress" :code="ExProgressCode" paddingless />
 

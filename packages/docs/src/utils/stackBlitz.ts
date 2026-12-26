@@ -4,6 +4,7 @@ import packageJson from '../templates/stackblitz/package.json?raw'
 import viteConfig from '../templates/stackblitz/vite.config.ts?raw'
 import mainJs from '../templates/stackblitz/main.ts?raw'
 import buefySass from '../templates/stackblitz/buefy.scss?raw'
+import themesSass from '../assets/scss/_themes.scss?raw'
 
 export function createCustomNuxtProject(exampleTitle: string): Project {
     const appVue = `<script setup lang="ts">
@@ -74,6 +75,8 @@ const count = ref(0)
 }
 
 export function createCustomVueProject(exampleCode: string, exampleTitle: string): Project {
+    // Bulma has no such themes, so examples that use them need their styles
+    const usesThemes = /'(ocean|night)'/.test(exampleCode)
     return {
         title: exampleTitle,
         description: 'Generated project with App.vue scaffolded programmatically',
@@ -84,7 +87,8 @@ export function createCustomVueProject(exampleCode: string, exampleTitle: string
             'vite.config.js': viteConfig,
             'src/main.js': mainJs,
             'src/App.vue': exampleCode,
-            'src/styles/buefy.scss': buefySass,
+            'src/styles/buefy.scss': buefySass + (usesThemes ? '\n@use "themes";\n' : ''),
+            ...(usesThemes && { 'src/styles/_themes.scss': themesSass }),
         },
     }
 }

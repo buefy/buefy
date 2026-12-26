@@ -87,4 +87,72 @@ describe('BRate', () => {
         wrapper.vm.confirmValue(value)
         expect(wrapper.vm.newValue).toBe(value)
     })
+
+    describe('with the keyboard', () => {
+        const press = async (props: Record<string, unknown>, ...keys: string[]) => {
+            const rate = shallowMount(BRate, { props })
+            for (const key of keys) await rate.trigger('keydown', { key })
+            return rate.emitted('update:modelValue')?.map(([value]) => value) ?? []
+        }
+
+        it.each([
+            [2, ['ArrowRight', 'ArrowUp'], [3, 4]],
+            [4, ['ArrowLeft', 'ArrowDown'], [3, 2]],
+            [2, ['End', 'Home'], [5, 1]],
+            // a value between two stars goes to the next one
+            [3.5, ['ArrowRight'], [4]],
+            [3.5, ['ArrowLeft'], [3]],
+            // stays in the range
+            [0, ['ArrowRight', 'ArrowLeft'], [1]],
+            [5, ['ArrowRight', 'End'], []],
+            [2, ['a', 'Tab'], []],
+        ])('changes %s with %j', async (modelValue, keys, values) => {
+            expect(await press({ modelValue }, ...keys)).toEqual(values)
+        })
+
+        it('shows the new value while the pointer is on a star', async () => {
+            const stars = wrapper.findAll('.rate-item')
+            await stars[2].trigger('mousemove')
+            await stars[2].trigger('click')
+            await wrapper.trigger('keydown', { key: 'ArrowRight' })
+            expect(wrapper.findAll('.set-on')).toHaveLength(4)
+        })
+
+        it('follows the order of the stars, not the rtl prop', async () => {
+            expect(await press({ modelValue: 3, rtl: true }, 'ArrowRight')).toEqual([4])
+
+            const rate = shallowMount(BRate, {
+                props: { modelValue: 3 },
+                attrs: { style: 'direction: rtl' },
+                attachTo: document.body,
+            })
+            await rate.trigger('keydown', { key: 'ArrowLeft' })
+            await rate.trigger('keydown', { key: 'ArrowRight' })
+            expect(rate.emitted('update:modelValue')).toEqual([[4], [3]])
+            rate.unmount()
+        })
+
+        it('does nothing when it is disabled', async () => {
+            expect(await press({ modelValue: 3, disabled: true }, 'ArrowRight')).toEqual([])
+        })
+
+        it('is a slider with the value and its text', async () => {
+            const texts = ['Bad', 'Good']
+            await wrapper.setProps({ modelValue: 2, max: 2, texts, showText: true })
+            expect(wrapper.attributes()).toMatchObject({
+                role: 'slider',
+                tabindex: '0',
+                'aria-valuemin': '0',
+                'aria-valuemax': '2',
+                'aria-valuenow': '2',
+                'aria-valuetext': 'Good',
+            })
+            await wrapper.setProps({ showText: false, customText: 'of 2 stars' })
+            expect(wrapper.attributes('aria-valuetext')).toBe('2 of 2 stars')
+
+            await wrapper.setProps({ disabled: true })
+            expect(wrapper.attributes('aria-disabled')).toBe('true')
+            expect(wrapper.attributes()).not.toHaveProperty('tabindex')
+        })
+    })
 })

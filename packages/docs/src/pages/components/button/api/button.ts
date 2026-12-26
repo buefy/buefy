@@ -139,10 +139,10 @@ export default [
                 parameters: '<code>event: $event</code>',
             },
             {
-                name: '<code>[any].native</code>',
+                name: 'Any native event',
                 description:
-                    'Listen to any event using this syntax, e.g <code>mousedown.native</code>',
-                parameters: '<code>event: $event</code>',
+                    'Listeners such as <code>@mousedown</code> are added to the root element',
+                parameters: '<code>event: Event</code>',
             },
         ],
     },

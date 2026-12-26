@@ -27,9 +27,8 @@
         <Example :component="ExSelection" :code="ExSelectionCode" title="Selection">
             <p>
                 You can show a <strong>single selected</strong> row by passing the corresponding
-                object to the <code>selected</code> prop. Additionally, adding the
-                <code>.sync</code> modifier will make it two-way binding — selected object will
-                mutate if user clicks on row.
+                object to the <code>selected</code> prop. Use <code>v-model:selected</code> to make
+                it two-way binding — selected object will mutate if user clicks on row.
             </p>
             <p>
                 Use <code>focusable</code> prop make table to be focused and navigable with a
@@ -44,9 +43,9 @@
             </p>
             <p>
                 To show which rows are <strong>checked</strong>, you have to pass the corresponding
-                object array to the <code>checked-rows</code> prop. Adding the
-                <code>.sync</code> modifier will make it two-way binding — checked object array will
-                mutate if user clicks on checkboxes.
+                object array to the <code>checked-rows</code> prop. Use
+                <code>v-model:checked-rows</code> to make it two-way binding — checked object array
+                will mutate if user clicks on checkboxes.
             </p>
             <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable
@@ -76,11 +75,18 @@
             </p>
             <p>
                 You can also use the <code>default-sort</code> prop to determine the default sort
-                column and order. The column must be <code>sortable</code> to work.
+                column and order. The column must be <code>sortable</code> to work. It also applies
+                with <code>sort-multiple</code>, unless <code>sort-multiple-data</code> is set.
             </p>
             <p>
                 The <code>default-sort-direction</code> prop can be set to determine the default
                 sort column direction on the first click.
+            </p>
+            <p>
+                Sortable headers also work with the keyboard: move to one with <kbd>Tab</kbd>, and
+                press <kbd>Enter</kbd> or <kbd>Space</kbd>. Screen readers announce the order. To
+                take a header out of the tab order, return <code>{ tabindex: -1 }</code> from its
+                <code>th-attrs</code>.
             </p>
             <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable
@@ -123,6 +129,7 @@
                 <code>toggleDetails</code> method by ref or by default slot and
                 <code>:show-detail-icon="false"</code> if you want to hide chevron icon.
             </p>
+            <p>The chevron icon also works with <kbd>Enter</kbd> and <kbd>Space</kbd>.</p>
         </Example>
 
         <Example
@@ -231,6 +238,23 @@
             </b-message>
         </Example>
 
+        <Example :component="ExTypedRows" :code="ExTypedRowsCode" title="Typed rows">
+            <p>
+                In TypeScript, the <code>row</code> of a slot or an event has the type
+                <code>any</code>, so a misspelled field isn't an error. Vue can't pass the type of
+                <code>data</code> on to the columns.
+            </p>
+            <p>
+                Give <code>row</code> a type where you use it, and <code>vue-tsc</code> and your
+                editor find such mistakes. The <code>detail</code> slot works the same way. This
+                needs <code>lang="ts"</code> on the <code>&lt;script&gt;</code> of your component.
+            </p>
+            <p>
+                TypeScript doesn't compare this type with <code>data</code>, or check the name in
+                <code>field</code>. Use the same type for your data, as in this example.
+            </p>
+        </Example>
+
         <ApiView :data="api" />
         <VariablesView :data="variables" />
     </div>
@@ -300,6 +324,9 @@ import ExAsyncDataCode from './examples/ExAsyncData.vue?raw'
 import ExDraggableRows from './examples/ExDraggableRows.vue'
 import ExDraggableRowsCode from './examples/ExDraggableRows.vue?raw'
 
+import ExTypedRows from './examples/ExTypedRows.vue'
+import ExTypedRowsCode from './examples/ExTypedRows.vue?raw'
+
 export default defineComponent({
     components: {
         ApiView,
@@ -329,6 +356,7 @@ export default defineComponent({
                 ExFooter,
                 ExAsyncData,
                 ExDraggableRows,
+                ExTypedRows,
             }),
             ExSimpleCode,
             ExSandboxCode,
@@ -347,6 +375,7 @@ export default defineComponent({
             ExFooterCode,
             ExAsyncDataCode,
             ExDraggableRowsCode,
+            ExTypedRowsCode,
         }
     },
 })

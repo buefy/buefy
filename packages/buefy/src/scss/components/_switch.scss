@@ -5,6 +5,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/form/shared";
 @use "bulma/sass/utilities/controls" as controls;
+@use "../utils/functions" as fn;
 
 $switch-width-number: 2.75 !default;
 $switch-width: calc(#{cv.getVar("switch-width-number")} * 1em) !default;
@@ -134,10 +135,10 @@ $input-border-l-delta: 0% !default;
         &:active {
             outline: none;
             + .check {
-                box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+                box-shadow: 0 0 0.5em fn.fade("switch-background-color", 0.8);
             }
             &:checked + .check {
-                box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+                box-shadow: 0 0 0.5em fn.fade("switch-active-background-color", 0.8);
             }
         }
     }
@@ -157,10 +158,10 @@ $input-border-l-delta: 0% !default;
 
     &:hover {
         input[type="checkbox"] + .check {
-            box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+            background: fn.fade("switch-background-color", 0.9);
         }
         input[type="checkbox"]:checked + .check {
-            box-shadow: 0 0 0.5em cv.getRgbaVar("switch-background-color", 0.8);
+            background: fn.fade("switch-active-background-color", 0.9);
         }
     }
     &.is-rounded {
@@ -196,7 +197,7 @@ $input-border-l-delta: 0% !default;
         &:hover {
             input[type="checkbox"] + .check {
                 background: transparent;
-                border-color: rgba(cv.getVar("grey-light"), 0.9);
+                border-color: fn.fade("grey-light", 0.9);
             }
             input[type="checkbox"]:checked + .check {
                 background: transparent;

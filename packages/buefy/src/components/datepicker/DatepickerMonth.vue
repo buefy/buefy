@@ -41,8 +41,24 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { findFocusableDate } from '../../utils/dateFocus'
 import { isDefined } from '../../utils/helpers'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
+
+const addMonths = (date: Date, months: number) => {
+    const result = new Date(date.getTime())
+    result.setMonth(date.getMonth() + months)
+    return result
+}
+
+/*
+ * Always a new array, because the one of `v-model` belongs to the parent. It
+ * can also be a single date.
+ */
+const toArray = (value: Date | Date[] | null | undefined): Date[] => {
+    if (Array.isArray(value)) return [...value]
+    return value ? [value] : []
+}
 
 export default defineComponent({
     name: 'BDatepickerMonth',
@@ -77,8 +93,7 @@ export default defineComponent({
             selectedBeginDate: undefined as Date | undefined,
             selectedEndDate: undefined as Date | undefined,
             hoveredEndDate: undefined as Date | undefined,
-            multipleSelectedDates:
-                this.multiple && this.modelValue ? (this.modelValue as Date[]) : [],
+            multipleSelectedDates: this.multiple ? toArray(this.modelValue) : [],
         }
     },
     computed: {
@@ -145,6 +160,14 @@ export default defineComponent({
         },
     },
     watch: {
+        modelValue: {
+            handler(value) {
+                if (this.multiple) this.multipleSelectedDates = toArray(value)
+            },
+            // the parent may also change its array in place
+            deep: true,
+        },
+
         focusedMonth(month) {
             const refName = `month-${month}`
             this.$nextTick(() => {
@@ -178,23 +201,25 @@ export default defineComponent({
                         selectedDate.getMonth() !== date.getMonth(),
                 )
             } else {
-                this.multipleSelectedDates.push(date)
+                this.multipleSelectedDates = [...this.multipleSelectedDates, date]
             }
             this.$emit('update:modelValue', this.multipleSelectedDates)
         },
 
-        selectableDate(day: Date) {
+        selectableDate(day: Date, shownYear?: number) {
             const validity = []
 
             if (this.minDate) {
-                validity.push(day >= this.minDate)
+                // months start on their first day, which can be before `minDate`
+                const { minDate } = this
+                validity.push(day >= new Date(minDate.getFullYear(), minDate.getMonth()))
             }
 
             if (this.maxDate) {
                 validity.push(day <= this.maxDate)
             }
 
-            validity.push(day.getFullYear() === this.focused!.year)
+            validity.push(day.getFullYear() === (shownYear ?? this.focused!.year))
 
             if (this.selectableDates) {
                 if (typeof this.selectableDates === 'function') {
@@ -249,7 +274,7 @@ export default defineComponent({
 
             for (let i = 0; i < this.eventsInThisYear.length; i++) {
                 if (this.eventsInThisYear[i].date.getMonth() === day.getMonth()) {
-                    monthEvents.push(this.events![i])
+                    monthEvents.push(this.eventsInThisYear[i])
                 }
             }
 
@@ -438,8 +463,14 @@ export default defineComponent({
         },
 
         changeFocus(month: Date, inc: number) {
-            const nextMonth = month
-            nextMonth.setMonth(month.getMonth() + inc)
+            const nextMonth = findFocusableDate(month, inc, {
+                add: addMonths,
+                // The picker shows the year of the month that gets the focus
+                isSelectable: (date) => this.selectableDate(date, date.getFullYear()),
+                minDate: this.minDate,
+                maxDate: this.maxDate,
+            })
+            if (!nextMonth) return
             this.$emit('change-focus', nextMonth)
         },
     },

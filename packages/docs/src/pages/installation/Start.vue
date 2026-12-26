@@ -7,7 +7,9 @@
 
         <b-message type="is-warning" size="is-medium">
             For all installation methods, you need
-            <strong><a href="https://vuejs.org" target="_blank">Vue.js</a> version 3.4+</strong>.
+            <strong><a href="https://vuejs.org" target="_blank">Vue.js</a> version 3.2+</strong>. To
+            upgrade an app that uses Vue 2, see
+            <router-link to="/documentation/migration">Migrating from Vue 2</router-link>.
         </b-message>
 
         <b-tabs v-model="activeTab" type="is-boxed">
@@ -24,6 +26,39 @@
                     Installation
                 </p>
                 <CodeView code="npm install buefy" lang="bash" expanded />
+
+                <hr />
+
+                <p :id="slugifyTitle('Latest or stable')" class="title is-4">
+                    <router-link :to="`#${slugifyTitle('Latest or stable')}`">#</router-link>
+                    Latest or stable
+                </p>
+                <div class="content">
+                    <p>Buefy has two npm tags for full releases:</p>
+                    <ul>
+                        <li>
+                            <code>latest</code> is the newest release, with the newest features and
+                            fixes. <code>npm install buefy</code> uses it.
+                        </li>
+                        <li>
+                            <code>stable</code> is the newest release that has proven itself in real
+                            apps. The maintainers choose it, so it can be older than
+                            <code>latest</code>, or the same version.
+                        </li>
+                    </ul>
+                    <p>
+                        Use <code>latest</code> for most projects. Use <code>stable</code> if you
+                        prefer to wait until others have tried a release:
+                    </p>
+                </div>
+                <CodeView code="npm install buefy@stable --save-exact" lang="bash" expanded />
+                <div class="content">
+                    <p>
+                        <code>--save-exact</code> keeps you on that version. Without it,
+                        <code>npm update</code> can move you to a newer release that isn't marked as
+                        stable yet. To move to a newer stable release, run the command again.
+                    </p>
+                </div>
 
                 <hr />
 
@@ -78,6 +113,21 @@
                     To include per-component styles, see the
                     <router-link to="/documentation/sass">Customization</router-link> section.
                 </b-message>
+
+                <hr />
+
+                <p :id="slugifyTitle('TypeScript')" class="title is-4">
+                    <router-link :to="`#${slugifyTitle('TypeScript')}`">#</router-link>
+                    TypeScript
+                </p>
+                <div class="content">
+                    <p>
+                        Types are included. Each component has a type for its props and events,
+                        named after the component, such as <code>BTableProps</code> or
+                        <code>BTreeProps</code>:
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptProps)" lang="typescript" expanded />
             </b-tab-item>
 
             <!-- ── Tab 2: CDN ───────────────────────────────────────────── -->
@@ -454,6 +504,7 @@ import {
     githubPackagesInstall,
     githubPackagesNpmrc,
     githubPackagesUsage,
+    typescriptProps,
     importingBundle,
     importingCDNHtml,
     importingComponentsAsVuePlugins,
@@ -491,6 +542,7 @@ export default defineComponent({
             githubPackagesNpmrc,
             githubPackagesInstall,
             githubPackagesUsage,
+            typescriptProps,
             materialIcons,
             fontAwesome6,
             stackblitzNpmExample,

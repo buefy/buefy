@@ -132,7 +132,7 @@ export default [
             {
                 name: '<code>close</code>',
                 description:
-                    'Triggers when close/delete button is clicked or <b>delete</b> key is pressed',
+                    'Triggers when close/delete button is clicked, or <b>enter</b>, <b>space</b> or <b>delete</b> key is pressed',
                 parameters: '<code>event: Event</code>',
             },
             {

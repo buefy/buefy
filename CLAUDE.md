@@ -34,7 +34,7 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 
 - `npm run dev` (in `packages/docs/`) serves at localhost:5173 against library **source**, so you don't need to rebuild.
 - `npm run build` in docs needs the library built first. Also run `npm run build:type-check`, because some type errors only show up in the production build.
-- If you changed `packages/docs`, run `npm run lint`, `npm run type-check` and `npm run build:type-check` there too.
+- If you changed `packages/docs`, run `npm run lint`, `npm run type-check`, `npm run build:type-check` and `npm run unit` there too.
 
 ### Generated files
 
@@ -46,7 +46,8 @@ Tests and type-check run against `src/` and don't need `dist/`. Still run the bu
 - PRs target `main` and are squash-merged. Merging doesn't publish anything. Releases are cut separately by maintainers.
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md` for every PR, and check its AI Disclosure box when AI wrote any of the code. Don't file issues for behavior you haven't reproduced.
 - Contributors: don't bump versions in any `package.json` and don't edit `CHANGELOG.md`. Maintainers handle both. Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release, so don't flag those.
-- Don't change the `vue` version. It's pinned to exactly `3.4.13` as the lowest Vue version Buefy is built against. Don't use APIs that only exist in Vue 3.5+ (e.g. `useId()`, `useTemplateRef()`) in library code.
+- Don't change the `vue` version. It's pinned to exactly `3.4.13` as the lowest Vue version Buefy is built against. Apps can use Vue 3.2 or later, so don't use newer APIs (e.g. `defineModel()`, `useId()`, `useTemplateRef()`) in library code.
+- Comments follow `.github/CODE_COMMENTS.md`: explain why, not what, and use `/** … */` above declarations.
 - Formatting is Prettier's job (`prettier.config.mjs`). Don't hand-format or reformat unrelated files. `npm run lint:fix` applies it. A stale `eslint-disable` comment is a lint error.
 
 Architecture, component conventions, and testing conventions for the library live in [packages/buefy/CLAUDE.md](packages/buefy/CLAUDE.md). Docs app structure lives in [packages/docs/CLAUDE.md](packages/docs/CLAUDE.md).

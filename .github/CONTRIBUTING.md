@@ -21,11 +21,12 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - **Submit your PR against the `main` branch**
 - Merging a PR does **not** publish to npm. Maintainers cut releases separately (see [Releasing](#releasing-maintainers))
 - **DO NOT** bump package versions or edit `CHANGELOG.md`. Maintainers handle both (see [Releasing](#releasing-maintainers)). Maintainer PRs may add entries to the unreleased section at the top of `CHANGELOG.md` while preparing the next release
-- **DO NOT** change the `vue` version. It is pinned to exactly `3.4.13` on purpose, as the lowest Vue version Buefy is built against. Library code must not use APIs that only exist in Vue 3.5+ (for example `useId()` or `useTemplateRef()`)
+- **DO NOT** change the `vue` version. It is pinned to exactly `3.4.13` on purpose, as the lowest Vue version Buefy is built against. Apps can use Vue 3.2 or later, so library code must not use newer APIs (for example `defineModel()`, `useId()` or `useTemplateRef()`)
 - Include **screenshots** or animated GIFs in your pull request whenever needed (if visual changes)
 - It's OK to have multiple small commits as you work on the PR - we will let GitHub automatically squash it before merging
 - Make sure the library builds (`npm run build` in `packages/buefy`)
 - If you changed a component's docs API table (`packages/docs/src/pages/components/*/api/*.ts`) or its examples, regenerate `mcp.txt` and `mcp-examples.json` with `npm run generate:mcp` in `packages/buefy`; CI fails if they are out of date
+- If the build changes the files in `packages/buefy/etc`, commit them. They list the public types, so their diff shows what your change means for apps; CI fails if they are out of date
 - Make sure lint and the unit tests pass by running `npm test` (lint, then unit tests) in `packages/buefy`. If a snapshot change is intended, run `npm run unit:update` and review the updated `__snapshots__` files before committing
 - For bug fixes, add a regression test that fails without the fix and passes with it
 - Make sure types check by running `npm run type-check` both in the library and documentation
@@ -68,7 +69,7 @@ And here is one about the FLIP technique (which `<transition-group>` uses intern
 - Code quality is checked by [ESLint](https://eslint.org) (`eslint.config.mjs`) and formatting is handled by [Prettier](https://prettier.io) (`prettier.config.mjs`: single quotes, no semicolons, trailing commas, 100-character lines, 4-space indentation). Don't format by hand. Run `npm run lint:fix`.
 - Keep `eslint-disable` comments as narrow as possible. A disable comment that no longer suppresses anything is reported as an error, so remove it.
 - Components use `defineComponent()` with the Options API, and share behavior through the mixins in `packages/buefy/src/utils/`.
-- Add comments if method is too complex and/or whenever you judge necessary.
+- Comments explain why the code is the way it is, not what it does. See [Code comments](CODE_COMMENTS.md).
 
 ## Buefy Sass styleguide
 
@@ -257,4 +258,25 @@ To cut a release:
 4. Merge these changes into `main`.
 5. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
 
-Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed.
+The workflow picks the npm tag from the version:
+
+| Version                          | npm tag                                           |
+| -------------------------------- | ------------------------------------------------- |
+| Full release, such as `3.2.0`    | `latest`                                          |
+| Prerelease, such as `3.2.0-rc.0` | Named after the prerelease (`rc`); never `latest` |
+
+If a run fails, fix the cause and re-run it. It skips a version that is already on npm.
+
+Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC) — there is no long-lived `NPM_TOKEN` secret to manage. The `buefy` package's Trusted Publisher configuration on npmjs.com must reference this repository and the `npm_deploy.yml` workflow for publishes to succeed. It must also have **Allow npm dist-tag** turned on, or marking a release as stable fails.
+
+## Marking a release as stable
+
+`latest` is the newest release. `stable` is the newest release that has proven itself in real apps, for people who prefer to wait (`npm install buefy@stable`). Publishing never moves `stable`.
+
+To move it, run the `Publish buefy to NPM` workflow by hand and enter the version, or use the command line:
+
+```bash
+gh workflow run npm_deploy.yml --repo buefy/buefy -f stable=3.2.0
+```
+
+The same command with an older version moves `stable` back.

@@ -7,7 +7,13 @@
 - Programmatic components (dialog, loading, modal, notification, snackbar, toast, and config) expose both `XProgrammatic` and a `useX()` composable from their `index.ts`. They're registered through `registerComponentProgrammatic` in `src/utils/plugins.ts`. Look at an existing one before you add one.
 - Components read their defaults from the global config (e.g. `config.defaultXxx`). A new configurable default needs a new field in `BuefyConfig`.
 - Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
+- `etc/buefy.api.md` lists every public type, except `$buefy`, which is in `etc/vue-augmentation.d.ts`. `npm run build` updates both, and CI fails if they are out of date. Commit them with your change, and read the diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit them by hand.
 - `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
+- `npm run test:package` (after `npm run build`) packs the library, installs it in a copy of `test-package/` outside the workspace, and uses it with Vite, webpack, Node, Sass and TypeScript. Run it after changing entry points, `package.json` or the build. A `todo` test shows a known bug and doesn't fail; remove the `todo` with the fix.
+- `npm run test:browser` runs `test-browser/` in the installed Chrome. Set `BROWSER_PATH` to use another Chromium. Add a test there for what jsdom can't check: layout, focus, scrolling, and real key presses and clicks. Everything else belongs in the unit tests, which are faster.
+- `test-browser/axe.spec.ts` checks every exported component for accessibility problems. It lists the known ones. Remove one from the list with its fix, and don't add new ones.
+- `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template for each new component to `test-browser/templates.ts`. Don't use `window`, `document`, counters or random values while rendering.
+- `test-browser/hydration.spec.ts` lets the browser take over that HTML. It fails when the browser would render something else, also for `aria-*`, `role` and `data-*` attributes, which Vue does not compare.
 
 ## Component structure
 
@@ -30,7 +36,7 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 - Use `defineComponent()` with Options API (not Composition API).
 - Import shared behavior from mixins in `src/utils/` (e.g., `CheckRadioMixin`, `FormElementMixin`).
 - Export with the `B` prefix: `export { Button as BButton }`.
-- Only use Vue APIs available in `3.4.13` (the pinned minimum). No `useId()`, `useTemplateRef()` or other 3.5+ APIs.
+- Only use Vue APIs available in Vue 3.2, the oldest version that apps can use. No `defineModel()` (3.4), `useId()` or `useTemplateRef()` (3.5).
 - When matching objects users pass in (rows, options, selections), compare with `toRaw()` on both sides, not `===` or `indexOf`. Props can arrive as raw objects while copies in component state are reactive proxies (see `BTable` `isRowSelected` / `pressedArrow`).
 - A component that relies on `@event` listeners falling through `$attrs` needs `compatConfig: { INSTANCE_LISTENERS: false }`, or `@vue/compat` strips them. Don't declare a native event in `emits` unless the component emits it: declaring it stops the fallthrough.
 - Components that wrap a native input use `CompatFallthroughMixin`: `rootAttrs` (`class`, `style`, `id`) go on the root and `fallthroughAttrs` on the input. `compatFallthrough: false` sends everything to the input.

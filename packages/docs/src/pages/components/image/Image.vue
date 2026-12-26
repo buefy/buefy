@@ -22,7 +22,9 @@
             <p>
                 You can use a placeholder image that will be loaded at start and will be displayed
                 until the <code>src</code> gets loaded. You can reload the page to see what is
-                happening.
+                happening. It is displayed again while a new <code>src</code> loads. The content of
+                a <code>placeholder</code> slot takes up space of its own, so position it over the
+                image, as in the third example, to keep the page from moving.
             </p>
             <p>
                 In the first example, you will see a blurred Buefy logo appear upon

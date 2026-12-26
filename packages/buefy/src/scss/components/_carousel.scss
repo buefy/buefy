@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/functions" as fn;
 
 $carousel-min-height: 120px !default;
 
@@ -9,12 +10,12 @@ $carousel-arrow-color: cv.getVar("primary") !default;
 $carousel-arrow-icon-spaced: 1.5rem !default;
 $carousel-arrow-top: 50% !default;
 
-$carousel-indicator-background: rgba(cv.getVar("scheme-invert"), 0.5) !default;
+$carousel-indicator-background: fn.fade("scheme-invert", 0.5) !default;
 $carousel-indicator-border: cv.getVar("scheme-main") !default;
 $carousel-indicator-color: cv.getVar("primary") !default;
 $carousel-indicator-spaced: 0.5rem !default;
 
-$carousel-overlay-background: rgba(cv.getVar("scheme-invert"), 0.86) !default;
+$carousel-overlay-background: fn.fade("scheme-invert", 0.86) !default;
 $carousel-overlay-z: 40 !default;
 
 .#{iv.$class-prefix}carousel {
@@ -154,6 +155,11 @@ $carousel-overlay-z: 40 !default;
     &.has-shadow {
         box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.25);
     }
+    // Leave sideways drags to the component. Otherwise browsers treat them as a page
+    // pan and hold back most touchmove events, so the slides lag or don't move.
+    &.has-drag {
+        touch-action: pan-y pinch-zoom;
+    }
     &:hover .carousel-arrow.is-hovered {
         @include mixins.tablet {
             opacity: 1;
@@ -198,6 +204,10 @@ $carousel-overlay-z: 40 !default;
     &.is-hovered {
         opacity: 0;
     }
+    // shows arrows that are reached with the keyboard
+    &.is-hovered:has(.icon:focus-visible) {
+        opacity: 1;
+    }
     .icon {
         background: cv.getVar("carousel-arrow-background");
         color: cv.getVar("carousel-arrow-color");
@@ -208,6 +218,11 @@ $carousel-overlay-z: 40 !default;
         &:hover {
             border: 1px solid cv.getVar("carousel-arrow-color");
             opacity: 1;
+        }
+        &:focus-visible {
+            outline: cv.getVar("focus-width") cv.getVar("focus-style")
+                cv.getVar("carousel-arrow-color");
+            outline-offset: cv.getVar("focus-offset");
         }
         &.has-icons-left,
         &.has-icons-right {

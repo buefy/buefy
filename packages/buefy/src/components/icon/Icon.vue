@@ -26,7 +26,11 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import config, { type SvgIconAlias, type ComponentIconAlias } from '../../utils/config'
+import config, {
+    type SvgIconAlias,
+    type ComponentIconAlias,
+    type CssIconAlias,
+} from '../../utils/config'
 import getIcons, { type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 
@@ -66,6 +70,12 @@ export default defineComponent({
         resolvedAliasComponent(): ComponentIconAlias {
             return this.resolvedAlias as ComponentIconAlias
         },
+        /*
+         * An alias for an icon of a pack: it is rendered like `icon` and `pack`.
+         */
+        cssAlias(): CssIconAlias | null {
+            return this.resolvedAlias?.type === 'css' ? this.resolvedAlias : null
+        },
         iconConfig() {
             const allIcons = getIcons()
             return allIcons[this.newPack]
@@ -82,10 +92,11 @@ export default defineComponent({
          * internal icons are always MDI.
          */
         newIcon() {
+            if (this.cssAlias) return `${this.iconPrefix}${this.cssAlias.icon}`
             return `${this.iconPrefix}${this.getEquivalentIconOf(this.icon ?? '')}`
         },
         newPack() {
-            return this.pack || config.defaultIconPack
+            return this.cssAlias?.pack || this.pack || config.defaultIconPack
         },
         newType() {
             if (!this.type) return

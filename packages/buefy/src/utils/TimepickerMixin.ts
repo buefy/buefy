@@ -5,6 +5,8 @@ import CompatFallthroughMixin from './CompatFallthroughMixin'
 import FormElementMixin from './FormElementMixin'
 import { BDropdown } from '../components/dropdown'
 import { BInput } from '../components/input'
+import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayPeriod'
+import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import config from './config'
 
@@ -37,6 +39,36 @@ const defaultTimeFormatter: TimeFormatter = (date, vm) => {
     return vm.dtf.format(date)
 }
 
+/*
+ * Pattern for `matchWithGroups` that reads a text in the format of the parts.
+ */
+function timePattern(parts: Intl.DateTimeFormatPart[]): string {
+    return parts
+        .map((part) => {
+            if (part.type === 'literal') {
+                // a dot stands for any separator, but not for a digit of "1030"
+                return literalToPattern(part.value).replace(/\./g, '\\D')
+            } else if (part.type === 'dayPeriod') {
+                // read by findDayPeriod
+                return '[^\\d:]*'
+            }
+            return `((?!=<${part.type}>)\\d+)`
+        })
+        .join('')
+}
+
+/*
+ * Leaves out the seconds with the text before them, and a unit at the end.
+ */
+function withoutSeconds(parts: Intl.DateTimeFormatPart[]): Intl.DateTimeFormatPart[] {
+    const index = parts.findIndex((part) => part.type === 'second')
+    return parts.filter(
+        (part, i) =>
+            i !== index &&
+            !(part.type === 'literal' && (i === index - 1 || i === parts.length - 1)),
+    )
+}
+
 const defaultTimeParser: TimeParser = (timeString, vm) => {
     if (timeString) {
         let d: Date
@@ -46,23 +78,28 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             d = vm.timeCreator()
             d.setMilliseconds(0)
         }
+        let dayPeriod: DayPeriod | null = null
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
-            const formatRegex = vm.dtf
-                .formatToParts(d)
-                .map((part) => {
-                    if (part.type === 'literal') {
-                        return part.value.replace(/ /g, '\\s?')
-                    } else if (part.type === 'dayPeriod') {
-                        return `((?!=<${part.type}>)(${vm.amString}|${vm.pmString}|${AM}|${PM}|${AM.toLowerCase()}|${PM.toLowerCase()})?)`
-                    }
-                    return `((?!=<${part.type}>)\\d+)`
-                })
-                .join('')
-            const timeGroups: Record<string, string | number | null> = matchWithGroups(
-                formatRegex,
+            const parts = vm.dtf.formatToParts(d)
+            if (parts.some((part) => part.type === 'dayPeriod')) {
+                dayPeriod = findDayPeriod(timeString, vm.amString, vm.pmString)
+            } else {
+                const typed = takeDayPeriod(timeString, vm.dtf.resolvedOptions().locale)
+                dayPeriod = typed.dayPeriod
+                timeString = typed.rest
+            }
+            let timeGroups: Record<string, string | number | null> = matchWithGroups(
+                timePattern(parts),
                 timeString,
             )
+            if (vm.enableSeconds && timeGroups.hour === null) {
+                // the whole text has to be a time, so that "10:30:" isn't one
+                timeGroups = matchWithGroups(
+                    `^\\s*${timePattern(withoutSeconds(parts))}\\s*$`,
+                    timeString,
+                )
+            }
 
             // We do a simple validation for the group.
             // If it is not valid, it will fallback to Date.parse below
@@ -70,23 +107,15 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             timeGroups.minute = timeGroups.minute ? parseInt(timeGroups.minute + '', 10) : null
             timeGroups.second = timeGroups.second ? parseInt(timeGroups.second + '', 10) : null
             if (
-                timeGroups.hour &&
-                timeGroups.hour >= 0 &&
+                timeGroups.hour !== null &&
+                // the 12 hour clock has no hour 0
+                timeGroups.hour >= (vm.hourFormat === HOUR_FORMAT_12 ? 1 : 0) &&
                 timeGroups.hour < 24 &&
-                timeGroups.minute &&
+                timeGroups.minute !== null &&
                 timeGroups.minute >= 0 &&
-                timeGroups.minute < 59
+                timeGroups.minute <= 59
             ) {
-                const dayPeriod = timeGroups.dayPeriod
-                if (
-                    dayPeriod &&
-                    ((dayPeriod as string).toLowerCase() === vm.pmString.toLowerCase() ||
-                        (dayPeriod as string).toLowerCase() === PM.toLowerCase()) &&
-                    timeGroups.hour < 12
-                ) {
-                    timeGroups.hour += 12
-                }
-                d.setHours(timeGroups.hour)
+                d.setHours(toHour24(timeGroups.hour, dayPeriod))
                 d.setMinutes(timeGroups.minute)
                 d.setSeconds(timeGroups.second || 0)
                 return d
@@ -96,9 +125,8 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         // Fallback if formatToParts is not supported or if we were not able to parse a valid date
         let am = false
         if (vm.hourFormat === HOUR_FORMAT_12) {
-            const dateString12 = timeString.split(' ')
-            timeString = dateString12[0]
-            am = dateString12[1] === vm.amString || dateString12[1] === AM
+            am = findDayPeriod(timeString, vm.amString, vm.pmString) === 'AM'
+            timeString = timeString.split(/\s+/)[0]
         }
         const time = timeString.split(':')
         let hours = parseInt(time[0], 10)
@@ -123,11 +151,21 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
             } else if (!am && hours !== 12) {
                 hours += 12
             }
+        } else {
+            hours = toHour24(hours, dayPeriod)
         }
         d.setHours(hours)
         return new Date(d.getTime())
     }
     return null
+}
+
+/*
+ * BDatetimepicker sets the time to midnight when only a date is picked, so this
+ * counts as a time that isn't chosen yet.
+ */
+function isMidnight(time: Date | null | undefined): boolean {
+    return !!time && !time.getHours() && !time.getMinutes() && !time.getSeconds()
 }
 
 export default defineComponent({
@@ -474,10 +512,17 @@ export default defineComponent({
         },
 
         onHoursChange(value: number | string) {
-            if (!this.minutesSelected && typeof this.defaultMinutes !== 'undefined') {
+            const useDefaults = isMidnight(this.computedValue)
+            if (
+                (useDefaults || this.minutesSelected === null) &&
+                typeof this.defaultMinutes !== 'undefined'
+            ) {
                 this.minutesSelected = this.defaultMinutes
             }
-            if (!this.secondsSelected && typeof this.defaultSeconds !== 'undefined') {
+            if (
+                (useDefaults || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(
@@ -489,7 +534,10 @@ export default defineComponent({
         },
 
         onMinutesChange(value: number | string) {
-            if (!this.secondsSelected && this.defaultSeconds) {
+            if (
+                (isMidnight(this.computedValue) || this.secondsSelected === null) &&
+                typeof this.defaultSeconds !== 'undefined'
+            ) {
                 this.secondsSelected = this.defaultSeconds
             }
             this.updateDateSelected(

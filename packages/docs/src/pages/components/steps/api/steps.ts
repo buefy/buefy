@@ -151,7 +151,8 @@ export default [
         events: [
             {
                 name: '<code>update:modelValue</code>',
-                description: 'Triggers when active step is changed',
+                description:
+                    'Triggers when active step is changed. The value is the index of the step if it has no <code>value</code>, or if the binding value is a number',
                 parameters: '<code>value: String|Number</code>',
             },
         ],
@@ -243,7 +244,7 @@ export default [
             {
                 name: '<code>order</code>',
                 description:
-                    'The order of the step. <code>Steps</code> sorts the steps in ascending order of this value. By default, the order is determined according to when steps are mounted in sequence. You have to give an explicit value if you want to keep the ordering when the number of steps in <code>Steps</code> may vary.',
+                    'The order of the step. <code>Steps</code> sorts the steps in ascending order of this value. By default, the steps keep the order they have in <code>Steps</code>, also when you add, remove or move them. Set it to show them in a different order.',
                 type: 'Number',
                 values: '-',
                 default: '-',

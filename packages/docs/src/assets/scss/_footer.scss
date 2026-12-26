@@ -79,17 +79,16 @@
 
     .footer-compat {
         line-height: 1.8;
-        opacity: 0.85;
     }
 
     // Nav columns
     nav {
-        h5.footer-heading {
+        .footer-heading {
             font-size: 0.7rem;
             font-weight: cv.getVar("weight-bold");
             text-transform: uppercase;
             letter-spacing: 0.08em;
-            opacity: 0.6;
+            color: var(--color-text-muted);
             margin-bottom: 0.75rem;
         }
 
@@ -104,17 +103,20 @@
         }
     }
 
+    .footer-text-link {
+        color: var(--color-text);
+        text-decoration: underline;
+    }
+
     // Link style (nav links and general footer links)
     .footer-link,
     nav a {
         font-size: 0.875rem;
         font-weight: 500;
         text-decoration: none;
-        opacity: 0.85;
-        transition: opacity 0.15s ease;
+        color: var(--color-text);
 
         &:hover {
-            opacity: 1;
             text-decoration: underline;
         }
 
@@ -122,7 +124,6 @@
             outline: 2px solid var(--buefy-brand);
             outline-offset: 2px;
             border-radius: 2px;
-            opacity: 1;
         }
     }
 }

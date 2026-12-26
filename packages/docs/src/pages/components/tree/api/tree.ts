@@ -82,7 +82,7 @@ export default [
             {
                 name: '<code>filter</code>',
                 description:
-                    'Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible.',
+                    "Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible. Doesn't expand nodes.",
                 type: 'String | Function',
                 values: '<code>string</code> or <code>(node: TreeNodeData) => boolean</code>',
                 default: '—',

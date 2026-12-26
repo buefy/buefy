@@ -1,12 +1,12 @@
 <p align="center">
     <a href="https://buefy.org">
-        <img src="https://raw.githubusercontent.com/buefy/buefy/master/static/img/buefy-banner.png" />
+        <img src="https://raw.githubusercontent.com/buefy/buefy/main/packages/docs/public/static/img/buefy-banner.png" />
     </a>
     <a href="https://github.com/buefy/buefy/releases"><img src="https://img.shields.io/github/v/release/buefy/buefy?logo=buefy&color=7957d5&labelColor=lightgrey" /></a>
     <a href="https://www.npmjs.com/package/buefy"><img src="https://img.shields.io/npm/v/buefy.svg?logo=npm" /></a>
     <a href="https://www.npmjs.com/package/buefy"><img src="https://img.shields.io/npm/dt/buefy.svg" /></a>
-    <a href="https://circleci.com/gh/buefy/buefy"><img src="https://img.shields.io/circleci/project/github/buefy/buefy.svg?style=flat-square" /></a>
-    <a href="https://codecov.io/gh/buefy/buefy"><img src="https://img.shields.io/codecov/c/github/buefy/buefy.svg?style=flat-square" /></a>
+    <a href="https://github.com/buefy/buefy/actions/workflows/verify.yml?query=branch%3Amain"><img src="https://github.com/buefy/buefy/actions/workflows/verify.yml/badge.svg?branch=main" alt="CI" /></a>
+    <a href="https://codecov.io/gh/buefy/buefy"><img src="https://codecov.io/gh/buefy/buefy/branch/main/graph/badge.svg" alt="Coverage" /></a>
     <a href="https://discord.buefy.org/"><img src="https://img.shields.io/badge/chat-on%20discord-7289DA.svg?logo=discord" /></a>
     <a href="https://buefy.org"><img src="https://img.shields.io/badge/code_style-buefy-7957d5.svg?style=flat-square" /></a>
 </p>
@@ -16,6 +16,7 @@
 ### Breaking changes
 
 Because not all of Vue 2 features could be reproduced with Vue 3, there are some breaking changes.
+To upgrade, follow [Migrating from Vue 2](https://buefy.org/documentation/migration).
 Please refer to [CHANGELOG.md](/CHANGELOG.md) for more details.
 The biggest breaking change is obviously, **buefy does not work with Vue 2**.
 
@@ -30,7 +31,7 @@ npm install buefy
 - Keep your current Bulma theme / variables easily
 - Supports both [Material Design Icons](https://materialdesignicons.com/) and [FontAwesome](http://fontawesome.io/)
 - Very lightweight with none internal dependencies aside from Vue & Bulma
-- About 88KB min+gzip (with Bulma included)
+- About 180KB min+gzip (with Bulma included)
 - Semantic code output
 - Follows Bulma design and some of the [Material Design UX](https://material.io/)
 - Focus on usability and performance without _over-animating_ stuff
@@ -43,13 +44,21 @@ Browse [online documentation here](https://buefy.org/).
 
 ## Quick start
 
-You need [Vue.js](https://vuejs.org/) **version 3.0+**. (Vue 2 is not supported)
+You need [Vue.js](https://vuejs.org/) **version 3.2+**. (Vue 2 is not supported)
 
 ### 1 Install via npm
 
 ```bash
 npm install buefy
 ```
+
+This installs `latest`, the newest release. If you prefer a release that has already proven itself in real apps, install `stable`:
+
+```bash
+npm install buefy@stable --save-exact
+```
+
+See [Latest or stable](https://buefy.org/documentation/start#latest-or-stable) for the difference.
 
 ### 2 Import and use Buefy
 
@@ -86,27 +95,28 @@ app.use(Input)
     href="https://cdn.jsdelivr.net/npm/@mdi/font@5.8.55/css/materialdesignicons.min.css" />
 ```
 
-If you want to customize the icons or the theme, refer to the [customization section on the documentation](https://buefy.org/documentation/customization).
+If you want to customize the icons or the theme, refer to the [customization section on the documentation](https://buefy.org/documentation/sass).
 
 ### Alternatively, you can use a CDN or even download
 
 ```html
 <!-- Buefy CSS -->
 <link rel="stylesheet" href="https://unpkg.com/buefy/dist/css/buefy.min.css" />
-
-<!-- Buefy JavaScript -->
-<script src="https://unpkg.com/buefy/dist/buefy.min.js"></script>
 ```
 
-**Currently, including `buefy` via `<script>` is not working.**
-Please see the issue [#221](https://github.com/ntohq/buefy-next/issues/221).
-
-As a temporary workaround, add the following snippet before initializing Buefy:
+The script needs Vue, and creates the global `Buefy`:
 
 ```html
+<div id="app">
+    <b-button label="Hello"></b-button>
+</div>
+
+<script src="https://unpkg.com/vue@3"></script>
+<script src="https://unpkg.com/buefy/dist/buefy.min.js"></script>
 <script>
-    // we need this tweak because Buefy is not built for browsers
-    window.process = { env: { NODE_ENV: 'production' } }
+    const app = Vue.createApp({})
+    app.use(Buefy.default)
+    app.mount('#app')
 </script>
 ```
 

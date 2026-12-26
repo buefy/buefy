@@ -15,9 +15,7 @@ exports[`BColorpicker > render correctly 1`] = `
         <div class="dropdown-content" role="dialog" aria-modal="true">
           <div class="dropdown-item" tabindex="0">
             <div>
-              <header class="colorpicker-header">
-                <!--v-if-->
-              </header>
+              <header class="colorpicker-header"></header>
               <div class="colorpicker-content">
                 <b-colorpicker-h-s-l-representation-triangle-stub size="200" thickness="20" value="#000000"></b-colorpicker-h-s-l-representation-triangle-stub>
               </div>

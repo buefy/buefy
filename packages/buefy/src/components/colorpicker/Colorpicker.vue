@@ -1,5 +1,8 @@
 <template>
-    <div class="colorpicker control" :class="[size, { 'is-expanded': expanded }]">
+    <div
+        class="colorpicker control"
+        :class="[size, { 'is-expanded': expanded }]"
+        v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -14,10 +17,15 @@
             append-to-body-copy-parent
             @active-change="onActiveChange"
             @mousedown.capture="onTriggerMousedown"
+            @click.capture="cancelOpenOnFocus"
             @focus.capture="onTriggerFocus">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
-                    <b-button :style="triggerStyle" :expanded="expanded" :disabled="disabled">
+                    <b-button
+                        v-bind="inputAttrs"
+                        :style="triggerStyle"
+                        :expanded="expanded"
+                        :disabled="disabled">
                         <span class="color-name">{{ colorFormatter(computedValue) }}</span>
                     </b-button>
                 </slot>
@@ -31,9 +39,7 @@
                 :class="{ 'dropdown-horizontal-colorpicker': horizontalColorPicker }">
                 <div>
                     <header class="colorpicker-header">
-                        <template v-if="$slots.header !== undefined && $slots.header.length">
-                            <slot name="header" />
-                        </template>
+                        <slot name="header" />
                     </header>
                     <div class="colorpicker-content">
                         <b-colorpicker-h-s-l-representation-square
@@ -86,6 +92,23 @@
                 </footer>
             </b-dropdown-item>
         </b-dropdown>
+
+        <b-input
+            v-else
+            ref="input"
+            autocomplete="off"
+            v-bind="inputAttrs"
+            type="color"
+            :model-value="computedValue.toString('hex')"
+            :size="size"
+            :rounded="rounded"
+            :loading="loading"
+            :disabled="disabled || undefined"
+            :compat-fallthrough="false"
+            :use-html5-validation="useHtml5Validation"
+            @update:model-value="updateNativeColor"
+            @focus="onFocus"
+            @blur="onBlur" />
     </div>
 </template>
 
@@ -93,6 +116,7 @@
 import { defineComponent } from 'vue'
 import type { DefineComponent, PropType } from 'vue'
 
+import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import config from '../../utils/config'
@@ -132,7 +156,8 @@ export type ColorFormatter = (color: Color, vm?: IColorpicker) => string
 export type ColorParser = (color: string | Rgb, vm?: IColorpicker) => Color
 
 const defaultColorFormatter: ColorFormatter = (color) => {
-    if (color.alpha < 1) {
+    // from 0 to 255
+    if (color.alpha < 255) {
         return color.toString('hexa')
     } else {
         return color.toString('hex')
@@ -155,7 +180,10 @@ export default defineComponent({
         BDropdown,
         BDropdownItem,
     },
-    mixins: [FormElementMixin],
+    // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
+    // event listeners out of $attrs, breaking the v-bind="inputAttrs" forwarding above.
+    compatConfig: { INSTANCE_LISTENERS: false },
+    mixins: [CompatFallthroughMixin, FormElementMixin],
     inheritAttrs: false,
     provide() {
         return {
@@ -245,9 +273,21 @@ export default defineComponent({
             color: this.parseColor(this.modelValue),
             isPointerFocus: false,
             pointerFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+            openOnFocusTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+            _elementRef: 'input',
         }
     },
     computed: {
+        // attributes for the trigger button or the native input, like in the other
+        // pickers: without `value`, and built from $attrs to follow its changes
+        inputAttrs() {
+            /* eslint-disable @typescript-eslint/no-unused-vars */
+            const { value: _, ...attrs } = this.$attrs
+            if (!this.compatFallthrough) return attrs
+            const { style: _1, class: _2, id: _3, ...rest } = attrs
+            /* eslint-enable @typescript-eslint/no-unused-vars */
+            return this.isIdForInput ? { ...rest, id: attrs.id } : rest
+        },
         computedValue: {
             set(value: string | Rgb) {
                 this.color = this.parseColor(value)
@@ -308,14 +348,20 @@ export default defineComponent({
             if (value && dropdown) dropdown.isActive = false
         },
         modelValue(value) {
-            this.computedValue = new Color(value)
+            this.computedValue = value
         },
     },
 
     methods: {
+        // the default trigger is a button, and the native picker on mobile an input
+        hasFallthroughInput(): boolean {
+            return !this.inline && (!!this.isMobile || !this.$slots.trigger)
+        },
         parseColor(color: string | Rgb | Color) {
             try {
-                return this.colorParser(color)
+                const parsed = this.colorParser(color)
+                // the picker changes its color, so it can't be the object of the parent
+                return Color.isColor(parsed) ? parsed.clone() : parsed
             } catch {
                 return new Color()
             }
@@ -325,6 +371,12 @@ export default defineComponent({
             value.alpha = this.computedValue.alpha
             this.computedValue = value
             this.$emit('update:modelValue', value)
+        },
+        // the native picker has no transparency, so `updateColor` keeps the current one,
+        // but a picker without a value starts with a transparent color
+        updateNativeColor(value: string | number | undefined) {
+            if (!this.modelValue) this.computedValue.alpha = 255
+            this.updateColor(Color.parse(value))
         },
         updateAlpha(alpha: number) {
             if (this.disabled) return
@@ -378,12 +430,21 @@ export default defineComponent({
         },
 
         /*
-         * Open the picker when the trigger gets focus with `open-on-focus`
+         * Open the picker when the trigger gets focus with `open-on-focus`. A click on
+         * the label focuses the trigger and then clicks it, so this waits for that
+         * click: it opens the picker by itself, and would close an open one.
          */
         onTriggerFocus(event: Event) {
             if (!this.openOnFocus || this.disabled || this.isPointerFocus) return
             if (!this.isTriggerEvent(event)) return
-            this.togglePicker(true)
+            this.cancelOpenOnFocus()
+            this.openOnFocusTimer = setTimeout(() => {
+                if (!this.disabled) this.togglePicker(true)
+            })
+        },
+
+        cancelOpenOnFocus() {
+            clearTimeout(this.openOnFocusTimer)
         },
 
         /*
@@ -401,6 +462,7 @@ export default defineComponent({
     },
     beforeUnmount() {
         clearTimeout(this.pointerFocusTimer)
+        this.cancelOpenOnFocus()
     },
 })
 </script>

@@ -413,3 +413,30 @@ describe('BInput status icon by type', () => {
         wrapper.unmount()
     })
 })
+
+// Regression for #3873: pressing a clickable icon took the focus from the input,
+// which fired `blur` and then `focus` again
+describe('BInput icon press', () => {
+    const press = (props: Record<string, unknown>, icon: string) => {
+        const wrapper = mount(BInput, { props })
+        const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        wrapper.find(icon).element.dispatchEvent(event)
+        wrapper.unmount()
+        return event
+    }
+
+    it.each([
+        ['.icon.is-left', { icon: 'magnify', iconClickable: true }],
+        ['.icon.is-right', { iconRight: 'close', iconRightClickable: true }],
+        ['.icon.is-right', { type: 'password', passwordReveal: true }],
+    ])('keeps the focus when %s is clickable: %o', (icon, props) => {
+        expect(press(props, icon).defaultPrevented).toBe(true)
+    })
+
+    it.each([
+        ['.icon.is-left', { icon: 'magnify' }],
+        ['.icon.is-right', { iconRight: 'close' }],
+    ])('leaves the press alone when %s is not clickable', (icon, props) => {
+        expect(press(props, icon).defaultPrevented).toBe(false)
+    })
+})

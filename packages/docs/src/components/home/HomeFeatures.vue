@@ -1,6 +1,7 @@
 <template>
     <section class="features-section">
         <div class="container">
+            <h2 class="is-sr-only">Features</h2>
             <div class="features-grid">
                 <div v-for="feature in features" :key="feature.title" class="feature-card features">
                     <div class="card-icon">

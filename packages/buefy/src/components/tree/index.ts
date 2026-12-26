@@ -11,3 +11,9 @@ const Plugin = {
 export default Plugin
 
 export { Tree as BTree }
+
+export type {
+    SelectionMode as TreeSelectionMode,
+    TreeFieldMapping,
+    TreeNodeData,
+} from '../../utils/TreeHelpers'

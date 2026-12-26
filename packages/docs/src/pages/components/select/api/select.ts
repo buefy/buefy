@@ -148,9 +148,10 @@ export default [
                 parameters: '<code>event: $event</code>',
             },
             {
-                name: '<code>[any].native</code>',
-                description: 'Listen to any native event, e.g. <code>click.native</code>',
-                parameters: '<code>event: $event</code>',
+                name: 'Any native event',
+                description:
+                    'Listeners such as <code>@click</code> are added to the underlying &lt;select&gt; element, not to the icon',
+                parameters: '<code>event: Event</code>',
             },
         ],
         slots: [

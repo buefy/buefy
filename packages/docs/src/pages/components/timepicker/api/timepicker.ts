@@ -119,7 +119,8 @@ export default [
             },
             {
                 name: '<code>mobile-native</code>',
-                description: 'Enable native timepicker on mobile',
+                description:
+                    'Enable native timepicker on mobile. The native picker follows the settings of the device and ignores <code>hour-format</code>',
                 type: 'Boolean',
                 values: '',
                 default: '<code>true</code>',
@@ -135,7 +136,7 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the timepicker relative to the input',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {
@@ -154,14 +155,16 @@ export default [
             },
             {
                 name: '<code>default-minutes</code>',
-                description: 'Default value when hours change',
+                description:
+                    'Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '-',
                 default: '-',
             },
             {
                 name: '<code>default-seconds</code>',
-                description: 'Default value when hours or minutes change',
+                description:
+                    'Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen.',
                 type: 'Number',
                 values: '-',
                 default: '-',

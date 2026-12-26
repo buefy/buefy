@@ -1,6 +1,6 @@
 {
   "name": "buefy",
-  "version": "3.1.1",
+  "version": "3.4.0-rc.2",
   "description": "Lightweight UI components for Vue.js (v3) based on Bulma",
   "keywords": [
     "vuejs",
@@ -21,7 +21,7 @@
   "homepage": "https://buefy.org",
   "license": "MIT",
   "main": "dist/cjs/index.js",
-  "module": "dist/buefy.esm.js",
+  "module": "dist/esm/index.js",
   "unpkg": "dist/buefy.min.js",
   "typings": "dist/buefy.d.ts",
   "sideEffects": [
@@ -42,26 +42,28 @@
   "scripts": {
     "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
+    "test:browser": "vitest run --config vitest.browser.config.mts",
     "unit:update": "vitest -u --run",
     "coverage": "vitest --run --coverage --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix && prettier --write src",
+    "lint": "eslint src test-browser",
+    "lint:fix": "eslint src test-browser --fix && prettier --write src test-browser",
     "type-check": "vue-tsc --noEmit -p tsconfig.test.json --composite false",
     "build": "rimraf dist && npm run build:js && npm run build:scss && npm run build:dts",
     "build:js": "rollup -c && rollup -c --environment MINIFY",
-    "build:dts": "rimraf temp-dts && vue-tsc -b tsconfig.types.json --force && api-extractor run --local && node build/augment-dts.mjs",
+    "build:dts": "rimraf temp-dts && vue-tsc -b tsconfig.types.json --force && node build/name-component-types.mjs && api-extractor run --local && node build/augment-dts.mjs",
     "build:scss": "npm run build:scss-buefy && npm run build:scss-buefy-standalone && npm run build:scss-no-reset",
     "build:scss-buefy": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-bulma-bundle.scss dist/css/buefy.css && node ./build/banner.js < dist/css/buefy.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/buefy.css && node ./build/minify-css.mjs dist/css/buefy.css dist/css/buefy.min.css",
     "build:scss-buefy-standalone": "sass --load-path=../../node_modules --load-path=node_modules src/scss/buefy.scss dist/css/versions/buefy-standalone.css && node ./build/banner.js < dist/css/versions/buefy-standalone.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-standalone.css && node ./build/minify-css.mjs dist/css/versions/buefy-standalone.css dist/css/versions/buefy-standalone.min.css",
     "build:scss-no-reset": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-no-reset.scss dist/css/versions/buefy-no-reset.css && node ./build/banner.js < dist/css/versions/buefy-no-reset.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/versions/buefy-no-reset.css && node ./build/minify-css.mjs dist/css/versions/buefy-no-reset.css dist/css/versions/buefy-no-reset.min.css",
     "generate:mcp": "node build/generate-mcp.mjs",
-    "test:mcp": "node build/generate-mcp.mjs --check"
+    "test:mcp": "node build/generate-mcp.mjs --check",
+    "test:package": "node build/test-package.mjs"
   },
   "dependencies": {
     "bulma": "^1.0.4"
   },
   "peerDependencies": {
-    "vue": "^3.0.0"
+    "vue": "^3.2.0"
   },
   "devDependencies": {
     "@codecov/rollup-plugin": "^2.0.1",
@@ -71,11 +73,14 @@
     "@rollup/plugin-terser": "^1.0.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@types/jsdom": "^21.1.7",
+    "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
     "@vue/test-utils": "^2.6.0",
+    "axe-core": "^4.14.1",
     "clean-css": "^5.3.3",
     "esbuild": "^0.28.1",
     "jsdom": "^26.0.0",
+    "playwright": "^1.66.1",
     "rimraf": "^6.1.4",
     "rollup-plugin-esbuild": "^6.1.0",
     "vitest": "^4.1.12"

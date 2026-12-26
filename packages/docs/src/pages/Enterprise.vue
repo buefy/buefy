@@ -5,24 +5,13 @@
             community provides best-effort support via GitHub and Discord.
         </p>
 
-        <h2>What enterprise teams typically need</h2>
+        <h2>Topics teams often ask about</h2>
+        <p>You can raise topics like these with the community:</p>
         <ul>
-            <li>
-                <strong>Migration assistance</strong> — help upgrading from Vue 2 (v0.9.x) to Vue 3
-                (v1.x)
-            </li>
-            <li>
-                <strong>Custom component development</strong> — extending or theming Buefy to match
-                your design system
-            </li>
-            <li>
-                <strong>Priority bug fixes</strong> — expedited attention on issues that block your
-                release
-            </li>
-            <li>
-                <strong>Consulting &amp; code review</strong> — architectural guidance for large
-                Buefy-based applications
-            </li>
+            <li>Upgrading from Vue 2 (v0.9.x) to Vue 3 (v1 and later)</li>
+            <li>Extending or theming Buefy to match your design system</li>
+            <li>Bugs that block your release</li>
+            <li>Structuring large applications that use Buefy</li>
         </ul>
 
         <h2>How to reach us</h2>
@@ -40,17 +29,11 @@
 
         <h2>Sponsors</h2>
         <p>
-            Sustained enterprise use of Buefy is best supported by sponsoring the project.
-            Sponsorship helps fund ongoing maintenance, Vue 3 migration work, and new features.
+            If your organization relies on Buefy, sponsoring the project helps fund its maintenance.
+            Sponsors are listed on the sponsors page. Sponsorship doesn't include priority support.
         </p>
         <p>
-            <a
-                class="button is-primary"
-                href="https://opencollective.com/buefy"
-                target="_blank"
-                rel="noopener noreferrer">
-                Become a sponsor on Open Collective
-            </a>
+            <router-link class="button is-primary" to="/sponsors">See how to sponsor</router-link>
         </p>
     </div>
 </template>

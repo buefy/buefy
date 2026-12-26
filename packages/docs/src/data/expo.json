@@ -6,34 +6,16 @@
         "url": "https://home.robusta.dev/ui"
     },
     {
-        "title": "Discord Server Templates",
-        "date": "2020-10-28",
-        "img": "discordtemplates.png",
-        "url": "https://discordtemplates.com/"
-    },
-    {
         "title": "KodaDot",
         "date": "2020-08-04",
         "img": "kodadot.png",
         "url": "https://kodadot.js.org/"
     },
     {
-        "title": "Pentos",
-        "date": "2020-08-04",
-        "img": "pentos.png",
-        "url": "https://pentos.co/"
-    },
-    {
         "title": "ScreenToGif",
         "date": "2020-08-04",
         "img": "screentogif.png",
         "url": "https://www.screentogif.com/"
-    },
-    {
-        "title": "Hey Porter",
-        "date": "2020-05-25",
-        "img": "heyporter.png",
-        "url": "https://heyporter.app/"
     },
     {
         "title": "Leasy",
@@ -49,12 +31,6 @@
         "date": "2020-04-13",
         "img": "taskflex.png",
         "url": "https://www.taskflex.dk/"
-    },
-    {
-        "title": "Hackdoor",
-        "date": "2020-03-04",
-        "img": "hackdoor.png",
-        "url": "https://www.hackdoor.io/"
     },
     {
         "title": "Kennzeichen",
@@ -109,12 +85,6 @@
         "date": "2019-09-04",
         "img": "kulap.png",
         "url": "https://www.kulap.io"
-    },
-    {
-        "title": "Gravium Wallet",
-        "date": "2019-09-03",
-        "img": "gravium.png",
-        "url": "https://gravium.io/wallet-2-0"
     },
     {
         "title": "JustBoil.me",

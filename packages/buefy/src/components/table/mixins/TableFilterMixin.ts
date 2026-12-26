@@ -85,7 +85,11 @@ export default defineComponent({
                         host.sortMultipleDataLocal.length > 0
                     ) {
                         host.doSortMultiColumn()
-                    } else if (Object.keys(host.currentSortColumn).length > 0) {
+                    } else if (
+                        // neither is set when no column is sorted
+                        host.currentSortColumn.field ||
+                        host.currentSortColumn.customSort
+                    ) {
                         host.doSortSingleColumn(host.currentSortColumn)
                     }
                 }

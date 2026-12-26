@@ -10,40 +10,28 @@
  *
  * How it works
  * ------------
- * Priority order when deciding which theme to apply:
- *   1. User's stored preference  — localStorage key "theme" ("light" | "dark")
- *   2. OS / browser preference   — window.matchMedia('prefers-color-scheme')
- *   3. Default                   — no attribute set; CSS :root light tokens apply
+ * The theme that the visitor chose is stored under the localStorage key "theme".
+ * It is applied by setting `data-theme` on <html> (e.g. <html data-theme="dark">),
+ * which both Bulma and src/assets/scss/_tokens.scss use. Without a stored theme the
+ * attribute stays unset, and the CSS follows the operating system.
  *
- * The theme is communicated to CSS by setting a `data-theme` attribute on
- * <html> (e.g. <html data-theme="dark">). The CSS custom properties in
- * src/assets/scss/_tokens.scss use the [data-theme="dark"] selector.
- *
- * The full interactive theme management (toggle button, localStorage writes,
- * reactive Vue state) lives in src/composables/useTheme.ts. This script is
- * intentionally kept dependency-free and minimal — its only job is to set
+ * After that, the BThemeSwitcher in src/components/ThemeSwitcher.vue takes over. This
+ * script is intentionally kept dependency-free and minimal — its only job is to set
  * the attribute as early as possible.
  *
  * Maintenance notes
  * -----------------
- * - localStorage key:  "theme"  (must match useTheme.ts)
+ * - localStorage key:  "theme"  (the default of BThemeSwitcher)
  * - Attribute name:    "data-theme"  (must match _tokens.scss selectors)
- * - Valid values:      "light" | "dark"
+ * - Valid values:      must match siteThemes in useTheme.ts, except "system"
  */
 (function () {
-    var stored = localStorage.getItem('theme');
-
-    // Fall back to OS/browser color-scheme preference when no stored choice exists
-    if (!stored) {
-        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (prefersDark) {
-            stored = 'dark';
+    try {
+        var stored = localStorage.getItem('theme');
+        if (['light', 'dark', 'ocean', 'night'].indexOf(stored) >= 0) {
+            document.documentElement.setAttribute('data-theme', stored);
         }
+    } catch (e) {
+        // The browser blocks site data: follow the operating system
     }
-
-    // Apply the attribute immediately so CSS sees the right theme at first paint
-    if (stored === 'dark' || stored === 'light') {
-        document.documentElement.setAttribute('data-theme', stored);
-    }
-    // If stored is null/unknown we leave the attribute unset — CSS defaults to light
 }());

@@ -27,7 +27,8 @@ export default [
                 description: 'Function to format color to a string for display in the button',
                 type: 'Function',
                 values: '—',
-                default: "<code>(color) => color.toString('hex')</code>",
+                default:
+                    "<code>(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')</code>",
             },
             {
                 name: '<code>color-parser</code>',
@@ -54,7 +55,7 @@ export default [
                 name: '<code>position</code>',
                 description: 'Optional, position of the colorpicker relative to the button',
                 type: 'String',
-                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>',
+                values: '<code>is-top-right</code>, <code>is-top-left</code>, <code>is-bottom-left</code>, <code>is-auto-right</code>, <code>is-auto-left</code>',
                 default: 'Bottom right',
             },
             {
@@ -96,7 +97,8 @@ export default [
             },
             {
                 name: '<code>mobile-native</code>',
-                description: 'Use native mobile color picker',
+                description:
+                    'Use native mobile color picker. It cannot change the transparency, which stays as it is.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -191,6 +193,15 @@ export default [
                 type: 'Boolean',
                 values: '—',
                 default: 'From config',
+            },
+            {
+                name: '<code>compat-fallthrough</code>',
+                description:
+                    'Whether <code>class</code>, <code>style</code>, and <code>id</code> attributes are applied to the root &lt;div&gt; element or to the trigger button, or the native &lt;input&gt; element on mobile. If <code>true</code>, they are applied to the root &lt;div&gt; element. An <code>id</code> that the <code>label-for</code> of the parent &lt;b-field&gt; points at goes to the button or the native element instead when one is rendered, so the label is associated with it.',
+                type: 'Boolean',
+                values: '-',
+                default:
+                    '<code>true</code>. Can be changed via <code>defaultCompatFallthrough</code> config option.',
             },
             {
                 name: 'Any native attribute',

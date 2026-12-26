@@ -1,22 +1,70 @@
 <template>
-    <div id="carbon-cover" class="carbon-ad-container" ref="adContainer" />
+    <section v-if="consent !== 'denied'" class="sidebar-ads" aria-label="Advertising">
+        <div v-if="consent === 'granted'" ref="adContainer" class="carbon-ad-container" />
+        <div v-else class="ad-consent">
+            <p>
+                Allow ads here? Carbon Ads and its advertisers may set cookies.
+                <router-link to="/privacy#ad-choices">Learn more</router-link>
+            </p>
+            <div class="ad-consent-actions">
+                <button type="button" class="button is-small" @click="setConsent('granted')">
+                    Allow ads
+                </button>
+                <button type="button" class="button is-small" @click="setConsent('denied')">
+                    No ads
+                </button>
+            </div>
+        </div>
+    </section>
 </template>
 
-<script>
-export default {
-    name: 'CarbonAd',
-    mounted() {
+<script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
+import { useAdConsent } from '@/composables/useAdConsent'
+
+const { consent, setConsent } = useAdConsent()
+const adContainer = ref<HTMLElement | null>(null)
+
+// The ad script must never be requested before the visitor allows it.
+watch(
+    consent,
+    async (value) => {
+        if (value !== 'granted') return
+        await nextTick()
+        if (!adContainer.value) return
         const script = document.createElement('script')
         script.async = true
-        script.type = 'text/javascript'
-        script.src = '//cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
+        script.src = 'https://cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
         script.id = '_carbonads_js'
-        this.$refs.adContainer.appendChild(script)
+        adContainer.value.appendChild(script)
     },
-}
+    { immediate: true, flush: 'post' },
+)
 </script>
 
 <style lang="scss">
+.ad-consent {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+
+    a {
+        color: var(--color-link-text);
+        text-decoration: underline;
+    }
+}
+
+.ad-consent-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+
+    .button {
+        flex: 1;
+    }
+}
+
 #carbonads * {
     margin: initial;
     padding: initial;

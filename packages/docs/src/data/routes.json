@@ -1,7 +1,7 @@
 {
     "/": {
-        "title": "Buefy: lightweight UI components for Vue.js based on Bulma",
-        "subtitle": "Buefy is a lightweight library of responsive UI components for Vue.js based on Bulma framework and design.",
+        "title": "Buefy: lightweight UI components for Vue 3 based on Bulma",
+        "subtitle": "Buefy is a lightweight library of responsive UI components for Vue 3 based on Bulma framework and design.",
         "breadTitle": "Home",
         "path": "/"
     },
@@ -26,6 +26,24 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/start"]
     },
+    "documentation/migration": {
+        "title": "Migrating from Vue 2",
+        "subtitle": "Upgrade an app from Buefy 0.9 on Vue 2, or from buefy-next, to Buefy 3",
+        "path": "/documentation/migration",
+        "githubPath": "pages/installation/Migration.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/migration"],
+        "isNew": true
+    },
+    "documentation/change-the-look": {
+        "title": "Change the Look",
+        "subtitle": "Choose how to give Buefy your own colors, shapes and style, or use a ready-made theme",
+        "path": "/documentation/change-the-look",
+        "githubPath": "pages/installation/ChangeLook.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/change-the-look"],
+        "isNew": true
+    },
     "documentation/sass": {
         "title": "With Sass",
         "subtitle": "If you're familiar with <a href='http://sass-lang.com' target='_blank'>Sass</a> and want to <strong>customize</strong> Buefy with your own theme, follow these steps",
@@ -45,12 +63,12 @@
     },
     "documentation/theme-switching": {
         "title": "Theme Switching",
-        "subtitle": "Add light/dark mode to your app using Buefy components and a shared composable.",
+        "subtitle": "Let users choose a light, dark or custom theme with the Theme Switcher and Bulma's themes",
         "path": "/documentation/theme-switching",
         "githubPath": "pages/installation/ThemeSwitching.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/theme-switching"],
-        "isNew": true
+        "isUpdated": true
     },
     "documentation/typography": {
         "title": "Typography",
@@ -295,6 +313,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/switch"]
     },
+    "documentation/themeswitcher": {
+        "title": "Theme Switcher",
+        "subtitle": "Let users choose a light, dark or custom theme, or the one of their system",
+        "path": "/documentation/themeswitcher",
+        "githubPath": "pages/components/themeswitcher/ThemeSwitcher.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/themeswitcher"],
+        "isNew": true
+    },
     "documentation/datepicker": {
         "title": "Datepicker",
         "subtitle": "An input with a simple dropdown/modal for selecting a date, uses native datepicker for mobile",
@@ -503,13 +530,13 @@
         "menu": "extensions",
         "breadcrumb": ["/", "extensions", "extensions/veevalidate"]
     },
-    "extensions/vuebreakpointmixin": {
-        "title": "Vue Breakpoint Mixin",
-        "subtitle": "Use to watch the size of the screen based on Bulma breakpoints.",
-        "path": "/extensions/vuebreakpointmixin",
-        "githubPath": "pages/extensions/vuebreakpointmixin/VueBreakpointMixin.vue",
+    "extensions/breakpoints": {
+        "title": "Breakpoints",
+        "subtitle": "Watch the size of the screen with the breakpoints of Bulma — as a composable",
+        "path": "/extensions/breakpoints",
+        "githubPath": "pages/extensions/breakpoints/Breakpoints.vue",
         "menu": "extensions",
-        "breadcrumb": ["/", "extensions", "extensions/vuebreakpointmixin"],
+        "breadcrumb": ["/", "extensions", "extensions/breakpoints"],
         "isNew": true
     },
     "expo": {
@@ -539,7 +566,7 @@
     },
     "enterprise": {
         "title": "Enterprise",
-        "subtitle": "Enterprise support, licensing, and consulting for Buefy",
+        "subtitle": "Using Buefy in commercial projects, and how to reach the maintainers",
         "path": "/enterprise",
         "githubPath": "pages/Enterprise.vue",
         "breadcrumb": ["/", "enterprise"],
@@ -554,8 +581,9 @@
         "hideSidebar": true
     },
     "sponsors": {
-        "title": "Sponsors",
-        "subtitle": "Organizations and individuals supporting Buefy",
+        "title": "Support Buefy",
+        "subtitle": "Sponsors, backers and ways to contribute",
+        "breadTitle": "Sponsors",
         "path": "/sponsors",
         "githubPath": "pages/Sponsors.vue",
         "breadcrumb": ["/", "sponsors"],

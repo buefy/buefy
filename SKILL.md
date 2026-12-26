@@ -71,18 +71,30 @@ export default { components: { BButton, BField, BInput } }
 5. **Icons** — Use the `icon` prop with the icon name only (no `mdi-` prefix). The icon pack (MDI by default) must be registered in your project. Example: `icon="home"` not `icon="mdi-home"`.
 6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop.
 7. **Theming** — Customize via Bulma SCSS variable overrides in a `.scss` file, not a JS config object. The `ConfigProgrammatic` utility sets defaults (icon pack, locale, etc.).
-8. **Programmatic APIs** — Components like Toast, Snackbar, Dialog, Loading, Modal, and Notification can be opened imperatively. Import the programmatic class or use the composable:
+8. **Programmatic APIs** — Toast, Snackbar, Dialog, Loading, Modal, and Notification can be opened imperatively. The composables and `this.$buefy` need `app.use(Buefy)`, or the component's own plugin (e.g. `app.use(Toast)`). Pick the form by where the code runs:
     ```typescript
-    import { ToastProgrammatic as Toast } from 'buefy'
-    Toast.open('Hello world')
-    // or with options:
-    Toast.open({ message: 'Saved!', type: 'is-success', duration: 3000 })
-
-    // Composable-style (preferred in Composition API):
+    // In <script setup> or setup(): useToast, useSnackbar, useDialog, useLoading, useModal, useNotification
     import { useToast } from 'buefy'
-    const { open: openToast } = useToast()
-    openToast({ message: 'Saved!', type: 'is-success' })
+
+    const toast = useToast()
+    toast.open('Saved')
+    toast.open({ message: 'Saved', type: 'is-success', duration: 3000 })
     ```
+    ```typescript
+    // In a component with the Options API: this.$buefy.toast, .snackbar, .dialog, .loading, .modal, .notification
+    this.$buefy.toast.open('Saved')
+    ```
+    ```typescript
+    // Outside components, such as in a store or a router guard.
+    // `app` is what createApp() returned
+    import { ToastProgrammatic } from 'buefy'
+
+    const toast = new ToastProgrammatic(app)
+    toast.open('Saved')
+    ```
+    - The `*Programmatic` exports of these components are classes. Create an instance with `new`; `ToastProgrammatic.open()` throws.
+    - Call `use*()` at the top level of `setup`, not in an event handler or after an `await`.
+    - Don't destructure the methods (`const { open } = useToast()`). They need their instance, so call `toast.open()`.
 
 ## Colors & Types
 
@@ -319,13 +331,16 @@ Programmatic confirmation/alert/prompt dialog (not a declarative component).
 **Open imperatively:**
 
 ```typescript
-import { DialogProgrammatic as Dialog } from 'buefy'
+// In <script setup>
+import { useDialog } from 'buefy'
+
+const dialog = useDialog()
 
 // Alert
-Dialog.alert({ title: 'Notice', message: 'Operation complete.', type: 'is-info' })
+dialog.alert({ title: 'Notice', message: 'Operation complete.', type: 'is-info' })
 
 // Confirm
-Dialog.confirm({
+dialog.confirm({
     title: 'Delete item',
     message: 'Are you sure? This cannot be undone.',
     type: 'is-danger',
@@ -336,11 +351,14 @@ Dialog.confirm({
 })
 
 // Prompt
-Dialog.prompt({
+dialog.prompt({
     message: 'Enter your name',
     inputAttrs: { placeholder: 'Name', maxlength: 50 },
     onConfirm: (value: string) => console.log(value),
 })
+
+// Options API: this.$buefy.dialog.confirm({ ... })
+// Outside components: new DialogProgrammatic(app).confirm({ ... })
 ```
 
 ---
@@ -456,10 +474,17 @@ Full-page or container-scoped loading overlay.
 **Programmatic:**
 
 ```typescript
-import { LoadingProgrammatic as Loading } from 'buefy'
-const loader = Loading.open({ isFullPage: true })
+// In <script setup>
+import { useLoading } from 'buefy'
+
+const loading = useLoading()
+
+const loader = loading.open({ isFullPage: true })
 // later:
 loader.close()
+
+// Options API: this.$buefy.loading.open({ ... })
+// Outside components: new LoadingProgrammatic(app).open({ ... })
 ```
 
 ```vue
@@ -540,6 +565,27 @@ Dialog overlay. Can display slot content, a Vue component, or raw HTML.
 </b-modal>
 ```
 
+**Programmatic:**
+
+```typescript
+// In <script setup>
+import { useModal } from 'buefy'
+import EditUser from './EditUser.vue'
+
+const modal = useModal()
+
+// EditUser closes the modal with `emit('close')` (declare it in its emits)
+modal.open({
+    component: EditUser,
+    props: { userId: 1 },
+    hasModalCard: true,
+    trapFocus: true,
+})
+
+// Options API: this.$buefy.modal.open({ ... })
+// Outside components: new ModalProgrammatic(app).open({ ... })
+```
+
 ---
 
 ### b-navbar
@@ -586,8 +632,15 @@ Notification bar. Inline or programmatic.
 **Programmatic:**
 
 ```typescript
-import { NotificationProgrammatic as Notification } from 'buefy'
-Notification.open({ message: 'Profile updated', type: 'is-success', position: 'is-top-right' })
+// In <script setup>
+import { useNotification } from 'buefy'
+
+const notification = useNotification()
+
+notification.open({ message: 'Profile updated', type: 'is-success', position: 'is-top-right' })
+
+// Options API: this.$buefy.notification.open({ ... })
+// Outside components: new NotificationProgrammatic(app).open({ ... })
 ```
 
 ```vue
@@ -775,17 +828,23 @@ Range slider input.
 Brief action notification at screen edge. Programmatic only.
 
 ```typescript
-import { SnackbarProgrammatic as Snackbar } from 'buefy'
+// In <script setup>
+import { useSnackbar } from 'buefy'
 
-Snackbar.open('Item deleted')
+const snackbar = useSnackbar()
 
-Snackbar.open({
+snackbar.open('Item deleted')
+
+snackbar.open({
     message: 'Item deleted',
     type: 'is-warning',
     position: 'is-bottom-right',
     actionText: 'Undo',
     onAction: () => restoreItem(),
 })
+
+// Options API: this.$buefy.snackbar.open({ ... })
+// Outside components: new SnackbarProgrammatic(app).open({ ... })
 ```
 
 ---
@@ -933,6 +992,44 @@ Multi-tag input (comma-separated tag entry with autocomplete).
 
 ---
 
+### b-theme-switcher
+
+Lets the user choose a Bulma theme. Sets Bulma's `data-theme` on `<html>`, or removes it for `"system"`, and remembers the choice in `localStorage`. Works without `v-model`.
+
+**Key props:** `themes` (default `['light', 'dark', 'system']`; items are names or `{ value, label, icon, iconPack }`), `variant` (`"icons"` default | `"dropdown"` | `"buttons"` | `"radio"` | `"toggle"` | `"swap"`), `v-model` (theme name or `"system"`), `storage-key` (default `"theme"`, empty string turns storage off), `type`, `size`, `disabled`, `label`, `icon-pack` (pack of the icons in `themes`, default: your default icon pack), `position` (dropdown menu)
+
+**Slots:** `default` (`{ theme, setTheme, themes, disabled }`) for your own control, `icon` (`{ value, label }`) for your own icon of each theme in every variant
+
+**Events:** `change` (only when the user picks a theme)
+
+Buefy ships no named themes. Create them with Bulma's `bulma-theme` mixin (`light-theme` or `dark-theme` first, then your variables). `toggle` and `swap` have no way back to the system theme. In a navbar, wrap it in a plain `<div class="navbar-item">`, not in `b-navbar-item`.
+
+Icons: the built-in ones are inline SVGs and need no icon pack. With another pack (Font Awesome, a custom pack), give each theme an `icon`. For the whole app, set the constructor options `defaultThemeSwitcherThemes` (default of `themes`, with labels and icons of your own themes) and `iconAliases` (`menuDown` is the dropdown caret; `themeLight`, `themeDark`, `themeSystem`, `themeCustom` are the icons of themes without an `icon`), e.g. `{ type: 'css', pack: 'fas', icon: 'angle-down' }`.
+
+```vue
+<b-theme-switcher />
+<b-theme-switcher
+    v-model="theme"
+    variant="dropdown"
+    :themes="['light', 'dark', { value: 'ocean', label: 'Ocean' }, 'system']" />
+<b-theme-switcher
+    icon-pack="fas"
+    :themes="[
+        { value: 'light', icon: 'sun' },
+        { value: 'dark', icon: 'moon' },
+    ]" />
+<b-theme-switcher>
+  <template #icon="{ value }"><my-theme-icon :name="value" /></template>
+</b-theme-switcher>
+<b-theme-switcher v-slot="{ theme, setTheme, themes }">
+  <b-select :model-value="theme" aria-label="Theme" @update:model-value="setTheme">
+    <option v-for="{ value, label } in themes" :key="value" :value="value">{{ label }}</option>
+  </b-select>
+</b-theme-switcher>
+```
+
+---
+
 ### b-timepicker
 
 Time picker with select-based dropdowns.
@@ -954,17 +1051,23 @@ Time picker with select-based dropdowns.
 Brief status message. Programmatic only.
 
 ```typescript
-import { ToastProgrammatic as Toast } from 'buefy'
+// In <script setup>
+import { useToast } from 'buefy'
 
-Toast.open('Saved!')
+const toast = useToast()
 
-Toast.open({
+toast.open('Saved!')
+
+toast.open({
     message: 'Profile updated successfully.',
     type: 'is-success',
     position: 'is-top', // 'is-top' | 'is-top-right' | 'is-top-left' | 'is-bottom' | 'is-bottom-right' | 'is-bottom-left'
     duration: 3000,
     pauseOnHover: true,
 })
+
+// Options API: this.$buefy.toast.open({ ... })
+// Outside components: new ToastProgrammatic(app).open({ ... })
 ```
 
 ---
@@ -1072,10 +1175,13 @@ File upload trigger (wraps a hidden `<input type="file">`).
 ### Confirmation before delete
 
 ```typescript
-import { DialogProgrammatic as Dialog } from 'buefy'
+// In <script setup>
+import { useDialog } from 'buefy'
+
+const dialog = useDialog()
 
 function confirmDelete(id: number) {
-    Dialog.confirm({
+    dialog.confirm({
         title: 'Delete record',
         message: 'This action <strong>cannot be undone</strong>.',
         type: 'is-danger',
