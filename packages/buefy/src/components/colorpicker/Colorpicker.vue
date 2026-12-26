@@ -106,6 +106,7 @@
             :disabled="disabled || undefined"
             :compat-fallthrough="false"
             :use-html5-validation="useHtml5Validation"
+            :validation-message="validationMessage"
             @update:model-value="updateNativeColor"
             @focus="onFocus"
             @blur="onBlur" />
