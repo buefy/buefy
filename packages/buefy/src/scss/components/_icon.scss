@@ -3,15 +3,24 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 
 $icon-svg-width: 100% !default;
-$icon-svg-height: 100% !default;
+$icon-svg-height: $icon-svg-width !default;
 
 .#{iv.$class-prefix}icon {
     @include cv.register-vars(
         (
             "icon-svg-width": #{$icon-svg-width},
-            "icon-svg-height": #{$icon-svg-height},
         )
     );
+
+    // Without its own value, the height follows the width variable, also where an app
+    // overrides that on the svg. Two equal values give the same size either way.
+    @if $icon-svg-height != $icon-svg-width {
+        @include cv.register-vars(
+            (
+                "icon-svg-height": #{$icon-svg-height},
+            )
+        );
+    }
 }
 
 .#{iv.$class-prefix}icon {
@@ -24,6 +33,6 @@ $icon-svg-height: 100% !default;
         stroke: currentColor;
         pointer-events: none;
         width: cv.getVar("icon-svg-width");
-        height: cv.getVar("icon-svg-width");
+        height: cv.getVarWithBackup("icon-svg-height", "icon-svg-width");
     }
 }

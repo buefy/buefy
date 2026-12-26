@@ -428,4 +428,9 @@ describe('BColorpicker', () => {
         const wrapper = mount(BColorpicker, { slots: { header: 'Pick one' } })
         expect(wrapper.get('.colorpicker-header').text()).toBe('Pick one')
     })
+
+    it('should warn about an unknown representation', () => {
+        const { validator } = BColorpicker.props.representation
+        expect(['triangle', 'square', 'circle'].map(validator)).toEqual([true, true, false])
+    })
 })

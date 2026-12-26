@@ -73,6 +73,13 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>status-icon</code>',
+                description: 'Show status icon using field and variant prop',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>defaultStatusIcon</code> config, <code>true</code> by default',
+            },
+            {
                 name: '<code>ellipsis</code>',
                 description:
                     'Adds ellipsis on tags to not overflow the text. Title is then added to the tag with full text',

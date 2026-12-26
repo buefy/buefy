@@ -57,6 +57,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | loading | Boolean | — | `false` | Add the loading state to the input |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
@@ -644,7 +645,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | min-datetime | Date | — | — | Earliest datetime available for selection |
 | max-datetime | Date | — | — | Latest datetime available for selection |
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
-| nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
+| nearby-month-days | Boolean | - | `defaultDatepickerNearbyMonthDays` config, `true` by default | Show/Hide nearby month days (prev and next month) |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
 | inline | Boolean | — | `false` | Datimepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
@@ -2046,6 +2047,7 @@ A simple tag input field that can have autocomplete functionality
 | size | String | `is-small`, `is-medium`, `is-large` | — | Tag and input size, optional |
 | rounded | Boolean | — | `false` | Makes the tags rounded, optional |
 | attached | Boolean | — | `false` | Makes the tags attached instead of having an appended delete button, optional |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | ellipsis | Boolean | — | `false` | Adds ellipsis on tags to not overflow the text. Title is then added to the tag with full text |
 | closable | Boolean | — | `true` | Add close/delete button to the tag |
 | aria-close-label | String | — | - | Accessibility label for the close button |
@@ -2145,6 +2147,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | inline | Boolean | — | `false` | Timepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
 | loading | Boolean | — | `false` | Add the loading state to the input |
+| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
 | icon | String | — | — | Icon name to be added |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
