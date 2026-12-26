@@ -1,4 +1,4 @@
-import { createApp, type App } from 'vue'
+import { createApp, nextTick, type App } from 'vue'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 
@@ -108,7 +108,7 @@ it('still animates the content with animate-initially', async () => {
     const host = await serve(template)
     const server = structure(host)
     const problems = start(template, host)
-    await wait()
+    await nextTick()
     expect(host.querySelector('.tab-item')!.className).toContain('v-enter-active')
     await vi.waitFor(() => expect(structure(host)).toEqual(server))
     expect(problems).toEqual([])
