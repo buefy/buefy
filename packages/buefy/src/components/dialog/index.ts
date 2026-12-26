@@ -8,6 +8,7 @@ import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 type DialogInstance = InstanceType<typeof Dialog>
 
@@ -141,6 +142,8 @@ function open(propsData: DialogProps, app?: App) {
         })
         if (app) {
             copyAppContext(app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as DialogProgrammaticInstance
     }

@@ -6,6 +6,7 @@ import type { LoadingProps } from './Loading.vue'
 
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type LoadingOpenParams = Omit<LoadingProps, 'programmatic'>
 
@@ -68,6 +69,8 @@ class LoadingProgrammatic {
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as LoadingProgrammaticInstance
     }
