@@ -55,7 +55,7 @@
             @include mixins.ltr-property("margin", 0.5rem);
         }
         // The parent decides the order, and the tags can have their own `dir`
-        :dir(rtl) > &:not(:last-child) {
+        :where(:dir(rtl)) > &:not(:last-child) {
             margin-right: 0;
             margin-left: 0.5rem;
         }

@@ -193,7 +193,7 @@ $steps-colors: dv.$colors !default;
                         position: absolute;
                         width: 100%;
                         bottom: 0;
-                        left: -50%;
+                        inset-inline-start: -50%;
                     }
                 }
                 &:only-child {
@@ -208,11 +208,11 @@ $steps-colors: dv.$colors !default;
                     &::before,
                     &::after {
                         width: 25%;
-                        left: 50%;
+                        inset-inline-start: 50%;
                     }
                     &::before {
-                        right: 50%;
-                        left: auto;
+                        inset-inline-end: 50%;
+                        inset-inline-start: auto;
                     }
                 }
 
@@ -376,7 +376,7 @@ $steps-colors: dv.$colors !default;
                         &:only-child {
                             &::before,
                             &::after {
-                                left: calc(
+                                inset-inline-start: calc(
                                     #{cv.getVar("step-size")} -
                                         #{cv.getVar("steps-divider-height")} * 0.5
                                 );
@@ -392,8 +392,8 @@ $steps-colors: dv.$colors !default;
                         &:only-child {
                             &::before,
                             &::after {
-                                left: auto;
-                                right: calc(
+                                inset-inline-start: auto;
+                                inset-inline-end: calc(
                                     #{cv.getVar("step-size")} -
                                         #{cv.getVar("steps-divider-height")} * 0.5
                                 );
@@ -413,7 +413,7 @@ $steps-colors: dv.$colors !default;
                             &:only-child {
                                 &::before,
                                 &::after {
-                                    left: calc(
+                                    inset-inline-start: calc(
                                         #{cv.getVar("step-size")} -
                                             #{cv.getVar("steps-divider-height")} * 0.5
                                     );
@@ -429,8 +429,8 @@ $steps-colors: dv.$colors !default;
                             &:only-child {
                                 &::before,
                                 &::after {
-                                    left: auto;
-                                    right: calc(
+                                    inset-inline-start: auto;
+                                    inset-inline-end: calc(
                                         #{cv.getVar("step-size")} -
                                             #{cv.getVar("steps-divider-height")} * 0.5
                                     );
@@ -474,7 +474,9 @@ $steps-colors: dv.$colors !default;
                             height: 100%;
                             width: cv.getVar("steps-divider-height");
                             top: -50%;
-                            left: calc(50% - #{cv.getVar("steps-divider-height")} * 0.5);
+                            inset-inline-start: calc(
+                                50% - #{cv.getVar("steps-divider-height")} * 0.5
+                            );
                         }
                     }
 
@@ -567,12 +569,12 @@ $steps-colors: dv.$colors !default;
                                 height: cv.getVar("steps-divider-height");
                                 width: 25%;
                                 bottom: 0;
-                                left: 50%;
+                                inset-inline-start: 50%;
                             }
                             &::before,
                             &:not(:first-child)::before {
-                                right: 50%;
-                                left: auto;
+                                inset-inline-end: 50%;
+                                inset-inline-start: auto;
                             }
                         }
                     }
@@ -590,5 +592,14 @@ $steps-colors: dv.$colors !default;
                 }
             }
         }
+    }
+}
+
+// The color of a line comes from the previous step. Flipping the line also works
+// for apps that set their own gradient, and `:where()` lets them change it.
+:where(.#{iv.$class-prefix}b-steps:not(.is-vertical) .step-items .step-item:dir(rtl)) {
+    &::before,
+    &::after {
+        transform: scaleX(-1);
     }
 }

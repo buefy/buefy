@@ -1,5 +1,6 @@
 import { page } from 'vitest/browser'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest'
+import { nextTick } from 'vue'
 
 import { mount } from './mount'
 
@@ -102,7 +103,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             </div>`,
                 { type },
             )
-            // the name is below the button, so its upper corners stay square
+            // a boxed upload keeps Bulma's corners
             const style = getComputedStyle(find('.file-name'))
             expect(style.borderTopLeftRadius).toBe('0px')
             expect(style.borderTopRightRadius).toBe('0px')
@@ -167,6 +168,150 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(first[`borderTop${start}Radius`]).not.toBe('0px')
         expect(last[`borderTop${start}Radius`]).toBe('0px')
         expect(last[`borderTop${end}Radius`]).not.toBe('0px')
+    })
+
+    const rows = [{ name: 'Anna', amount: 5 }]
+    const table = `<b-table :data="state.rows" default-sort="name">
+        <b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column>
+        <b-table-column field="amount" label="Amount" numeric v-slot="{ row }">{{ row.amount }}</b-table-column>
+    </b-table>`
+
+    it('puts the sort icon of a table at the end of the header', () => {
+        mount(table, { rows })
+        const header = box('th .th-wrap')
+        const icon = box('th .sort-icon')
+        expect(indent(header, icon) + icon.width).toBeCloseTo(header.width, 0)
+    })
+
+    it('keeps the label of a numeric column on the right, above the numbers', () => {
+        mount(table, { rows })
+        const cell = box('th:nth-child(2)')
+        const text = document.createRange()
+        const nodes = Array.from(find('th:nth-child(2) .th-wrap').childNodes)
+        text.selectNodeContents(nodes.find((node) => node.textContent?.trim())!)
+        const label = text.getBoundingClientRect()
+        expect(label.left - cell.left).toBeGreaterThan(cell.right - label.right)
+    })
+
+    it('puts the space of a table card after the label', async () => {
+        onTestFinished(() => page.viewport(1200, 800))
+        await page.viewport(400, 800)
+        mount(table, { rows })
+        const label = getComputedStyle(find('td'), '::before')
+        expect(parseFloat(label[`padding${end}`])).toBeGreaterThan(0)
+        expect(label[`padding${start}`]).toBe('0px')
+    })
+
+    it.each([
+        ['', start, end],
+        ['is-right', end, start],
+    ] as const)(
+        'rounds the outer side of vertical tabs, with "%s"',
+        async (position, outer, inner) => {
+            mount(
+                `<b-tabs vertical type="is-boxed" :position="state.position || undefined">
+                <b-tab-item label="One" /><b-tab-item label="Two" />
+            </b-tabs>`,
+                { position },
+            )
+            await nextTick()
+            const style = getComputedStyle(find('.tabs li.is-active a'))
+            expect(style[`borderBottom${outer}Radius`]).not.toBe('0px')
+            expect(style[`borderBottom${inner}Radius`]).toBe('0px')
+            // open towards the content
+            expect(style[`border${inner}Color`]).toBe('rgba(0, 0, 0, 0)')
+            expect(style[`border${outer}Color`]).not.toBe('rgba(0, 0, 0, 0)')
+        },
+    )
+
+    const steps = `<b-steps :vertical="state.vertical" :label-position="state.label" :has-navigation="false">
+        <b-step-item step="1" label="One" /><b-step-item step="2" label="Two" />
+    </b-steps>`
+
+    it('draws the line of a step towards the previous step', async () => {
+        mount(steps, { vertical: false, label: 'bottom' })
+        await nextTick()
+        const line = getComputedStyle(find('.step-items .step-item:nth-child(2)'), '::before')
+        const step = box('.step-items .step-item:nth-child(2)')
+        const offset = dir === 'ltr' ? line.left : line.right
+        expect(parseFloat(offset)).toBeCloseTo(-step.width / 2, 0)
+        // so that a new color fills the line from the previous step
+        expect(line.transform).toBe(dir === 'ltr' ? 'none' : 'matrix(-1, 0, 0, 1, 0, 0)')
+    })
+
+    it('keeps the space around the attached tags of a taginput', () => {
+        mount(`<b-taginput attached :model-value="['One', 'Two']" />`)
+        const style = getComputedStyle(find('.taginput-container .tags'))
+        const [one, two] = Array.from(document.querySelectorAll('.taginput .tags'), (tags) =>
+            tags.getBoundingClientRect(),
+        )
+        expect(parseFloat(style[`margin${start}`])).toBeGreaterThan(0)
+        expect(parseFloat(style[`margin${end}`])).toBeGreaterThan(
+            parseFloat(style[`margin${start}`]),
+        )
+        expect(indent(one, two) - one.width).toBeGreaterThan(8)
+    })
+
+    it.each(['left', 'right'])(
+        'draws the line of vertical steps, label on the %s',
+        async (label) => {
+            mount(steps, { vertical: true, label })
+            await nextTick()
+            const step = box('.step-items .step-item:nth-child(2)')
+            const marker = box('.step-items .step-item:nth-child(2) .step-marker')
+            const line = getComputedStyle(find('.step-items .step-item:nth-child(2)'), '::before')
+            const middle = step.left + parseFloat(line.left) + parseFloat(line.width) / 2
+            expect(middle).toBeCloseTo(marker.left + marker.width / 2, 0)
+        },
+    )
+
+    it.each(['', 'ltr', 'rtl'])('slides the next tab in from the end, with dir="%s"', (own) => {
+        // the classes of the first frame, which is too short to catch
+        mount(
+            `<div class="tab-content">
+                <div class="tab-item slide-prev-enter-from" :dir="state.own || undefined">Next</div>
+                <div class="tab-item slide-next-enter-from" :dir="state.own || undefined">Previous</div>
+            </div>`,
+            { own },
+        )
+        const x = (selector: string) => new DOMMatrix(getComputedStyle(find(selector)).transform).e
+        const sign = dir === 'ltr' ? 1 : -1
+        expect(x('.slide-prev-enter-from') * sign).toBeGreaterThan(0)
+        expect(x('.slide-next-enter-from') * sign).toBeLessThan(0)
+    })
+
+    it('slides a carousel the same way in both directions, like its arrows', () => {
+        mount(`<div class="carousel-item slide-prev-enter-from">Next</div>`)
+        const { transform } = getComputedStyle(find('.carousel-item'))
+        expect(new DOMMatrix(transform).e).toBeGreaterThan(0)
+    })
+
+    it('lets an app style what has a rule for right-to-left', async () => {
+        // the same weight as the left-to-right rules, or less
+        mount(
+            `<component is="style">
+                .dropdown + .dropdown { margin-left: 3px; margin-right: 3px }
+                .tags.inline-tags:not(:last-child) { margin-left: 3px; margin-right: 3px }
+                .slide-prev-enter-from { transform: none }
+                .step-item::before { transform: none }
+                .b-table .table th .th-wrap.is-numeric { flex-direction: column }
+            </component>
+            <div><b-dropdown /><b-dropdown /></div>
+            <div><b-tag attached closable>One</b-tag><b-tag attached closable>Two</b-tag></div>
+            <div><div class="tab-item slide-prev-enter-from">Next</div></div>
+            <b-steps :has-navigation="false"><b-step-item label="One" /><b-step-item label="Two" /></b-steps>
+            ${table}`,
+            { rows },
+        )
+        await nextTick()
+        const dropdown = getComputedStyle(find('.dropdown + .dropdown'))
+        expect([dropdown.marginLeft, dropdown.marginRight]).toEqual(['3px', '3px'])
+        const tags = getComputedStyle(find('.inline-tags'))
+        expect([tags.marginLeft, tags.marginRight]).toEqual(['3px', '3px'])
+        expect(getComputedStyle(find('.slide-prev-enter-from')).transform).toBe('none')
+        const step = find('.step-items .step-item:nth-child(2)')
+        expect(getComputedStyle(step, '::before').transform).toBe('none')
+        expect(getComputedStyle(find('.th-wrap.is-numeric')).flexDirection).toBe('column')
     })
 })
 
