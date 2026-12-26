@@ -111,7 +111,7 @@ clickedOutside(event: MouseEvent): void;
 getValue(option: any): any;
 checkIfReachedTheEndOfScroll(): void;
 calcDropdownInViewportVertical(): Promise<void>;
-keyArrows(direction: "down" | "up"): void;
+keyArrows(direction: "down" | "up", event?: KeyboardEvent): void;
 focused(event?: Event): void;
 openList(): void;
 onBlur(event: Event): void;

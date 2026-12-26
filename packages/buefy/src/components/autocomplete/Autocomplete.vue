@@ -21,8 +21,8 @@
             @focus="focused"
             @blur="onBlur"
             @keydown="keydown"
-            @keydown.up.prevent="keyArrows('up')"
-            @keydown.down.prevent="keyArrows('down')"
+            @keydown.up="keyArrows('up', $event)"
+            @keydown.down="keyArrows('down', $event)"
             @icon-right-click="rightIconClick"
             @icon-click="(event: MouseEvent) => $emit('icon-click', event)" />
 
@@ -115,6 +115,11 @@ interface DataItem {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: any[]
 }
+
+/** Whether a key belongs to an input method, for example Enter to accept Japanese text. */
+const isComposing = (event: KeyboardEvent) =>
+    // Safari ends the composition before this event, and only leaves the old code 229
+    event.isComposing || event.keyCode === 229
 
 /** Scrolls only the list: `scrollIntoView()` would move the page too. */
 const scrollToItem = (list: Element, element: HTMLElement) => {
@@ -659,6 +664,20 @@ export default defineComponent({
         keydown(event: KeyboardEvent) {
             const { key } = event // cannot destructure preventDefault (https://stackoverflow.com/a/49616808/2774496)
             const wasActive = this.isActive // Tab closes the list below
+            if (this.type === 'textarea') {
+                if (isComposing(event)) return
+                const canSelect =
+                    this.isActive &&
+                    this.confirmKeys.indexOf(key) >= 0 &&
+                    (this.hovered !== null ||
+                        (this.selectableHeader && this.headerHovered) ||
+                        (this.selectableFooter && this.footerHovered))
+                // a new line (#4743)
+                if (key === 'Enter' && (event.shiftKey || !canSelect)) return
+            } else if (key === 'ArrowUp' || key === 'ArrowDown') {
+                // here too, for components that extend this one with their own `keyArrows()`
+                event.preventDefault()
+            }
             // prevent emit submit event
             if (key === 'Enter') event.preventDefault()
             // Close dropdown on Tab & no hovered
@@ -784,9 +803,20 @@ export default defineComponent({
         /*
          * Arrows keys listener.
          * If dropdown is active, set hovered option, or else just open.
+         *
+         * In a textarea they move the cursor if there is no item to go to. Typing opens the list
+         * too (#4743).
          */
-        keyArrows(direction: 'down' | 'up') {
+        keyArrows(direction: 'down' | 'up', event?: KeyboardEvent) {
             const sum = direction === 'down' ? 1 : -1
+            if (event && this.type === 'textarea') {
+                const canMove =
+                    !this.isEmpty ||
+                    (this.hasHeaderSlot && this.selectableHeader) ||
+                    (this.hasFooterSlot && this.selectableFooter)
+                if (!this.isActive || !canMove || isComposing(event)) return
+            }
+            event?.preventDefault()
             if (this.isActive) {
                 const data = this.computedData
                     .map((d) => d.items || [])
