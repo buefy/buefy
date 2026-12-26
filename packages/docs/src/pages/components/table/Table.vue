@@ -238,6 +238,23 @@
             </b-message>
         </Example>
 
+        <Example :component="ExTypedRows" :code="ExTypedRowsCode" title="Typed rows">
+            <p>
+                In TypeScript, the <code>row</code> of a slot or an event has the type
+                <code>any</code>, so a misspelled field isn't an error. Vue can't pass the type of
+                <code>data</code> on to the columns.
+            </p>
+            <p>
+                Give <code>row</code> a type where you use it, and <code>vue-tsc</code> and your
+                editor find such mistakes. The <code>detail</code> slot works the same way. This
+                needs <code>lang="ts"</code> on the <code>&lt;script&gt;</code> of your component.
+            </p>
+            <p>
+                TypeScript doesn't compare this type with <code>data</code>, or check the name in
+                <code>field</code>. Use the same type for your data, as in this example.
+            </p>
+        </Example>
+
         <ApiView :data="api" />
         <VariablesView :data="variables" />
     </div>
@@ -307,6 +324,9 @@ import ExAsyncDataCode from './examples/ExAsyncData.vue?raw'
 import ExDraggableRows from './examples/ExDraggableRows.vue'
 import ExDraggableRowsCode from './examples/ExDraggableRows.vue?raw'
 
+import ExTypedRows from './examples/ExTypedRows.vue'
+import ExTypedRowsCode from './examples/ExTypedRows.vue?raw'
+
 export default defineComponent({
     components: {
         ApiView,
@@ -336,6 +356,7 @@ export default defineComponent({
                 ExFooter,
                 ExAsyncData,
                 ExDraggableRows,
+                ExTypedRows,
             }),
             ExSimpleCode,
             ExSandboxCode,
@@ -354,6 +375,7 @@ export default defineComponent({
             ExFooterCode,
             ExAsyncDataCode,
             ExDraggableRowsCode,
+            ExTypedRowsCode,
         }
     },
 })
