@@ -44,6 +44,8 @@ export default defineConfig({
     },
     test: {
         include: ['test-browser/**/*.spec.ts'],
+        // The first test of a run can take a second to open and close a modal, in WebKit on CI
+        expect: { poll: { timeout: 3000 } },
         browser: {
             enabled: true,
             commands,

@@ -527,7 +527,8 @@ describe.each([`['contextmenu']`, `['contextmenu', 'click']`])('a context menu, 
         $('.origin').remove()
         await escape()
         await expect.poll(menus).toBe(0)
-        expect(focused()).toBe(document.body)
+        // Firefox and WebKit take the focus from a hidden field a bit later
+        await expect.poll(focused).toBe(document.body)
     })
 })
 
