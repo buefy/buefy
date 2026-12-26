@@ -302,7 +302,9 @@ export default defineComponent({
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const _ = this.computedData
             const whiteList = []
-            whiteList.push((this.$refs.input as BInputComponent).$el.querySelector('input'))
+            whiteList.push(
+                (this.$refs.input as BInputComponent).$el.querySelector('input, textarea'),
+            )
             whiteList.push(this.$refs.dropdown)
             if (this.$refs.dropdown != null) {
                 const children = (this.$refs.dropdown as Element).querySelectorAll('*')
@@ -818,7 +820,7 @@ export default defineComponent({
          */
         focused(event?: Event) {
             if (this.getValue(this.selected) === this.newValue) {
-                this.$el.querySelector('input').select()
+                this.$el.querySelector('input, textarea').select()
             }
             if (this.openOnFocus) {
                 this.openList()
