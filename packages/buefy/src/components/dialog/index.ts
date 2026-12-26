@@ -36,7 +36,6 @@ function open(propsData: DialogProps, app?: App) {
     let slot: DialogProps['message']
     if (Array.isArray(propsData.message)) {
         slot = propsData.message
-        delete propsData.message
     }
     function createDialog(
         onConfirm?: (value: string) => void,
@@ -84,6 +83,8 @@ function open(propsData: DialogProps, app?: App) {
                 this.dialogVNode = createElement(
                     Dialog,
                     {
+                        // Not a copy made in `open()`: a reactive object updates the open dialog.
+                        // An array in `message` does nothing here, because `slot` wins (#4698)
                         ...propsData,
                         // intentionally overrides propsData.onConfirm
                         // to prevent propsData.onConfirm from receiving a "confirm" event
