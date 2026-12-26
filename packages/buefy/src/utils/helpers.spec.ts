@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
     escapeRegExpChars,
     getValueByPath,
@@ -8,6 +8,7 @@ import {
     removeElement,
     findStatusColor,
     toCssWidth,
+    translateTouchAsDragEvent,
 } from './helpers'
 
 describe('helpers', () => {
@@ -276,6 +277,44 @@ describe('helpers', () => {
             [{ 'is-danger': true }, undefined],
         ])('finds the status color in %o', (type, expected) => {
             expect(findStatusColor(type)).toBe(expected)
+        })
+    })
+
+    // #4687
+    describe('translateTouchAsDragEvent', () => {
+        // jsdom has neither `DragEvent` nor `DataTransfer`
+        const translate = (event: object, target?: Element) => {
+            vi.stubGlobal('DataTransfer', class {})
+            vi.stubGlobal(
+                'DragEvent',
+                class {
+                    constructor(type: string, init: object) {
+                        Object.assign(this, init, { type })
+                    }
+                },
+            )
+            onTestFinished(() => {
+                vi.unstubAllGlobals()
+            })
+            return translateTouchAsDragEvent(event as TouchEvent, { type: 'dragover', target })
+        }
+        const elementAt = (left: number, top: number) => {
+            const element = document.createElement('td')
+            element.getBoundingClientRect = () => ({ left, top }) as DOMRect
+            return element
+        }
+        const finger = { screenX: 45, screenY: 178, clientX: 45, clientY: 78 }
+
+        it('has the position of the finger, also with another target', () => {
+            const event = { target: elementAt(10, 20), touches: [finger] }
+
+            expect(translate(event, elementAt(31, 64))).toMatchObject(finger)
+        })
+
+        it('takes over the view, which `pageX` and `pageY` need', () => {
+            const event = { view: window, touches: [finger] }
+
+            expect(translate(event).view).toBe(window)
         })
     })
 })

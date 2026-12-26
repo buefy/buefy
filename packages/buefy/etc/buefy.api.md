@@ -14227,6 +14227,7 @@ export const translateTouchAsDragEvent: (event: TouchEvent, options: TranslateTo
 
 // @public
 export interface TranslateTouchAsDragEventOptions {
+    // @deprecated
     target?: Element;
     // (undocumented)
     type: 'dragstart' | 'dragend' | 'drop' | 'dragover' | 'dragleave';
