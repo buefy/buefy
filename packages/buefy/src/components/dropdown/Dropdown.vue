@@ -63,6 +63,7 @@ import {
 } from '../../utils/helpers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { getTargetInside } from '../../utils/getTargetInside'
+import { isEscapeTarget, losesFocus, trackOverlay } from '../../utils/openOverlays'
 import {
     followTrigger,
     getBodyPosition,
@@ -77,6 +78,12 @@ const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 export const DROPDOWN_TRIGGERS = ['click', 'contextmenu', 'focus', 'hover'] as const
 
 export type DropdownTrigger = (typeof DROPDOWN_TRIGGERS)[number]
+
+/** What gets the focus in a trigger: what the slot has for that, or else the trigger itself. */
+const getFocusTarget = (trigger: HTMLElement) =>
+    trigger.querySelector<HTMLElement>(
+        'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
+    ) ?? trigger
 
 export const DROPDOWN_INJECTION_KEY = Symbol('bdropdown')
 
@@ -426,13 +433,22 @@ export default defineComponent({
         },
 
         /*
-         * Keypress event that is bound to the document
+         * Keypress event that is bound to the document. Of the open menus and overlays, only the
+         * one that was opened last closes with Escape (#4709).
          */
-        keyPress({ key }: { key?: KeyboardEvent['key'] }) {
-            if (this.isActive && (key === 'Escape' || key === 'Esc')) {
-                if (this.cancelOptions.indexOf('escape') < 0) return
-                this.isActive = false
+        keyPress(event: { key?: KeyboardEvent['key'] }) {
+            const { key } = event
+            if (!this.isOpen || (key !== 'Escape' && key !== 'Esc')) return
+            if (this.cancelOptions.indexOf('escape') < 0) return
+            if (!isEscapeTarget(this, event)) return
+            // Before closing, because a trigger can open the menu when it gets the focus. That
+            // does nothing while the menu is still open.
+            if (losesFocus(this.$refs.dropdownMenu as Element, event)) {
+                getFocusTarget(this.$refs.trigger as HTMLElement).focus()
+                clearTimeout(this.timeOutID2)
             }
+            this.isHoverable = false
+            this.isActive = false
         },
 
         onClick() {
@@ -463,10 +479,7 @@ export default defineComponent({
             // in a custom element, the document only knows that the focus is somewhere in there
             const { activeElement } = menu.getRootNode() as Document | ShadowRoot
             if (!menu.contains(activeElement)) return
-            const target = trigger.querySelector<HTMLElement>(
-                'button:not(:disabled), a[href], input:not(:disabled), [tabindex="0"]',
-            )
-            ;(target ?? trigger).focus()
+            getFocusTarget(trigger).focus()
         },
         onContextMenu() {
             if (this.triggers.indexOf('contextmenu') < 0) return
@@ -639,6 +652,13 @@ export default defineComponent({
         if (this.isInBody) this.moveToBody()
     },
     created() {
+        // One that Escape can't close must not keep a modal around it from closing
+        trackOverlay(
+            this,
+            () => this.isOpen,
+            () => this.cancelOptions.indexOf('escape') >= 0,
+            { getElement: () => this.$refs.dropdownMenu as Element | undefined },
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
             document.addEventListener('keyup', this.keyPress)

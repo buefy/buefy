@@ -936,14 +936,9 @@ export default defineComponent({
         /*
          * Keypress event that is bound to the document.
          */
-        keyPress({ key }: KeyboardEvent) {
-            if (
-                this.$refs.dropdown &&
-                (this.$refs.dropdown as BDropdownInstance).isActive &&
-                (key === 'Escape' || key === 'Esc')
-            ) {
-                this.togglePicker(false)
-            }
+        keyPress(event: KeyboardEvent) {
+            // it decides whether Escape is meant for it, and returns the focus
+            ;(this.$refs.dropdown as BDropdownInstance | undefined)?.keyPress(event)
         },
 
         /*

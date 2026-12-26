@@ -849,14 +849,9 @@ export default defineComponent({
         /*
          * Keypress event that is bound to the document.
          */
-        keyPress({ key }: { key: KeyboardEvent['key'] }) {
-            if (
-                this.$refs.dropdown &&
-                (this.$refs.dropdown as BDropdownInstance).isActive &&
-                (key === 'Escape' || key === 'Esc')
-            ) {
-                this.toggle(false)
-            }
+        keyPress(event: { key: KeyboardEvent['key'] }) {
+            // it decides whether Escape is meant for it, and returns the focus
+            ;(this.$refs.dropdown as BDropdownInstance | undefined)?.keyPress(event)
         },
         /*
          * Emit 'blur' event on dropdown is not active (closed)
