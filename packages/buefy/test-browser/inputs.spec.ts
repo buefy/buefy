@@ -55,6 +55,39 @@ it('toggles a checkbox and a switch with a click on the label', async () => {
     expect(state.b).toBe(false)
 })
 
+it('focuses the control with a click on the label of its field', async () => {
+    const state = mount(
+        `<b-field label="Name"><b-input v-model="name" /></b-field>
+        <b-field label="Day" horizontal>
+            <b-datepicker open-on-focus :date-formatter="() => 'x'" />
+        </b-field>`,
+        { name: '' },
+    )
+    await page.getByText('Name').click()
+    await userEvent.keyboard('Ada')
+    expect(state.name).toBe('Ada')
+    await expect.element(page.getByLabelText('Name')).toHaveValue('Ada')
+
+    await page.getByText('Day').click()
+    await expect.element(page.getByRole('dialog')).toBeVisible()
+})
+
+it('keeps a timepicker with open-on-focus open after a click', async () => {
+    mount(
+        `<button>Other</button>
+        <b-field label="Start"><b-timepicker open-on-focus /></b-field>`,
+    )
+    const menu = () => document.querySelector('.timepicker .dropdown')!.classList
+    for (const target of [page.getByText('Start'), page.getByRole('textbox')]) {
+        await target.click()
+        // longer than the closing took
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(menu()).toContain('is-active')
+        await page.getByText('Other').click()
+        await expect.poll(() => menu().contains('is-active')).toBe(false)
+    }
+})
+
 it('shows the native color picker on mobile', async () => {
     const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
     onTestFinished(() => userAgent.mockRestore())

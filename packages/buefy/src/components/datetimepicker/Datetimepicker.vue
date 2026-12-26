@@ -99,6 +99,7 @@ import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
 
+type BInputInstance = InstanceType<typeof BInput>
 type BDatepickerInstance = InstanceType<typeof BDatepicker>
 type BTimepickerInstance = InstanceType<typeof BTimepicker>
 
@@ -410,6 +411,12 @@ export default defineComponent({
         },
     },
     methods: {
+        // from FormElementMixin; `getElement` finds none here
+        getLabelTarget() {
+            const picker = (this.$refs.datepicker ?? this.$refs.input) as
+                BDatepickerInstance | BInputInstance | undefined
+            return picker?.getLabelTarget()
+        },
         enableSeconds() {
             if (this.$refs.timepicker) {
                 return (this.$refs.timepicker as BTimepickerInstance).enableSeconds

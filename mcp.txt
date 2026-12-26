@@ -819,8 +819,8 @@ Fields are used to add functionality to controls and to attach/group components 
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the field and help message, also adds a matching icon, optional. Used by Input, Select and Autocomplete |
-| label | String | — | — | Field label |
-| label-for | String | — | — | Same as native `for` set on the label. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
+| label | String | — | — | Field label. Belongs to the only text input, select or picker inside the field, or names the field as a group. |
+| label-for | String | — | — | Same as native `for` set on the label, instead of the automatic link to the form component. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
 | custom-class | String | — | — | CSS classes to be applied on field label |
 | message | String, Object, Array\<String\>, Array\<Object\> | — | — | Help message text |
 | grouped | Boolean | — | `false` | Direct child components/elements of Field will be grouped horizontally (see which ones at the top of the page). Do not mix with `horizontal` because there is an issue that the validation error cannot be reset once it is set if combined with `horizontal`. |
