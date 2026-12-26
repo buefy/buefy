@@ -147,6 +147,22 @@ describe('BTaginput', () => {
             wrapper.unmount()
         })
 
+        it.each(['Enter', 'Tab', ','])(
+            'adds the typed text with %s after Escape has closed the list (#4710)',
+            async (key) => {
+                const wrapper = mountTaginput()
+                const input = wrapper.find('input')
+                await input.trigger('focus')
+                await input.setValue('An')
+                await input.trigger('keydown', { key: 'ArrowDown' })
+                await input.trigger('keydown', { key: 'Escape' })
+                await input.trigger('keydown', { key })
+
+                expect(wrapper.vm.tags).toEqual(['An'])
+                wrapper.unmount()
+            },
+        )
+
         it('adds only the first option with keep-first', async () => {
             const wrapper = mountTaginput({ keepFirst: true, data: [] })
             const input = wrapper.find('input')
@@ -252,6 +268,25 @@ describe('BTaginput', () => {
             const wrapper = await typeAndClickOutside(props)
 
             expect(wrapper.vm.tags).toEqual([])
+            wrapper.unmount()
+        })
+
+        it('adds the typed text, not a hidden option (#4710)', async () => {
+            const wrapper = mount(BTaginput, {
+                props: { data: ['Zeb'], autocomplete: true, allowNew: true, keepFirst: true },
+                attrs: { selectOnClickOutside: true },
+                attachTo: document.body,
+            })
+            const input = wrapper.find('input')
+            await input.trigger('focus')
+            await input.setValue('Ze')
+            await input.trigger('keydown', { key: 'ArrowDown' })
+            await input.trigger('keydown', { key: 'Escape' })
+            await input.trigger('blur')
+            document.body.click()
+            await nextTick()
+
+            expect(wrapper.vm.tags).toEqual(['Ze'])
             wrapper.unmount()
         })
 

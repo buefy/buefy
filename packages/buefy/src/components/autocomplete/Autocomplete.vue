@@ -116,6 +116,18 @@ interface DataItem {
     items: any[]
 }
 
+/** Scrolls only the list: `scrollIntoView()` would move the page too. */
+const scrollToItem = (list: Element, element: HTMLElement) => {
+    const visMin = list.scrollTop
+    const visMax = list.scrollTop + list.clientHeight - element.clientHeight
+
+    if (element.offsetTop < visMin) {
+        list.scrollTop = element.offsetTop
+    } else if (element.offsetTop >= visMax) {
+        list.scrollTop = element.offsetTop - list.clientHeight + element.clientHeight
+    }
+}
+
 /** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
 const getTrigger = ({
     $parent,
@@ -460,7 +472,15 @@ export default defineComponent({
         /*
          * Select first option if "keep-first
          */
-        data() {
+        data(value?: unknown[], oldValue?: unknown[]) {
+            // Items that infinite scroll adds at the end leave the user where they are. Going back
+            // to the first one would scroll up (#4710).
+            const isAppended =
+                this.checkInfiniteScroll &&
+                !!oldValue?.length &&
+                oldValue.every((item, index) => toRaw(item) === toRaw(value?.[index]))
+            if (isAppended && this.hovered != null) return
+
             // Keep first option always pre-selected
             if (this.keepFirst) {
                 this.$nextTick(() => {
@@ -586,6 +606,16 @@ export default defineComponent({
                 if (nonEmptyElements.length) {
                     const option = nonEmptyElements[0].items[0]
                     this.setHovered(option)
+                    // the list may still be scrolled down from before (#4710)
+                    const list = (this.$refs.dropdown as Element | undefined)?.querySelector(
+                        '.dropdown-content',
+                    )
+                    const element = list?.querySelector<HTMLElement>('a.dropdown-item')
+                    if (list && element) {
+                        // up to the header and the name of the group, if there is room for them
+                        list.scrollTop = 0
+                        scrollToItem(list, element)
+                    }
                 } else {
                     this.setHovered(null)
                 }
@@ -626,6 +656,7 @@ export default defineComponent({
 
         keydown(event: KeyboardEvent) {
             const { key } = event // cannot destructure preventDefault (https://stackoverflow.com/a/49616808/2774496)
+            const wasActive = this.isActive // Tab closes the list below
             // prevent emit submit event
             if (key === 'Enter') event.preventDefault()
             // Close dropdown on Tab & no hovered
@@ -636,6 +667,8 @@ export default defineComponent({
             if (this.confirmKeys.indexOf(key) >= 0) {
                 // If adding by comma, don't add the comma to the input
                 if (key === ',') event.preventDefault()
+                // `hovered` outlives the list, but the user can't see it anymore (#4710)
+                if (!wasActive) return
                 // Close dropdown on select by Tab
                 const closeDropdown = !this.keepOpen || key === 'Tab'
                 if (this.hovered === null) {
@@ -685,7 +718,8 @@ export default defineComponent({
          */
         clickedOutside(event: MouseEvent) {
             if (!this.hasFocus && !getTargetInside(event, this.whiteList)) {
-                if (this.keepFirst && this.hovered && this.selectOnClickOutside) {
+                const canSelect = this.isActive && this.keepFirst && this.selectOnClickOutside
+                if (canSelect && this.hovered) {
                     this.setSelected(this.hovered, true)
                 } else {
                     this.isActive = false
@@ -798,14 +832,7 @@ export default defineComponent({
 
                 if (!element) return
 
-                const visMin = list.scrollTop
-                const visMax = list.scrollTop + list.clientHeight - element.clientHeight
-
-                if (element.offsetTop < visMin) {
-                    list.scrollTop = element.offsetTop
-                } else if (element.offsetTop >= visMax) {
-                    list.scrollTop = element.offsetTop - list.clientHeight + element.clientHeight
-                }
+                scrollToItem(list, element)
             } else {
                 this.isActive = true
             }

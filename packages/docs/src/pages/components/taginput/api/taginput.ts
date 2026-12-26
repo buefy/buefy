@@ -157,7 +157,7 @@ export default [
             {
                 name: '<code>select-on-click-outside</code>',
                 description:
-                    'Add the first pre-selected option when clicking outside and <code>keep-first</code> is enabled. With <code>allow-new</code>, the typed text is added if no option matches',
+                    'Add the first pre-selected option when clicking outside while the list is open, and <code>keep-first</code> is enabled. With <code>allow-new</code>, the typed text is added if no option matches or the list is closed',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
