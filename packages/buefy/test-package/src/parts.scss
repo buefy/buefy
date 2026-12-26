@@ -1,0 +1,29 @@
+// Every app needs the files marked with "always"
+@use "bulma/sass/utilities" with (
+    $primary: #8c67ef
+); // always
+@use "bulma/sass/themes" as *; // always
+@use "bulma/sass/base" as *; // always
+@use "bulma/sass/elements/button" as *;
+@use "bulma/sass/elements/icon" as *; // always
+@use "bulma/sass/form/input-textarea" as *;
+@use "bulma/sass/form/tools" as *;
+@use "bulma/sass/components/modal" as *;
+@use "bulma/sass/helpers/float" as *; // always, like the other helpers here
+@use "bulma/sass/helpers/overflow" as *;
+@use "bulma/sass/helpers/other" as *;
+@use "bulma/sass/helpers/position" as *;
+@use "bulma/sass/helpers/typography" as *;
+@use "bulma/sass/helpers/visibility" as *;
+
+@use "buefy/src/scss/utils/all" as *; // always
+@use "buefy/src/scss/components/form" as *;
+@use "buefy/src/scss/components/icon" as *; // always
+@use "buefy/src/scss/components/modal" as *;
+
+// Always: colors of icons. "bulma/sass/helpers/color" has them too, but is very large.
+@each $color in primary, link, info, success, warning, danger {
+    .has-text-#{$color} {
+        color: var(--bulma-#{$color}) !important;
+    }
+}

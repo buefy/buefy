@@ -5,12 +5,11 @@
 // Helper function to replace characters in a string
 @function str-replace($string, $search, $replace: "") {
     $index: string.index($string, $search);
-    @return if(
-        $index,
-        string.slice($string, 1, $index - 1) + $replace +
-            str-replace(string.slice($string, $index + string.length($search)), $search, $replace),
-        $string
-    );
+    @if not $index {
+        @return $string;
+    }
+    @return string.slice($string, 1, $index - 1) + $replace +
+        str-replace(string.slice($string, $index + string.length($search)), $search, $replace);
 }
 
 // Translucent version of a Bulma color variable, e.g. `fade("link", 0.25)`.
