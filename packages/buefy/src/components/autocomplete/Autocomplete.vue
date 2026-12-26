@@ -480,13 +480,36 @@ export default defineComponent({
          * Select first option if "keep-first
          */
         data(value?: unknown[], oldValue?: unknown[]) {
-            // Items that infinite scroll adds at the end leave the user where they are. Going back
-            // to the first one would scroll up (#4710).
-            const isAppended =
-                this.checkInfiniteScroll &&
-                !!oldValue?.length &&
-                oldValue.every((item, index) => toRaw(item) === toRaw(value?.[index]))
-            if (isAppended && this.hovered != null) return
+            // The same items again, or others that infinite scroll adds at the end, leave the user
+            // where they are. Going back to the first one would scroll up (#4710).
+            const { groupField, groupOptions } = this
+            const flatten = (data: unknown[] | undefined): unknown[] =>
+                groupField && groupOptions
+                    ? (data ?? []).reduce<unknown[]>(
+                          (items, group) => items.concat(getValueByPath(group, groupOptions) ?? []),
+                          [],
+                      )
+                    : (data ?? [])
+            const items = flatten(value)
+            const oldItems = flatten(oldValue)
+            const isSame = (a: unknown, b: unknown) => {
+                if (toRaw(a) === toRaw(b)) return true
+                // often new objects, which only their text can tell apart
+                const text = this.getValue(a)
+                return text != null && text === this.getValue(b)
+            }
+            if (
+                oldItems.length > 0 &&
+                (this.checkInfiniteScroll || items.length === oldItems.length) &&
+                oldItems.every((item, index) => index < items.length && isSame(item, items[index]))
+            ) {
+                if (this.headerHovered || this.footerHovered) return
+                const index = this.findHoveredIndex(oldItems)
+                if (index !== -1) {
+                    this.setHovered(items[index])
+                    return
+                }
+            }
 
             // Keep first option always pre-selected
             if (this.keepFirst) {
@@ -692,7 +715,8 @@ export default defineComponent({
                 if (!wasActive) return
                 // Close dropdown on select by Tab
                 const closeDropdown = !this.keepOpen || key === 'Tab'
-                if (this.hovered === null) {
+                // items removed from the same array leave `hovered` behind
+                if (this.hovered === null || this.isEmpty) {
                     // header and footer uses headerHovered && footerHovered. If header or footer
                     // was selected then fire event otherwise just return so a value isn't selected
                     this.checkIfHeaderOrFooterSelected(event, null, closeDropdown)
@@ -740,7 +764,7 @@ export default defineComponent({
         clickedOutside(event: MouseEvent) {
             if (!this.hasFocus && !getTargetInside(event, this.whiteList)) {
                 const canSelect = this.isActive && this.keepFirst && this.selectOnClickOutside
-                if (canSelect && this.hovered) {
+                if (canSelect && this.hovered && !this.isEmpty) {
                     this.setSelected(this.hovered, true)
                 } else {
                     this.isActive = false

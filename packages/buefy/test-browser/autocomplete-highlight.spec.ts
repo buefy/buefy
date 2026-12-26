@@ -71,3 +71,47 @@ it('stays where the user is when infinite scroll adds items', async () => {
     await settle()
     expect(list().scrollTop).toBe(505)
 })
+
+it.each([
+    ['new objects', `field="n"`, (names: string[]) => names.map((n) => ({ n }))],
+    [
+        'a group that grows',
+        `field="n" group-field="type" group-options="items"`,
+        (names: string[]) => [{ type: 'Group', items: names.map((n) => ({ n })) }],
+    ],
+    [
+        'groups of the component',
+        `field="n" group-field="type"`,
+        (names: string[]) => names.map((n) => ({ n, type: 'Group' })),
+    ],
+])('stays where the user is when infinite scroll adds %s', async (_name, attributes, create) => {
+    const names = items('Item')
+    const state = mount(page(`check-infinite-scroll ${attributes}`), {
+        data: create(names) as unknown[],
+    })
+    await userEvent.click(document.querySelector('input')!)
+    await settle()
+    for (const scrollTop of [505, 1200, 2000]) {
+        list().scrollTop = scrollTop
+        await settle()
+        names.push(...items(`More ${scrollTop}`))
+        state.data = create(names)
+        await settle()
+        expect(list().scrollTop).toBe(scrollTop)
+    }
+    expect(document.querySelector('.is-hovered')!.textContent).toContain('Item 0')
+})
+
+it('stays where the user is when the parent renders again', async () => {
+    const state = mount(
+        page('').replace(':data="data"', `:data="data.filter((x) => x)" :placeholder="other"`),
+        { data: items('Item'), other: 'a' },
+    )
+    await userEvent.click(document.querySelector('input')!)
+    await settle()
+    list().scrollTop = 505
+    state.other = 'b'
+    await settle()
+    expect(document.querySelector('input')!.placeholder).toBe('b')
+    expect(list().scrollTop).toBe(505)
+})

@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished } from 'vitest'
+import { reactive, toRaw } from 'vue'
 
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 
@@ -92,6 +93,61 @@ describe('BAutocomplete with a closed list', () => {
         await input.setValue('ue')
         await press('Enter')
         expect(selected()).toEqual(['Angular', 'Angular'])
+    })
+
+    it.each(['Enter', 'click outside'])(
+        'selects nothing with %s in an emptied list',
+        async (how) => {
+            const data = reactive(['Angular', 'Vue'])
+            const { press, clickOutside, selected } = await open({
+                data,
+                selectOnClickOutside: true,
+            })
+            data.splice(0)
+            await flushPromises()
+            await (how === 'Enter' ? press(how) : clickOutside())
+            expect(selected()).toBeUndefined()
+        },
+    )
+
+    it('still selects a footer in an emptied list', async () => {
+        const data = reactive(['Angular', 'Vue'])
+        const { wrapper, press } = await open(
+            { data, selectableFooter: true },
+            { footer: 'Footer' },
+        )
+        data.splice(0)
+        await press('Down')
+        await press('Enter')
+        expect(wrapper.emitted('select-footer')).toHaveLength(1)
+    })
+
+    it.each([true, false])(
+        'highlights the same item in new objects, keep-first %s',
+        async (keepFirst) => {
+            const create = (...names: string[]) => names.map((name) => ({ name }))
+            const { wrapper, press, selected } = await open({ data: ['Angular'] })
+            await wrapper.setProps({ field: 'name', data: create('A', 'B'), keepFirst })
+            await flushPromises()
+            while (wrapper.vm.hovered?.name !== 'B') await press('Down')
+            const data = create('A', 'B')
+            await wrapper.setProps({ data })
+            await flushPromises()
+            expect(wrapper.get('.is-hovered').text()).toBe('B')
+            await press('Enter')
+            expect(selected()).toHaveLength(1)
+            expect(toRaw(selected()![0])).toBe(data[1])
+        },
+    )
+
+    it('goes to the first item for new objects without a text to compare', async () => {
+        const { wrapper, press } = await open({ data: ['Angular'] })
+        await wrapper.setProps({ field: 'missing', data: [{ n: 1 }, { n: 2 }] })
+        await flushPromises()
+        await press('Down')
+        await wrapper.setProps({ data: [{ n: 3 }, { n: 4 }] })
+        await flushPromises()
+        expect(wrapper.vm.hovered).toEqual({ n: 3 })
     })
 
     it('keeps the highlighted item when infinite scroll adds others', async () => {
