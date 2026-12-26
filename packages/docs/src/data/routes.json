@@ -79,6 +79,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/typography"]
     },
+    "documentation/right-to-left": {
+        "title": "Right-to-Left",
+        "subtitle": "Use Buefy in Arabic, Hebrew, Persian and other languages that are written from right to left",
+        "path": "/documentation/right-to-left",
+        "githubPath": "pages/installation/RightToLeft.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/right-to-left"],
+        "isNew": true
+    },
     "documentation/ai-skill": {
         "title": "AI & Skills",
         "subtitle": "Use SKILL.md to help AI coding agents generate accurate Buefy code",
