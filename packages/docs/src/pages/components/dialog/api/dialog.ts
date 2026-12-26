@@ -139,7 +139,7 @@ export default [
             },
             {
                 name: '<code>trap-focus</code>',
-                description: `Trap focus inside the dialog.`,
+                description: `Keep the focus inside the dialog when the user presses Tab or Shift+Tab, or clicks on its text or background.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

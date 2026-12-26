@@ -195,4 +195,44 @@ describe('v-trap-focus edge cases', () => {
         expect(event.defaultPrevented).toBe(false)
         wrapper.unmount()
     })
+
+    it('wraps backwards from what comes before the first tabbable element', () => {
+        // e.g. the root of a modal, or a title that the app focuses
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus class="trapped" tabindex="-1">
+                <h1 tabindex="-1">Title</h1><button class="first" /><button class="last" />
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        for (const selector of ['.trapped', 'h1']) {
+            pressTab(wrapper.find<HTMLElement>(selector).element, true)
+            expect(document.activeElement).toBe(wrapper.find('.last').element)
+        }
+        wrapper.unmount()
+    })
+
+    it('leaves a key alone that something inside has handled', () => {
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus>
+                <h1 tabindex="-1" @keydown.prevent>Title</h1><button /><button />
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        const title = wrapper.find<HTMLElement>('h1').element
+        pressTab(title, true)
+        expect(document.activeElement).toBe(title)
+        wrapper.unmount()
+    })
+
+    it('does not look for elements when another key is pressed', () => {
+        const wrapper = mount(Trapped, { attachTo: document.body })
+        const last = wrapper.find('.last').element
+        const query = vi.spyOn(Element.prototype, 'querySelectorAll')
+        last.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+        expect(query).not.toHaveBeenCalled()
+        query.mockRestore()
+        wrapper.unmount()
+    })
 })

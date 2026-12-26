@@ -734,7 +734,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | scroll | String | `clip`, `keep` | `clip` | `clip` to remove the `<body>` scrollbar, `keep` to have a non scrollable scrollbar to avoid shifting background, but will set `<body>` to position fixed, might break some layouts |
 | container | String | — | `body` | DOM element the dialog will be created on. Note that this also changes the `position` of the dialog from `fixed` to `absolute`. Meaning that the container should be `fixed`. Also note that this will override the `defaultContainerElement` if you specified it in your Buefy Constructor Options. See Constructor options for more details. |
 | focusOn | String | `confirm`, `cancel` | `confirm` | Focus on confirm or cancel button (when dialog is not prompt) |
-| trap-focus | Boolean | — | `true` | Trap focus inside the dialog. |
+| trap-focus | Boolean | — | `true` | Keep the focus inside the dialog when the user presses Tab or Shift+Tab, or clicks on its text or background. |
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
 | v-model | Boolean | — | `false` | Binding value for dialog visibility |
@@ -1113,7 +1113,7 @@ Classic modal overlay to include any content you may need
 | can-cancel | Boolean, Array | `escape`, `x`, `outside`, `button` | `['escape', 'x', 'outside', 'button']` | Can close Modal by clicking 'X', pressing escape or clicking outside. Escape closes only the modal, dialog, sidebar or loading that was opened last. A modal that can't be canceled keeps the ones below it open, unless it is in a `container` outside of them. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | scroll | String | `clip`, `keep` | `clip` | `clip` to remove the `<body>` scrollbar, `keep` to have a non scrollable scrollbar to avoid shifting background, but will set `<body>` to position fixed, might break some layouts |
-| trap-focus | Boolean | — | `true` | Trap focus inside the modal. |
+| trap-focus | Boolean | — | `true` | Keep the focus inside the modal when the user presses Tab or Shift+Tab. |
 | auto-focus | Boolean | — | `true` | Automatically focus modal when active. |
 | custom-class | String | — | — | CSS classes to be applied on modal |
 | custom-content-class | String, Array, Object | — | — | CSS classes to be applied on modal content |

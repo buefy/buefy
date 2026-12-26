@@ -9,6 +9,7 @@
             class="dialog modal is-active"
             :class="[dialogClass, customClass]"
             v-trap-focus="trapFocus"
+            :tabindex="trapFocus ? -1 : undefined"
             :role="ariaRole"
             :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">

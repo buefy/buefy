@@ -107,7 +107,7 @@ export default [
             },
             {
                 name: '<code>trap-focus</code>',
-                description: `Trap focus inside the modal.`,
+                description: `Keep the focus inside the modal when the user presses Tab or Shift+Tab.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

@@ -1,5 +1,27 @@
 import type { Directive } from 'vue'
 
+/**
+ * A hidden element can't take the focus, so it must not count as the first or the last one: the X of
+ * a modal is hidden while the modal opens. jsdom and older browsers can't tell. A button can also be
+ * disabled by the fieldset around it.
+ */
+const canTakeFocus = (element: Element) =>
+    !element.matches(':disabled') &&
+    element.checkVisibility?.({ visibilityProperty: true }) !== false
+
+/**
+ * Whether Tab may stop at something in here that `findFocusable()` doesn't know: in a custom
+ * element, at the controls of a video, or at an element that scrolls.
+ */
+const hasUnknownStop = (el: Element) =>
+    Array.from(el.querySelectorAll('*')).some(
+        (element) =>
+            element.localName.includes('-') ||
+            element.matches('audio[controls], video[controls]') ||
+            (element.scrollHeight > element.clientHeight &&
+                /auto|scroll/.test(getComputedStyle(element).overflowY)),
+    )
+
 const findFocusable = (element: Element | null | undefined, programmatic = false) => {
     if (!element) {
         return null
@@ -13,6 +35,7 @@ const findFocusable = (element: Element | null | undefined, programmatic = false
                                      select:not([disabled]),
                                      textarea:not([disabled]),
                                      button:not([disabled]),
+                                     summary,
                                      iframe,
                                      object,
                                      embed,
@@ -33,39 +56,37 @@ const bind = (el: HTMLElement) => {
     if (handlers.has(el)) return
 
     const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Tab') return
+        const target = event.target as Element
         // Look up the focusable elements on every key event: they can change between
         // events (e.g. changing month in a datepicker) or appear after mount (#4397)
-        const all = Array.from(findFocusable(el) ?? [])
+        const all = Array.from(findFocusable(el) ?? []).filter(canTakeFocus)
         // Tab skips a native button or input with `tabindex="-1"`, such as the checkboxes of a tree,
         // so it is not the last one. If there is nothing else, it still keeps the focus in here.
         const inTabOrder = all.filter((element) => element.getAttribute('tabindex') !== '-1')
         const focusable = inTabOrder.length > 0 ? inTabOrder : all
-        if (focusable.length === 0) return
-        const isProgrammatic = Array.from(findFocusable(el, true)!).includes(
-            event.target as Element,
-        )
+        if (focusable.length === 0) {
+            // a modal with only text: the focus is on the modal itself, and has to stay there
+            if (target === el && !hasUnknownStop(el)) event.preventDefault()
+            return
+        }
+        const isProgrammatic = Array.from(findFocusable(el, true)!).includes(target)
         const firstFocusable = focusable[0]
         const lastFocusable = focusable[focusable.length - 1]
 
-        // such as a button with `tabindex="-1"` that a click or the app put the focus on
+        // An element that Tab skips can have the focus too, such as the modal itself right after it
+        // opened (#4680). Only for those: before the first one can also be a custom element. A trap
+        // inside of this one may have handled the key already.
         const isBeforeFirst =
-            isProgrammatic &&
-            (firstFocusable.compareDocumentPosition(event.target as Element) &
-                Node.DOCUMENT_POSITION_PRECEDING) !==
+            (target === el || isProgrammatic) &&
+            !event.defaultPrevented &&
+            (firstFocusable.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING) !==
                 0
 
-        if (
-            (event.target === firstFocusable || isBeforeFirst) &&
-            event.shiftKey &&
-            event.key === 'Tab'
-        ) {
+        if (event.shiftKey && (target === firstFocusable || isBeforeFirst)) {
             event.preventDefault()
             ;(lastFocusable as HTMLElement).focus()
-        } else if (
-            (event.target === lastFocusable || isProgrammatic) &&
-            !event.shiftKey &&
-            event.key === 'Tab'
-        ) {
+        } else if (!event.shiftKey && (target === lastFocusable || isProgrammatic)) {
             event.preventDefault()
             ;(firstFocusable as HTMLElement).focus()
         }

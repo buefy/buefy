@@ -85,6 +85,8 @@ export function setInitialFocus(vm: object, getElement: () => HTMLElement | unde
     initialFocus.set(vm, getElement)
 }
 
+export const hasInitialFocus = (vm: object) => initialFocus.has(vm)
+
 export function getInitialFocus(vm: object): HTMLElement | undefined {
     return initialFocus.get(vm)?.()
 }

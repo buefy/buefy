@@ -124,19 +124,136 @@ describe('Modal', () => {
         await expect.element(button('First')).toHaveFocus()
     })
 
-    it('lets the focus out with Shift+Tab right after it opened', async () => {
-        // the trap only knows the elements in the modal, not the modal itself
+    it('keeps the focus inside with Shift+Tab right after it opened', async () => {
         mountModal({ canCancel: ['escape'] })
         await button('Open').click()
         await opened('.modal')
+        expect(document.activeElement).toBe(find('.modal'))
         await shiftTab()
-        await expect.element(button('Open')).toHaveFocus()
+        await expect.element(button('Last')).toHaveFocus()
+    })
+
+    it('keeps the focus inside while it opens, when the X is hidden', async () => {
+        const style = document.createElement('style')
+        // long enough to press keys during the transition
+        style.textContent = '.modal { transition-duration: 2s !important }'
+        document.head.append(style)
+        onTestFinished(() => style.remove())
+        mountModal()
+        await button('Open').click()
+        await expect.poll(() => document.activeElement).toBe(find('.modal'))
+        await shiftTab()
+        await expect.element(button('Last')).toHaveFocus()
+        await userEvent.tab()
+        await expect.element(button('First')).toHaveFocus()
+        expect(find('.modal-close')!.checkVisibility()).toBe(false)
+    })
+
+    it('keeps the focus if it contains nothing else that can take it', async () => {
+        mount(
+            `<button @click="open = true">Open</button>
+            <b-modal v-model="open" :can-cancel="['escape']">Text</b-modal><button>After</button>`,
+            { open: false },
+        )
+        await button('Open').click()
+        await opened('.modal')
+        await userEvent.tab()
+        expect(document.activeElement).toBe(find('.modal'))
+        await shiftTab()
+        expect(document.activeElement).toBe(find('.modal'))
+    })
+
+    describe('with content that is not a field or a button', () => {
+        const mountContent = async (content: string) => {
+            mount(
+                `<button @click="open = true">Open</button>
+                <b-modal v-model="open" :can-cancel="['escape']">${content}</b-modal>`,
+                { open: false },
+            )
+            await button('Open').click()
+            await opened('.modal')
+        }
+        const focus = (selector: string) => find(selector)!.focus()
+        const getFocused = () => document.activeElement
+
+        const defineTwoFields = () => {
+            if (customElements.get('two-fields')) return
+            customElements.define(
+                'two-fields',
+                class extends HTMLElement {
+                    constructor() {
+                        super()
+                        this.attachShadow({ mode: 'open' }).innerHTML = '<input><input>'
+                    }
+                },
+            )
+        }
+
+        it('goes backwards through custom elements', async () => {
+            defineTwoFields()
+            await mountContent(
+                '<div v-html="`<two-fields id=a></two-fields><two-fields id=b></two-fields>`" /><button>Save</button>',
+            )
+            find('#b')!.shadowRoot!.querySelectorAll('input')[1].focus()
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#b'))
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#a'))
+        })
+
+        it('goes into a custom element if there is nothing else', async () => {
+            defineTwoFields()
+            await mountContent('<div v-html="`<two-fields id=a></two-fields>`" />')
+            await userEvent.tab()
+            await expect.poll(getFocused).toBe(find('#a'))
+        })
+
+        it('stops at each summary', async () => {
+            await mountContent(`<details><summary id="a">A</summary>Text</details>
+                <details><summary id="b">B</summary>Text</details>`)
+            await userEvent.tab()
+            await expect.poll(getFocused).toBe(find('#a'))
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#b'))
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#a'))
+        })
+
+        it('skips a disabled fieldset at the end', async () => {
+            await mountContent(`<button id="a">A</button><button id="b">B</button>
+                <fieldset disabled><button>C</button></fieldset>`)
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#b'))
+            await userEvent.tab()
+            await expect.poll(getFocused).toBe(find('#a'))
+        })
+
+        it('goes to long text, to scroll it with the keyboard', async () => {
+            await mountContent(
+                '<div style="height: 100px; overflow: auto"><p style="height: 500px">Text</p></div>',
+            )
+            const event = new KeyboardEvent('keydown', {
+                key: 'Tab',
+                bubbles: true,
+                cancelable: true,
+            })
+            expect(find('.modal')!.dispatchEvent(event)).toBe(true)
+        })
+
+        it('stays inside with Shift+Tab from a title', async () => {
+            await mountContent('<h1 id="title" tabindex="-1">Title</h1><button id="a">A</button>')
+            focus('#title')
+            await shiftTab()
+            await expect.poll(getFocused).toBe(find('#a'))
+        })
     })
 
     it('lets the focus out without a trap', async () => {
         mountModal({ canCancel: ['escape'], trapFocus: false })
         await button('Open').click()
         await opened('.modal')
+        await shiftTab()
+        await expect.element(button('Open')).toHaveFocus()
         await userEvent.tab()
         await expect.element(button('First')).toHaveFocus()
         await shiftTab()
@@ -216,12 +333,30 @@ describe('Dialog', () => {
         expect(calls).toEqual(['confirm'])
     })
 
-    it('loses the focus with a click on the background', async () => {
-        await openDialog({}, 'alert')
+    it.each([
+        ['background', () => clickBackground('.modal-background')],
+        ['text', () => page.getByText('Sure?').click()],
+    ])('keeps the focus inside with a click on the %s', async (_name, click) => {
+        await openDialog({ canCancel: ['button'] })
         await expect.element(button('OK')).toHaveFocus()
+        await click()
+        expect(document.activeElement).toBe(find('.dialog'))
+        await shiftTab()
+        await expect.element(button('OK')).toHaveFocus()
+        await click()
+        await userEvent.tab()
+        await expect.element(button('Cancel')).toHaveFocus()
+        await button('OK').click()
+        await removed()
+    })
+
+    it('lets the focus out without a trap', async () => {
+        await openDialog({ trapFocus: false }, 'alert')
         await clickBackground('.modal-background')
-        // a modal takes it instead, because it has a tabindex
         await expectFocusOnPage()
+        ;(button('OK').element() as HTMLElement).focus()
+        await shiftTab()
+        await expect.element(button('Open')).toHaveFocus()
         await button('OK').click()
         await removed()
     })

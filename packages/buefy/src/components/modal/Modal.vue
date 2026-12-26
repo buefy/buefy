@@ -53,7 +53,7 @@ import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
-import { returnFocusOnClose } from '../../utils/overlayFocus'
+import { hasInitialFocus, returnFocusOnClose } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -213,6 +213,8 @@ const Modal = defineComponent({
             if (value) this.destroyed = false
             this.handleScroll()
             this.$nextTick(() => {
+                // a dialog focuses one of its buttons or its field instead
+                if (hasInitialFocus(this)) return
                 if (value && this.$el && this.$el.focus && this.autoFocus) {
                     this.$el.focus()
                 }
