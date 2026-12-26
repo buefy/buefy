@@ -763,7 +763,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | trap-focus | Boolean | — | `true` | Trap focus inside the dropdown. |
 | can-close | Boolean, Array | `escape`, `outside` | `true` | Can close dropdown by pressing escape or by clicking outside |
 | close-on-click | Boolean | — | `true` | Close dropdown when content is clicked |
-| append-to-body | Boolean | — | `false` | Append dropdown content to body (prevents event bubbling) |
+| append-to-body | Boolean | — | `false` | Append dropdown content to body (prevents event bubbling). The menu then doesn't open with the `hover` trigger |
 | append-to-body-copy-parent | Boolean | — | `false` | Copy parent classes when appending to body, without their layout, such as padding and alignment |
 | scrollable | Boolean | — | `false` | Dropdown content will be scrollable |
 | max-height | String, Number | — | `200px` | Max height of dropdown content |
