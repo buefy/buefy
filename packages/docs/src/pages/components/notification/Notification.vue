@@ -45,6 +45,8 @@
             <code>useNotification()</code>:
         </Example>
 
+        <VNodesExample call="notification.open" />
+
         <ApiView :data="api" />
         <VariablesView
             :data="variables"
@@ -60,6 +62,7 @@ import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
+import VNodesExample from '@/components/VNodesExample.vue'
 
 import api from './api/notification'
 import variables from './variables/notification'
@@ -91,6 +94,7 @@ export default defineComponent({
         CodeView,
         Example,
         VariablesView,
+        VNodesExample,
     },
     data() {
         return {
