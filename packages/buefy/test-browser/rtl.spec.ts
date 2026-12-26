@@ -103,7 +103,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             </div>`,
                 { type },
             )
-            // the name is below the button, so its upper corners stay square
+            // a boxed upload keeps Bulma's corners
             const style = getComputedStyle(find('.file-name'))
             expect(style.borderTopLeftRadius).toBe('0px')
             expect(style.borderTopRightRadius).toBe('0px')
@@ -269,6 +269,34 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         mount(`<div class="carousel-item slide-prev-enter-from">Next</div>`)
         const { transform } = getComputedStyle(find('.carousel-item'))
         expect(new DOMMatrix(transform).e).toBeGreaterThan(0)
+    })
+
+    it('lets an app style what has a rule for right-to-left', async () => {
+        // the same weight as the left-to-right rules, or less
+        mount(
+            `<component is="style">
+                .dropdown + .dropdown { margin-left: 3px; margin-right: 3px }
+                .tags.inline-tags:not(:last-child) { margin-left: 3px; margin-right: 3px }
+                .slide-prev-enter-from { transform: none }
+                .step-item::before { transform: none }
+                .b-table .table th .th-wrap.is-numeric { flex-direction: column }
+            </component>
+            <div><b-dropdown /><b-dropdown /></div>
+            <div><b-tag attached closable>One</b-tag><b-tag attached closable>Two</b-tag></div>
+            <div><div class="tab-item slide-prev-enter-from">Next</div></div>
+            <b-steps :has-navigation="false"><b-step-item label="One" /><b-step-item label="Two" /></b-steps>
+            ${table}`,
+            { rows },
+        )
+        await nextTick()
+        const dropdown = getComputedStyle(find('.dropdown + .dropdown'))
+        expect([dropdown.marginLeft, dropdown.marginRight]).toEqual(['3px', '3px'])
+        const tags = getComputedStyle(find('.inline-tags'))
+        expect([tags.marginLeft, tags.marginRight]).toEqual(['3px', '3px'])
+        expect(getComputedStyle(find('.slide-prev-enter-from')).transform).toBe('none')
+        const step = find('.step-items .step-item:nth-child(2)')
+        expect(getComputedStyle(step, '::before').transform).toBe('none')
+        expect(getComputedStyle(find('.th-wrap.is-numeric')).flexDirection).toBe('column')
     })
 })
 
