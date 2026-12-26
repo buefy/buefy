@@ -7070,6 +7070,7 @@ computedValue: {
 get(): any;
 set(value: ModelValue): void;
 };
+marksPlaceholder(): boolean;
 spanClasses(): (string | {
 'is-fullwidth': boolean;
 'is-loading': boolean;
