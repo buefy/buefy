@@ -12,7 +12,7 @@ export interface SassPart {
 export const sassParts: SassPart[] = [
     { component: 'Autocomplete', buefy: ['autocomplete'], needs: ['Dropdown', 'Input'] },
     { component: 'Badge', bulma: ['elements/tag'], buefy: ['badge'] },
-    { component: 'Breadcrumb', bulma: ['components/breadcrumb'] },
+    { component: 'Breadcrumb', bulma: ['components/breadcrumb'], buefy: ['breadcrumb'] },
     { component: 'Button', bulma: ['elements/button'] },
     {
         component: 'Carousel',

@@ -379,5 +379,18 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                 expect(side(cell)).toBe(expected)
             },
         )
+
+        it('points to the next item of a breadcrumb, unless an app decides', () => {
+            mount(
+                `<component is="style">.own.breadcrumb li + li::before { content: ">" }</component>
+                <b-breadcrumb v-for="own in ['', 'own']" :class="own" separator="has-arrow-separator">
+                    <b-breadcrumb-item>One</b-breadcrumb-item><b-breadcrumb-item>Two</b-breadcrumb-item>
+                </b-breadcrumb>`,
+            )
+            const separator = (list: string) =>
+                getComputedStyle(find(`${list} li:nth-child(2)`), '::before').content
+            expect(separator('.breadcrumb:not(.own)')).toBe(dir === 'ltr' ? '"\u2192"' : '"\u2190"')
+            expect(separator('.own')).toBe('">"')
+        })
     })
 })
