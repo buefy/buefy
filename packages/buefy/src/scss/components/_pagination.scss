@@ -1,6 +1,7 @@
 @use "sass:list";
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/mirror";
 
 @mixin paginationPositions($classes...) {
     @for $i from 0 to list.length($classes) {
@@ -20,6 +21,13 @@
             cursor: not-allowed;
             opacity: 0.5;
         }
+    }
+    // Also in the header of a datepicker
+    .pagination-previous .icon {
+        @include mirror.icon("left");
+    }
+    .pagination-next .icon {
+        @include mirror.icon("right");
     }
     &.is-simple {
         justify-content: normal;

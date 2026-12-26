@@ -9,6 +9,7 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/mirror";
 
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
@@ -542,6 +543,14 @@ $steps-colors: dv.$colors !default;
 
         &.is-right {
             flex-direction: row-reverse;
+        }
+    }
+    .step-navigation {
+        .pagination-previous .icon {
+            @include mirror.icon("left");
+        }
+        .pagination-next .icon {
+            @include mirror.icon("right");
         }
     }
     // Bulma removes the outline of these links, which have no border here

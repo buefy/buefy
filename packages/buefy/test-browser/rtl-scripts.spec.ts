@@ -307,4 +307,77 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             await expect.poll(() => slide(2)).toBeCloseTo(200, 0)
         })
     })
+
+    describe('Icons', () => {
+        const names = { prev: 'chevron-left', next: 'chevron-right' }
+        const swapped = { prev: 'chevron-right', next: 'chevron-left' }
+        const icons = ':icon-prev="state.prev" :icon-next="state.next"'
+        const components = [
+            ['Pagination', `<b-pagination :total="50" :model-value="2" ${icons} />`],
+            ['Datepicker', `<b-datepicker inline :focused-date="state.date" ${icons} />`],
+            [
+                'Steps',
+                `<b-steps :model-value="1" ${icons}><b-step-item v-for="i in 3" :key="i" /></b-steps>`,
+            ],
+        ]
+
+        it.each(components)('points outwards on the buttons of %s', async (_name, template) => {
+            mount(template, {
+                ...names,
+                date: new Date(2026, 5, 15),
+            })
+            await nextTick()
+            const previous = box('.pagination-previous')
+            expect(indent(previous, box('.pagination-next'))).toBeGreaterThan(0)
+            expect(side('.pagination-previous .icon')).toBe(toStart)
+            expect(side('.pagination-next .icon')).toBe(toEnd)
+        })
+
+        it.each(components)(
+            'keeps the icons that an app swapped, on %s',
+            async (_name, template) => {
+                mount(template, {
+                    ...swapped,
+                    date: new Date(2026, 5, 15),
+                })
+                await nextTick()
+                expect(side('.pagination-previous .icon')).toBe('right')
+                expect(side('.pagination-next .icon')).toBe('left')
+            },
+        )
+
+        it('lets an app turn an icon itself', () => {
+            mount(
+                `<component is="style">.pagination-previous i { transform: rotate(180deg) }</component>
+                <b-pagination :total="50" :model-value="2" />`,
+            )
+            const { a, d } = new DOMMatrix(
+                getComputedStyle(find('.pagination-previous i')).transform,
+            )
+            expect([a, d].map(Math.round)).toEqual([-1, -1])
+        })
+
+        it.each(['chevron-right', 'chevron-left', 'play'])(
+            'points down when the details of a row are open, with %s',
+            async (icon) => {
+                mount(
+                    `<b-table :data="state.rows" detailed detail-key="id" :detail-icon="state.icon">
+                        <b-table-column field="id" label="ID" v-slot="{ row }">{{ row.id }}</b-table-column>
+                        <template #detail>Details</template>
+                    </b-table>`,
+                    { rows: [{ id: 1 }], icon },
+                )
+                const cell = '.chevron-cell .icon'
+                const expected = { 'chevron-right': toEnd, 'chevron-left': 'left' }[icon] ?? 'right'
+                expect(side(cell)).toBe(expected)
+                await userEvent.click(find('.chevron-cell a'))
+                // the icon points to one side, and its box turns that down
+                const turn = () => new DOMMatrix(getComputedStyle(find(cell)).transform).b
+                // an unswapped page with an icon to the left always turned it up
+                const down = dir === 'ltr' || icon === 'play' ? 1 : -1
+                await expect.poll(turn).toBeCloseTo(down)
+                expect(side(cell)).toBe(expected)
+            },
+        )
+    })
 })

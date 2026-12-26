@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/_functions" as fn;
+@use "../utils/mirror";
 
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
@@ -121,6 +122,11 @@ $sticky-column-z: 6;
         }
         &.is-expanded {
             transform: rotate(90deg);
+            // Down, from an icon that points to the left: `mirror.icon()` turned it, or an app
+            // chose such an icon. Others, such as `play`, still point to the right.
+            &:where(:dir(rtl)):where(:has(> [class*="right"], > [class*="left"])) {
+                transform: rotate(-90deg);
+            }
         }
     }
 
@@ -224,6 +230,9 @@ $sticky-column-z: 6;
         }
         .chevron-cell {
             vertical-align: middle;
+            .icon {
+                @include mirror.icon("right");
+            }
             > a {
                 color: cv.getVar("input-arrow") !important;
             }
