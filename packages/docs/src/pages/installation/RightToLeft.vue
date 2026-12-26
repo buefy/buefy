@@ -41,8 +41,13 @@
                         and dragging match that.
                     </li>
                     <li>
+                        In Tabs and in the calendar of a Datepicker, the left arrow key goes to the
+                        next one, because that is on the left.
+                    </li>
+                    <li>
                         In a Tree, the left arrow key opens a node, and the right one closes it.
                     </li>
+                    <li>A time is still written from left to right: hours first, then minutes.</li>
                 </ul>
             </div>
         </section>
@@ -113,7 +118,6 @@
                         arrow don't, so they can cover the text or each other.
                     </li>
                     <li>Menus, tooltips, sidebars and notices open on the same side as before.</li>
-                    <li>Tabs and Datepicker: the left and right arrow keys move the wrong way.</li>
                     <li>
                         Browsers without
                         <a
@@ -123,7 +127,8 @@
                             ><code>:dir()</code></a
                         >, such as Chrome before version 120, don't turn around sliders, carousels,
                         sticky columns, icons and the arrow of a Breadcrumb. The left and right
-                        arrow keys of a Tree also stay as on a left-to-right page.
+                        arrow keys of Tabs, Datepicker and Tree also stay as on a left-to-right
+                        page.
                     </li>
                 </ul>
             </div>
