@@ -228,7 +228,7 @@ const observeList = (autocomplete: AutocompleteWithList, list: HTMLElement) => {
         // a list above the input has to stay next to it
         if (autocomplete.appendToBody) {
             // Another width would change the observed size again, which the browser reports as an
-            // error of the page. Opening the list and resizing the window still update the width.
+            // error of the page. The width is right again when the list opens the next time.
             const { width, maxWidth } = autocomplete.style
             autocomplete.updateAppendToBody()
             Object.assign(autocomplete.style, { width, maxWidth })
