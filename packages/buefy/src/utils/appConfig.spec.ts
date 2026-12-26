@@ -51,9 +51,12 @@ describe('options of an app', () => {
     beforeEach(async () => {
         library = await load()
         apps = []
+        // a notice that closes later would need the document after the last test
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     })
 
     afterEach(() => {
+        vi.useRealTimers()
         apps.forEach((app) => app._container && app.unmount())
         document.body.innerHTML = ''
     })
@@ -281,6 +284,7 @@ describe('options of an app', () => {
         })
 
         it('render their own options on a server at the same time', async () => {
+            vi.useRealTimers() // the components wait for each other
             const Prev = defaultsOf(library.BPagination as Component, 'iconPrev')
             const render = (name: string) => {
                 const app = createSSRApp({
