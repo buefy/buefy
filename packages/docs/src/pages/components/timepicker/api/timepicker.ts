@@ -212,7 +212,7 @@ export default [
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
             formProps.validationMessage,
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: 'Any native attribute',
                 description: '—',

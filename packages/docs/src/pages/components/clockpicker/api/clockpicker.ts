@@ -53,7 +53,7 @@ export default [
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
             formProps.validationMessage,
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: '<code>time-creator</code>',
                 description: 'Function used internally to create a new Date instance',

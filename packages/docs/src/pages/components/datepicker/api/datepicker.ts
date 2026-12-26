@@ -128,7 +128,7 @@ export default [
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
             formProps.validationMessage,
-            noEffect(formProps.statusIcon),
+            formProps.statusIcon,
             {
                 name: '<code>icon-prev</code>',
                 description: 'Icon to use for previous month',
