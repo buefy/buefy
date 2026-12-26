@@ -31,7 +31,7 @@ class LoadingProgrammatic {
         this.app = app // may be undefined in the testing environment
     }
 
-    open(params: LoadingOpenParams) {
+    open(params: LoadingOpenParams = {}) {
         const propsData = params
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
