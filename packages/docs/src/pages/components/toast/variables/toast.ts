@@ -15,6 +15,6 @@ export default [
         sass: '<code>$toast-box-shadow</code>',
         css: '<code>--bulma-toast-box-shadow</code>',
         description: 'The box shadow of the toast notification',
-        default: '<code>0 1px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.04)</code>',
+        default: '<code>$notices-box-shadow</code>',
     },
 ]
