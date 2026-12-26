@@ -20,7 +20,12 @@ $dropdown-disabled-opacity: 0.5 !default;
 
 .#{iv.$class-prefix}dropdown {
     & + .dropdown {
-        margin-inline-start: 0.5em;
+        margin-left: 0.5em;
+    }
+    // The parent decides the order, and a dropdown can have its own `dir`
+    :dir(rtl) > & + .dropdown {
+        margin-left: 0;
+        margin-right: 0.5em;
     }
     .background {
         @extend %overlay;
