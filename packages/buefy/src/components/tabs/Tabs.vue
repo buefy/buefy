@@ -3,48 +3,50 @@
         <nav class="tabs" :class="navClasses" role="presentation" @keydown="manageTablistKeydown">
             <slot name="start" />
             <ul :aria-orientation="vertical ? 'vertical' : 'horizontal'" role="tablist">
-                <li
-                    v-for="childItem in items"
-                    :key="childItem.uniqueValue"
-                    v-show="childItem.visible"
-                    :class="[
-                        childItem.headerClass,
-                        { 'is-active': childItem.isActive, 'is-disabled': childItem.disabled },
-                    ]"
-                    role="presentation">
-                    <b-slot-component
-                        :ref="`tabLink${childItem.index}`"
-                        v-if="childItem.$slots.header"
-                        :component="childItem"
-                        name="header"
-                        tag="a"
-                        :id="`${childItem.uniqueValue}-label`"
-                        :tabindex="childItem.isActive ? 0 : -1"
-                        role="tab"
-                        :aria-controls="`${childItem.uniqueValue}-content`"
-                        :aria-selected="`${childItem.isActive}`"
-                        @focus="currentFocus = childItem.index"
-                        @click="childClick(childItem)"
-                        @keydown="manageTabKeydown($event, childItem)" />
-                    <a
-                        :ref="`tabLink${childItem.index}`"
-                        v-else
-                        :id="`${childItem.uniqueValue}-label`"
-                        :tabindex="childItem.isActive ? 0 : -1"
-                        role="tab"
-                        :aria-controls="`${childItem.uniqueValue}-content`"
-                        :aria-selected="`${childItem.isActive}`"
-                        @focus="currentFocus = childItem.index"
-                        @click="childClick(childItem)"
-                        @keydown="manageTabKeydown($event, childItem)">
-                        <b-icon
-                            v-if="childItem.icon"
-                            :icon="childItem.icon"
-                            :pack="childItem.iconPack"
-                            :size="size" />
-                        <span>{{ childItem.label }}</span>
-                    </a>
-                </li>
+                <b-tabbed-buttons :update="Object()" v-slot="{ itemId }">
+                    <li
+                        v-for="childItem in items"
+                        :key="childItem.uniqueValue"
+                        v-show="childItem.visible"
+                        :class="[
+                            childItem.headerClass,
+                            { 'is-active': childItem.isActive, 'is-disabled': childItem.disabled },
+                        ]"
+                        role="presentation">
+                        <b-slot-component
+                            :ref="`tabLink${childItem.index}`"
+                            v-if="childItem.$slots.header"
+                            :component="childItem"
+                            name="header"
+                            tag="a"
+                            :id="itemId(childItem, 'label')"
+                            :tabindex="childItem.isActive ? 0 : -1"
+                            role="tab"
+                            :aria-controls="itemId(childItem, 'content')"
+                            :aria-selected="`${childItem.isActive}`"
+                            @focus="currentFocus = childItem.index"
+                            @click="childClick(childItem)"
+                            @keydown="manageTabKeydown($event, childItem)" />
+                        <a
+                            :ref="`tabLink${childItem.index}`"
+                            v-else
+                            :id="itemId(childItem, 'label')"
+                            :tabindex="childItem.isActive ? 0 : -1"
+                            role="tab"
+                            :aria-controls="itemId(childItem, 'content')"
+                            :aria-selected="`${childItem.isActive}`"
+                            @focus="currentFocus = childItem.index"
+                            @click="childClick(childItem)"
+                            @keydown="manageTabKeydown($event, childItem)">
+                            <b-icon
+                                v-if="childItem.icon"
+                                :icon="childItem.icon"
+                                :pack="childItem.iconPack"
+                                :size="size" />
+                            <span>{{ childItem.label }}</span>
+                        </a>
+                    </li>
+                </b-tabbed-buttons>
             </ul>
             <slot name="end" />
         </nav>
@@ -60,6 +62,7 @@ import type { ComponentPublicInstance } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
+import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
 import BSlotComponent from '../../utils/SlotComponent'
 import type { TabbedChild } from '../../utils/TabbedTypes'
@@ -69,6 +72,7 @@ export default defineComponent({
     components: {
         BIcon,
         BSlotComponent,
+        BTabbedButtons,
     },
     mixins: [TabbedMixin<TabbedChild>('tab')],
     props: {

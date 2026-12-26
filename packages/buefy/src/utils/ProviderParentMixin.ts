@@ -64,9 +64,11 @@ function isAfter(a: InjectedChild, b: InjectedChild) {
     return (aEl.compareDocumentPosition(bEl) & Node.DOCUMENT_POSITION_PRECEDING) !== 0
 }
 
-// Items with an explicit `order` prop ignore dynamicIndex
-// via their `index` computed (order != null ? order : dynamicIndex).
-function assignIndexes(items: InjectedChild[]) {
+/**
+ * Numbers the items in the order of the list. Items with an `order` ignore it, as their
+ * `index` is the `order` then.
+ */
+export function assignIndexes(items: InjectedChild[]) {
     items.forEach((item, i) => {
         item.dynamicIndex = i
     })
