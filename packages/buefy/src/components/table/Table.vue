@@ -676,9 +676,15 @@ export default defineComponent({
                     this.checkable && this.stickyCheckbox && this.checkboxPosition === 'left',
             })
         },
+        /**
+         * Sets the side of a left-to-right page. In a right-to-left page, the styles use the
+         * variable for the other side, so that a server doesn't have to know the direction.
+         */
         stickyLeftStyles() {
             return this.visibleColumns.map((column, index) => {
-                return column.sticky ? { left: `${this.stickyOffsetsPx[index]}px` } : undefined
+                if (!column.sticky) return undefined
+                const offset = `${this.stickyOffsetsPx[index]}px`
+                return { left: offset, '--b-table-sticky-start': offset }
             })
         },
 

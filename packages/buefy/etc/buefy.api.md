@@ -9410,6 +9410,7 @@ isScrollable(): boolean;
 stickyOffsetsPx(): number[];
 stickyLeftStyles(): ({
 left: string;
+'--b-table-sticky-start': string;
 } | undefined)[];
 newColumns(): {
 thAttrs: (column: ITableColumn) => Record<string, any> | null;

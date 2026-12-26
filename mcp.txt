@@ -2002,7 +2002,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | searchable | Boolean | — | `false` | Add a input below the header to filter data |
 | custom-search | Function (a: Object, input: String) | — | — | Custom search method, works when column is `searchable` |
 | subheading | String, Number | — | — | Column subheading text |
-| sticky | Boolean | — | `false` | Show a sticky (fixed) column. To stack multiple sticky columns without them overlapping, give each one an explicit pixel-resolvable `width` (e.g. `40` or `"40px"`) — columns stack left-to-right by accumulating the widths of the sticky columns before them (plus the sticky checkbox's width, if enabled). A sticky column with no resolvable width falls back to the left edge. |
+| sticky | Boolean | — | `false` | Show a sticky (fixed) column. To stack multiple sticky columns without them overlapping, give each one an explicit pixel-resolvable `width` (e.g. `40` or `"40px"`) — columns stack from the left edge, or from the right edge on right-to-left pages, by accumulating the widths of the sticky columns before them (plus the sticky checkbox's width, if enabled). A sticky column with no resolvable width falls back to that edge. |
 | header-selectable | Boolean | — | `false` | Whether the header text is selectable, works when column is `sortable`. |
 | header-class | String | — | - | CSS classes to be applied on header |
 | cell-class | String | — | - | CSS classes to be applied on cell |

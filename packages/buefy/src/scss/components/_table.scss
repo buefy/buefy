@@ -272,6 +272,17 @@ $sticky-column-z: 6;
             }
         }
 
+        // The row decides the side, because a cell can have its own `dir`. `Table.vue` sets
+        // an inline `left`, which only `!important` can undo.
+        :where(tr:dir(rtl)) > .is-sticky {
+            left: auto !important;
+            right: var(--b-table-sticky-start, 0);
+        }
+        // It has no offset of its own, and must not take the one of a cell around the table
+        :where(tr:dir(rtl)) > .checkbox-cell.is-sticky {
+            right: 0;
+        }
+
         &.is-striped {
             tbody {
                 tr:not(.is-selected) {
