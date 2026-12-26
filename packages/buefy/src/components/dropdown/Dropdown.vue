@@ -63,6 +63,7 @@ import {
 } from '../../utils/helpers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { getTargetInside } from '../../utils/getTargetInside'
+import { getBodyPosition, opensUpward } from '../../utils/menuPosition'
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
@@ -542,9 +543,7 @@ export default defineComponent({
             const trigger = this.$refs.trigger as Element | undefined
             const menu = this.$refs.dropdownMenu as HTMLElement | undefined
             if (!trigger || !menu) return
-            const { top, bottom } = trigger.getBoundingClientRect()
-            const roomBelow = window.innerHeight - bottom
-            this.opensUpward = menu.offsetHeight > roomBelow && top > roomBelow
+            this.opensUpward = opensUpward(trigger, menu.offsetHeight)
             if (this.appendToBody) this.updateAppendToBody()
         },
 
@@ -618,22 +617,12 @@ export default defineComponent({
                     })
                     this.resetBodyLayout()
                 }
-                const rect = trigger.getBoundingClientRect()
-                let top = rect.top + window.scrollY
-                let left = rect.left + window.scrollX
-                if (!this.actualPosition || this.actualPosition.indexOf('bottom') >= 0) {
-                    top += trigger.clientHeight
-                } else {
-                    top -= dropdownMenu.clientHeight
-                }
-                if (this.actualPosition && this.actualPosition.indexOf('left') >= 0) {
-                    left -= dropdownMenu.clientWidth - trigger.clientWidth
-                }
+                const position = this.actualPosition || 'is-bottom-right'
                 this.style = {
-                    position: 'absolute',
-                    top: `${top}px`,
-                    left: `${left}px`,
-                    zIndex: '99',
+                    ...getBodyPosition(trigger, dropdownMenu, {
+                        upward: position.indexOf('bottom') < 0,
+                        alignRight: position.indexOf('left') >= 0,
+                    }),
                     width: this.expanded ? `${dropdown.offsetWidth}px` : undefined,
                 }
             }

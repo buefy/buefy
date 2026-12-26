@@ -89,7 +89,7 @@
 
 <script lang="ts">
 import { defineComponent, toRaw } from 'vue'
-import type { PropType } from 'vue'
+import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 
 import { getTargetInside } from '../../utils/getTargetInside'
 import {
@@ -98,6 +98,7 @@ import {
     createAbsoluteElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { getBodyPosition, opensUpward } from '../../utils/menuPosition'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
@@ -114,6 +115,62 @@ interface DataItem {
     group?: string
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: any[]
+}
+
+/** The element that the list opens next to. In a Taginput that is the whole box with the tags. */
+const getTrigger = ({
+    $parent,
+    $refs,
+}: Pick<ComponentPublicInstance, '$parent' | '$refs'>): Element =>
+    ($parent?.$data as TaginputData | undefined)?._isTaginput
+        ? $parent!.$el
+        : ($refs.input as BInputComponent).$el
+
+/** Per open list. Not in `data()`, which is public. */
+const listObservers = new WeakMap<Element, ResizeObserver>()
+
+/** What `observeList()` needs of an Autocomplete. */
+type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
+    appendToBody: boolean
+    isListInViewportVertically: boolean
+    style: CSSProperties
+    updateAppendToBody: () => void
+}
+
+/**
+ * Moves an open list above the input once it doesn't fit below and there is more room above.
+ *
+ * @remarks
+ * Only a list that grows does that, for example because its items load later or the user deletes
+ * a letter. It never moves back down, and scrolling doesn't move it, or it would jump while the
+ * user reads it (#4707).
+ *
+ * This isn't a method, because components that extend Autocomplete could override it. It observes
+ * the size instead of the updates of the list: that includes images that load, and a slot with
+ * another height in each update can't freeze the page, because the browser calls this at most once
+ * per frame. It does so before it paints, so nobody sees the list below first.
+ */
+const observeList = (autocomplete: AutocompleteWithList, list: HTMLElement) => {
+    // missing in jsdom, where nothing has a size
+    if (typeof ResizeObserver === 'undefined') return
+    let height = 0
+    const observer = new ResizeObserver(() => {
+        const hasGrown = list.offsetHeight > height
+        height = list.offsetHeight
+        if (hasGrown && opensUpward(getTrigger(autocomplete), height)) {
+            autocomplete.isListInViewportVertically = false
+        }
+        // a list above the input has to stay next to it
+        if (autocomplete.appendToBody) {
+            // Another width would change the observed size again, which the browser reports as an
+            // error of the page. The width is right again when the list opens the next time.
+            const { width, maxWidth } = autocomplete.style
+            autocomplete.updateAppendToBody()
+            Object.assign(autocomplete.style, { width, maxWidth })
+        }
+    })
+    observer.observe(list)
+    listObservers.set(list, observer)
 }
 
 export default defineComponent({
@@ -196,7 +253,7 @@ export default defineComponent({
             newValue: this.modelValue,
             newAutocomplete: this.autocomplete || 'off',
             ariaAutocomplete: this.keepFirst ? 'both' : 'list',
-            isListInViewportVertically: true,
+            isListInViewportVertically: true, // false opens the list upward
             hasFocus: false,
             style: {},
             _isAutocomplete: true,
@@ -331,19 +388,21 @@ export default defineComponent({
     },
     watch: {
         /*
-         * When dropdown is toggled, check the visibility to know when
-         * to open upwards.
+         * A list that opens needs its place for every `dropdownPosition`: while it was hidden it
+         * had no size, and the input may have been hidden too (#4707).
          */
         isActive(active) {
-            if (this.dropdownPosition === 'auto') {
-                if (active) {
+            const list = this.$refs.dropdown as HTMLElement | undefined
+            if (list) listObservers.get(list)?.disconnect()
+            if (active) {
+                this.isListInViewportVertically = true
+                if (list) observeList(this, list)
+                this.calcDropdownInViewportVertical()
+            } else if (this.dropdownPosition === 'auto') {
+                // a closed list needs no side, but components that extend this one may use the call
+                this.timeOutID = setTimeout(() => {
                     this.calcDropdownInViewportVertical()
-                } else {
-                    // Timeout to wait for the animation to finish before recalculating
-                    this.timeOutID = setTimeout(() => {
-                        this.calcDropdownInViewportVertical()
-                    }, 100)
-                }
+                }, 100)
             }
 
             this.$nextTick(() => {
@@ -431,8 +490,8 @@ export default defineComponent({
          */
         appendToBody(newValue, oldValue) {
             if (newValue && !oldValue) {
-                // Changing from false to true - need to create _bodyEl if dropdown is active
-                if (this.isActive && this.$refs.dropdown && !this.$data._bodyEl) {
+                // also while closed, because opening only places the list (#4707)
+                if (this.$refs.dropdown && !this.$data._bodyEl) {
                     this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdown as Element)
                     this.updateAppendToBody()
                 }
@@ -669,8 +728,7 @@ export default defineComponent({
         },
 
         /*
-         * Calculate if the dropdown is vertically visible when activated,
-         * otherwise it is openened upwards.
+         * Move a list in the body to its place. `observeList()` chooses the side.
          */
         async calcDropdownInViewportVertical() {
             await this.$nextTick()
@@ -683,9 +741,6 @@ export default defineComponent({
             // Only `typeof` can guard an undeclared global.
             if (typeof window === 'undefined') return
 
-            const rect = (this.$refs.dropdown as Element).getBoundingClientRect()
-
-            this.isListInViewportVertically = rect.top >= 0 && rect.bottom <= window.innerHeight
             if (this.appendToBody) {
                 this.updateAppendToBody()
             }
@@ -823,9 +878,7 @@ export default defineComponent({
         },
         updateAppendToBody() {
             const dropdownMenu = this.$refs.dropdown as Element
-            const trigger = (this.$parent!.$data as TaginputData)._isTaginput
-                ? this.$parent!.$el
-                : (this.$refs.input as BInputComponent).$el
+            const trigger = getTrigger(this)
             if (dropdownMenu && trigger) {
                 // Ensure _bodyEl exists before trying to update it
                 if (!this.$data._bodyEl) {
@@ -839,21 +892,10 @@ export default defineComponent({
                 if (this.expanded) {
                     root.classList.add('is-expanded')
                 }
-                const rect = trigger.getBoundingClientRect()
-                let top = rect.top + window.scrollY
-                const left = rect.left + window.scrollX
-                if (!this.isOpenedTop) {
-                    top += trigger.clientHeight
-                } else {
-                    top -= dropdownMenu.clientHeight
-                }
                 this.style = {
-                    position: 'absolute',
-                    top: `${top}px`,
-                    left: `${left}px`,
+                    ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,
                     maxWidth: `${trigger.clientWidth}px`,
-                    zIndex: '99',
                 }
             }
         },
@@ -914,6 +956,7 @@ export default defineComponent({
             removeElement(this.$data._bodyEl)
         }
         clearTimeout(this.timeOutID)
+        listObservers.get(this.$refs.dropdown as Element)?.disconnect()
     },
 })
 </script>
