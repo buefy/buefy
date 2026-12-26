@@ -27,6 +27,7 @@
                         :rounded="rounded"
                         v-bind="inputAttrs"
                         :compat-fallthrough="false"
+                        :validation-message="validationMessage"
                         :use-html5-validation="useHtml5Validation"
                         @click="onInputClick"
                         @keyup.enter="toggle(true)"
@@ -119,6 +120,7 @@
             v-bind="inputAttrs"
             :compat-fallthrough="false"
             :use-html5-validation="useHtml5Validation"
+            :validation-message="validationMessage"
             @change="onChange($event.target.value)"
             @focus="handleOnFocus"
             @blur="onBlur() && checkHtml5Validity()" />

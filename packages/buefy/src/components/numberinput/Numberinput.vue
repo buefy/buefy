@@ -43,6 +43,7 @@
             :expanded="expanded"
             :placeholder="placeholder"
             :use-html5-validation="useHtml5Validation"
+            :validation-message="validationMessage"
             @focus="$emit('focus', $event!)"
             @blur="$emit('blur', $event!)" />
 
