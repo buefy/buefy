@@ -489,7 +489,8 @@ describe('BAutocomplete', () => {
         expect(wrapper.emitted()['icon-right-click']).toBeTruthy()
     })
 
-    it('cleans up event listeners on unmount', () => {
+    it('cleans up event listeners on unmount', async () => {
+        await wrapper.setData({ isActive: true })
         document.removeEventListener = vi.fn()
         window.removeEventListener = vi.fn()
 
@@ -957,16 +958,19 @@ describe('BAutocomplete window listeners', () => {
         const tracker = trackWindowListeners()
         for (let i = 0; i < 5; i++) {
             const wrapper = shallowMount(BAutocomplete, { props: { appendToBody: true } })
+            await wrapper.setData({ isActive: true })
+            expect(tracker.count('scroll')).toBe(1)
             await wrapper.setProps({ appendToBody: false })
             wrapper.unmount()
         }
         expect(tracker.count('scroll')).toBe(0)
     })
 
-    it('removes the resize listener after dropdown-position changes from auto', async () => {
+    it('removes the resize listener after dropdown-position changes', async () => {
         const tracker = trackWindowListeners()
         for (let i = 0; i < 5; i++) {
             const wrapper = shallowMount(BAutocomplete, { props: { dropdownPosition: 'auto' } })
+            await wrapper.setData({ isActive: true })
             await wrapper.setProps({ dropdownPosition: 'bottom' })
             wrapper.unmount()
         }
@@ -978,12 +982,18 @@ describe('BAutocomplete window listeners', () => {
         const wrapper = shallowMount(BAutocomplete, {
             props: { appendToBody: false, dropdownPosition: 'bottom' },
         })
+        await wrapper.setData({ isActive: true })
         expect(tracker.count('scroll')).toBe(0)
-        expect(tracker.count('resize')).toBe(0)
 
         await wrapper.setProps({ appendToBody: true, dropdownPosition: 'auto' })
         expect(tracker.count('scroll')).toBe(1)
         expect(tracker.count('resize')).toBe(1)
+
+        // #4708
+        await wrapper.setData({ isActive: false })
+        expect(tracker.count('scroll')).toBe(0)
+        expect(tracker.count('resize')).toBe(0)
+        await wrapper.setData({ isActive: true })
 
         wrapper.unmount()
         expect(tracker.count('scroll')).toBe(0)
