@@ -148,7 +148,7 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                     width: 100%;
 
                     a {
-                        justify-content: left;
+                        justify-content: start;
                     }
                 }
             }
@@ -157,15 +157,16 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                 li {
                     a {
                         border-bottom-color: transparent !important;
-                        border-right-color: cv.getVar("tabs-border-bottom-color") !important;
-                        border-radius: cv.getVar("tabs-boxed-link-radius") 0 0
-                            cv.getVar("tabs-boxed-link-radius");
+                        border-inline-end-color: cv.getVar("tabs-border-bottom-color") !important;
+                        border-radius: 0;
+                        border-start-start-radius: cv.getVar("tabs-boxed-link-radius");
+                        border-end-start-radius: cv.getVar("tabs-boxed-link-radius");
                     }
 
                     &.is-active {
                         a {
                             border-bottom-color: cv.getVar("tabs-border-bottom-color") !important;
-                            border-right-color: transparent !important;
+                            border-inline-end-color: transparent !important;
                         }
                     }
                 }
@@ -173,7 +174,7 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
             &.is-toggle {
                 li {
                     + li {
-                        margin-left: 0;
+                        margin-inline-start: 0;
                     }
                     &:first-child {
                         a {
@@ -210,8 +211,8 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                         flex-direction: row-reverse;
 
                         .icon:first-child {
-                            margin-right: 0;
-                            margin-left: 0.5em;
+                            margin-inline-end: 0;
+                            margin-inline-start: 0.5em;
                         }
                     }
                 }
@@ -220,10 +221,13 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                     li {
                         a {
                             border-bottom-color: transparent !important;
-                            border-right-color: transparent !important;
-                            border-left-color: cv.getVar("tabs-border-bottom-color") !important;
-                            border-radius: 0 cv.getVar("tabs-boxed-link-radius")
-                                cv.getVar("tabs-boxed-link-radius") 0;
+                            border-inline-end-color: transparent !important;
+                            border-inline-start-color: cv.getVar(
+                                "tabs-border-bottom-color"
+                            ) !important;
+                            border-radius: 0;
+                            border-start-end-radius: cv.getVar("tabs-boxed-link-radius");
+                            border-end-end-radius: cv.getVar("tabs-boxed-link-radius");
                         }
 
                         &.is-active {
@@ -231,10 +235,10 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                                 border-bottom-color: cv.getVar(
                                     "tabs-border-bottom-color"
                                 ) !important;
-                                border-right-color: cv.getVar(
+                                border-inline-end-color: cv.getVar(
                                     "tabs-border-bottom-color"
                                 ) !important;
-                                border-left-color: transparent !important;
+                                border-inline-start-color: transparent !important;
                             }
                         }
                     }
