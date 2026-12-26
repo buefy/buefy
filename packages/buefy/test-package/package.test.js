@@ -153,6 +153,32 @@ describe('files', () => {
         assert.match(css, /\.b-table/)
     })
 
+    it('compiles only some components, as in the docs', () => {
+        const warnings = []
+        const { css } = sass.compile(join(root, 'src/parts.scss'), {
+            loadPaths: [join(root, 'node_modules')],
+            logger: { warn: (message, { span }) => warnings.push(`${span?.url} ${message}`) },
+        })
+        for (const selector of [
+            '.button.is-primary',
+            '.input',
+            '.field.is-grouped',
+            '.modal',
+            '.icon',
+        ]) {
+            assert.ok(css.includes(selector), selector)
+        }
+        for (const selector of ['.b-table', '.navbar', '.columns', '.has-background-primary']) {
+            assert.ok(!css.includes(selector), selector)
+        }
+        assert.deepEqual(
+            warnings.filter((warning) => warning.includes('node_modules/buefy/')),
+            [],
+        )
+        const size = kilobytes(css)
+        assert.ok(size < 40, `it is ${size.toFixed(1)} KB`)
+    })
+
     // The second one is for Node without a bundler
     for (const resolution of ['bundler', 'nodenext']) {
         it(`has types for ${resolution}`, () => {

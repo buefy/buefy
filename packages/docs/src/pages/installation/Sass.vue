@@ -129,6 +129,96 @@
             </div>
         </div>
 
+        <section>
+            <h2 id="load-less-css" class="title is-4">
+                <router-link to="#load-less-css"> # </router-link>
+                Load only the styles you need
+            </h2>
+            <div class="content">
+                <p>
+                    The stylesheet of Buefy has every component, and all of Bulma. If your app uses
+                    only some of them, load their Sass files instead of the two complete ones in
+                    step 2. This example is for an app with buttons, inputs in fields, and modals:
+                </p>
+            </div>
+            <CodeView :code="partsCode" lang="scss" expanded />
+            <div class="content mt-4">
+                <p>
+                    With gzip, this example is about 29 KB. The complete stylesheet is 85 KB (Buefy
+                    3.4.0-rc.2 with Bulma 1.0.4). The themes of Bulma are the largest part that you
+                    can't leave out.
+                </p>
+                <ul>
+                    <li>
+                        Keep the order: Bulma's folders as above, with <code>layout</code> and
+                        <code>base/skeleton</code> before the helpers, then Buefy. Sort the files in
+                        a folder by name. In another order, some styles override the wrong ones.
+                    </li>
+                    <li>
+                        Keep <code>as *</code>. Bulma and Buefy have files with the same name, and
+                        Sass stops with an error without it.
+                    </li>
+                    <li>
+                        Colors such as <code>is-primary</code> are part of each component, so they
+                        still work. Set your own variables on <code>bulma/sass/utilities</code>.
+                    </li>
+                    <li>
+                        The rule at the end of the example colors icons, such as the icon of a field
+                        with an error.
+                    </li>
+                    <li>
+                        Classes that you write yourself need their files too, such as
+                        <code>grid/columns</code> for <code>columns</code>,
+                        <code>helpers/spacing</code> for <code>mt-4</code>, or
+                        <code>components/card</code> for <code>card</code>.
+                    </li>
+                    <li>
+                        Sass doesn't tell you when a file is missing. If a component looks wrong,
+                        check its row below first.
+                    </li>
+                </ul>
+                <p>
+                    Add these files for each component. Those in the last column need their own rows
+                    too. Bulma's files are in <code>bulma/sass/</code>, and Buefy's in
+                    <code>buefy/src/scss/components/</code>.
+                </p>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Bulma</th>
+                                <th>Buefy</th>
+                                <th>Also add</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="part in sassParts" :key="part.component">
+                                <td>{{ part.component }}</td>
+                                <td>
+                                    <div v-for="file in part.bulma" :key="file">
+                                        <code>{{ file }}</code>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div v-for="file in part.buefy" :key="file">
+                                        <code>{{ file }}</code>
+                                    </div>
+                                </td>
+                                <td>{{ part.needs?.join(', ') }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    We don't recommend tools that remove unused CSS, such as PurgeCSS. Buefy puts
+                    many class names together while the app runs, such as those of transitions and
+                    colors. These tools don't find them and remove styles that you need.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
         <div class="content">
             <h4 class="title is-4">Available Variables</h4>
             <p>You can customize these key variables:</p>
@@ -187,6 +277,9 @@ import {
     viteConfig,
     webpackConfig,
 } from './usage/customization'
+import { sassParts } from './usage/sassParts'
+// the package test compiles this file
+import partsCode from '../../../../buefy/test-package/src/parts.scss?raw'
 
 export default defineComponent({
     components: {
@@ -199,6 +292,8 @@ export default defineComponent({
             sassLegacy,
             importing,
             packageJsonSetup,
+            partsCode,
+            sassParts,
             viteConfig,
             webpackConfig,
         }
