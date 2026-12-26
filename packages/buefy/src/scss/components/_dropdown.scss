@@ -23,7 +23,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         margin-left: 0.5em;
     }
     // The parent decides the order, and a dropdown can have its own `dir`
-    :dir(rtl) > & + .dropdown {
+    :where(:dir(rtl)) > & + .dropdown {
         margin-left: 0;
         margin-right: 0.5em;
     }
