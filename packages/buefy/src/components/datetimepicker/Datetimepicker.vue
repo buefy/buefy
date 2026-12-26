@@ -94,8 +94,7 @@ import type { PropType } from 'vue'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
-import { currentConfig, withConfig } from '../../utils/appConfig'
-import config from '../../utils/config'
+import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
@@ -450,6 +449,7 @@ export default defineComponent({
             return value
         },
         defaultDatetimeParser(date: string) {
+            const config = getConfig(this.$.appContext)
             if (typeof this.datetimeParser === 'function') {
                 return this.datetimeParser(date)
             } else if (typeof config.defaultDatetimeParser === 'function') {
@@ -521,6 +521,7 @@ export default defineComponent({
             }
         },
         defaultDatetimeFormatter(date: Date | Date[]) {
+            const config = getConfig(this.$.appContext)
             // FIXME: BDatepicker.dateFormatter should deal with an array
             // but this function is not ready yet
             date = date as Date

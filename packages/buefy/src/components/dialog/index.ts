@@ -4,7 +4,7 @@ import type { App, ComponentPublicInstance, InjectionKey } from 'vue'
 import Dialog from './Dialog.vue'
 import type { DialogProps } from './Dialog.vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
@@ -151,7 +151,7 @@ function open(call: string, propsData: DialogProps, app?: App) {
         }
         return vueInstance.mount(container) as DialogProgrammaticInstance
     }
-    if (!config.defaultProgrammaticPromise) {
+    if (!getConfig(app).defaultProgrammaticPromise) {
         return createDialog()
     } else {
         return new Promise((resolve) => {

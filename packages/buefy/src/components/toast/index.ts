@@ -4,7 +4,7 @@ import type { App, ComponentPublicInstance, VNode, InjectionKey } from 'vue'
 import Toast from './Toast.vue'
 import type { ToastProps } from './Toast.vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
 import { separateIds } from '../../utils/separateIds'
@@ -52,7 +52,7 @@ class ToastProgrammatic {
             message = undefined
         }
         const propsData: ToastProps = {
-            position: config.defaultToastPosition || 'is-top',
+            position: getConfig(this.app).defaultToastPosition || 'is-top',
             message,
             ...restParams,
         }

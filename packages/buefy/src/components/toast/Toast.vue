@@ -26,7 +26,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import config from '../../utils/config'
+import { getConfig } from '../../utils/appConfig'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
 
@@ -39,7 +39,7 @@ const Toast = defineComponent({
     inheritAttrs: false,
     data() {
         return {
-            newDuration: this.duration || config.defaultToastDuration,
+            newDuration: this.duration || getConfig(this.$.appContext).defaultToastDuration,
         }
     },
 })
