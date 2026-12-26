@@ -57,8 +57,8 @@ import BSliderThumb from './SliderThumb.vue'
 import BSliderTick from './SliderTick.vue'
 import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat } from './types'
-import config from '../../utils/config'
 import FieldControlMixin from '../../utils/FieldControlMixin'
+import { currentConfig } from '../../utils/appConfig'
 import { bound } from '../../utils/helpers'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
@@ -133,7 +133,7 @@ export default defineComponent({
         locale: {
             type: [String, Array<string>],
             default: () => {
-                return config.defaultLocale
+                return currentConfig().defaultLocale
             },
         },
         tooltipAlways: {

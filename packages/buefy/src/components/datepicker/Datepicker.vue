@@ -212,7 +212,7 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
-import config from '../../utils/config'
+import { currentConfig, withConfig } from '../../utils/appConfig'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BDropdownItem from '../dropdown/DropdownItem.vue'
@@ -307,6 +307,31 @@ function toFocusedDate(date: Date, min?: Date | null, max?: Date | null): Focuse
     return { day: date.getDate(), month: date.getMonth(), year: date.getFullYear() }
 }
 
+// the options of the app are used if they are set
+const configuredDateFormatter = withConfig((config, date: Date, vm: IDatepicker) => {
+    if (typeof config.defaultDateFormatter === 'function') {
+        return config.defaultDateFormatter(date)
+    } else {
+        return defaultDateFormatter(date, vm)
+    }
+})
+
+const configuredDateParser = withConfig((config, date: string, vm: IDatepicker) => {
+    if (typeof config.defaultDateParser === 'function') {
+        return config.defaultDateParser(date)
+    } else {
+        return defaultDateParser(date, vm) as Date | null
+    }
+})
+
+const configuredDateCreator = withConfig((config) => {
+    if (typeof config.defaultDateCreator === 'function') {
+        return config.defaultDateCreator()
+    } else {
+        return new Date()
+    }
+})
+
 export default defineComponent({
     name: 'BDatepicker',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -335,6 +360,7 @@ export default defineComponent({
         dayNames: {
             type: [Array<string>, null] as PropType<string[] | null>,
             default: () => {
+                const config = currentConfig()
                 if (!Array.isArray(config.defaultDayNames)) {
                     return undefined
                 }
@@ -344,6 +370,7 @@ export default defineComponent({
         monthNames: {
             type: [Array<string>, null] as PropType<string[] | null>,
             default: () => {
+                const config = currentConfig()
                 if (!Array.isArray(config.defaultMonthNames)) {
                     return undefined
                 }
@@ -353,6 +380,7 @@ export default defineComponent({
         firstDayOfWeek: {
             type: Number,
             default: () => {
+                const config = currentConfig()
                 if (typeof config.defaultFirstDayOfWeek === 'number') {
                     return config.defaultFirstDayOfWeek
                 } else {
@@ -371,42 +399,24 @@ export default defineComponent({
         unselectableDates: [Array, Function] as PropType<Date[] | DateSelector>,
         unselectableDaysOfWeek: {
             type: [Array<number>, null] as PropType<number[] | null>,
-            default: () => config.defaultUnselectableDaysOfWeek,
+            default: () => currentConfig().defaultUnselectableDaysOfWeek,
         },
         selectableDates: [Array, Function] as PropType<Date[] | DateSelector>,
         dateFormatter: {
             type: Function as PropType<DateFormatter>,
-            default: (date: Date, vm: IDatepicker) => {
-                if (typeof config.defaultDateFormatter === 'function') {
-                    return config.defaultDateFormatter(date)
-                } else {
-                    return defaultDateFormatter(date, vm)
-                }
-            },
+            default: configuredDateFormatter,
         },
         dateParser: {
             type: Function as PropType<DateParser>,
-            default: (date: string, vm: IDatepicker) => {
-                if (typeof config.defaultDateParser === 'function') {
-                    return config.defaultDateParser(date)
-                } else {
-                    return defaultDateParser(date, vm) as Date | null
-                }
-            },
+            default: configuredDateParser,
         },
         dateCreator: {
             type: Function as PropType<() => Date>,
-            default: () => {
-                if (typeof config.defaultDateCreator === 'function') {
-                    return config.defaultDateCreator()
-                } else {
-                    return new Date()
-                }
-            },
+            default: configuredDateCreator,
         },
         mobileNative: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileNative,
+            default: () => currentConfig().defaultDatepickerMobileNative,
         },
         position: String,
         iconRight: String,
@@ -419,15 +429,15 @@ export default defineComponent({
         openOnFocus: Boolean,
         iconPrev: {
             type: String,
-            default: () => config.defaultIconPrev,
+            default: () => currentConfig().defaultIconPrev,
         },
         iconNext: {
             type: String,
-            default: () => config.defaultIconNext,
+            default: () => currentConfig().defaultIconNext,
         },
         yearsRange: {
             type: Array<number>,
-            default: () => config.defaultDatepickerYearsRange,
+            default: () => currentConfig().defaultDatepickerYearsRange,
         },
         type: {
             type: String,
@@ -437,19 +447,19 @@ export default defineComponent({
         },
         nearbyMonthDays: {
             type: Boolean,
-            default: () => config.defaultDatepickerNearbyMonthDays,
+            default: () => currentConfig().defaultDatepickerNearbyMonthDays,
         },
         nearbySelectableMonthDays: {
             type: Boolean,
-            default: () => config.defaultDatepickerNearbySelectableMonthDays,
+            default: () => currentConfig().defaultDatepickerNearbySelectableMonthDays,
         },
         showWeekNumber: {
             type: Boolean,
-            default: () => config.defaultDatepickerShowWeekNumber,
+            default: () => currentConfig().defaultDatepickerShowWeekNumber,
         },
         weekNumberClickable: {
             type: Boolean,
-            default: () => config.defaultDatepickerWeekNumberClickable,
+            default: () => currentConfig().defaultDatepickerWeekNumberClickable,
         },
         rulesForFirstWeek: {
             type: Number,
@@ -469,7 +479,7 @@ export default defineComponent({
         },
         mobileModal: {
             type: Boolean,
-            default: () => config.defaultDatepickerMobileModal,
+            default: () => currentConfig().defaultDatepickerMobileModal,
         },
         focusable: {
             type: Boolean,
@@ -477,7 +487,7 @@ export default defineComponent({
         },
         trapFocus: {
             type: Boolean,
-            default: () => config.defaultTrapFocus,
+            default: () => currentConfig().defaultTrapFocus,
         },
         appendToBody: Boolean,
         ariaNextLabel: String,

@@ -93,7 +93,7 @@ import type { PropType } from 'vue'
 import { getValueByPath } from '../../utils/helpers'
 import BTag from '../tag/Tag.vue'
 import BAutocomplete from '../autocomplete/Autocomplete.vue'
-import config from '../../utils/config'
+import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 
@@ -136,7 +136,7 @@ export default defineComponent({
         maxtags: Number,
         hasCounter: {
             type: Boolean,
-            default: () => config.defaultTaginputHasCounter,
+            default: () => currentConfig().defaultTaginputHasCounter,
         },
         field: {
             type: String,

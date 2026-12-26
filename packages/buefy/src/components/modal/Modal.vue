@@ -56,6 +56,7 @@ import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
+import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
@@ -106,7 +107,7 @@ const Modal = defineComponent({
         canCancel: {
             type: [Array, Boolean] as PropType<boolean | ModalCancellableOption[]>,
             default: () => {
-                return config.defaultModalCanCancel
+                return currentConfig().defaultModalCanCancel
             },
         },
         cancelCallback: {
@@ -116,7 +117,7 @@ const Modal = defineComponent({
         scroll: {
             type: String as PropType<ModalScroll>,
             default: () => {
-                return config.defaultModalScroll ? config.defaultModalScroll : 'clip'
+                return currentConfig().defaultModalScroll || 'clip'
             },
             validator: (value: unknown): value is ModalScroll => {
                 return MODAL_SCROLLS.indexOf(value as ModalScroll) >= 0
@@ -126,13 +127,13 @@ const Modal = defineComponent({
         trapFocus: {
             type: Boolean,
             default: () => {
-                return config.defaultTrapFocus
+                return currentConfig().defaultTrapFocus
             },
         },
         autoFocus: {
             type: Boolean,
             default: () => {
-                return config.defaultAutoFocus
+                return currentConfig().defaultAutoFocus
             },
         },
         customClass: String,
