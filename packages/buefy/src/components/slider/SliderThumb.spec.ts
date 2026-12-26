@@ -142,7 +142,7 @@ describe('BSliderThumb', () => {
 
             const root = wrapper.find('div.b-slider-thumb-wrapper')
             expect(root.classes(attrs.class)).toBe(true)
-            expect(root.attributes('style')).toBe(attrs.style)
+            expect(root.attributes('style')).toContain(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
 
             const inner = wrapper.find('div.b-slider-thumb')
@@ -167,7 +167,7 @@ describe('BSliderThumb', () => {
 
             const root = wrapper.find('div.b-slider-thumb-wrapper')
             expect(root.classes(attrs.class)).toBe(false)
-            expect(root.attributes('style')).toBeUndefined()
+            expect(root.attributes('style') ?? '').not.toContain(attrs.style)
             expect(root.attributes('id')).toBeUndefined()
 
             const inner = wrapper.find('div.b-slider-thumb')

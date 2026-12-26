@@ -36,7 +36,8 @@ export default defineComponent({
     },
     methods: {
         getTickStyle(position: number) {
-            return { left: position + '%' }
+            // the styles use the variable in right-to-left pages
+            return { left: position + '%', '--b-slider-start': position + '%' }
         },
     },
     created() {

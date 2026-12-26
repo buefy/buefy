@@ -59,6 +59,7 @@ import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat } from './types'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import { currentConfig } from '../../utils/appConfig'
+import { isRightToLeft } from '../../utils/direction'
 import { bound } from '../../utils/helpers'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
@@ -213,7 +214,9 @@ export default defineComponent({
         barStyle() {
             return {
                 width: this.barSize,
+                // the styles use the variable in right-to-left pages
                 left: this.barStart,
+                '--b-slider-start': this.barStart,
             }
         },
         rootClasses() {
@@ -302,8 +305,10 @@ export default defineComponent({
         },
         onSliderClick(event: MouseEvent) {
             if (this.disabled || this.isTrackClickDisabled) return
-            const sliderOffsetLeft = (this.$refs.slider as HTMLElement).getBoundingClientRect().left
-            const percent = ((event.clientX - sliderOffsetLeft) / this.sliderSize()) * 100
+            const slider = this.$refs.slider as HTMLElement
+            const { left, right } = slider.getBoundingClientRect()
+            const distance = isRightToLeft(slider) ? right - event.clientX : event.clientX - left
+            const percent = (distance / this.sliderSize()) * 100
             const targetValue = this.min + (percent * (this.max - this.min)) / 100
             let oldValue = this.value1
             let newValue: number | undefined

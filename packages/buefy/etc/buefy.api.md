@@ -8506,6 +8506,7 @@ precision(): number;
 barStyle(): {
 width: string;
 left: string;
+'--b-slider-start': string;
 };
 rootClasses(): {
 'is-rounded': boolean;
@@ -8675,6 +8676,7 @@ hidden(): boolean;
 }, {
 getTickStyle(position: number): {
 left: string;
+'--b-slider-start': string;
 };
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: {

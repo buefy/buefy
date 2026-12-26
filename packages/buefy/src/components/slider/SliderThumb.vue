@@ -19,8 +19,8 @@
                 @blur="onBlur"
                 @keydown.left.prevent="onLeftKeyDown"
                 @keydown.right.prevent="onRightKeyDown"
-                @keydown.down.prevent="onLeftKeyDown"
-                @keydown.up.prevent="onRightKeyDown"
+                @keydown.down.prevent="decrease"
+                @keydown.up.prevent="increase"
                 @keydown.home.prevent="onHomeKeyDown"
                 @keydown.end.prevent="onEndKeyDown">
                 <span v-if="indicator">{{ formattedValue }}</span>
@@ -36,6 +36,7 @@ import type { PropType } from 'vue'
 import BTooltip from '../tooltip/Tooltip.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { isRightToLeft } from '../../utils/direction'
 
 import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat, ISlider } from './types'
@@ -96,6 +97,7 @@ export default defineComponent({
             isFocused: false,
             dragging: false,
             startX: 0,
+            isDragReversed: false,
             startPosition: 0,
             newPosition: null as number | null,
             oldValue: this.modelValue,
@@ -124,7 +126,8 @@ export default defineComponent({
             return `${((this.modelValue - this.min) / (this.max - this.min)) * 100}%`
         },
         wrapperStyle() {
-            return { left: this.currentPosition }
+            // the styles use the variable in right-to-left pages
+            return { left: this.currentPosition, '--b-slider-start': this.currentPosition }
         },
         formattedValue() {
             if (typeof this.customFormatter !== 'undefined') {
@@ -167,12 +170,20 @@ export default defineComponent({
             }
         },
         onLeftKeyDown() {
+            if (isRightToLeft(this.$el)) this.increase()
+            else this.decrease()
+        },
+        onRightKeyDown() {
+            if (isRightToLeft(this.$el)) this.decrease()
+            else this.increase()
+        },
+        decrease() {
             if (this.disabled || this.modelValue === this.min) return
             this.newPosition =
                 parseFloat(this.currentPosition) - (this.step / (this.max - this.min)) * 100
             this.moveByKey()
         },
-        onRightKeyDown() {
+        increase() {
             if (this.disabled || this.modelValue === this.max) return
             this.newPosition =
                 parseFloat(this.currentPosition) + (this.step / (this.max - this.min)) * 100
@@ -197,6 +208,7 @@ export default defineComponent({
                 event.type === 'touchstart'
                     ? (event as TouchEvent).touches[0].clientX
                     : (event as MouseEvent).clientX
+            this.isDragReversed = isRightToLeft(this.$el)
             this.startPosition = parseFloat(this.currentPosition)
             this.newPosition = this.startPosition
         },
@@ -206,7 +218,8 @@ export default defineComponent({
                     event.type === 'touchmove'
                         ? (event as TouchEvent).touches[0].clientX
                         : (event as MouseEvent).clientX
-                const diff = ((clientX - this.startX) / this.parent.sliderSize()) * 100
+                const distance = this.isDragReversed ? this.startX - clientX : clientX - this.startX
+                const diff = (distance / this.parent.sliderSize()) * 100
                 this.newPosition = this.startPosition + diff
                 this.setPosition(this.newPosition)
             }
