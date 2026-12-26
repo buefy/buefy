@@ -6,8 +6,19 @@ import vue from '@vitejs/plugin-vue'
 
 import { commands } from './test-browser/render-on-server'
 
+const browsers = ['chromium', 'firefox', 'webkit'] as const
+const browser = browsers.find((name) => name === (process.env.TEST_BROWSER || 'chromium'))
+if (!browser) {
+    throw new Error(`TEST_BROWSER has to be one of: ${browsers.join(', ')}`)
+}
+
+const chromium = process.env.BROWSER_PATH
+    ? { executablePath: process.env.BROWSER_PATH }
+    : { channel: 'chrome' }
+
 // Tests in a real browser, for what jsdom can't do: layout, focus, and real key presses
-// and clicks. Uses the installed Chrome. Set BROWSER_PATH to use another Chromium.
+// and clicks. Uses the installed Chrome. Set BROWSER_PATH to use another Chromium, or
+// TEST_BROWSER to use the Firefox or WebKit of Playwright.
 export default defineConfig({
     plugins: [vue()],
     resolve: {
@@ -42,11 +53,9 @@ export default defineConfig({
             provider: playwright({
                 // the pickers use the language for AM and PM
                 contextOptions: { locale: 'en-US' },
-                launchOptions: process.env.BROWSER_PATH
-                    ? { executablePath: process.env.BROWSER_PATH }
-                    : { channel: 'chrome' },
+                launchOptions: browser === 'chromium' ? chromium : {},
             }),
-            instances: [{ browser: 'chromium' }],
+            instances: [{ browser }],
         },
     },
 })
