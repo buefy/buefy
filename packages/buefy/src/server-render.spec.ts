@@ -47,6 +47,45 @@ describe('on a server', () => {
         expect(logged.mock.calls).toEqual([])
     })
 
+    describe('marks the selected option of BSelect', () => {
+        const options = `<option value="a">A</option><option value="b">B</option>`
+        const selected = async (template: string, value: unknown) => {
+            const app = createSSRApp({ template, data: () => ({ value }) })
+            app.use(Buefy)
+            const { document } = new JSDOM(await renderToString(app)).window
+            expect(logged.mock.calls).toEqual([])
+            return Array.from(document.querySelectorAll('[selected]'), (el) => el.textContent)
+        }
+
+        it.each([
+            ['an option', options, 'b', ['B']],
+            ['no option without a match', options, 'x', []],
+            ['one in a group', `<optgroup label="G">${options}</optgroup>`, 'b', ['B']],
+            [
+                'one of v-for',
+                `<option v-for="n in 3" :key="n" :value="n">{{ n }}</option>`,
+                2,
+                ['2'],
+            ],
+            ['one without a value', `<option>A</option><option> B </option>`, 'B', [' B ']],
+            ['an object', `<option :value="{ id: 1 }">A</option>`, { id: 1 }, ['A']],
+        ])('%s', async (_name, slot, value, expected) => {
+            expect(await selected(`<b-select v-model="value">${slot}</b-select>`, value)).toEqual(
+                expected,
+            )
+        })
+
+        it('several with `multiple`', async () => {
+            const template = `<b-select v-model="value" multiple>${options}<option value="c">C</option></b-select>`
+            expect(await selected(template, ['a', 'c'])).toEqual(['A', 'C'])
+        })
+
+        it('the placeholder without a value', async () => {
+            const template = `<b-select v-model="value" placeholder="Choose">${options}</b-select>`
+            expect((await selected(template, null)).map((text) => text?.trim())).toEqual(['Choose'])
+        })
+    })
+
     it.each([
         [
             'columns',
