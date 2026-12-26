@@ -1,6 +1,8 @@
 import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished } from 'vitest'
+import { defineComponent, markRaw } from 'vue'
 
+import { BAutocomplete } from '../src'
 import { mount } from './mount'
 
 /*
@@ -143,6 +145,105 @@ describe.each(variants)('$component $append', ({ component, append }) => {
         state.data = createItems()
         await settle()
         expect(side()).toBe('above')
+    })
+})
+
+it('moves up once if the list grows, and never back', async () => {
+    await resize(1200, 700)
+    const STATES = ['Nevada', ...Array.from({ length: 49 }, (_, index) => `State ${index} N`)]
+    const state = mount(
+        `<div style="height: 500px"></div>
+        <b-autocomplete v-model="name" :data="states.filter((s) => s.includes(name))" />`,
+        { name: 'Nevada', states: STATES },
+    )
+    await userEvent.click(document.querySelector('input')!)
+    await userEvent.keyboard('{Backspace}')
+    await settle()
+    expect(side()).toBe('below')
+    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}')
+    expect(state.name).toBe('N')
+    await settle()
+    expect(side()).toBe('above')
+    await userEvent.keyboard('evada')
+    await settle()
+    expect(side()).toBe('above')
+})
+
+it.each(['', 'append-to-body'])('stays below when only the page moves %s', async (append) => {
+    await resize(1200, 700)
+    const { template, scroll } = at(300, append)
+    const state = mount(template, { data: createItems() })
+    await scroll()
+    await focus()
+    expect(side()).toBe('below')
+    window.scrollBy(0, -250)
+    await page.viewport(1200, 690)
+    await settle()
+    expect(side()).toBe('below')
+    // still too high for the room below, but it didn't grow
+    state.data = createItems().slice(0, 4)
+    await settle()
+    expect(side()).toBe('below')
+})
+
+it('moves up when an image in the list loads', async () => {
+    await resize(1200, 700)
+    const { template, scroll } = at(560, 'append-to-body')
+    mount(template.replace(' />', '><template #footer><img></template></b-autocomplete>'), {
+        data: ['Vue'],
+    })
+    await scroll()
+    await focus()
+    expect(side()).toBe('below')
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120"></svg>'
+    document.querySelector('img')!.src = `data:image/svg+xml,${encodeURIComponent(svg)}`
+    await expect.poll(side).toBe('above')
+})
+
+describe('does not freeze the page', () => {
+    it('with the old viewport check in a component that extends it', async () => {
+        let calls = 0
+        const extended = defineComponent({
+            extends: BAutocomplete,
+            methods: {
+                async calcDropdownInViewportVertical() {
+                    // ends the loop of a failing test
+                    if (++calls > 200) return
+                    await this.$nextTick()
+                    const list = this.$refs.dropdown as Element | undefined
+                    if (!list) return
+                    const { top, bottom } = list.getBoundingClientRect()
+                    this.isListInViewportVertically = top >= 0 && bottom <= window.innerHeight
+                    if (this.appendToBody) this.updateAppendToBody()
+                },
+            },
+        })
+        await resize(1200, 700)
+        const { template, scroll } = at(600, ':is="extended" append-to-body', 'component')
+        mount(template, { data: createItems(), extended: markRaw(extended) })
+        await scroll()
+        await focus()
+        expect(side()).toBe('above')
+        expect(calls).toBeLessThan(10)
+    })
+
+    it('with a slot that has another height in each update', async () => {
+        let updates = 0
+        const height = () => {
+            // ends the loop of a failing test
+            if (updates < 1000) updates++
+            return `${20 + (updates % 2) * 20}px`
+        }
+        await resize(1200, 700)
+        const { template, scroll } = at(600, 'append-to-body')
+        const header = '<template #header><div :style="{ height: height() }"></div></template>'
+        mount(template.replace(' />', `>${header}</b-autocomplete>`), {
+            data: createItems().slice(0, 2),
+            height,
+        })
+        await scroll()
+        await focus()
+        expect(updates).toBeLessThan(100)
     })
 })
 

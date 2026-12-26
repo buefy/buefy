@@ -28,7 +28,6 @@
 
         <transition name="fade">
             <div
-                @vue:updated="isActive && calcDropdownInViewportVertical()"
                 class="dropdown dropdown-menu"
                 :class="{ 'is-opened-top': isOpenedTop && !appendToBody }"
                 :style="style"
@@ -126,8 +125,45 @@ const getTrigger = ({
         ? $parent!.$el
         : ($refs.input as BInputComponent).$el
 
-/** Open lists that stay on their side until they close (#4707). Not in `data()`, which is public. */
-const listsWithSide = new WeakSet<Element>()
+/** Per open list. Not in `data()`, which is public. */
+const listObservers = new WeakMap<Element, ResizeObserver>()
+
+/** What `observeList()` needs of an Autocomplete. */
+type AutocompleteWithList = Parameters<typeof getTrigger>[0] & {
+    appendToBody: boolean
+    isListInViewportVertically: boolean
+    updateAppendToBody: () => void
+}
+
+/**
+ * Moves an open list above the input once it doesn't fit below and there is more room above.
+ *
+ * @remarks
+ * Only a list that grows does that, for example because its items load later or the user deletes
+ * a letter. It never moves back down, and scrolling doesn't move it, or it would jump while the
+ * user reads it (#4707).
+ *
+ * This isn't a method, because components that extend Autocomplete could override it. It observes
+ * the size instead of the updates of the list: that includes images that load, and a slot with
+ * another height in each update can't freeze the page, because the browser calls this at most once
+ * per frame. It does so before it paints, so nobody sees the list below first.
+ */
+const observeList = (autocomplete: AutocompleteWithList, list: HTMLElement) => {
+    // missing in jsdom, where nothing has a size
+    if (typeof ResizeObserver === 'undefined') return
+    let height = 0
+    const observer = new ResizeObserver(() => {
+        const hasGrown = list.offsetHeight > height
+        height = list.offsetHeight
+        if (hasGrown && opensUpward(getTrigger(autocomplete), height)) {
+            autocomplete.isListInViewportVertically = false
+        }
+        // a list above the input has to stay next to it
+        if (autocomplete.appendToBody) autocomplete.updateAppendToBody()
+    })
+    observer.observe(list)
+    listObservers.set(list, observer)
+}
 
 export default defineComponent({
     name: 'BAutocomplete',
@@ -348,8 +384,11 @@ export default defineComponent({
          * had no size, and the input may have been hidden too (#4707).
          */
         isActive(active) {
+            const list = this.$refs.dropdown as HTMLElement | undefined
+            if (list) listObservers.get(list)?.disconnect()
             if (active) {
-                listsWithSide.delete(this.$refs.dropdown as Element)
+                this.isListInViewportVertically = true
+                if (list) observeList(this, list)
                 this.calcDropdownInViewportVertical()
             } else if (this.dropdownPosition === 'auto') {
                 // a closed list needs no side, but components that extend this one may use the call
@@ -681,15 +720,7 @@ export default defineComponent({
         },
 
         /*
-         * Choose the side of a list that opened, and move a list in the body to its place.
-         *
-         * The side stays the same until the list closes, or the list would jump while the user
-         * types or scrolls. It is only final once there are items: they often load after the list
-         * opened, and are higher than an "empty" slot (#4707).
-         *
-         * The list calls this after each of its updates, because other items change its height, and
-         * a list above the input has to move with that. An `updated()` hook of the component would
-         * miss items added to the same array: only the transition renders again then.
+         * Move a list in the body to its place. `observeList()` chooses the side.
          */
         async calcDropdownInViewportVertical() {
             await this.$nextTick()
@@ -702,15 +733,6 @@ export default defineComponent({
             // Only `typeof` can guard an undeclared global.
             if (typeof window === 'undefined') return
 
-            const dropdown = this.$refs.dropdown as HTMLElement
-            if (this.isActive && this.dropdownPosition === 'auto' && !listsWithSide.has(dropdown)) {
-                const trigger = getTrigger(this)
-                this.isListInViewportVertically = !opensUpward(trigger, dropdown.offsetHeight)
-                // a list in the body gets its width below, which can change its height
-                const hasWidth =
-                    !this.appendToBody || dropdown.style.width === `${trigger.clientWidth}px`
-                if (!this.isEmpty && hasWidth) listsWithSide.add(dropdown)
-            }
             if (this.appendToBody) {
                 this.updateAppendToBody()
             }
@@ -862,13 +884,11 @@ export default defineComponent({
                 if (this.expanded) {
                     root.classList.add('is-expanded')
                 }
-                const style = {
+                this.style = {
                     ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,
                     maxWidth: `${trigger.clientWidth}px`,
                 }
-                // every update of the list leads here, so an equal style must not cause another one
-                if (JSON.stringify(style) !== JSON.stringify(this.style)) this.style = style
             }
         },
     },
@@ -928,6 +948,7 @@ export default defineComponent({
             removeElement(this.$data._bodyEl)
         }
         clearTimeout(this.timeOutID)
+        listObservers.get(this.$refs.dropdown as Element)?.disconnect()
     },
 })
 </script>
