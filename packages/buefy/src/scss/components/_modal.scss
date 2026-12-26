@@ -30,4 +30,31 @@
     .modal-content {
         width: 100%;
     }
+    &.has-custom-container {
+        position: absolute;
+        > .modal-close {
+            position: absolute;
+        }
+        // Bulma's limits only know the height of the page. Without the dialog, which has the same
+        // class, but whose card is the .animation-content itself.
+        > .animation-content:not(.modal-card) {
+            max-height: calc(min(100%, 100vh) - #{cv.getVar("modal-content-spacing-tablet")});
+            overflow: auto;
+        }
+        &:not(.dialog) {
+            // for the unit cqh below
+            container-type: size;
+        }
+        &.is-full-screen > .animation-content,
+        &.is-full-screen > .animation-content > .modal-card {
+            max-height: 100%;
+        }
+    }
+}
+
+// Otherwise a card in a low container is higher than its wrapper, and its footer is out of view. A
+// percentage doesn't work when a form is around the card. `:where()` lets the CSS of apps win.
+:where(.#{iv.$class-prefix}modal.has-custom-container:not(.dialog) > .animation-content)
+    .modal-card {
+    max-height: calc(min(100cqh, 100vh) - #{cv.getVar("modal-card-spacing")});
 }

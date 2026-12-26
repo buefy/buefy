@@ -3885,6 +3885,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -3948,6 +3949,7 @@ default: boolean;
 isActive: boolean;
 animating: boolean;
 destroyed: boolean;
+isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
@@ -3980,6 +3982,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -4125,6 +4128,7 @@ onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
 customClass: string;
+container: string;
 customContentClass: string;
 hasIcon: boolean;
 confirmText: string;
@@ -4133,7 +4137,6 @@ hasInput: boolean;
 inputAttrs: Record<string, any>;
 confirmCallback: (value: string, dialog: any) => void;
 closeOnConfirm: boolean;
-container: string;
 focusOn: string;
 }, {}>;
 
@@ -5450,6 +5453,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -5513,6 +5517,7 @@ default: boolean;
 isActive: boolean;
 animating: boolean;
 destroyed: boolean;
+isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
@@ -5545,6 +5550,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -12509,6 +12515,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -12572,6 +12579,7 @@ default: boolean;
 isActive: boolean;
 animating: boolean;
 destroyed: boolean;
+isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
@@ -12604,6 +12612,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -12749,6 +12758,7 @@ onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
 customClass: string;
+container: string;
 customContentClass: string;
 hasIcon: boolean;
 confirmText: string;
@@ -12757,7 +12767,6 @@ hasInput: boolean;
 inputAttrs: Record<string, any>;
 confirmCallback: (value: string, dialog: any) => void;
 closeOnConfirm: boolean;
-container: string;
 focusOn: string;
 }, {}>;
 
@@ -13299,6 +13308,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;
@@ -13362,6 +13372,7 @@ default: boolean;
 isActive: boolean;
 animating: boolean;
 destroyed: boolean;
+isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
@@ -13394,6 +13405,7 @@ content: {
 type: PropType<string | VNode | (string | VNode)[]>;
 };
 programmatic: BooleanConstructor;
+container: StringConstructor;
 props: ObjectConstructor;
 events: {
 type: ObjectConstructor;

@@ -18,6 +18,29 @@
             <p>Add the <code>full-screen</code> prop to cover the whole page.</p>
         </Example>
 
+        <Example :component="ExContainer" :code="ExContainerCode" title="Container">
+            <div class="tags has-addons">
+                <span class="tag is-success">Since</span>
+                <span class="tag is-info">3.6.0</span>
+            </div>
+            <p>
+                A modal opened from code covers the page. With <code>container</code>, it covers
+                only one element, for example the part of a layout next to the sidebar.
+            </p>
+            <ul>
+                <li>
+                    The element needs a <code>position</code> such as <code>relative</code>. It
+                    should be completely visible and not scroll itself. Put long content into an
+                    element inside of it that scrolls.
+                </li>
+                <li>The page doesn't scroll while the modal is open, as with any other modal.</li>
+                <li>
+                    Close the modal before you remove or hide the element. The modal disappears with
+                    it, but stays open, and the page still can't scroll.
+                </li>
+            </ul>
+        </Example>
+
         <Example :component="ExCompositionApi" :code="ExCompositionApiCode" title="Composition API">
             <p>
                 When using the Composition API, you can access the current Modal instance with
@@ -60,6 +83,9 @@ import ExComponentCode from './examples/ExComponent.vue?raw'
 import ExFullScreen from './examples/ExFullScreen.vue'
 import ExFullScreenCode from './examples/ExFullScreen.vue?raw'
 
+import ExContainer from './examples/ExContainer.vue'
+import ExContainerCode from './examples/ExContainer.vue?raw'
+
 import ExCompositionApi from './examples/ExCompositionApi.vue'
 import ExCompositionApiCode from './examples/ExCompositionApi.vue?raw'
 
@@ -79,11 +105,13 @@ export default defineComponent({
                 ExSimple,
                 ExComponent,
                 ExFullScreen,
+                ExContainer,
                 ExCompositionApi,
             }),
             ExSimpleCode,
             ExComponentCode,
             ExFullScreenCode,
+            ExContainerCode,
             ExCompositionApiCode,
         }
     },
