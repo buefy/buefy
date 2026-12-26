@@ -44,7 +44,8 @@
                 <router-link to="/documentation/datepicker#server-side-rendering"
                     >Server-side rendering</router-link
                 >
-                for what to set.
+                for what to set. The hour format belongs to the timepicker inside:
+                <code>:timepicker="{ hourFormat: '24' }"</code>.
             </p>
         </div>
 

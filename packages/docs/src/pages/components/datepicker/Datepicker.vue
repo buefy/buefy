@@ -141,8 +141,14 @@
                     hour in other time zones. This includes the limits and the events.
                 </li>
                 <li>
-                    Without a value, set <code>focused-date</code> if server and browser may be in
-                    different months. The mark on today is only added in the browser.
+                    Without a value, the browser changes to its current month by itself. Only nearby
+                    days that can be selected and days with events can keep the look of the server's
+                    month. If you use them, set <code>focused-date</code>. The calendar then always
+                    opens in that month.
+                </li>
+                <li>
+                    The mark on today is only added in the browser, so you don't have to do anything
+                    for it.
                 </li>
             </ul>
             <p>
