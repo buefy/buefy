@@ -5,6 +5,10 @@ import { mount } from './mount'
 
 type Point = { x: number; y: number }
 
+const session = cdp() as unknown as {
+    send: (method: string, params: object) => Promise<void>
+}
+
 /**
  * A real touch from Chrome. Vitest's `userEvent` only has the mouse. With more than one finger,
  * give each an `id`: `touchStart` and `touchMove` take all of them, `touchEnd` the ones to lift.
@@ -16,9 +20,6 @@ const touch = (
     // CDP counts from the runner's page, which shows the tests in a scaled frame
     const frame = window.frameElement!.getBoundingClientRect()
     const scale = frame.width / window.innerWidth
-    const session = cdp() as unknown as {
-        send: (method: string, params: object) => Promise<void>
-    }
     return session.send('Input.dispatchTouchEvent', {
         type,
         touchPoints: points.map(({ x, y, id }) => ({
@@ -105,6 +106,49 @@ const table = (props: string) => `
         <b-table-column v-slot="{ row }" field="c" label="C">{{ row.id }}</b-table-column>
     </b-table>
     <div style="height: 2000px"></div>`
+
+it('leaves a drag that the browser starts after a long press alone', async () => {
+    const state = mount(
+        table(
+            `draggable @dragstart="state.events.push('dragstart')" @dragend="state.events.push('dragend')"`,
+        ),
+        { rows: rows(), events: [] as string[] },
+    )
+    scrollPageAndTable()
+    const cell = document.querySelectorAll('tbody tr td:first-child')[4]
+    const native: string[] = []
+    const record = (event: Event) => event.isTrusted && native.push(event.type)
+    for (const type of ['dragstart', 'touchcancel']) {
+        document.addEventListener(type, record, true)
+        onTestFinished(() => document.removeEventListener(type, record, true))
+    }
+    // Chrome makes no long press out of `Input.dispatchTouchEvent`, but out of a mouse button that
+    // it holds as a finger
+    const holdAsFinger = (enabled: boolean) =>
+        session.send('Emulation.setEmitTouchEventsForMouse', { enabled, configuration: 'mobile' })
+    await holdAsFinger(true)
+    onTestFinished(() => holdAsFinger(false))
+    const frame = window.frameElement!.getBoundingClientRect()
+    const scale = frame.width / window.innerWidth
+    const { x, y } = center(cell)
+    const mouse = (type: 'mousePressed' | 'mouseReleased') =>
+        session.send('Input.dispatchMouseEvent', {
+            type,
+            x: frame.left + x * scale,
+            y: frame.top + y * scale,
+            button: 'left',
+            clickCount: 1,
+        })
+    void mouse('mousePressed')
+    await expect.poll(() => native, { timeout: 5000 }).toEqual(['dragstart'])
+
+    // cancels the touch, as a phone does when it starts to drag
+    await holdAsFinger(false)
+    await expect.poll(() => native).toEqual(['dragstart', 'touchcancel'])
+    expect(state.events).toEqual(['dragstart'])
+    // not awaited: Chrome doesn't answer while it drags
+    void mouse('mouseReleased')
+})
 
 it('reports where the finger is while a row is dragged by touch', async () => {
     const state = mount(table('draggable @click="state.taps++"'), { rows: rows(), taps: 0 })
