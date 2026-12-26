@@ -111,7 +111,8 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             statusMessage() {
                 if (!this.parentField) return
 
-                return this.parentField.newMessage || this.parentField.$slots.message
+                const { newMessage, hasMessageSlot, $slots } = this.parentField
+                return newMessage || (hasMessageSlot ? $slots.message : undefined)
             },
 
             /*

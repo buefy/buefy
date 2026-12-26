@@ -221,6 +221,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -324,6 +326,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -1672,6 +1676,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -1775,6 +1781,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -2250,6 +2258,8 @@ default: () => boolean;
     controls: Raw<Set<unknown>>;
     controlId: string | undefined;
     labelId: string | undefined;
+    hasLabelSlot: boolean;
+    hasMessageSlot: boolean;
     _isField: boolean;
     }, {
     rootClasses(): (string[] | {
@@ -2353,6 +2363,8 @@ default: () => boolean;
     controls: Raw<Set<unknown>>;
     controlId: string | undefined;
     labelId: string | undefined;
+    hasLabelSlot: boolean;
+    hasMessageSlot: boolean;
     _isField: boolean;
     }, {
     rootClasses(): (string[] | {
@@ -2950,6 +2962,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -3053,6 +3067,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -3517,6 +3533,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -3620,6 +3638,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4458,6 +4478,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4866,6 +4888,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -4969,6 +4993,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -6157,6 +6183,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -6260,6 +6288,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -7168,6 +7198,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -7271,6 +7303,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -9699,6 +9733,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -9802,6 +9838,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -10435,6 +10473,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -10538,6 +10578,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -11316,6 +11358,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {
@@ -11419,6 +11463,8 @@ numberInputClasses: string[];
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
 _isField: boolean;
 }, {
 rootClasses(): (string[] | {

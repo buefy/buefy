@@ -187,6 +187,9 @@ const Field = defineComponent({
             controlId: undefined as string | undefined,
             // set when the label is the name of a group
             labelId: undefined as string | undefined,
+            // for computed properties, because `$slots` isn't reactive
+            hasLabelSlot: !!this.$slots.label,
+            hasMessageSlot: !!this.$slots.message,
             _isField: true, // Used internally by Input and Select
         }
     },
@@ -271,13 +274,13 @@ const Field = defineComponent({
             return messages.filter((m) => !!m)
         },
         hasLabel() {
-            return this.label || this.$slots.label
+            return this.label || (this.hasLabelSlot ? this.$slots.label : undefined)
         },
         hasMessage() {
             const parentField = this.parent as InstanceType<typeof Field> | null
             return (
                 ((!parentField || !parentField.hasInnerField) && this.newMessage) ||
-                this.$slots.message
+                (this.hasMessageSlot ? this.$slots.message : undefined)
             )
         },
     },
@@ -413,6 +416,11 @@ const Field = defineComponent({
             }
             this.numberInputClasses = classes
         },
+    },
+    // The app can add or remove a slot. This runs before the template uses them.
+    beforeUpdate() {
+        this.hasLabelSlot = !!this.$slots.label
+        this.hasMessageSlot = !!this.$slots.message
     },
     mounted() {
         if (this.horizontal) {
