@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createApp, createSSRApp, h, nextTick } from 'vue'
 import type { App, Component, ComponentPublicInstance } from 'vue'
@@ -594,6 +594,29 @@ describe('options of an app', () => {
             expect(show(copy).text()).toBe('"b"')
             copy.use(library.default, { defaultIconPrev: 'c' })
             expect(config.getOptions().defaultIconPrev).toBe('b')
+        })
+    })
+
+    describe('an app that shares the globalProperties of the page, but not its config', () => {
+        // the app of an opened modal can have its own `config`, for example with another `idPrefix`
+        it.each(['BuefyOptions', 'default'] as const)('keeps the options with %s', (name) => {
+            const page = install({ defaultIconPrev: 'page' })
+            const { config } = page.config.globalProperties.$buefy
+            const opened = createApp({})
+            opened._context.config = { ...page.config }
+            opened._context.provides = page._context.provides
+            opened._context.components = page._context.components
+            // the full plugin provides its other parts again
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+
+            opened.use(library[name], { defaultIconNext: 'opened' })
+
+            expect(page.config.globalProperties.$buefy.config).toBe(config)
+            expect(config.getOptions()).toMatchObject({
+                defaultIconPrev: 'page',
+                defaultIconNext: 'opened',
+            })
         })
     })
 

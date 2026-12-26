@@ -20,8 +20,11 @@ interface SharedChange {
 }
 
 interface AppState {
-    /** The `config` of the app, because an app can copy the `globalProperties` of another one. */
-    owner: App['config']
+    /**
+     * The object that this belongs to, because an app can copy the properties of another one. Not
+     * the `config` of the app: an opened modal shares the properties, but can have its own `config`.
+     */
+    owner: GlobalProperties
     config: BuefyConfig
     /** The last shared change that `config` includes. */
     seen: SharedChange
@@ -116,7 +119,7 @@ export const withConfig = <Args extends unknown[], Result>(
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     const properties = app.config.globalProperties as GlobalProperties
     const own = properties[stateKey]
-    const state = own?.owner === app.config ? own : undefined
+    const state = own?.owner === properties ? own : undefined
     const before = state ? optionsOf(state) : (shared ?? config)
     const after = merge<BuefyConfig>(before, options, true)
     if (!isSSR) {
@@ -128,7 +131,7 @@ export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
         // not a new state, because another app can have a copy of these `globalProperties`
         state.config = after
     } else {
-        properties[stateKey] = { owner: app.config, config: after, seen: lastChange }
+        properties[stateKey] = { owner: properties, config: after, seen: lastChange }
     }
 }
 

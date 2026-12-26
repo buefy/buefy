@@ -6,10 +6,10 @@ import { configInjectionKey, createConfigComponent } from './ConfigComponent'
 import type { ConfigComponent } from './ConfigComponent'
 
 /**
- * By app, and not looked up in what the app provides, because an app can take that over from another
- * one. It would then change the options of the other app.
+ * By the `globalProperties` of the app, which an opened modal shares. Not looked up in what the app
+ * provides, because an app can take that over from another one, and would then change its options.
  */
-const configs = new WeakMap<App['config'], ConfigComponent>()
+const configs = new WeakMap<object, ConfigComponent>()
 
 /**
  * Sets the options of an app without registering any components, for apps that import only the
@@ -25,15 +25,15 @@ export const BuefyOptions = {
     install(app: App, options: BuefyConfigOptions = {}) {
         setAppOptions(app, options)
 
-        let config = configs.get(app.config)
+        const properties = app.config.globalProperties
+        let config = configs.get(properties)
         // only once, because Vue warns if an app provides something twice
         if (!config) {
             config = createConfigComponent(app)
-            configs.set(app.config, config)
+            configs.set(properties, config)
             app.provide(configInjectionKey, config)
         }
         // a plugin of a single component may have made it already
-        const properties = app.config.globalProperties
         properties.$buefy ??= {} as typeof properties.$buefy
         properties.$buefy.config = config
     },
