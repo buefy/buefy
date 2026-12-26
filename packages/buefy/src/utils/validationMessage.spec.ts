@@ -6,6 +6,7 @@ import { BColorpicker } from '@components/colorpicker'
 import { BDatepicker } from '@components/datepicker'
 import { BField } from '@components/field'
 import { BInput } from '@components/input'
+import { BNumberinput } from '@components/numberinput'
 import { BTimepicker } from '@components/timepicker'
 
 const usePhone = () => {
@@ -16,7 +17,15 @@ const usePhone = () => {
 const mountInField = (name: string, attributes = '') => {
     const wrapper = mount(
         {
-            components: { BClockpicker, BColorpicker, BDatepicker, BField, BInput, BTimepicker },
+            components: {
+                BClockpicker,
+                BColorpicker,
+                BDatepicker,
+                BField,
+                BInput,
+                BNumberinput,
+                BTimepicker,
+            },
             props: { message: { type: String, default: 'Missing' } },
             template: `<b-field><b-${name} ref="control" ${attributes} :validation-message="message" /></b-field>`,
         },
@@ -73,7 +82,7 @@ describe('validation-message', () => {
             expect(messages()).toEqual([])
         })
 
-        it.each(['input', 'timepicker', 'clockpicker'])(
+        it.each(['input', 'numberinput', 'timepicker', 'clockpicker'])(
             'of b-%s changes with the next check',
             async (name) => {
                 if (device === 'phone') usePhone()
@@ -103,5 +112,16 @@ describe('validation-message', () => {
         await flushPromises()
         expect(messages()).toEqual(['Missing'])
         expect(new Set(shown)).toEqual(new Set(['Missing']))
+    })
+
+    it('is the only text of b-numberinput', async () => {
+        const { input, shown, leave, messages } = mountInField('numberinput', 'required')
+        await leave()
+        expect(messages()).toEqual(['Missing'])
+        expect(new Set(shown)).toEqual(new Set(['Missing']))
+
+        await input.setValue('1')
+        await leave()
+        expect(messages()).toEqual([])
     })
 })
