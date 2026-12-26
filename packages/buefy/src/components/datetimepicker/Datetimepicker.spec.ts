@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, shallowMount, mount } from '@vue/test-utils'
-import type { VueWrapper } from '@vue/test-utils'
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import config from '@utils/config'
 import Field from '@components/field/Field.vue'
 import Datepicker from '@components/datepicker/Datepicker.vue'
@@ -454,24 +454,42 @@ describe('Datetimepicker', () => {
             expect(wrapper.find('.help').exists()).toBe(false)
         })
 
-        it('shows one message after it loses the focus', async () => {
-            const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
+        const leave = async (
+            picker: VueWrapper<InstanceType<typeof Datetimepicker>>,
+            input: DOMWrapper<HTMLInputElement>,
+        ) => {
             input.element.focus()
             if (device === 'phone') input.element.blur()
             else picker.findComponent(Datepicker).vm.onActiveChange(false)
-            await picker.vm.$nextTick()
-            await picker.vm.$nextTick()
+            await flushPromises()
+        }
+
+        it('shows one message after it loses the focus', async () => {
+            const { wrapper, picker, input } = mountInField('required')
+            await leave(picker, input)
             expect(picker.emitted('blur')).toHaveLength(1)
             expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
                 input.element.validationMessage,
             ])
         })
 
+        // https://github.com/buefy/buefy/issues/4728
+        it('shows validation-message, and only that', async () => {
+            const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
+            await leave(picker, input)
+            const messages = () => wrapper.findAll('.help').map((help) => help.text())
+            expect(messages()).toEqual(['Missing'])
+            picker.vm.checkHtml5Validity()
+            await flushPromises()
+            expect(messages()).toEqual(['Missing'])
+        })
+
         it('is not validated with use-html5-validation="false"', async () => {
-            const { wrapper, picker } = mountInField('required :use-html5-validation="false"')
+            const { wrapper, picker, input } = mountInField(
+                'required :use-html5-validation="false"',
+            )
             expect(picker.vm.checkHtml5Validity()).toBe(false)
-            await picker.vm.$nextTick()
-            await picker.vm.$nextTick()
+            await leave(picker, input)
             expect(picker.vm.isValid).toBe(true)
             expect(wrapper.find('.help').exists()).toBe(false)
         })
@@ -498,6 +516,30 @@ describe('Datetimepicker', () => {
         wrapper.findComponent(Datepicker).vm.onActiveChange(false)
         await flushPromises()
         expect(wrapper.find('.help').exists()).toBe(false)
+    })
+
+    it('validates if only the datepicker inside should', async () => {
+        const wrapper = mount({
+            components: { BField: Field, BDatetimepicker: Datetimepicker },
+            template: `<b-field><b-datetimepicker editable required :use-html5-validation="false"
+                :datepicker="{ useHtml5Validation: true }" /></b-field>`,
+        })
+        const picker = wrapper.findComponent(Datetimepicker)
+        expect(picker.vm.checkHtml5Validity()).toBe(false)
+        await flushPromises()
+        expect(picker.vm.isValid).toBe(false)
+        expect(wrapper.findAll('.help')).toHaveLength(1)
+    })
+
+    it('prefers the validation-message of the datepicker inside', async () => {
+        const wrapper = mount({
+            components: { BField: Field, BDatetimepicker: Datetimepicker },
+            template: `<b-field><b-datetimepicker editable required validation-message="A"
+                :datepicker="{ validationMessage: 'B' }" /></b-field>`,
+        })
+        wrapper.findComponent(Datepicker).vm.onActiveChange(false)
+        await flushPromises()
+        expect(wrapper.findAll('.help').map((help) => help.text())).toEqual(['B'])
     })
 
     it.each(['a check', 'blur'])('removes the message of %s when a time is chosen', async (by) => {

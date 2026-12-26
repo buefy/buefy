@@ -4,7 +4,7 @@
         ref="datepicker"
         v-model="computedValue"
         :status-icon="statusIcon"
-        v-bind="{ ...$attrs, ...datepicker }"
+        v-bind="{ useHtml5Validation, validationMessage, ...$attrs, ...datepicker }"
         :rounded="rounded"
         :open-on-focus="openOnFocus"
         :position="position"
@@ -82,6 +82,7 @@
         :readonly="false"
         v-bind="$attrs"
         :use-html5-validation="useHtml5Validation"
+        :validation-message="validationMessage"
         @change="onChangeNativePicker"
         @focus="onFocus"
         @blur="onBlur" />
@@ -611,7 +612,6 @@ export default defineComponent({
             if (!datepicker?.checkHtml5Validity) {
                 return FormElementMixin.methods!.checkHtml5Validity.call(this)
             }
-            if (!this.useHtml5Validation) return false
             const result = datepicker.checkHtml5Validity()
             this.isValid = datepicker.isValid!
             return result
