@@ -69,6 +69,7 @@ export { Button as BButton }
 | `ProviderParentMixin.ts` / `InjectedChildMixin.ts` | Parent-child injection                                                     |
 | `unmountGuard.ts`                                  | Skip `mounted()` setup after `beforeUnmount()` (same-flush unmount, #4402) |
 | `scrollLock.ts`                                    | Page scroll lock shared by overlays, reference counted (#4407)             |
+| `openOverlays.ts`                                  | Order of the open overlays, so Escape closes only the last one (#4645)     |
 | `config.ts`                                        | Global Buefy configuration                                                 |
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |

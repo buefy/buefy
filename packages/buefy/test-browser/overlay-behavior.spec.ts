@@ -1,6 +1,6 @@
 import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { markRaw, nextTick, reactive, toRefs, type ComponentCustomProperties } from 'vue'
+import { markRaw, nextTick, reactive, ref, toRefs, type ComponentCustomProperties } from 'vue'
 
 import { mount } from './mount'
 import './short-animations.css'
@@ -461,7 +461,6 @@ describe('two overlays', () => {
         )
     const second = '<b-modal v-model="second" custom-class="is-second">Above</b-modal>'
 
-    // Known problem: only the one on top should close, see story #4645
     it.each([
         ['modals', '.is-second', second],
         [
@@ -470,18 +469,34 @@ describe('two overlays', () => {
             '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
         ],
         ['a modal and a loading', '.loading-overlay', '<b-loading v-model="second" can-cancel />'],
-    ])('closes both with one Escape: %s', async (_name, selector, template) => {
+    ])('closes one with each Escape: %s', async (_name, selector, template) => {
         const state = modalAndMore(template)
         await opened('.is-first')
         await opened(selector)
         await press('Escape')
+        expect(state).toEqual({ first: true, second: false })
+        await closed(selector)
+        await press('Escape')
         expect(state).toEqual({ first: false, second: false })
         await closed('.is-first')
-        await closed(selector)
     })
 
-    // Known problem, see story #4645
-    it('closes a modal below a dialog that can not be canceled', async () => {
+    // Vue updates the page between two listeners of a real key press, but not of a simulated one.
+    // The modal that was opened first is the second one to get the key press here.
+    it('closes only the one that was opened last, if it comes first on the page', async () => {
+        const state = modalAndMore(second, { first: false, second: true })
+        await opened('.is-second')
+        state.first = true
+        await opened('.is-first')
+        await press('Escape')
+        await closed('.is-first')
+        expect(state).toEqual({ first: false, second: true })
+        await press('Escape')
+        expect(state).toEqual({ first: false, second: false })
+        await closed('.is-second')
+    })
+
+    it('keeps a modal below a dialog that can not be canceled', async () => {
         const state = mount(
             `<b-modal v-model="open"><button @click="$buefy.dialog.alert('Sure?')">Ask</button></b-modal>`,
             { open: true },
@@ -489,13 +504,104 @@ describe('two overlays', () => {
         await button('Ask').click()
         await opened('.dialog')
         await press('Escape')
-        expect(state.open).toBe(false)
-        await expect.poll(() => find('.modal:not(.dialog)')).toBeNull()
-        // the dialog still locks the page
-        expect(isClipped()).toBe(true)
+        expect(state.open).toBe(true)
+        expect(find('.dialog')).not.toBeNull()
         await button('OK').click()
         await expect.poll(() => find('.dialog')).toBeNull()
+        expect(isClipped()).toBe(true)
+        await press('Escape')
+        expect(state.open).toBe(false)
+        await expect.poll(() => find('.modal')).toBeNull()
         expect(isClipped()).toBe(false)
+    })
+
+    // jsdom has no checkVisibility()
+    it('closes a modal while a loading waits in a tab that is not shown', async () => {
+        const state = mount(
+            `<b-tabs v-model="tab">
+                <b-tab-item label="One">One</b-tab-item>
+                <b-tab-item label="Two"><b-loading v-model="busy" /></b-tab-item>
+            </b-tabs>
+            <b-modal v-model="open">Above</b-modal>`,
+            { tab: 0, busy: false, open: true },
+        )
+        await opened('.modal')
+        state.busy = true
+        await nextTick()
+        expect(find('.loading-overlay')!.checkVisibility()).toBe(false)
+        await press('Escape')
+        expect(state.open).toBe(false)
+        await closed('.modal')
+
+        // it counts as soon as the tab is shown
+        state.tab = 1
+        await opened('.loading-overlay')
+        state.open = true
+        await opened('.modal')
+        state.busy = false
+        await nextTick()
+        state.busy = true
+        await opened('.loading-overlay')
+        await press('Escape')
+        expect(state.open).toBe(true)
+    })
+
+    it('closes a modal while a loading starts on a page that keep-alive hides', async () => {
+        const busy = ref(false)
+        const page = markRaw({
+            template: '<div><b-loading v-if="busy" model-value /></div>',
+            setup: () => ({ busy }),
+        })
+        const state = mount(
+            `<keep-alive><component :is="show ? page : 'p'" /></keep-alive>
+            <b-modal v-model="open">Above</b-modal>`,
+            { show: true, open: true, page },
+        )
+        await opened('.modal')
+        state.show = false
+        await nextTick()
+        busy.value = true // Vue doesn't tell the new loading that its page is hidden
+        await nextTick()
+        await press('Escape')
+        expect(state.open).toBe(false)
+        await closed('.modal')
+    })
+
+    it('closes a modal while another one is open inside of a closed one', async () => {
+        const state = mount(
+            `<b-modal v-model="open" custom-class="is-first">Below</b-modal>
+            <b-modal v-model="outer" :destroy-on-hide="false" custom-class="is-outer">
+                <b-modal model-value :can-cancel="false" custom-class="is-inner">Inner</b-modal>
+            </b-modal>`,
+            { open: true, outer: false },
+        )
+        await opened('.is-first')
+        state.outer = true
+        await opened('.is-inner')
+        await press('Escape')
+        expect(state).toEqual({ open: true, outer: true })
+        state.outer = false
+        await closed('.is-outer')
+        await press('Escape')
+        expect(state.open).toBe(false)
+    })
+
+    it('counts a modal while it opens, and not while it closes', async () => {
+        const style = document.createElement('style')
+        // long enough to press a key during the transition
+        style.textContent = '.is-second { transition-duration: 500ms !important }'
+        document.head.append(style)
+        onTestFinished(() => style.remove())
+        const state = modalAndMore(second, { first: true, second: false })
+        await opened('.is-first')
+        state.second = true
+        await expect.poll(() => find('.is-second[class*="-enter-active"]')).not.toBeNull()
+        await press('Escape')
+        expect(state).toEqual({ first: true, second: false })
+        await expect.poll(() => find('.is-second[class*="-leave-active"]')).not.toBeNull()
+        await press('Escape')
+        expect(state).toEqual({ first: false, second: false })
+        await closed('.is-first')
     })
 
     it('closes only the modal on top with a click outside, and then unlocks the page', async () => {

@@ -28,6 +28,7 @@ import type { PropType } from 'vue'
 import config from '../../utils/config'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -137,7 +138,7 @@ export default defineComponent({
                 ? this.canCancel
                     ? ['escape', 'outside']
                     : []
-                : this.canCancel
+                : (this.canCancel ?? []) // apps can pass null, which Vue accepts for every prop
         },
         isStatic() {
             return this.position === 'static'
@@ -163,13 +164,14 @@ export default defineComponent({
         },
     },
     methods: {
-        /*
-         * Keypress event that is bound to the document.
+        /**
+         * Bound to the document, so every open overlay gets each key press. Only the one that was
+         * opened last closes with Escape (#4645).
          */
-        keyPress({ key }: { key?: KeyboardEvent['key'] }) {
-            if (this.isFixed) {
-                if (this.isOpen && (key === 'Escape' || key === 'Esc')) this.cancel('escape')
-            }
+        keyPress(event: { key?: KeyboardEvent['key'] }) {
+            const { key } = event
+            if (!this.isFixed || !this.isOpen || (key !== 'Escape' && key !== 'Esc')) return
+            if (isEscapeTarget(this, event)) this.cancel('escape')
         },
 
         /*
@@ -278,6 +280,13 @@ export default defineComponent({
         },
     },
     created() {
+        trackOverlay(
+            this,
+            () => this.isOpen,
+            // One that Escape can't close must not keep a modal from closing, also with an overlay:
+            // modals are drawn above sidebars
+            () => this.isFixed && this.cancelOptions.indexOf('escape') >= 0,
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('keyup', this.keyPress)
             document.addEventListener('click', this.clickedOutside)
