@@ -19,12 +19,18 @@ const places = {
 
 const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148'
 
+/** Ids such as `b-control-4` have another number in each app. */
+const withoutNumbers = (ids: string) => ids.replace(/\b((?:b|cp)-[a-z-]+)-\d+\b/g, '$1')
+
 const describeHtml = (host: Element) =>
     Array.from(host.querySelectorAll('*'), (el) => {
         const text = Array.from(el.childNodes, (node) => (node instanceof Text ? node.data : ''))
         return [
             el.tagName,
-            el.id,
+            withoutNumbers(el.id),
+            ...Array.from(el.attributes, ({ name, value }) => `${name}=${withoutNumbers(value)}`)
+                .filter((attribute) => /^(for|aria-[a-z]+)=/.test(attribute))
+                .sort(),
             [...el.classList].sort().join('.'),
             el.getAttribute('tabindex'),
             el.getAttribute('type'),
