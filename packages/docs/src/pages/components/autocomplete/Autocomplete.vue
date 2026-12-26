@@ -1,6 +1,14 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode" />
+        <Example :component="ExSimple" :code="ExSimpleCode">
+            <p>
+                With the keyboard, the arrow keys open the list and move through it,
+                <kbd>Enter</kbd> selects the highlighted item, and <kbd>Escape</kbd> closes the
+                list. Screen readers announce the input as a combobox with a list of suggestions, so
+                name it with a <code>&lt;label&gt;</code> or <code>aria-label</code>. If you set
+                another <code>role</code>, the input gets no attributes of a combobox.
+            </p>
+        </Example>
 
         <Example :component="ExObjArray" :code="ExObjArrayCode" title="Object array" />
 

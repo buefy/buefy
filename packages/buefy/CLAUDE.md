@@ -72,6 +72,7 @@ export { Button as BButton }
 | `config.ts`                                        | Global Buefy configuration                                                 |
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |
+| `createId.ts`                                      | Ids that are unique on the page, only in the browser (#4648)               |
 | `getTargetInside.ts`                               | Tell clicks inside from outside, also in custom elements (#4686)           |
 | `menuPosition.ts`                                  | Side and place of the menus of Dropdown and Autocomplete (#4707)           |
 

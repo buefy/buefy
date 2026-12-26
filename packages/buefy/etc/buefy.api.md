@@ -79,6 +79,11 @@ style: {};
 _isAutocomplete: boolean;
 _elementRef: string;
 _bodyEl: Element | undefined;
+_listId: string | undefined;
+_listLabel: {
+"aria-label"?: string;
+"aria-labelledby"?: string;
+};
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 }, {
 computedData(): DataItem[];
@@ -90,6 +95,7 @@ hasEmptySlot(): boolean;
 hasHeaderSlot(): boolean;
 hasFooterSlot(): boolean;
 isOpenedTop(): boolean;
+comboboxAttrs(): Record<string, unknown>;
 newIconRight(): string | undefined;
 newIconRightClickable(): boolean;
 contentStyle(): {

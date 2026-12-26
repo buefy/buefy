@@ -12,6 +12,10 @@
                 add any prop from
                 <router-link to="/documentation/autocomplete">Autocomplete</router-link> API.
             </p>
+            <p>
+                Screen readers then announce the input as a combobox with a list of suggestions, so
+                name it with a <code>&lt;label&gt;</code> or <code>aria-label</code>.
+            </p>
         </Example>
 
         <Example

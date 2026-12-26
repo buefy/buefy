@@ -2,7 +2,7 @@
 
 exports[`BAutocomplete > render correctly 1`] = `
 "<div class="autocomplete control">
-  <div class="control is-clearfix"><input class="input" type="text" autocomplete="off" aria-autocomplete="list">
+  <div class="control is-clearfix"><input class="input" type="text" autocomplete="off" aria-autocomplete="list" aria-expanded="false" role="combobox">
     <!--v-if-->
     <!--v-if-->
     <!--v-if-->
@@ -11,7 +11,13 @@ exports[`BAutocomplete > render correctly 1`] = `
     <div class="dropdown dropdown-menu" style="display: none;">
       <div class="dropdown-content" style="display: none;">
         <!--v-if-->
-        <!--v-if-->
+        <div role="listbox">
+          <!--v-if-->
+          <div>
+            <!--v-if-->
+          </div>
+          <!--v-if-->
+        </div>
         <!--v-if-->
         <!--v-if-->
       </div>
