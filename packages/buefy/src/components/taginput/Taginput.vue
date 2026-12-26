@@ -49,6 +49,7 @@
                 :group-field="groupField"
                 :group-options="groupOptions"
                 :use-html5-validation="useHtml5Validation"
+                :validation-message="validationMessage"
                 :check-infinite-scroll="checkInfiniteScroll"
                 :append-to-body="appendToBody"
                 :confirm-keys="confirmKeys"

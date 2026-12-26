@@ -7,6 +7,7 @@ import { BDatepicker } from '@components/datepicker'
 import { BField } from '@components/field'
 import { BInput } from '@components/input'
 import { BNumberinput } from '@components/numberinput'
+import { BTaginput } from '@components/taginput'
 import { BTimepicker } from '@components/timepicker'
 
 const usePhone = () => {
@@ -24,6 +25,7 @@ const mountInField = (name: string, attributes = '') => {
                 BField,
                 BInput,
                 BNumberinput,
+                BTaginput,
                 BTimepicker,
             },
             props: { message: { type: String, default: 'Missing' } },
@@ -123,5 +125,14 @@ describe('validation-message', () => {
         await input.setValue('1')
         await leave()
         expect(messages()).toEqual([])
+    })
+
+    it('is the only text of b-taginput while the user types', async () => {
+        const { input, shown, messages } = mountInField('taginput', 'required')
+        await input.setValue('a')
+        await input.setValue('')
+        await flushPromises()
+        expect(messages()).toEqual(['Missing'])
+        expect(new Set(shown)).toEqual(new Set(['Missing']))
     })
 })
