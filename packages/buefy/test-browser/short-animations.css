@@ -1,0 +1,7 @@
+/* Still runs the transitions, and Vue still waits for them, but the tests don't wait long */
+*,
+*::before,
+*::after {
+    animation-duration: 20ms !important;
+    transition-duration: 20ms !important;
+}
