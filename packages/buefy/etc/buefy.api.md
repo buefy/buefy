@@ -13650,7 +13650,7 @@ export type LoadingOpenParams = Omit<LoadingProps, 'programmatic'>;
 export class LoadingProgrammatic {
     constructor(app?: App);
     // (undocumented)
-    open(params: LoadingOpenParams): LoadingProgrammaticInstance;
+    open(params?: LoadingOpenParams): LoadingProgrammaticInstance;
 }
 
 // @public (undocumented)
