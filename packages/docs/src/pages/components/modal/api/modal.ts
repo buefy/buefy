@@ -24,6 +24,16 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>container</code>',
+                description: `Selector of the element that a modal opened with <code>$buefy.modal.open()</code> covers, instead of the
+                    page. The element needs a <code>position</code> such as <code>relative</code> or <code>fixed</code>, and should be
+                    completely visible and not scroll itself. Without a match, the modal covers the page. Has no effect on a modal in a
+                    template. <code>defaultContainerElement</code> is not used`,
+                type: 'String',
+                values: '—',
+                default: '<code>body</code>',
+            },
+            {
                 name: '<code>props</code>',
                 description: 'Props to be binded to the injected component',
                 type: 'Object',
@@ -146,7 +156,7 @@ export default [
             },
             {
                 name: '<code>aria-modal</code>',
-                description: `Improve accessiblity when enabled.`,
+                description: `Improve accessiblity when enabled. Leave it off with a <code>container</code>, because the rest of the page can still be used.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

@@ -135,6 +135,58 @@ describe('BModal', () => {
         })
     })
 
+    describe('container', () => {
+        let modal: ReturnType<ModalProgrammatic['open']> | undefined
+        const open = async (container?: string) => {
+            modal = new ModalProgrammatic().open({ content: 'content', container })
+            await modal.$nextTick()
+            return document.querySelector('.modal')!
+        }
+
+        beforeEach(() => {
+            transformVNodeArgs()
+            document.body.innerHTML = '<main id="main"></main>'
+        })
+
+        afterEach(() => {
+            modal?.$.appContext.app.unmount()
+            modal = undefined
+            document.body.innerHTML = ''
+            setOptions({ ...config, defaultContainerElement: null })
+        })
+
+        it('is where a modal opened from code goes', async () => {
+            const el = await open('#main')
+            expect(el.parentElement!.id).toBe('main')
+            expect(el.classList).toContain('has-custom-container')
+            modal!.$.appContext.app.unmount()
+            expect(document.querySelector('#main')!.childNodes).toHaveLength(0)
+        })
+
+        it.each([undefined, '', '#missing', 'body'])('covers the page with %o', async (value) => {
+            const el = await open(value)
+            expect(el.parentElement).toBe(document.body)
+            expect(el.classList).not.toContain('has-custom-container')
+        })
+
+        it('does not follow defaultContainerElement', async () => {
+            setOptions({ ...config, defaultContainerElement: '#main' })
+            const el = await open()
+            expect(el.parentElement).toBe(document.body)
+            expect(el.classList).not.toContain('has-custom-container')
+        })
+
+        it('does not move a modal in a template', () => {
+            const wrapper = shallowMount(BModal, {
+                props: { modelValue: true, container: '#main' },
+                attachTo: document.body,
+            })
+            expect(document.querySelector('#main .modal')).toBeNull()
+            expect(wrapper.find('.has-custom-container').exists()).toBe(false)
+            wrapper.unmount()
+        })
+    })
+
     it('emit event on transition after-enter hook.', () => {
         wrapper.vm.afterEnter()
         expect(wrapper.emitted()['after-enter']).toBeTruthy()
