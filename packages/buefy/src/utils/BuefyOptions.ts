@@ -28,10 +28,13 @@ export const BuefyOptions = {
 
         const properties = app.config.globalProperties
         let config = configs.get(app.config) ?? configs.get(properties)
-        // only once, because Vue warns if an app provides something twice
         if (!config) {
             config = createConfigComponent(app)
             configs.set(app.config, config).set(properties, config)
+        }
+        // only once, because Vue warns if an app provides something twice
+        const provides = app._context.provides as Record<symbol, unknown>
+        if (provides[configInjectionKey as symbol] !== config) {
             app.provide(configInjectionKey, config)
         }
         // a plugin of a single component may have made it already

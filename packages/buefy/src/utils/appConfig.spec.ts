@@ -644,6 +644,26 @@ describe('options of an app', () => {
         },
     )
 
+    it.each(['BuefyOptions', 'default'] as const)(
+        'gives %s to setup() of an app with the same globalProperties',
+        (name) => {
+            const page = createApp({}).use(library[name], { defaultIconPrev: 'a' })
+            const app = createApp({})
+            app.config.globalProperties = page.config.globalProperties
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+            onTestFinished(() => warn.mockRestore())
+
+            app.use(library[name], { defaultIconNext: 'b' })
+
+            const provided = app._context.provides as Record<symbol, unknown>
+            const { config } = page.config.globalProperties.$buefy
+            expect(Object.getOwnPropertySymbols(provided).map((key) => provided[key])).toContain(
+                config,
+            )
+            expect(warn).not.toHaveBeenCalled()
+        },
+    )
+
     describe('without an app', () => {
         it('uses the options of all apps, as before 3.6', async () => {
             install({ defaultDialogConfirmText: 'First', defaultDialogCancelText: 'First' })
