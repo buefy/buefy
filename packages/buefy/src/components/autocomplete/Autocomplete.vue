@@ -879,6 +879,16 @@ export default defineComponent({
             this.updateAppendToBody()
         }
     },
+    updated() {
+        // `disabled` is no prop here, so it can't be watched. It can also come from a fieldset.
+        if (this.isActive && this.getElement()?.matches(':disabled')) this.isActive = false
+    },
+    deactivated() {
+        // the page is hidden by <keep-alive>, but not a list in the body
+        this.isActive = false
+        // not every browser fires blur for an input that leaves the page
+        this.hasFocus = false
+    },
     beforeUnmount() {
         markUnmounting(this)
         if (typeof window !== 'undefined') {

@@ -277,6 +277,15 @@ export default defineComponent({
             }
         },
 
+        // `isOpen` only hides the menu, which would leave the background and the scroll lock of a
+        // phone, and show the menu again later
+        disabled(value) {
+            if (!value) return
+            clearTimeout(this.timeOutID2)
+            this.isHoverable = false
+            if (!this.inline) this.isActive = false
+        },
+
         isInBody: {
             handler(value) {
                 value ? this.moveToBody() : this.moveFromBody()
