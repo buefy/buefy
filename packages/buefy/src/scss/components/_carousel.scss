@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/functions" as fn;
 @use "../utils/mirror";
+@use "../utils/contrast";
 
 $carousel-min-height: 120px !default;
 
@@ -262,5 +263,22 @@ $carousel-overlay-z: 40 !default;
                 right: auto;
             }
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}carousel .indicator-item {
+        .indicator-style {
+            border-color: CanvasText;
+            background: Canvas;
+        }
+        &.is-active .indicator-style {
+            @include contrast.chosen;
+        }
+    }
+    // see-through otherwise
+    .carousel-list .carousel-slides .carousel-slide {
+        border-color: Canvas;
     }
 }

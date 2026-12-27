@@ -5,10 +5,15 @@ import type { BrowserCommand } from 'vitest/node'
 const emulateReducedMotion: BrowserCommand<[value: 'reduce' | null]> = ({ page }, value) =>
     page.emulateMedia({ reducedMotion: value })
 
-export const emulateCommands = { emulateReducedMotion }
+/** Turns on a high contrast mode, such as the contrast themes of Windows. */
+const emulateForcedColors: BrowserCommand<[value: 'active' | null]> = ({ page }, value) =>
+    page.emulateMedia({ forcedColors: value })
+
+export const emulateCommands = { emulateReducedMotion, emulateForcedColors }
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
         emulateReducedMotion: (value: 'reduce' | null) => Promise<void>
+        emulateForcedColors: (value: 'active' | null) => Promise<void>
     }
 }

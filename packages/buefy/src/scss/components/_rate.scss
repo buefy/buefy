@@ -87,3 +87,16 @@ $rate-text-spaced: 0.35rem !default;
         }
     }
 }
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}rate {
+        .icon {
+            color: GrayText;
+        }
+        .rate-item.set-on .icon,
+        .rate-item.set-half .is-half {
+            color: SelectedItem;
+        }
+    }
+}

@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/contrast";
 
 .#{iv.$class-prefix}tag {
     // see _notification.scss
@@ -58,6 +59,17 @@
         :where(:dir(rtl)) > &:not(:last-child) {
             margin-right: 0;
             margin-left: 0.5rem;
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}tag {
+        @include contrast.edge;
+        &.is-delete::before,
+        &.is-delete::after {
+            background-color: ButtonText;
         }
     }
 }

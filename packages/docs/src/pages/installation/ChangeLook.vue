@@ -169,6 +169,24 @@
         </section>
 
         <section>
+            <SectionTitle id="high-contrast" class="title is-4">High contrast</SectionTitle>
+            <div class="content">
+                <p>
+                    Contrast themes of Windows replace the colors of a page with a few colors that
+                    the user chose, and remove shadows and gradients. Buefy then gives buttons,
+                    boxes and other parts an edge, and shows what is chosen or focused in the colors
+                    of the system. Your own colors have no effect there. Other CSS variables, such
+                    as the width of the outline, still do.
+                </p>
+                <p>
+                    If you show something only by a background or a shadow of your own, add a border
+                    or a system color for it in <code>@media (forced-colors: active)</code>.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
             <SectionTitle id="ready-made-looks" class="title is-4">Ready-made looks</SectionTitle>
             <div class="content">
                 <p>

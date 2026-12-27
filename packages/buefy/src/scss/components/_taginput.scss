@@ -5,6 +5,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/form/input-textarea";
 @use "../utils/shared";
+@use "../utils/contrast";
 
 $taginput-height: calc(2em - 1px) !default;
 
@@ -103,5 +104,12 @@ $taginput-height: calc(2em - 1px) !default;
             cursor: not-allowed;
             opacity: 0.5;
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}taginput .taginput-container.is-focused {
+        @include contrast.focus;
     }
 }

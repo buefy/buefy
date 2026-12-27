@@ -7,3 +7,10 @@
         content: "\2190";
     }
 }
+
+// High contrast modes give the current page the color of a link
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}breadcrumb li.is-active a {
+        color: CanvasText;
+    }
+}

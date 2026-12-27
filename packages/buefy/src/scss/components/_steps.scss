@@ -11,6 +11,7 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/mirror";
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
@@ -612,5 +613,31 @@ $steps-colors: dv.$colors !default;
     &::before,
     &::after {
         transform: scaleX(-1);
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-steps .steps + .step-content .step-item:focus-visible {
+        @include contrast.focus;
+    }
+    .#{iv.$class-prefix}b-steps .steps .step-items .step-item {
+        &::before,
+        &::after {
+            background: CanvasText;
+        }
+        &.is-previous,
+        &.is-active {
+            &::before,
+            &::after {
+                background: SelectedItem;
+            }
+        }
+        &.is-previous .step-marker {
+            border-color: SelectedItem;
+        }
+        &.is-active .step-marker {
+            @include contrast.chosen;
+        }
     }
 }

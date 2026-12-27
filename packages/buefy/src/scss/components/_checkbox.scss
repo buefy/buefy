@@ -5,6 +5,7 @@
 @use "bulma/sass/utilities/controls" as controls;
 @use "bulma/sass/form/shared";
 @use "sass:list";
+@use "../utils/contrast";
 
 $checkbox-active-background-color: cv.getVar("primary") !default;
 $checkbox-border-color: cv.getVar("primary") !default;
@@ -141,6 +142,37 @@ $checkbox-no-palette-colors: ("white", "black", "light", "dark");
         }
         &.is-large {
             @include controls.control-large;
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-checkbox.checkbox {
+        input[type="checkbox"] {
+            + .check {
+                border-color: ButtonText;
+                background: Canvas;
+            }
+            &:checked + .check,
+            &:indeterminate + .check {
+                @include contrast.chosen;
+                svg {
+                    color: inherit;
+                }
+            }
+            &:disabled + .check {
+                border-color: GrayText;
+            }
+            &:focus-visible + .check {
+                @include contrast.focus;
+            }
+        }
+        &.button:has(input:checked) {
+            @include contrast.chosen;
+        }
+        &.button.is-focused {
+            @include contrast.focus;
         }
     }
 }

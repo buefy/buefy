@@ -6,6 +6,7 @@
 @use "bulma/sass/form/shared";
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $switch-width-number: 2.75 !default;
 $switch-width: calc(#{cv.getVar("switch-width-number")} * 1em) !default;
@@ -248,6 +249,28 @@ $input-border-l-delta: 0% !default;
                 // Might be a little offset if base font is not 16px
                 transform: translate3d(-50%, 0, 0) scaleX(1.5);
             }
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}switch input[type="checkbox"] {
+        + .check {
+            border: 1px solid ButtonText !important;
+            background: Canvas !important;
+            &:before {
+                background: ButtonText !important;
+            }
+        }
+        &:checked + .check {
+            @include contrast.chosen;
+            &:before {
+                background: SelectedItemText !important;
+            }
+        }
+        &:focus-visible + .check {
+            outline-color: CanvasText;
         }
     }
 }

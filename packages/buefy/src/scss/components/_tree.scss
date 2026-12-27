@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "../utils/mirror";
+@use "../utils/contrast";
 
 $tree-indent-size: 1.5em !default;
 $tree-node-padding-v: 0.25em !default;
@@ -133,4 +134,13 @@ $tree-node-radius: cv.getVar("radius") !default;
     padding: 0.5em;
     color: cv.getVar("grey");
     list-style: none;
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .b-tree-node.is-selected > .b-tree-node-content {
+        @include contrast.chosen;
+        // the outline is inside
+        outline-color: SelectedItemText;
+    }
 }

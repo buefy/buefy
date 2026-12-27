@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/contrast";
 
 // Without a value, only a tab that is reached with the keyboard has an outline.
 $tabs-focused-outline: null !default;
@@ -295,6 +296,21 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
                 flex-wrap: wrap;
                 flex-shrink: 1;
             }
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-tabs {
+        .tabs li a:focus-visible,
+        .tab-content .tab-item:focus-visible {
+            // inside, because the tabs hide what is around them
+            @include contrast.focus(calc(-1 * #{cv.getVar("focus-width")}));
+        }
+        .tabs li.is-active a {
+            @include contrast.chosen;
+            outline-color: SelectedItemText;
         }
     }
 }

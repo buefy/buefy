@@ -88,3 +88,10 @@ $skeleton-margin-top: 0.5rem !default;
         background-position: 0 50%;
     }
 }
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-skeleton > .b-skeleton-item {
+        border: 1px solid GrayText;
+    }
+}

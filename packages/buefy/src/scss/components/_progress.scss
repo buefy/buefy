@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/functions" as functions;
 @use "bulma/sass/elements/progress" as progress;
+@use "../utils/contrast";
 
 $progress-value-color: progress.$progress-value-background-color !default;
 $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-color) !default;
@@ -158,5 +159,34 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
                 color: cv.getVar("progress-value-color");
             }
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}progress,
+    .#{iv.$class-prefix}progress-wrapper.is-not-native {
+        @include contrast.edge;
+    }
+    .#{iv.$class-prefix}progress {
+        &::-webkit-progress-bar {
+            background-color: Canvas;
+        }
+        &::-webkit-progress-value {
+            background-color: SelectedItem;
+        }
+        &::-moz-progress-bar {
+            background-color: SelectedItem;
+        }
+        // Shows by its movement that something is working
+        &:indeterminate {
+            forced-color-adjust: none;
+            background-color: Canvas;
+            background-image: linear-gradient(to right, SelectedItem 30%, Canvas 30%);
+        }
+    }
+    .#{iv.$class-prefix}progress-wrapper.is-not-native .progress-bar {
+        border-inline-end: 1px solid Canvas;
+        background-color: SelectedItem;
     }
 }

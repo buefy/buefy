@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/components/navbar" as navbar;
+@use "../utils/contrast";
 
 .#{iv.$class-prefix}navbar {
     &.has-navbar-centered {
@@ -23,5 +24,21 @@
     .navbar-item.has-dropdown.is-active .is-boxed,
     .navbar-item.has-dropdown.is-hoverable:hover .is-boxed {
         visibility: visible;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}navbar {
+        a.navbar-item.is-active,
+        .navbar-link.is-active {
+            @include contrast.chosen;
+        }
+        .navbar-dropdown {
+            @include contrast.edge;
+        }
+        .navbar-burger span {
+            background-color: ButtonText;
+        }
     }
 }

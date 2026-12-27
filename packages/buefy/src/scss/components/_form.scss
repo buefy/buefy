@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $floating-in-height: 3.25em !default;
 
@@ -352,5 +353,19 @@ $floating-in-height: 3.25em !default;
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
         inset-inline-end: calc((2.5em * 0.5) - 0.5em);
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}input,
+    .#{iv.$class-prefix}textarea,
+    .#{iv.$class-prefix}select select {
+        &:focus-visible {
+            @include contrast.focus;
+        }
+    }
+    .#{iv.$class-prefix}control.is-loading::after {
+        @include contrast.spinner;
     }
 }

@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/contrast";
 
 $slider-radius: cv.getVar("radius") !default;
 $slider-track-background: cv.getVar("grey-lighter") !default;
@@ -233,6 +234,27 @@ $slider-colors: dv.$colors !default;
         .b-slider-thumb-wrapper,
         .b-slider-tick {
             transform: translate(50%, -50%);
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .b-slider {
+        .b-slider-track {
+            @include contrast.edge;
+        }
+        .b-slider-fill {
+            background: SelectedItem;
+        }
+        .b-slider-tick {
+            background: CanvasText;
+            &.is-tick-hidden {
+                background: transparent;
+            }
+        }
+        .b-slider-thumb:focus-visible {
+            @include contrast.focus;
         }
     }
 }

@@ -4,6 +4,7 @@
 @use "bulma/sass/utilities/derived-variables.scss" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/components/dropdown" as dropdown;
+@use "../utils/contrast";
 
 $dropdown-mobile-breakpoint: calc(iv.$desktop - 1px) !default;
 $dropdown-background-color: rgba(dv.$scheme-invert, 0.86) !default;
@@ -169,5 +170,15 @@ $dropdown-disabled-opacity: 0.5 !default;
 html.is-clipped-touch {
     @include mixins.touch {
         overflow: hidden !important;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}dropdown-content {
+        @include contrast.edge;
+    }
+    .#{iv.$class-prefix}dropdown-item.is-active {
+        @include contrast.chosen;
     }
 }

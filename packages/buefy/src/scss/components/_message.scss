@@ -1,4 +1,5 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "../utils/contrast";
 
 .#{iv.$class-prefix}message,
 .#{iv.$class-prefix}notification {
@@ -14,5 +15,13 @@
             border-bottom-right-radius: 0 !important;
             height: 10px !important;
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}message,
+    .#{iv.$class-prefix}notification {
+        @include contrast.edge;
     }
 }

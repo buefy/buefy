@@ -1,0 +1,61 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+
+// For high contrast modes such as the contrast themes of Windows. There, the browser replaces all
+// colors, and drops shadows and gradients. It keeps only the system colors, such as `CanvasText`,
+// so a fill needs one of these to be seen. Include these mixins in a rule for
+// `@media (forced-colors: active)`.
+
+$-texts: "a, strong, small, .icon, .help, .label, .title, .subtitle, .checkbox, .radio, .switch";
+$-surfaces:
+    ".box, .button, .card, .dropdown-content, .input, .message, .notification, .progress, .rate",
+    ".select select, .tag, .taginput-container, .textarea, .tooltip-content, code, pre";
+
+// Fills what is chosen, checked or active in the colors that the system has for it.
+//
+// `!important`, because the browser no longer replaces the colors in here. The ones of a theme or
+// of an app could be unreadable together with those of the system.
+@mixin chosen {
+    // Otherwise Chromium paints a background behind the text, which hides it
+    forced-color-adjust: none !important;
+    border-color: SelectedItem !important;
+    background: SelectedItem !important;
+    color: SelectedItemText !important;
+    outline-color: CanvasText;
+    // What is inside inherits this, so a color of its own would stay
+    :where(#{$-texts}) {
+        color: inherit;
+    }
+    [class*="has-text-"]:not(#{$-surfaces}) {
+        color: inherit !important;
+    }
+    [class*="has-background-"]:not(#{$-surfaces}) {
+        background: transparent !important;
+    }
+    // These have a background, so they look as they do elsewhere
+    :where(#{$-surfaces}) {
+        forced-color-adjust: auto;
+        background-color: Canvas;
+        color: CanvasText;
+    }
+    // Firefox replaces the color of these classes by the inherited one, not by `CanvasText`
+    [class*="has-text-"]:is(#{$-surfaces}):not(.is-loading) {
+        color: CanvasText !important;
+    }
+}
+
+// An edge for what is told apart only by its background or shadow
+@mixin edge {
+    border: 1px solid CanvasText;
+}
+
+// An outline for what shows the focus only by a shadow or a color
+@mixin focus($offset: cv.getVar("focus-offset")) {
+    outline: cv.getVar("focus-width") solid CanvasText;
+    outline-offset: $offset;
+}
+
+// The browser also colors the see-through sides of a spinner, and then it seems to stand still
+@mixin spinner {
+    forced-color-adjust: none;
+    border-color: transparent transparent CanvasText CanvasText;
+}

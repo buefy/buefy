@@ -1,0 +1,56 @@
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "contrast";
+
+// The parts of Bulma that have no file in `components/`, in high contrast modes. The files of the
+// components have the same media query for theirs.
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}box,
+    .#{iv.$class-prefix}card,
+    .#{iv.$class-prefix}modal-card {
+        @include contrast.edge;
+    }
+    .#{iv.$class-prefix}button {
+        border-color: ButtonText;
+        // Bulma gives colored buttons no border
+        &:not(.#{iv.$class-prefix}is-outlined) {
+            @include cv.register-vars(
+                (
+                    "button-border-width": 1px,
+                )
+            );
+        }
+        &[disabled] {
+            border-color: GrayText;
+        }
+        &.is-selected {
+            @include contrast.chosen;
+        }
+        // The label stays hidden behind the spinner, also in something chosen that resets its content
+        &.is-loading {
+            forced-color-adjust: none !important;
+            background-color: ButtonFace;
+            color: transparent !important;
+            &::after {
+                @include contrast.spinner;
+            }
+            &.is-selected::after {
+                border-color: transparent transparent SelectedItemText SelectedItemText;
+            }
+        }
+        &:focus-visible {
+            @include contrast.focus;
+        }
+    }
+    .#{iv.$class-prefix}delete,
+    .#{iv.$class-prefix}modal-close {
+        border: 1px solid ButtonText;
+        &::before,
+        &::after {
+            background-color: ButtonText;
+        }
+        &:focus-visible {
+            @include contrast.focus;
+        }
+    }
+}

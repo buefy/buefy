@@ -4,6 +4,7 @@
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/shared";
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $radio-active-background-color: cv.getVar("primary") !default;
 $radio-size: 1.25em !default;
@@ -134,6 +135,36 @@ $radio-shadow: cv.getVar("shadow") !default;
         }
         &.is-large {
             @include controls.control-large;
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .b-radio.radio {
+        input[type="radio"] {
+            + .check {
+                border-color: ButtonText;
+                background: Canvas;
+                &:before {
+                    background-color: SelectedItem;
+                }
+            }
+            &:checked + .check {
+                border-color: SelectedItem;
+            }
+            &:disabled + .check {
+                border-color: GrayText;
+            }
+            &:focus-visible + .check {
+                @include contrast.focus;
+            }
+        }
+        &.button.is-selected {
+            @include contrast.chosen;
+        }
+        &.button.is-focused {
+            @include contrast.focus;
         }
     }
 }

@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $tooltip-arrow-size: 5px !default;
 $tooltip-arrow-margin: 2px !default;
@@ -183,6 +184,19 @@ $tooltip-colors: dv.$colors !default;
     &.is-square {
         .tooltip-content {
             border-radius: 0;
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .b-tooltip {
+        .tooltip-content {
+            @include contrast.edge;
+        }
+        // Its see-through sides get a color as well, and make it a block
+        .tooltip-content::before {
+            display: none;
         }
     }
 }

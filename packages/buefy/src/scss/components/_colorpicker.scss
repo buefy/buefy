@@ -293,3 +293,17 @@ div.b-colorpicker-square {
         }
     }
 }
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    // The colors are what these are about
+    svg.b-colorpicker-triangle,
+    .colorpicker-triangle-hue,
+    .hue-range-thumb,
+    .sl-range-thumb,
+    div.b-colorpicker-square,
+    .b-colorpicker-alpha-slider,
+    .#{iv.$class-prefix}colorpicker > .dropdown > .dropdown-trigger .button {
+        forced-color-adjust: none;
+    }
+}

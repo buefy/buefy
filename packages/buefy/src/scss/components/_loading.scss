@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/utilities/functions" as fn;
+@use "../utils/contrast";
 
 $loading-background: fn.bulmaRgba(dv.$scheme-main, 50%) !default;
 $loading-icon-size: 3em !default;
@@ -68,5 +69,12 @@ $-background: $loading-background;
             height: cv.getVar("loading-icon-size");
             border-width: 0.25em;
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}loading-overlay .loading-icon:after {
+        @include contrast.spinner;
     }
 }

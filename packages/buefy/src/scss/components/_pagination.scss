@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/mirror";
+@use "../utils/contrast";
 
 @mixin paginationPositions($classes...) {
     @for $i from 0 to list.length($classes) {
@@ -116,5 +117,16 @@
                 ".pagination-next"
             );
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .pagination a:focus-visible,
+    .pagination button:focus-visible {
+        @include contrast.focus;
+    }
+    .pagination .pagination-link.is-current {
+        @include contrast.chosen;
     }
 }

@@ -96,27 +96,6 @@ $theme-switcher-focus-color: cv.getVar("link-text") !default;
             transition: none !important;
         }
     }
-    // Forced colors drop the backgrounds that show the state
-    @media (forced-colors: active) {
-        .switch .check {
-            border: 1px solid;
-        }
-        .switch input[type="checkbox"] + .check:before,
-        .b-radio.radio input[type="radio"] + .check:before {
-            forced-color-adjust: none;
-            background-color: CanvasText;
-        }
-        .radio.button.is-selected {
-            forced-color-adjust: none;
-            border-color: SelectedItem;
-            background-color: SelectedItem;
-            color: SelectedItemText;
-        }
-        .radio.button.is-focused {
-            outline: cv.getVar("focus-width") solid CanvasText;
-            outline-offset: cv.getVar("focus-offset");
-        }
-    }
 }
 
 .#{iv.$class-prefix}b-theme-switcher.is-icons {

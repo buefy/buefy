@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/components/navbar" as navbar;
 @use "bulma/sass/components/modal" as modal;
+@use "../utils/contrast";
 
 $sidebar-overlay-background: modal.$modal-background-background-color !default;
 $sidebar-box-shadow: 5px 0 13px 3px cv.getVar("background") !default;
@@ -118,5 +119,12 @@ $sidebar-close-button-dark-background: rgba(10, 10, 10, 0.86) !default;
         background: cv.getVar("sidebar-overlay-background");
         position: fixed;
         z-index: 38;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-sidebar .sidebar-content {
+        @include contrast.edge;
     }
 }

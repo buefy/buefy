@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/_functions" as fn;
 @use "../utils/mirror";
+@use "../utils/contrast";
 
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
@@ -391,6 +392,25 @@ $sticky-column-z: 6;
                     text-align: start;
                 }
             }
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-table .table tr.is-selected {
+        @include contrast.chosen;
+        td,
+        th {
+            @include contrast.chosen;
+        }
+        // Their edges and outlines are on the color of the row
+        :is(.check, .button):not(.dropdown-content *) {
+            border-color: SelectedItemText !important;
+            outline-color: SelectedItemText !important;
+        }
+        :focus-visible:not(.dropdown-content *) {
+            outline-color: SelectedItemText;
         }
     }
 }

@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/contrast";
 
 // .#{iv.$class-prefix}upload {
 //     @include cv.register-vars((
@@ -87,5 +88,21 @@
     }
     &:where(:dir(rtl)) .file-name {
         @include round-right;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    // The input itself can't be seen
+    .#{iv.$class-prefix}upload:has(input:focus-visible) {
+        @include contrast.focus;
+    }
+    .#{iv.$class-prefix}upload .upload-draggable {
+        &.is-hovered {
+            border: 2px solid SelectedItem;
+        }
+        &.is-loading:after {
+            @include contrast.spinner;
+        }
     }
 }

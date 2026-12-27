@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 .#{iv.$class-prefix}select {
     select {
@@ -27,5 +28,12 @@
     &.is-loading::after {
         top: calc(50% - (1em * 0.5));
         right: calc((2.5em * 0.5) - 0.5em);
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}select.is-loading::after {
+        @include contrast.spinner;
     }
 }

@@ -1,3 +1,6 @@
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "../utils/contrast";
+
 .menu {
     .menu-list {
         li > a {
@@ -7,5 +10,12 @@
                 opacity: 0.5;
             }
         }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}menu-list :is(a, button, .menu-item).is-active {
+        @include contrast.chosen;
     }
 }

@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/controls" as controls;
 @use "bulma/sass/form/shared";
+@use "../utils/contrast";
 
 $datepicker-background-color: cv.getVar("scheme-main") !default;
 $datepicker-radius: cv.getVar("radius") !default;
@@ -248,6 +249,25 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
         }
         .content-horizontal-timepicker {
             border-inline-end: 1px solid #dbdbdb;
+        }
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}datepicker .datepicker-table .datepicker-cell {
+        .event {
+            background-color: CanvasText !important;
+        }
+        &.is-within-hovered-range {
+            outline: 1px dashed CanvasText;
+            outline-offset: -1px;
+        }
+        &.is-selected {
+            @include contrast.chosen;
+            .event {
+                background-color: SelectedItemText !important;
+            }
         }
     }
 }

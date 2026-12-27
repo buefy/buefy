@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 // Clockpicker variables defined here as exact numbers
 // must be known for use in the Vue component for calculations
@@ -323,5 +324,29 @@ $padding-inner: 5px;
     }
     &.is-large {
         @include controls.control-large;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}b-clockpicker {
+        .card {
+            border: 0;
+        }
+        .card-header {
+            border-bottom: 1px solid CanvasText;
+        }
+        .b-clockpicker-face {
+            @include contrast.edge;
+        }
+        .b-clockpicker-face:after,
+        .b-clockpicker-face-hand {
+            background-color: SelectedItem;
+            border-color: SelectedItem;
+        }
+        .b-clockpicker-face-number.active,
+        .b-clockpicker-body .b-clockpicker-btn.active {
+            @include contrast.chosen;
+        }
     }
 }

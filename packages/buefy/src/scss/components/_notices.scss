@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/functions" as fn;
+@use "../utils/contrast";
 
 $notices-box-shadow:
     0 1px 4px rgba(0, 0, 0, 0.12),
@@ -188,5 +189,18 @@ $snackbar-box-shadow: cv.getVar("notices-box-shadow") !default;
     @include mixins.mobile {
         padding: 0;
         position: fixed !important;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}notices {
+        .toast,
+        .snackbar {
+            @include contrast.edge;
+        }
+        .snackbar .action .button {
+            border: 1px solid ButtonText;
+        }
     }
 }

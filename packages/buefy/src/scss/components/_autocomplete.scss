@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/controls" as controls;
+@use "../utils/contrast";
 
 $dropdown-content-max-height: 200px !default;
 
@@ -55,5 +56,12 @@ $dropdown-content-max-height: 200px !default;
     }
     &.is-large {
         @include controls.control-large;
+    }
+}
+
+// High contrast modes drop colors and shadows, see `utils/_contrast.scss`
+@media (forced-colors: active) {
+    .#{iv.$class-prefix}autocomplete .dropdown-item.is-hovered {
+        @include contrast.chosen;
     }
 }
