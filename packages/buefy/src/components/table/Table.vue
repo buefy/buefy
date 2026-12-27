@@ -1,8 +1,8 @@
 <template>
     <div class="b-table" v-bind="rootAttrs">
-        <slot />
+        <b-table-columns :update="getRowsUpdate($props, $slots)"><slot /></b-table-columns>
 
-        <b-table-content :update="Object()" @columns-ready="checkSort">
+        <b-table-content :update="getRowsUpdate()" @columns-ready="checkSort" v-slot="{ update }">
             <b-table-mobile-sort
                 v-if="mobileCards && hasSortablenewColumns"
                 :current-sort-column="currentSortColumn"
@@ -233,115 +233,19 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <template
+                        <b-table-row
                             v-for="(row, index) in visibleData"
-                            :key="customRowKey ? row[customRowKey] : index">
-                            <tr
-                                v-bind="rowTouchListeners(row)"
-                                :class="[
-                                    rowClass(row, index),
-                                    {
-                                        'is-selected': isRowSelected(row, selected),
-                                        'is-checked': isRowChecked(row),
-                                    },
-                                ]"
-                                @click="selectRow(row)"
-                                @dblclick="$emit('dblclick', row)"
-                                @mouseenter="emitEventForRow('mouseenter', $event, row)"
-                                @mouseleave="emitEventForRow('mouseleave', $event, row)"
-                                @contextmenu="$emit('contextmenu', row, $event)"
-                                :draggable="canDragRow"
-                                @dragstart="handleDragStart($event, row, index)"
-                                @dragend="handleDragEnd($event, row, index)"
-                                @drop="handleDrop($event, row, index)"
-                                @dragover="handleDragOver($event, row, index)"
-                                @dragleave="handleDragLeave($event, row, index)">
-                                <td v-if="showDetailRowIcon" class="chevron-cell">
-                                    <a
-                                        v-if="hasDetailedVisible(row)"
-                                        role="button"
-                                        tabindex="0"
-                                        :aria-label="buefyTexts.details"
-                                        :aria-expanded="isVisibleDetailRow(row)"
-                                        @click.stop="toggleDetails(row)"
-                                        @keydown.enter.stop="toggleDetails(row)"
-                                        @keydown.space.prevent.stop="toggleDetails(row)">
-                                        <b-icon
-                                            :icon="detailIcon"
-                                            :pack="iconPack"
-                                            both
-                                            :class="{ 'is-expanded': isVisibleDetailRow(row) }" />
-                                    </a>
-                                </td>
-
-                                <td
-                                    :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                                    v-if="checkable && checkboxPosition === 'left'">
-                                    <b-checkbox
-                                        autocomplete="off"
-                                        :model-value="isRowChecked(row)"
-                                        :type="checkboxType"
-                                        :disabled="!isRowCheckable(row)"
-                                        @click.prevent.stop="checkRow(row, index, $event)" />
-                                </td>
-
-                                <template
-                                    v-for="(column, colindex) in visibleColumns"
-                                    :key="column.newKey + ':' + colindex">
-                                    <template v-if="column.$slots.default">
-                                        <b-slot-component
-                                            :component="column"
-                                            v-bind="column.tdAttrs(row, column)"
-                                            scoped
-                                            name="default"
-                                            tag="td"
-                                            :class="column.getRootClasses(row)"
-                                            :style="[
-                                                column.getRootStyle(row),
-                                                stickyLeftStyles[colindex],
-                                            ]"
-                                            :data-label="column.label"
-                                            :props="{
-                                                row,
-                                                column,
-                                                index,
-                                                colindex,
-                                                toggleDetails,
-                                                isActiveDetailRow,
-                                            }"
-                                            @click="
-                                                $emit('cellclick', row, column, index, colindex)
-                                            " />
-                                    </template>
-                                </template>
-
-                                <td
-                                    :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
-                                    v-if="checkable && checkboxPosition === 'right'">
-                                    <b-checkbox
-                                        autocomplete="off"
-                                        :model-value="isRowChecked(row)"
-                                        :type="checkboxType"
-                                        :disabled="!isRowCheckable(row)"
-                                        @click.prevent.stop="checkRow(row, index, $event)" />
-                                </td>
-                            </tr>
-
-                            <transition :name="detailTransition">
-                                <tr v-if="isActiveDetailRow(row)" class="detail">
-                                    <td :colspan="columnCount">
-                                        <div class="detail-container">
-                                            <slot name="detail" :row="row" :index="index" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            </transition>
-                            <slot
-                                v-if="isActiveCustomDetailRow(row)"
-                                name="detail"
-                                :row="row"
-                                :index="index" />
-                        </template>
+                            :key="customRowKey ? row[customRowKey] : index"
+                            :row="row"
+                            :index="index"
+                            :row-class="_normalizedRowClass(row, index)"
+                            :is-selected="isRowSelected(row, selected)"
+                            :is-checked="isRowChecked(row)"
+                            :is-checkable="checkable && isRowCheckable(row)"
+                            :has-details="showDetailRowIcon && hasDetailedVisible(row)"
+                            :is-open="detailed && isVisibleDetailRow(row)"
+                            :update="update"
+                            :rows="newData" />
 
                         <tr v-if="!visibleData.length" class="is-empty">
                             <td :colspan="columnCount">
@@ -412,7 +316,7 @@
 </template>
 
 <script lang="ts">
-import { camelize, defineComponent, toHandlerKey, toRaw } from 'vue'
+import { camelize, defineComponent, normalizeClass, toHandlerKey, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
@@ -431,10 +335,13 @@ import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import BLoading from '../loading/Loading.vue'
 import BSlotComponent from '../../utils/SlotComponent'
+import BTableColumns from './TableColumns'
 import BTableContent from './TableContent'
 import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
+import BTableRow from './TableBodyRow.vue'
 import mockTableColumn from './mockTableColumn'
+import { createRowsUpdate } from './tableRowsUpdate'
 import { computeStickyOffsets } from './tableStickyOffsets'
 import type { ITableColumn, TableColumnProps, TableRow } from './types'
 
@@ -449,9 +356,11 @@ export default defineComponent({
         BInput,
         BLoading,
         BSlotComponent,
+        BTableColumns,
         BTableContent,
         BTableMobileSort,
         BTablePagination,
+        BTableRow,
     },
     mixins: [
         CompatFallthroughMixin,
@@ -569,6 +478,9 @@ export default defineComponent({
             newDataTotal: this.backendPagination ? this.total : (this.data?.length ?? 0),
             newCurrentPage: this.currentPage,
             defaultSlots: [] as ITableColumn[],
+            // counts the changes of columns that only their own component notices
+            columnsUpdate: 0,
+            getRowsUpdate: createRowsUpdate(),
             // row tapped before a touch-drag may begin; see `TableDragMixin`
             _selectedRow: null,
         }
@@ -635,6 +547,8 @@ export default defineComponent({
         },
 
         visibleColumns() {
+            // a new array for the headers and rows, because Vue doesn't track slots of columns
+            void this.columnsUpdate
             if (!this.newColumns) return this.newColumns
             return this.newColumns.filter((column) => {
                 return column.visible || column.visible === undefined
@@ -771,6 +685,10 @@ export default defineComponent({
         },
     },
     methods: {
+        /** As text, so that a row can tell whether it has changed. */
+        _normalizedRowClass(row: TableRow, index: number) {
+            return normalizeClass(this.rowClass(row, index))
+        },
         getBuefySearchLabel({ label, field = '' }: ITableColumn) {
             return fillText(this.buefyTexts.search, { column: label || field })
         },
@@ -919,6 +837,9 @@ export default defineComponent({
             if (index !== -1) {
                 this.defaultSlots.splice(index, 1)
             }
+        },
+        _updateTableColumn() {
+            this.columnsUpdate++
         },
     },
     mounted() {

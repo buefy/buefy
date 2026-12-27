@@ -14,8 +14,8 @@ import type { ITableColumn, ModifierKeys } from '@components/table/types'
 const noModifiers: ModifierKeys = { shiftKey: false, altKey: false, ctrlKey: false }
 const shiftModifier: ModifierKeys = { shiftKey: true, altKey: false, ctrlKey: false }
 
-// it holds the table itself, so shallowMount() must not stub it
-config.global.stubs = { BTableContent: false }
+// they hold the table itself, so shallowMount() must not stub them
+config.global.stubs = { BTableColumns: false, BTableContent: false, BTableRow: false }
 
 describe('BTable', () => {
     let wrapper: VueWrapper<InstanceType<typeof BTable>>

@@ -3,6 +3,7 @@
 import type { Slots } from 'vue'
 import type { VueClassAttribute } from '../../utils/config'
 import type { MultiColumnSortPriority } from '../../utils/helpers'
+import type { BuefyTexts } from '../../utils/texts'
 
 // Single unit value for `style` attributes.
 export type StyleValueUnit = string | Record<string, string | undefined> | undefined
@@ -95,6 +96,42 @@ export interface TableColumnSlotProps {
 export interface TableColumnHost {
     _registerTableColumn(column: ITableColumn): void
     _unregisterTableColumn(column: ITableColumn): void
+    _updateTableColumn?(): void
+}
+
+// Members of `Table.vue` that `TableBodyRow.vue` uses.
+export interface TableRowHost {
+    $slots: Slots
+    $emit(
+        event: 'dblclick' | 'contextmenu' | 'cellclick',
+        row: TableRow,
+        ...args: (Event | ITableColumn | number)[]
+    ): void
+    buefyTexts: BuefyTexts['table']
+    checkable: boolean
+    checkboxPosition: string
+    checkboxType: string
+    stickyCheckbox: boolean
+    showDetailRowIcon: boolean
+    detailIcon: string
+    detailTransition: string
+    customDetailRow: boolean
+    iconPack: string | undefined
+    canDragRow: boolean
+    columnCount: number
+    visibleColumns: ITableColumn[]
+    stickyLeftStyles: (Record<string, string> | undefined)[]
+    selectRow(row: TableRow): void
+    checkRow(row: TableRow, index: number, event: ModifierKeys): void
+    toggleDetails(row: TableRow): void
+    isActiveDetailRow(row: TableRow): boolean
+    emitEventForRow(eventName: string, event: Event, row: TableRow): void
+    rowTouchListeners(row: TableRow): Record<string, (event: TouchEvent) => void>
+    handleDragStart(event: DragEvent, row: TableRow, index: number): void
+    handleDragEnd(event: DragEvent, row: TableRow, index: number): void
+    handleDrop(event: DragEvent, row: TableRow, index: number): void
+    handleDragOver(event: DragEvent, row: TableRow, index: number): void
+    handleDragLeave(event: DragEvent, row: TableRow, index: number): void
 }
 
 // Members of `Table.vue` itself that `TableCheckableMixin` reads.

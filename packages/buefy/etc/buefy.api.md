@@ -9830,6 +9830,8 @@ newData: any[];
 newDataTotal: string | number;
 newCurrentPage: number;
 defaultSlots: ITableColumn[];
+columnsUpdate: number;
+getRowsUpdate: (props?: object, slots?: object) => {};
 _selectedRow: null;
 }, {
 buefyTexts(): BuefyTexts["table"];
@@ -9927,6 +9929,7 @@ headerSelectable?: boolean | undefined;
 cellClass?: string | undefined;
 }[];
 }, {
+_normalizedRowClass(row: TableRow, index: number): string;
 getBuefySearchLabel(input: ITableColumn): string;
 isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;
@@ -9938,6 +9941,7 @@ focus(): void;
 emitEventForRow(eventName: string, event: Event, row: TableRow): void | null;
 _registerTableColumn(column: ITableColumn): void;
 _unregisterTableColumn(column: ITableColumn): void;
+_updateTableColumn(): void;
 }, DefineComponent<    {
 compatFallthrough: {
 type: BooleanConstructor;
@@ -10537,14 +10541,14 @@ perPage: string | number;
 currentPage: number;
 paginated: boolean;
 paginationSimple: boolean;
+rowClass: (row: TableRow, index: number) => VueClassAttribute;
+isRowSelectable: Function;
 bordered: boolean;
 striped: boolean;
 narrowed: boolean;
-isRowSelectable: Function;
 mobileCards: boolean;
 paginationPosition: string;
 paginationRounded: boolean;
-rowClass: (row: TableRow, index: number) => VueClassAttribute;
 backendPagination: boolean;
 stickyHeader: boolean;
 cardLayout: boolean;

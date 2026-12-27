@@ -108,6 +108,10 @@ export default defineComponent({
         }
         ;(this.$table as TableColumnHost)._registerTableColumn(this)
     },
+    beforeUpdate() {
+        // Its slots may be new functions, which Vue doesn't track
+        ;(this.$table as TableColumnHost)._updateTableColumn?.()
+    },
     beforeUnmount() {
         ;(this.$table as TableColumnHost)._unregisterTableColumn(this)
     },
