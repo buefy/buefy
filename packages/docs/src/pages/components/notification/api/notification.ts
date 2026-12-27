@@ -20,7 +20,8 @@ export default [
             },
             {
                 name: '<code>title</code>',
-                description: 'Notification title',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the default slot or <code>message</code>.',
                 type: 'String',
                 values: '—',
                 default: '—',
@@ -85,7 +86,7 @@ export default [
             {
                 name: '<code>icon</code>',
                 description: 'Icon name to use with <code>has-icon</code>',
-                type: 'Boolean',
+                type: 'String',
                 values: '—',
                 default: '—',
             },

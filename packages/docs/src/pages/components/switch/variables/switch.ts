@@ -35,4 +35,9 @@ export default [
         description: 'The background color of the active switch',
         default: '<code>$primary</code>',
     },
+    {
+        sass: '<code>$switch-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$form-colors</code>',
+    },
 ]

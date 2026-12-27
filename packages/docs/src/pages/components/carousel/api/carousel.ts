@@ -226,6 +226,11 @@ export default [
         ],
         slots: [
             {
+                name: 'default',
+                description: 'Carousel Item components',
+                props: '—',
+            },
+            {
                 name: '<code>indicators</code>',
                 description: 'Custom indicators',
                 props: '<code>i: Number</code>',
@@ -287,6 +292,20 @@ export default [
                 values: '-',
                 default: '-',
             },
+            {
+                name: '<code>value</code>',
+                description: 'Unique name of the item among the items of the carousel',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+        ],
+        slots: [
+            {
+                name: 'default',
+                description: 'Content of the item',
+                props: '—',
+            },
         ],
         events: [
             {
@@ -319,7 +338,7 @@ export default [
                 description: 'Carousel-list data (any <code>b-image</code> prop can be used)',
                 type: 'Array',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>has-drag</code>',
@@ -452,6 +471,11 @@ export default [
             {
                 name: '<code>updated:scroll</code>',
                 description: 'Triggers when scroll position changes',
+                parameters: '<code>index: Number</code>',
+            },
+            {
+                name: '<code>update:modelValue</code>',
+                description: 'Triggers when the list moves to another item',
                 parameters: '<code>index: Number</code>',
             },
         ],

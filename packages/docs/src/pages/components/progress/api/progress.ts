@@ -128,7 +128,8 @@ export default [
                 description: 'If the value should be displayed inside the progress bar.',
                 type: 'Boolean',
                 values: '—',
-                default: 'inherited from parent',
+                default:
+                    '<code>false</code>, also on when <code>show-value</code> is set on Progress',
             },
         ],
         slots: [

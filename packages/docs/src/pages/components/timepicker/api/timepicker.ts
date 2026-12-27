@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -7,6 +9,20 @@ export default [
                 type: 'Date',
                 values: '—',
                 default: '—',
+            },
+            {
+                name: '<code>placeholder</code>',
+                description: 'Input placeholder',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>disabled</code>',
+                description: 'Disables the input field and/or picker',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>hour-format</code>',
@@ -67,13 +83,7 @@ export default [
                 values: '—',
                 default: '—',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input and picker, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
+            formProps.size,
             {
                 name: '<code>inline</code>',
                 description: 'Timepicker is shown inline, input is removed',
@@ -89,27 +99,9 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name to be added',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
+            formProps.loading,
+            formProps.icon,
+            formProps.iconPack,
             {
                 name: '<code>unselectable-times</code>',
                 description: 'Array of unselectable times (Date object)',
@@ -190,14 +182,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>locale</code>',
-                description: `Accept a string with a BCP 47 language tag, or an array of such strings.
-                See <a href="https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance" target="_blank">Unicode BCP 47 locale identifier</a>`,
-                type: 'String, Array of String',
-                values: '—',
-                default: '<code>undefined</code>: default to browser locale.',
-            },
+            formProps.locale,
             {
                 name: '<code>reset-on-meridian-change</code>',
                 description: 'Reset timepicker values on meridian change',
@@ -207,7 +192,8 @@ export default [
             },
             {
                 name: '<code>tz-offset</code>',
-                description: 'Timezone offset in minutes',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the <code>tz-offset</code> of Datetimepicker.',
                 type: 'Number',
                 values: '—',
                 default: '<code>0</code>',
@@ -221,6 +207,12 @@ export default [
                 default:
                     '<code>true</code>. Can be changed via <code>defaultCompatFallthrough</code> config option.',
             },
+            formProps.expanded,
+            formProps.rounded,
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            noEffect(formProps.statusIcon),
             {
                 name: 'Any native attribute',
                 description: '—',
@@ -247,6 +239,8 @@ export default [
                 description: 'Triggers when the time is changed',
                 parameters: '<code>value: Date</code>',
             },
+            formEvents.focus,
+            formEvents.blur,
         ],
         methods: [
             {

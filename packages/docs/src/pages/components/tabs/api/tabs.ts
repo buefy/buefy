@@ -29,7 +29,7 @@ export default [
                 description: 'Apply animation on the initial render',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>undefined</code>',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>animation</code>',
@@ -41,7 +41,7 @@ export default [
             {
                 name: '<code>type</code>',
                 description: 'Type/Style of the tab, optional',
-                type: 'String',
+                type: 'String, Object',
                 values: '<code>is-boxed</code>, <code>is-toggle</code>',
                 default: '—',
             },

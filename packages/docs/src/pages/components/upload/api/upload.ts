@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -6,7 +8,7 @@ export default [
                 description: 'Binding value',
                 type: 'File, Array<File>',
                 values: '—',
-                default: '[]',
+                default: '—',
             },
             {
                 name: '<code>drag-drop</code>',
@@ -53,13 +55,7 @@ export default [
                 values: '—',
                 default: '-',
             },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the drag & drop area',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            { ...formProps.loading, description: 'Add the loading state to the drag & drop area' },
             {
                 name: '<code>multiple</code>',
                 description:
@@ -76,20 +72,8 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>expanded</code>',
-                description: 'Upload will be expanded (full-width)',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>rounded</code>',
-                description: 'Upload will be rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            { ...formProps.expanded, description: 'Upload will be expanded (full-width)' },
+            { ...formProps.rounded, description: 'Upload will be rounded' },
             {
                 name: '<code>compat-fallthrough</code>',
                 description:
@@ -98,6 +82,21 @@ export default [
                 values: '-',
                 default:
                     '<code>true</code>. Can be changed via the <code>defaultCompatFallthrough</code> config option.',
+            },
+            noEffect(formProps.size),
+            noEffect(formProps.icon),
+            noEffect(formProps.iconPack),
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            noEffect(formProps.locale),
+            noEffect(formProps.statusIcon),
+            {
+                name: 'Any native attribute',
+                description: '—',
+                type: '—',
+                values: '—',
+                default: '—',
             },
         ],
         events: [
@@ -118,6 +117,8 @@ export default [
                 description: 'Triggers when a file is rejected due to type validation',
                 parameters: '—',
             },
+            noEffect(formEvents.focus),
+            noEffect(formEvents.blur),
         ],
         slots: [
             {

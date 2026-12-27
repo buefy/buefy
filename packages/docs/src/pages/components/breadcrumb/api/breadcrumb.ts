@@ -7,7 +7,8 @@ export default [
                 description: 'Breadcrumb alignment.',
                 type: 'String',
                 values: '<code>is-left</code>, <code>is-centered</code>, <code>is-right</code>',
-                default: '<code>is-right</code>',
+                default:
+                    '<code>is-left</code>. Can be changed via <code>defaultBreadcrumbAlign</code> config option.',
             },
             {
                 name: '<code>separator</code>',

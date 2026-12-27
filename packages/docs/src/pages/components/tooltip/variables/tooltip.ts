@@ -16,4 +16,19 @@ export default [
         description: 'The sizes for multiline tooltips',
         default: `<code>(small: 180px, medium: 240px, large: 300px)</code>`,
     },
+    {
+        sass: '<code>$tooltip-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$colors</code>',
+    },
+    {
+        css: '<code>--bulma-tooltip-background-color</code>',
+        description: 'The background color of the tooltip. Set by <code>type</code>',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-tooltip-color</code>',
+        description: 'The text color of the tooltip. Set by <code>type</code>',
+        default: '—',
+    },
 ]

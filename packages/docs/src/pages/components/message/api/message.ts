@@ -71,7 +71,7 @@ export default [
             {
                 name: '<code>icon</code>',
                 description: 'Icon name to use with <code>has-icon</code>',
-                type: 'Boolean',
+                type: 'String',
                 values: '—',
                 default: '—',
             },

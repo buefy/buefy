@@ -14,6 +14,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
+import { buildSync } from 'esbuild'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkgBuefyDir = path.resolve(__dirname, '..')
@@ -100,11 +101,19 @@ function toNameCell(value) {
 }
 
 function parseApiFile(filePath) {
-    const content = fs.readFileSync(filePath, 'utf-8')
-    const src = content.replace(/^export default\s+/, '').trim()
     let data
     try {
-        data = vm.runInNewContext(src, {})
+        // bundled, because API files import the rows that they share
+        const [bundle] = buildSync({
+            entryPoints: [filePath],
+            bundle: true,
+            format: 'cjs',
+            write: false,
+            logLevel: 'silent',
+        }).outputFiles
+        const module = { exports: {} }
+        vm.runInNewContext(bundle.text, { module, exports: module.exports })
+        data = module.exports.default
     } catch (e) {
         fail(`could not parse ${path.relative(repoRoot, filePath)}: ${e.message}`)
     }
