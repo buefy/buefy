@@ -1,4 +1,7 @@
+@use "sass:list";
+@use "sass:map";
 @use "bulma/sass/utilities/controls" as controls;
+@use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
@@ -8,6 +11,14 @@
 @use "../utils/input-border";
 
 $floating-in-height: 3.25em !default;
+
+// The buttons with a color that is told apart from the page in every theme
+$-colored: ();
+@each $name in map.keys(dv.$colors) {
+    @if not list.index("white" "light", $name) {
+        $-colored: list.append($-colored, ".#{iv.$class-prefix}is-#{$name}", comma);
+    }
+}
 
 .#{iv.$class-prefix}field {
     @include cv.register-vars(
@@ -34,6 +45,22 @@ $floating-in-height: 3.25em !default;
                 flex-grow: 1;
                 flex-shrink: 1;
             }
+        }
+    }
+    // The border of a field is stronger than the one of a button or a static part. These cover its
+    // edge if they come later, so the field goes above them. It stays below what is hovered (2) and
+    // focused (3) in Bulma.
+    &.has-addons .control {
+        .input,
+        .textarea,
+        .select select {
+            &:not([disabled], fieldset[disabled] *) {
+                z-index: 1;
+            }
+        }
+        // It would get a line of the field's border at its edge
+        &:has(.input, .textarea, .select) + .control .button:is(#{$-colored}) {
+            z-index: 1;
         }
     }
     // Nested control addons (for Autocomplete and Datepicker)
