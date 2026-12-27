@@ -2,7 +2,8 @@ export default [
     {
         sass: '<code>$loading-background</code>',
         css: '<code>--bulma-loading-background</code>',
-        description: 'The loading background color',
+        description:
+            'The loading background color. The default follows the theme, so it is dark in dark mode, unless you set <code>$scheme-main</code> in Sass.',
         default: '<code>rgba($scheme-main, 50%)</code>',
     },
     {

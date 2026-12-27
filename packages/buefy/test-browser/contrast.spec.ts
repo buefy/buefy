@@ -86,3 +86,17 @@ it('outlines a tab that has the focus from the keyboard', async () => {
     expect(document.activeElement).toBe(tab)
     expect(getComputedStyle(tab).outlineStyle).toBe('solid')
 })
+
+// It was white in both
+it.each([
+    ['light', 'rgba(255, 255, 255, 0.5)'],
+    ['dark', 'rgba(20, 22, 26, 0.5)'],
+])('covers the page with the background of the %s theme while loading', (theme, color) => {
+    document.documentElement.dataset.theme = theme
+    onTestFinished(() => {
+        delete document.documentElement.dataset.theme
+    })
+    mount(`<b-loading :model-value="true" />`)
+    const { backgroundColor } = getComputedStyle(document.querySelector('.loading-background')!)
+    expect(backgroundColor).toBe(color)
+})

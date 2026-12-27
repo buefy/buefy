@@ -8,10 +8,22 @@ $loading-background: fn.bulmaRgba(dv.$scheme-main, 50%) !default;
 $loading-icon-size: 3em !default;
 $loading-full-page-icon-size: 5em !default;
 
+// `$loading-background` stays a color, so that apps can calculate with it. Its default is white in
+// every theme, so the CSS variable gets the background of the current theme instead.
+$-background: $loading-background;
+@if $loading-background == rgba(255, 255, 255, 0.5) {
+    $-background: hsla(
+        #{cv.getVar("scheme-h")},
+        #{cv.getVar("scheme-s")},
+        #{cv.getVar("scheme-main-l")},
+        0.5
+    );
+}
+
 .#{iv.$class-prefix}loading-overlay {
     @include cv.register-vars(
         (
-            "loading-background": #{$loading-background},
+            "loading-background": #{$-background},
             "loading-icon-size": #{$loading-icon-size},
             "loading-full-page-icon-size": #{$loading-full-page-icon-size},
         )

@@ -53,6 +53,39 @@ describe('buefy.scss', () => {
     })
 })
 
+describe('loading background', () => {
+    const compileWith = (settings = '', before = '') =>
+        compileString(
+            `${before}
+            @use "components/loading" as c ${settings && `with (${settings})`};
+            .app { color: rgba(c.$loading-background, 1) }`,
+            {
+                loadPaths: ['.', '../../../../node_modules'].map((path) =>
+                    fileURLToPath(new URL(path, import.meta.url)),
+                ),
+                quietDeps: true,
+            },
+        ).css
+    const background = (css: string) => /--bulma-loading-background: (.+);/.exec(css)?.[1]
+
+    it('follows the theme by default, and stays a color in Sass', () => {
+        const css = compileWith()
+        expect(background(css)).toBe(
+            'hsla(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-scheme-main-l), 0.5)',
+        )
+        expect(css).toMatch(/\.app \{\s*color: (white|rgb\(255, 255, 255\)|hsl\(.+100%\));/)
+    })
+
+    it('has the color that an app sets in Sass', () => {
+        expect(background(compileWith('$loading-background: rgba(1, 2, 3, 0.4)'))).toBe(
+            'rgba(1, 2, 3, 0.4)',
+        )
+        const scheme =
+            '@use "bulma/sass/utilities/derived-variables" with ($scheme-main: rgb(1, 2, 3));'
+        expect(background(compileWith('', scheme))).toBe('rgba(1, 2, 3, 0.5)')
+    })
+})
+
 // #4690: nothing read the height of icons and the ratio of slider ticks
 describe('icon height and slider tick ratio', () => {
     const compileWith = (component: string, settings = '', rest = '') =>
