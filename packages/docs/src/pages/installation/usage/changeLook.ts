@@ -84,3 +84,12 @@ watchEffect(() => {
     </b-field>
 </template>
 `
+
+export const keepMotion = `
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --bulma-speed-slow: 150ms;
+        --bulma-speed-slower: 250ms;
+    }
+}
+`

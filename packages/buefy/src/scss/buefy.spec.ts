@@ -48,6 +48,28 @@ describe('buefy.scss', () => {
         expect(css).not.toMatch(/\.dropdown\.is-(top|bottom)-(left|right) \.dropdown-menu\b/)
     })
 
+    describe('for users who ask for less motion', () => {
+        const blocks = css
+            .split('@media (prefers-reduced-motion: reduce) {')
+            .slice(1)
+            .map((block) => block.slice(0, block.indexOf('\n}')))
+            // it stops its transitions itself, and nothing waits for them
+            .filter((block) => !block.includes('.b-theme-switcher'))
+
+        it('shortens the durations that most components use', () => {
+            expect(blocks[0].replace(/\s+/g, ' ')).toBe(
+                ' :root { --bulma-speed-slow: 0.01ms; --bulma-speed-slower: 0.01ms; }',
+            )
+        })
+
+        // without a transition or an animation, no event tells that it ended
+        it('does not remove motion, or change what is not of Buefy', () => {
+            for (const block of blocks) {
+                expect(block).not.toMatch(/none|\b0m?s|\*|--bulma-duration/)
+            }
+        })
+    })
+
     it('leaves sideways touch drags to a draggable carousel list', () => {
         expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
     })

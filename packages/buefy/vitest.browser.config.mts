@@ -4,6 +4,7 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+import { emulateCommands } from './test-browser/emulate'
 import { commands } from './test-browser/render-on-server'
 
 const browsers = ['chromium', 'firefox', 'webkit'] as const
@@ -48,7 +49,7 @@ export default defineConfig({
         expect: { poll: { timeout: 3000 } },
         browser: {
             enabled: true,
-            commands,
+            commands: { ...commands, ...emulateCommands },
             headless: true,
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },

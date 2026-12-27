@@ -148,7 +148,27 @@
         </section>
 
         <section>
-            <SectionTitle id="ready-made-looks" class="title is-4"> Ready-made looks </SectionTitle>
+            <SectionTitle id="reduced-motion" class="title is-4">Reduced motion</SectionTitle>
+            <div class="content">
+                <p>
+                    Some people get dizzy or distracted by things that move, and ask their system
+                    for less motion. For them, overlays, menus, notices and slides of Buefy appear
+                    and disappear at once. Events such as <code>after-leave</code> stay the same.
+                    Spinners still turn, because they show that something is working, and a carousel
+                    with <code>autoplay</code> still changes its slides.
+                </p>
+                <p>
+                    Buefy sets two CSS variables for it. If you set them yourself, or use animations
+                    of your own, also think of these users. To get the motion back for everyone, set
+                    the variables again after Buefy's stylesheet:
+                </p>
+            </div>
+            <CodeView :code="preformat(keepMotion)" lang="css" expanded />
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <SectionTitle id="ready-made-looks" class="title is-4">Ready-made looks</SectionTitle>
             <div class="content">
                 <p>
                     <a
@@ -246,6 +266,7 @@ import {
     chooseTheme,
     exampleLook,
     installThemes,
+    keepMotion,
     oneTheme,
     setAtRuntime,
     withSwitcher,
@@ -259,6 +280,7 @@ export default defineComponent({
             chooseTheme,
             exampleLook,
             installThemes,
+            keepMotion,
             lookAfter,
             lookBefore,
             oneTheme,

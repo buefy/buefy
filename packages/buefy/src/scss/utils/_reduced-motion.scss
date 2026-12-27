@@ -1,0 +1,18 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+
+// For users who ask their system for less motion. Most components take their durations from these
+// variables, so overlays, menus, notices and slides change at once. The others have the same media
+// query next to their own duration.
+//
+// Never `none` or 0: then the browser fires no `transitionend` and `animationend`, which Tooltip,
+// CarouselList and apps wait for.
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        @include cv.register-vars(
+            (
+                "speed-slow": 0.01ms,
+                "speed-slower": 0.01ms,
+            )
+        );
+    }
+}
