@@ -111,6 +111,7 @@ export const sassParts: SassPart[] = [
     { component: 'Taginput', buefy: ['taginput'], needs: ['Autocomplete', 'Tag'] },
     {
         component: 'Theme Switcher',
+        bulma: ['helpers/visibility'],
         buefy: ['themeswitcher'],
         needs: ['Button', 'Dropdown', 'Radio', 'Switch'],
     },
