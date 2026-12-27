@@ -282,7 +282,10 @@ $padding-inner: 5px;
                 position: absolute;
                 will-change: transform;
                 z-index: 1;
-                // transition: .3s $transition-swing;
+                // The component sets the transition in the style attribute
+                @media (prefers-reduced-motion: reduce) {
+                    transition-duration: 0.01ms !important;
+                }
 
                 &:before {
                     background: transparent;

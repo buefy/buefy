@@ -252,6 +252,7 @@ describe('with reduced motion', () => {
             parseFloat(getComputedStyle(find(selector)!)[`${kind}Duration`])
         expect(duration('.rate-item', 'transition')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-clockpicker-body', 'transition')).toBeCloseTo(0.00001, 6)
+        expect(duration('.b-clockpicker-face-hand', 'transition')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-skeleton-item', 'animation')).toBeCloseTo(0.00001, 6)
         await wait(50)
         expect(find('.b-skeleton-item')!.getAnimations()).toEqual([])

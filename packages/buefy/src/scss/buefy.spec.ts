@@ -62,12 +62,26 @@ describe('buefy.scss', () => {
             )
         })
 
+        // the bar of a progress can't be measured in a browser
+        it.each(['.progress::-webkit-progress-value', '.rate-item', '.b-skeleton-item'])(
+            'shortens the duration of %s',
+            (selector) => {
+                const block = blocks.find((each) => each.includes(selector))
+                expect(block).toContain('-duration: 0.01ms')
+            },
+        )
+
         // without a transition or an animation, no event tells that it ended
         it('does not remove motion, or change what is not of Buefy', () => {
             for (const block of blocks) {
                 expect(block).not.toMatch(/none|\b0m?s|\*|--bulma-duration/)
             }
         })
+    })
+
+    // The helper `is-sr-only` of Bulma is missing if an app loads only the styles of Table
+    it('hides the caption of a table by itself', () => {
+        expect(css).toMatch(/\.b-table \.is-caption-hidden \{[^}]*position: absolute/)
     })
 
     it('leaves sideways touch drags to a draggable carousel list', () => {
