@@ -271,15 +271,16 @@ Publishing to npm uses [Trusted Publishing](https://docs.npmjs.com/trusted-publi
 
 ## Docs of each release
 
-buefy.org shows the latest release at `/`, older minors under `/v3.3/` and so on, and `main` under `/next/`. Publishing a release is all it takes:
+buefy.org shows the stable release at `/`, every minor under `/v3.3/` and so on, and `main` under `/next/`. Stable is what npm's `stable` tag points at. Publishing a release is all it takes:
 
 1. Publishing the GitHub Release starts [`docs_archive.yml`](workflows/docs_archive.yml). It builds the docs of the tag and attaches `docs-root.tar.gz` and `docs-v<minor>.tar.gz` to the release. A prerelease is skipped, because `/next/` already shows it.
-2. The workflow then asks Netlify for a build. That build puts the newest packed patch of every minor in its folder, and the newest release of all at the root.
+2. The workflow then asks Netlify for a build. That build puts the newest packed patch of every minor in its folder, and the minor that is stable at the root too.
 
 Things to know:
 
-- **Docs fixes** merged into `main` show under `/next/` at once and at `/` with the next release. To publish a fix for a release without releasing, put it on a branch whose `package.json` still has that version, and repack: `gh workflow run docs_archive.yml --repo buefy/buefy -f tag=v3.4.0 -f ref=my-branch`. Without `ref` it packs the tag again.
-- **A patch of an older minor**, such as 3.3.4 after 3.4.0, replaces the docs under `/v3.3/` only. The root stays with the highest version, whatever npm's `latest` says.
+- **Docs fixes** merged into `main` show under `/next/` at once, and at `/` when a release that has them becomes stable. To publish a fix for a release without releasing, put it on a branch whose `package.json` still has that version, and repack: `gh workflow run docs_archive.yml --repo buefy/buefy -f tag=v3.4.0 -f ref=my-branch`. Without `ref` it packs the tag again.
+- **A patch of an older minor**, such as 3.3.4 after 3.4.0, replaces the docs of 3.3 only: under `/v3.3/`, and at the root while 3.3 is stable.
+- **A release candidate** is in the menu with the label `next`, and opens `/next/`. When the version on `main` is a full release, `/next/` still works but the menu leaves it out.
 - **If the workflow fails**, the site keeps the previous docs of that minor. Run it again for the tag. While a release has only one of its two files the site's build fails on purpose, and Netlify keeps the last good deploy online.
 - **The files are replaced in place.** Do not turn on GitHub's immutable releases for this repository: the files are attached after the release is published, and repacking replaces them.
 - **Supporters** are not frozen. Every build of the site publishes the current list at the root, and the pages of every version read it there.
@@ -294,7 +295,8 @@ Do these in order. Until the last step the site stays as it is.
 1. Merge the pull request that adds the version menu.
 2. When 3.4.0 is published, its docs are packed by the workflow. If it was published before step 1, pack it by hand from `main` while `main` still has version `3.4.0`: `gh workflow run docs_archive.yml --repo buefy/buefy -f tag=v3.4.0 -f ref=main`. The tag itself doesn't have the version menu, so it can't be packed without `ref`.
 3. Attach the docs of 3.1, 3.2 and 3.3, which were built once with the version menu added, to the releases `v3.1.1`, `v3.2.0` and `v3.3.3`. Upload one file per call, as the workflow does, so that a release never has neither file while one is being replaced: `gh release upload v3.3.3 docs-root.tar.gz --repo buefy/buefy`, then `gh release upload v3.3.3 docs-v3.3.tar.gz --repo buefy/buefy`, and the same for the other two.
-4. Change Netlify's build command to `npm run build:netlify`.
+4. Check that `stable` points at the release that `/` should show (see below).
+5. Change Netlify's build command to `npm run build:netlify`.
 
 ## Marking a release as stable
 
@@ -307,3 +309,5 @@ gh workflow run npm_deploy.yml --repo buefy/buefy -f stable=3.2.0
 ```
 
 The same command with an older version moves `stable` back.
+
+The front page of buefy.org shows the docs of the stable release, so the workflow also asks Netlify for a build.

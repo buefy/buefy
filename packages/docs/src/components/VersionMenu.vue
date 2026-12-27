@@ -25,19 +25,24 @@
         <!-- hidden with `display`, so that the links of a closed menu can't get focus -->
         <div v-show="isOpen" :id="listId" class="version-menu-popup">
             <ul class="version-menu-list" aria-label="Buefy versions">
-                <li v-for="item in items" :key="item.id">
-                    <a :href="item.href" :aria-current="item.isCurrent ? 'true' : undefined">
+                <VersionMenuItem v-for="item in items.main" :key="item.id" v-bind="item" />
+                <li v-if="items.older.length">
+                    <button
+                        type="button"
+                        class="version-menu-older"
+                        :aria-expanded="showsOlder"
+                        :aria-controls="`${listId}-older`"
+                        @click="showsOlder = !showsOlder">
+                        Older versions
                         <b-icon
-                            class="version-menu-check"
-                            :icon="item.isCurrent ? 'check' : ''"
+                            class="version-menu-arrow"
+                            :icon="showsOlder ? 'chevron-up' : 'chevron-down'"
                             size="is-small"
                             aria-hidden="true" />
-                        <span class="version-menu-name">{{ item.name }}</span>
-                        <span v-for="tag in item.tags" :key="tag" class="tag is-rounded">
-                            {{ tag }}
-                        </span>
-                        <span v-if="item.note" class="version-menu-note">{{ item.note }}</span>
-                    </a>
+                    </button>
+                    <ul v-show="showsOlder" :id="`${listId}-older`" aria-label="Older versions">
+                        <VersionMenuItem v-for="item in items.older" :key="item.id" v-bind="item" />
+                    </ul>
                 </li>
                 <li
                     v-for="(link, index) in links"
@@ -68,7 +73,16 @@ import { useRoute } from 'vue-router'
 import { BIcon } from 'buefy'
 import bulmaPackage from 'bulma/package.json'
 
-import { BASE, BUILD_VERSION, pageIn, useVersions } from '@/composables/useVersions'
+import VersionMenuItem from '@/components/VersionMenuItem.vue'
+import {
+    BASE,
+    BUILD_VERSION,
+    isPrerelease,
+    pageIn,
+    splitVersions,
+    useVersions,
+} from '@/composables/useVersions'
+import type { DocsVersion } from '@/composables/useVersions'
 
 /**
  * The sidebar has it on desktop. Phones have no sidebar at the top of the page, so the
@@ -79,6 +93,7 @@ const props = defineProps<{ placement: 'sidebar' | 'navbar' }>()
 const route = useRoute()
 const { manifest, current } = useVersions()
 const isOpen = ref(false)
+const showsOlder = ref(false)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLElement>()
 const listId = `version-menu-list-${props.placement}`
@@ -87,28 +102,39 @@ const bulmaVersion = bulmaPackage.version
 // Known without the list of versions, so the button doesn't change when the list arrives
 const isNext = BASE === '/next/'
 // The row in the navbar says "Version:" in front, the button in the sidebar only to screen readers
-const name = isNext
-    ? 'Next'
-    : props.placement === 'navbar'
-      ? BUILD_VERSION
-      : `Buefy ${BUILD_VERSION}`
-const status = computed(() => (isNext ? 'unreleased' : (current.value?.tags[0] ?? '')))
+const name =
+    isNext && !isPrerelease(BUILD_VERSION)
+        ? 'Next'
+        : props.placement === 'navbar'
+          ? BUILD_VERSION
+          : `Buefy ${BUILD_VERSION}`
+const status = computed(() => {
+    if (isNext) return isPrerelease(BUILD_VERSION) ? 'next' : 'unreleased'
+    // the docs at the root are the stable ones, also when the release is the latest too
+    const tags = current.value?.tags ?? []
+    return tags.includes('stable') ? 'stable' : (tags[0] ?? '')
+})
 
+const toItem = (version: DocsVersion) => {
+    const isCurrent = version === current.value
+    const isMainBranch = version.id === 'next'
+    const isCandidate = isMainBranch && isPrerelease(version.version)
+    const hasPage = version.pages.includes(route.path)
+    let note = ''
+    if (isMainBranch && !isCandidate) note = 'unreleased'
+    else if (!isCurrent && !hasPage) note = 'no such page'
+    return {
+        id: version.id,
+        name: isMainBranch && !isCandidate ? 'Next' : version.version,
+        tags: isCandidate ? ['next'] : version.tags,
+        isCurrent,
+        href: pageIn(version, route.path, route.hash),
+        note,
+    }
+}
 const items = computed(() => {
-    const versions = manifest.value?.versions ?? []
-    return versions.map((version) => {
-        const isCurrent = version === current.value
-        const hasPage = version.pages.includes(route.path)
-        return {
-            id: version.id,
-            name: version.id === 'next' ? 'Next' : version.version,
-            tags: version.tags,
-            isCurrent,
-            href: pageIn(version, route.path, route.hash),
-            note:
-                version.id === 'next' ? 'unreleased' : !isCurrent && !hasPage ? 'no such page' : '',
-        }
-    })
+    const { main, older } = splitVersions(manifest.value, current.value)
+    return { main: main.map(toItem), older: older.map(toItem) }
 })
 const links = computed(() => [
     ...(manifest.value?.external ?? []),
@@ -171,13 +197,23 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
             padding-top: 0.5rem;
             border-top: 1px solid var(--bulma-border-weak, #ededed);
         }
-        a {
+        ul {
+            margin: 0;
+            list-style: none;
+        }
+        a,
+        .version-menu-older {
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            width: 100%;
             padding: 0.5rem 0.75rem;
+            border: 0;
             border-radius: 0;
+            background: none;
             color: inherit;
+            font: inherit;
+            cursor: pointer;
             white-space: nowrap;
 
             &:hover,
@@ -192,6 +228,10 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
             &[aria-current] {
                 font-weight: 700;
             }
+        }
+        // in line with the names above it, which have room for a check mark in front
+        .version-menu-older {
+            padding-left: 2.25rem;
         }
     }
     .version-menu-check {
@@ -293,6 +333,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
         }
         &.version-menu .version-menu-list a {
             padding-left: 1.5rem;
+        }
+        &.version-menu .version-menu-older {
+            padding-left: 3rem;
         }
         .version-menu-meta {
             padding-left: 3rem;

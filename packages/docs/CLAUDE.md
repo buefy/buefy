@@ -24,11 +24,11 @@ The docs dev server uses a custom Vite plugin (`link-buefy-src`) that redirects 
 
 ## Docs of several versions
 
-buefy.org serves the latest release at `/`, every minor since 3.1 under `/v3.3/` and so on, and `main` under `/next/`. The docs of a release are built once, by [`docs_archive.yml`](../../.github/workflows/docs_archive.yml) when the release is published, and attached to its GitHub release as `docs-root.tar.gz` and `docs-v<minor>.tar.gz`. Netlify's production build (`npm run build:netlify`) builds `main` for `/next/` and unpacks those files around it; previews of pull requests get the plain docs at the root. How to release, repack and roll out is in [CONTRIBUTING.md](../../.github/CONTRIBUTING.md#docs-of-each-release).
+buefy.org serves the stable release (npm's `stable` tag) at `/`, every minor since 3.1 under `/v3.3/` and so on, and `main` under `/next/`. The docs of a release are built once, by [`docs_archive.yml`](../../.github/workflows/docs_archive.yml) when the release is published, and attached to its GitHub release as `docs-root.tar.gz` and `docs-v<minor>.tar.gz`. Netlify's production build (`npm run build:netlify`) builds `main` for `/next/` and unpacks those files around it; previews of pull requests get the plain docs at the root. How to release, repack and roll out is in [CONTRIBUTING.md](../../.github/CONTRIBUTING.md#docs-of-each-release).
 
-- A docs change on `main` shows under `/next/` at once, and at `/` with the next release.
-- The menu of versions (`VersionMenu.vue`) is at the top of the sidebar on desktop and in the opened navbar on phones. Pages without a sidebar, such as the home page, have the banner only (`VersionBanner.vue`).
+- A docs change on `main` shows under `/next/` at once, and at `/` when a release that has it becomes stable.
+- The menu of versions (`VersionMenu.vue`) is at the top of the sidebar on desktop and in the opened navbar on phones. Pages without a sidebar, such as the home page, have the banner only (`VersionBanner.vue`). To stay short, it lists the release candidate (labeled `next`), the latest and the stable release and the version being read. The other minors are under "Older versions".
 - The site has no hand-kept list of versions. `src/site/assemble.ts` decides what goes where and has the tests; `scripts/assemble-site.mjs` does the downloading and copying.
-- The docs can be served from a folder. Use `router-link` or `import.meta.env.BASE_URL` for links and files of the site itself; a path that starts with `/` points at the latest release.
+- The docs can be served from a folder. Use `router-link` or `import.meta.env.BASE_URL` for links and files of the site itself; a path that starts with `/` points at the stable release.
 - Docs that were frozen long ago read `/versions.json` (the version menu) and `/supporters.live.json` (the supporters) from the root when a page loads. Only add fields to them. Renaming or removing one breaks the menu of every older version.
 - `netlify.toml` of `main` applies to the whole site. Its 301 redirects for renamed pages are repeated under `/next/` and, for releases packed since 3.4, under their folder.

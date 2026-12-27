@@ -46,27 +46,28 @@ describe('releasesByMinor', () => {
 })
 
 describe('collectVersions', () => {
-    it('puts the newest release at the root and every minor in its folder', async () => {
+    it('puts the stable release at the root and every minor in its folder', async () => {
         const { source, unpacked } = fakeSource(['v3.9.0', 'v3.10.0', 'v3.9.1'], {
             ...packed('3.9.0'),
             ...packed('3.9.1'),
             ...packed('3.10.0'),
         })
-        const versions = await collectVersions(source, FIRST)
+        const versions = await collectVersions(source, FIRST, '3.9.0')
         expect(versions.map(({ id, version }) => `${id}=${version}`)).toEqual([
             '3.10=3.10.0',
             '3.9=3.9.1',
         ])
         expect(unpacked).toEqual([
             '3.10.0 docs-v3.10.tar.gz -> /v3.10',
-            '3.10.0 docs-root.tar.gz -> /',
             '3.9.1 docs-v3.9.tar.gz -> /v3.9',
+            // its newest patch, also when the npm tag is behind
+            '3.9.1 docs-root.tar.gz -> /',
         ])
     })
 
     it('says which releases it skipped', async () => {
         const { source, logs } = fakeSource(['v3.4.0', 'v3.3.3', 'v3.3.2'], packed('3.3.2'))
-        const versions = await collectVersions(source, FIRST)
+        const versions = await collectVersions(source, FIRST, '3.3.2')
         expect(versions.map(({ version }) => version)).toEqual(['3.3.2'])
         expect(logs).toEqual([
             'Skipped 3.4.0: the release has no packed docs',
@@ -82,7 +83,7 @@ describe('collectVersions', () => {
             '3.4.0': files,
             ...packed('3.3.3'),
         })
-        await expect(collectVersions(source, FIRST)).rejects.toThrow(/Release 3\.4\.0 has/)
+        await expect(collectVersions(source, FIRST, '3.4.0')).rejects.toThrow(/Release 3\.4\.0 has/)
         expect(unpacked).toEqual([])
     })
 
@@ -92,7 +93,7 @@ describe('collectVersions', () => {
             '3.3.3': { [ROOT_FILE]: '3.3.3' },
             ...packed('3.3.2'),
         })
-        await expect(collectVersions(source, FIRST)).rejects.toThrow(/Release 3\.3\.3 has/)
+        await expect(collectVersions(source, FIRST, '3.4.0')).rejects.toThrow(/Release 3\.3\.3 has/)
     })
 
     it.each([ROOT_FILE, minorFile('3.4')])(
@@ -101,15 +102,17 @@ describe('collectVersions', () => {
             const { source } = fakeSource(['v3.4.0'], {
                 '3.4.0': { ...packed('3.4.0')['3.4.0'], [file]: '3.4.0-rc.2' },
             })
-            await expect(collectVersions(source, FIRST)).rejects.toThrow(
+            await expect(collectVersions(source, FIRST, '3.4.0')).rejects.toThrow(
                 `${file} of release 3.4.0 holds the docs of 3.4.0-rc.2`,
             )
         },
     )
 
-    it('fails when nothing is packed', async () => {
-        const { source } = fakeSource(['v3.4.0', 'v3.5.0-rc.0'], {})
-        await expect(collectVersions(source, FIRST)).rejects.toThrow('Found no packed docs')
+    it('fails when the stable release is not packed', async () => {
+        const { source } = fakeSource(['v3.4.0', 'v3.3.3'], packed('3.3.3'))
+        await expect(collectVersions(source, FIRST, '3.4.0')).rejects.toThrow(
+            'Found no packed docs of 3.4',
+        )
     })
 })
 
@@ -125,19 +128,19 @@ describe('buildManifest', () => {
         buildManifest(
             [version('3.4', '3.4.1'), version('3.3', '3.3.3'), version('3.1', '3.1.2')],
             next,
-            distTags,
+            { stable: '3.3.3', ...distTags },
             [],
         )
     const tags = (distTags: Record<string, string>) =>
         Object.fromEntries(manifest(distTags).versions.map(({ id, tags }) => [id, tags]))
 
-    it('serves the newest at the root, the others in folders and main under /next/', () => {
-        const { latest, versions } = manifest({})
-        expect(latest).toBe('3.4')
+    it('serves the stable release at the root, the others in folders and main under /next/', () => {
+        const { latest, root, versions } = manifest({})
+        expect({ latest, root }).toEqual({ latest: '3.4', root: '3.3' })
         expect(versions.map(({ id, path }) => `${id} ${path}`)).toEqual([
             'next /next/',
-            '3.4 /',
-            '3.3 /v3.3/',
+            '3.4 /v3.4/',
+            '3.3 /',
             '3.1 /v3.1/',
         ])
         expect(versions[0]).toEqual({ id: 'next', path: '/next/', tags: [], ...next })
@@ -149,7 +152,7 @@ describe('buildManifest', () => {
         ).toEqual({ next: [], '3.4': ['latest'], '3.3': [], '3.1': ['stable'] })
     })
 
-    it('never labels a minor other than the one at the root as latest', () => {
+    it('never labels a minor other than the newest as latest', () => {
         // npm is ahead of the packed docs, or a patch of an older minor took the tag
         expect(tags({ latest: '3.5.0' })['3.4']).toEqual([])
         expect(tags({ latest: '3.3.4', stable: '3.4.1' })).toMatchObject({

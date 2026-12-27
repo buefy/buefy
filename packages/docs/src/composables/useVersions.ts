@@ -7,7 +7,7 @@ export interface DocsVersion {
     id: string
     /** The release these docs were built from, such as `3.3.3`. */
     version: string
-    /** Where these docs live, with slashes on both ends. The latest release lives at `/`. */
+    /** Where these docs live, with slashes on both ends. The stable release lives at `/`. */
     path: string
     /** npm tags that point at this minor, such as `latest` and `stable`. */
     tags: string[]
@@ -16,8 +16,10 @@ export interface DocsVersion {
 }
 
 export interface VersionManifest {
-    /** `id` of the latest release. */
+    /** `id` of the newest release. */
     latest: string
+    /** `id` of the stable release, which has its docs at `/`. */
+    root: string
     versions: DocsVersion[]
     /** Docs that live on another site, such as Buefy for Vue 2. */
     external: { label: string; url: string }[]
@@ -50,7 +52,7 @@ export function readManifest(data: VersionManifest): VersionManifest | null {
     const external = (Array.isArray(data.external) ? data.external : []).filter(
         (link) => isText(link?.label) && /^https:\/\//.test(link.url),
     )
-    return { latest: data.latest, versions, external }
+    return { latest: data.latest, root: data.root, versions, external }
 }
 
 function load(): Promise<void> {
@@ -70,6 +72,30 @@ export function pageIn(version: DocsVersion, path: string, hash = ''): string {
     return version.path.replace(/\/$/, '') + path + hash
 }
 
+/** Whether a version is a release candidate or another prerelease. */
+export const isPrerelease = (version: string) => version.includes('-')
+
+/**
+ * Keeps the menu short, however many minors there will be: the release candidate if there
+ * is one, the latest and the stable release, and the version being read. The rest is one
+ * click away. Between two release candidates the docs of `main` are not in the menu.
+ */
+export function splitVersions(
+    manifest: VersionManifest | null,
+    current?: DocsVersion,
+): { main: DocsVersion[]; older: DocsVersion[] } {
+    if (!manifest) return { main: [], older: [] }
+    const versions = manifest.versions.filter(
+        (version) => version.id !== 'next' || version === current || isPrerelease(version.version),
+    )
+    const isMain = (version: DocsVersion) =>
+        version === current || ['next', manifest.latest, manifest.root].includes(version.id)
+    const older = versions.filter((version) => !isMain(version))
+    // one version takes no more room than the button that would hide it
+    if (older.length < 2) return { main: versions, older: [] }
+    return { main: versions.filter(isMain), older }
+}
+
 export function useVersions() {
     if (typeof fetch === 'function') load()
 
@@ -79,8 +105,8 @@ export function useVersions() {
         if (match) return versions.find(({ id }) => id === match[1])
         return versions.find(({ path }) => path === BASE)
     })
-    const latest = computed(() =>
-        manifest.value?.versions.find(({ id }) => id === manifest.value?.latest),
+    const stable = computed(() =>
+        manifest.value?.versions.find(({ id }) => id === manifest.value?.root),
     )
-    return { manifest, current, latest }
+    return { manifest, current, stable }
 }

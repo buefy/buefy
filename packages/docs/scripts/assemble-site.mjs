@@ -1,6 +1,6 @@
 // Puts the whole site together in one folder for Netlify:
 //
-//   /            docs of the latest release
+//   /            docs of the stable release, which is what the npm tag `stable` points at
 //   /v3.3/ ...   docs of the newest patch of every minor, frozen when it was released
 //   /next/       docs of `main`, built just before this script runs
 //   /versions.json, /_redirects, /_headers, /netlify.toml
@@ -85,15 +85,13 @@ const source = {
     log: (message) => console.log(message),
 }
 
-async function distTags() {
-    try {
-        const response = await request(DIST_TAGS_URL, {}, 15_000)
-        return response.ok ? await response.json() : {}
-    } catch {
-        // The menu only loses its "latest" and "stable" labels
-        console.log('Could not read the npm tags, so the menu has no labels')
-        return {}
-    }
+/** Needed to know which release is stable, so the build fails without it. */
+async function readDistTags() {
+    const response = await request(DIST_TAGS_URL, {}, 15_000)
+    if (!response.ok) throw new Error(`${DIST_TAGS_URL} answered ${response.status}`)
+    const tags = await response.json()
+    if (!/^\d+\.\d+\.\d+$/.test(tags.stable)) throw new Error('npm has no stable release')
+    return tags
 }
 
 fs.rmSync(outDir, { recursive: true, force: true })
@@ -101,7 +99,8 @@ fs.mkdirSync(outDir, { recursive: true })
 
 // Throws when the releases are in a state it can't trust. That fails the deploy, and
 // Netlify keeps serving the previous one.
-const packed = await collectVersions(source, FIRST_MINOR)
+const distTags = await readDistTags()
+const packed = await collectVersions(source, FIRST_MINOR, distTags.stable)
 
 fs.cpSync(nextDir, path.join(outDir, 'next'), { recursive: true })
 fs.rmSync(path.join(outDir, 'next', 'sitemap.xml'), { force: true })
@@ -119,7 +118,8 @@ const next = {
         .filter(([key]) => key !== 'notfound')
         .map(([, route]) => route.path),
 }
-const manifest = buildManifest(packed, next, await distTags(), EXTERNAL)
+const manifest = buildManifest(packed, next, distTags, EXTERNAL)
+const root = packed.find(({ id }) => id === manifest.root)
 fs.writeFileSync(path.join(outDir, 'versions.json'), JSON.stringify(manifest))
 
 // The rules of `main` for the mock API, the headers and the renamed pages apply to the
@@ -129,8 +129,8 @@ fs.writeFileSync(path.join(outDir, 'netlify.toml'), toml)
 const renamed = parsePageRedirects(toml)
 for (const [from, to] of renamed) {
     // Harmless while the root still has the old page, because a file wins over a rule
-    if (!packed[0].pages.includes(to) && !packed[0].pages.includes(from)) {
-        console.log(`${from} redirects to ${to}, which the docs of ${packed[0].version} lack`)
+    if (!root.pages.includes(to) && !root.pages.includes(from)) {
+        console.log(`${from} redirects to ${to}, which the docs of ${root.version} lack`)
     }
 }
 const folders = [
@@ -145,4 +145,4 @@ fs.appendFileSync(path.join(outDir, '_redirects'), `${redirectRules(folders).joi
 fs.appendFileSync(path.join(outDir, '_headers'), `${headerRules(folders).join('\n')}\n`)
 
 const ids = manifest.versions.map(({ id }) => id).join(', ')
-console.log(`Assembled ${outDir}: ${packed[0].version} at the root, versions ${ids}`)
+console.log(`Assembled ${outDir}: ${root.version} at the root, versions ${ids}`)

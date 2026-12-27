@@ -21,7 +21,10 @@ export interface SiteVersion {
 }
 
 export interface SiteManifest {
+    /** `id` of the newest release. */
     latest: string
+    /** `id` of the docs at `/`: the stable release. */
+    root: string
     versions: SiteVersion[]
     external: { label: string; url: string }[]
 }
@@ -70,16 +73,20 @@ export function releasesByMinor(tags: string[], first: [number, number]): [strin
         ])
 }
 
+const minorOf = (version: string) => version.split('.').slice(0, 2).join('.')
+
 /**
- * Unpacks the docs of the newest packed release of every minor, and those of the newest of
- * all at the root too. Throws, which fails the deploy and keeps the previous one online,
- * rather than put an older release at the root than the site may already show.
+ * Unpacks the docs of the newest packed release of every minor, and those of the minor that
+ * is `stable` at the root too. Throws, which fails the deploy and keeps the previous one
+ * online, rather than put the wrong release at the root.
  */
 export async function collectVersions(
     source: ArchiveSource,
     first: [number, number],
+    stable: string,
 ): Promise<PackedVersion[]> {
     const versions: PackedVersion[] = []
+    const root = minorOf(stable)
     for (const [minor, releases] of releasesByMinor(await source.listTags(), first)) {
         for (const version of releases) {
             const [hasMinor, hasRoot] = await Promise.all([
@@ -100,7 +107,7 @@ export async function collectVersions(
                 continue
             }
             const files = [[minorFile(minor), `v${minor}`]]
-            if (versions.length === 0) files.push([ROOT_FILE, ''])
+            if (minor === root) files.push([ROOT_FILE, ''])
             let info: ArchiveInfo | undefined
             for (const [file, folder] of files) {
                 info = await source.unpack(version, file, folder)
@@ -114,22 +121,24 @@ export async function collectVersions(
             break
         }
     }
-    if (versions.length === 0) throw new Error('Found no packed docs of any release')
+    if (!versions.some(({ id }) => id === root)) {
+        throw new Error(`Found no packed docs of ${root}, which npm calls stable`)
+    }
     return versions
 }
 
 /**
  * `next` is the build of `main`. A label goes to the minor that the npm tag points into,
- * whichever patch of it is packed, and `latest` only to the minor at the root.
+ * whichever patch of it is packed, and `latest` only to the newest minor.
  */
 export function buildManifest(
     packed: PackedVersion[],
     next: { version: string; pages: string[] },
-    distTags: Record<string, string>,
+    distTags: Record<string, string> & { stable: string },
     external: SiteManifest['external'],
 ): SiteManifest {
     const latest = packed[0].id
-    const minorOf = (version: string) => version.split('.').slice(0, 2).join('.')
+    const root = minorOf(distTags.stable)
     const tagsOf = (id: string) =>
         LABELS.filter(
             (tag) =>
@@ -141,12 +150,13 @@ export function buildManifest(
         )
     return {
         latest,
+        root,
         versions: [
             { id: 'next', version: next.version, path: '/next/', tags: [], pages: next.pages },
             ...packed.map(({ id, version, pages }) => ({
                 id,
                 version,
-                path: id === latest ? '/' : `/v${id}/`,
+                path: id === root ? '/' : `/v${id}/`,
                 tags: tagsOf(id),
                 pages,
             })),

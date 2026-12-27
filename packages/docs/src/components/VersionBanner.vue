@@ -21,25 +21,30 @@ import { BIcon } from 'buefy'
 import { BASE, pageIn, useVersions } from '@/composables/useVersions'
 
 const route = useRoute()
-const { current, latest } = useVersions()
+const { manifest, current, stable } = useVersions()
 
 // Known without the list of versions, so the page doesn't move down when the list arrives
 const isNext = BASE === '/next/'
-const isOld = computed(() => !!current.value && !!latest.value && current.value !== latest.value)
+// The versions are listed newest first. A release newer than the stable one needs no warning.
+const isOld = computed(() => {
+    if (!manifest.value || !current.value || !stable.value) return false
+    const { versions } = manifest.value
+    return versions.indexOf(current.value) > versions.indexOf(stable.value)
+})
 const kind = isNext ? 'is-next' : 'is-old'
-const hasPage = computed(() => !!latest.value?.pages.includes(route.path))
+const hasPage = computed(() => !!stable.value?.pages.includes(route.path))
 
 const message = computed(() => {
     if (isNext) return 'These docs follow the next release. Parts of it are not on npm yet.'
     if (!isOld.value) return ''
-    return `These are the docs of Buefy ${current.value!.id}. The latest release is ${latest.value!.version}.`
+    return `These are the docs of Buefy ${current.value!.id}. The stable release is ${stable.value!.version}.`
 })
 const action = computed(() => {
-    if (!latest.value) return 'Go to the latest release'
-    const name = latest.value.version
+    if (!stable.value) return 'Go to the stable release'
+    const name = stable.value.version
     return hasPage.value ? `See this page for ${name}` : `Go to the docs of ${name}`
 })
-const href = computed(() => (latest.value ? pageIn(latest.value, route.path, route.hash) : '/'))
+const href = computed(() => (stable.value ? pageIn(stable.value, route.path, route.hash) : '/'))
 </script>
 
 <style lang="scss">

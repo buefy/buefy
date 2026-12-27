@@ -84,3 +84,14 @@ jobs:
                       exit 1
                   fi
                   npm dist-tag add "buefy@$VERSION" stable
+            # buefy.org shows the docs of the stable release at its root
+            - name: Rebuild the site
+              env:
+                  BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+              run: |
+                  if [ -z "$BUILD_HOOK" ]; then
+                      echo "::notice::NETLIFY_BUILD_HOOK is not set, so the site changes at its next build."
+                      exit 0
+                  fi
+                  curl --fail --silent --show-error --retry 3 --max-time 30 \
+                      --request POST --data '{}' "$BUILD_HOOK?trigger_title=Stable+release"
