@@ -180,7 +180,9 @@
                 </p>
                 <p>
                     If you show something only by a background or a shadow of your own, add a border
-                    or a system color for it in <code>@media (forced-colors: active)</code>.
+                    or a system color for it in <code>@media (forced-colors: active)</code>. Inside
+                    a chosen part, such as a selected table row, text keeps a color from your own
+                    styles and can be hard to read. Set it to <code>inherit</code> there.
                 </p>
             </div>
             <hr class="is-medium" />
