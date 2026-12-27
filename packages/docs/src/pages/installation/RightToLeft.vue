@@ -8,10 +8,7 @@
         </div>
 
         <section>
-            <h2 id="set-the-direction" class="title is-4">
-                <router-link to="#set-the-direction"> # </router-link>
-                Set the direction
-            </h2>
+            <SectionTitle id="set-the-direction" class="title is-4">Set the direction</SectionTitle>
             <CodeView :code="preformat(setDirection)" lang="html" expanded />
             <div class="content mt-4">
                 <p>
@@ -24,10 +21,7 @@
         <hr />
 
         <section>
-            <h2 id="what-changes" class="title is-4">
-                <router-link to="#what-changes"> # </router-link>
-                What changes
-            </h2>
+            <SectionTitle id="what-changes" class="title is-4">What changes</SectionTitle>
             <div class="content">
                 <ul>
                     <li>Spaces, borders and round corners are on the other side.</li>
@@ -54,10 +48,7 @@
         <hr />
 
         <section>
-            <h2 id="icons" class="title is-4">
-                <router-link to="#icons"> # </router-link>
-                Icons that point to one side
-            </h2>
+            <SectionTitle id="icons" class="title is-4">Icons that point to one side</SectionTitle>
             <div class="content">
                 <p>
                     Buefy turns around the previous and next icons of Pagination, Datepicker, Steps
@@ -83,10 +74,7 @@
         <hr />
 
         <section>
-            <h2 id="your-own-styles" class="title is-4">
-                <router-link to="#your-own-styles"> # </router-link>
-                Your own styles
-            </h2>
+            <SectionTitle id="your-own-styles" class="title is-4">Your own styles</SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -107,10 +95,7 @@
         <hr />
 
         <section>
-            <h2 id="not-supported" class="title is-4">
-                <router-link to="#not-supported"> # </router-link>
-                Not supported yet
-            </h2>
+            <SectionTitle id="not-supported" class="title is-4">Not supported yet</SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -143,9 +128,10 @@ import CodeView from '@/components/CodeView.vue'
 import { preformat } from '@/utils'
 
 import { setDirection, swapIcons } from './usage/rightToLeft'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
-    components: { CodeView },
+    components: { SectionTitle, CodeView },
     data() {
         return { setDirection, swapIcons }
     },

@@ -138,10 +138,9 @@
         </div>
 
         <section>
-            <h2 id="load-less-css" class="title is-4">
-                <router-link to="#load-less-css"> # </router-link>
-                Load only the styles you need
-            </h2>
+            <SectionTitle id="load-less-css" class="title is-4"
+                >Load only the styles you need</SectionTitle
+            >
             <div class="content">
                 <p>
                     The stylesheet of Buefy has every component, and all of Bulma. If your app uses
@@ -297,9 +296,11 @@ import {
 import { sassParts } from './usage/sassParts'
 // the package test compiles this file
 import partsCode from '../../../../buefy/test-package/src/parts.scss?raw'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
     components: {
+        SectionTitle,
         BMessage,
         CodeView,
         InstallCommand,

@@ -9,10 +9,7 @@
         </div>
 
         <section>
-            <h2 id="set-the-language" class="title is-4">
-                <router-link to="#set-the-language"> # </router-link>
-                Set the language
-            </h2>
+            <SectionTitle id="set-the-language" class="title is-4">Set the language</SectionTitle>
             <CodeView :code="preformat(useLanguage)" lang="javascript" expanded />
             <div class="content mt-4">
                 <p>
@@ -26,10 +23,7 @@
         <hr />
 
         <section>
-            <h2 id="a-language-file" class="title is-4">
-                <router-link to="#a-language-file"> # </router-link>
-                A language file
-            </h2>
+            <SectionTitle id="a-language-file" class="title is-4">A language file</SectionTitle>
             <div class="content">
                 <p>
                     Buefy only comes with English. Copy this file, or
@@ -67,10 +61,9 @@
         <hr />
 
         <section>
-            <h2 id="change-some-texts" class="title is-4">
-                <router-link to="#change-some-texts"> # </router-link>
-                Change only some texts
-            </h2>
+            <SectionTitle id="change-some-texts" class="title is-4"
+                >Change only some texts</SectionTitle
+            >
             <CodeView :code="preformat(someTexts)" lang="javascript" expanded />
             <div class="content mt-4">
                 <p>
@@ -99,10 +92,9 @@
         <hr />
 
         <section>
-            <h2 id="change-the-language" class="title is-4">
-                <router-link to="#change-the-language"> # </router-link>
-                Change the language while the app runs
-            </h2>
+            <SectionTitle id="change-the-language" class="title is-4"
+                >Change the language while the app runs</SectionTitle
+            >
             <div class="content">
                 <p>
                     Components that are already on the page keep their texts. New ones, and dialogs
@@ -126,10 +118,7 @@
         <hr />
 
         <section>
-            <h2 id="on-a-server" class="title is-4">
-                <router-link to="#on-a-server"> # </router-link>
-                On a server
-            </h2>
+            <SectionTitle id="on-a-server" class="title is-4">On a server</SectionTitle>
             <div class="content">
                 <p>
                     The texts belong to one app. A server makes a new app for each visitor, so it
@@ -144,10 +133,7 @@
         <hr />
 
         <section>
-            <h2 id="other-texts" class="title is-4">
-                <router-link to="#other-texts"> # </router-link>
-                What it doesn't change
-            </h2>
+            <SectionTitle id="other-texts" class="title is-4">What it doesn't change</SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -182,9 +168,10 @@ import { preformat } from '@/utils'
 
 import french from './examples/french.ts?raw'
 import { changeLanguage, someTexts, useLanguage } from './usage/languages'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
-    components: { CodeView },
+    components: { SectionTitle, CodeView },
     data() {
         return { changeLanguage, french, someTexts, useLanguage }
     },
