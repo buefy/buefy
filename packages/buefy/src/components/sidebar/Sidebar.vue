@@ -14,7 +14,7 @@
                     v-if="fullwidth"
                     @click="clickedCloseButton"
                     class="modal-close is-large sidebar-close"
-                    aria-label="Close" />
+                    :aria-label="buefyTexts.close" />
                 <slot />
             </div>
         </transition>
@@ -25,7 +25,9 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
-import { currentConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import { textsOf, sidebarTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
@@ -115,6 +117,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['sidebar'] {
+            return textsOf(getConfig(this.$.appContext), 'sidebar', sidebarTexts)
+        },
         rootClasses() {
             return [
                 this.type,

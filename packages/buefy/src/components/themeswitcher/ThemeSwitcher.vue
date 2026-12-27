@@ -104,7 +104,7 @@
                     :type="type"
                     :size="size"
                     :disabled="disabled"
-                    :aria-label="`${label}: ${shownOption.label}`"
+                    :aria-label="buefyTriggerLabel"
                     :aria-expanded="active ? 'true' : 'false'">
                     <theme-switcher-icon :option="shownOption" :content="$slots.icon" />
                     <span>{{ shownOption.label }}</span>
@@ -139,7 +139,9 @@
 import { defineComponent, markRaw, type ComponentPublicInstance, type PropType } from 'vue'
 
 import { currentConfig, getConfig } from '../../utils/appConfig'
-import type { ThemeSwitcherTheme } from '../../utils/config'
+import type { BuefyConfig, ThemeSwitcherTheme } from '../../utils/config'
+import { fillText, textsOf, themeSwitcherTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import BButton from '../button/Button.vue'
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -164,6 +166,24 @@ export type { ThemeSwitcherTheme }
  * About the `dropdown` variant: the keyboard can't pick a `BDropdownItem`, so the menu
  * holds radio inputs.
  */
+
+/**
+ * The older options have an English text by default, unlike the ones of other components. So they
+ * only count as set by the app if they differ from it. An app that sets one to exactly that text
+ * gets the one from `texts`.
+ */
+const labelsOf = (config: BuefyConfig): BuefyTexts['themeSwitcher'] => {
+    const texts = textsOf(config, 'themeSwitcher', themeSwitcherTexts)
+    const pick = (option: string, key: 'label' | 'light' | 'dark' | 'system') =>
+        option == null || option === themeSwitcherTexts[key] ? texts[key] : option
+    return {
+        label: pick(config.defaultThemeSwitcherLabel, 'label'),
+        light: pick(config.defaultThemeSwitcherLightLabel, 'light'),
+        dark: pick(config.defaultThemeSwitcherDarkLabel, 'dark'),
+        system: pick(config.defaultThemeSwitcherSystemLabel, 'system'),
+        button: texts.button,
+    }
+}
 
 let mountedSwitches = 0
 let lastId = 0
@@ -191,7 +211,7 @@ export default defineComponent({
         },
         label: {
             type: String,
-            default: () => currentConfig().defaultThemeSwitcherLabel,
+            default: () => labelsOf(currentConfig()).label,
         },
         iconPack: String,
         type: String,
@@ -220,12 +240,14 @@ export default defineComponent({
             if (this.isReady && currentTheme.value) return currentTheme.value
             return this.isKnown(this.modelValue) ? this.modelValue! : SYSTEM
         },
+        buefyTexts(): BuefyTexts['themeSwitcher'] {
+            return labelsOf(getConfig(this.$.appContext))
+        },
         options(): ThemeSwitcherOption[] {
-            const config = getConfig(this.$.appContext)
             const builtIn: Record<string, { label: string; alias: string }> = {
-                light: { label: config.defaultThemeSwitcherLightLabel, alias: 'themeLight' },
-                dark: { label: config.defaultThemeSwitcherDarkLabel, alias: 'themeDark' },
-                [SYSTEM]: { label: config.defaultThemeSwitcherSystemLabel, alias: 'themeSystem' },
+                light: { label: this.buefyTexts.light, alias: 'themeLight' },
+                dark: { label: this.buefyTexts.dark, alias: 'themeDark' },
+                [SYSTEM]: { label: this.buefyTexts.system, alias: 'themeSystem' },
             }
             return this.themes.map((theme) => {
                 const { value, label, icon, iconPack }: ThemeSwitcherTheme =
@@ -252,6 +274,12 @@ export default defineComponent({
         },
         isSwapped(): boolean {
             return this.shownInPair === this.pair[1].value
+        },
+        buefyTriggerLabel(): string {
+            return fillText(this.buefyTexts.button, {
+                label: this.label,
+                theme: this.shownOption.label,
+            })
         },
         shownOption(): ThemeSwitcherOption {
             const shown = this.shownIn(this.options)

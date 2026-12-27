@@ -43,3 +43,5 @@ export { default as Color } from './utils/color'
 export * from './utils/helpers'
 // exports types in config
 export type * from './utils/config'
+export { englishTexts } from './utils/texts'
+export type { BuefyTextOptions, BuefyTexts } from './utils/texts'

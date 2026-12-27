@@ -96,6 +96,7 @@ import BIcon from '../icon/Icon.vue'
 import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import { currentConfig } from '../../utils/appConfig'
+import { dialogTexts, textsOf } from '../../utils/texts'
 import { findStatusColor, removeElement } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { getInitialFocus, setInitialFocus } from '../../utils/overlayFocus'
@@ -137,13 +138,20 @@ const Dialog = defineComponent({
         confirmText: {
             type: String,
             default: () => {
-                return currentConfig().defaultDialogConfirmText || 'OK'
+                const config = currentConfig()
+                return (
+                    config.defaultDialogConfirmText ||
+                    textsOf(config, 'dialog', dialogTexts).confirm
+                )
             },
         },
         cancelText: {
             type: String,
             default: () => {
-                return currentConfig().defaultDialogCancelText || 'Cancel'
+                const config = currentConfig()
+                return (
+                    config.defaultDialogCancelText || textsOf(config, 'dialog', dialogTexts).cancel
+                )
             },
         },
         hasInput: Boolean, // Used internally to know if it's prompt

@@ -41,7 +41,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
-import { getConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import { snackbarTexts, textsOf } from '../../utils/texts'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
 
@@ -55,7 +56,7 @@ const Snackbar = defineComponent({
     props: {
         actionText: {
             type: String,
-            default: 'OK',
+            default: () => textsOf(currentConfig(), 'snackbar', snackbarTexts).action,
         },
         onAction: {
             type: Function as PropType<() => void>,

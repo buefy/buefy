@@ -61,7 +61,7 @@
                         :color="computedValue" />
                     <slot name="footer" :color="computedValue">
                         <b-field class="colorpicker-fields" grouped>
-                            <b-field horizontal label="R">
+                            <b-field horizontal :label="buefyTexts.redShort">
                                 <b-input
                                     type="number"
                                     v-model.number="computedValue.red"
@@ -69,9 +69,9 @@
                                     :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Red" />
+                                    :aria-label="buefyTexts.red" />
                             </b-field>
-                            <b-field horizontal label="G">
+                            <b-field horizontal :label="buefyTexts.greenShort">
                                 <b-input
                                     type="number"
                                     v-model.number="computedValue.green"
@@ -79,9 +79,9 @@
                                     :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Green" />
+                                    :aria-label="buefyTexts.green" />
                             </b-field>
-                            <b-field horizontal label="B">
+                            <b-field horizontal :label="buefyTexts.blueShort">
                                 <b-input
                                     type="number"
                                     v-model.number="computedValue.blue"
@@ -89,7 +89,7 @@
                                     :status-icon="statusIcon"
                                     @update:model-value="updateRGB"
                                     size="is-small"
-                                    aria-label="Blue" />
+                                    :aria-label="buefyTexts.blue" />
                             </b-field>
                         </b-field>
                     </slot>
@@ -125,7 +125,9 @@ import type { DefineComponent, PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
-import { currentConfig, withConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { textsOf, colorpickerTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import Color from '../../utils/color'
 import type { Rgb } from '../../utils/color'
@@ -294,6 +296,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['colorpicker'] {
+            return textsOf(getConfig(this.$.appContext), 'colorpicker', colorpickerTexts)
+        },
         // attributes for the trigger button or the native input, like in the other
         // pickers: without `value`, and built from $attrs to follow its changes
         inputAttrs() {

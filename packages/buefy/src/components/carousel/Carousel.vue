@@ -91,6 +91,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { carouselTexts, textsOf } from '../../utils/texts'
 
 import BIcon from '../icon/Icon.vue'
 import ProviderParentMixin, { Sorted } from '../../utils/ProviderParentMixin'
@@ -142,7 +143,7 @@ export default defineComponent({
         },
         pauseText: {
             type: String,
-            default: 'Pause',
+            default: () => textsOf(currentConfig(), 'carousel', carouselTexts).pause,
         },
         arrow: {
             type: Boolean,

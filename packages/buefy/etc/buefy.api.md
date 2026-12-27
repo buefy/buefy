@@ -809,7 +809,7 @@ default: string;
 };
 pauseText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 arrow: {
 type: BooleanConstructor;
@@ -934,7 +934,7 @@ default: string;
 };
 pauseText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 arrow: {
 type: BooleanConstructor;
@@ -2248,6 +2248,7 @@ const __VLS_Colorpicker: DefineComponent<{
     openOnFocusTimer: ReturnType<typeof setTimeout> | undefined;
     _elementRef: string;
 }, {
+    buefyTexts(): BuefyTexts["colorpicker"];
     inputAttrs(): {
         [x: string]: unknown;
     };
@@ -4180,7 +4181,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -4277,7 +4278,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -5826,7 +5827,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -5923,7 +5924,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -5998,6 +5999,7 @@ shadow: BooleanConstructor;
 internalIsActive: boolean;
 _isNavBar: boolean;
 }, {
+buefyTexts(): BuefyTexts["navbar"];
 isOpened(): boolean;
 computedClasses(): VueClassAttribute[];
 }, {
@@ -7266,6 +7268,8 @@ cancel(): void;
 flush(): void;
 }) | undefined;
 }, {
+buefyTexts(): BuefyTexts["pagination"];
+buefyItemsText(): string;
 rootClasses(): (string | {
 'is-simple': boolean;
 'is-rounded': boolean;
@@ -8282,6 +8286,7 @@ _isDeactivated: boolean;
 hasLeaved: boolean;
 timer: ReturnType<typeof setTimeout> | undefined;
 }, {
+buefyTexts(): BuefyTexts["sidebar"];
 rootClasses(): VueClassAttribute[];
 cancelOptions(): string[];
 isStatic(): boolean;
@@ -8362,7 +8367,7 @@ reduce: boolean;
 onCancel: CancelHandler;
 modelValue: boolean;
 canCancel: boolean | string[];
-position: "absolute" | "fixed" | "static";
+position: "fixed" | "absolute" | "static";
 overlay: boolean;
 right: boolean;
 delay: number | null;
@@ -8693,7 +8698,7 @@ value: number;
 const __VLS_Snackbar: DefineComponent<    {
 actionText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 onAction: {
 type: PropType<() => void>;
@@ -8801,7 +8806,7 @@ pauseOnHover: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 actionText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 onAction: {
 type: PropType<() => void>;
@@ -9061,8 +9066,8 @@ mobileMode: "compact" | "minimalist";
 
 // @public (undocumented)
 const __VLS_Switch: DefineComponent<    {
-modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
-nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
 type: PropType<string | null>;
 passiveType: PropType<string | null>;
@@ -9071,11 +9076,11 @@ required: BooleanConstructor;
 size: StringConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 falseValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 rounded: {
@@ -9180,8 +9185,8 @@ getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
-modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
-nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
 type: PropType<string | null>;
 passiveType: PropType<string | null>;
@@ -9190,11 +9195,11 @@ required: BooleanConstructor;
 size: StringConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 falseValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 rounded: {
@@ -10929,10 +10934,12 @@ isSystemDark: boolean;
 systemDark: MediaQueryList | undefined;
 }, {
 theme(): string;
+buefyTexts(): BuefyTexts["themeSwitcher"];
 options(): ThemeSwitcherOption[];
 pair(): ThemeSwitcherOption[];
 shownInPair(): string;
 isSwapped(): boolean;
+buefyTriggerLabel(): string;
 shownOption(): ThemeSwitcherOption;
 checkedTheme: {
 get(): string;
@@ -11995,6 +12002,7 @@ loadingKeys: unknown[];
 loadErrorKeys: unknown[];
 nodeDataMap: Record<string, TreeNodeData>;
 }, {
+buefyTexts(): BuefyTexts["tree"];
 resolvedFields(): TreeFieldMapping;
 visibleData(): TreeNodeData[];
 }, {
@@ -13140,6 +13148,7 @@ export interface BuefyConfig {
     defaultUseHtml5Validation: boolean;
     // (undocumented)
     iconAliases?: Partial<IconAliases> | null;
+    texts?: BuefyTextOptions | null;
 }
 
 // @public (undocumented)
@@ -13149,6 +13158,75 @@ export type BuefyConfigOptions = Partial<BuefyConfig>;
 export const BuefyOptions: {
     install(app: App, options?: BuefyConfigOptions): void;
 };
+
+// @public
+export type BuefyTextOptions = {
+    [Group in keyof BuefyTexts]?: Partial<BuefyTexts[Group]>;
+};
+
+// @public
+export interface BuefyTexts {
+    // (undocumented)
+    carousel: {
+        pause: string;
+    };
+    // (undocumented)
+    clockpicker: {
+        hours: string;
+        minutes: string;
+    };
+    // (undocumented)
+    colorpicker: {
+        red: string;
+        green: string;
+        blue: string;
+        redShort: string;
+        greenShort: string;
+        blueShort: string;
+        hue: string;
+        saturationAndLightness: string;
+        transparency: string;
+    };
+    // (undocumented)
+    dialog: {
+        confirm: string;
+        cancel: string;
+    };
+    // (undocumented)
+    modal: {
+        close: string;
+    };
+    // (undocumented)
+    navbar: {
+        label: string;
+        menu: string;
+    };
+    // (undocumented)
+    pagination: {
+        items: string;
+        item: string;
+    };
+    // (undocumented)
+    sidebar: {
+        close: string;
+    };
+    // (undocumented)
+    snackbar: {
+        action: string;
+    };
+    // (undocumented)
+    themeSwitcher: {
+        label: string;
+        light: string;
+        dark: string;
+        system: string;
+        button: string;
+    };
+    // (undocumented)
+    tree: {
+        empty: string;
+    };
+}
 
 // @public (undocumented)
 export const BUpload: typeof __VLS_Upload;
@@ -13520,7 +13598,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -13617,7 +13695,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -13767,6 +13845,9 @@ type DisplayFormat = (typeof DISPLAY_FORMATS)[number];
 export const Dropdown: {
     install(Vue: App): void;
 };
+
+// @public
+export const englishTexts: BuefyTexts;
 
 // @public
 export type ExtractComponentData<T> = T extends {
@@ -14316,7 +14397,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -14413,7 +14494,7 @@ validator: (value: unknown) => boolean;
 };
 closeButtonAriaLabel: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 destroyOnHide: {
 type: BooleanConstructor;
@@ -14986,7 +15067,7 @@ export const Snackbar: {
 const Snackbar_2: DefineComponent<    {
 actionText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 onAction: {
 type: PropType<() => void>;
@@ -15094,7 +15175,7 @@ pauseOnHover: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 actionText: {
 type: StringConstructor;
-default: string;
+default: () => string;
 };
 onAction: {
 type: PropType<() => void>;

@@ -1,6 +1,7 @@
 import type { App } from 'vue'
 
 import Color from './color'
+import type { BuefyTextOptions } from './texts'
 
 /*
  * Type that can be bound to `class` attribute in Vue.
@@ -687,6 +688,14 @@ export interface BuefyConfig {
      * No overrides by default.
      */
     iconAliases?: Partial<IconAliases> | null
+    /**
+     * The texts of Buefy in the language of the app, or only the ones to change.
+     *
+     * @remarks
+     * Props and the options for a single text, such as `defaultDialogConfirmText`, win over these.
+     * English by default. The names of days and months follow `defaultLocale`.
+     */
+    texts?: BuefyTextOptions | null
 }
 
 let config: BuefyConfig = {
@@ -786,6 +795,7 @@ let config: BuefyConfig = {
     defaultBreadcrumbSize: 'is-medium',
     customIconPacks: null,
     iconAliases: null,
+    texts: null,
 }
 
 /*

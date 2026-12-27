@@ -206,6 +206,7 @@ import type { ComponentPublicInstance } from 'vue'
 import TimepickerMixin from '../../utils/TimepickerMixin'
 import { currentConfig } from '../../utils/appConfig'
 import { returnFocus } from '../../utils/returnFocus'
+import { clockpickerTexts, textsOf } from '../../utils/texts'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BInput from '../input/Input.vue'
@@ -242,11 +243,23 @@ export default defineComponent({
         },
         hoursLabel: {
             type: String,
-            default: () => currentConfig().defaultClockpickerHoursLabel || 'Hours',
+            default: () => {
+                const config = currentConfig()
+                return (
+                    config.defaultClockpickerHoursLabel ||
+                    textsOf(config, 'clockpicker', clockpickerTexts).hours
+                )
+            },
         },
         minutesLabel: {
             type: String,
-            default: () => currentConfig().defaultClockpickerMinutesLabel || 'Min',
+            default: () => {
+                const config = currentConfig()
+                return (
+                    config.defaultClockpickerMinutesLabel ||
+                    textsOf(config, 'clockpicker', clockpickerTexts).minutes
+                )
+            },
         },
     },
     data() {

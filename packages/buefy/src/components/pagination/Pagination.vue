@@ -53,10 +53,7 @@
         </div>
 
         <small class="info" v-if="simple">
-            <template v-if="perPage == 1"> {{ firstItem }} / {{ total }} </template>
-            <template v-else>
-                {{ firstItem }}-{{ Math.min(+modelValue * +perPage, +total!) }} / {{ total }}
-            </template>
+            {{ buefyItemsText }}
         </small>
         <ul class="pagination-list" v-else>
             <!--First-->
@@ -91,7 +88,9 @@ import { defineComponent } from 'vue'
 import BPaginationButton from './PaginationButton.vue'
 import type { PaginationPage } from './types'
 import BIcon from '../icon/Icon.vue'
-import { currentConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import { fillText, textsOf, paginationTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import debounce from '../../utils/debounce'
 
 // Options for PaginationPage.
@@ -177,6 +176,17 @@ export default defineComponent({
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     computed: {
+        buefyTexts(): BuefyTexts['pagination'] {
+            return textsOf(getConfig(this.$.appContext), 'pagination', paginationTexts)
+        },
+        /** Which items the page shows, for `simple`. */
+        buefyItemsText(): string {
+            return fillText(+this.perPage === 1 ? this.buefyTexts.item : this.buefyTexts.items, {
+                first: this.firstItem,
+                last: Math.min(+this.modelValue * +this.perPage, +this.total!),
+                total: this.total ?? '',
+            })
+        },
         rootClasses() {
             return [
                 this.order,

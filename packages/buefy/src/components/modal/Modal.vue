@@ -59,6 +59,7 @@ import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { modalTexts, textsOf } from '../../utils/texts'
 import type { ModalCancellableOption } from '../../utils/config'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 
@@ -154,7 +155,7 @@ const Modal = defineComponent({
         },
         closeButtonAriaLabel: {
             type: String,
-            default: 'close',
+            default: () => textsOf(currentConfig(), 'modal', modalTexts).close,
         },
         destroyOnHide: {
             type: Boolean,

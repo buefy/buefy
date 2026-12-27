@@ -44,7 +44,7 @@
                         :style="`background-color: hsl(${hue}deg, 100%, 50%)`"
                         role="slider"
                         tabindex="0"
-                        aria-label="Hue"
+                        :aria-label="buefyTexts.hue"
                         aria-valuemin="0"
                         :aria-valuenow="hue"
                         aria-valuemax="360"
@@ -79,7 +79,7 @@
                     }"
                     tabindex="0"
                     role="slider"
-                    aria-label="Saturation and lightness"
+                    :aria-label="buefyTexts.saturationAndLightness"
                     aria-valuemin="0"
                     :aria-valuenow="Math.round(saturation * 100)"
                     aria-valuemax="100"
@@ -97,6 +97,9 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, colorpickerTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import Color from '../../utils/color'
 import type { Hsl } from '../../utils/color'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -160,6 +163,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['colorpicker'] {
+            return textsOf(getConfig(this.$.appContext), 'colorpicker', colorpickerTexts)
+        },
         /*
          * Ends in the hue and size before mounting. If the order differs in the
          * browser, for example with lazy hydration, a triangle can then only

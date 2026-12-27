@@ -8,6 +8,9 @@ import {
 } from 'vue'
 import type { PropType, StyleValue, VNode } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, navbarTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import NavbarBurger from './NavbarBurger.vue'
 import clickOutside from '../../directives/clickOutside'
 import type { VueClassAttribute } from '../../utils/config'
@@ -77,6 +80,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['navbar'] {
+            return textsOf(getConfig(this.$.appContext), 'navbar', navbarTexts)
+        },
         isOpened() {
             return this.internalIsActive
         },
@@ -171,7 +177,7 @@ export default defineComponent({
                 {
                     class: ['navbar', this.computedClasses],
                     role: 'navigation',
-                    'aria-label': 'main navigation',
+                    'aria-label': this.buefyTexts.label,
                 },
                 slots,
             )

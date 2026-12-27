@@ -11,7 +11,7 @@
             role="slider"
             class="alpha-range-thumb"
             tabindex="0"
-            aria-label="Transparency"
+            :aria-label="buefyTexts.transparency"
             aria-valuemin="0"
             :aria-valuenow="percent"
             aria-valuemax="100"
@@ -26,6 +26,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, colorpickerTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import Color from '../../utils/color'
 import BTooltip from '../tooltip/Tooltip.vue'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -64,6 +67,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['colorpicker'] {
+            return textsOf(getConfig(this.$.appContext), 'colorpicker', colorpickerTexts)
+        },
         style() {
             return {
                 backgroundImage: `linear-gradient(90deg, ${this.startColor} 0%, ${this.endColor} 100%),

@@ -17,7 +17,7 @@
             :setsize="visibleData.length"
             :posinset="idx + 1" />
         <li v-if="!data.length" class="b-tree-empty" role="presentation">
-            <slot name="empty"> No data </slot>
+            <slot name="empty"> {{ buefyTexts.empty }} </slot>
         </li>
     </ul>
 </template>
@@ -25,6 +25,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, treeTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import BTreeNode from './TreeNode.vue'
 import { isRightToLeft } from '../../utils/direction'
 import type { BTreeProvide } from './TreeTypes'
@@ -139,6 +142,9 @@ export default defineComponent({
     },
 
     computed: {
+        buefyTexts(): BuefyTexts['tree'] {
+            return textsOf(getConfig(this.$.appContext), 'tree', treeTexts)
+        },
         resolvedFields(): TreeFieldMapping {
             return mergeFields(this.fields)
         },
