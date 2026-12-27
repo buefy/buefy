@@ -534,7 +534,7 @@ export default [
             {
                 name: '<code>subheading</code>',
                 description:
-                    'Only shows the subheading row. Put the content in the <code>subheading</code> slot of Table Column.',
+                    '<em>Deprecated:</em> its content is not shown, it only adds the row of subheadings. Use the <code>subheading</code> slot or prop of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {

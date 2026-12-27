@@ -37,6 +37,15 @@
         "breadcrumb": ["/", "documentation", "documentation/migration"],
         "newIn": "3.3"
     },
+    "documentation/deprecations": {
+        "title": "Deprecations",
+        "subtitle": "Names in Buefy that are deprecated or have no effect, and what to use instead",
+        "path": "/documentation/deprecations",
+        "githubPath": "pages/installation/Deprecations.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/deprecations"],
+        "isNew": true
+    },
     "documentation/change-the-look": {
         "title": "Change the Look",
         "subtitle": "Choose how to give Buefy your own colors, shapes and style, or use a ready-made theme",

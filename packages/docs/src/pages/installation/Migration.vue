@@ -12,6 +12,11 @@
                 <code>active</code> is no longer a prop. Search your code for the patterns in this
                 guide instead of waiting for warnings.
             </b-message>
+            <p>
+                Are you already on Buefy 3?
+                <router-link to="/documentation/deprecations">Deprecations</router-link>
+                lists what is deprecated or has no effect.
+            </p>
         </div>
 
         <section>

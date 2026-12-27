@@ -7,6 +7,7 @@
             "pages": [
                 "documentation/start",
                 "documentation/migration",
+                "documentation/deprecations",
                 {
                     "category": "Customization",
                     "pages": [

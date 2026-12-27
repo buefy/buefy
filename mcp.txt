@@ -1257,10 +1257,10 @@ Bold notification blocks to alert your users of something
 | aria-close-label | String | — | `Close` | Label for the close button, to be read by accessibility screenreaders. |
 | message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top-right` | Which position the notification will appear when opened programmatically |
-| queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) |
+| queue | Boolean | — | `true` | If should queue with others notices (snackbar/toast/notification) when opened programmatically |
 | indefinite | Boolean | — | `false` | Show the Notification indefinitely until it is dismissed when opened programmatically |
 | pause-on-hover | Boolean | — | `false` | Pause and show on hover until hover off when opened programmatically, if indefinite is false. |
-| container | String | — | `body` | DOM element the toast will be created on. Note that this also changes the `position` of the toast from `fixed` to `absolute`. Meaning that the container should be `fixed`. |
+| container | String | — | `body` | DOM element the toast will be created on when opened programmatically. Note that this also changes the `position` of the toast from `fixed` to `absolute`. Meaning that the container should be `fixed`. |
 
 #### Events
 | Event | Parameters | Description |
@@ -1964,7 +1964,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 |---|---|---|
 | default | `toggleDetails: Function (row: Object)` | **Required**, table body and header |
 | header | `column: Vue Object`, `index: Number` | Deprecated: has no effect. Use the `header` slot of Table Column. |
-| subheading | `column: Vue Object`, `index: Number` | Only shows the subheading row. Put the content in the `subheading` slot of Table Column. |
+| subheading | `column: Vue Object`, `index: Number` | Deprecated: its content is not shown, it only adds the row of subheadings. Use the `subheading` slot or prop of Table Column. |
 | detail | `row: Object`, `index: Number` | Row detail (collapsible) |
 | empty | — | Replaces table body when `data` array prop is empty |
 | check-all | `isAllChecked: Boolean`, `isAllUncheckable: Boolean`, `checkAll: Function` | Replaces the checkbox that checks all rows |

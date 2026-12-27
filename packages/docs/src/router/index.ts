@@ -60,6 +60,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/installation/Migration.vue'),
                     ),
                     route(
+                        'documentation/deprecations',
+                        () => import('@/pages/installation/Deprecations.vue'),
+                    ),
+                    route(
                         'documentation/change-the-look',
                         () => import('@/pages/installation/ChangeLook.vue'),
                     ),
