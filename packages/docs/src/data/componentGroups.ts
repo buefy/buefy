@@ -1,14 +1,12 @@
 import menu from './menu'
 import type { PageTree } from './menu'
-import routes from './routes'
+import routes, { isComponentPage } from './routes'
 import type { Route } from './routes'
 
 export interface ComponentGroup {
     label: string
     components: Route[]
 }
-
-const isComponent = (route: Route) => !!route.githubPath?.startsWith('pages/components/')
 
 /** Pages of a group and of the groups inside it, in the order of the sidebar. */
 function pagesOf({ pages }: PageTree): Route[] {
@@ -21,7 +19,7 @@ function pagesOf({ pages }: PageTree): Route[] {
  * "Getting Started", are left out.
  */
 const componentGroups: ComponentGroup[] = menu.documentation
-    .map((group) => ({ label: group.category, components: pagesOf(group).filter(isComponent) }))
+    .map((group) => ({ label: group.category, components: pagesOf(group).filter(isComponentPage) }))
     .filter(({ components }) => components.length)
 
 export default componentGroups
