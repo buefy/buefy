@@ -23,7 +23,7 @@ exports[`BClockpicker > render correctly 1`] = `
                   <div class="b-clockpicker-btn active" role="button" tabindex="0" aria-pressed="true">AM</div>
                   <div class="b-clockpicker-btn" role="button" tabindex="0" aria-pressed="false">PM</div>
                 </div>
-                <b-clockpicker-face-stub pickersize="266" min="0" max="11" facenumbers="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" disabledvalues="[Function]" label="Hours" valuetext="[Function]" double="false" disabled="false"></b-clockpicker-face-stub>
+                <b-clockpicker-face-stub pickersize="266" min="0" max="11" facenumbers="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" disabledvalues="[Function]" label="Hours" valuetext="[Function]" double="false" disabled="false" onlynumbers="true"></b-clockpicker-face-stub>
               </div>
             </div>
             <!--v-if-->

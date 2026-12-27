@@ -129,6 +129,88 @@ it.each([
     await expect.element(slider('Min')).toBeInTheDocument()
 })
 
+it.each([
+    // the hours at 3, 4, 5 and 6 o'clock, and then closer to the middle
+    ['hour-format="24" :increment-hours="3"', [3, 3, 6, 6], [15, 15, 18, 18]],
+    ['hour-format="12" :increment-hours="3"', [4, 4, 4, 7], [4, 4, 4, 7]],
+    ['hour-format="24"', [3, 4, 5, 6], [15, 16, 17, 18]],
+])('drags only to the hours it shows, %s', async (attributes, outer, inner) => {
+    const state = mount(
+        `<b-clockpicker v-model="date" locale="en-US" inline ${attributes} />`,
+        data(),
+    )
+    const face = document.querySelector('.b-clockpicker-face')!
+    const { left, top, width } = face.getBoundingClientRect()
+    const send = (type: string, hour: number, radius: number) => {
+        const angle = (hour * Math.PI) / 6
+        const clientX = left + width / 2 + radius * Math.sin(angle)
+        const clientY = top + width / 2 - radius * Math.cos(angle)
+        face.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY }))
+    }
+    const drag = async (radius: number) => {
+        const hours = []
+        send('mousedown', 3, radius)
+        for (const hour of [3, 4, 5, 6]) {
+            send('mousemove', hour, radius)
+            await new Promise((resolve) => setTimeout(resolve))
+            hours.push(state.date!.getHours())
+        }
+        return hours
+    }
+    expect(await drag(width / 2 - 25)).toEqual(outer)
+    expect(await drag(width / 2 - 70)).toEqual(inner)
+    // the release confirms the hour
+    send('mouseup', 6, width / 2 - 25)
+    await expect.element(slider('Min')).toBeInTheDocument()
+})
+
+it.each([
+    // pointed at between two hours of the clock, and then closer to the middle
+    ['hour-format="24"', [10, 10, 0, 2, 2, 4], [22, 22, 12, 14, 14, 16]],
+    ['hour-format="12"', [11, 11, 11, 1, 3, 3], [11, 11, 11, 1, 3, 3]],
+])('chooses the closest of every second hour, %s', async (attributes, outer, inner) => {
+    const state = mount(
+        `<b-clockpicker v-model="date" locale="en-US" inline :increment-hours="2" ${attributes} />`,
+        data(),
+    )
+    const face = document.querySelector('.b-clockpicker-face')!
+    const { left, top, width } = face.getBoundingClientRect()
+    const press = async (radius: number) => {
+        const hours = []
+        for (const hour of [10.5, 10.8, 11.2, 1.2, 2.6, 3.3]) {
+            // from 7, so that a press that is ignored fails
+            state.date = new Date(2026, 0, 15, 7, 30)
+            await new Promise((resolve) => setTimeout(resolve))
+            const angle = (hour * Math.PI) / 6
+            const clientX = left + width / 2 + radius * Math.sin(angle)
+            const clientY = top + width / 2 - radius * Math.cos(angle)
+            face.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX, clientY }))
+            await new Promise((resolve) => setTimeout(resolve))
+            hours.push(state.date.getHours())
+        }
+        return hours
+    }
+    expect(await press(width / 2 - 25)).toEqual(outer)
+    expect(await press(width / 2 - 70)).toEqual(inner)
+})
+
+it('ignores the closest hour if it is disabled', async () => {
+    const state = mount(
+        `<b-clockpicker v-model="date" hour-format="24" inline :increment-hours="2"
+            :min-time="min" />`,
+        data({ min: new Date(2026, 0, 15, 9, 15) }),
+    )
+    const face = document.querySelector('.b-clockpicker-face')!
+    const { left, top, width } = face.getBoundingClientRect()
+    // at 8.6, where 8 is closer than 10
+    const angle = (8.6 * Math.PI) / 6
+    const clientX = left + width / 2 + (width / 2 - 25) * Math.sin(angle)
+    const clientY = top + width / 2 - (width / 2 - 25) * Math.cos(angle)
+    face.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX, clientY }))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(time(state.date)).toBe('10:30')
+})
+
 it('shows the focus', async () => {
     mount(`<b-clockpicker v-model="date" locale="en-US" inline />`, data())
     for (let i = 0; i < 5; i++) {

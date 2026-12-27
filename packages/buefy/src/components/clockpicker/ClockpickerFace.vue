@@ -68,6 +68,8 @@ export default defineComponent({
         faceNumbers: Array<FaceNumber>,
         disabledValues: Function,
         disabled: Boolean,
+        /** Whether the mouse can't choose a value between two numbers, such as 7 minutes. */
+        onlyNumbers: Boolean,
         /** Name of the slider. A new name makes a new slider, which screen readers announce. */
         label: String,
         valueText: Function as PropType<(value: number) => string>,
@@ -271,7 +273,8 @@ export default defineComponent({
             const { clientX, clientY } = 'touches' in e ? e.touches[0] : e
             const center = { x: width / 2, y: -width / 2 }
             const coords = { x: clientX - left, y: top - clientY }
-            const handAngle = Math.round(this.coordToAngle(center, coords) + 360) % 360
+            const exactAngle = this.coordToAngle(center, coords)
+            const handAngle = Math.round(exactAngle + 360) % 360
             const insideClick =
                 this.double &&
                 this.euclidean(center, coords) < (this.outerRadius + this.innerRadius) / 2 - 16
@@ -285,7 +288,20 @@ export default defineComponent({
             if (handAngle >= 360 - this.degreesPerUnit / 2) {
                 value = insideClick ? this.max! : this.min!
             }
-            this.update(value)
+            this.update(this.onlyNumbers ? this.getNearestNumber(value, exactAngle) : value)
+        },
+        /**
+         * The number that is closest to the pointer, in the same ring as the value. Needs the angle
+         * of the pointer, because the value is rounded and can be in the middle of two numbers.
+         */
+        getNearestNumber(value: number, angle: number) {
+            const distance = (number: number) =>
+                Math.abs(this.shortestDistanceDegrees(angle, this.calcHandAngle(number)))
+            const numbers = (this.faceNumbers ?? [])
+                .map((number) => number.value)
+                .filter((number) => this.isInnerRing(number) === this.isInnerRing(value))
+            if (numbers.length === 0 || numbers.includes(value)) return value
+            return numbers.reduce((a, b) => (distance(b) < distance(a) ? b : a))
         },
         /**
          * The nearest selectable value that is at least `distance` away, or else the last one in

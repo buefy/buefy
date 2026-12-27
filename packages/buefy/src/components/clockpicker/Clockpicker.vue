@@ -151,6 +151,7 @@
                             :face-numbers="isSelectingHour ? hours : minutes"
                             :disabled-values="faceDisabledValues"
                             :double="isSelectingHour && isHourFormat24"
+                            :only-numbers="isSelectingHour"
                             :value="
                                 isSelectingHour
                                     ? (hoursSelected ?? undefined)
