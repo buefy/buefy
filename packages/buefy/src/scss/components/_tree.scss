@@ -22,14 +22,18 @@ $tree-node-radius: cv.getVar("radius") !default;
 .b-tree-node {
     outline: none;
 
-    &:focus > .b-tree-node-content {
-        outline: 2px solid cv.getVar("focus");
-        outline-offset: -2px;
+    &:focus-visible > .b-tree-node-content {
+        outline: cv.getVar("focus-width") cv.getVar("focus-style")
+            hsl(cv.getVar("focus-h"), cv.getVar("focus-s"), cv.getVar("focus-l"));
+        // inside, because apps put trees in boxes that scroll
+        outline-offset: calc(-1 * #{cv.getVar("focus-width")});
     }
 
     &.is-selected > .b-tree-node-content {
         background-color: cv.getVar("primary");
         color: cv.getVar("primary-invert");
+        // the usual color is hard to see on the background of a chosen node
+        outline-color: currentColor;
     }
 
     &.is-disabled > .b-tree-node-content {
