@@ -96,12 +96,15 @@ const pascal = (text: string) =>
     text.replace(/(^|[\s-])([a-z])/g, (_, __, letter) => letter.toUpperCase())
 const camel = (text: string) => text.replace(/-([a-z0-9])/g, (_, letter) => letter.toUpperCase())
 const strip = (html = '') =>
-    html
-        .replace(/<[^>]+>/g, '')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
+    (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '')
         .replace(/\s+/g, ' ')
         .trim()
+/** `Array<string>` without the part in angle brackets. */
+const withoutGenerics = (type: string) =>
+    type
+        .split('<')
+        .map((part, index) => (index ? part.slice(part.indexOf('>') + 1) : part))
+        .join('')
 
 /** Own props and emits together with those of `extends` and the mixins. */
 function collect(
@@ -130,12 +133,11 @@ const typeNames = (type: unknown): string[] =>
         .map((each) => (each as { name: string }).name.toLowerCase())
 
 const docTypeNames = (text = '') =>
-    strip(text)
+    withoutGenerics(strip(text))
         .replace(/\(.*?\)/g, '')
         .split(':')[0]
         .replace(/ of \w+/g, '')
         .replace(/\w+\[\]/g, 'Array')
-        .replace(/<.*?>/g, '')
         .split(/[\s,|/]+/)
         .map((name) => name.toLowerCase())
         .filter((name) => name && name !== 'null')
