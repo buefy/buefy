@@ -195,8 +195,12 @@ export default defineComponent({
                 const defaultBurgerNode = createElement(resolveComponent('navbar-burger'), {
                     isOpened: this.isOpened,
                     onClick: this.toggleActive,
+                    onKeydown: (event: KeyboardEvent) => {
+                        // the page would scroll
+                        if (event.key === ' ') event.preventDefault()
+                    },
                     onKeyup: (event: KeyboardEvent) => {
-                        if (event.keyCode !== 13) return
+                        if (event.keyCode !== 13 && event.key !== ' ') return
                         this.toggleActive()
                     },
                 })

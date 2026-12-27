@@ -5,7 +5,10 @@
         :class="{
             'is-active': active,
         }"
-        v-bind="$attrs">
+        :role="isButton ? 'button' : undefined"
+        :tabindex="isButton ? 0 : undefined"
+        v-bind="$attrs"
+        @keydown="onKeydown">
         <slot />
     </component>
 </template>
@@ -13,6 +16,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
+import { clickWithKey, hasClickListener, isAnchorWithoutHref } from '../../utils/keyboardClick'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const clickableWhiteList = ['div', 'span', 'input']
@@ -46,7 +50,16 @@ export default defineComponent({
         },
         active: Boolean,
     },
+    computed: {
+        /** Without a click listener or a link, an item is only text, and Tab must not stop there. */
+        isButton(): boolean {
+            return isAnchorWithoutHref(this.tag, this.$attrs) && hasClickListener(this.$attrs)
+        },
+    },
     methods: {
+        onKeydown(event: KeyboardEvent) {
+            if (this.isButton) clickWithKey(event, this.$attrs)
+        },
         /*
          * Keypress event that is bound to the document
          */

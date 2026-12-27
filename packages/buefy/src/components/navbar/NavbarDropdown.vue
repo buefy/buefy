@@ -15,10 +15,14 @@
                 'is-arrowless': arrowless,
                 'is-active': newActive && collapsible,
             }"
+            :role="isButton ? 'button' : undefined"
+            :aria-expanded="newActive ? 'true' : 'false'"
             v-bind="fallthroughAttrs"
             aria-haspopup="true"
             @click.prevent="toggleMenu"
-            @keyup.enter="toggleMenu"
+            @keydown.space.self="onSpaceDown"
+            @keyup.enter="onEnterUp"
+            @keyup.space.self="onSpaceUp"
             tabindex="0">
             <template v-if="label">
                 {{ label }}
@@ -42,6 +46,7 @@ import { defineComponent } from 'vue'
 
 import clickOutside from '../../directives/clickOutside'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { hasKeyListener, isAnchorWithoutHref } from '../../utils/keyboardClick'
 
 export default defineComponent({
     name: 'BNavbarDropdown',
@@ -80,6 +85,16 @@ export default defineComponent({
             _isNavbarDropdown: true, // Used internally by NavbarItem
         }
     },
+    computed: {
+        /** Links and native buttons have a role already. */
+        isButton(): boolean {
+            return (
+                isAnchorWithoutHref(this.tag, this.$attrs) ||
+                this.tag === 'div' ||
+                this.tag === 'span'
+            )
+        },
+    },
     watch: {
         active(value) {
             this.newActive = value
@@ -92,6 +107,28 @@ export default defineComponent({
     methods: {
         toggleMenu() {
             this.newActive = !this.newActive
+        },
+        /**
+         * With Enter, the browser clicks on a link and on a button, also on one in the label. The
+         * click toggles the menu already, so toggling it again would close it at once.
+         */
+        onEnterUp(event: KeyboardEvent) {
+            if ((event.target as Element).closest('a[href], button')) return
+            this.toggleMenu()
+        },
+        /**
+         * Whether Space is left to Buefy. The browser clicks on a button with it, and an app with
+         * a key listener may toggle the menu by itself.
+         */
+        handlesSpace(event: KeyboardEvent) {
+            return !(event.target as Element).matches('button') && !hasKeyListener(this.$attrs)
+        },
+        onSpaceDown(event: KeyboardEvent) {
+            // the page would scroll
+            if (this.handlesSpace(event)) event.preventDefault()
+        },
+        onSpaceUp(event: KeyboardEvent) {
+            if (this.handlesSpace(event)) this.toggleMenu()
         },
         showMenu() {
             this.newActive = true

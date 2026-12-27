@@ -41,6 +41,14 @@ const expectNoScroll = async () => {
     expect(window.scrollY).toBe(0)
 }
 
+/** Returns the problems that axe finds, with their elements. */
+const findViolations = async () => {
+    const { violations } = await axe.run(document.body, {
+        runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+    })
+    return violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])
+}
+
 /** Renders a link the way the one of vue-router does. */
 const RouterLink = markRaw(
     defineComponent({
@@ -168,9 +176,99 @@ describe('Menu', () => {
             </b-menu-list></b-menu></main>`,
             data(),
         )
-        const { violations } = await axe.run(document.body, {
-            runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
-        })
-        expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
+        expect(await findViolations()).toEqual([])
+    })
+})
+
+describe('Navbar', () => {
+    const navbar = `<b-navbar v-model="open">
+        <template #start>
+            <b-navbar-item @click="clicks.push('Action')">Action</b-navbar-item>
+            <b-navbar-item>Text</b-navbar-item>
+            <b-navbar-item href="#navbar-link">Link</b-navbar-item>
+            <b-navbar-dropdown label="More" @active-change="changes.push($event)">
+                <b-navbar-item @click="clicks.push('Log out')">Log out</b-navbar-item>
+            </b-navbar-dropdown>
+        </template>
+    </b-navbar>`
+    const data = () => ({
+        open: false,
+        clicks: [] as string[],
+        changes: [] as boolean[],
+        RouterLink,
+    })
+
+    it('can be reached with Tab, without items that do nothing', async () => {
+        mount(navbar, data())
+        expect(await tabStops()).toEqual(['Action', 'Link', 'More'])
+    })
+
+    it.each(['Enter', 'Space'])('clicks an item once with %s and does not scroll', async (key) => {
+        const { clicks } = mount(navbar, data())
+        makePageScroll()
+        focus('Action')
+        await press(key)
+        expect(clicks).toEqual(['Action'])
+        await expectNoScroll()
+    })
+
+    it.each(['Enter', 'Space'])('uses a dropdown with %s', async (key) => {
+        const { clicks, changes } = mount(navbar, data())
+        makePageScroll()
+        focus('More')
+        const more = document.activeElement!
+        expect(more.getAttribute('aria-expanded')).toBe('false')
+        await press(key)
+        expect(changes).toEqual([true])
+        expect(more.getAttribute('aria-expanded')).toBe('true')
+        await userEvent.tab()
+        expect(focusedText()).toBe('Log out')
+        await press(key)
+        expect(clicks).toEqual(['Log out'])
+        expect(changes).toEqual([true, false])
+        expect(more.getAttribute('aria-expanded')).toBe('false')
+        await expectNoScroll()
+    })
+
+    // the browser clicks on a button and, with Enter, on a link
+    it.each([
+        ['a button', 'tag="button"'],
+        ['a link', 'href="#x"'],
+        ['a router link', ':tag="RouterLink" to="#x"'],
+        ['a div', 'tag="div"'],
+    ])('toggles a dropdown once if it is %s', async (_name, attributes) => {
+        const { changes } = mount(
+            `<b-navbar><template #start>
+                <b-navbar-dropdown label="More" ${attributes} @active-change="changes.push($event)" />
+            </template></b-navbar>`,
+            data(),
+        )
+        makePageScroll()
+        const more = document.querySelector<HTMLElement>('.navbar-link')!
+        more.focus()
+        await press('Enter')
+        expect(changes).toEqual([true])
+        await press('Space')
+        expect(changes).toEqual([true, false])
+        await expectNoScroll()
+    })
+
+    it.each(['Enter', 'Space'])('toggles the burger with %s and does not scroll', async (key) => {
+        await page.viewport(400, 800)
+        onTestFinished(() => page.viewport(1200, 800))
+        const state = mount(navbar, data())
+        makePageScroll()
+        focus('menu')
+        await press(key)
+        expect(state.open).toBe(true)
+        expect(document.activeElement!.getAttribute('aria-expanded')).toBe('true')
+        await press(key)
+        expect(state.open).toBe(false)
+        await expectNoScroll()
+    })
+
+    it('has no accessibility problems', async () => {
+        mount(`<main>${navbar.replace('label="More"', 'label="More" active')}</main>`, data())
+        expect(await findViolations()).toEqual([])
     })
 })

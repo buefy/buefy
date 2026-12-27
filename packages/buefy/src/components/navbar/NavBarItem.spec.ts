@@ -97,4 +97,42 @@ describe('BNavbarItem', () => {
         expect(stubBNavBar.methods!.closeMenu).toHaveBeenCalledTimes(1)
         stubBNavBar.methods!.closeMenu.mockClear()
     })
+
+    describe('for the keyboard', () => {
+        const mountItem = (attrs = {}, tag = 'a') => {
+            const onClick = vi.fn()
+            const item = mount(BNavbarItem, { props: { tag }, attrs: { onClick, ...attrs } })
+            return { item, onClick }
+        }
+
+        it.each(['Enter', ' '])('clicks once with "%s"', async (key) => {
+            const { item, onClick } = mountItem()
+
+            expect(item.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
+            await item.trigger('keydown', { key })
+            expect(onClick).toHaveBeenCalledTimes(1)
+            expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+        })
+
+        it.each([
+            ['a link', { href: '#' }, 'a'],
+            ['another tag', {}, 'div'],
+            ['an item without a click listener', { onClick: undefined }, 'a'],
+        ])('leaves %s alone', async (_name, attrs, tag) => {
+            const { item, onClick } = mountItem(attrs, tag)
+
+            expect(item.attributes('role')).toBeUndefined()
+            expect(item.attributes('tabindex')).toBeUndefined()
+            await item.trigger('keydown', { key: 'Enter' })
+            expect(onClick).not.toHaveBeenCalled()
+        })
+
+        it('leaves the keys to an app that listens to them', async () => {
+            const { item, onClick } = mountItem({ onKeyup: vi.fn(), tabindex: '-1' })
+
+            expect(item.attributes('tabindex')).toBe('-1')
+            await item.trigger('keydown', { key: 'Enter' })
+            expect(onClick).not.toHaveBeenCalled()
+        })
+    })
 })

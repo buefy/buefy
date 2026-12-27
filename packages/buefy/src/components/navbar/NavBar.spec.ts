@@ -30,6 +30,14 @@ describe('BNavbar', () => {
         expect(wrapper.vm.isOpened).toBe(true)
     })
 
+    it('toggles the burger once with Space', async () => {
+        const burger = wrapper.find('.navbar-burger')
+        await burger.trigger('keydown', { key: ' ' })
+        await burger.trigger('keyup', { key: ' ' })
+        expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
+        expect(burger.attributes('aria-expanded')).toBe('true')
+    })
+
     it('should have the is-active class when we set the active prop manually', async () => {
         const navBar = mount(BNavbar)
         await navBar.setProps({ modelValue: true })

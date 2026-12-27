@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbarDropdown from '@components/navbar/NavbarDropdown.vue'
@@ -34,6 +34,60 @@ describe('BNavbarDropdown', () => {
 
         wrapper.vm.closeMenu()
         expect(wrapper.vm.newActive).toBeFalsy()
+    })
+
+    describe('for the keyboard', () => {
+        const mountLink = (options = {}) => {
+            const wrapper = mount(BNavbarDropdown, options)
+            return { wrapper, link: wrapper.find('.navbar-link') }
+        }
+
+        it.each(['Enter', ' '])('toggles with "%s" and says whether it is open', async (key) => {
+            const { wrapper, link } = mountLink()
+
+            expect(link.attributes('role')).toBe('button')
+            expect(link.attributes('aria-expanded')).toBe('false')
+            for (const [index, expanded] of ['true', 'false'].entries()) {
+                await link.trigger('keyup', { key })
+                expect(link.attributes('aria-expanded')).toBe(expanded)
+                expect(wrapper.emitted('active-change')).toHaveLength(index + 1)
+            }
+        })
+
+        it.each([
+            ['a link', { attrs: { href: '#' } }],
+            ['a button', { props: { tag: 'button' } }],
+        ])('leaves Enter to the browser for %s', async (_name, options) => {
+            const { wrapper, link } = mountLink(options)
+
+            expect(link.attributes('role')).toBeUndefined()
+            // the browser clicks before the key is up
+            await link.trigger('click')
+            await link.trigger('keyup', { key: 'Enter' })
+            expect(wrapper.emitted('active-change')).toEqual([[true]])
+        })
+
+        it('leaves Space to an app that listens to keys', async () => {
+            const { wrapper, link } = mountLink({ attrs: { onKeyup: vi.fn(), role: 'link' } })
+
+            expect(link.attributes('role')).toBe('link')
+            await link.trigger('keyup', { key: ' ' })
+            expect(wrapper.emitted('active-change')).toBeUndefined()
+        })
+
+        it('leaves Space to an input in the label', async () => {
+            const { wrapper } = mountLink({ slots: { label: '<input>' } })
+            const event = new KeyboardEvent('keydown', {
+                key: ' ',
+                bubbles: true,
+                cancelable: true,
+            })
+
+            wrapper.find('input').element.dispatchEvent(event)
+            await wrapper.find('input').trigger('keyup', { key: ' ' })
+            expect(event.defaultPrevented).toBe(false)
+            expect(wrapper.emitted('active-change')).toBeUndefined()
+        })
     })
 
     describe('without close-on-click', () => {

@@ -2,10 +2,15 @@
     <div>
         <div class="content">
             <p>
-                With the keyboard, <kbd>Enter</kbd> opens the burger menu and the dropdown links,
-                and <kbd>Escape</kbd> closes the mobile menu. The navigation is named "main
-                navigation" and the burger "menu"; to change these names, see
-                <router-link to="/documentation/languages">Languages</router-link>.
+                With the keyboard, <kbd>Tab</kbd> reaches the burger, the links and the dropdowns.
+                <kbd>Enter</kbd> or <kbd>Space</kbd> opens and closes the menu and a dropdown, and
+                <kbd>Escape</kbd> closes the mobile menu. An item without a link can be used the
+                same way if it has a <code>@click</code> listener, and screen readers announce it as
+                a button. For an item that only contains other controls, use <code>tag="div"</code>.
+            </p>
+            <p>
+                The navigation is named "main navigation" and the burger "menu"; to change these
+                names, see <router-link to="/documentation/languages">Languages</router-link>.
             </p>
             <p>
                 <code>v-model</code> opens and closes the mobile menu, <code>fixed-top</code> and

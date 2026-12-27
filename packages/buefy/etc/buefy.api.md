@@ -6322,8 +6322,14 @@ default: string;
 newActive: boolean;
 isHoverable: boolean;
 _isNavbarDropdown: boolean;
-}, {}, {
+}, {
+isButton(): boolean;
+}, {
 toggleMenu(): void;
+onEnterUp(event: KeyboardEvent): void;
+handlesSpace(event: KeyboardEvent): boolean;
+onSpaceDown(event: KeyboardEvent): void;
+onSpaceUp(event: KeyboardEvent): void;
 showMenu(): void;
 closeMenu(): void;
 checkHoverable(): void;
@@ -6393,7 +6399,10 @@ type: (StringConstructor | ObjectConstructor)[];
 default: string;
 };
 active: BooleanConstructor;
-}, unknown, unknown, {}, {
+}, unknown, unknown, {
+isButton(): boolean;
+}, {
+onKeydown(event: KeyboardEvent): void;
 keyPress(input: {
 key?: KeyboardEvent["key"];
 }): void;
