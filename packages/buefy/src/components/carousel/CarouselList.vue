@@ -289,7 +289,7 @@ export default defineComponent({
          * When v-model is changed set the new active item.
          */
         modelValue(value) {
-            this.switchTo(this.asIndicator ? value - (this.itemsToShow - 3) / 2 : value)
+            this.switchTo(this.asIndicator ? this.getIndicatorScroll(value) : value)
             if (this.activeItem !== value) {
                 this.activeItem = bound(value, 0, this.data.length - 1)
             }
@@ -338,6 +338,14 @@ export default defineComponent({
             if (hasScrolled) {
                 this.$emit('updated:scroll', newIndex)
             }
+        },
+        /**
+         * Puts the active slide left of the middle, but never partly out of view. That would happen
+         * with fewer than 3 slides, or when a breakpoint shows fewer than `itemsToShow`.
+         */
+        getIndicatorScroll(index: number) {
+            const scroll = index - (this.itemsToShow - 3) / 2
+            return Math.min(Math.max(scroll, index + 1 - this.settings.itemsToShow), index)
         },
         next() {
             this.switchTo(this.scrollIndex + this.settings.itemsToList)

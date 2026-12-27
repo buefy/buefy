@@ -106,6 +106,32 @@ it('chooses a slide of a list, and keeps the focused slide in view', async () =>
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })
 
+it.each([
+    // the slot of the active slide, counted from the left
+    [1, '', 0],
+    [2, '', 0],
+    [2.5, '', 0],
+    [6, ':breakpoints="{ 0: { itemsToShow: 2 } }"', 1],
+    // these were never cut, and stay where they are
+    [3, '', 0],
+    [4, '', 0.5],
+    [5, '', 1],
+    [6, '', 1.5],
+])('shows the whole active slide of %d, %s', async (itemsToShow, attributes, slot) => {
+    const state = mount(
+        `<main style="width: 600px"><b-carousel-list v-model="active" :data="items" as-indicator
+            :items-to-show="${itemsToShow}" ${attributes} :arrow="false" /></main>`,
+        { active: 0, items: Array.from({ length: 12 }, () => ({ image: '/a.png' })) },
+    )
+    const getSlot = () => {
+        const list = document.querySelector('.carousel-list')!.getBoundingClientRect()
+        const slide = document.querySelector('.carousel-slide.is-active')!.getBoundingClientRect()
+        return (slide.left - list.left) / slide.width
+    }
+    state.active = 5
+    await expect.poll(getSlot).toBeCloseTo(slot, 1)
+})
+
 describe('a list in a carousel, which clicks once more after each press', () => {
     const image = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>`
     const settle = () => new Promise((resolve) => setTimeout(resolve, 100))

@@ -1133,6 +1133,7 @@ itemWidth(): number;
 getImageAttrs(item?: object | null): Record<string, unknown>;
 resized(): void;
 switchTo(newIndex: number): void;
+getIndicatorScroll(index: number): number;
 next(): void;
 prev(): void;
 checkAsIndicator(value: number, event: MouseEvent | TouchEvent): void;
