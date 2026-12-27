@@ -44,7 +44,7 @@ export default [
             {
                 name: '<code>v-model:checked-keys</code>',
                 description:
-                    'Array of checked node keys (checkbox mode). Parents auto-derive tri-state from children.',
+                    'Array of checked node keys (checkbox mode). Parents auto-derive tri-state from children. Children that <code>lazy</code> loads below a checked node are checked too, and their keys are added.',
                 type: 'Any[]',
                 values: '—',
                 default: '<code>[]</code>',

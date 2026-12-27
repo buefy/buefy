@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach, onTestFinished } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -443,6 +443,127 @@ describe('BTree lazy loading', () => {
         expect(wrapper.emitted('load-error')).toBeTruthy()
         // Other nodes still rendered
         expect(wrapper.find('[role="treeitem"]').exists()).toBe(true)
+    })
+})
+
+describe('BTree lazy loading with checkboxes', () => {
+    const lazyNodes: Record<string, TreeNodeData[]> = {
+        root: [
+            { id: 'folder', label: 'Folder' },
+            { id: 'file', label: 'File', isLeaf: true },
+            { id: 'locked', label: 'Locked', isLeaf: true, disabled: true },
+        ],
+        folder: [
+            { id: 'inner', label: 'Inner', isLeaf: true },
+            { id: 'other', label: 'Other', isLeaf: true },
+        ],
+    }
+    const mountTree = (props: object = {}) => {
+        const wrapper = mount(BTree, {
+            // the browser checks only checkboxes that are on the page
+            attachTo: document.body,
+            props: {
+                data: [{ id: 'root', label: 'Root' }],
+                lazy: true,
+                load: async (node: TreeNodeData) => lazyNodes[node.id as string],
+                selectionMode: 'checkbox',
+                ...props,
+            },
+        })
+        onTestFinished(() => wrapper.unmount())
+        return wrapper
+    }
+    type Tree = ReturnType<typeof mountTree>
+    const toggle = async (wrapper: Tree, key: string) => {
+        await wrapper.find(`[data-node-key="${key}"] .b-tree-node-toggle`).trigger('click')
+        await flushPromises()
+    }
+    const check = (wrapper: Tree, key: string) =>
+        wrapper.find(`[data-node-key="${key}"] input`).trigger('click')
+    const state = (wrapper: Tree, key: string) =>
+        wrapper.find(`[data-node-key="${key}"]`).attributes('aria-checked')
+    const lastKeys = (wrapper: Tree) =>
+        wrapper.emitted<unknown[][]>('update:checkedKeys')?.slice(-1)[0]
+
+    it('checks and unchecks the loaded children with their parent', async () => {
+        const wrapper = mountTree()
+        await toggle(wrapper, 'root')
+        await toggle(wrapper, 'folder')
+        expect(wrapper.emitted('update:checkedKeys')).toBeUndefined()
+
+        await check(wrapper, 'root')
+        // like without `lazy`, also the disabled one
+        expect(lastKeys(wrapper)).toEqual([['root', 'folder', 'inner', 'other', 'file', 'locked']])
+        expect(state(wrapper, 'inner')).toBe('true')
+
+        await check(wrapper, 'root')
+        expect(lastKeys(wrapper)).toEqual([[]])
+        expect(state(wrapper, 'inner')).toBe('false')
+    })
+
+    it('derives the state of a parent from its loaded children', async () => {
+        const wrapper = mountTree()
+        await toggle(wrapper, 'root')
+        await toggle(wrapper, 'folder')
+
+        await check(wrapper, 'inner')
+        expect(state(wrapper, 'folder')).toBe('mixed')
+        expect(state(wrapper, 'root')).toBe('mixed')
+
+        await check(wrapper, 'other')
+        expect(state(wrapper, 'folder')).toBe('true')
+        expect(state(wrapper, 'root')).toBe('mixed')
+
+        // a half-checked parent becomes checked
+        await check(wrapper, 'root')
+        expect(state(wrapper, 'root')).toBe('true')
+        expect(wrapper.emitted('check')?.slice(-1)[0].slice(1)).toEqual([true, true])
+    })
+
+    it('checks children that load while their parent is checked', async () => {
+        const wrapper = mountTree()
+        await check(wrapper, 'root')
+        expect(lastKeys(wrapper)).toEqual([['root']])
+
+        await toggle(wrapper, 'root')
+        expect(lastKeys(wrapper)).toEqual([['root', 'folder', 'file', 'locked']])
+        expect(state(wrapper, 'root')).toBe('true')
+        expect(state(wrapper, 'file')).toBe('true')
+
+        await toggle(wrapper, 'folder')
+        expect(state(wrapper, 'inner')).toBe('true')
+        // only the user checks a checkbox
+        expect(wrapper.emitted('check')).toHaveLength(1)
+    })
+
+    it('uses the state that the parent has when the children arrive', async () => {
+        let resolve: (children: TreeNodeData[]) => void = () => {}
+        const load = () => new Promise<TreeNodeData[]>((done) => (resolve = done))
+        const wrapper = mountTree({ load })
+        await check(wrapper, 'root')
+        await toggle(wrapper, 'root')
+        await check(wrapper, 'root')
+        resolve(lazyNodes.root)
+        await flushPromises()
+        expect(lastKeys(wrapper)).toEqual([[]])
+        expect(state(wrapper, 'file')).toBe('false')
+    })
+
+    it('keeps a stored choice between the children of a checked key', async () => {
+        // the key of a parent stays when one of its children is unchecked
+        const wrapper = mountTree({ checkedKeys: ['root', 'file'] })
+        await toggle(wrapper, 'root')
+        expect(wrapper.emitted('update:checkedKeys')).toBeUndefined()
+        expect(state(wrapper, 'root')).toBe('mixed')
+        expect(state(wrapper, 'file')).toBe('true')
+        expect(state(wrapper, 'folder')).toBe('false')
+    })
+
+    it('stays checked when no children arrive', async () => {
+        const wrapper = mountTree({ load: async () => [], checkedKeys: ['root'] })
+        await toggle(wrapper, 'root')
+        expect(wrapper.emitted('update:checkedKeys')).toBeUndefined()
+        expect(state(wrapper, 'root')).toBe('true')
     })
 })
 

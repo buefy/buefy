@@ -224,10 +224,20 @@ export default defineComponent({
 
         async loadNode(key: unknown, nodeData: TreeNodeData): Promise<void> {
             if (!this.load) return
+            const fields = this.resolvedFields
             this.loadingKeys = [...this.loadingKeys, key]
             this.$emit('load-start', nodeData, key)
             try {
                 const children = await this.load(nodeData)
+                // before the children are known, because they decide the state of their parent
+                const isChecked =
+                    this.selectionMode === 'checkbox' &&
+                    computeCheckState(
+                        nodeData,
+                        this.internalCheckedKeys,
+                        fields,
+                        this.lazyChildrenCache,
+                    ) === 'checked'
                 this.lazyChildrenCache = Object.assign(
                     Object.create(null),
                     this.lazyChildrenCache,
@@ -235,6 +245,15 @@ export default defineComponent({
                 )
                 this.loadingKeys = this.loadingKeys.filter((k) => k !== key)
                 this.loadErrorKeys = this.loadErrorKeys.filter((k) => k !== key)
+                if (!isChecked) return
+                const newKeys = getDescendantKeys(nodeData, fields, this.lazyChildrenCache)
+                // The key of a parent stays when one of its children is unchecked. If the app
+                // stored such keys, some children are already in them: keep that choice.
+                if (!newKeys.length || newKeys.some((k) => this.internalCheckedKeys.includes(k))) {
+                    return
+                }
+                this.internalCheckedKeys = addToChecked(this.internalCheckedKeys, newKeys)
+                this.$emit('update:checkedKeys', [...this.internalCheckedKeys])
             } catch (err) {
                 this.loadingKeys = this.loadingKeys.filter((k) => k !== key)
                 this.loadErrorKeys = [...this.loadErrorKeys, key]
@@ -244,8 +263,13 @@ export default defineComponent({
 
         toggleCheck(key: unknown, nodeData: TreeNodeData): void {
             const fields = this.resolvedFields
-            const descendantKeys = getDescendantKeys(nodeData, fields)
-            const currentState = computeCheckState(nodeData, this.internalCheckedKeys, fields)
+            const descendantKeys = getDescendantKeys(nodeData, fields, this.lazyChildrenCache)
+            const currentState = computeCheckState(
+                nodeData,
+                this.internalCheckedKeys,
+                fields,
+                this.lazyChildrenCache,
+            )
             let newKeys: unknown[]
             if (currentState === 'checked') {
                 newKeys = removeFromChecked(this.internalCheckedKeys, [key, ...descendantKeys])

@@ -187,7 +187,12 @@ export default defineComponent({
 
         checkState() {
             if (this.tree.selectionMode !== 'checkbox') return 'unchecked' as const
-            return computeCheckState(this.data, this.tree.internalCheckedKeys, this.fields)
+            return computeCheckState(
+                this.data,
+                this.tree.internalCheckedKeys,
+                this.fields,
+                this.tree.lazyChildrenCache,
+            )
         },
 
         isLoading(): boolean {

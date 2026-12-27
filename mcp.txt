@@ -2362,7 +2362,7 @@ An extensible hierarchical tree component with lazy loading, checkbox tri-state,
 | selection-mode | String | `none`, `single`, `multiple`, `checkbox` | `none` | How nodes can be selected |
 | v-model:selected | Any \| Any[] | — | `null` | Selected node key(s). Single value for `single` mode, array for `multiple` |
 | v-model:expanded-keys | Any[] | — | `[]` | Array of keys whose nodes are expanded |
-| v-model:checked-keys | Any[] | — | `[]` | Array of checked node keys (checkbox mode). Parents auto-derive tri-state from children. |
+| v-model:checked-keys | Any[] | — | `[]` | Array of checked node keys (checkbox mode). Parents auto-derive tri-state from children. Children that `lazy` loads below a checked node are checked too, and their keys are added. |
 | default-expand-all | Boolean | — | `false` | Expand all nodes on initial render |
 | expand-on-click-node | Boolean | — | `true` | Clicking a node row also toggles its expansion. Set to `false` to require clicking the caret only. |
 | lazy | Boolean | — | `false` | Enable lazy (async) child loading via the `load` prop |
