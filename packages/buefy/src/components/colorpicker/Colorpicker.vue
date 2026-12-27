@@ -123,7 +123,7 @@ import { defineComponent } from 'vue'
 import type { DefineComponent, PropType } from 'vue'
 
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import FormElementMixin from '../../utils/FormElementMixin'
+import FormElementMixin, { localeProp } from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
@@ -221,6 +221,10 @@ export default defineComponent({
         }
     },
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
         modelValue: {
             type: [String, Object] as PropType<string | Rgb>,
             validator(value: string | Rgb) {
@@ -277,6 +281,7 @@ export default defineComponent({
             default: () => currentConfig().defaultTrapFocus,
         },
         openOnFocus: Boolean,
+        /** @deprecated Has no effect. The colorpicker stays open while a color is picked. */
         closeOnClick: Boolean,
         appendToBody: Boolean,
     },

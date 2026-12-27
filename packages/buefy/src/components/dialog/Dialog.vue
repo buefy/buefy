@@ -89,7 +89,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import type { PropType } from 'vue'
+import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import BIcon from '../icon/Icon.vue'
@@ -117,6 +117,58 @@ const Dialog = defineComponent({
     },
     extends: Modal,
     props: {
+        /** @deprecated Has no effect on a dialog. Use BModal to show a component. */
+        component: [Object, Function, String],
+        /** @deprecated Has no effect on a dialog. Use `message` or the default slot. */
+        content: {
+            type: [String, Object, Array] as PropType<string | VNode | (string | VNode)[]>,
+        },
+        /** @deprecated Has no effect on a dialog. Use BModal to show a component. */
+        props: Object,
+        /** @deprecated Has no effect on a dialog. Use BModal to show a component. */
+        events: {
+            type: Object,
+            default() {
+                return {}
+            },
+        },
+        /**
+         * @deprecated Has no effect on a dialog. Put a class in `custom-content-class`, and set the
+         * width in CSS: `.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }`
+         */
+        width: {
+            type: [String, Number],
+            default: 960,
+        },
+        /** @deprecated Has no effect. A dialog is always a modal card. */
+        hasModalCard: Boolean,
+        /** @deprecated Has no effect on a dialog. Use BModal for a full screen. */
+        fullScreen: Boolean,
+        /**
+         * @deprecated Has no effect on a dialog. It always focuses its field or a button, which
+         * `focus-on` chooses.
+         */
+        autoFocus: {
+            type: Boolean,
+            default: () => {
+                return currentConfig().defaultAutoFocus
+            },
+        },
+        /** @deprecated Has no effect. A dialog has no close button. */
+        closeButtonAriaLabel: {
+            type: String,
+            default: 'close',
+        },
+        /** @deprecated Has no effect. A dialog always removes its content when it closes. */
+        destroyOnHide: {
+            type: Boolean,
+            default: true,
+        },
+        /** @deprecated Has no effect on a dialog. */
+        renderOnMounted: {
+            type: Boolean,
+            default: false,
+        },
         customClass: {
             type: String,
             default: '',

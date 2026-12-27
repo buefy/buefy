@@ -173,6 +173,8 @@ export default defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     inheritAttrs: false,
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
         modelValue: {
             type: [Date, null] as PropType<Date | null>,
         },

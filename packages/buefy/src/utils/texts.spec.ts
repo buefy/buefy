@@ -322,7 +322,10 @@ describe('texts', () => {
 })
 
 /** What the tests below find, but isn't a text: the line from the message, such as `BTag.size: A b`. */
-const allowed: string[] = []
+const allowed: string[] = [
+    // deprecated: a dialog has no close button, so nobody sees it
+    'BDialog.closeButtonAriaLabel: close',
+]
 
 /**
  * These fail when Buefy gets a text that an app can't translate.

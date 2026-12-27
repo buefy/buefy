@@ -91,7 +91,7 @@ import BField from '../field/Field.vue'
 import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BFieldInstance = InstanceType<typeof BField>
 type BInputInstance = InstanceType<typeof BInput>
@@ -127,6 +127,10 @@ export default defineComponent({
         },
     },
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
         modelValue: [Number, null] as PropType<number | null>,
         min: {
             type: [Number, String],

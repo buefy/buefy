@@ -167,7 +167,7 @@ import {
 import { isEscapeTarget, losesFocus, trackOverlay } from '../../utils/openOverlays'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import BInput from '../input/Input.vue'
 
 type BInputComponent = InstanceType<typeof BInput>
@@ -327,6 +327,8 @@ export default defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement | HTMLTextAreaElement>()],
     props: {
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
         modelValue: [Number, String, null] as PropType<number | string | null>,
         data: {
             type: Array,

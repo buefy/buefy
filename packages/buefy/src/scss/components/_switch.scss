@@ -12,6 +12,7 @@ $switch-width: calc(#{cv.getVar("switch-width-number")} * 1em) !default;
 $switch-padding: 0.2em !default;
 $switch-background-color: cv.getVar("grey") !default;
 $switch-colors: shared.$form-colors !default;
+// Deprecated: Has no effect, and neither does --bulma-switch-shadow.
 $switch-shadow: cv.getVar("input-shadow") !default;
 
 $input-h: #{cv.getVar("scheme-h")} !default;

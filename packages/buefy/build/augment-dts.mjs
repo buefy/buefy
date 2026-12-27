@@ -1,4 +1,5 @@
 import * as fs from 'node:fs'
+import { markDeprecated } from './mark-deprecated.mjs'
 
 const dtsPaths = [
     './dist/buefy.d.ts',
@@ -20,7 +21,7 @@ const result = dtsPaths
         return transform(fs.readFileSync(path, 'utf-8'))
     })
     .join('\n')
-fs.writeFileSync('./dist/buefy.d.ts', result)
+fs.writeFileSync('./dist/buefy.d.ts', markDeprecated(result))
 
 // `etc/buefy.api.md` lacks the type of `$buefy` for the same reason. A copy next
 // to it shows changes to that type too.

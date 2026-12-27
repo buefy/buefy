@@ -17,6 +17,7 @@ $steps-maker-default-color: cv.getVar("grey-light") !default;
 $steps-marker-default-border: 0.2em solid #fff !default;
 $steps-default-color: cv.getVar("grey-lighter") !default;
 $step-previous-background-color: cv.getVar("primary") !default;
+// Deprecated: Has no effect. For steps without a type, set --bulma-step-previous-color instead.
 $step-previous-color: cv.getVar("primary-invert") !default;
 $steps-active-color: cv.getVar("primary") !default;
 $steps-divider-height: 0.2em !default;

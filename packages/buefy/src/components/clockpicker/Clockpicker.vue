@@ -229,6 +229,18 @@ export default defineComponent({
     },
     mixins: [TimepickerMixin],
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. Use the `tz-offset` of BDatetimepicker. */
+        tzOffset: {
+            type: Number,
+            default: 0,
+        },
+        /** @deprecated Has no effect on this component. */
+        focusable: {
+            type: Boolean,
+            default: true,
+        },
         pickerSize: {
             type: Number,
             default: 290,

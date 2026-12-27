@@ -18,6 +18,22 @@ export type ConstraintValidationElement =
     | HTMLSelectElement
     | HTMLTextAreaElement
 
+// Exported so that a component where one of them does nothing can declare it again, to mark it
+// as deprecated (#4661). Vue then uses the declaration of the component.
+export const localeProp = {
+    type: [String, Array<string>],
+    default: () => {
+        return currentConfig().defaultLocale
+    },
+}
+
+export const statusIconProp = {
+    type: Boolean,
+    default: () => {
+        return currentConfig().defaultStatusIcon
+    },
+}
+
 // Builds the mixin definition; only ever instantiated once (see `FormElementMixin`
 // below) so that all host components share the same underlying methods object.
 // `useFormElementMixin()` re-exposes that singleton under a narrower type instead
@@ -42,18 +58,8 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
                 default: () => currentConfig().defaultUseHtml5Validation,
             },
             validationMessage: String,
-            locale: {
-                type: [String, Array<string>],
-                default: () => {
-                    return currentConfig().defaultLocale
-                },
-            },
-            statusIcon: {
-                type: Boolean,
-                default: () => {
-                    return currentConfig().defaultStatusIcon
-                },
-            },
+            locale: localeProp,
+            statusIcon: statusIconProp,
         },
         emits: {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars

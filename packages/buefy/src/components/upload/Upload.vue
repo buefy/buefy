@@ -44,7 +44,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { File } from '../../utils/ssr'
 
 const matchesMimeType = (type: string, accepted: string) => {
@@ -65,6 +65,18 @@ const Upload = defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
     props: {
+        /** @deprecated Has no effect on this component. Set the size and icons on what is in the slot. */
+        size: String,
+        /** @deprecated Has no effect on this component. Set the size and icons on what is in the slot. */
+        icon: String,
+        /** @deprecated Has no effect on this component. Set the size and icons on what is in the slot. */
+        iconPack: String,
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
+        /** @deprecated Has no effect on this component. */
+        statusIcon: statusIconProp,
         modelValue: {
             type: [Object, Function, File, Array] as PropType<File | Array<File> | null>,
         },

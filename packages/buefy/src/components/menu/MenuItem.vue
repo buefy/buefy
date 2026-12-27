@@ -53,7 +53,6 @@ export default defineComponent({
             default: null,
         },
     },
-    // deprecated, to replace with default 'value' in the next breaking change
     props: {
         label: String,
         modelValue: Boolean,

@@ -39,7 +39,7 @@ import { defineComponent } from 'vue'
 import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 
@@ -56,6 +56,12 @@ export default defineComponent({
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLSelectElement>()],
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
+        /** @deprecated Has no effect on this component. */
+        statusIcon: statusIconProp,
         modelValue: {
             type: [
                 String,

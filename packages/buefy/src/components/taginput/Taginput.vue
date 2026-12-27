@@ -100,7 +100,7 @@ import BTag from '../tag/Tag.vue'
 import BAutocomplete from '../autocomplete/Autocomplete.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BAutocompleteInstance = InstanceType<typeof BAutocomplete>
 
@@ -124,6 +124,8 @@ export default defineComponent({
     },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement | HTMLTextAreaElement>()],
     props: {
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
         modelValue: {
             type: Array as PropType<T[]>,
             default: () => [],

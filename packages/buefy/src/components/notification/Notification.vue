@@ -60,6 +60,8 @@ const Notification = defineComponent({
     },
     mixins: [MessageMixin],
     props: {
+        /** @deprecated Has no effect on this component. Use the default slot or `message`. */
+        title: String,
         position: String,
         ariaCloseLabel: String,
         animation: {

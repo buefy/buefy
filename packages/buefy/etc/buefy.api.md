@@ -25,6 +25,23 @@ import { VNodeProps } from 'vue';
 
 // @public (undocumented)
 const __VLS_Autocomplete: DefineComponent<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: PropType<number | string | null>;
 data: {
 type: ArrayConstructor;
@@ -487,6 +504,23 @@ select: (selected: any, event?: Event) => true;
 typing: (value: number | string | null | undefined) => true;
 'update:modelValue': (value: number | string) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: PropType<number | string | null>;
 data: {
 type: ArrayConstructor;
@@ -549,6 +583,7 @@ onTyping?: ((value: string | number | null | undefined) => any) | undefined;
 data: unknown[];
 field: string;
 type: string;
+locale: string | string[];
 iconRightClickable: boolean;
 checkInfiniteScroll: boolean;
 keepFirst: boolean;
@@ -1404,6 +1439,15 @@ expanded: boolean;
 
 // @public (undocumented)
 const __VLS_Clockpicker: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+tzOffset: {
+type: NumberConstructor;
+default: number;
+};
+focusable: {
+type: BooleanConstructor;
+default: boolean;
+};
 pickerSize: {
 type: NumberConstructor;
 default: number;
@@ -2107,6 +2151,15 @@ enableSeconds: boolean;
 tzOffset: number;
 resetOnMeridianChange: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+tzOffset: {
+type: NumberConstructor;
+default: number;
+};
+focusable: {
+type: BooleanConstructor;
+default: boolean;
+};
 pickerSize: {
 type: NumberConstructor;
 default: number;
@@ -2129,7 +2182,9 @@ default: () => string;
 };
 }>>, {
 type: string;
+focusable: boolean;
 incrementMinutes: number;
+tzOffset: number;
 pickerSize: number;
 hoursLabel: string;
 minutesLabel: string;
@@ -2193,6 +2248,24 @@ ariaId: string;
 
 // @public (undocumented)
 const __VLS_Colorpicker: DefineComponent<{
+    maxlength: (NumberConstructor | StringConstructor)[];
+    locale: {
+        type: (StringConstructor | {
+            (arrayLength: number): string[];
+            (...items: string[]): string[];
+            new (arrayLength: number): string[];
+            new (...items: string[]): string[];
+            isArray(arg: any): arg is any[];
+            readonly prototype: any[];
+            from<T>(arrayLike: ArrayLike<T>): T[];
+            from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+            from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+            from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+            of<T>(...items: T[]): T[];
+            readonly [Symbol.species]: ArrayConstructor;
+        })[];
+        default: () => string | string[] | null | undefined;
+    };
     modelValue: {
         type: PropType<string | Rgb>;
         validator(value: string | Rgb): boolean;
@@ -2627,6 +2700,24 @@ default: () => boolean;
     'active-change': (_active: boolean) => true;
     'update:modelValue': (_value: Color) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: {
 type: PropType<string | Rgb>;
 validator(value: string | Rgb): boolean;
@@ -2683,6 +2774,7 @@ appendToBody: BooleanConstructor;
     trapFocus: boolean;
     disabled: boolean;
     expanded: boolean;
+    locale: string | string[];
     inline: boolean;
     appendToBody: boolean;
     openOnFocus: boolean;
@@ -2698,6 +2790,7 @@ appendToBody: BooleanConstructor;
 
 // @public (undocumented)
 const __VLS_Datepicker: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
 modelValue: {
 type: PropType<Date | Date[] | null>;
 };
@@ -3376,6 +3469,7 @@ statusIcon: boolean;
 'update:modelValue': (_value: Date | Date[] | null | undefined) => true;
 'week-number-click': (_week: number, _year: number) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
 modelValue: {
 type: PropType<Date | Date[] | null>;
 };
@@ -3564,6 +3658,7 @@ yearsRange: number[];
 
 // @public (undocumented)
 const __VLS_Datetimepicker: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
 modelValue: {
 type: PropType<Date | null>;
 };
@@ -3979,6 +4074,7 @@ statusIcon: boolean;
 'icon-right-click': () => true;
 'update:modelValue': (_value: Date | null | undefined) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
 modelValue: {
 type: PropType<Date | null>;
 };
@@ -4061,6 +4157,37 @@ datetimeCreator: DatetimeCreator;
 
 // @public (undocumented)
 const __VLS_Dialog: DefineComponent<    {
+component: (StringConstructor | ObjectConstructor | FunctionConstructor)[];
+content: {
+type: PropType<string | VNode | (string | VNode)[]>;
+};
+props: ObjectConstructor;
+events: {
+type: ObjectConstructor;
+default(): {};
+};
+width: {
+type: (NumberConstructor | StringConstructor)[];
+default: number;
+};
+hasModalCard: BooleanConstructor;
+fullScreen: BooleanConstructor;
+autoFocus: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+closeButtonAriaLabel: {
+type: StringConstructor;
+default: string;
+};
+destroyOnHide: {
+type: BooleanConstructor;
+default: boolean;
+};
+renderOnMounted: {
+type: BooleanConstructor;
+default: boolean;
+};
 customClass: {
 type: StringConstructor;
 default: string;
@@ -4323,6 +4450,37 @@ close: () => true;
 'after-enter': () => true;
 'after-leave': () => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+component: (StringConstructor | ObjectConstructor | FunctionConstructor)[];
+content: {
+type: PropType<string | VNode | (string | VNode)[]>;
+};
+props: ObjectConstructor;
+events: {
+type: ObjectConstructor;
+default(): {};
+};
+width: {
+type: (NumberConstructor | StringConstructor)[];
+default: number;
+};
+hasModalCard: BooleanConstructor;
+fullScreen: BooleanConstructor;
+autoFocus: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+closeButtonAriaLabel: {
+type: StringConstructor;
+default: string;
+};
+destroyOnHide: {
+type: BooleanConstructor;
+default: boolean;
+};
+renderOnMounted: {
+type: BooleanConstructor;
+default: boolean;
+};
 customClass: {
 type: StringConstructor;
 default: string;
@@ -4380,7 +4538,15 @@ onConfirm?: ((value: string, dialog: any) => any) | undefined;
 type: string;
 customClass: string;
 container: string;
+events: Record<string, any>;
+width: string | number;
+hasModalCard: boolean;
+fullScreen: boolean;
+autoFocus: boolean;
 customContentClass: string;
+closeButtonAriaLabel: string;
+destroyOnHide: boolean;
+renderOnMounted: boolean;
 hasIcon: boolean;
 confirmText: string;
 cancelText: string;
@@ -4977,6 +5143,23 @@ captionFirst: boolean;
 
 // @public (undocumented)
 const __VLS_Input: DefineComponent<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: {
 type: PropType<string | number | undefined | null>;
 };
@@ -5401,6 +5584,23 @@ statusIcon: boolean;
 'icon-right-click': (event: MouseEvent) => true;
 'update:modelValue': (value: string | number | undefined) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: {
 type: PropType<string | number | undefined | null>;
 };
@@ -5439,6 +5639,7 @@ autocomplete: StringConstructor;
 }, {
 type: string;
 customClass: string;
+locale: string | string[];
 lazy: boolean;
 passwordReveal: boolean;
 iconClickable: boolean;
@@ -6204,6 +6405,7 @@ active: boolean;
 
 // @public (undocumented)
 const __VLS_Notification: DefineComponent<    {
+title: StringConstructor;
 position: StringConstructor;
 ariaCloseLabel: StringConstructor;
 animation: {
@@ -6299,6 +6501,7 @@ closable: boolean;
 autoClose: boolean;
 progressBar: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+title: StringConstructor;
 position: StringConstructor;
 ariaCloseLabel: StringConstructor;
 animation: {
@@ -6311,6 +6514,24 @@ animation: string;
 
 // @public (undocumented)
 const __VLS_Numberinput: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: PropType<number | null>;
 min: {
 type: (NumberConstructor | StringConstructor)[];
@@ -6743,6 +6964,24 @@ blur: (_event: Event) => true;
 focus: (_event: Event) => true;
 'update:modelValue': (_value: number | null | undefined) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: PropType<number | null>;
 min: {
 type: (NumberConstructor | StringConstructor)[];
@@ -6789,6 +7028,7 @@ onBlur?: ((_event: Event) => any) | undefined;
 }, {
 type: string;
 disabled: boolean;
+locale: string | string[];
 controls: boolean;
 editable: boolean;
 controlsAlignment: "center" | "left" | "right";
@@ -7850,6 +8090,28 @@ showText: boolean;
 
 // @public (undocumented)
 const __VLS_Select: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 modelValue: {
 type: PropType<ModelValue>;
 default: null;
@@ -8221,6 +8483,28 @@ blur: (_event: FocusEvent) => true;
 focus: (_event: FocusEvent) => true;
 'update:modelValue': (_value: ModelValue) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 modelValue: {
 type: PropType<ModelValue>;
 default: null;
@@ -8235,6 +8519,8 @@ onBlur?: ((_event: FocusEvent) => any) | undefined;
 }, {
 modelValue: any;
 multiple: boolean;
+locale: string | string[];
+statusIcon: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -10352,6 +10638,23 @@ tabstop: boolean;
 
 // @public (undocumented)
 const __VLS_Taginput: DefineComponent<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: {
 type: PropType<T[]>;
 default: () => never[];
@@ -10806,6 +11109,23 @@ remove: (tag: T) => true;
 typing: (value: number | string | undefined) => true;
 'update:modelValue': (tags: T[]) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
 modelValue: {
 type: PropType<T[]>;
 default: () => never[];
@@ -10888,6 +11208,7 @@ autocomplete: boolean;
 field: string;
 modelValue: any[];
 disabled: boolean;
+locale: string | string[];
 closable: boolean;
 ellipsis: boolean;
 hasCounter: boolean;
@@ -11016,7 +11337,13 @@ storageKey: string;
 }, {}>;
 
 // @public (undocumented)
-const __VLS_Timepicker: DefineComponent<    {}, {}, {
+const __VLS_Timepicker: DefineComponent<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+tzOffset: {
+type: NumberConstructor;
+default: number;
+};
+}, unknown, {
 _isTimepicker: boolean;
 }, {
 buefyTexts(): BuefyTexts["timepicker"];
@@ -11671,7 +11998,15 @@ timeCreator: TimeCreator;
 enableSeconds: boolean;
 tzOffset: number;
 resetOnMeridianChange: boolean;
-}, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>;
+}, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+maxlength: (NumberConstructor | StringConstructor)[];
+tzOffset: {
+type: NumberConstructor;
+default: number;
+};
+}>>, {
+tzOffset: number;
+}, {}>;
 
 // @public (undocumented)
 const __VLS_Toast: DefineComponent<    {}, {}, {
@@ -12115,6 +12450,31 @@ expandOnClickNode: boolean;
 
 // @public (undocumented)
 const __VLS_Upload: DefineComponent<    {
+size: StringConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 modelValue: {
 type: PropType<File | Array<File> | null>;
 };
@@ -12494,6 +12854,31 @@ statusIcon: boolean;
 invalid: () => true;
 'update:modelValue': (newValue: File | Array<File> | null) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: StringConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 modelValue: {
 type: PropType<File | Array<File> | null>;
 };
@@ -12526,6 +12911,8 @@ disabled: boolean;
 rounded: boolean;
 expanded: boolean;
 multiple: boolean;
+locale: string | string[];
+statusIcon: boolean;
 dragDrop: boolean;
 native: boolean;
 }, {}>;
@@ -13546,6 +13933,37 @@ export const Dialog: {
 
 // @public (undocumented)
 const Dialog_2: DefineComponent<    {
+component: (StringConstructor | ObjectConstructor | FunctionConstructor)[];
+content: {
+type: PropType<string | VNode | (string | VNode)[]>;
+};
+props: ObjectConstructor;
+events: {
+type: ObjectConstructor;
+default(): {};
+};
+width: {
+type: (NumberConstructor | StringConstructor)[];
+default: number;
+};
+hasModalCard: BooleanConstructor;
+fullScreen: BooleanConstructor;
+autoFocus: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+closeButtonAriaLabel: {
+type: StringConstructor;
+default: string;
+};
+destroyOnHide: {
+type: BooleanConstructor;
+default: boolean;
+};
+renderOnMounted: {
+type: BooleanConstructor;
+default: boolean;
+};
 customClass: {
 type: StringConstructor;
 default: string;
@@ -13808,6 +14226,37 @@ close: () => true;
 'after-enter': () => true;
 'after-leave': () => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
+component: (StringConstructor | ObjectConstructor | FunctionConstructor)[];
+content: {
+type: PropType<string | VNode | (string | VNode)[]>;
+};
+props: ObjectConstructor;
+events: {
+type: ObjectConstructor;
+default(): {};
+};
+width: {
+type: (NumberConstructor | StringConstructor)[];
+default: number;
+};
+hasModalCard: BooleanConstructor;
+fullScreen: BooleanConstructor;
+autoFocus: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+closeButtonAriaLabel: {
+type: StringConstructor;
+default: string;
+};
+destroyOnHide: {
+type: BooleanConstructor;
+default: boolean;
+};
+renderOnMounted: {
+type: BooleanConstructor;
+default: boolean;
+};
 customClass: {
 type: StringConstructor;
 default: string;
@@ -13865,7 +14314,15 @@ onConfirm?: ((value: string, dialog: any) => any) | undefined;
 type: string;
 customClass: string;
 container: string;
+events: Record<string, any>;
+width: string | number;
+hasModalCard: boolean;
+fullScreen: boolean;
+autoFocus: boolean;
 customContentClass: string;
+closeButtonAriaLabel: string;
+destroyOnHide: boolean;
+renderOnMounted: boolean;
 hasIcon: boolean;
 confirmText: string;
 cancelText: string;
@@ -14713,6 +15170,7 @@ export { Notification_2 as Notification }
 
 // @public (undocumented)
 const Notification_3: DefineComponent<    {
+title: StringConstructor;
 position: StringConstructor;
 ariaCloseLabel: StringConstructor;
 animation: {
@@ -14808,6 +15266,7 @@ closable: boolean;
 autoClose: boolean;
 progressBar: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+title: StringConstructor;
 position: StringConstructor;
 ariaCloseLabel: StringConstructor;
 animation: {

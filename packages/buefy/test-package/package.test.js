@@ -147,6 +147,84 @@ describe('node', () => {
     })
 })
 
+/** Every prop that an app sees as deprecated. Add a prop here when you deprecate it. */
+const DEPRECATED_PROPS = {
+    BAutocomplete: ['locale'],
+    BClockpicker: ['focusable', 'maxlength', 'tzOffset'],
+    BColorpicker: ['closeOnClick', 'locale', 'maxlength'],
+    BDatepicker: ['maxlength'],
+    BDatetimepicker: ['maxlength'],
+    BDialog: [
+        'autoFocus',
+        'closeButtonAriaLabel',
+        'component',
+        'content',
+        'destroyOnHide',
+        'events',
+        'fullScreen',
+        'hasModalCard',
+        'props',
+        'renderOnMounted',
+        'width',
+    ],
+    BInput: ['locale'],
+    BNotification: ['title'],
+    BNumberinput: ['locale', 'maxlength'],
+    BSelect: ['locale', 'maxlength', 'statusIcon'],
+    BTaginput: ['locale'],
+    BTimepicker: ['maxlength', 'tzOffset'],
+    BUpload: ['icon', 'iconPack', 'locale', 'maxlength', 'size', 'statusIcon'],
+}
+
+/** The same, as TypeScript reads it from the types of the installed package. */
+function deprecatedProps() {
+    const ts = require('typescript')
+    const file = join(root, 'src/deprecated.ts')
+    const dts = readFileSync(join(packageDir, 'dist/buefy.d.ts'), 'utf-8')
+    const names = [...dts.matchAll(/^export declare const (B\w+):/gm)].map(([, name]) => name)
+    const code = [
+        `import { ${names.join(', ')} } from 'buefy'`,
+        ...names.map(
+            (name) => `export declare const ${name}Props: InstanceType<typeof ${name}>['$props']`,
+        ),
+    ].join('\n')
+    const options = {
+        strict: true,
+        skipLibCheck: true,
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        types: [],
+    }
+    const host = ts.createCompilerHost(options)
+    const { fileExists, getSourceFile } = host
+    host.fileExists = (path) => path === file || fileExists(path)
+    host.getSourceFile = (path, language) =>
+        path === file
+            ? ts.createSourceFile(path, code, language, true)
+            : getSourceFile(path, language)
+    const program = ts.createProgram([file], options, host)
+    const checker = program.getTypeChecker()
+
+    const found = {}
+    for (const statement of program.getSourceFile(file).statements) {
+        if (!ts.isVariableStatement(statement)) continue
+        const [declaration] = statement.declarationList.declarations
+        const deprecated = checker
+            .getTypeAtLocation(declaration)
+            .getProperties()
+            // as editors do: only if every declaration says so
+            .filter((property) =>
+                property.declarations?.every((node) => ts.getJSDocDeprecatedTag(node)),
+            )
+            .map((property) => property.name)
+        if (deprecated.length) {
+            found[declaration.name.text.slice(0, -'Props'.length)] = deprecated.sort()
+        }
+    }
+    return found
+}
+
 describe('files', () => {
     it('has every file that package.json points to', () => {
         const pack = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf-8'))
@@ -196,6 +274,10 @@ describe('files', () => {
         }
         const size = kilobytes(css)
         assert.ok(size < 40, `it is ${size.toFixed(1)} KB`)
+    })
+
+    it('shows what is deprecated, and nothing else, in editors', () => {
+        assert.deepEqual(deprecatedProps(), DEPRECATED_PROPS)
     })
 
     // The second one is for Node without a bundler

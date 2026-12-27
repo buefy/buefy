@@ -362,6 +362,8 @@ export default defineComponent({
         }
     },
     props: {
+        /** @deprecated Has no effect on this component. */
+        maxlength: [Number, String],
         modelValue: {
             type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>,
         },

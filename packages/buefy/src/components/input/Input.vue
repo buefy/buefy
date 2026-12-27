@@ -104,7 +104,7 @@ import BIcon from '../icon/Icon.vue'
 import { currentConfig, getConfig } from '../../utils/appConfig'
 import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { findStatusColor } from '../../utils/helpers'
 
 export default defineComponent({
@@ -115,6 +115,8 @@ export default defineComponent({
     compatConfig: { INSTANCE_LISTENERS: false },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement | HTMLTextAreaElement>()],
     props: {
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
         modelValue: {
             type: [Number, String] as PropType<string | number | undefined | null>,
         },
