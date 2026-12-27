@@ -97,13 +97,7 @@ import type { PropType, Component, ComponentPublicInstance } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import BCheckbox from '../checkbox/Checkbox.vue'
 import type { BTreeProvide } from './TreeTypes'
-import {
-    getLabel,
-    getChildren,
-    getNodeKey,
-    isNodeDisabled,
-    computeCheckState,
-} from '../../utils/TreeHelpers'
+import { getLabel, getChildren, getNodeKey, isNodeDisabled, hasKey } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -174,7 +168,7 @@ export default defineComponent({
         },
 
         isExpanded(): boolean {
-            return this.tree.internalExpandedKeys.includes(this.myKey)
+            return hasKey(this.tree.expandedKeySet, this.myKey)
         },
 
         isSelected(): boolean {
@@ -182,19 +176,14 @@ export default defineComponent({
                 return this.tree.internalSelected === this.myKey
             }
             if (this.tree.selectionMode === 'multiple') {
-                return (this.tree.internalSelected as unknown[]).includes(this.myKey)
+                return hasKey(this.tree.selectedKeySet, this.myKey)
             }
             return false
         },
 
         checkState() {
             if (this.tree.selectionMode !== 'checkbox') return 'unchecked' as const
-            return computeCheckState(
-                this.data,
-                this.tree.internalCheckedKeys,
-                this.fields,
-                this.tree.lazyChildrenCache,
-            )
+            return this.tree.getCheckState(this.data)
         },
 
         isLoading(): boolean {

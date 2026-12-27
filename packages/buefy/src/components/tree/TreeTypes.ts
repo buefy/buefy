@@ -1,5 +1,10 @@
 import type { Slots } from 'vue'
-import type { TreeNodeData, TreeFieldMapping, SelectionMode } from '../../utils/TreeHelpers'
+import type {
+    CheckState,
+    TreeNodeData,
+    TreeFieldMapping,
+    SelectionMode,
+} from '../../utils/TreeHelpers'
 
 export interface BTreeProvide {
     $slots: Slots
@@ -9,6 +14,8 @@ export interface BTreeProvide {
     internalCheckedKeys: unknown[]
     internalSelected: unknown
     focusedKey: unknown
+    expandedKeySet: Set<unknown>
+    selectedKeySet: Set<unknown>
     lazy: boolean
     load: ((node: TreeNodeData) => Promise<TreeNodeData[]>) | null
     filter: string | ((node: TreeNodeData) => boolean) | null
@@ -20,6 +27,7 @@ export interface BTreeProvide {
     isExpandable(node: TreeNodeData): boolean
     registerNode(key: unknown, data: TreeNodeData): void
     unregisterNode(key: unknown): void
+    getCheckState(node: TreeNodeData): CheckState
     toggleExpand(key: unknown, data: TreeNodeData): void
     loadNode(key: unknown, data: TreeNodeData): void
     toggleCheck(key: unknown, data: TreeNodeData): void

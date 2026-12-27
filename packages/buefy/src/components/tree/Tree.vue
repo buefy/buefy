@@ -23,7 +23,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 import { getConfig } from '../../utils/appConfig'
 import { textsOf, treeTexts } from '../../utils/texts'
@@ -38,11 +38,18 @@ import {
     getNodeKey,
     getDescendantKeys,
     computeCheckState,
+    computeCheckStates,
+    toKeySet,
     addToChecked,
     removeFromChecked,
     nodeOrDescendantMatches,
 } from '../../utils/TreeHelpers'
-import type { TreeNodeData, TreeFieldMapping, SelectionMode } from '../../utils/TreeHelpers'
+import type {
+    CheckState,
+    TreeNodeData,
+    TreeFieldMapping,
+    SelectionMode,
+} from '../../utils/TreeHelpers'
 
 export default defineComponent({
     name: 'BTree',
@@ -150,6 +157,24 @@ export default defineComponent({
         },
         visibleData(): TreeNodeData[] {
             return this.filterNodes(this.data)
+        },
+        // The nodes read these instead of the arrays. Each of them would search the whole array,
+        // and Vue would remember every element for every node.
+        expandedKeySet(): Set<unknown> {
+            return toKeySet(this.internalExpandedKeys)
+        },
+        selectedKeySet(): Set<unknown> {
+            return toKeySet(
+                this.selectionMode === 'multiple' ? (this.internalSelected as unknown[]) : [],
+            )
+        },
+        checkStates(): Map<TreeNodeData, CheckState> {
+            return computeCheckStates(
+                this.data,
+                toKeySet(this.internalCheckedKeys),
+                this.resolvedFields,
+                this.lazyChildrenCache,
+            )
         },
     },
 
@@ -266,6 +291,23 @@ export default defineComponent({
                 this.loadErrorKeys = [...this.loadErrorKeys, key]
                 this.$emit('load-error', nodeData, key, err)
             }
+        },
+
+        /**
+         * For rendering only. An action works out the state again, because Vue doesn't notice
+         * changes to nodes that aren't reactive.
+         */
+        getCheckState(nodeData: TreeNodeData): CheckState {
+            return (
+                this.checkStates.get(toRaw(nodeData)) ??
+                // a node that isn't reactive may be newer than the states
+                computeCheckState(
+                    nodeData,
+                    this.internalCheckedKeys,
+                    this.resolvedFields,
+                    this.lazyChildrenCache,
+                )
+            )
         },
 
         toggleCheck(key: unknown, nodeData: TreeNodeData): void {

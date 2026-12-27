@@ -1,3 +1,5 @@
+import { toRaw } from 'vue'
+
 export interface TreeFieldMapping {
     label: string
     children: string
@@ -80,23 +82,54 @@ export function getDescendantKeys(
     return keys
 }
 
+/** For {@link hasKey}. Searching the array for each node takes too long in a big tree (#4760). */
+export function toKeySet(keys: unknown[]): Set<unknown> {
+    return new Set(keys.map((key) => toRaw(key)))
+}
+
+/** Like `includes()`, also when a key is an object and Vue wraps one of the two in a proxy. */
+export function hasKey(keys: Set<unknown>, key: unknown): boolean {
+    return keys.has(toRaw(key))
+}
+
+/**
+ * The states of the nodes and of everything below them, by node without its proxy. A parent gets
+ * its state from its children, so all states together take one pass (#4760).
+ *
+ * @param checkedKeys - Made with {@link toKeySet}.
+ */
+export function computeCheckStates(
+    nodes: TreeNodeData[],
+    checkedKeys: Set<unknown>,
+    fields: TreeFieldMapping,
+    lazyChildren: Record<string, TreeNodeData[]> = Object.create(null),
+): Map<TreeNodeData, CheckState> {
+    const states = new Map<TreeNodeData, CheckState>()
+    const addState = (node: TreeNodeData): CheckState => {
+        const children = getKnownChildren(node, fields, lazyChildren)
+        let state: CheckState
+        if (!children?.length) {
+            state = hasKey(checkedKeys, getNodeKey(node, fields)) ? 'checked' : 'unchecked'
+        } else {
+            const childStates = new Set(children.map(addState))
+            state = childStates.size === 1 ? [...childStates][0] : 'indeterminate'
+        }
+        states.set(toRaw(node), state)
+        return state
+    }
+    nodes.forEach(addState)
+    return states
+}
+
+/** The state of one node. For many nodes, use {@link computeCheckStates}. */
 export function computeCheckState(
     data: TreeNodeData,
     checkedKeys: unknown[],
     fields: TreeFieldMapping,
-    lazyChildren: Record<string, TreeNodeData[]> = Object.create(null),
+    lazyChildren?: Record<string, TreeNodeData[]>,
 ): CheckState {
-    const children = getKnownChildren(data, fields, lazyChildren)
-    const key = getNodeKey(data, fields)
-
-    if (!children || children.length === 0) {
-        return checkedKeys.includes(key) ? 'checked' : 'unchecked'
-    }
-
-    const states = children.map((c) => computeCheckState(c, checkedKeys, fields, lazyChildren))
-    if (states.every((s) => s === 'checked')) return 'checked'
-    if (states.every((s) => s === 'unchecked')) return 'unchecked'
-    return 'indeterminate'
+    const states = computeCheckStates([data], toKeySet(checkedKeys), fields, lazyChildren)
+    return states.get(toRaw(data))!
 }
 
 export function addToChecked(keys: unknown[], toAdd: unknown[]): unknown[] {

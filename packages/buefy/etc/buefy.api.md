@@ -12552,6 +12552,9 @@ nodeDataMap: Record<string, TreeNodeData>;
 buefyTexts(): BuefyTexts["tree"];
 resolvedFields(): TreeFieldMapping;
 visibleData(): TreeNodeData[];
+expandedKeySet(): Set<unknown>;
+selectedKeySet(): Set<unknown>;
+checkStates(): Map<TreeNodeData, CheckState>;
 }, {
 resolveKey(item: TreeNodeData, fallbackIdx: number): string | number | symbol;
 collectAllKeys(nodes: TreeNodeData[]): unknown[];
@@ -12560,6 +12563,7 @@ registerNode(key: unknown, nodeData: TreeNodeData): void;
 unregisterNode(key: unknown): void;
 toggleExpand(key: unknown, nodeData: TreeNodeData): void;
 loadNode(key: unknown, nodeData: TreeNodeData): Promise<void>;
+getCheckState(nodeData: TreeNodeData): CheckState;
 toggleCheck(key: unknown, nodeData: TreeNodeData): void;
 handleSelect(key: unknown, nodeData: TreeNodeData): void;
 isExpandable(nodeData: TreeNodeData): boolean;
@@ -13927,6 +13931,9 @@ export const Carousel: {
 export const Checkbox: {
     install(Vue: App): void;
 };
+
+// @public (undocumented)
+type CheckState = 'checked' | 'unchecked' | 'indeterminate';
 
 // @public (undocumented)
 export const Clockpicker: {

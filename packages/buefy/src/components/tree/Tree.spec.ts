@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach, onTestFinished } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
-import { createSSRApp, nextTick } from 'vue'
+import { createSSRApp, markRaw, nextTick, reactive } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
@@ -995,5 +995,163 @@ describe('BTree controlled props', () => {
         })
         await lazy.get('[role="treeitem"]').trigger('click')
         expect(load).not.toHaveBeenCalled()
+    })
+})
+
+describe('BTree with many nodes (#4760)', () => {
+    // 11 nodes for each root
+    const createNodes = (roots: number) =>
+        Array.from({ length: roots }, (_, r) => ({
+            id: `${r}`,
+            label: `Root ${r}`,
+            children: Array.from({ length: 10 }, (_, c) => ({
+                id: `${r}-${c}`,
+                label: `Child ${c}`,
+            })),
+        }))
+    const keysOf = (nodes: TreeNodeData[]): unknown[] =>
+        nodes.flatMap(({ id, children }) => [id, ...keysOf((children ?? []) as TreeNodeData[])])
+
+    /** How many elements `includes()` and `indexOf()` may look at while `action` runs. */
+    const countSearched = async (action: () => unknown) => {
+        let count = 0
+        const spies = (['includes', 'indexOf'] as const).map((name) => {
+            const search = Array.prototype[name]
+            return vi.spyOn(Array.prototype, name).mockImplementation(function (
+                this: unknown[],
+                ...args
+            ) {
+                count += this.length
+                return (search as (...args: unknown[]) => never).apply(this, args)
+            })
+        })
+        await action()
+        spies.forEach((spy) => spy.mockRestore())
+        return count
+    }
+
+    it.each(['single', 'multiple', 'checkbox'] as const)(
+        'does not search all keys for each node, with selection mode "%s"',
+        async (selectionMode) => {
+            const search = (roots: number) =>
+                countSearched(async () => {
+                    const data = createNodes(roots)
+                    const keys = keysOf(data)
+                    const wrapper = mount(BTree, {
+                        props: {
+                            data,
+                            selectionMode,
+                            expandedKeys: keys,
+                            checkedKeys: keys,
+                            selected: selectionMode === 'multiple' ? keys : null,
+                        },
+                    })
+                    await nextTick()
+                    expect(wrapper.findAll('.b-tree-node')).toHaveLength(roots * 11)
+                    wrapper.unmount()
+                })
+            const few = await search(10)
+            // twice as many nodes are twice as much work, not four times
+            expect(await search(20)).toBeLessThan(few * 2.2)
+        },
+    )
+
+    it('finds the state of each node only once', async () => {
+        let reads = 0
+        const leaf = {
+            get id() {
+                reads++
+                return 'leaf'
+            },
+            label: 'Leaf',
+        }
+        const nest = (depth: number): TreeNodeData =>
+            depth ? { id: depth, label: `${depth}`, children: [nest(depth - 1)] } : leaf
+        const readsWith = async (depth: number) => {
+            const wrapper = mount(BTree, {
+                props: { data: [nest(depth)], selectionMode: 'checkbox', defaultExpandAll: true },
+            })
+            reads = 0
+            await wrapper.setProps({ checkedKeys: ['leaf'] })
+            expect(wrapper.findAll('[aria-checked="true"]')).toHaveLength(depth + 1)
+            return reads
+        }
+        // before, each parent looked at everything below it
+        expect(await readsWith(12)).toBe(await readsWith(2))
+    })
+
+    it('renders only the nodes that a click changes', async () => {
+        const updated = vi.fn()
+        const wrapper = mount(BTree, {
+            props: { data: createNodes(3), selectionMode: 'checkbox', defaultExpandAll: true },
+            global: {
+                mixins: [
+                    {
+                        updated() {
+                            if (this.$options.name === 'BTreeNode') updated()
+                        },
+                    },
+                ],
+            },
+        })
+        await wrapper.findAll('.b-tree-node')[1].trigger('click')
+        // the node and its parent
+        expect(updated).toHaveBeenCalledTimes(2)
+    })
+
+    it('uses the children that a node without reactivity has at the click', async () => {
+        const children = [{ id: 'a', label: 'A' }]
+        const data = markRaw([markRaw({ id: 'root', label: 'Root', children: markRaw(children) })])
+        const wrapper = mount(BTree, {
+            props: { data, selectionMode: 'checkbox', checkedKeys: ['a'] },
+        })
+        children.push({ id: 'b', label: 'B' })
+        await wrapper.find('.b-tree-node').trigger('click')
+        expect(wrapper.emitted('update:checkedKeys')).toEqual([[['a', 'root', 'b']]])
+    })
+
+    it('finds the state of a new node without reactivity', async () => {
+        const children = markRaw([{ id: 'a', label: 'A' }])
+        const wrapper = mount(BTree, {
+            props: {
+                data: markRaw([markRaw({ id: 'root', label: 'Root', children })]),
+                selectionMode: 'checkbox',
+                checkedKeys: ['a', 'b'],
+                expandedKeys: ['root'],
+            },
+        })
+        children.push({ id: 'b', label: 'B' })
+        await wrapper.setProps({ expandedKeys: [] })
+        await wrapper.setProps({ expandedKeys: ['root'] })
+        expect(wrapper.find('[data-node-key="b"]').attributes('aria-checked')).toBe('true')
+    })
+
+    it('follows changes that the app makes to its nodes', async () => {
+        const data = reactive<TreeNodeData[]>(createNodes(2))
+        const wrapper = mount({
+            components: { BTree },
+            setup: () => ({ data }),
+            template: `<b-tree :data="data" selection-mode="checkbox" default-expand-all :checked-keys="keys" />`,
+            data: () => ({ keys: ['0-0', 'new'] }),
+        })
+        const stateOf = (key: string) =>
+            wrapper.find(`[data-node-key="${key}"]`).attributes('aria-checked')
+        const children = data[0].children as TreeNodeData[]
+        expect(stateOf('0')).toBe('mixed')
+        children.splice(1)
+        await nextTick()
+        expect(stateOf('0')).toBe('true')
+        children.push({ id: 'other', label: 'Other' })
+        await nextTick()
+        expect(stateOf('0')).toBe('mixed')
+        expect(stateOf('other')).toBe('false')
+        children[1].id = 'new'
+        children[1].label = 'New'
+        await nextTick()
+        expect(stateOf('0')).toBe('true')
+        expect(wrapper.find('[data-node-key="new"]').text()).toBe('New')
+        data.push({ id: 'last', label: 'Last' })
+        await nextTick()
+        expect(stateOf('last')).toBe('false')
     })
 })
