@@ -33,6 +33,43 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
     );
 }
 
+// Keeps the end of a header free for the arrow, so that it never covers the text. All sortable
+// columns have this room, also without an arrow: a column must not get wider when it is sorted.
+// The arrow itself stays out of the flow, where it was before.
+@mixin sort-room {
+    --b-table-sort-icon: 1rem;
+    --b-table-sort-room: calc(var(--b-table-sort-icon) + 0.5rem);
+    // not narrower than the longest word and the arrow, also with a `width` for the column
+    min-width: min-content;
+    padding-inline-end: var(--b-table-sort-room);
+
+    // the sizes of `sort-icon-size`
+    &:has(.sort-icon:not(.is-small)) {
+        --b-table-sort-icon: 1.5rem;
+    }
+    &:has(.sort-icon.is-medium) {
+        --b-table-sort-icon: 2rem;
+    }
+    &:has(.sort-icon.is-large) {
+        --b-table-sort-icon: 3rem;
+    }
+
+    &.is-numeric {
+        padding-left: var(--b-table-sort-room);
+        padding-right: 0;
+    }
+    // The same room at the start keeps the text in the middle. It doesn't make the column wider,
+    // and goes away if the column is too narrow for both.
+    &.is-centered {
+        flex-wrap: nowrap;
+        &::before {
+            content: "";
+            flex: 1 1 0;
+            max-width: var(--b-table-sort-room);
+        }
+    }
+}
+
 @mixin table-cards {
     .table {
         background-color: transparent;
@@ -296,6 +333,16 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
         }
 
         // Modifiers
+        // With `sort-multiple`, a sorted column has its arrow in the flow, with a number and a button
+        &:not(.is-sort-multiple) > thead > tr > th.is-sortable {
+            > .th-wrap {
+                @include sort-room;
+            }
+            // The columns next to it are placed with its `width`, so it must not get wider
+            &.is-sticky > .th-wrap {
+                min-width: 0;
+            }
+        }
         &.is-bordered {
             th.is-current-sort,
             th.is-sortable:hover {

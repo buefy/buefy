@@ -495,6 +495,7 @@ export default defineComponent({
                 'is-striped': this.striped,
                 'is-narrow': this.narrowed,
                 'is-hoverable': (this.hoverable || this.focusable) && this.visibleData.length,
+                'is-sort-multiple': this.sortMultiple,
             }
         },
         tableWrapperClasses() {

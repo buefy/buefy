@@ -9840,6 +9840,7 @@ tableClasses(): {
 'is-striped': boolean;
 'is-narrow': boolean;
 'is-hoverable': number | false;
+'is-sort-multiple': boolean;
 };
 tableWrapperClasses(): {
 'has-mobile-cards': boolean;
