@@ -100,11 +100,10 @@ export const formEvents = {
 
 /**
  * Marks the row of a prop or event that the component accepts but ignores. It stays listed,
- * because the types and editors still offer it. It isn't called deprecated, because some of them
- * can start to work.
+ * because the types and editors still offer it.
  *
  * @param hint - What to use instead.
  */
 export function noEffect<T extends { description: string }>(row: T, hint = ''): T {
-    return { ...row, description: `Has no effect here.${hint && ` ${hint}`}` }
+    return { ...row, description: `<em>Deprecated:</em> has no effect.${hint && ` ${hint}`}` }
 }

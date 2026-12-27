@@ -160,7 +160,6 @@
                 customize its header. Use the <code>meta</code> prop on column to pass anything you
                 may need.
             </p>
-            <p>Previous scoped slot named <code>header</code> in table will be deprecated.</p>
         </Example>
 
         <Example :component="ExSubheadings" :code="ExSubheadingsCode" title="Subheadings">

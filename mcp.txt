@@ -80,7 +80,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | Any native attribute | — | — | — | — |
 
@@ -409,7 +409,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | placeholder | String | — | — | Input placeholder |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -523,10 +523,10 @@ An Input that lets a user specify a color
 | loading | Boolean | — | `false` | Add the loading state to the trigger button or the native color input |
 | icon | String | — | — | Icon name for the trigger button or the native color input |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or to the trigger button, or the native \<input\> element on mobile. If `true`, they are applied to the root \<div\> element. An `id` that the `label-for` of the parent \<b-field\> points at goes to the button or the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
@@ -580,7 +580,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
 | horizontal-time-picker | Boolean | — | `false` | Show time picker horizontal |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -662,7 +662,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | tz-offset | Number | — | `0` | Timezone offset in minutes |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -942,7 +942,7 @@ Get user Input. Use with **Field** to access all functionalities
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | autocomplete | String | Any valid HTML5 autocomplete value | Uses global config `defaultInputAutocomplete` | Native HTML5 autocomplete attribute |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | maxlength | Number, String | — | — | Same as native `maxlength`, plus character counter |
 | has-counter | Boolean | — | `true` | Show character counter when `maxlength` prop is passed |
@@ -1308,10 +1308,10 @@ A simple number input with controls
 | placeholder | Number, String | — | — | Same as native placeholder |
 | autocomplete | String | — | — | Same as native autocomplete |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | icon | String | — | — | Icon name to be added |
@@ -1577,11 +1577,11 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | native-size | String, Number | — | — | Same as native `size` |
 | multiple | Boolean | — | `false` | Same as native `multiple` |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Deprecated: has no effect. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
@@ -2160,7 +2160,7 @@ A simple tag input field that can have autocomplete functionality
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 
 #### Events
@@ -2260,7 +2260,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Has no effect here. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -2418,14 +2418,14 @@ Upload one or more files
 | expanded | Boolean | — | `false` | Upload will be expanded (full-width) |
 | rounded | Boolean | — | `false` | Upload will be rounded |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Has no effect here. |
-| icon | String | — | — | Has no effect here. |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Has no effect here. |
-| maxlength | Number, String | — | — | Has no effect here. |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Deprecated: has no effect. |
+| icon | String | — | — | Deprecated: has no effect. |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Deprecated: has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Deprecated: has no effect. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -2434,8 +2434,8 @@ Upload one or more files
 | update:modelValue | `value: File` or `File[]` | Triggers when the file list is changed, by the file dialog or by a drop with `drag-drop`. Listen to this event (or use `v-model`) instead of `input`, which is the native event of the underlying \<input\> element and does not fire on a drop. |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
 | invalid | — | Triggers when a file is rejected due to type validation |
-| focus | `event: Event` | Has no effect here. |
-| blur | `event: Event` | Has no effect here. |
+| focus | `event: Event` | Deprecated: has no effect. |
+| blur | `event: Event` | Deprecated: has no effect. |
 
 #### Slots
 | Slot | Props | Description |
