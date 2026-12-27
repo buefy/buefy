@@ -1450,6 +1450,17 @@ describe('BTable', () => {
         })
     })
 
+    it.each([
+        [true, []],
+        [false, ['is-sr-only']],
+    ])('keeps the caption for screen readers with show-caption %s', (showCaption, classes) => {
+        const caption = mount(BTable, { props: { caption: 'Users', showCaption } }).find('caption')
+
+        expect(caption.text()).toBe('Users')
+        expect(caption.classes()).toEqual(classes)
+        expect(caption.attributes('style')).toBeUndefined()
+    })
+
     describe('with pagination-simple and pagination-size', () => {
         const mountPaginated = (props: BTableProps) =>
             mount(BTable, {

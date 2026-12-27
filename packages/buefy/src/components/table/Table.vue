@@ -52,7 +52,7 @@
                     :tabindex="!focusable ? undefined : 0"
                     @keydown.up="onArrowKey($event, -1)"
                     @keydown.down="onArrowKey($event, 1)">
-                    <caption v-show="showCaption" v-if="caption">
+                    <caption v-if="caption" :class="{ 'is-sr-only': !showCaption }">
                         {{
                             caption
                         }}
@@ -536,6 +536,7 @@ export default defineComponent({
             default: true,
         },
         caption: String,
+        /** Without it, only screen readers get the caption, as the name of the table. */
         showCaption: {
             type: Boolean,
             default: true,
