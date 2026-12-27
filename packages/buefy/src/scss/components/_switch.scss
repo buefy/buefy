@@ -143,6 +143,13 @@ $input-border-l-delta: 0% !default;
             }
         }
     }
+    // The glow alone has too little contrast. The short selector lets the theme switcher and apps
+    // set another color.
+    :focus-visible + .check {
+        outline: cv.getVar("focus-width") cv.getVar("focus-style")
+            hsl(cv.getVar("focus-h"), cv.getVar("focus-s"), cv.getVar("focus-l"));
+        outline-offset: cv.getVar("focus-offset");
+    }
 
     &.has-left-label {
         flex-direction: row-reverse;

@@ -4,7 +4,7 @@
         :class="newClass"
         ref="label"
         :disabled="disabledOrUndefined"
-        @click="focus"
+        @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
         @keydown.prevent.enter="($refs.label as HTMLElement).click()"
         @mousedown="isMouseDown = true"
         @mouseup="isMouseDown = false"
@@ -35,6 +35,10 @@ import { defineComponent, type PropType } from 'vue'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
+/**
+ * A click focuses the input by script, because Firefox and Safari on macOS don't do it.
+ * `focusVisible: false` keeps the outline away then, which is for the keyboard.
+ */
 const Switch = defineComponent({
     name: 'BSwitch',
     mixins: [FieldControlMixin],

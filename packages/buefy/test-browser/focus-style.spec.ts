@@ -39,3 +39,27 @@ it.each(['datepicker', 'clockpicker'])(
         await expect.poll(shadow('Picker')).toBe(expected)
     },
 )
+
+it('outlines the switch that has the keyboard focus', async () => {
+    mount(`<b-switch>Switch</b-switch>`)
+
+    await userEvent.click(find('.switch'))
+    expect(document.activeElement).toBe(find('.switch input'))
+    expect(outline('.switch .check')).toBe('none')
+
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Tab}')
+    expect(document.activeElement).toBe(find('.switch input'))
+    expect(outline('.switch .check')).toBe(focusOutline)
+})
+
+it('keeps the own focus color of the theme switcher', async () => {
+    mount(
+        `<b-theme-switcher
+            variant="toggle"
+            :themes="[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]"
+            style="--bulma-theme-switcher-focus-color: rgb(1, 2, 3)" />`,
+    )
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe(find('.switch input'))
+    expect(outline('.switch .check')).toBe('2px solid rgb(1, 2, 3)')
+})
