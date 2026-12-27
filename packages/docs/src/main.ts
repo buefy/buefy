@@ -8,7 +8,7 @@ import Buefy, { createNewEvent } from 'buefy'
 // import VueProgressBar from 'vue-progressbar'
 // TODO: use vue-gtag-next?
 // import VueAnalytics from 'vue-analytics'
-import hljs from 'highlight.js'
+import hljs from './utils/highlight'
 
 import ApiView from './components/ApiView.vue'
 import CodeView from './components/CodeView.vue'
