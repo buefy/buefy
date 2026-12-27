@@ -358,6 +358,24 @@ describe('BCarousel', () => {
         expect(wrapper.vm.activeChild).toBe(1)
     })
 
+    // browsers send a `mouseenter` for a tap, but the `mouseleave` only comes with a tap elsewhere
+    it.each([
+        ['stays paused after a click with the mouse', 'mouse', 1],
+        ['plays on after a tap', 'touch', 0],
+    ])('%s', async (_, pointerType, expected) => {
+        vi.useFakeTimers()
+        await wrapper.setProps({ autoplay: true, pauseHover: true, repeat: true })
+        const carousel = wrapper.find('.carousel')
+        await carousel.trigger('pointerenter', { pointerType })
+        if (pointerType === 'touch') await carousel.trigger('pointerleave', { pointerType })
+        await carousel.trigger('mouseenter')
+        await wrapper.findAll('.indicator-item')[1].trigger('click')
+        expect(wrapper.vm.activeChild).toBe(1)
+
+        vi.runOnlyPendingTimers()
+        expect(wrapper.vm.activeChild).toBe(expected)
+    })
+
     it('drags correctly on mobile', async () => {
         const first = 0
         const last = 1

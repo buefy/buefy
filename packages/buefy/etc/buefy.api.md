@@ -872,6 +872,7 @@ ariaPreviousLabel: StringConstructor;
 transition: string;
 activeChild: number;
 isPause: boolean;
+isMouseInside: boolean;
 dragX: number | false;
 timer: ReturnType<typeof setInterval> | undefined;
 }, {

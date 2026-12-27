@@ -44,6 +44,19 @@ it('plays on after a click on an arrow', async () => {
     expect(await plays(state)).toBe(true)
 })
 
+it('stays paused after a click on an arrow until the mouse leaves', async () => {
+    const state = mount(playing, { slide: 0, pauseHover: true })
+    const next = page.getByRole('button', { name: 'Next' })
+    await userEvent.click(next)
+    expect(state.slide).toBeGreaterThan(0)
+    expect(await plays(state)).toBe(false)
+    await expect.element(page.getByText('Pause')).toBeVisible()
+    ;(document.activeElement as HTMLElement).blur()
+    expect(await plays(state)).toBe(false)
+    await userEvent.hover(page.getByText('After'))
+    expect(await plays(state)).toBe(true)
+})
+
 it('plays on with the focus if pause-hover is off', async () => {
     const state = mount(playing, { slide: 0, pauseHover: false })
     await userEvent.click(page.getByText('Before'))

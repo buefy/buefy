@@ -2,6 +2,8 @@
     <div
         class="carousel"
         :class="{ 'is-overlay': overlay }"
+        @pointerenter="isMouseInside = $event.pointerType !== 'touch'"
+        @pointerleave="isMouseInside = false"
         @mouseenter="checkPause"
         @mouseleave="startTimer"
         @focusin="onFocusin"
@@ -215,6 +217,8 @@ export default defineComponent({
             transition: 'next',
             activeChild: this.modelValue || 0,
             isPause: false,
+            // not for a finger: after a tap, browsers don't tell when it has left
+            isMouseInside: false,
             dragX: false as number | false,
             timer: undefined as ReturnType<typeof setInterval> | undefined,
         }
@@ -290,8 +294,11 @@ export default defineComponent({
     methods: {
         startTimer() {
             if (!this.autoplay || this.timer) return
-            // an arrow that is pressed with the keyboard also gets here
-            if (this.pauseHover && this.hasKeyboardFocus()) return
+            // an arrow that is pressed with the mouse or the keyboard also gets here
+            if (this.pauseHover && (this.isMouseInside || this.hasKeyboardFocus())) {
+                this.isPause = true
+                return
+            }
             this.isPause = false
             this.timer = setInterval(
                 () => {
@@ -337,8 +344,6 @@ export default defineComponent({
             // removing the focused element while unmounting fires this too
             if (isUnmounting(this)) return
             if (this.$el.contains(event.relatedTarget as Node | null)) return
-            // the mouse still pauses it
-            if (this.pauseHover && this.$el.matches(':hover')) return
             this.startTimer()
         },
         /*
