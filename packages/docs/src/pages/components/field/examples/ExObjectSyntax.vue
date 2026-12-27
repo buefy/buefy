@@ -23,9 +23,13 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import type { Component } from 'vue'
 import { BCheckbox, BField, BInput } from 'buefy'
 
 export default defineComponent({
+    // untyped, because the type of BField's `message` has no boolean values,
+    // which the object syntax uses
+    components: { BCheckbox, BField, BInput } as Record<string, Component>,
     data() {
         return {
             hasError: true,

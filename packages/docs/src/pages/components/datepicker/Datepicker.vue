@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                With the keyboard, <kbd>Enter</kbd> in the input opens the calendar, the arrow keys
+                move between days, <kbd>Enter</kbd> or <kbd>Space</kbd> selects one and
+                <kbd>Escape</kbd> closes it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example
@@ -15,9 +23,9 @@
                     href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Date/parse"
                     target="_blank"
                     >Date.parse()</a
-                >
-                which only works for <b>mm-dd-yyyy</b> format. If it does not fit your requirements,
-                you have to pass a custom one with <code>date-parser</code> prop, or by setting a
+                >, which only reads ISO dates such as <b>2026-01-15</b> reliably. Other formats
+                depend on the browser. If it does not fit your requirements, you have to pass a
+                custom one with <code>date-parser</code> prop, or by setting a
                 <router-link to="/documentation/constructor-options">constructor option</router-link
                 >.
             </b-message>
@@ -31,7 +39,7 @@
         </Example>
 
         <Example :component="ExFooter" :code="ExFooterCode" title="Footer" vertical>
-            <p>Any slots are added to the footer of the datepicker.</p>
+            <p>The default slot is added to the footer of the datepicker.</p>
         </Example>
 
         <Example :component="ExHeader" :code="ExHeaderCode" title="Header" vertical>

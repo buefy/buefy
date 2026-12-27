@@ -59,4 +59,29 @@ export default [
         description: 'The vertical padding for steps',
         default: '<code>1em 0</code>',
     },
+    {
+        sass: '<code>$steps-mobile-max-width</code>',
+        description: 'Up to this screen width, <code>mobile-mode</code> applies',
+        default: '<code>$tablet</code>',
+    },
+    {
+        sass: '<code>$steps-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$colors</code>',
+    },
+    {
+        css: '<code>--bulma-step-size</code>',
+        description: 'The size of a step marker. Set by <code>size</code>',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-step-horizontal-connector-color</code>',
+        description: 'The line between steps. Set by the type of the step',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-step-vertical-connector-color</code>',
+        description: 'The line between vertical steps. Set by the type of the step',
+        default: '—',
+    },
 ]

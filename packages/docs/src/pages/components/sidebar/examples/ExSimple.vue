@@ -14,7 +14,7 @@
                 <b-menu>
                     <b-menu-list label="Menu">
                         <b-menu-item icon="information-outline" label="Info"></b-menu-item>
-                        <b-menu-item icon="settings">
+                        <b-menu-item icon="cog">
                             <template #label="props">
                                 Administrator
                                 <b-icon

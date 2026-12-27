@@ -1,26 +1,22 @@
 export default [
     {
-        name: 'tree-indent-size',
+        sass: '<code>$tree-indent-size</code>',
         description: 'Indentation per nesting level',
-        type: 'CSS Length',
-        default: '1.5em',
+        default: '<code>1.5em</code>',
     },
     {
-        name: 'tree-node-padding-v',
+        sass: '<code>$tree-node-padding-v</code>',
         description: 'Vertical padding of each node row',
-        type: 'CSS Length',
-        default: '0.25em',
+        default: '<code>0.25em</code>',
     },
     {
-        name: 'tree-node-padding-h',
+        sass: '<code>$tree-node-padding-h</code>',
         description: 'Horizontal padding of each node row',
-        type: 'CSS Length',
-        default: '0.5em',
+        default: '<code>0.5em</code>',
     },
     {
-        name: 'tree-node-radius',
+        sass: '<code>$tree-node-radius</code>',
         description: 'Border radius of the node content row',
-        type: 'CSS Length',
-        default: 'Bulma <code>radius</code> variable',
+        default: '<code>$radius</code>',
     },
 ]

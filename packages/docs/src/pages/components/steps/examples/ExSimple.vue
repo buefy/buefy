@@ -88,8 +88,7 @@
             <b-step-item
                 :step="showSocial ? '4' : '3'"
                 label="Finish"
-                :clickable="isStepsClickable"
-                disabled>
+                :clickable="isStepsClickable">
                 <h1 class="title has-text-centered">Finish</h1>
                 Lorem ipsum dolor sit amet.
             </b-step-item>

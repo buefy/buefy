@@ -48,4 +48,9 @@ export default [
         description: 'The size of the checkbox',
         default: '<code>1.25em</code>',
     },
+    {
+        sass: '<code>$checkbox-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$form-colors</code>',
+    },
 ]

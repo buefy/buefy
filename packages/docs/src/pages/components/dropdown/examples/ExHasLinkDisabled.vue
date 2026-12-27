@@ -45,9 +45,9 @@
                             <b-icon icon="book-open"></b-icon>
                             Blog
                         </b-dropdown-item>
-                        <hr class="dropdown-divider" aria-role="menuitem" />
-                        <b-dropdown-item value="settings">
-                            <b-icon icon="gear"></b-icon>
+                        <hr class="dropdown-divider" />
+                        <b-dropdown-item value="settings" aria-role="menuitem">
+                            <b-icon icon="cog"></b-icon>
                             Settings
                         </b-dropdown-item>
                         <b-dropdown-item value="logout" aria-role="menuitem">

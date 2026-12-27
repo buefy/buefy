@@ -1,10 +1,12 @@
+import { formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
             {
                 name: '<code>v-model</code>',
                 description: 'Binding value',
-                type: 'Object (Color)',
+                type: 'String, Object (Color)',
                 values: '—',
                 default: '—',
             },
@@ -38,11 +40,9 @@ export default [
                 default: '<code>(color) => Color.parse(color)</code>',
             },
             {
-                name: '<code>size</code>',
-                description: 'Vertical size of input and picker, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
+                ...formProps.size,
+                description:
+                    "Size of the native color input, used on mobile with <code>mobile-native</code>. It doesn't change the trigger button",
             },
             {
                 name: '<code>inline</code>',
@@ -117,83 +117,32 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>expanded</code>',
-                description: 'Expand the trigger button (full-width)',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            { ...formProps.expanded, description: 'Makes the trigger button fill the width' },
             {
                 name: '<code>mobile-modal</code>',
                 description: 'Use modal on mobile devices',
                 type: 'Boolean',
                 values: '—',
-                default: 'From config',
+                default:
+                    '<code>true</code>. Can be changed via <code>defaultDatepickerMobileModal</code> config option.',
             },
             {
-                name: '<code>rounded</code>',
-                description: 'Make the trigger button rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
+                ...formProps.rounded,
+                description:
+                    'Makes the native color input rounded, used on mobile with <code>mobile-native</code>',
             },
             {
-                name: '<code>loading</code>',
-                description: 'Add loading state to the trigger button',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
+                ...formProps.loading,
+                description:
+                    'Add the loading state to the native color input, used on mobile with <code>mobile-native</code>',
             },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name for the trigger button',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native maxlength, plus character counter',
-                type: 'String, Number',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>use-html5-validation</code>',
-                description: 'Enable HTML5 validation',
-                type: 'Boolean',
-                values: '—',
-                default: 'From config',
-            },
-            {
-                name: '<code>validation-message</code>',
-                description: 'Custom validation message',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>locale</code>',
-                description: 'Locale for validation messages',
-                type: 'String, Array',
-                values: '—',
-                default: 'From config',
-            },
-            {
-                name: '<code>status-icon</code>',
-                description: 'Show status icon for validation',
-                type: 'Boolean',
-                values: '—',
-                default: 'From config',
-            },
+            noEffect(formProps.icon),
+            noEffect(formProps.iconPack),
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            noEffect(formProps.locale),
+            noEffect(formProps.statusIcon),
             {
                 name: '<code>compat-fallthrough</code>',
                 description:

@@ -23,4 +23,9 @@ export default [
         description: 'The border color of the radio input',
         default: '<code>$border</code>',
     },
+    {
+        sass: '<code>$radio-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$form-colors</code>',
+    },
 ]

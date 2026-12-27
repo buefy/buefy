@@ -2,7 +2,7 @@
     <div>
         <b-field grouped group-multiline>
             <div class="control is-flex">
-                <b-switch v-model="multiColumnSortingEnabled" @input="resetPriority"
+                <b-switch v-model="multiColumnSortingEnabled" @update:model-value="resetPriority"
                     >Sort multiple rows</b-switch
                 >
             </div>
@@ -23,7 +23,7 @@
                 </b-select>
             </div>
             <div class="control is-flex">
-                <b-switch v-model="backendSortingEnabled" @input="resetPriority"
+                <b-switch v-model="backendSortingEnabled" @update:model-value="resetPriority"
                     >Backend sorting</b-switch
                 >
             </div>

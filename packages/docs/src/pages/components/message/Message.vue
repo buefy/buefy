@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Name the close button with <code>aria-close-label</code>. A message has no ARIA
+                role: add <code>role="alert"</code> if screen readers should announce it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />
@@ -31,7 +38,7 @@
             vertical>
             <p>
                 Message will be automatically closed after <code>duration</code> with a progress bar
-                which indicates the delay passed.
+                which indicates the time remaining.
             </p>
         </Example>
 

@@ -5,8 +5,8 @@
         </div>
     </section>
 </template>
-<script setup>
-import { useSnackbar } from 'buefy'
+<script setup lang="ts">
+import { BButton, useSnackbar } from 'buefy'
 
 const Snackbar = useSnackbar()
 

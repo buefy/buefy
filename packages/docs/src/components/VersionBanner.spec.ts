@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const entry = (id: string, path = `/v${id}/`) => ({
@@ -27,6 +27,9 @@ async function bannerAt(base: string) {
     await flushPromises()
     return banner
 }
+
+// the first import compiles the whole library, which can take longer than a test may
+beforeAll(() => import('./VersionBanner.vue'), 60_000)
 
 afterEach(() => {
     vi.doUnmock('vue-router')

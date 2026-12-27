@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                This is a native <code>&lt;select&gt;</code>. Name it with a
+                <router-link to="/documentation/field">Field</router-link> label or with
+                <code>aria-label</code>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExMultiple" :code="ExMultipleCode" title="Multiple" vertical />

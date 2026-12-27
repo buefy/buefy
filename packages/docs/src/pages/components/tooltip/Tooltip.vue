@@ -1,17 +1,21 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                A tooltip opens on hover. Add <code>focus</code> to <code>triggers</code> so that it
+                also opens for keyboard users.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExStyles" :code="ExStylesCode" title="Styles" vertical />
 
         <Example :component="ExCustom" :code="ExCustomCode" title="Custom content" vertical>
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.9.0</span>
-            </div>
             <p>
-                Use the <code>content</code> slot for complex content with HTML or components. Note
-                it overrides the <code>label</code> prop.
+                Use the <code>content</code> slot for complex content with HTML or components. Leave
+                out the <code>label</code> prop then, because a <code>label</code> is shown instead
+                of the slot.
             </p>
         </Example>
 

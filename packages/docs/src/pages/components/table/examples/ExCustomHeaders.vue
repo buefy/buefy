@@ -11,9 +11,9 @@
             </template>
         </b-table-column>
 
-        <b-table-column field="user.first_name" label="First Name">
+        <b-table-column field="first_name" label="First Name" :meta="{ hint: 'The given name' }">
             <template v-slot:header="{ column }">
-                <b-tooltip :label="column.label" append-to-body dashed>
+                <b-tooltip :label="column.meta.hint" append-to-body dashed>
                     {{ column.label }}
                 </b-tooltip>
             </template>
@@ -22,7 +22,7 @@
             </template>
         </b-table-column>
 
-        <b-table-column field="user.last_name" label="Last Name">
+        <b-table-column field="last_name" label="Last Name">
             <template v-slot:header="{ column }">
                 <b-tooltip :label="column.label" append-to-body dashed>
                     {{ column.label }}

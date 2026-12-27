@@ -15,7 +15,7 @@
                 v-cleave="masks.custom"
                 @input="onInput">
             </b-input>
-            <p><b>Formatted value (v-model)</b>: {{ value }}</p>
+            <p><b>Formatted value</b>: {{ value }}</p>
             <p><b>Raw value</b>: {{ rawValue }}</p>
         </b-field>
     </section>
@@ -77,6 +77,7 @@ export default defineComponent({
         }
     },
     methods: {
+        // the native input event: b-input passes listeners it doesn't declare on to its <input>
         onInput(event: InputEvent) {
             this.rawValue = (event.target as unknown as CleaveContainer)._vCleave.getRawValue()
             this.value = (event.target as unknown as CleaveContainer)._vCleave.getFormattedValue()

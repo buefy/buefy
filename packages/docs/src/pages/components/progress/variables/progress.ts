@@ -11,4 +11,14 @@ export default [
         description: 'The inverted color of the progress bar value',
         default: '<code>auto</code>',
     },
+    {
+        css: '<code>--bulma-progress-value-background-color</code>',
+        description: 'The bar color. Set by <code>type</code>',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-progress-border-radius</code>',
+        description: 'The border radius of the bar',
+        default: '—',
+    },
 ]

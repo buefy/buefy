@@ -18,7 +18,7 @@
         </Example>
 
         <Example :component="ExFooter" :code="ExFooterCode" title="Footer" vertical>
-            <p>Any slots are added to the footer of the clockpicker.</p>
+            <p>The default slot is added to the footer of the clockpicker.</p>
         </Example>
 
         <Example :component="ExColors" :code="ExColorsCode" title="Colors" vertical>
@@ -26,7 +26,7 @@
                 Clockpicker supports all <code>is-&lt;color&gt;</code> classes from Bulma, including
                 custom colors added at build time. This can be specified in the
                 <code>class</code> property or in the <code>type</code> property. Inline display is
-                also availble by specifying the <code>inline</code> prop.
+                also available by specifying the <code>inline</code> prop.
             </p>
         </Example>
 

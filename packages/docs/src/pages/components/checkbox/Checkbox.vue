@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                <kbd>Space</kbd> or <kbd>Enter</kbd> toggles the focused checkbox. Its text is its
+                name. A checkbox without text needs an <code>input-id</code> and a
+                <code>&lt;label for&gt;</code> that points at it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExArray" :code="ExArrayCode" title="Grouped (Array)" vertical>

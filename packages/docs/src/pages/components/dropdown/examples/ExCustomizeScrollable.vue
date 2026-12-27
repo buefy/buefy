@@ -76,19 +76,20 @@ export default defineComponent({
         BSwitch,
     },
     data() {
+        const menus = [
+            { icon: 'account-group', text: 'People' },
+            { icon: 'shopping-search', text: 'Orders' },
+            { icon: 'credit-card-multiple', text: 'Payments' },
+            { icon: 'dolly', text: 'Logistics' },
+            { icon: 'clock-check', text: 'Jobs' },
+            { icon: 'cart-arrow-right', text: 'Cart' },
+            { icon: 'cog', text: 'Configuration' },
+        ]
         return {
             isScrollable: false,
             maxHeight: 200,
-            currentMenu: { icon: 'account-group', text: 'People' },
-            menus: [
-                { icon: 'account-group', text: 'People' },
-                { icon: 'shopping-search', text: 'Orders' },
-                { icon: 'credit-card-multiple', text: 'Payments' },
-                { icon: 'dolly', text: 'Logistics' },
-                { icon: 'clock-check', text: 'Jobs' },
-                { icon: 'cart-arrow-right', text: 'Cart' },
-                { icon: 'settings', text: 'Configuration' },
-            ],
+            currentMenu: menus[0],
+            menus,
         }
     },
 })

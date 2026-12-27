@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                By default a comma, <kbd>Tab</kbd> or <kbd>Enter</kbd> adds a tag, and
+                <kbd>Backspace</kbd> in an empty input removes the last one. The close buttons of
+                the tags are not reached with <kbd>Tab</kbd>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example

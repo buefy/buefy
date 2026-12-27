@@ -9,7 +9,7 @@
 import { defineComponent } from 'vue'
 import { BDatepicker, BField } from 'buefy'
 
-export default {
+export default defineComponent({
     components: {
         BDatepicker,
         BField,
@@ -18,10 +18,9 @@ export default {
         const today = new Date()
 
         return {
-            date: new Date(),
             minDate: new Date(today.getFullYear() - 80, today.getMonth(), today.getDate()),
             maxDate: new Date(today.getFullYear() + 18, today.getMonth(), today.getDate()),
         }
     },
-}
+})
 </script>

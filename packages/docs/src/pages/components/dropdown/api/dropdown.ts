@@ -122,7 +122,7 @@ export default [
                 description: 'Max height of dropdown content',
                 type: 'String, Number',
                 values: '—',
-                default: '<code>200px</code>',
+                default: '<code>200</code>',
             },
             {
                 name: '<code>trigger-tabindex</code>',

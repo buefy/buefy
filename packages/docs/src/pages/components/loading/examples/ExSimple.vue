@@ -4,7 +4,7 @@
             <b-button
                 label="Launch loading"
                 type="is-primary"
-                size="ismedium"
+                size="is-medium"
                 @click="openLoading" />
         </b-field>
         <b-field>

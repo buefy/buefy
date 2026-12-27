@@ -6,12 +6,12 @@
 import { defineComponent } from 'vue'
 import { BTimepicker } from 'buefy'
 
-export default {
+export default defineComponent({
     components: { BTimepicker },
     data() {
         return {
             time: new Date(),
         }
     },
-}
+})
 </script>

@@ -1,3 +1,5 @@
+import { formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -22,20 +24,8 @@ export default [
                 values: 'Any native input type, and <code>textarea</code>',
                 default: '<code>text</code>',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
-            {
-                name: '<code>expanded</code>',
-                description: 'Makes input full width when inside a grouped or addon field',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            formProps.size,
+            formProps.expanded,
             {
                 name: '<code>password-reveal</code>',
                 description: 'Add the reveal password functionality',
@@ -43,27 +33,9 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name to be added',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
+            formProps.loading,
+            formProps.iconPack,
+            formProps.icon,
             {
                 name: '<code>icon-right</code>',
                 description: 'Icon name to be added on the right side',
@@ -94,13 +66,7 @@ export default [
                     <code>is-warning</code>, <code>is-danger</code>`,
                 default: '—',
             },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the input rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            formProps.rounded,
             {
                 name: '<code>autocomplete</code>',
                 description: 'Native HTML5 autocomplete attribute',
@@ -108,37 +74,10 @@ export default [
                 values: 'Any valid HTML5 autocomplete value',
                 default: 'Uses global config <code>defaultInputAutocomplete</code>',
             },
-            {
-                name: '<code>use-html5-validation</code>',
-                description: 'Enable HTML5 native validation',
-                type: 'Boolean',
-                values: '—',
-                default:
-                    '<code>true</code>. Can be changed via <code>defaultUseHtml5Validation</code> config option.',
-            },
-            {
-                name: '<code>locale</code>',
-                description:
-                    'Accept a locale string to display date in certain language (month and days names). See Moment.js documentation for valid locales. This overrides the default locale assigned globally.',
-                type: 'String, Array',
-                values: '—',
-                default: 'Uses global config <code>defaultLocale</code>',
-            },
-            {
-                name: '<code>status-icon</code>',
-                description: 'Show status icon using field and variant prop',
-                type: 'Boolean',
-                values: '—',
-                default:
-                    '<code>true</code>. Can be changed via <code>defaultStatusIcon</code> config option.',
-            },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native <code>maxlength</code>, plus character counter',
-                type: 'String, Number',
-                values: '—',
-                default: '—',
-            },
+            formProps.useHtml5Validation,
+            noEffect(formProps.locale),
+            formProps.statusIcon,
+            formProps.maxlength,
             {
                 name: '<code>has-counter</code>',
                 description: 'Show character counter when <code>maxlength</code> prop is passed',
@@ -153,13 +92,7 @@ export default [
                 values: '—',
                 default: '—',
             },
-            {
-                name: '<code>validation-message</code>',
-                description: 'The message which is shown when a validation error occurs',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
+            formProps.validationMessage,
             {
                 name: '<code>compat-fallthrough</code>',
                 description:

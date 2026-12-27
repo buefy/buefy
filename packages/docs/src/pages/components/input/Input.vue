@@ -34,7 +34,7 @@
         <Example :component="ExLazy" :code="ExLazyCode" title="Lazy" vertical>
             <p>
                 You could make the binding lazy, comparable with <code>v-model.lazy</code>, see
-                <a href="https://vuejs.org/v2/guide/forms.html#lazy">.lazy modifier</a>. As
+                <a href="https://vuejs.org/guide/essentials/forms.html#lazy">.lazy modifier</a>. As
                 <code>v-model.lazy</code> won't work with custom components like Buefy, you could
                 use this property.
             </p>

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const manifest = {
@@ -21,6 +21,9 @@ async function mountMenu(placement: 'sidebar' | 'navbar', path = '/', data = man
     await flushPromises()
     return menu
 }
+
+// the first import compiles the whole library, which can take longer than a test may
+beforeAll(() => import('./VersionMenu.vue'), 60_000)
 
 afterEach(() => {
     vi.doUnmock('vue-router')

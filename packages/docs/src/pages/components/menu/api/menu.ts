@@ -56,6 +56,14 @@ export default [
                 values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
                 default: '<code>is-small</code>',
             },
+            {
+                name: '<code>aria-role</code>',
+                description:
+                    'ARIA role of the list. Only <code>menu</code> is applied. Give the items <code>aria-role="menuitem"</code> as well',
+                type: 'String',
+                values: '<code>menu</code>',
+                default: '—',
+            },
         ],
         slots: [
             {
@@ -120,7 +128,7 @@ export default [
                 description: 'Custom animation (transition name)',
                 type: 'String',
                 values: '—',
-                default: '<code>fade</code>',
+                default: '<code>slide</code>',
             },
             {
                 name: '<code>tag</code>',
