@@ -12,7 +12,7 @@
         <br />
         <b-image src="https://picsum.photos/id/1062/800/400" ratio="2by1">
             <template #placeholder>
-                <b-skeleton class="skeleton-placeholder" height="100%"></b-skeleton>
+                <b-skeleton height="100%"></b-skeleton>
             </template>
         </b-image>
     </section>

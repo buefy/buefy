@@ -2,16 +2,16 @@
     <section>
         <b-collapse class="card" animation="slide" aria-id="contentIdForA11y3">
             <template #trigger="props">
-                <div
-                    class="card-header"
-                    role="button"
+                <button
+                    type="button"
+                    class="card-header card-header-button"
                     aria-controls="contentIdForA11y3"
                     :aria-expanded="props.open">
-                    <p class="card-header-title">Component</p>
-                    <a class="card-header-icon">
+                    <span class="card-header-title">Component</span>
+                    <span class="card-header-icon">
                         <b-icon :icon="props.open ? 'menu-down' : 'menu-up'"> </b-icon>
-                    </a>
-                </div>
+                    </span>
+                </button>
             </template>
 
             <div class="card-content">
@@ -33,3 +33,15 @@
 <script setup lang="ts">
 import { BCollapse, BIcon } from 'buefy'
 </script>
+
+<style scoped>
+.card-header-button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+</style>

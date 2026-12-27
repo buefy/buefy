@@ -84,7 +84,6 @@ function launchCardModal() {
         component: ModalForm,
         hasModalCard: true,
         customClass: 'custom-class custom-class-2',
-        trapFocus: true,
     })
 }
 </script>

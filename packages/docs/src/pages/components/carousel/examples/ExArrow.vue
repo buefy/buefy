@@ -40,7 +40,9 @@
             :icon-pack="iconPack"
             :icon-prev="iconPrev"
             :icon-next="iconNext"
-            :icon-size="iconSize">
+            :icon-size="iconSize"
+            aria-previous-label="Previous slide"
+            aria-next-label="Next slide">
             <b-carousel-item v-for="(carousel, i) in carousels" :key="i">
                 <section :class="`hero is-medium is-${carousel.color}`">
                     <div class="hero-body has-text-centered">

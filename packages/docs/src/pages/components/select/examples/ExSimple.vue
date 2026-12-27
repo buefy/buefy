@@ -1,12 +1,13 @@
 <template>
     <section>
         <b-field label="Simple">
-            <b-select placeholder="Select a name">
+            <b-select v-model="selected" placeholder="Select a name">
                 <option v-for="option in data" :value="option.id" :key="option.id">
                     {{ option.user.first_name }}
                 </option>
             </b-select>
         </b-field>
+        <p class="content"><b>Selected</b>: {{ selected }}</p>
 
         <b-field label="Grouped">
             <b-select placeholder="Select a character" icon="account">
@@ -100,7 +101,7 @@ export default defineComponent({
         BSelect,
     },
     data() {
-        return { data }
+        return { data, selected: null as number | null }
     },
 })
 </script>

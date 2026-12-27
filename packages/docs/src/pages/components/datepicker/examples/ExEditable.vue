@@ -33,7 +33,7 @@
 import { defineComponent } from 'vue'
 import { BDatepicker, BField, BSelect } from 'buefy'
 
-export default {
+export default defineComponent({
     components: {
         BDatepicker,
         BField,
@@ -50,5 +50,5 @@ export default {
             return dtf.format(new Date(2000, 11, 25, 12))
         },
     },
-}
+})
 </script>

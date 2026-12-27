@@ -25,6 +25,7 @@ import { defineComponent } from 'vue'
 import { BColorpicker, BField, BSelect, Color } from 'buefy'
 
 export default defineComponent({
+    components: { BColorpicker, BField, BSelect },
     data() {
         return {
             format: 'rgb',

@@ -9,18 +9,18 @@
             @open="isOpen = index"
             :aria-id="'contentIdForA11y5-' + index">
             <template #trigger="props">
-                <div
-                    class="card-header"
-                    role="button"
+                <button
+                    type="button"
+                    class="card-header card-header-button"
                     :aria-controls="'contentIdForA11y5-' + index"
                     :aria-expanded="props.open">
-                    <p class="card-header-title">
+                    <span class="card-header-title">
                         {{ collapse.title }}
-                    </p>
-                    <a class="card-header-icon">
+                    </span>
+                    <span class="card-header-icon">
                         <b-icon :icon="props.open ? 'menu-down' : 'menu-up'"> </b-icon>
-                    </a>
-                </div>
+                    </span>
+                </button>
             </template>
             <div class="card-content">
                 <div class="content">
@@ -61,3 +61,15 @@ export default defineComponent({
     },
 })
 </script>
+
+<style scoped>
+.card-header-button {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+</style>

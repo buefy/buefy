@@ -12,13 +12,13 @@
 
         <b-collapse aria-id="contentIdForA11y2" class="panel" animation="slide" v-model="isOpen">
             <template #trigger>
-                <div
-                    class="panel-heading"
-                    role="button"
+                <button
+                    type="button"
+                    class="panel-heading panel-heading-button"
                     aria-controls="contentIdForA11y2"
                     :aria-expanded="isOpen">
-                    <p>Title</p>
-                </div>
+                    Title
+                </button>
             </template>
             <p class="panel-tabs">
                 <a class="is-active">All</a>
@@ -52,3 +52,13 @@ export default defineComponent({
     },
 })
 </script>
+
+<style scoped>
+.panel-heading-button {
+    width: 100%;
+    border: 0;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+</style>

@@ -6,7 +6,7 @@
         </b-field>
         <b-field label="Type">
             <b-select expanded v-model="type" placeholder="Type">
-                <option value="null">Default</option>
+                <option :value="null">Default</option>
                 <option value="is-primary">Primary</option>
                 <option value="is-success">Success</option>
                 <option value="is-warning">Warning</option>
@@ -15,7 +15,7 @@
         </b-field>
         <b-field label="Passive Type">
             <b-select expanded v-model="passiveType" placeholder="Passive Type">
-                <option value="null">Default</option>
+                <option :value="null">Default</option>
                 <option value="is-primary">Primary</option>
                 <option value="is-success">Success</option>
                 <option value="is-warning">Warning</option>

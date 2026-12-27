@@ -5,8 +5,8 @@
         </div>
     </section>
 </template>
-<script setup>
-import { useToast } from 'buefy'
+<script setup lang="ts">
+import { BButton, useToast } from 'buefy'
 
 const Toast = useToast()
 

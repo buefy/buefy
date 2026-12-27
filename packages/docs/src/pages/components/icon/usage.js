@@ -17,6 +17,10 @@ import {
     faCaretDown,
     faCaretUp,
     faUpload,
+    // numberinput buttons and the clear button of autocomplete
+    faPlus,
+    faMinus,
+    faTimesCircle,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -37,6 +41,9 @@ library.add(
     faCaretDown,
     faCaretUp,
     faUpload,
+    faPlus,
+    faMinus,
+    faTimesCircle,
 )
 
 const app = createApp(App)

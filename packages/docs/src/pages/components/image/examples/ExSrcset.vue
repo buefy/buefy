@@ -22,6 +22,7 @@ import { defineComponent } from 'vue'
 import { BImage } from 'buefy'
 
 export default defineComponent({
+    components: { BImage },
     data() {
         return {
             loadedSrc1: '' as string | undefined,

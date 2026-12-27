@@ -46,7 +46,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | String, Number | — | — | Binding value |
-| data | Array\<String\>, Array\<Number\>, Array\<Object\> | — | — | Options / suggestions |
+| data | Array\<String\>, Array\<Number\>, Array\<Object\> | — | `[]` | Options / suggestions |
 | field | String | — | `value` | Property of the object (if `data` is array of objects) to use as display text, and to keep track of selected option |
 | custom-formatter | Function | — | — | Function to format an option to a string for display in the input as alternative to `field` prop) |
 | group-field | String | — | — | Property of the object (if `data` is array of objects) to use as display text of group |
@@ -59,12 +59,12 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | icon | String | — | — | Icon name to be added |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | confirm-keys | Array | — | `["Tab", "Enter"]` | Array of keys (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values) which will select an option when typing (default tab and enter) |
 | clearable | Boolean | — | false | Add a button to clear the inputed text |
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-right-clickable | Boolean | — | `false` | Makes the right icon clickable |
-| maxlength | String, Number | — | — | Same as native `maxlength`, plus character counter |
+| maxlength | Number, String | — | — | Same as native `maxlength`, plus character counter |
 | check-infinite-scroll | Boolean | — | `false` | Makes the component check if list reached scroll end and emit `infinite-scroll` event. |
 | keep-open | Boolean | — | `false` | Keeps the dropdown open after selection |
 | max-height | String, Number | — | `200px` | Max height of dropdown content |
@@ -76,6 +76,10 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | type | String | — | `text` | Input type |
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -84,10 +88,13 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | update:modelValue | `value: String\|Number` | Triggers when the value is changed (Vue 3 v-model event) |
 | input | `event: Event` | Native input event that bubbles up from the underlying input element |
 | select | `option: String\|Number\|Object, event: $event` | Triggers when an option is selected or unset |
-| focus | `event: $event` | Triggers when input has received focus |
-| blur | `event: $event` | Triggers when input has lost focus |
+| focus | `event: Event` | Triggers when input receives focus |
+| blur | `event: Event` | Triggers when input loses focus |
 | typing | `value: String` | Triggers when user is typing |
 | active | `value: Boolean` | Triggers when dropdown is active |
+| click-outside | — | Triggers on a click outside while the list is open |
+| icon-click | `event: MouseEvent` | Triggers when the left icon is clicked |
+| icon-right-click | `event: MouseEvent` | Triggers when the right icon is clicked |
 | Any native event | `event: Event` | Listeners such as `@click` are added to the underlying input element, not to the list or the icons |
 | infinite-scroll | — | Triggers when `.dropdown-list` has reached scroll end |
 | select-header | `event: $event` | Triggers when the header slot is selected |
@@ -116,7 +123,7 @@ Overlay a small badge on the corner of any content
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | value | String, Number | — | — | Badge content (number or text), optional |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the badge, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the badge, optional |
 | size | String | `is-medium`, `is-large` | — | Size of the badge, optional |
 | rounded | Boolean | — | `false` | Badge border rounded |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-right`, `is-bottom-left` | `is-top-right` | Position of the badge relative to the wrapped content |
@@ -137,7 +144,7 @@ Breadcrumb component for flexible navigation through the pages of your website!
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| align | String | `is-left`, `is-centered`, `is-right` | `is-right` | Breadcrumb alignment. |
+| align | String | `is-left`, `is-centered`, `is-right` | `is-left`. Can be changed via `defaultBreadcrumbAlign` config option. | Breadcrumb alignment. |
 | separator | String | `has-arrow-separator`, `has-bullet-separator`, `has-dot-separator`, `has-succeeds-separator` | — | Symbol that separates the breadcrumb items. |
 | size | String | `is-small`, `is-medium`, `is-large` | `is-medium` | The breadcrumb size |
 
@@ -191,6 +198,11 @@ The classic button, in different colors, sizes, and states
 | click | `event: $event` | Triggers on click |
 | Any native event | `event: Event` | Listeners such as `@mousedown` are added to the root element |
 
+#### Slots
+| Slot | Props | Description |
+|---|---|---|
+| default | — | Text or content of the button. `label` is used instead when set |
+
 ### BCarousel
 A Slideshow for cycling images in confined spaces
 
@@ -238,6 +250,7 @@ A Slideshow for cycling images in confined spaces
 #### Slots
 | Slot | Props | Description |
 |---|---|---|
+| default | — | Carousel Item components |
 | indicators | `i: Number` | Custom indicators |
 | list | `active: Number`, `switch: Number` | Custom indicators when `with-carousel-list` |
 | overlay | — | Custom other when overlay |
@@ -255,11 +268,17 @@ A Slideshow for cycling images in confined spaces
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | order | Number | - | - | Order of the item. `Carousel` sorts the items in ascending order of this value. By default, the order is determined according to when items are mounted in sequence. You have to give an explicit value if you want to keep the ordering when the number of items in `Carousel` may vary. |
+| value | String | — | — | Unique name of the item among the items of the carousel |
 
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
 | click | `event: MouseEvent \| undefined` | Click on the item. A press on something draggable, such as an image, can also call the listener without an event |
+
+#### Slots
+| Slot | Props | Description |
+|---|---|---|
+| default | — | Content of the item |
 
 #### BCarouselList
 
@@ -268,7 +287,7 @@ A Slideshow for cycling images in confined spaces
 |---|---|---|---|---|
 | v-model | Number | — | `0` | Binding value |
 | scroll-value | Number | — | `0` | Initial scroll position value |
-| data | Array | — | — | Carousel-list data (any `b-image` prop can be used) |
+| data | Array | — | `[]` | Carousel-list data (any `b-image` prop can be used) |
 | has-drag | Boolean | — | `true` | Toggle touch dragging, when touch not detected. Auto switch mouse dragging |
 | has-grayscale | Boolean | — | `false` | Give a grayscale effect to img |
 | has-opacity | Boolean | — | `false` | Give an opacity effect to img |
@@ -291,6 +310,7 @@ A Slideshow for cycling images in confined spaces
 |---|---|---|
 | switch | `value: Boolean`, `value: Number`, `value: String` | Triggers when value is changed |
 | updated:scroll | `index: Number` | Triggers when scroll position changes |
+| update:modelValue | `index: Number` | Triggers when the list moves to another item |
 
 #### Slots
 | Slot | Props | Description |
@@ -313,7 +333,7 @@ Select a single or grouped options
 |---|---|---|---|---|
 | v-model | Any | — | `false` | Binding value |
 | native-value | Any | — | — | Same as native `value` |
-| indeterminate | Boolean | — | — | Same as native `indeterminate` |
+| indeterminate | Boolean | — | `false` | Same as native `indeterminate` |
 | true-value | Any | — | `true` | Overrides the returned value when it's checked |
 | false-value | Any | — | `false` | Overrides the returned value when it's not checked |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
@@ -387,18 +407,18 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | placeholder | String | — | — | Input placeholder |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | `true` | Enable HTML5 native validation |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true` | Show status icon using field and variant prop |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | increment-hours | Number | — | `1` | Hour interval for increment |
-| increment-seconds | Number | — | `1` | Second interval for increment |
+| increment-seconds | Number | — | `1` | Deprecated: has no effect. The clock can only choose hours and minutes. |
 | enable-seconds | Boolean | — | `false` | Enable seconds selection |
 | default-minutes | Number | — | — | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
 | default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
-| focusable | Boolean | — | `true` | Clockpicker container can be focused |
-| tz-offset | Number | — | `0` | Timezone offset |
+| focusable | Boolean | — | `true` | Deprecated: has no effect. |
+| tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |
 | reset-on-meridian-change | Boolean | — | `false` | Reset time selection when meridian (AM/PM) changes |
 | time-formatter | Function | — | `(time) => new Intl.DateTimeFormat(locale).format(time)` | Function to format time (`Date` type) to a string for display in the input |
 | time-parser | Function | — | Tries to parse the time using the locale specific format. Fallback to `HH:mm` or `HH:mm AM/PM` | Function to parse string to a time (`Date` type) for set a time from the input to the component |
@@ -410,7 +430,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | disabled | Boolean | — | `false` | Disables the input field and/or picker |
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | icon | String | — | — | Icon name to be added |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
 | mobile-native | Boolean | `true`, `false` | `true` | Enable native timepicker on mobile |
 | mobile-modal | Boolean | `true`, `false` | `true` | Clockpicker is shown into a modal on mobile |
@@ -479,12 +499,12 @@ An Input that lets a user specify a color
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | Object (Color) | — | — | Binding value |
+| v-model | String, Object (Color) | — | — | Binding value |
 | representation | String | `triangle`, `square` | `"triangle"` | Representation of Saturation & Lightness values |
 | alpha | Boolean | — | `false` | Allow color with transparency |
 | color-formatter | Function | — | `(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')` | Function to format color to a string for display in the button |
 | color-parser | Function | — | `(color) => Color.parse(color)` | Function to parse value to a color |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Size of the native color input, used on mobile with `mobile-native`. It doesn't change the trigger button |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the colorpicker relative to the button |
 | open-on-focus | Boolean | — | `false` | Open the colorpicker when its trigger (the default button or the `trigger` slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual. |
@@ -495,17 +515,17 @@ An Input that lets a user specify a color
 | mobile-native | Boolean | — | `false` | Use native mobile color picker. It cannot change the transparency, which stays as it is. |
 | disabled | Boolean | — | `false` | Disable the colorpicker |
 | horizontal-color-picker | Boolean | — | `false` | Horizontal layout for the color picker |
-| expanded | Boolean | — | `false` | Expand the trigger button (full-width) |
-| mobile-modal | Boolean | — | From config | Use modal on mobile devices |
-| rounded | Boolean | — | `false` | Make the trigger button rounded |
-| loading | Boolean | — | `false` | Add loading state to the trigger button |
-| icon | String | — | — | Icon name for the trigger button |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
-| maxlength | String, Number | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | From config | Enable HTML5 validation |
-| validation-message | String | — | — | Custom validation message |
-| locale | String, Array | — | From config | Locale for validation messages |
-| status-icon | Boolean | — | From config | Show status icon for validation |
+| expanded | Boolean | — | `false` | Makes the trigger button fill the width |
+| mobile-modal | Boolean | — | `true`. Can be changed via `defaultDatepickerMobileModal` config option. | Use modal on mobile devices |
+| rounded | Boolean | — | `false` | Makes the native color input rounded, used on mobile with `mobile-native` |
+| loading | Boolean | — | `false` | Add the loading state to the native color input, used on mobile with `mobile-native` |
+| icon | String | — | — | Has no effect here. |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Has no effect here. |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or to the trigger button, or the native \<input\> element on mobile. If `true`, they are applied to the root \<div\> element. An `id` that the `label-for` of the parent \<b-field\> points at goes to the button or the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
@@ -537,7 +557,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | Date | — | — | Binding value |
+| v-model | Date, Array | — | — | Binding value. An array of dates with `range` or `multiple` |
 | date-formatter | Function | — | `(date) => new Intl.DateTimeFormat(locale, { timeZone: "UTC" }).format(date)` | Function to format date to a string for display in the input |
 | date-parser | Function | — | Tries to parse the date using the locale specific format. Fallback to `Date.parse` | Function that turns the text of the input into a date. With `multiple`, it can return a list of dates. By default, commas separate multiple dates |
 | date-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
@@ -546,21 +566,21 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | events | Array | — | — | Dates to display indicators |
 | indicators | String | `dots`, `bars` | `dots` | Shape to use when showing event indicators |
 | focused-date | Date | — | `new Date()` | Date that should be initially focused upon when there is no value. Moved to `min-date` or `max-date` when it is outside them |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | inline | Boolean | — | `false` | Datepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom date parser** |
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | icon | String | — | — | Icon name to be added |
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-right-clickable | Boolean | — | `false` | Make the right icon clickable |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
 | horizontal-time-picker | Boolean | — | `false` | Show time picker horizontal |
-| maxlength | Number, String | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | `true` | Enable HTML5 native validation |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true` | Show status icon using field and variant prop |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | icon-prev | String | — | `chevron-left` | Icon to use for previous month |
 | icon-next | String | — | `chevron-right` | Icon to use for next month |
 | unselectable-dates | Array, Function | — | - | Array of unselectable dates, or a function to identify unselectable dates |
@@ -575,7 +595,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the datepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open datepicker on input focus |
 | type | String | `month` | - | Type of picker |
-| years-range | Array | - | `[-100, 3]` | Years range relative to selected year |
+| years-range | Array | - | `[-100, 10]` | Years range relative to selected year |
 | nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
 | nearby-selectable-month-days | Boolean | - | `false` | When `nearby-month-days`, it allows to select/unselect nearby month days |
 | show-week-number | Boolean | - | `false` | Display week number |
@@ -590,6 +610,8 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | aria-next-label | String | — | — | Accessibility label for the next month button. |
 | aria-previous-label | String | — | — | Accessibility label for the previous month button. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
+| expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
+| rounded | Boolean | — | `false` | Makes the input rounded |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -637,22 +659,22 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | tz-offset | Number | — | `0` | Timezone offset in minutes |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | `true` | Enable HTML5 native validation |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| status-icon | Boolean | — | `true` | Show status icon using field and variant prop |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | min-datetime | Date | — | — | Earliest datetime available for selection |
 | max-datetime | Date | — | — | Latest datetime available for selection |
 | first-day-of-week | Number | `0 - 6 (Sunday is 0, Monday is 1, and so on)` | `0` | First day of week to display in table header |
 | nearby-month-days | Boolean | - | `true` | Show/Hide nearby month days (prev and next month) |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | inline | Boolean | — | `false` | Datimepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | icon | String | — | — | Icon name to be added |
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-right-clickable | Boolean | — | `false` | Make the right icon clickable |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | mobile-native | Boolean | — | `true` | Enable native datetimepicker on mobile |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open timepicker on input focus |
@@ -705,7 +727,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | confirmText | String | — | `OK` | Text of the confirm button |
 | cancelText | String | — | `Cancel` | Text of the cancel button |
 | canCancel | Boolean, Array | `escape`, `button`, `outside` | `true` for Confirm/Prompt, `false` for Alert | Can close dialog by clicking cancel button, pressing escape or clicking outside |
-| inputAttrs | Object | Any HTML5 input attribute | — | Prompt only: input's attributes |
+| inputAttrs | Object | Any HTML5 input attribute | `{}` | Prompt only: input's attributes |
 | onConfirm | Function (value: String, dialog: VueInstance) | — | — | Callback function when the confirm button is clicked |
 | closeOnConfirm | Boolean | `true`, `false` | `true` | Turning this prop into false allows to make async requests in `onConfirm` callback |
 | onCancel | Function | — | — | Callback function when the dialog is canceled (cancel button is clicked / pressed escape / clicked outside) |
@@ -716,14 +738,20 @@ Dialogs inform users about a specific task and may contain critical information 
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
 | v-model | Boolean | — | `false` | Binding value for dialog visibility |
-| width | String, Number | — | `960` | Width of the dialog |
-| full-screen | Boolean | — | `false` | Display dialog as full screen |
-| auto-focus | Boolean | — | `true` | Automatically focus dialog when opened |
+| width | String, Number | — | `960` | Deprecated: has no effect. Put a class in `custom-content-class`, and set the width in CSS: `.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }` |
+| full-screen | Boolean | — | `false` | Deprecated: has no effect. Use Modal for a full screen. |
+| auto-focus | Boolean | — | `true` | Deprecated: has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |
 | custom-class | String | — | — | Custom class to apply to the dialog |
-| custom-content-class | String, Array, Object | — | — | Custom class to apply to the dialog content |
+| custom-content-class | String | — | — | Custom class to apply to the dialog content |
 | aria-label | String | — | — | Accessibility label for the dialog |
-| close-button-aria-label | String | — | — | Accessibility label for the close button |
-| destroy-on-hide | Boolean | — | `true` | Destroy dialog component when hidden |
+| close-button-aria-label | String | — | `close` | Deprecated: has no effect. A dialog has no close button. |
+| destroy-on-hide | Boolean | — | `true` | Deprecated: has no effect. A dialog always removes its content when it closes. |
+| component | Object, Function, String | — | — | Deprecated: has no effect. |
+| content | String, Object, Array\<VNode\> | — | — | Deprecated: has no effect. |
+| props | Object | — | — | Deprecated: has no effect. |
+| events | Object | — | `{}` | Deprecated: has no effect. |
+| has-modal-card | Boolean | — | `false` | Deprecated: has no effect. |
+| render-on-mounted | Boolean | — | `false` | Deprecated: has no effect. |
 
 #### Events
 | Event | Parameters | Description |
@@ -766,7 +794,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | append-to-body | Boolean | — | `false` | Append dropdown content to body (prevents event bubbling) |
 | append-to-body-copy-parent | Boolean | — | `false` | Copy parent classes when appending to body, without their layout, such as padding and alignment |
 | scrollable | Boolean | — | `false` | Dropdown content will be scrollable |
-| max-height | String, Number | — | `200px` | Max height of dropdown content |
+| max-height | String, Number | — | `200` | Max height of dropdown content |
 | trigger-tabindex | Number | - | `0` | Set the tabindex attribute on the dropdown trigger div (-1 to prevent selection via tab key) |
 
 #### Events
@@ -898,7 +926,7 @@ Get user Input. Use with **Field** to access all functionalities
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | password-reveal | Boolean | — | `false` | Add the reveal password functionality |
 | loading | Boolean | — | `false` | Add the loading state to the input |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | icon | String | — | — | Icon name to be added |
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-clickable | Boolean | — | `false` | Make the icon clickable |
@@ -907,9 +935,9 @@ Get user Input. Use with **Field** to access all functionalities
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | autocomplete | String | Any valid HTML5 autocomplete value | Uses global config `defaultInputAutocomplete` | Native HTML5 autocomplete attribute |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
-| locale | String, Array | — | Uses global config `defaultLocale` | Accept a locale string to display date in certain language (month and days names). See Moment.js documentation for valid locales. This overrides the default locale assigned globally. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
-| maxlength | String, Number | — | — | Same as native `maxlength`, plus character counter |
+| maxlength | Number, String | — | — | Same as native `maxlength`, plus character counter |
 | has-counter | Boolean | — | `true` | Show character counter when `maxlength` prop is passed |
 | custom-class | String | — | — | CSS classes to be applied on input |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
@@ -988,6 +1016,7 @@ A simple vertical menu
 | icon | String | — | — | Icon name |
 | icon-pack | String | — | `mdi` | Icon pack to use |
 | size | String | `is-small`, `is-medium`, `is-large` | `is-small` | Icon size |
+| aria-role | String | `menu` | — | ARIA role of the list. Only `menu` is applied. Give the items `aria-role="menuitem"` as well |
 
 #### Slots
 | Slot | Props | Description |
@@ -1006,7 +1035,7 @@ A simple vertical menu
 | disabled | Boolean | - | false | Item is disabled |
 | v-model | Boolean | - | false | Item is active |
 | v-model:expanded | Boolean | - | false | Item is expanded when `default` contains menu items |
-| animation | String | — | `fade` | Custom animation (transition name) |
+| animation | String | — | `slide` | Custom animation (transition name) |
 | tag | String, Object | `a`, `router-link`, `nuxt-link` or other nuxt alias | `a` | Button tag name |
 | aria-role | String | `menuitem` | — | Role attribute to be passed to list item for better accessibility. Use `menuitem` only in situations where your menu item is really related to navigation. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<li\> element or the underlying tag. If `true`, they are applied to the root \<li\> element, which is compatible with Buefy for Vue 2. |
@@ -1040,7 +1069,7 @@ Colored message blocks, to draw attention of your user
 | progress-bar | Boolean | — | `false` | remaining seconds before the alert will close (in seconds) |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | has-icon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` (or the `icon` prop if defined) |
-| icon | Boolean | — | — | Icon name to use with `has-icon` |
+| icon | String | — | — | Icon name to use with `has-icon` |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
 | icon-size | String | `is-small`, `is-medium`, `is-large` | `is-large` or `size` prop | Size of the icon, optional |
 | title | String | — | — | Message title |
@@ -1071,16 +1100,16 @@ Classic modal overlay to include any content you may need
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Boolean | — | `false` | Whether modal is active or not |
-| component | Object, Function | — | — | Component to be injected, used to open a component modal programmatically. Close modal within the component by emitting a 'close' event — `this.$emit('close')` |
+| component | Object, Function, String | — | — | Component to be injected, used to open a component modal programmatically. Close modal within the component by emitting a 'close' event — `this.$emit('close')` |
 | programmatic | Boolean | — | `false` | Indicates if the modal was created programmatically |
 | props | Object | — | — | Props to be binded to the injected component |
-| events | Object | — | — | Events to be binded to the injected component |
-| content | String, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
+| events | Object | — | `{}` | Events to be binded to the injected component |
+| content | String, Object, Array\<VNode\> | — | — | HTML content Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | width | Number, String | — | `960` | Width of the Modal |
 | full-screen | Boolean | — | `false` | Display modal as full screen |
 | has-modal-card | Boolean | — | `false` | If your modal content has a `.modal-card` as root, add this prop or the card might break on mobile |
 | animation | String | — | `zoom-out` | Custom animation (transition name) |
-| can-cancel | Boolean, Array | `escape`, `x`, `outside` | `['escape', 'x', 'outside']` | Can close Modal by clicking 'X', pressing escape or clicking outside |
+| can-cancel | Boolean, Array | `escape`, `x`, `outside`, `button` | `['escape', 'x', 'outside', 'button']` | Can close Modal by clicking 'X', pressing escape or clicking outside |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | scroll | String | `clip`, `keep` | `clip` | `clip` to remove the `<body>` scrollbar, `keep` to have a non scrollable scrollbar to avoid shifting background, but will set `<body>` to position fixed, might break some layouts |
 | trap-focus | Boolean | — | `true` | Trap focus inside the modal. |
@@ -1091,7 +1120,7 @@ Classic modal overlay to include any content you may need
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-label | String | — | — | Aria label attribute to be passed to modal container for better accessibility. |
 | aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
-| close-button-aria-label | String | — | — | Aria label attribute to be passed to the close button for better accessibility. |
+| close-button-aria-label | String | — | `close` | Aria label attribute to be passed to the close button for better accessibility. |
 | render-on-mounted | Boolean | - | `false` | Create DOM for the modal content whether modal is active or not |
 
 #### Events
@@ -1125,8 +1154,8 @@ A responsive horizontal navbar that can support images, links, buttons, and drop
 | fixed-bottom | Boolean | — | `false` | Fixes the navbar to the bottom of the page |
 | v-model | Boolean | — | `false` | To control the behaviour of the mobile menu programmatically |
 | centered | Boolean | — | `false` | To center the navbar-start slot |
-| type | String, | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
-| wrapper-class | String | — | — | To wrap the navbar content into an div with the provided class |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
+| wrapper-class | String, Array, Object | — | — | To wrap the navbar content into an div with the provided class |
 | close-on-click | Boolean | `true`, `false` | `true` | Control the behavior of the mobile menu by clicking on a link or outside the menu |
 | mobile-burger | Boolean | `true`, `false` | `true` | Use to display or not the burger on mobile resolution. |
 | spaced | Boolean | — | false | Sets Top and Bottom paddings with 1rem, Left and Right paddings with 2rem |
@@ -1158,6 +1187,11 @@ A responsive horizontal navbar that can support images, links, buttons, and drop
 |---|---|---|---|---|
 | tag | String, Object | `a`, `router-link`, `div` and it's html attributes like href, to, etc... | a | Sets the type of the component that have to render as navbar-item |
 | active | Boolean | - | false | Item is active |
+
+#### Slots
+| Slot | Props | Description |
+|---|---|---|
+| default | — | Content of the item |
 
 #### BNavbarDropdown
 
@@ -1201,7 +1235,7 @@ Bold notification blocks to alert your users of something
 |---|---|---|---|---|
 | v-model | Boolean | — | true | Active state - set on `true` to reopen after close |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the notification, optional |
-| title | String | — | — | Notification title |
+| title | String | — | — | Deprecated: has no effect. Use the default slot or `message`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the notification, optional |
 | closable | Boolean | — | `true` | Adds an 'X' button that closes the notification |
 | auto-close | Boolean | — | `false` | Hide notification after `duration` |
@@ -1210,7 +1244,7 @@ Bold notification blocks to alert your users of something
 | animation | String | — | `fade` | Custom animation (transition name) |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | has-icon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` (or the `icon` prop if defined) |
-| icon | Boolean | — | — | Icon name to use with `has-icon` |
+| icon | String | — | — | Icon name to use with `has-icon` |
 | icon-size | String | `is-small`, `is-medium`, `is-large` | Depends on `size` prop | Size of the icon, optional |
 | aria-close-label | String | — | — | Label for the close button, to be read by accessibility screenreaders. |
 | message | String, Array\<VNode\> | — | — | Message text (can contain HTML). Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
@@ -1243,13 +1277,13 @@ A simple number input with controls
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | String, Number | — | — | Binding value |
+| v-model | Number | — | — | Binding value |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the control, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | editable | Boolean | — | `true` | Editable input |
-| icon-pack | String | mdi, fa, fas, far, fab, fad, fal | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | min | Number, String | — | — | Minimum allowed value |
 | max | Number, String | — | — | Maximum allowed value |
 | step | Number, String | — | 1 | Incremental number step |
@@ -1265,13 +1299,14 @@ A simple number input with controls
 | disabled | Boolean | — | `false` | Same as native disabled |
 | placeholder | Number, String | — | — | Same as native placeholder |
 | autocomplete | String | — | — | Same as native autocomplete |
-| rounded | Boolean | — | `false` | Makes the element rounded |
-| maxlength | Number, String | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | `defaultUseHtml5Validation` config, `true` by default | Enable HTML5 native validation |
-| validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
-| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
+| rounded | Boolean | — | `false` | Makes the input rounded |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | Has no effect here. The message of the browser is shown. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
+| icon | String | — | — | Icon name to be added |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -1298,9 +1333,9 @@ A responsive and flexible pagination
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | total | Number, String | — | — | Total count of items |
-| per-page | Number | — | `20` | Items count for each page |
-| range-before | Number | — | `1` | Number of pagination items to show before current page |
-| range-after | Number | — | `1` | Items to paginatation items to show after current page |
+| per-page | Number, String | — | `20` | Items count for each page |
+| range-before | Number, String | — | `1` | Number of pagination items to show before current page |
+| range-after | Number, String | — | `1` | Items to paginatation items to show after current page |
 | v-model | Number, String | — | `1` | Current page number (two-way binding) |
 | order | String | `is-centered`, `is-right` | — | Buttons order, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Pagination size, optional |
@@ -1316,7 +1351,7 @@ A responsive and flexible pagination
 | aria-current-label | String | — | — | Accessibility label for the current page link. If passed, this text will be prepended to the current page. |
 | page-input | Boolean | — | false | Include page number input. |
 | page-input-position | String | `is-input-right`, `is-input-left` | — | Page input position. |
-| debounce-page-input | Number | — | — | Sets the page input debounce time (in milliseconds) |
+| debounce-page-input | Number, String | — | — | Sets the page input debounce time (in milliseconds) |
 
 #### Events
 | Event | Parameters | Description |
@@ -1345,7 +1380,8 @@ A responsive and flexible pagination
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| page | Object | — | — | The prop page need to be passed upon the component (`:page="props.page"`). |
+| page | Object | Required | — | The prop page need to be passed upon the component (`:page="props.page"`). |
+| disabled | Boolean | — | `false` | Disables the button |
 | tag | String, Object | `a`, `button`, `input`, `router-link`, `nuxt-link` or other nuxt alias | `a` | Button tag name |
 
 #### Slots
@@ -1388,7 +1424,7 @@ Wrapper around Bulma / Native HTML progress bars
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | inherited from parent | Type (color) of the progress bar, optional |
 | value | Number | — | — | The progress value. |
-| show-value | Boolean | — | inherited from parent | If the value should be displayed inside the progress bar. |
+| show-value | Boolean | — | `false`, also on when `show-value` is set on Progress | If the value should be displayed inside the progress bar. |
 
 #### Slots
 | Slot | Props | Description |
@@ -1490,20 +1526,20 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Any | — | — | Binding value |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Size of the select, optional |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | placeholder | String | — | — | Text when nothing is selected |
-| loading | Boolean | — | `false` | Add the loading state to the Select |
+| loading | Boolean | — | `false` | Add the loading state to the input |
 | expanded | Boolean | — | `false` | Select will be expanded (full-width) |
 | icon | String | — | — | Icon name to be added |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
-| native-size | Number | — | `4` | Same as native `size` |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
+| native-size | String, Number | — | — | Same as native `size` |
 | multiple | Boolean | — | `false` | Same as native `multiple` |
-| rounded | Boolean | — | `false` | Makes the element rounded |
-| maxlength | Number, String | — | — | Same as native maxlength, plus character counter |
-| use-html5-validation | Boolean | — | `defaultUseHtml5Validation` config, `true` by default | Enable HTML5 native validation |
+| rounded | Boolean | — | `false` | Makes the input rounded |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array | — | `defaultLocale` config (which is `undefined` by default) | Locale to be used for form validation and date formatting |
-| status-icon | Boolean | — | `defaultStatusIcon` config, `true` by default | Show status icon using field and variant prop |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any native attribute | — | — | — | — |
 
@@ -1588,15 +1624,15 @@ A slider to select a value or range from a given range
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | Number, Array | — | — | Binding value |
+| v-model | Number, Array | — | `0` | Binding value |
 | min | Number | — | `0` | Minimum value |
 | max | Number | — | `100` | Maximum value |
 | step | Number | — | `1` | Step interval of ticks. Values are rounded to the nearest step, but are never above `max` |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the slider, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Thickness of the slider, optional |
 | ticks | Boolean | — | `false` | Show tick marks |
-| tooltip | Boolean | — | `false` | Show tooltip when thumb is being dragged |
-| indicator | Boolean | — | `true` | Show v-model value inside thumb |
+| tooltip | Boolean | — | `true` | Show tooltip when thumb is being dragged |
+| indicator | Boolean | — | `false` | Show v-model value inside thumb |
 | tooltip-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `type` | The type (color) of the tooltip. Defaults to `type` |
 | rounded | Boolean | — | `false` | Rounded thumb |
 | disabled | Boolean | — | `false` | Disable the slider |
@@ -1627,7 +1663,7 @@ A slider to select a value or range from a given range
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| value | Number | — | — | The value that the tick represents |
+| value | Number | — | `0` | The value that the tick represents |
 
 #### Slots
 | Slot | Props | Description |
@@ -1677,9 +1713,9 @@ Responsive horizontal process steps
 |---|---|---|---|---|
 | v-model | Number, String | — | `undefined` | Binding value, step index. Passing undefined will show the first step |
 | animated | Boolean | — | `true` | Steps have slide animation |
-| animateInitially | Boolean | — | `undefined` | Apply animation on the initial render |
+| animateInitially | Boolean | — | `false` | Apply animation on the initial render |
 | animation | String | — | `slide-next` `slide-prev` | Custom animation (transition name) |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the steps, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the steps, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the step, optional |
 | destroy-on-hide | Boolean | — | `false` | Destroy stepitem on hide |
 | icon-pack | String | — | `mdi` | Icon pack to use for the navigation |
@@ -1719,10 +1755,10 @@ Responsive horizontal process steps
 | step | String \| Number | — | — | Step marker content (when there is no icon) |
 | label | String | — | — | Step label |
 | value | String | — | Vnode uid | Step identifier |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the step, optional. This will override parent type. Could be used to set a completed step to `is-success` for example |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the step, optional. This will override parent type. Could be used to set a completed step to `is-success` for example |
 | icon | String | — | — | Icon name |
 | icon-pack | String | — | `mdi` | Icon pack to use |
-| clickable | Boolean | — | — | Item can be used directly to navigate. If undefined, previous steps are clickable while the others are not. |
+| clickable | Boolean | — | `false` | Item can be used directly to navigate. If undefined, previous steps are clickable while the others are not. |
 | visible | Boolean | - | true | Item is visible |
 | headerClass | String, Array, Object | - | - | The classes to add to the step label container |
 | order | Number | - | - | The order of the step. `Steps` sorts the steps in ascending order of this value. By default, the steps keep the order they have in `Steps`, also when you add, remove or move them. Set it to show them in a different order. |
@@ -1776,8 +1812,8 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| data | Array\<Object\> | — | — | Table data |
-| columns | Array\<Object\> (same as TableColumns props) | — | — | Table columns |
+| data | Array\<Object\> | — | `[]` | Table data |
+| columns | Array\<Object\> (same as TableColumns props) | — | `[]` | Table columns |
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']`. Also applies with `sort-multiple`, unless `sort-multiple-data` is set |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
 | sort-icon | String | - | `arrow-up` | Sets the header sorting icon |
@@ -1791,13 +1827,13 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | checkable | Boolean | — | `false` | Rows can be checked (multiple), checked rows will have a `.is-checked` class if you want to style |
 | checkbox-position | String | `left` or `right` | `left` | Position of the checkbox (if `checkable` is true) |
 | sticky-checkbox | Boolean | — | `false` | Make the checkbox column sticky when `checkable` |
-| checked-rows | Array\<Object\> | — | — | Set which rows are checked, use `v-model:checked-rows` to make it two-way binding |
+| checked-rows | Array\<Object\> | — | `[]` | Set which rows are checked, use `v-model:checked-rows` to make it two-way binding |
 | header-checkable | Boolean | — | `true` | Show check/uncheck all checkbox in table header when `checkable` |
 | checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
 | mobile-cards | Boolean | — | `true` | Rows appears as cards on mobile (collapse rows) |
 | backend-sorting | Boolean | — | `false` | Columns won't be sorted with Javascript, use with `sort` event to sort in your backend |
 | backend-pagination | Boolean | — | `false` | Rows won't be paginated with Javascript, use with `page-change` event to paginate in your backend |
-| total | Number | — | `0` | Total number of table data if `backend-pagination` is enabled |
+| total | Number, String | — | `0` | Total number of table data if `backend-pagination` is enabled |
 | current-page | Number | — | `1` | Current page of table data (if `paginated`) |
 | loading | Boolean | — | `false` | Loading state |
 | paginated | Boolean | — | `false` | Adds pagination to the table |
@@ -1806,12 +1842,14 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | pagination-order | String | `is-centered`, `is-right` | — | Buttons order, optional |
 | pagination-size | String | `is-small`, `is-medium`, `is-large` | — | Pagination size (if `paginated`) |
 | pagination-position | String | `bottom`, `top`, `both` | `bottom` | Pagination position (if `paginated`) |
-| per-page | Number | — | `20` | How many rows per page (if `paginated`) |
+| per-page | Number, String | — | `20` | How many rows per page (if `paginated`) |
 | page-input | Boolean | — | false | Include page number input. |
 | page-input-position | String | `is-input-right`, `is-input-left` | — | Page input position. |
-| debounce-page-input | Number | — | — | Sets the page input debounce time (in milliseconds) |
+| debounce-page-input | Number, String | — | — | Sets the page input debounce time (in milliseconds) |
 | sort-multiple | Boolean | — | `false` | Adds multiple column sorting |
-| sort-multiple-data | Object | `[{field, order}]` | `[]` | Used in combination with `backend-sorting` |
+| sort-multiple-data | Array | `[{field, order}]` | `[]` | Used in combination with `backend-sorting` |
+| caption | String | — | — | Text of the table caption |
+| show-caption | Boolean | — | `true` | Shows the caption. Without it the caption is hidden with `v-show`, also from screen readers |
 | sort-multiple-key | String | `null`, `shiftKey`, `altKey`, `ctrlKey` | `null` | Adds a key which will be required for multi column sorting to work. Will always be enabled if `null` is selected (default). Requires `sort-multiple` |
 | row-class | Function (row: Object, index: Number) | — | — | Add a class to row (`<tr>` element) based on the return |
 | detailed | Boolean | — | `false` | Allow row details (check scoped slots documentation) |
@@ -1883,10 +1921,12 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | Slot | Props | Description |
 |---|---|---|
 | default | `toggleDetails: Function (row: Object)` | **Required**, table body and header |
-| header | `column: Vue Object`, `index: Number` | Table custom header |
-| subheading | `column: Vue Object`, `index: Number` | Table subheading |
+| header | `column: Vue Object`, `index: Number` | Deprecated: has no effect. Use the `header` slot of Table Column. |
+| subheading | `column: Vue Object`, `index: Number` | Only shows the subheading row. Put the content in the `subheading` slot of Table Column. |
 | detail | `row: Object`, `index: Number` | Row detail (collapsible) |
 | empty | — | Replaces table body when `data` array prop is empty |
+| check-all | `isAllChecked: Boolean`, `isAllUncheckable: Boolean`, `checkAll: Function` | Replaces the checkbox that checks all rows |
+| loading | — | Replaces the loading indicator |
 | footer | — | Table custom footer |
 | bottom-left | — | Custom bottom-left (opposite side of bottom pagination) |
 | top-left | — | Custom top-left (opposite side of top pagination) |
@@ -1944,9 +1984,9 @@ Responsive horizontal navigation tabs, switch between contents with ease
 | v-model | String, Number, Null | — | `undefined` | Binding value, tab index. Passing undefined will show the first tab, null will show no tab |
 | expanded | Boolean | — | `false` | Make tab full width |
 | animated | Boolean | — | `true` | Tabs have slide animation |
-| animateInitially | Boolean | — | `undefined` | Apply animation on the initial render |
+| animateInitially | Boolean | — | `false` | Apply animation on the initial render |
 | animation | String | — | `slide-next` `slide-prev` | Custom animation (transition name) |
-| type | String | `is-boxed`, `is-toggle` | — | Type/Style of the tab, optional |
+| type | String, Object | `is-boxed`, `is-toggle` | — | Type/Style of the tab, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the tab, optional |
 | position | String | `is-centered`, `is-right` | — | Position of the tab, optional |
 | vertical | Boolean | — | `false` | Display the tabs vertically. The content will be placed at right. |
@@ -1991,7 +2031,7 @@ Tag labels to insert anywhere
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the tag, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the tag, optional |
 | close-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the cross button of tag, optional |
 | size | String | `is-medium`, `is-large` | — | Size of the tag, optional |
 | rounded | Boolean | — | `false` | Tag border rounded |
@@ -2037,11 +2077,13 @@ A simple tag input field that can have autocomplete functionality
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | Array\<String\>, Array\<Number\>, Array\<Object\> | — | — | Binding value |
-| maxlength | String, Number | — | — | Limits the length of each tag, plus character counter |
-| maxtags | String, Number | — | — | Limits the number of tags, plus tag counter |
+| v-model | Array\<String\>, Array\<Number\>, Array\<Object\> | — | `[]` | Binding value |
+| data | Array | — | `[]` | Options of the autocomplete, see Autocomplete |
+| disabled | Boolean | — | `false` | Disables the field and the close buttons of the tags |
+| maxlength | Number, String | — | — | Limits the length of each tag, plus character counter |
+| maxtags | Number | — | — | Limits the number of tags, plus tag counter |
 | has-counter | Boolean | — | `true` | Show counter when `maxlength` or `maxtags` props are passed |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-light` | Type (color) of the tags, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the tags, optional |
 | closeType | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | - | Type (color) of the close icon, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Tag and input size, optional |
 | rounded | Boolean | — | `false` | Makes the tags rounded, optional |
@@ -2070,6 +2112,14 @@ A simple tag input field that can have autocomplete functionality
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | Any other native attribute | — | — | — | — |
+| expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
+| loading | Boolean | — | `false` | Add the loading state to the input |
+| icon | String | — | — | Icon name to be added |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 
 #### Events
 | Event | Parameters | Description |
@@ -2079,6 +2129,8 @@ A simple tag input field that can have autocomplete functionality
 | add | `value: String\|Object` | Triggers when a tag has been added |
 | remove | `value: String\|Object` | Triggers when a tag has been removed |
 | infinite-scroll | — | Triggers when the autocomplete `.dropdown-list` has reached scroll end |
+| focus | `event: Event` | Triggers when input receives focus |
+| blur | `event: Event` | Triggers when input loses focus |
 
 #### Slots
 | Slot | Props | Description |
@@ -2133,6 +2185,8 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Date | — | — | Binding value |
+| placeholder | String | — | — | Input placeholder |
+| disabled | Boolean | — | `false` | Disables the input field and/or picker |
 | hour-format | String | `12` or `24` | `undefined`: default to browser locale. | Hour format for input and display |
 | increment-hours | Number | — | `1` | Step hours for select component |
 | increment-minutes | Number | — | `1` | Step minutes for select component |
@@ -2141,12 +2195,12 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | time-parser | Function | — | Tries to parse the time using the locale specific format. Fallback to `HH:mm` or `HH:mm AM/PM` | Function to parse string to a time (`Date` type) for set a time from the input to the component |
 | min-time | Date | — | — | Earliest time available for selection |
 | max-time | Date | — | — | Latest time available for selection |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input and picker, optional |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | inline | Boolean | — | `false` | Timepicker is shown inline, input is removed |
 | editable | Boolean | — | `false` | Enable input/typing. **Note that you might have to set a custom time parser** |
 | loading | Boolean | — | `false` | Add the loading state to the input |
 | icon | String | — | — | Icon name to be added |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | unselectable-times | Array | — | - | Array of unselectable times (Date object) |
 | mobile-native | Boolean | — | `true` | Enable native timepicker on mobile. The native picker follows the settings of the device and ignores `hour-format` |
 | mobile-modal | Boolean | `true`, `false` | `true` | Timepicker is shown into a modal on mobile |
@@ -2160,14 +2214,22 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | append-to-body | Boolean | — | `false` | Append timepicker calendar to body (prevents event bubbling) |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | reset-on-meridian-change | Boolean | — | `false` | Reset timepicker values on meridian change |
-| tz-offset | Number | — | `0` | Timezone offset in minutes |
+| tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
+| expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
+| rounded | Boolean | — | `false` | Makes the input rounded |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
 | Any native attribute | — | — | — | — |
 
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
 | update:modelValue | `value: Date` | Triggers when the time is changed |
+| focus | `event: Event` | Triggers when input receives focus |
+| blur | `event: Event` | Triggers when input loses focus |
 
 #### Slots
 | Slot | Props | Description |
@@ -2301,7 +2363,7 @@ Upload one or more files
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | File, Array\<File\> | — | [] | Binding value |
+| v-model | File, Array\<File\> | — | — | Binding value |
 | drag-drop | Boolean | — | `false` | Accepts drag & drop and change its style |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the drag area when hovered |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
@@ -2314,6 +2376,15 @@ Upload one or more files
 | expanded | Boolean | — | `false` | Upload will be expanded (full-width) |
 | rounded | Boolean | — | `false` | Upload will be rounded |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Has no effect here. |
+| icon | String | — | — | Has no effect here. |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Has no effect here. |
+| maxlength | Number, String | — | — | Has no effect here. |
+| use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect here. |
+| Any native attribute | — | — | — | — |
 
 #### Events
 | Event | Parameters | Description |
@@ -2321,6 +2392,8 @@ Upload one or more files
 | update:modelValue | `value: File` or `File[]` | Triggers when the file list is changed, by the file dialog or by a drop with `drag-drop`. Listen to this event (or use `v-model`) instead of `input`, which is the native event of the underlying \<input\> element and does not fire on a drop. |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
 | invalid | — | Triggers when a file is rejected due to type validation |
+| focus | `event: Event` | Has no effect here. |
+| blur | `event: Event` | Has no effect here. |
 
 #### Slots
 | Slot | Props | Description |

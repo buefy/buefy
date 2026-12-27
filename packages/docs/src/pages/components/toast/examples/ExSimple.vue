@@ -25,7 +25,7 @@
                 size="is-medium"
                 @click="pause" />
             <b-button
-                v-if="indefinteToast"
+                v-if="indefiniteToast"
                 label="close toast (indefinite)"
                 type="is-danger"
                 size="is-medium"
@@ -45,7 +45,7 @@ export default defineComponent({
     components: { BButton },
     data() {
         return {
-            indefinteToast: null as ToastProgrammaticInstance | null,
+            indefiniteToast: null as ToastProgrammaticInstance | null,
         }
     },
     methods: {
@@ -68,7 +68,7 @@ export default defineComponent({
         },
 
         indefinite() {
-            this.indefinteToast = this.$buefy.toast.open({
+            this.indefiniteToast = this.$buefy.toast.open({
                 indefinite: true,
                 message: `I won't close until you explicitly close me!`,
                 type: 'is-warning',
@@ -83,9 +83,9 @@ export default defineComponent({
             })
         },
         closeIndefinite() {
-            if (this.indefinteToast) {
-                this.indefinteToast.close()
-                this.indefinteToast = null
+            if (this.indefiniteToast) {
+                this.indefiniteToast.close()
+                this.indefiniteToast = null
             }
         },
     },
