@@ -2,7 +2,7 @@
     <div>
         <div class="content">
             <p>
-                The minus and plus buttons have no names by default: set
+                The minus and plus buttons are named "Decrease" and "Increase". Change that with
                 <code>aria-minus-label</code> and <code>aria-plus-label</code>.
             </p>
         </div>

@@ -4,7 +4,8 @@
             <p>
                 With the keyboard, <kbd>Enter</kbd> opens the burger menu and the dropdown links,
                 and <kbd>Escape</kbd> closes the mobile menu. The navigation is named "main
-                navigation" and the burger "menu"; these names are fixed.
+                navigation" and the burger "menu"; to change these names, see
+                <router-link to="/documentation/languages">Languages</router-link>.
             </p>
             <p>
                 <code>v-model</code> opens and closes the mobile menu, <code>fixed-top</code> and

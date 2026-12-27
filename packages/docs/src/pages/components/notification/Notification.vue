@@ -2,8 +2,9 @@
     <div>
         <div class="content">
             <p>
-                Name the close button with <code>aria-close-label</code>. A notification has no ARIA
-                role: add <code>role="alert"</code> if screen readers should announce it.
+                The close button is named "Close". Change it with <code>aria-close-label</code>. A
+                notification has no ARIA role: add <code>role="alert"</code> if screen readers
+                should announce it.
             </p>
         </div>
 
