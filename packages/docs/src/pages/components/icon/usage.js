@@ -21,6 +21,12 @@ import {
     faPlus,
     faMinus,
     faTimesCircle,
+    // for the tree
+    faCaretRight,
+    faFolder,
+    faFolderOpen,
+    faFile,
+    faSpinner,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -44,6 +50,12 @@ library.add(
     faPlus,
     faMinus,
     faTimesCircle,
+    // for the tree
+    faCaretRight,
+    faFolder,
+    faFolderOpen,
+    faFile,
+    faSpinner,
 )
 
 const app = createApp(App)

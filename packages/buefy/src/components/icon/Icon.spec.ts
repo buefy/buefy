@@ -88,6 +88,12 @@ describe('BIcon', () => {
             'eye-off': 'eye-slash',
             'menu-down': 'caret-down',
             'menu-up': 'caret-up',
+            'menu-right': 'caret-right',
+            'folder-outline': 'folder',
+            'folder-open-outline': 'folder-open',
+            'file-outline': 'file',
+            'alert-circle-outline': 'exclamation-circle',
+            loading: 'spinner',
             other: 'other',
         }
 

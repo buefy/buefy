@@ -461,8 +461,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -751,8 +751,8 @@ default: string;
 validator: (value: unknown) => boolean;
 };
 }>>, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 outlined: boolean;
 expanded: boolean;
 inverted: boolean;
@@ -1952,8 +1952,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -2566,8 +2566,8 @@ default: () => boolean;
     onFocus?: ((event?: Event | undefined) => any) | undefined;
     onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-    rounded: boolean;
     loading: boolean;
+    rounded: boolean;
     expanded: boolean;
     locale: string | string[];
     useHtml5Validation: boolean;
@@ -3303,8 +3303,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -3905,8 +3905,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -5309,8 +5309,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -6638,8 +6638,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -8113,8 +8113,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -10688,8 +10688,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -11459,8 +11459,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
@@ -12375,8 +12375,8 @@ default: () => boolean;
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;

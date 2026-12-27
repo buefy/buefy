@@ -42,6 +42,13 @@ const faIcons = (config: BuefyConfig): InternalIconPack => {
             'menu-down': 'caret-down',
             'menu-up': 'caret-up',
             'close-circle': 'times-circle',
+            // Tree
+            'menu-right': 'caret-right',
+            'folder-outline': 'folder',
+            'folder-open-outline': 'folder-open',
+            'file-outline': 'file',
+            'alert-circle-outline': 'exclamation-circle',
+            loading: 'spinner',
         },
     }
 }

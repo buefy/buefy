@@ -5,6 +5,7 @@ import { renderToString } from 'vue/server-renderer'
 import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
+import { BuefyOptions } from '../../utils/BuefyOptions'
 import {
     computeCheckState,
     getDescendantKeys,
@@ -564,6 +565,66 @@ describe('BTree lazy loading with checkboxes', () => {
         await toggle(wrapper, 'root')
         expect(wrapper.emitted('update:checkedKeys')).toBeUndefined()
         expect(state(wrapper, 'root')).toBe('true')
+    })
+})
+
+describe('BTree icons', () => {
+    /** The names of the icons of a closed, an open, a loading and a failed node, and a leaf. */
+    const iconsWith = async (options: object) => {
+        const wrapper = mount(BTree, {
+            props: {
+                data: [
+                    { id: 'closed' },
+                    { id: 'open', children: [{ id: 'leaf', isLeaf: true }] },
+                    { id: 'loading' },
+                    { id: 'failed' },
+                ],
+                expandedKeys: ['open'],
+                lazy: true,
+                load: ({ id }: TreeNodeData) =>
+                    id === 'failed' ? Promise.reject(new Error()) : new Promise(() => {}),
+            },
+            global: { plugins: [[BuefyOptions, options]] },
+        })
+        await wrapper.find('[data-node-key="loading"] .b-tree-node-toggle').trigger('click')
+        await wrapper.find('[data-node-key="failed"] .b-tree-node-toggle').trigger('click')
+        await flushPromises()
+        return [...new Set(wrapper.findAll('.icon i').map((icon) => icon.classes()[1]))]
+    }
+
+    it('keeps the names of Material Design Icons', async () => {
+        expect(await iconsWith({})).toEqual([
+            'mdi-menu-right',
+            'mdi-folder-outline',
+            'mdi-menu-down',
+            'mdi-folder-open-outline',
+            'mdi-file-outline',
+            'mdi-loading',
+            'mdi-alert-circle-outline',
+        ])
+    })
+
+    it.each(['fa', 'fas', 'far', 'fal', 'fa-solid'])(
+        'uses the names of Font Awesome with "%s"',
+        async (defaultIconPack) => {
+            expect(await iconsWith({ defaultIconPack })).toEqual([
+                'fa-caret-right',
+                'fa-folder',
+                'fa-caret-down',
+                'fa-folder-open',
+                'fa-file',
+                'fa-spinner',
+                'fa-exclamation-circle',
+            ])
+        },
+    )
+
+    it('uses the names that a custom pack sets', async () => {
+        const internalIcons = { 'menu-right': 'right' }
+        const customIconPacks = { own: { iconPrefix: 'own-', sizes: {}, internalIcons } }
+        const icons = await iconsWith({ defaultIconPack: 'own', customIconPacks })
+        expect(icons).toContain('own-right')
+        expect(icons).toContain('own-folder-outline')
     })
 })
 

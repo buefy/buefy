@@ -35,10 +35,11 @@
                 class="b-tree-node-toggle"
                 :class="{ 'is-invisible': !hasExpandToggle }"
                 @click.stop="onToggleClick">
-                <b-icon v-if="isLoading" icon="loading" class="b-tree-loading-icon" />
+                <b-icon v-if="isLoading" icon="loading" both class="b-tree-loading-icon" />
                 <b-icon
                     v-else-if="hasExpandToggle"
-                    :icon="isExpanded ? 'menu-down' : 'menu-right'" />
+                    :icon="isExpanded ? 'menu-down' : 'menu-right'"
+                    both />
             </span>
 
             <span
@@ -63,8 +64,9 @@
                 <b-icon
                     v-if="hasExpandToggle || isLoading"
                     :icon="isExpanded ? 'folder-open-outline' : 'folder-outline'"
+                    both
                     class="b-tree-node-icon" />
-                <b-icon v-else icon="file-outline" class="b-tree-node-icon" />
+                <b-icon v-else icon="file-outline" both class="b-tree-node-icon" />
             </template>
 
             <span class="b-tree-node-label">
@@ -73,7 +75,7 @@
             </span>
 
             <span v-if="hasLoadError" class="b-tree-node-error">
-                <b-icon icon="alert-circle-outline" type="is-danger" />
+                <b-icon icon="alert-circle-outline" both type="is-danger" />
             </span>
         </div>
 
