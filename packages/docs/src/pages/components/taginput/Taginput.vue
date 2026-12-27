@@ -22,8 +22,9 @@
             </p>
             <p>
                 Screen readers then announce the input as a combobox with a list of suggestions, so
-                name it with <code>aria-label</code> or a label. The <code>label</code> of a field
-                needs <code>label-for</code> with the <code>id</code> of the taginput.
+                name it with <code>aria-label</code> or put it in a field with a <code>label</code>.
+                The field links its label to the input by itself. If you set
+                <code>label-for</code> yourself, give the taginput the same <code>id</code>.
             </p>
         </Example>
 

@@ -5,9 +5,10 @@
                 With the keyboard, the arrow keys open the list and move through it,
                 <kbd>Enter</kbd> selects the highlighted item, and <kbd>Escape</kbd> closes the
                 list. Screen readers announce the input as a combobox with a list of suggestions, so
-                name it with <code>aria-label</code> or a label. The <code>label</code> of a field
-                needs <code>label-for</code> with the <code>id</code> of the autocomplete. If you
-                set another <code>role</code>, the input isn't announced as a combobox.
+                name it with <code>aria-label</code> or put it in a field with a <code>label</code>.
+                The field links its label to the input by itself. If you set
+                <code>label-for</code> yourself, give the autocomplete the same <code>id</code>. If
+                you set another <code>role</code>, the input isn't announced as a combobox.
             </p>
         </Example>
 
