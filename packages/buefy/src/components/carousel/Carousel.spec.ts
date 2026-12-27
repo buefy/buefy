@@ -266,6 +266,68 @@ describe('BCarousel', () => {
         expect(wrapper.vm.activeChild).toBe(0)
     })
 
+    describe('with the focus of the keyboard', () => {
+        const mountPlaying = (props = {}) =>
+            mount(
+                defineComponent({
+                    components: { BCarousel, BCarouselItem },
+                    setup: () => ({ props }),
+                    template: `<BCarousel v-bind="props" :interval="1000">
+                        <BCarouselItem>One</BCarouselItem>
+                        <BCarouselItem>Two</BCarouselItem>
+                        <BCarouselItem>Three</BCarouselItem>
+                    </BCarousel>`,
+                }),
+                { attachTo: document.body },
+            )
+
+        beforeEach(() => {
+            vi.useFakeTimers()
+        })
+        afterEach(() => {
+            vi.useRealTimers()
+        })
+
+        it('pauses until the focus leaves', async () => {
+            const root = mountPlaying()
+            const { vm } = root.findComponent(BCarousel)
+            const next = root.find<HTMLElement>('.has-icons-right')
+            next.element.focus()
+            vi.advanceTimersByTime(5000)
+            expect(vm.activeChild).toBe(0)
+
+            // using an arrow doesn't start it again
+            await next.trigger('keydown', { key: 'Enter' })
+            root.find<HTMLElement>('.indicator-item').element.focus()
+            vi.advanceTimersByTime(5000)
+            expect(vm.activeChild).toBe(1)
+            expect(vm.isPause).toBe(true)
+            ;(document.activeElement as HTMLElement).blur()
+            vi.advanceTimersByTime(1000)
+            expect(vm.activeChild).toBe(2)
+            root.unmount()
+        })
+
+        it('goes on without pause-hover', () => {
+            const root = mountPlaying({ pauseHover: false })
+            root.find<HTMLElement>('.has-icons-right').element.focus()
+            vi.advanceTimersByTime(1000)
+            expect(root.findComponent(BCarousel).vm.activeChild).toBe(1)
+            root.unmount()
+        })
+
+        // browsers fire it when they remove the element with the focus
+        it('does not start again when it is unmounted', () => {
+            const root = mountPlaying()
+            const { vm } = root.findComponent(BCarousel)
+            const { element } = root.find('.carousel')
+            root.find<HTMLElement>('.has-icons-right').element.focus()
+            root.unmount()
+            element.dispatchEvent(new FocusEvent('focusout'))
+            expect(vm.timer).toBeUndefined()
+        })
+    })
+
     it('pauses on hover', async () => {
         vi.useFakeTimers()
         await wrapper.setProps({ autoplay: true, pauseHover: true, repeat: true })

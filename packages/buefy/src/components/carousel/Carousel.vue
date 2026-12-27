@@ -3,7 +3,9 @@
         class="carousel"
         :class="{ 'is-overlay': overlay }"
         @mouseenter="checkPause"
-        @mouseleave="startTimer">
+        @mouseleave="startTimer"
+        @focusin="onFocusin"
+        @focusout="onFocusout">
         <progress
             v-if="progress"
             class="progress"
@@ -288,6 +290,8 @@ export default defineComponent({
     methods: {
         startTimer() {
             if (!this.autoplay || this.timer) return
+            // an arrow that is pressed with the keyboard also gets here
+            if (this.pauseHover && this.hasKeyboardFocus()) return
             this.isPause = false
             this.timer = setInterval(
                 () => {
@@ -317,6 +321,25 @@ export default defineComponent({
             if (this.pauseHover && this.autoplay) {
                 this.pauseTimer()
             }
+        },
+        /**
+         * A click focuses an arrow too, but must not stop the slides after the mouse has left.
+         */
+        hasKeyboardFocus(): boolean {
+            // in a custom element, the document only knows that the focus is somewhere in there
+            const { activeElement } = this.$el.getRootNode() as Document | ShadowRoot
+            return !!activeElement?.matches(':focus-visible') && this.$el.contains(activeElement)
+        },
+        onFocusin() {
+            if (this.hasKeyboardFocus()) this.checkPause()
+        },
+        onFocusout(event: FocusEvent) {
+            // removing the focused element while unmounting fires this too
+            if (isUnmounting(this)) return
+            if (this.$el.contains(event.relatedTarget as Node | null)) return
+            // the mouse still pauses it
+            if (this.pauseHover && this.$el.matches(':hover')) return
+            this.startTimer()
         },
         /*
          * Change the active item and emit change event.

@@ -216,7 +216,7 @@ A Slideshow for cycling images in confined spaces
 | interval | Number | — | `3500` | Interval of the `autoplay`, in milliseconds |
 | has-drag | Boolean | — | `true` | Toggle touch dragging, when touch not detected. Auto switch mouse dragging |
 | autoplay | Boolean | — | `true` | Whether to automatically loop the slides |
-| pause-hover | Boolean | — | `true` | Pause carousel when `autoplay` and mouse enter |
+| pause-hover | Boolean | — | `true` | Pause `autoplay` while the mouse or the keyboard focus is in the carousel |
 | pause-info | Boolean | — | `true` | Show information about pause when `autoplay` and `pause-hover` |
 | pause-info-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-white` | Type (color) of the pause-info, optional |
 | pause-text | String | — | `Pause` | Text when pause |

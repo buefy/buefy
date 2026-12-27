@@ -40,7 +40,8 @@ export default [
             },
             {
                 name: '<code>pause-hover</code>',
-                description: 'Pause carousel when <code>autoplay</code> and mouse enter',
+                description:
+                    'Pause <code>autoplay</code> while the mouse or the keyboard focus is in the carousel',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
