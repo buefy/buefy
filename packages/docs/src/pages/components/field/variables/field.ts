@@ -8,7 +8,7 @@ export default [
     {
         css: '<code>--bulma-input-background-color</code>',
         description:
-            'The background behind a label with the <code>on-border</code> position, which hides the border of the field there',
-        default: '<code>transparent</code>',
+            'The background behind a label with the <code>on-border</code> position, which hides the border of the field there. Set it if your fields have another background than those of Bulma',
+        default: 'The background of the field',
     },
 ]

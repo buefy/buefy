@@ -12,8 +12,16 @@
 
 $floating-in-height: 3.25em !default;
 
+// Covers the border of a field behind its label, in the color of the field. A label can't read the
+// variables of the field, so an app that gives fields another background has to set this one.
+@function -label-background($h: cv.getVar("scheme-h"), $s: cv.getVar("scheme-s")) {
+    $l: calc(#{shared.$input-background-l} + #{shared.$input-background-l-delta});
+    @return fn.get-var-or("input-background-color", hsl($h, $s, $l));
+}
+
 // The buttons with a color that is told apart from the page in every theme
 $-colored: ();
+$-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class-prefix}select";
 @each $name in map.keys(dv.$colors) {
     @if not list.index("white" "light", $name) {
         $-colored: list.append($-colored, ".#{iv.$class-prefix}is-#{$name}", comma);
@@ -179,9 +187,23 @@ $-colored: ();
                 inset-inline-start: 0;
                 inset-inline-end: 0;
                 height: 0.375em;
-                background-color: fn.get-var-or("input-background-color", transparent);
+                background-color: -label-background();
                 z-index: -1;
             }
+        }
+        // Fields with a type have a tinted background in the dark theme
+        @each $name in map.keys(shared.$form-colors) {
+            &:has(> .label + * :is(#{$-inputs}).is-#{$name}) > .label:before {
+                background-color: -label-background(
+                    cv.getVar($name, "", "-h"),
+                    cv.getVar($name, "", "-s")
+                );
+            }
+        }
+        // Their border can't be told apart from the background, so there is no line to cover
+        &:has(> .label + * :is(#{$-inputs}, select):is([disabled], .is-static)) > .label:before,
+        fieldset[disabled] & > .label:before {
+            background-color: transparent;
         }
         .taginput .taginput-container {
             padding-top: 0.475em;
@@ -402,5 +424,9 @@ $-colored: ();
     }
     .#{iv.$class-prefix}control.is-loading::after {
         @include contrast.spinner;
+    }
+    // Here, a disabled field has a line as well
+    .#{iv.$class-prefix}field.is-floating-label .label.label:before {
+        background-color: Canvas !important;
     }
 }

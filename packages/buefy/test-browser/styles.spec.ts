@@ -45,7 +45,7 @@ it('shows the color name of a colorpicker in the code font', () => {
     expect(style('.color-name').fontFamily).toBe('Courier')
 })
 
-// Buefy gives these no value of their own without a type
+// Buefy sets none of these variables without a type
 it('colors parts without a type by variables that an app sets further up', async () => {
     const template = `<b-tooltip type="" label="Tip" always>Text</b-tooltip>
         <b-clockpicker type="" inline />
@@ -62,7 +62,9 @@ it('colors parts without a type by variables that an app sets further up', async
     const state = mount(`<div :style="style" style="color: rgb(9, 8, 7)">${template}</div>`, {
         style: {},
     })
-    expect(backgrounds()).toEqual(names.map(() => 'rgba(0, 0, 0, 0)'))
+    // the label covers the border of the input with the background of Bulma
+    const [transparent, white] = ['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)']
+    expect(backgrounds()).toEqual([transparent, transparent, transparent, white])
     expect(style('.tooltip-content').color).toBe('rgb(9, 8, 7)')
 
     state.style = Object.fromEntries(

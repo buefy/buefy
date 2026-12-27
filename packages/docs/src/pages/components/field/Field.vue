@@ -70,6 +70,12 @@
                 <span class="tag is-info">0.7.8</span>
             </div>
             <p>Add the <code>label-position</code> prop to modify field style.</p>
+            <p>
+                With <code>on-border</code>, the label covers the border behind it with the
+                background color of the field, so it works on any page. If you give your fields a
+                background of your own, set the same color as
+                <code>--bulma-input-background-color</code>.
+            </p>
             <b-message type="is-info">
                 You can set the <code>defaultFieldLabelPosition</code> constructor option to
                 override the default style
