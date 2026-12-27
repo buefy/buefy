@@ -416,9 +416,9 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | increment-hours | Number | — | `1` | Hour interval for increment |
 | increment-seconds | Number | — | `1` | Deprecated: has no effect. The clock can only choose hours and minutes. |
-| enable-seconds | Boolean | — | `false` | Enable seconds selection |
+| enable-seconds | Boolean | — | `false` | Show the seconds in the input, and keep them when the clock changes the hour or minute. Without it, they become 0. The clock can only choose hours and minutes: add `editable` to type the seconds, or use a Timepicker. |
 | default-minutes | Number | — | — | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
-| default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. |
+| default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. Needs `enable-seconds`. |
 | focusable | Boolean | — | `true` | Deprecated: has no effect. |
 | tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |
 | reset-on-meridian-change | Boolean | — | `false` | Reset time selection when meridian (AM/PM) changes |

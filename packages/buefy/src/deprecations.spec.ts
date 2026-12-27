@@ -27,7 +27,12 @@ type Props = Record<string, unknown>
 const REDECLARED: [string, unknown, unknown, string[]][] = [
     ['autocomplete/Autocomplete', BAutocomplete, FormElementMixin, ['locale']],
     ['clockpicker/Clockpicker', BClockpicker, FormElementMixin, ['maxlength']],
-    ['clockpicker/Clockpicker', BClockpicker, TimepickerMixin, ['tzOffset', 'focusable']],
+    [
+        'clockpicker/Clockpicker',
+        BClockpicker,
+        TimepickerMixin,
+        ['tzOffset', 'focusable', 'incrementSeconds'],
+    ],
     ['colorpicker/Colorpicker', BColorpicker, FormElementMixin, ['maxlength', 'locale']],
     ['datepicker/Datepicker', BDatepicker, FormElementMixin, ['maxlength']],
     ['datetimepicker/Datetimepicker', BDatetimepicker, FormElementMixin, ['maxlength']],

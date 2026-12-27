@@ -79,7 +79,8 @@ export default [
             },
             {
                 name: '<code>enable-seconds</code>',
-                description: 'Enable seconds selection',
+                description:
+                    'Show the seconds in the input, and keep them when the clock changes the hour or minute. Without it, they become 0. The clock can only choose hours and minutes: add <code>editable</code> to type the seconds, or use a Timepicker.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -95,7 +96,7 @@ export default [
             {
                 name: '<code>default-seconds</code>',
                 description:
-                    'Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen.',
+                    'Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. Needs <code>enable-seconds</code>.',
                 type: 'Number',
                 values: '—',
                 default: '—',

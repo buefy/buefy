@@ -150,7 +150,7 @@ describe('node', () => {
 /** Every prop that an app sees as deprecated. Add a prop here when you deprecate it. */
 const DEPRECATED_PROPS = {
     BAutocomplete: ['locale'],
-    BClockpicker: ['focusable', 'maxlength', 'tzOffset'],
+    BClockpicker: ['focusable', 'incrementSeconds', 'maxlength', 'tzOffset'],
     BColorpicker: ['closeOnClick', 'locale', 'maxlength'],
     BDatepicker: ['maxlength'],
     BDatetimepicker: ['maxlength'],

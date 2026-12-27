@@ -126,7 +126,11 @@ const NOTHING = 'Nothing'
 
 const props = [
     { component: 'Autocomplete, Input, Taginput', names: ['locale'], instead: NOTHING },
-    { component: 'Clockpicker', names: ['focusable', 'maxlength'], instead: NOTHING },
+    {
+        component: 'Clockpicker',
+        names: ['focusable', 'increment-seconds', 'maxlength'],
+        instead: NOTHING,
+    },
     {
         component: 'Clockpicker, Timepicker',
         names: ['tz-offset'],

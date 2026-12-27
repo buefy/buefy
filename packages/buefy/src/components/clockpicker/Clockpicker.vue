@@ -241,6 +241,11 @@ export default defineComponent({
             type: Boolean,
             default: true,
         },
+        /** @deprecated Has no effect on this component: the clock can't choose seconds. */
+        incrementSeconds: {
+            type: Number,
+            default: 1,
+        },
         pickerSize: {
             type: Number,
             default: 290,

@@ -1448,6 +1448,10 @@ focusable: {
 type: BooleanConstructor;
 default: boolean;
 };
+incrementSeconds: {
+type: NumberConstructor;
+default: number;
+};
 pickerSize: {
 type: NumberConstructor;
 default: number;
@@ -2160,6 +2164,10 @@ focusable: {
 type: BooleanConstructor;
 default: boolean;
 };
+incrementSeconds: {
+type: NumberConstructor;
+default: number;
+};
 pickerSize: {
 type: NumberConstructor;
 default: number;
@@ -2184,6 +2192,7 @@ default: () => string;
 type: string;
 focusable: boolean;
 incrementMinutes: number;
+incrementSeconds: number;
 tzOffset: number;
 pickerSize: number;
 hoursLabel: string;

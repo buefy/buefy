@@ -216,4 +216,43 @@ describe('BClockpicker', () => {
             expect(input.attributes('id')).toBe(attrs.id)
         })
     })
+
+    // the docs describe this: the clock has no hand for the seconds
+    describe('enable-seconds', () => {
+        const pick = async (props: object) => {
+            const picker = mount(BClockpicker, {
+                props: { locale: 'en-GB', modelValue: new Date(2026, 0, 1, 10, 20, 30), ...props },
+            })
+            const getTime = () =>
+                picker
+                    .emitted<[Date]>('update:modelValue')!
+                    .slice(-1)[0][0]
+                    .toTimeString()
+                    .slice(0, 8)
+            const input = picker.get('input')
+            const face = picker.findComponent({ ref: 'clockpickerFace' })
+            face.vm.$emit('input', 11)
+            await picker.vm.$nextTick()
+            return { input, getTime }
+        }
+
+        it('shows the seconds, and keeps them when the clock changes the time', async () => {
+            const { input, getTime } = await pick({ enableSeconds: true })
+            expect(input.element.value).toBe('11:20:30')
+            expect(getTime()).toBe('11:20:30')
+        })
+
+        it('takes seconds that are typed', async () => {
+            const { input, getTime } = await pick({ enableSeconds: true, editable: true })
+            await input.setValue('12:34:56')
+            await input.trigger('change')
+            expect(getTime()).toBe('12:34:56')
+        })
+
+        it('sets the seconds to 0 without it, also with default-seconds', async () => {
+            const { input, getTime } = await pick({ defaultSeconds: 15 })
+            expect(input.element.value).toBe('11:20')
+            expect(getTime()).toBe('11:20:00')
+        })
+    })
 })
