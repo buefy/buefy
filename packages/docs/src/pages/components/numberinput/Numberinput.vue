@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                The minus and plus buttons have no names by default: set
+                <code>aria-minus-label</code> and <code>aria-plus-label</code>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />

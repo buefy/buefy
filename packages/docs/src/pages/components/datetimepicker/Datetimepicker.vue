@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                The calendar has the same keys as
+                <router-link to="/documentation/datepicker">Datepicker</router-link>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example
@@ -7,7 +14,7 @@
             :code="ExEditableCode"
             title="Editable (non readonly)"
             vertical>
-            <p>Use <code>editable</code> prop to let the user type a time.</p>
+            <p>Use <code>editable</code> prop to let the user type a date and time.</p>
         </Example>
 
         <Example :component="ExRange" :code="ExRangeCode" title="Range" vertical>
@@ -19,7 +26,7 @@
 
         <Example :component="ExFooter" :code="ExFooterCode" title="Footer" vertical>
             <p>
-                You can add a custom the footer to the datetimepicker using <code>left</code> and
+                You can add a custom footer to the datetimepicker using <code>left</code> and
                 <code>right</code> slots.
             </p>
         </Example>
@@ -33,8 +40,8 @@
 
         <Example :component="ExGranularity" :code="ExGranularityCode" title="Granularity" vertical>
             <p>
-                Datetimepicker can be set with a minute or hour ganularity with
-                <code>incrementMinutes</code> or <code>incrementHours</code>.
+                Datetimepicker can be set with a minute or hour granularity with
+                <code>:timepicker="{ incrementMinutes: 15, incrementHours: 2 }"</code>.
             </p>
         </Example>
 

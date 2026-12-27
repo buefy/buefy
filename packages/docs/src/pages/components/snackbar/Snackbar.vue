@@ -1,7 +1,10 @@
 <template>
     <div>
         <div class="content">
-            <p>They have only one button, and by default are queued to not confuse the user.</p>
+            <p>
+                They have an action button, plus a second one with <code>cancelText</code>. By
+                default they are queued to not confuse the user.
+            </p>
             <p>
                 <small
                     ><b>Note:</b> They queue with

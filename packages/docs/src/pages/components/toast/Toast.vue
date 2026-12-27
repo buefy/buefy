@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="content">
-            <p>They have a slightly transparency and are queued to not confuse the user.</p>
+            <p>They are slightly transparent and are queued to not confuse the user.</p>
             <p>
                 <small
                     ><b>Note:</b> They queue with

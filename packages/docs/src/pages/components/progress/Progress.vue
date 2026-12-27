@@ -13,7 +13,7 @@
         <Example :component="ExSlot" :code="ExSlotCode" title="Slot" vertical>
             <p>
                 There is also a default slot if you want to display anything you want inside the
-                progress bar.
+                progress bar. It is only shown with <code>show-value</code>.
             </p>
         </Example>
 

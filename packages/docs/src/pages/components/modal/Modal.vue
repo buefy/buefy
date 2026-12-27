@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                <kbd>Escape</kbd> closes the modal, unless <code>can-cancel</code> leaves it out.
+                The modal has no role by default: set <code>aria-role="dialog"</code>,
+                <code>aria-modal</code> and <code>aria-label</code>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" />
 
         <Example :component="ExComponent" :code="ExComponentCode" title="Component">
@@ -7,7 +15,7 @@
                 A modal with a component. To close the modal from the component, emit an event, and
                 call the <code>close</code> function of the default slot when it happens.
             </p>
-            <p><code>trap-focus</code> prop could be useful in this case.</p>
+            <p><code>trap-focus</code> is on by default: <kbd>Tab</kbd> stays inside the modal.</p>
         </Example>
 
         <Example :component="ExFullScreen" :code="ExFullScreenCode" title="Full Screen">
