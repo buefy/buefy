@@ -74,3 +74,30 @@ export function unlockScroll(mode: ScrollLockMode) {
         document.body.style.top = ''
     }
 }
+
+/** Modal and Sidebar. Their data and methods are published, so apps can use them too. */
+interface ScrollLockOwner {
+    scroll?: string
+    $data: {
+        /** The lock that this instance holds, so that it only releases its own (#4403). */
+        _scrollLock: ScrollLockMode | null
+        /** On a page that `<keep-alive>` hides, which must not lock the page that is shown. */
+        _isDeactivated: boolean
+    }
+}
+
+/** Locks the page for a component, unless it already did. Can be called at any time. */
+export function acquireScrollLock({ scroll, $data }: ScrollLockOwner) {
+    if ($data._scrollLock || $data._isDeactivated) return
+    const mode = scroll === 'clip' ? 'clip' : 'keep'
+    lockScroll(mode)
+    $data._scrollLock = mode
+}
+
+/** Releases the lock of {@link acquireScrollLock}. Does nothing if the component has none. */
+export function releaseScrollLock({ $data }: ScrollLockOwner) {
+    const lock = $data._scrollLock
+    if (!lock) return
+    $data._scrollLock = null
+    unlockScroll(lock)
+}

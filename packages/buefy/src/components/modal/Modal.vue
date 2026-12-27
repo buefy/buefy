@@ -55,7 +55,7 @@ import type { ExtractComponentProps } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { hasInitialFocus, returnFocusOnClose } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
-import { lockScroll, unlockScroll } from '../../utils/scrollLock'
+import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
 import { currentConfig, getConfig } from '../../utils/appConfig'
 import type { ModalCancellableOption } from '../../utils/config'
@@ -233,10 +233,7 @@ const Modal = defineComponent({
         },
 
         acquireScrollLock() {
-            if (this.$data._scrollLock || this.$data._isDeactivated) return
-            const mode = this.scroll === 'clip' ? 'clip' : 'keep'
-            lockScroll(mode)
-            this.$data._scrollLock = mode
+            acquireScrollLock(this)
         },
 
         /*
@@ -244,10 +241,7 @@ const Modal = defineComponent({
          * shared, so the page stays locked while another overlay is open (#4407).
          */
         releaseScrollLock() {
-            const lock = this.$data._scrollLock
-            if (!lock) return
-            this.$data._scrollLock = null
-            unlockScroll(lock)
+            releaseScrollLock(this)
         },
 
         /*
