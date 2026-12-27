@@ -265,7 +265,7 @@
         "breadcrumb": ["/", "documentation", "documentation/input"]
     },
     "documentation/otpinput": {
-        "title": "OTP input",
+        "title": "Otpinput",
         "subtitle": "Enter a one-time verification code",
         "path": "/documentation/otpinput",
         "githubPath": "pages/components/otpinput/Otpinput.vue",

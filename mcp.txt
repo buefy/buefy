@@ -1306,7 +1306,12 @@ Enter a one-time verification code
 | rounded | Boolean | — | `false` | Make the digit boxes fully rounded |
 | expanded | Boolean | — | `false` | Fill the width of the parent and expand the boxes |
 | loading | Boolean | — | `false` | Show a loading indicator beside the boxes |
+| icon | String | — | — | Icon name to be added |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | Uses global config `defaultIconPack` | Icon pack to use |
+| maxlength | String, Number | — | — | Maximum length of the native input value |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
+| locale | String, Array | — | Uses global config `defaultLocale` | Locale used for validation messages |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | validation-message | String | — | — | Message shown when HTML5 validation fails |
 | compat-fallthrough | Boolean | — | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether class, style, and id attributes are applied to the root element or the native input |
 | Any native attribute | — | — | — | — |
