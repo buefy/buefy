@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BMenuItem from '@components/menu/MenuItem.vue'
 
@@ -41,6 +41,108 @@ describe('BMenuItem', () => {
         expect(wrapper.vm.reset).toHaveBeenCalledTimes(1)
         expect(wrapper.vm.newExpanded).toBeTruthy()
         expect(wrapper.emitted()['update:expanded'][0]).toContainEqual(true)
+    })
+
+    describe('for the keyboard', () => {
+        type Options = {
+            attrs?: Record<string, unknown>
+            props?: Record<string, unknown>
+            slots?: Record<string, string>
+        }
+        const RouterLink = { template: '<a href="/x"><slot /></a>' }
+        const children = { default: '<li />' }
+        const attributesOf = (options: Options) => {
+            const item = mount(BMenuItem, options).find('li > *')
+            return Object.fromEntries(
+                ['role', 'tabindex', 'aria-disabled', 'aria-expanded'].flatMap((name) =>
+                    item.attributes(name) === undefined ? [] : [[name, item.attributes(name)]],
+                ),
+            )
+        }
+
+        it.each([
+            ['an item without link', {}, { role: 'button', tabindex: '0' }],
+            ['a link', { attrs: { href: '#' } }, {}],
+            ['a router link', { props: { tag: RouterLink } }, {}],
+            ['a button', { props: { tag: 'button' } }, {}],
+            [
+                'a menu item in the sense of ARIA',
+                { props: { ariaRole: 'menuitem' } },
+                { role: 'button', tabindex: '0' },
+            ],
+            [
+                'a closed submenu',
+                { slots: children },
+                { role: 'button', tabindex: '0', 'aria-expanded': 'false' },
+            ],
+            [
+                'an open submenu of a router link',
+                { props: { tag: RouterLink, expanded: true }, slots: children },
+                { 'aria-expanded': 'true' },
+            ],
+            [
+                'a disabled item',
+                { props: { disabled: true } },
+                { role: 'button', tabindex: '-1', 'aria-disabled': 'true' },
+            ],
+            [
+                'a disabled link',
+                { props: { disabled: true }, attrs: { href: '#' } },
+                { tabindex: '-1', 'aria-disabled': 'true' },
+            ],
+            [
+                'attributes of the app',
+                { attrs: { role: 'link', tabindex: '3', 'aria-expanded': 'true' } },
+                { role: 'link', tabindex: '3', 'aria-expanded': 'true' },
+            ],
+        ])('has the right attributes for %s', (_name, options, expected) => {
+            expect(attributesOf(options)).toEqual(expected)
+        })
+
+        const press = async (key: string, options: Options = {}, rest = {}) => {
+            const onClick = vi.fn()
+            const { attrs, ...others } = options
+            const wrapper = mount(BMenuItem, { attrs: { onClick, ...attrs }, ...others })
+            await wrapper.find('li > *').trigger('keydown', { key, ...rest })
+            return { onClick, wrapper }
+        }
+
+        it.each(['Enter', ' '])('clicks once with "%s"', async (key) => {
+            const { onClick, wrapper } = await press(key, { slots: children })
+
+            expect(onClick).toHaveBeenCalledTimes(1)
+            expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+            expect(wrapper.emitted('update:expanded')).toEqual([[true]])
+            expect(wrapper.find('li > a').attributes('aria-expanded')).toBe('true')
+        })
+
+        it.each([
+            ['another key', 'a', {}, {}],
+            ['a held key', 'Enter', {}, { repeat: true }],
+            ['a disabled item', 'Enter', { props: { disabled: true } }, {}],
+            ['a link', 'Enter', { attrs: { href: '#' } }, {}],
+            ['a button', 'Enter', { props: { tag: 'button' } }, {}],
+            ['an app with a keydown listener', 'Enter', { attrs: { onKeydown: vi.fn() } }, {}],
+            ['an app with a keyup listener', 'Enter', { attrs: { onKeyupOnce: vi.fn() } }, {}],
+        ])('does not click for %s', async (_name, key, options, rest) => {
+            const { onClick, wrapper } = await press(key, options, rest)
+
+            expect(onClick).not.toHaveBeenCalled()
+            expect(wrapper.emitted('update:expanded')).toBeUndefined()
+        })
+
+        it('leaves the keys to an input in the label', async () => {
+            const wrapper = mount(BMenuItem, { slots: { label: '<input>' } })
+            const event = new KeyboardEvent('keydown', {
+                key: ' ',
+                bubbles: true,
+                cancelable: true,
+            })
+            wrapper.find('input').element.dispatchEvent(event)
+
+            expect(event.defaultPrevented).toBe(false)
+            expect(wrapper.emitted('update:expanded')).toBeUndefined()
+        })
     })
 
     describe('with fallthrough attributes', () => {

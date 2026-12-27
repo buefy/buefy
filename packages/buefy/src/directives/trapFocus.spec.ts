@@ -212,6 +212,29 @@ describe('v-trap-focus edge cases', () => {
         wrapper.unmount()
     })
 
+    it('skips a button that Tab skips, unless there is nothing else', async () => {
+        const Page = {
+            directives: { trapFocus },
+            props: { more: { type: Boolean, default: true } },
+            template: `<section><div v-trap-focus>
+                <button v-if="more" class="first" /><button v-if="more" class="last" />
+                <button class="skipped" tabindex="-1" />
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        const element = (selector: string) => wrapper.find<HTMLElement>(selector).element
+        pressTab(element('.last'))
+        expect(document.activeElement).toBe(element('.first'))
+        pressTab(element('.first'), true)
+        expect(document.activeElement).toBe(element('.last'))
+
+        await wrapper.setProps({ more: false })
+        const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+        element('.skipped').dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+        wrapper.unmount()
+    })
+
     it('leaves a key alone that something inside has handled', () => {
         const Page = {
             directives: { trapFocus },

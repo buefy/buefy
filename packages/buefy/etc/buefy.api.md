@@ -5783,8 +5783,10 @@ newActive: boolean;
 newExpanded: boolean;
 }, {
 ariaRoleMenu(): "menuitem" | undefined;
+isButton(): boolean;
 }, {
 onClick(): void;
+onKeydown(event: KeyboardEvent): void;
 deactivateOthers(): void;
 reset(parent: MenuItemContainer | null, menu: MenuInstance | null): void;
 getMenu(): MenuInstance | null;

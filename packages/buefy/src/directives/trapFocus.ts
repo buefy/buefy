@@ -60,11 +60,11 @@ const bind = (el: HTMLElement) => {
         const target = event.target as Element
         // Look up the focusable elements on every key event: they can change between
         // events (e.g. changing month in a datepicker) or appear after mount (#4397)
-        const all = Array.from(findFocusable(el) ?? []).filter(canTakeFocus)
-        // Tab skips a native button or input with `tabindex="-1"`, such as the checkboxes of a tree,
-        // so it is not the last one. If there is nothing else, it still keeps the focus in here.
-        const inTabOrder = all.filter((element) => element.getAttribute('tabindex') !== '-1')
-        const focusable = inTabOrder.length > 0 ? inTabOrder : all
+        const visible = Array.from(findFocusable(el) ?? []).filter(canTakeFocus)
+        // Tab skips a native button or input with `tabindex="-1"`, such as a disabled menu item, so
+        // it is not the last one. If there is nothing else, it still keeps the focus in here.
+        const inTabOrder = visible.filter((element) => element.getAttribute('tabindex') !== '-1')
+        const focusable = inTabOrder.length > 0 ? inTabOrder : visible
         if (focusable.length === 0) {
             // a modal with only text: the focus is on the modal itself, and has to stay there
             if (target === el && !hasUnknownStop(el)) event.preventDefault()

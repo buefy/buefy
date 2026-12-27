@@ -1039,7 +1039,7 @@ A simple vertical menu
 | label | String | — | — | Menu item label |
 | icon | String | — | — | Icon name |
 | icon-pack | String | — | `mdi` | Icon pack to use |
-| disabled | Boolean | - | false | Item is disabled |
+| disabled | Boolean | - | false | Item is disabled. \<kbd\>Tab\</kbd\> skips it, also if it is a link |
 | v-model | Boolean | - | false | Item is active |
 | v-model:expanded | Boolean | - | false | Item is expanded when `default` contains menu items |
 | animation | String | — | `slide` | Custom animation (transition name) |
@@ -1059,7 +1059,7 @@ A simple vertical menu
 | Slot | Props | Description |
 |---|---|---|
 | default | — | Menu item body |
-| label | `active: Boolean`,`expanded: Boolean` | Menu list custom label |
+| label | `active: Boolean`,`expanded: Boolean` | Menu list custom label. Screen readers read it as the text of one button or link, so put other controls, such as a second button, outside of the item |
 
 ### BMessage
 Colored message blocks, to draw attention of your user

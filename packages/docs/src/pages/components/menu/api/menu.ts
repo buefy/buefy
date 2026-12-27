@@ -104,7 +104,7 @@ export default [
             },
             {
                 name: '<code>disabled</code>',
-                description: 'Item is disabled',
+                description: 'Item is disabled. <kbd>Tab</kbd> skips it, also if it is a link',
                 type: 'Boolean',
                 values: '-',
                 default: 'false',
@@ -177,7 +177,8 @@ export default [
             },
             {
                 name: '<code>label</code>',
-                description: 'Menu list custom label',
+                description:
+                    'Menu list custom label. Screen readers read it as the text of one button or link, so put other controls, such as a second button, outside of the item',
                 props: '<code>active: Boolean</code>,<code>expanded: Boolean</code>',
             },
         ],

@@ -2,6 +2,10 @@
     <li :role="ariaRoleMenu" v-bind="rootAttrs">
         <component
             :is="tag"
+            :role="isButton ? 'button' : undefined"
+            :tabindex="disabled ? -1 : isButton ? 0 : undefined"
+            :aria-disabled="disabled ? 'true' : undefined"
+            :aria-expanded="$slots.default ? (newExpanded ? 'true' : 'false') : undefined"
             v-bind="fallthroughAttrs"
             :class="{
                 'is-active': newActive,
@@ -9,7 +13,8 @@
                 'is-disabled': disabled,
                 'icon-text': icon,
             }"
-            @click="onClick()">
+            @click="onClick()"
+            @keydown="onKeydown">
             <b-icon v-if="icon" :icon="icon" :pack="iconPack" :size="size" />
             <span v-if="label"> {{ label }} </span>
             <slot v-else name="label" :expanded="newExpanded" :active="newActive" />
@@ -34,6 +39,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import BMenu from './Menu.vue'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
 import type { IMenuItem, MenuItemContainer } from './MenuItemContainerMixin'
+import { clickWithKey, isAnchorWithoutHref } from '../../utils/keyboardClick'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 type MenuInstance = InstanceType<typeof BMenu>
@@ -99,6 +105,10 @@ export default defineComponent({
         ariaRoleMenu() {
             return this.ariaRole === 'menuitem' ? this.ariaRole : undefined
         },
+        /** Links and native buttons work with the keyboard by themselves. */
+        isButton(): boolean {
+            return isAnchorWithoutHref(this.tag, this.$attrs)
+        },
     },
     watch: {
         modelValue(value) {
@@ -120,6 +130,9 @@ export default defineComponent({
                 this.newActive = true
                 this.$emit('update:modelValue', this.newActive)
             }
+        },
+        onKeydown(event: KeyboardEvent) {
+            if (this.isButton) clickWithKey(event, this.$attrs, this.disabled)
         },
         /*
          * Deactivates the items of the other submenus, which `reset` leaves

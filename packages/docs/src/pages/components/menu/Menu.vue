@@ -1,14 +1,20 @@
 <template>
     <div>
-        <div class="content">
+        <Example :component="ExSimple" :code="ExSimpleCode" vertical>
             <p>
-                Menu items are links. An item is only reachable with the keyboard if it gets an
-                <code>href</code>, a <code>to</code> (with <code>tag="router-link"</code>), or
-                <code>tag="button"</code>.
+                With the keyboard, <kbd>Tab</kbd> moves through the visible items.
+                <kbd>Enter</kbd> or <kbd>Space</kbd> activates an item, and opens or closes its
+                submenu. Items that are links, with <code>href</code> or as a
+                <code>router-link</code>, are followed with <kbd>Enter</kbd>. Disabled items are
+                skipped. An item with a key listener of your own, such as <code>@keyup.enter</code>,
+                leaves the keys to it.
             </p>
-        </div>
-
-        <Example :component="ExSimple" :code="ExSimpleCode" vertical />
+            <p>
+                Screen readers announce items without a link as buttons, and whether a submenu is
+                open. Set <code>aria-current="page"</code> on the item of the current page yourself.
+                A <code>router-link</code> does that by itself.
+            </p>
+        </Example>
 
         <ApiView :data="api" />
         <VariablesView
