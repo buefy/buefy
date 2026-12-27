@@ -293,7 +293,7 @@ Do these in order. Until the last step the site stays as it is.
 
 1. Merge the pull request that adds the version menu.
 2. When 3.4.0 is published, its docs are packed by the workflow. If it was published before step 1, pack it by hand from `main` while `main` still has version `3.4.0`: `gh workflow run docs_archive.yml -f tag=v3.4.0 -f ref=main`. The tag itself doesn't have the version menu, so it can't be packed without `ref`.
-3. Attach the docs of 3.1, 3.2 and 3.3, which were built once with the version menu added, to the releases `v3.1.1`, `v3.2.0` and `v3.3.3`: `gh release upload v3.3.3 docs-root.tar.gz docs-v3.3.tar.gz`, and the same for the other two.
+3. Attach the docs of 3.1, 3.2 and 3.3, which were built once with the version menu added, to the releases `v3.1.1`, `v3.2.0` and `v3.3.3`. Upload one file per call, as the workflow does, so that a release never has neither file while one is being replaced: `gh release upload v3.3.3 docs-root.tar.gz`, then `gh release upload v3.3.3 docs-v3.3.tar.gz`, and the same for the other two.
 4. Change Netlify's build command to `npm run build:netlify`.
 
 ## Marking a release as stable
