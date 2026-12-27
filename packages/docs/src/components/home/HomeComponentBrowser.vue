@@ -6,17 +6,17 @@
                 Everything you need to build modern Vue 3 apps
             </p>
             <div class="component-browser">
-                <div v-for="category in categories" :key="category.label" class="category-row">
+                <div v-for="group in componentGroups" :key="group.label" class="category-row">
                     <div class="category-label">
-                        {{ category.label }}
+                        {{ group.label }}
                     </div>
                     <div class="chip-row">
                         <router-link
-                            v-for="item in category.items"
-                            :key="item.name"
-                            :to="item.route"
+                            v-for="component in group.components"
+                            :key="component.path"
+                            :to="component.path"
                             class="component-chip">
-                            {{ item.name }}
+                            {{ component.title }}
                         </router-link>
                     </div>
                 </div>
@@ -27,13 +27,13 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import categories from '@/data/homeComponents'
+import componentGroups from '@/data/componentGroups'
 
 export default defineComponent({
     name: 'HomeComponentBrowser',
     data() {
         return {
-            categories,
+            componentGroups,
         }
     },
 })

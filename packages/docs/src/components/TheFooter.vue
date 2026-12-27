@@ -52,7 +52,9 @@
                             </router-link>
                         </li>
                         <li>
-                            <router-link to="/documentation/start#stackblitz" class="footer-link">
+                            <router-link
+                                to="/documentation/start#framework-tutorials"
+                                class="footer-link">
                                 StackBlitz examples
                             </router-link>
                         </li>
@@ -76,13 +78,9 @@
                             </a>
                         </li>
                         <li>
-                            <a
-                                href="https://github.com/buefy/buefy/blob/main/.github/CONTRIBUTING.md"
-                                class="footer-link"
-                                target="_blank"
-                                rel="noopener noreferrer">
+                            <router-link to="/contribute" class="footer-link">
                                 Contribute
-                            </a>
+                            </router-link>
                         </li>
                         <li>
                             <a

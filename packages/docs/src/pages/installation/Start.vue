@@ -193,7 +193,7 @@
                 </p>
 
                 <b-message type="is-danger">
-                    Dev releases are published from the <strong>dev</strong> branch and may be
+                    Dev releases are published from the <strong>main</strong> branch and may be
                     unstable. Do not use in production.
                 </b-message>
 
