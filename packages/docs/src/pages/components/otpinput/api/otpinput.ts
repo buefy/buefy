@@ -4,7 +4,7 @@ export default [
             {
                 name: '<code>v-model</code>',
                 description:
-                    'OTP code as a string; leading zeroes are preserved. `null` is treated as an empty code.',
+                    'OTP code as a string; leading zeroes are preserved. <code>null</code> is treated as an empty code.',
                 type: 'String | null',
                 values: '—',
                 default: '<code>""</code>',
@@ -48,6 +48,20 @@ export default [
             {
                 name: '<code>rounded</code>',
                 description: 'Make the digit boxes fully rounded',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
+                name: '<code>expanded</code>',
+                description: 'Fill the width of the parent and expand the boxes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
+                name: '<code>loading</code>',
+                description: 'Show a loading indicator beside the boxes',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

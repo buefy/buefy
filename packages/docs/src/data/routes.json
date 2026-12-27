@@ -266,7 +266,7 @@
     },
     "documentation/otpinput": {
         "title": "OTP input",
-        "subtitle": "Enter a one-time numeric verification code",
+        "subtitle": "Enter a one-time verification code",
         "path": "/documentation/otpinput",
         "githubPath": "pages/components/otpinput/Otpinput.vue",
         "menu": "documentation",
