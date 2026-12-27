@@ -141,7 +141,7 @@ export default [
             formProps.rounded,
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
-            noEffect(formProps.validationMessage, 'The message of the browser is shown.'),
+            formProps.validationMessage,
             noEffect(formProps.locale),
             formProps.statusIcon,
             {

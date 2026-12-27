@@ -1310,7 +1310,7 @@ A simple number input with controls
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
-| validation-message | String | — | — | Has no effect here. The message of the browser is shown. |
+| validation-message | String | — | — | The message which is shown when a validation error occurs |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect here. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
