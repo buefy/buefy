@@ -1,0 +1,65 @@
+import { computed, ref } from 'vue'
+import buefyPackage from '../../../../package.json'
+
+/** One line of the version menu, as listed in `/versions.json`. */
+export interface DocsVersion {
+    /** A minor such as `3.3`, or `next` for the docs of `main`. */
+    id: string
+    /** The release these docs were built from, such as `3.3.3`. */
+    version: string
+    /** Where these docs live, with slashes on both ends. The latest release lives at `/`. */
+    path: string
+    /** npm tags that point at this minor, such as `latest` and `stable`. */
+    tags: string[]
+    /** Paths of the pages these docs have, such as `/documentation/table`. */
+    pages: string[]
+}
+
+export interface VersionManifest {
+    /** `id` of the latest release. */
+    latest: string
+    versions: DocsVersion[]
+    /** Docs that live on another site, such as Buefy for Vue 2. */
+    external: { label: string; url: string }[]
+}
+
+/** Where this build is served from: `/`, `/next/` or `/v3.3/`. */
+export const BASE = import.meta.env.BASE_URL
+export const BUILD_VERSION: string = buefyPackage.version
+
+// Read when the page loads and not baked into the build, so that docs frozen at an old
+// release still list the versions that came out after them.
+const manifest = ref<VersionManifest | null>(null)
+let request: Promise<void> | undefined
+
+function load(): Promise<void> {
+    request ??= fetch('/versions.json')
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data: VersionManifest | null) => {
+            if (Array.isArray(data?.versions)) manifest.value = data
+        })
+        // A preview of a pull request has no such file. It shows its own version only.
+        .catch(() => {})
+    return request
+}
+
+/** The address of `path` (such as `/documentation/table`) in another version's docs. */
+export function pageIn(version: DocsVersion, path: string, hash = ''): string {
+    if (!version.pages.includes(path)) return version.path
+    return version.path.replace(/\/$/, '') + path + hash
+}
+
+export function useVersions() {
+    if (typeof fetch === 'function') load()
+
+    const current = computed<DocsVersion | undefined>(() => {
+        const versions = manifest.value?.versions ?? []
+        const match = /^\/v(\d+\.\d+)\/$/.exec(BASE)
+        if (match) return versions.find(({ id }) => id === match[1])
+        return versions.find(({ path }) => path === BASE)
+    })
+    const latest = computed(() =>
+        manifest.value?.versions.find(({ id }) => id === manifest.value?.latest),
+    )
+    return { manifest, current, latest }
+}

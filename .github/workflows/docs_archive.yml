@@ -1,0 +1,56 @@
+name: Pack the docs of a release
+
+# buefy.org serves the docs of every minor. Each release packs its own docs here and attaches
+# them to its GitHub release, and the site's build collects them (see
+# packages/docs/scripts/assemble-site.mjs). A prerelease has no docs of its own: `main` is
+# served under /next/.
+on:
+    release:
+        types: [published]
+    workflow_dispatch:
+        inputs:
+            tag:
+                description: 'Pack the docs of this tag again, such as v3.4.0, to refresh its sponsors or after fixing its docs on a branch.'
+                type: string
+                required: true
+            ref:
+                description: 'Build from this branch or commit instead of the tag. Its package.json must have the same version.'
+                type: string
+
+permissions: {}
+
+jobs:
+    pack:
+        if: github.repository == 'buefy/buefy' && !github.event.release.prerelease
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            # attaches files to the release
+            contents: write
+        env:
+            TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ inputs.ref || inputs.tag || github.event.release.tag_name }}
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '22.x'
+                  cache: npm
+            - run: npm ci
+            - run: npm -w buefy run build
+            - run: node packages/docs/scripts/archive-docs.mjs archive
+            - name: Attach the docs to the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh release upload "$TAG" archive/docs-*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+            - name: Rebuild the site
+              env:
+                  BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+              run: |
+                  if [ -z "$BUILD_HOOK" ]; then
+                      echo "::notice::NETLIFY_BUILD_HOOK is not set, so the site picks these docs up at its next build."
+                      exit 0
+                  fi
+                  curl --fail --silent --show-error -X POST -d '{}' "$BUILD_HOOK"

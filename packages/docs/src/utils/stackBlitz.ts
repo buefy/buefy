@@ -5,6 +5,16 @@ import viteConfig from '../templates/stackblitz/vite.config.ts?raw'
 import mainJs from '../templates/stackblitz/main.ts?raw'
 import buefySass from '../templates/stackblitz/buefy.scss?raw'
 import themesSass from '../assets/scss/_themes.scss?raw'
+import buefyPackage from '../../../../package.json'
+
+/**
+ * The Buefy that the example projects install. Docs of 3.3.3 ask for `~3.3.3`, so an example
+ * keeps running against the minor it was written for. Docs of a prerelease ask for exactly it.
+ */
+export const BUEFY_RANGE = buefyPackage.version.includes('-')
+    ? buefyPackage.version
+    : `~${buefyPackage.version}`
+const pinnedPackageJson = packageJson.replace(/("buefy": )"[^"]*"/, `$1"${BUEFY_RANGE}"`)
 
 export function createCustomNuxtProject(exampleTitle: string): Project {
     const appVue = `<script setup lang="ts">
@@ -83,7 +93,7 @@ export function createCustomVueProject(exampleCode: string, exampleTitle: string
         template: 'node',
         files: {
             'index.html': indexHtml,
-            'package.json': packageJson,
+            'package.json': pinnedPackageJson,
             'vite.config.js': viteConfig,
             'src/main.js': mainJs,
             'src/App.vue': exampleCode,
