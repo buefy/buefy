@@ -148,6 +148,54 @@
         </section>
 
         <section>
+            <SectionTitle id="borders-of-fields" class="title is-4">
+                Borders of fields
+            </SectionTitle>
+            <div class="content">
+                <p>
+                    Inputs, selects and radios have a stronger border than other parts, with a
+                    contrast of 3:1 in light and in dark mode, so that everyone can see where to
+                    type. Pickers, autocompletes, tag inputs and number inputs have the same border.
+                    Before Buefy 3.10, it was as light as the other borders. To get that look back,
+                    set one variable:
+                </p>
+            </div>
+            <CodeView :code="preformat(lightFieldBorders)" lang="css" expanded />
+            <div class="content mt-4">
+                <p>Or, with Sass:</p>
+            </div>
+            <CodeView :code="preformat(lightFieldBordersSass)" lang="scss" expanded />
+            <div class="content mt-4">
+                <ul>
+                    <li>
+                        The value is a number without a unit: <code>0.5</code>, not
+                        <code>50%</code>. Below 1, the contrast is less than 3:1, and higher numbers
+                        are stronger. You can also set the CSS variable on a part of the page.
+                    </li>
+                    <li>
+                        The border follows the lightness of your page,
+                        <code>--bulma-scheme-main-l</code>, and keeps its contrast there. On a page
+                        with a middle tone, don't use numbers between 0 and 1: the border can get
+                        the color of the page.
+                    </li>
+                    <li>
+                        If you set <code>--bulma-border-l</code>, fields follow it only if your
+                        border is stronger than theirs. A lighter one changes the other parts only.
+                    </li>
+                    <li>
+                        The value of Bulma's Sass variable <code>$input-border-l</code> stays as you
+                        set it.
+                    </li>
+                    <li>
+                        With a colorful <code>--bulma-scheme-s</code>, check the contrast. The Ocean
+                        and Night themes of this website need 1.3 and 1.4 to reach 3:1.
+                    </li>
+                </ul>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
             <SectionTitle id="reduced-motion" class="title is-4">Reduced motion</SectionTitle>
             <div class="content">
                 <p>
@@ -288,6 +336,8 @@ import {
     exampleLook,
     installThemes,
     keepMotion,
+    lightFieldBorders,
+    lightFieldBordersSass,
     oneTheme,
     setAtRuntime,
     withSwitcher,
@@ -302,6 +352,8 @@ export default defineComponent({
             exampleLook,
             installThemes,
             keepMotion,
+            lightFieldBorders,
+            lightFieldBordersSass,
             lookAfter,
             lookBefore,
             oneTheme,

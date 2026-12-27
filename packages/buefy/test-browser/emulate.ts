@@ -9,11 +9,16 @@ const emulateReducedMotion: BrowserCommand<[value: 'reduce' | null]> = ({ page }
 const emulateForcedColors: BrowserCommand<[value: 'active' | null]> = ({ page }, value) =>
     page.emulateMedia({ forcedColors: value })
 
-export const emulateCommands = { emulateReducedMotion, emulateForcedColors }
+/** Sets whether the system is light or dark. */
+const emulateColorScheme: BrowserCommand<[value: 'light' | 'dark' | null]> = ({ page }, value) =>
+    page.emulateMedia({ colorScheme: value })
+
+export const emulateCommands = { emulateReducedMotion, emulateForcedColors, emulateColorScheme }
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
         emulateReducedMotion: (value: 'reduce' | null) => Promise<void>
         emulateForcedColors: (value: 'active' | null) => Promise<void>
+        emulateColorScheme: (value: 'light' | 'dark' | null) => Promise<void>
     }
 }

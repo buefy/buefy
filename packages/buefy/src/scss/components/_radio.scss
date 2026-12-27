@@ -6,11 +6,16 @@
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
 @use "../utils/focus";
+@use "../utils/input-border";
 
 $radio-active-background-color: cv.getVar("primary") !default;
 $radio-size: 1.25em !default;
 $radio-colors: shared.$form-colors !default;
-$radio-border-color: cv.getVar("border") !default;
+$radio-border-color: hsl(
+    cv.getVar("scheme-h"),
+    cv.getVar("scheme-s"),
+    input-border.input-border-l()
+) !default;
 $radio-shadow: cv.getVar("shadow") !default;
 
 .#{iv.$class-prefix}b-radio {

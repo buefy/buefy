@@ -85,6 +85,18 @@ watchEffect(() => {
 </template>
 `
 
+export const lightFieldBorders = `
+:root {
+    --bulma-input-border-strength: 0;
+}
+`
+
+export const lightFieldBordersSass = `
+@use "buefy/src/scss/buefy" with (
+    $input-border-strength: 0
+);
+`
+
 export const keepMotion = `
 @media (prefers-reduced-motion: reduce) {
     :root,

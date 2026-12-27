@@ -1,9 +1,12 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/form/shared";
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
+@use "../utils/input-border";
 
 .#{iv.$class-prefix}select {
+    @include input-border.input-border(shared.$input-border-l);
     select {
         // TODO Remove below when the following problem will be fixed from Bulma or Safari:
         // https://github.com/jgthms/bulma/issues/2626

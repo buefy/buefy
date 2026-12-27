@@ -119,6 +119,7 @@ export const themeCss = `
     --bulma-primary-s: 90%;
     --bulma-primary-l: 30%;
     --bulma-primary-invert-l: 100%;
+    --bulma-input-border-strength: 1.3;
 }
 
 /* A dark theme */
@@ -168,6 +169,7 @@ export const themeCss = `
     --bulma-primary-s: 80%;
     --bulma-primary-l: 75%;
     --bulma-primary-invert-l: 10%;
+    --bulma-input-border-strength: 1.4;
 }
 `
 

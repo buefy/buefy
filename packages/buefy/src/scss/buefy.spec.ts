@@ -266,3 +266,79 @@ describe('icon height and slider tick ratio', () => {
         expect(icons).toMatch(/\.app \{\s*height: 50%;/)
     })
 })
+
+describe('the borders of fields', () => {
+    const compileWith = (source: string, silenceDeprecations: 'import'[] = []) =>
+        compileString(source, {
+            loadPaths: ['.', '../../../../node_modules'].map((path) =>
+                fileURLToPath(new URL(path, import.meta.url)),
+            ),
+            quietDeps: true,
+            silenceDeprecations,
+            logger: { warn: () => {} },
+        }).css
+    /** The last value that a rule for an element gives to a variable. */
+    const last = (css: string, selector: string, name: string) =>
+        [...css.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+            .filter(([, selectors]) => selectors.split(',').some((one) => one.trim() === selector))
+            .flatMap(([, , body]) => new RegExp(`${name}: ([^;]+);`).exec(body)?.[1] ?? [])
+            .at(-1)
+    const inputs = ['.control', '.input', '.textarea', '.select']
+    const values = (css: string) => [
+        ...inputs.map((selector) => last(css, selector, '--bulma-input-border-l')),
+        last(css, '.b-radio', '--bulma-radio-border-color'),
+    ]
+
+    it('have a strength that apps can set in CSS', () => {
+        for (const value of values(bundle)) {
+            expect(value).toContain('var(--bulma-input-border-strength, 1)')
+        }
+        // it would win over the one of an app that is loaded earlier
+        expect(bundle).not.toContain('--bulma-input-border-strength:')
+    })
+
+    // compiled out here, because this takes longer than a test may
+    it.each([
+        [
+            '@use',
+            compileWith(`@use "bulma/sass/form";
+                @use "buefy" with ($input-border-strength: 0);`),
+        ],
+        [
+            '@import',
+            compileWith(
+                `$input-border-strength: 0;
+                @import "bulma/sass/form";
+                @import "buefy";`,
+                ['import'],
+            ),
+        ],
+    ])('have a strength that apps can set in Sass with %s', (_, css) => {
+        for (const value of values(css)) {
+            expect(value).toContain('var(--bulma-input-border-strength, 0)')
+        }
+    })
+
+    const ownLightness = compileWith(
+        '@use "bulma/sass/form" with ($input-border-l: 70%); @use "buefy";',
+    )
+    it('keep the lightness that an app sets for them in Bulma', () => {
+        const [control, input, textarea, select] = values(ownLightness)
+        expect([control, input, textarea]).toEqual(['70%', '70%', '70%'])
+        // Bulma doesn't use the variable here
+        expect(select).toBe('var(--bulma-border-l)')
+    })
+
+    it('let an app configure the form of Bulma after the utilities', () => {
+        const css = compileWith(
+            `@use "utils/all";
+            @use "bulma/sass/form/shared" with ($input-border-l: 70%);`,
+        )
+        expect(last(css, '.input', '--bulma-input-border-l')).toBe('70%')
+    })
+
+    const ownRadio = compileWith('@use "components/radio" with ($radio-border-color: red);')
+    it('keep the color that an app sets for radios', () => {
+        expect(last(ownRadio, '.b-radio', '--bulma-radio-border-color')).toBe('red')
+    })
+})

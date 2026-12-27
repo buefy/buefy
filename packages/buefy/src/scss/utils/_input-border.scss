@@ -1,0 +1,43 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "functions" as fn;
+
+// How far the borders of inputs, selects and radios are from Bulma's usual border, which is hard
+// to see (1.4:1 on white). A number without a unit: 1 gives a contrast of 3:1 with the gray of
+// Bulma, and 0 is Bulma's look.
+$input-border-strength: 1 !default;
+
+// The lightness of these borders. It is calculated from the lightness of the page and not set per
+// theme, so that it also fits in themes of an app, and in a part with a theme of its own.
+//
+// Where `--bulma-border-l` is further from the page than this, an app chose a stronger border for
+// everything, and it stays.
+@function input-border-l() {
+    $border: cv.getVar("border-l");
+    $page: cv.getVar("scheme-main-l");
+    // Far below 0% on a light page, and far above 100% on a dark one. From 45% on, a darker border
+    // has more contrast than a lighter one.
+    $dark: calc((45% - #{$page}) * 1000);
+    // The first values are for the pages of Bulma. The others keep the contrast on other pages.
+    $on-dark: max(41%, #{$page} * 1.1 + 31%);
+    $on-light: min(60%, #{$page} - 40%);
+    $strong: clamp(
+        clamp(0%, #{$dark}, #{$on-dark}),
+        #{$border},
+        clamp(#{$on-light}, #{$dark}, 100%)
+    );
+    $strength: fn.get-var-or("input-border-strength", $input-border-strength);
+    @return calc(#{$border} + #{$strength} * (#{$strong} - #{$border}));
+}
+
+// For the elements on which Bulma sets the lightness itself, so a value on `:root` has no effect.
+// An app that sets Bulma's `$input-border-l`, which is passed here, keeps its borders as they are.
+// This file doesn't load Bulma's, because an app can configure that one after `utils/all`.
+@mixin input-border($input-border-l) {
+    @if $input-border-l == cv.getVar("border-l") {
+        @include cv.register-vars(
+            (
+                "input-border-l": #{input-border-l()},
+            )
+        );
+    }
+}
