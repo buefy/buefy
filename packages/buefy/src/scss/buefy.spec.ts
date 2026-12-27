@@ -81,7 +81,7 @@ describe('buefy.scss', () => {
 
     // The helper `is-sr-only` of Bulma is missing if an app loads only the styles of Table
     it('hides the caption of a table by itself', () => {
-        expect(css).toMatch(/\.b-table \.is-caption-hidden \{[^}]*position: absolute/)
+        expect(css).toMatch(/\.b-table \.is-caption-hidden \{[^}]*position: absolute !important/)
     })
 
     it('leaves sideways touch drags to a draggable carousel list', () => {

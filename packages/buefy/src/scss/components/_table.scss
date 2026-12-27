@@ -114,16 +114,16 @@ $sticky-column-z: 6;
     }
 
     // Only for screen readers. Not `is-sr-only` of Bulma, because apps can load the styles of a
-    // table without the helpers.
+    // table without the helpers. `!important`, so that an app's own styles for captions leave no gap.
     .is-caption-hidden {
-        position: absolute;
-        width: 0.01em;
-        height: 0.01em;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+        position: absolute !important;
+        width: 0.01em !important;
+        height: 0.01em !important;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap !important;
     }
 
     .icon {
