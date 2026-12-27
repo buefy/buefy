@@ -40,7 +40,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import expoData from '@/data/expo'
-import supporters from '@/data/supporters'
+import { useSupporters } from '@/composables/useSupporters'
 import SupporterList from '@/components/SupporterList.vue'
 
 export default defineComponent({
@@ -49,8 +49,13 @@ export default defineComponent({
     data() {
         return {
             expo: expoData.filter((item) => item.featured),
-            sponsors: supporters?.sponsors ?? [],
+            supporters: useSupporters(),
         }
+    },
+    computed: {
+        sponsors() {
+            return this.supporters?.sponsors ?? []
+        },
     },
     methods: {
         tweet() {
