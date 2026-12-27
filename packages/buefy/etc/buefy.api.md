@@ -10012,10 +10012,13 @@ newCheckedRows: TableRow[];
 lastCheckedRowIndex: number | null;
 }, {
 isAllChecked(): boolean;
+checkedRowSet(): Set<TableRow> | null;
 isAllUncheckable(): boolean;
 }, {
 isRowChecked(row: TableRow): boolean;
+findCheckedRow(row: TableRow): number;
 removeCheckedRow(row: TableRow): void;
+changeCheckedRows(rows: TableRow[], change: (row: TableRow, remove: () => void, add: () => void) => void): void;
 checkAll(): void;
 checkRow(row: TableRow, index: number, event: ModifierKeys): void;
 shiftCheckRow(row: TableRow, index: number, lastCheckedRowIndex: number): void;
