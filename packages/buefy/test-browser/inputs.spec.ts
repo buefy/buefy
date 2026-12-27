@@ -60,6 +60,22 @@ it('keeps large OTP cells readable and ordered in a narrow RTL layout', () => {
     )
 })
 
+it('preserves the cursor position when it filters a character', async () => {
+    mount('<b-otpinput aria-label="Verification code" v-model="state.code" :length="6" />', {
+        code: '12356',
+    })
+    const input = page
+        .getByRole('textbox', { name: 'Verification code' })
+        .element() as HTMLInputElement
+
+    await input.focus()
+    input.setSelectionRange(3, 3)
+    await userEvent.keyboard('a4')
+
+    await expect.poll(() => input.value).toBe('123456')
+    expect(input.selectionStart).toBe(4)
+})
+
 it('chooses a date with the arrow keys', async () => {
     const state = mount(`<b-datepicker v-model="state.date" inline />`, {
         date: new Date(2026, 0, 15),

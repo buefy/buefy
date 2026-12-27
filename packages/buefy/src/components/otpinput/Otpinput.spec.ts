@@ -22,7 +22,13 @@ describe('BOtpinput', () => {
     })
 
     it('renders one accessible input with OTP autofill and mode attributes', () => {
-        const wrapper = mount(BOtpinput)
+        const wrapper = mount(BOtpinput, {
+            attrs: {
+                autocomplete: 'off',
+                inputmode: 'email',
+                pattern: '.*',
+            },
+        })
         const input = wrapper.get('input')
 
         expect(wrapper.findAll('input')).toHaveLength(1)
@@ -35,12 +41,15 @@ describe('BOtpinput', () => {
 
     it('applies size and rounded styles to the OTP cells', () => {
         const wrapper = mount(BOtpinput, {
-            props: { rounded: true, size: 'is-large' },
+            props: { rounded: true, size: 'is-large', expanded: true, loading: true },
         })
 
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('input')
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-rounded')
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-large')
+        expect(wrapper.classes()).toContain('is-expanded')
+        expect(wrapper.classes()).toContain('is-loading')
+        expect(wrapper.get('input').attributes('autocorrect')).toBe('off')
     })
 
     it('filters rejected characters without losing subsequent input or requiring v-model', async () => {

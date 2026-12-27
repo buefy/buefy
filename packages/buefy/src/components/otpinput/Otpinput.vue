@@ -1,12 +1,11 @@
 <template>
-    <div class="control b-otpinput" v-bind="rootAttrs">
+    <div class="control b-otpinput" :class="rootClasses" v-bind="rootAttrs">
         <input
             ref="input"
             class="b-otpinput-native"
             v-bind="fallthroughAttrs"
             autocomplete="one-time-code"
             autocapitalize="none"
-            autocorrect="off"
             spellcheck="false"
             :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
             :pattern="pattern"
@@ -39,6 +38,13 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 
+/**
+ * Displays a one-time code as individual boxes backed by one native input.
+ *
+ * @remarks
+ * The native input provides autofill, forms and assistive technology; the
+ * boxes only mirror its filtered value.
+ */
 export default defineComponent({
     name: 'BOtpinput',
     compatConfig: { INSTANCE_LISTENERS: false },
@@ -79,6 +85,15 @@ export default defineComponent({
         pattern(): string {
             const characters = this.mode === 'numeric' ? '0-9' : '0-9A-Za-z'
             return `[${characters}]{${this.length}}`
+        },
+        rootClasses() {
+            return [
+                this.size,
+                {
+                    'is-expanded': this.expanded,
+                    'is-loading': this.loading,
+                },
+            ]
         },
         cells() {
             const { newValue, selectionStart: start, selectionEnd: end, isFocused, length } = this
@@ -137,7 +152,13 @@ export default defineComponent({
 
             const input = event.target as HTMLInputElement
             const value = this.clean(input.value)
-            if (input.value !== value) input.value = value
+            if (input.value !== value) {
+                // Setting the value moves the caret to the end.
+                const before = input.value.slice(0, input.selectionStart ?? undefined)
+                const caret = this.clean(before).length
+                input.value = value
+                if (this.isFocused) input.setSelectionRange(caret, caret)
+            }
             this.readSelection()
             if (value === this.newValue) return
 
@@ -196,6 +217,11 @@ export default defineComponent({
     },
     beforeUnmount() {
         this.trackSelection(false)
+    },
+    mounted() {
+        // Older Vue versions set unknown text attributes as properties, where
+        // the text "off" is interpreted as enabled.
+        this.getElement().setAttribute('autocorrect', 'off')
     },
 })
 </script>

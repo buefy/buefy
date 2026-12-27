@@ -6265,6 +6265,10 @@ selectionEnd: number;
 _elementRef: string;
 }, {
 pattern(): string;
+rootClasses(): (string | {
+'is-expanded': boolean;
+'is-loading': boolean;
+} | undefined)[];
 cells(): {
 char: string;
 classes: {
@@ -11835,7 +11839,7 @@ export const BNumberinput: typeof __VLS_Numberinput;
 // @public (undocumented)
 export type BNumberinputProps = ComponentProps<typeof BNumberinput>;
 
-// @public (undocumented)
+// @public
 export const BOtpinput: typeof __VLS_Otpinput;
 
 // @public (undocumented)

@@ -4,6 +4,18 @@
     position: relative;
     width: fit-content;
     max-width: 100%;
+
+    &.is-expanded {
+        width: 100%;
+    }
+
+    &.is-loading {
+        padding-inline-end: 2.25em;
+
+        &::after {
+            inset-inline-end: 0;
+        }
+    }
 }
 
 .b-otpinput-native {
@@ -49,6 +61,10 @@
     padding-inline: 0;
     justify-content: center;
     font-variant-numeric: tabular-nums;
+
+    .b-otpinput.is-expanded & {
+        flex-grow: 1;
+    }
 
     &.is-focused::after {
         content: "";
