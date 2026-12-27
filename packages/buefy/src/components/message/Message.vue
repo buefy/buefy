@@ -13,7 +13,7 @@
                     type="button"
                     class="delete"
                     @click="close"
-                    :aria-label="ariaCloseLabel" />
+                    :aria-label="ariaCloseLabel ?? buefyTexts.close" />
             </header>
             <section class="message-body" v-if="$slots.default">
                 <div class="media">
@@ -43,6 +43,9 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, messageTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import MessageMixin from '../../utils/MessageMixin'
 import BIcon from '../icon/Icon.vue'
@@ -60,6 +63,11 @@ const Message = defineComponent({
     mixins: [MessageMixin],
     props: {
         ariaCloseLabel: String,
+    },
+    computed: {
+        buefyTexts(): BuefyTexts['message'] {
+            return textsOf(getConfig(this.$.appContext), 'message', messageTexts)
+        },
     },
 })
 

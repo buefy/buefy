@@ -305,8 +305,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -400,8 +400,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -611,8 +611,8 @@ type: StringConstructor;
 default: string;
 };
 }>>, {
-rounded: boolean;
 tag: string;
+rounded: boolean;
 position: BadgePosition;
 visible: boolean;
 dot: boolean;
@@ -695,8 +695,8 @@ default: () => string;
 };
 active: BooleanConstructor;
 }>>, {
-active: boolean;
 tag: string | Record<string, any>;
+active: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -763,6 +763,7 @@ default: string;
 validator: (value: unknown) => boolean;
 };
 }>>, {
+tag: string | Record<string, any>;
 loading: boolean;
 rounded: boolean;
 outlined: boolean;
@@ -773,7 +774,6 @@ active: boolean;
 hovered: boolean;
 selected: boolean;
 nativeType: "button" | "reset" | "submit";
-tag: string | Record<string, any>;
 }, {}>;
 
 // @public (undocumented)
@@ -1840,8 +1840,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -1935,8 +1935,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -2455,8 +2455,8 @@ default: () => boolean;
     default: () => FieldLabelPosition | null | undefined;
     };
     }>>, {
-    type: FieldTypeProp;
     message: FieldMessageProp;
+    type: FieldTypeProp;
     expanded: boolean;
     horizontal: boolean;
     grouped: boolean;
@@ -2550,8 +2550,8 @@ default: () => boolean;
     size?: string;
     }): void;
     }, {
-    type: FieldTypeProp;
     message: FieldMessageProp;
+    type: FieldTypeProp;
     expanded: boolean;
     horizontal: boolean;
     grouped: boolean;
@@ -2849,6 +2849,11 @@ hadFocus: boolean | null;
 _elementRef: string;
 _isDatepicker: boolean;
 }, {
+buefyTexts(): BuefyTexts["datepicker"];
+buefyArrowTexts(): {
+previous: string;
+next: string;
+};
 inputAttrs(): {
 [x: string]: unknown;
 };
@@ -3193,8 +3198,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -3288,8 +3293,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -3799,8 +3804,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -3894,8 +3899,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -4780,8 +4785,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -5223,8 +5228,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -5318,8 +5323,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -5637,13 +5642,13 @@ default: string;
 "onUpdate:modelValue"?: ((_isActive: boolean) => any) | undefined;
 "onUpdate:expanded"?: ((_isExpanded: boolean) => any) | undefined;
 }, {
+tag: string | Record<string, any>;
 size: string;
 modelValue: boolean;
 animation: string;
 ariaRole: string;
 disabled: boolean;
 expanded: boolean;
-tag: string | Record<string, any>;
 }, {}>;
 
 // @public (undocumented)
@@ -5679,7 +5684,9 @@ ariaRole: string;
 // @public (undocumented)
 const __VLS_Message: DefineComponent<    {
 ariaCloseLabel: StringConstructor;
-}, unknown, unknown, {}, {}, DefineComponent<    {
+}, unknown, unknown, {
+buefyTexts(): BuefyTexts["message"];
+}, {}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -6157,8 +6164,8 @@ default: string;
 }>> & {
 "onActive-change"?: ((_active: boolean) => any) | undefined;
 }, {
-active: boolean;
 tag: string | Record<string, any>;
+active: boolean;
 right: boolean;
 closeOnClick: boolean;
 hoverable: boolean;
@@ -6191,8 +6198,8 @@ default: string;
 };
 active: BooleanConstructor;
 }>>, {
-active: boolean;
 tag: string | Record<string, any>;
+active: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -6203,7 +6210,9 @@ animation: {
 type: StringConstructor;
 default: string;
 };
-}, unknown, unknown, {}, {}, DefineComponent<    {
+}, unknown, unknown, {
+buefyTexts(): BuefyTexts["notification"];
+}, {}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -6349,6 +6358,7 @@ timesPressed: number;
 _elementRef: string;
 _$intervalRef: ReturnType<typeof setTimeout> | undefined;
 }, {
+buefyTexts(): BuefyTexts["numberinput"];
 computedValue: {
 get(): number | string | null | undefined;
 set(value: number | string | null | undefined): void;
@@ -6560,8 +6570,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -6655,8 +6665,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -7357,6 +7367,7 @@ debouncePageInput: (NumberConstructor | StringConstructor)[];
 onChange?: ((_num: number) => any) | undefined;
 "onUpdate:modelValue"?: ((_num: number) => any) | undefined;
 }, {
+pageInput: boolean;
 modelValue: string | number;
 ariaLabel: string;
 rounded: boolean;
@@ -7368,7 +7379,6 @@ perPage: string | number;
 rangeBefore: string | number;
 rangeAfter: string | number;
 simple: boolean;
-pageInput: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -7405,8 +7415,8 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>>, {
-disabled: boolean;
 tag: string | Record<string, any>;
+disabled: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -8038,8 +8048,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -8133,8 +8143,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -8914,6 +8924,7 @@ default: string;
 ariaNextLabel: StringConstructor;
 ariaPreviousLabel: StringConstructor;
 }, unknown, unknown, {
+buefyTexts(): BuefyTexts["steps"];
 activeItem(): {
 type?: string | Record<string, boolean | undefined> | (string | Record<string, boolean | undefined> | null | undefined)[] | null | undefined;
 step?: number | string | undefined;
@@ -9359,6 +9370,7 @@ newCurrentPage: number;
 defaultSlots: ITableColumn[];
 _selectedRow: null;
 }, {
+buefyTexts(): BuefyTexts["table"];
 tableClasses(): {
 'is-bordered': boolean;
 'is-striped': boolean;
@@ -9453,6 +9465,7 @@ headerSelectable?: boolean | undefined;
 cellClass?: string | undefined;
 }[];
 }, {
+getBuefySearchLabel(input: ITableColumn): string;
 isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;
 hasCustomFooterSlot(): boolean;
@@ -10046,6 +10059,7 @@ onCellclick?: ((_row: any, _column: ITableColumn, _rowIndex: number, _colIndex: 
 "onUpdate:selected"?: ((_row: any) => any) | undefined;
 }, {
 data: any[];
+pageInput: boolean;
 loading: boolean;
 columns: TableColumnProps[];
 total: string | number;
@@ -10053,7 +10067,6 @@ scrollable: boolean;
 hoverable: boolean;
 focusable: boolean;
 perPage: string | number;
-pageInput: boolean;
 currentPage: number;
 paginated: boolean;
 bordered: boolean;
@@ -10297,6 +10310,7 @@ closeIcon: StringConstructor;
 closeIconPack: StringConstructor;
 closeIconType: StringConstructor;
 }, unknown, unknown, {
+buefyTexts(): BuefyTexts["tag"];
 disabledOrUndefined(): true | undefined;
 }, {
 close(event: Event): void;
@@ -10617,8 +10631,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -10712,8 +10726,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -10866,8 +10880,8 @@ appendToBody: BooleanConstructor;
 "onUpdate:modelValue"?: ((tags: any[]) => any) | undefined;
 "onInfinite-scroll"?: (() => any) | undefined;
 onTyping?: ((value: string | number | undefined) => any) | undefined;
-onAdd?: ((tag: any) => any) | undefined;
 onRemove?: ((tag: any) => any) | undefined;
+onAdd?: ((tag: any) => any) | undefined;
 }, {
 data: any[];
 field: string;
@@ -11005,6 +11019,7 @@ storageKey: string;
 const __VLS_Timepicker: DefineComponent<    {}, {}, {
 _isTimepicker: boolean;
 }, {
+buefyTexts(): BuefyTexts["timepicker"];
 nativeStep(): "1" | undefined;
 }, {
 onInputClick(event: MouseEvent): void;
@@ -11390,8 +11405,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -11485,8 +11500,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -12307,8 +12322,8 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -12402,8 +12417,8 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-type: FieldTypeProp;
 message: FieldMessageProp;
+type: FieldTypeProp;
 expanded: boolean;
 horizontal: boolean;
 grouped: boolean;
@@ -13188,9 +13203,22 @@ export interface BuefyTexts {
         transparency: string;
     };
     // (undocumented)
+    datepicker: {
+        previousMonth: string;
+        nextMonth: string;
+        previousYear: string;
+        nextYear: string;
+        month: string;
+        year: string;
+    };
+    // (undocumented)
     dialog: {
         confirm: string;
         cancel: string;
+    };
+    // (undocumented)
+    message: {
+        close: string;
     };
     // (undocumented)
     modal: {
@@ -13202,7 +13230,20 @@ export interface BuefyTexts {
         menu: string;
     };
     // (undocumented)
+    notification: {
+        close: string;
+    };
+    // (undocumented)
+    numberinput: {
+        minus: string;
+        plus: string;
+    };
+    // (undocumented)
     pagination: {
+        label: string;
+        previous: string;
+        next: string;
+        pageInput: string;
         items: string;
         item: string;
     };
@@ -13215,12 +13256,36 @@ export interface BuefyTexts {
         action: string;
     };
     // (undocumented)
+    steps: {
+        previous: string;
+        next: string;
+    };
+    // (undocumented)
+    table: {
+        details: string;
+        search: string;
+        sortBy: string;
+        sortDirection: string;
+        removeSort: string;
+    };
+    // (undocumented)
+    tag: {
+        remove: string;
+    };
+    // (undocumented)
     themeSwitcher: {
         label: string;
         light: string;
         dark: string;
         system: string;
         button: string;
+    };
+    // (undocumented)
+    timepicker: {
+        hours: string;
+        minutes: string;
+        seconds: string;
+        period: string;
     };
     // (undocumented)
     tree: {
@@ -14646,7 +14711,9 @@ animation: {
 type: StringConstructor;
 default: string;
 };
-}, unknown, unknown, {}, {}, DefineComponent<    {
+}, unknown, unknown, {
+buefyTexts(): BuefyTexts["notification"];
+}, {}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;

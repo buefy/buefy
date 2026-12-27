@@ -13,7 +13,11 @@
                 class="button"
                 :class="buttonClasses"
                 :disabled="isDisabled(control) || undefined"
-                :aria-label="control === 'plus' ? ariaPlusLabel : ariaMinusLabel"
+                :aria-label="
+                    control === 'plus'
+                        ? (ariaPlusLabel ?? buefyTexts.plus)
+                        : (ariaMinusLabel ?? buefyTexts.minus)
+                "
                 @mousedown="!isDisabled(control) && onStartLongPress($event, control === 'plus')"
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
@@ -60,7 +64,11 @@
                 class="button"
                 :class="buttonClasses"
                 :disabled="isDisabled(control) || undefined"
-                :aria-label="control === 'plus' ? ariaPlusLabel : ariaMinusLabel"
+                :aria-label="
+                    control === 'plus'
+                        ? (ariaPlusLabel ?? buefyTexts.plus)
+                        : (ariaMinusLabel ?? buefyTexts.minus)
+                "
                 @mousedown="!isDisabled(control) && onStartLongPress($event, control === 'plus')"
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
@@ -76,6 +84,9 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, numberinputTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import BField from '../field/Field.vue'
 import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
@@ -177,6 +188,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['numberinput'] {
+            return textsOf(getConfig(this.$.appContext), 'numberinput', numberinputTexts)
+        },
         computedValue: {
             // getter has to include `string` in the return type so that the
             // setter can accept `string`

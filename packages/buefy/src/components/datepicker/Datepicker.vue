@@ -59,7 +59,7 @@
                                 role="button"
                                 href="#"
                                 :disabled="disabledOrUndefined"
-                                :aria-label="ariaPreviousLabel"
+                                :aria-label="ariaPreviousLabel ?? buefyArrowTexts.previous"
                                 @click.prevent="prev"
                                 @keydown.enter.prevent="prev"
                                 @keydown.space.prevent="prev">
@@ -75,7 +75,7 @@
                                 role="button"
                                 href="#"
                                 :disabled="disabledOrUndefined"
-                                :aria-label="ariaNextLabel"
+                                :aria-label="ariaNextLabel ?? buefyArrowTexts.next"
                                 @click.prevent="next"
                                 @keydown.enter.prevent="next"
                                 @keydown.space.prevent="next">
@@ -90,6 +90,7 @@
                                     <b-select
                                         v-if="!isTypeMonth"
                                         v-model="focusedDateData.month"
+                                        :aria-label="buefyTexts.month"
                                         :disabled="disabledOrUndefined"
                                         :size="size">
                                         <option
@@ -102,6 +103,7 @@
                                     </b-select>
                                     <b-select
                                         v-model="focusedDateData.year"
+                                        :aria-label="buefyTexts.year"
                                         :disabled="disabledOrUndefined"
                                         :size="size">
                                         <option
@@ -213,7 +215,9 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
-import { currentConfig, withConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { textsOf, datepickerTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import { isEscapeTarget } from '../../utils/openOverlays'
 import { returnFocus } from '../../utils/returnFocus'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
@@ -525,6 +529,16 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['datepicker'] {
+            return textsOf(getConfig(this.$.appContext), 'datepicker', datepickerTexts)
+        },
+        /** Names of the arrows, which move by a year when picking a month. */
+        buefyArrowTexts(): { previous: string; next: string } {
+            const { previousMonth, nextMonth, previousYear, nextYear } = this.buefyTexts
+            return this.isTypeMonth
+                ? { previous: previousYear, next: nextYear }
+                : { previous: previousMonth, next: nextMonth }
+        },
         // attributes for the input. `value` is not a prop; forwarded, it would
         // replace the formatted value (e.g. a Vue 2 style `:value` with v-model, #4116).
         // Built from $attrs rather than the fallthroughAttrs computed: without

@@ -59,7 +59,7 @@
                         @keydown.enter.space.prevent="
                             !$event.repeat && navigationProps.previous.action()
                         "
-                        :aria-label="ariaPreviousLabel">
+                        :aria-label="ariaPreviousLabel ?? buefyTexts.previous">
                         <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
                     </a>
                     <a
@@ -72,7 +72,7 @@
                         @keydown.enter.space.prevent="
                             !$event.repeat && navigationProps.next.action()
                         "
-                        :aria-label="ariaNextLabel">
+                        :aria-label="ariaNextLabel ?? buefyTexts.next">
                         <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
                     </a>
                 </nav>
@@ -90,7 +90,9 @@ import BIcon from '../icon/Icon.vue'
 import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
 import type { TabbedChild } from '../../utils/TabbedTypes'
-import { currentConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import { textsOf, stepsTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import type { VueClassAttribute } from '../../utils/config'
 
 export interface IStepItem extends TabbedChild {
@@ -153,6 +155,9 @@ export default defineComponent({
         ariaPreviousLabel: String,
     },
     computed: {
+        buefyTexts(): BuefyTexts['steps'] {
+            return textsOf(getConfig(this.$.appContext), 'steps', stepsTexts)
+        },
         // Override mixin implementation to always have a value
         activeItem() {
             return (

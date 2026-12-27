@@ -35,13 +35,24 @@ const templates = [
     `<b-clockpicker />`,
     `<b-colorpicker inline alpha />`,
     `<b-colorpicker inline representation="square" />`,
+    `<b-datepicker inline />`,
+    `<b-datepicker inline type="month" />`,
+    `<b-message title="A">A</b-message>`,
     `<b-modal model-value>A</b-modal>`,
     `<b-navbar />`,
+    `<b-notification>A</b-notification>`,
+    `<b-numberinput />`,
+    `<b-pagination page-input />`,
     `<b-pagination simple :total="30" :per-page="10" :model-value="2" />`,
     `<b-pagination simple :total="30" :per-page="1" :model-value="2" />`,
     `<b-sidebar model-value fullwidth />`,
+    `<b-steps><b-step-item label="A">A</b-step-item></b-steps>`,
+    `<b-table :data="[{ a: 1 }]" :columns="columns" detailed detail-key="a" sort-multiple :sort-multiple-data="[{ field: 'a', order: 'asc' }]" />`,
+    `<b-tag closable>A</b-tag>`,
+    `<b-tag closable attached>A</b-tag>`,
     `<b-theme-switcher />`,
     `<b-theme-switcher variant="dropdown" />`,
+    `<b-timepicker inline enable-seconds hour-format="12" />`,
     `<b-tree :data="[]" />`,
 ]
 
@@ -51,6 +62,9 @@ const options: Record<string, string> = {
     defaultDialogCancelText: 'dialog.cancel',
     defaultClockpickerHoursLabel: 'clockpicker.hours',
     defaultClockpickerMinutesLabel: 'clockpicker.minutes',
+    defaultPaginationAriaLabel: 'pagination.label',
+    defaultPaginationAriaNextLabel: 'pagination.next',
+    defaultPaginationAriaPreviousLabel: 'pagination.previous',
     defaultThemeSwitcherLabel: 'themeSwitcher.label',
     defaultThemeSwitcherLightLabel: 'themeSwitcher.light',
     defaultThemeSwitcherDarkLabel: 'themeSwitcher.dark',
@@ -72,6 +86,9 @@ describe('texts', () => {
     /** The page with everything that has a text, in one app. */
     const showAll = async (config: BuefyConfigOptions) => {
         const { app, vm } = install(config, {
+            data: () => ({
+                columns: [{ field: 'a', label: 'Name', sortable: true, searchable: true }],
+            }),
             template: `<div>${templates.join('')}</div>`,
         })
         ;(vm.$refs.carousel as { isPause: boolean }).isPause = true
@@ -97,6 +114,7 @@ describe('texts', () => {
         expect(keys.filter((name) => !html.includes(`[${name}]`))).toEqual([])
         expect(html).toContain('[pagination.items] 11 20 30')
         expect(html).toContain('[pagination.item] 2 30')
+        expect(html).toContain('[table.search] Name')
         expect(html).toContain('[themeSwitcher.button] [themeSwitcher.label]')
     })
 
@@ -157,6 +175,60 @@ describe('texts', () => {
             expect(html).toContain('My own')
             expect(html).not.toContain(`[${name}]`)
         })
+    })
+
+    it('name only what Buefy draws itself, not what an app puts in a slot', () => {
+        const slot = (name: string) =>
+            `<template #${name}="{ page }"><b-pagination-button :page="page">Own</b-pagination-button></template>`
+        const { el } = install(
+            {},
+            {
+                template: `<b-pagination :total="60" :model-value="2">${slot('previous')}${slot('next')}</b-pagination>`,
+            },
+        )
+        const own = Array.from(el.querySelectorAll('a')).filter((a) => a.textContent === 'Own')
+        expect(own.map((a) => a.getAttribute('aria-label'))).toEqual([null, null])
+    })
+
+    it('leave a pagination with a title its own name', () => {
+        const nameOf = (attrs: string) => {
+            const { el } = install({}, { template: `<b-pagination ${attrs} />` })
+            return el.querySelector('nav')!.getAttribute('aria-label')
+        }
+        expect(nameOf('title="Orders"')).toBeNull()
+        expect(nameOf('title="Orders" aria-label="Pages"')).toBe('Pages')
+        expect(nameOf('title=""')).toBe('Pagination')
+    })
+
+    it.each([
+        ['a prop', { props: { texts: { default: null } } }],
+        ['data', { data: () => ({ texts: null }) }],
+        ['setup()', { setup: () => ({ texts: null }) }],
+    ])('stay apart from `texts` that an app adds with %s', (_, own) => {
+        const OwnTag = { extends: exported.BTag, ...own } as Component
+        const { el } = install(
+            {},
+            { components: { OwnTag }, template: `<own-tag closable>A</own-tag>` },
+        )
+        expect(el.querySelector('.delete')!.getAttribute('aria-label')).toBe('Remove')
+    })
+
+    it.each([
+        ['b-tag closable', 'aria-close-label'],
+        ['b-message title="A"', 'aria-close-label'],
+        ['b-notification', 'aria-close-label'],
+        ['b-steps', 'aria-next-label'],
+        ['b-steps', 'aria-previous-label'],
+        ['b-datepicker inline', 'aria-next-label'],
+        ['b-datepicker inline', 'aria-previous-label'],
+        ['b-numberinput', 'aria-plus-label'],
+        ['b-numberinput', 'aria-minus-label'],
+        ['b-pagination', 'aria-next-label'],
+        ['b-pagination', 'aria-previous-label'],
+        ['b-pagination', 'aria-label'],
+    ])('of <%s> lose to %s', (tag, prop) => {
+        const { el } = install({ texts: marked() }, { template: `<${tag} ${prop}="Mine" />` })
+        expect(el.querySelectorAll('[aria-label="Mine"]')).toHaveLength(1)
     })
 
     it('belong to one app', async () => {

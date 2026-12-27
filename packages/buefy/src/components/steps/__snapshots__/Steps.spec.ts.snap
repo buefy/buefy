@@ -35,6 +35,6 @@ exports[`BSteps > render correctly 1`] = `
       <div class="step-item" id="18-content" tabindex="-1" style="display: none;"></div>
     </transition-stub>
   </section>
-  <nav class="step-navigation"><a role="button" class="pagination-previous" tabindex="0"><span class="icon" aria-hidden="true"><i class="mdi mdi-chevron-left mdi-24px"></i></span></a><a role="button" class="pagination-next" tabindex="0"><span class="icon" aria-hidden="true"><i class="mdi mdi-chevron-right mdi-24px"></i></span></a></nav>
+  <nav class="step-navigation"><a role="button" class="pagination-previous" tabindex="0" aria-label="Previous step"><span class="icon" aria-hidden="true"><i class="mdi mdi-chevron-left mdi-24px"></i></span></a><a role="button" class="pagination-next" tabindex="0" aria-label="Next step"><span class="icon" aria-hidden="true"><i class="mdi mdi-chevron-right mdi-24px"></i></span></a></nav>
 </div>"
 `;

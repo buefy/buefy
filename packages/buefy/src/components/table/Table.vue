@@ -132,6 +132,7 @@
                                             {{ findIndexOfSortData(column) }}
                                             <button
                                                 class="delete is-small multi-sort-cancel-icon"
+                                                :aria-label="buefyTexts.removeSort"
                                                 type="button"
                                                 @click.stop="removeSortingPriority(column)" />
                                         </span>
@@ -221,6 +222,7 @@
                                             v-else
                                             @[filtersEvent]="onFiltersEvent"
                                             v-model="filters[column.field!]"
+                                            :aria-label="getBuefySearchLabel(column)"
                                             :type="column.numeric ? 'number' : 'text'" />
                                     </template>
                                 </div>
@@ -257,6 +259,7 @@
                                         v-if="hasDetailedVisible(row)"
                                         role="button"
                                         tabindex="0"
+                                        :aria-label="buefyTexts.details"
                                         :aria-expanded="isVisibleDetailRow(row)"
                                         @click.stop="toggleDetails(row)"
                                         @keydown.enter.stop="toggleDetails(row)"
@@ -408,6 +411,9 @@
 import { camelize, defineComponent, toHandlerKey, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { fillText, textsOf, tableTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import type { VueClassAttribute } from '../../utils/config'
 import { toCssWidth, isFragment } from '../../utils/helpers'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
@@ -561,6 +567,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['table'] {
+            return textsOf(getConfig(this.$.appContext), 'table', tableTexts)
+        },
         tableClasses() {
             return {
                 'is-bordered': this.bordered,
@@ -755,6 +764,9 @@ export default defineComponent({
         },
     },
     methods: {
+        getBuefySearchLabel({ label, field = '' }: ITableColumn) {
+            return fillText(this.buefyTexts.search, { column: label || field })
+        },
         isRowSelected(row: TableRow, selected: TableRow | undefined) {
             if (!selected) {
                 return false

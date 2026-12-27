@@ -1,7 +1,11 @@
 <template>
     <div class="field table-mobile-sort">
         <div class="field has-addons">
-            <b-select v-model="sortMultipleSelectIndex" expanded v-if="sortMultiple">
+            <b-select
+                v-model="sortMultipleSelectIndex"
+                :aria-label="buefyTexts.sortBy"
+                expanded
+                v-if="sortMultiple">
                 <option v-for="(column, index) in sortableColumns" :key="index" :value="index">
                     {{ getLabel(column) }}
                     <template v-if="getSortingObjectOfColumn(column)">
@@ -10,7 +14,7 @@
                     </template>
                 </option>
             </b-select>
-            <b-select v-model="mobileSortIndex" expanded v-else>
+            <b-select v-model="mobileSortIndex" :aria-label="buefyTexts.sortBy" expanded v-else>
                 <template v-if="placeholder">
                     <option v-show="showPlaceholder" :value="{}" selected disabled hidden>
                         {{ placeholder }}
@@ -22,7 +26,10 @@
             </b-select>
             <div class="control">
                 <template v-if="sortMultiple && sortMultipleData!.length > 0">
-                    <button class="button is-primary" @click="sort">
+                    <button
+                        class="button is-primary"
+                        :aria-label="buefyTexts.sortDirection"
+                        @click="sort">
                         <b-icon
                             :class="{ 'is-desc': columnIsDesc(sortMultipleSelect) }"
                             :icon="sortIcon"
@@ -30,11 +37,18 @@
                             :size="sortIconSize"
                             both />
                     </button>
-                    <button class="button is-primary" @click="removePriority">
+                    <button
+                        class="button is-primary"
+                        :aria-label="buefyTexts.removeSort"
+                        @click="removePriority">
                         <b-icon icon="delete" :size="sortIconSize" both />
                     </button>
                 </template>
-                <button v-else-if="!sortMultiple" class="button is-primary" @click="sort">
+                <button
+                    v-else-if="!sortMultiple"
+                    class="button is-primary"
+                    :aria-label="buefyTexts.sortDirection"
+                    @click="sort">
                     <b-icon
                         v-show="isSameColumn(currentSortColumn, mobileSort)"
                         :class="{ 'is-desc': !isAsc }"
@@ -51,6 +65,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, tableTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import BSelect from '../select/Select.vue'
 import BIcon from '../icon/Icon.vue'
 import { isSameColumn } from './mockTableColumn'
@@ -108,6 +125,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['table'] {
+            return textsOf(getConfig(this.$.appContext), 'table', tableTexts)
+        },
         showPlaceholder() {
             return (
                 !this.columns ||

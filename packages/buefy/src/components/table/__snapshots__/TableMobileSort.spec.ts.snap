@@ -3,8 +3,8 @@
 exports[`BTableMobileSort > render correctly 1`] = `
 "<div class="field table-mobile-sort">
   <div class="field has-addons">
-    <b-select-stub compatfallthrough="true" expanded="true" loading="false" rounded="false" usehtml5validation="true" statusicon="true" modelvalue="-1" multiple="false"></b-select-stub>
-    <div class="control"><button class="button is-primary">
+    <b-select-stub compatfallthrough="true" expanded="true" loading="false" rounded="false" usehtml5validation="true" statusicon="true" modelvalue="-1" multiple="false" aria-label="Sort by"></b-select-stub>
+    <div class="control"><button class="button is-primary" aria-label="Change sort direction">
         <b-icon-stub size="is-small" icon="arrow-up" both="true" class="is-desc"></b-icon-stub>
       </button></div>
   </div>

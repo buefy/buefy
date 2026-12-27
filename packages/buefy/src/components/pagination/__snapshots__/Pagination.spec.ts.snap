@@ -1,9 +1,9 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`BPagination > render correctly 1`] = `
-"<nav class="pagination"><a role="button" href="#" disabled="true" class="pagination-link pagination-previous pagination-previous">
+"<nav class="pagination" aria-label="Pagination"><a role="button" href="#" disabled="true" class="pagination-link pagination-previous pagination-previous" aria-label="Previous page">
     <b-icon-stub icon="chevron-left" both="true" aria-hidden="true"></b-icon-stub>
-  </a><a role="button" href="#" disabled="true" class="pagination-link pagination-next pagination-next">
+  </a><a role="button" href="#" disabled="true" class="pagination-link pagination-next pagination-next" aria-label="Next page">
     <b-icon-stub icon="chevron-right" both="true" aria-hidden="true"></b-icon-stub>
   </a>
   <div class="control pagination-input">

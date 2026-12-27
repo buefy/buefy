@@ -392,8 +392,7 @@ export interface BuefyConfig {
      */
     defaultClockpickerMinutesLabel?: string | null
     /*
-     * Default accessible name of `Pagination`. Not set by default, because the
-     * text depends on the language of the app.
+     * Default accessible name of `Pagination`. Without it, `texts` has the name.
      */
     defaultPaginationAriaLabel?: string | null
     /*

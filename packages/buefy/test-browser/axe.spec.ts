@@ -13,22 +13,8 @@ import { templateData, templates } from './templates'
 const known: Record<string, Record<string, number>> = {
     // the text "PM"
     BClockpicker: { 'color-contrast': 1 },
-    // selects and arrows without a name
-    BDatepicker: { 'link-name': 2, 'select-name': 2 },
-    BDatetimepicker: { 'link-name': 2, 'select-name': 5 },
-    BTimepicker: { 'select-name': 3 },
-    // buttons with only an icon have no name, unless the app sets one
-    BMessage: { 'button-name': 1 },
-    BNotification: { 'button-name': 1 },
-    BNumberinput: { 'button-name': 2 },
-    BPagination: { 'link-name': 2 },
-    BPaginationButton: { 'link-name': 2 },
-    BStepItem: { 'aria-command-name': 2 },
-    BSteps: { 'aria-command-name': 2 },
-    BTag: { 'aria-command-name': 1 },
-    BTaginput: { 'aria-command-name': 2 },
-    // also the checkboxes and the search field
-    BTable: { 'aria-command-name': 2, label: 4, 'link-name': 2 },
+    // the checkboxes have no name
+    BTable: { label: 3 },
 }
 
 it.each(Object.keys(templates))('%s has only known accessibility problems', async (name) => {

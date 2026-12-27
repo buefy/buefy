@@ -9,7 +9,7 @@
         <a
             class="tag"
             role="button"
-            :aria-label="ariaCloseLabel"
+            :aria-label="ariaCloseLabel ?? buefyTexts.remove"
             :tabindex="tabstop ? 0 : undefined"
             :disabled="disabledOrUndefined"
             :class="[
@@ -39,7 +39,7 @@
         <a
             v-if="closable"
             role="button"
-            :aria-label="ariaCloseLabel"
+            :aria-label="ariaCloseLabel ?? buefyTexts.remove"
             class="delete is-small"
             :class="closeType"
             :disabled="disabledOrUndefined"
@@ -52,6 +52,9 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, tagTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import BIcon from '../icon/Icon.vue'
 
 export default defineComponent({
@@ -85,6 +88,9 @@ export default defineComponent({
         close: (_: Event) => true,
     },
     computed: {
+        buefyTexts(): BuefyTexts['tag'] {
+            return textsOf(getConfig(this.$.appContext), 'tag', tagTexts)
+        },
         // setting a boolean attribute `false` does not remove it on Vue 3.
         // `null` or `undefined` has to be given to remove it.
         disabledOrUndefined() {

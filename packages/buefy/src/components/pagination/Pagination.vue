@@ -1,5 +1,8 @@
 <template>
-    <nav class="pagination" :class="rootClasses" :aria-label="ariaLabel">
+    <nav
+        class="pagination"
+        :class="rootClasses"
+        :aria-label="ariaLabel ?? ($attrs.title ? undefined : buefyTexts.label)">
         <slot
             v-if="$slots.previous"
             name="previous"
@@ -17,7 +20,7 @@
             class="pagination-previous"
             :disabled="!hasPrev"
             :page="getPage(+modelValue - 1)"
-            :aria-label="ariaPreviousLabel">
+            :aria-label="ariaPreviousLabel ?? buefyTexts.previous">
             <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
         </BPaginationButton>
         <slot
@@ -37,7 +40,7 @@
             class="pagination-next"
             :disabled="!hasNext"
             :page="getPage(+modelValue + 1)"
-            :aria-label="ariaNextLabel">
+            :aria-label="ariaNextLabel ?? buefyTexts.next">
             <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
         </BPaginationButton>
 
@@ -45,6 +48,7 @@
             <input
                 v-if="pageInput"
                 class="input"
+                :aria-label="buefyTexts.pageInput"
                 :value="inputValue"
                 @input="handleAllowableInputPageRange"
                 @keypress="handleOnKeyPress"

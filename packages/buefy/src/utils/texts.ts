@@ -49,11 +49,29 @@ export interface BuefyTexts {
         /** Name of the slider for the transparency. */
         transparency: string
     }
+    datepicker: {
+        /** Name of the arrow to the month before. */
+        previousMonth: string
+        /** Name of the arrow to the month after. */
+        nextMonth: string
+        /** Name of the arrow to the year before, when picking a month. */
+        previousYear: string
+        /** Name of the arrow to the year after, when picking a month. */
+        nextYear: string
+        /** Name of the list of months. */
+        month: string
+        /** Name of the list of years. */
+        year: string
+    }
     dialog: {
         /** The button that confirms. */
         confirm: string
         /** The button that cancels. */
         cancel: string
+    }
+    message: {
+        /** Name of the close button. */
+        close: string
     }
     modal: {
         /** Name of the close button. */
@@ -65,7 +83,25 @@ export interface BuefyTexts {
         /** Name of the button that opens the menu on small screens. */
         menu: string
     }
+    notification: {
+        /** Name of the close button. */
+        close: string
+    }
+    numberinput: {
+        /** Name of the button that makes the number lower. */
+        minus: string
+        /** Name of the button that makes the number higher. */
+        plus: string
+    }
     pagination: {
+        /** Name of the navigation. */
+        label: string
+        /** Name of the arrow to the page before. */
+        previous: string
+        /** Name of the arrow to the page after. */
+        next: string
+        /** Name of the field for a page number. */
+        pageInput: string
         /** The items on this page, if `simple`: `{first}`, `{last}` and `{total}`. */
         items: string
         /** The same with one item on each page: `{first}` and `{total}`. */
@@ -79,6 +115,28 @@ export interface BuefyTexts {
         /** The button that does the action. */
         action: string
     }
+    steps: {
+        /** Name of the arrow to the step before. */
+        previous: string
+        /** Name of the arrow to the step after. */
+        next: string
+    }
+    table: {
+        /** Name of the button that shows or hides the details of a row. */
+        details: string
+        /** Name of the search field of a column: `{column}` is its label. */
+        search: string
+        /** Name of the list of columns to sort by, on small screens. */
+        sortBy: string
+        /** Name of the button that turns around the order, on small screens. */
+        sortDirection: string
+        /** Name of the button that stops sorting by a column, if there are several. */
+        removeSort: string
+    }
+    tag: {
+        /** Name of the button that removes the tag. */
+        remove: string
+    }
     themeSwitcher: {
         /** Name of the switcher. */
         label: string
@@ -90,6 +148,16 @@ export interface BuefyTexts {
         system: string
         /** Name of the button that opens the menu: `{label}`, and the chosen `{theme}`. */
         button: string
+    }
+    timepicker: {
+        /** Name of the list of hours. */
+        hours: string
+        /** Name of the list of minutes. */
+        minutes: string
+        /** Name of the list of seconds. */
+        seconds: string
+        /** Name of the list with AM and PM. */
+        period: string
     }
     tree: {
         /** Shown instead of the nodes if there are none. */
@@ -124,13 +192,32 @@ export const colorpickerTexts: BuefyTexts['colorpicker'] = {
     transparency: 'Transparency',
 }
 
+export const datepickerTexts: BuefyTexts['datepicker'] = {
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    month: 'Month',
+    year: 'Year',
+}
+
 export const dialogTexts: BuefyTexts['dialog'] = { confirm: 'OK', cancel: 'Cancel' }
+
+export const messageTexts: BuefyTexts['message'] = { close: 'Close' }
 
 export const modalTexts: BuefyTexts['modal'] = { close: 'close' }
 
 export const navbarTexts: BuefyTexts['navbar'] = { label: 'main navigation', menu: 'menu' }
 
+export const notificationTexts: BuefyTexts['notification'] = { close: 'Close' }
+
+export const numberinputTexts: BuefyTexts['numberinput'] = { minus: 'Decrease', plus: 'Increase' }
+
 export const paginationTexts: BuefyTexts['pagination'] = {
+    label: 'Pagination',
+    previous: 'Previous page',
+    next: 'Next page',
+    pageInput: 'Page number',
     items: '{first}-{last} / {total}',
     item: '{first} / {total}',
 }
@@ -139,6 +226,18 @@ export const sidebarTexts: BuefyTexts['sidebar'] = { close: 'Close' }
 
 export const snackbarTexts: BuefyTexts['snackbar'] = { action: 'OK' }
 
+export const stepsTexts: BuefyTexts['steps'] = { previous: 'Previous step', next: 'Next step' }
+
+export const tableTexts: BuefyTexts['table'] = {
+    details: 'Details',
+    search: 'Search {column}',
+    sortBy: 'Sort by',
+    sortDirection: 'Change sort direction',
+    removeSort: 'Remove sorting',
+}
+
+export const tagTexts: BuefyTexts['tag'] = { remove: 'Remove' }
+
 /** The first four are also the defaults of the older options in `config.ts`. */
 export const themeSwitcherTexts: BuefyTexts['themeSwitcher'] = {
     label: 'Color theme',
@@ -146,6 +245,13 @@ export const themeSwitcherTexts: BuefyTexts['themeSwitcher'] = {
     dark: 'Dark theme',
     system: 'Match system theme',
     button: '{label}: {theme}',
+}
+
+export const timepickerTexts: BuefyTexts['timepicker'] = {
+    hours: 'Hours',
+    minutes: 'Minutes',
+    seconds: 'Seconds',
+    period: 'AM/PM',
 }
 
 export const treeTexts: BuefyTexts['tree'] = { empty: 'No data' }
@@ -164,13 +270,21 @@ export const englishTexts: BuefyTexts = {
     carousel: carouselTexts,
     clockpicker: clockpickerTexts,
     colorpicker: colorpickerTexts,
+    datepicker: datepickerTexts,
     dialog: dialogTexts,
+    message: messageTexts,
     modal: modalTexts,
     navbar: navbarTexts,
+    notification: notificationTexts,
+    numberinput: numberinputTexts,
     pagination: paginationTexts,
     sidebar: sidebarTexts,
     snackbar: snackbarTexts,
+    steps: stepsTexts,
+    table: tableTexts,
+    tag: tagTexts,
     themeSwitcher: themeSwitcherTexts,
+    timepicker: timepickerTexts,
     tree: treeTexts,
 }
 

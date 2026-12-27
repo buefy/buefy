@@ -6,7 +6,7 @@
                 class="delete"
                 type="button"
                 @click="close"
-                :aria-label="ariaCloseLabel" />
+                :aria-label="ariaCloseLabel ?? buefyTexts.close" />
             <div class="media" v-if="$slots.default || message">
                 <div v-if="computedIcon && hasIcon" class="media-left">
                     <b-icon
@@ -39,6 +39,9 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, notificationTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import BIcon from '../icon/Icon.vue'
 import BProgress from '../progress/Progress.vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
@@ -62,6 +65,11 @@ const Notification = defineComponent({
         animation: {
             type: String,
             default: 'fade',
+        },
+    },
+    computed: {
+        buefyTexts(): BuefyTexts['notification'] {
+            return textsOf(getConfig(this.$.appContext), 'notification', notificationTexts)
         },
     },
 })

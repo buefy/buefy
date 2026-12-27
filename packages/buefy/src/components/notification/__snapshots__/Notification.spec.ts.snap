@@ -2,7 +2,7 @@
 
 exports[`BNotification > render correctly 1`] = `
 "<transition-stub name="fade" appear="false" persisted="true" css="true">
-  <article class="notification"><button class="delete" type="button"></button>
+  <article class="notification"><button class="delete" type="button" aria-label="Close"></button>
     <!--v-if-->
     <!--v-if-->
   </article>

@@ -40,6 +40,7 @@
                 <b-field grouped position="is-centered">
                     <b-select
                         v-model="hoursSelected"
+                        :aria-label="buefyTexts.hours"
                         @change="onHoursChange($event.target.value)"
                         :disabled="disabledOrUndefined"
                         placeholder="00">
@@ -54,6 +55,7 @@
                     <span class="control is-colon">{{ hourLiteral }}</span>
                     <b-select
                         v-model="minutesSelected"
+                        :aria-label="buefyTexts.minutes"
                         @change="onMinutesChange($event.target.value)"
                         :disabled="disabledOrUndefined"
                         placeholder="00">
@@ -69,6 +71,7 @@
                         <span class="control is-colon">{{ minuteLiteral }}</span>
                         <b-select
                             v-model="secondsSelected"
+                            :aria-label="buefyTexts.seconds"
                             @change="onSecondsChange($event.target.value)"
                             :disabled="disabledOrUndefined"
                             placeholder="00">
@@ -84,6 +87,7 @@
                     </template>
                     <b-select
                         v-model="meridienSelected"
+                        :aria-label="buefyTexts.period"
                         @change="onMeridienChange($event.target.value)"
                         v-if="!isHourFormat24"
                         :disabled="disabledOrUndefined">
@@ -130,6 +134,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { getConfig } from '../../utils/appConfig'
+import { textsOf, timepickerTexts } from '../../utils/texts'
+import type { BuefyTexts } from '../../utils/texts'
 import TimepickerMixin from '../../utils/TimepickerMixin'
 import BDropdown from '../dropdown/Dropdown.vue'
 import BDropdownItem from '../dropdown/DropdownItem.vue'
@@ -156,6 +163,9 @@ export default defineComponent({
         }
     },
     computed: {
+        buefyTexts(): BuefyTexts['timepicker'] {
+            return textsOf(getConfig(this.$.appContext), 'timepicker', timepickerTexts)
+        },
         nativeStep() {
             if (this.enableSeconds) {
                 return '1'

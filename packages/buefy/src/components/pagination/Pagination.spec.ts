@@ -151,8 +151,8 @@ describe('BPagination debounce-page-input change', () => {
             setOptions(Object.assign(config, defaults))
         })
 
-        it('are not set by default', () => {
-            expect(names(mount(BPagination))).toEqual([undefined, undefined, undefined])
+        it('are English by default', () => {
+            expect(names(mount(BPagination))).toEqual(['Pagination', 'Previous page', 'Next page'])
         })
 
         it('come from the global config', () => {
