@@ -9633,6 +9633,8 @@ default: string;
 validator: (value: unknown) => boolean;
 };
 paginationRounded: BooleanConstructor;
+paginationSimple: BooleanConstructor;
+paginationSize: StringConstructor;
 rowClass: {
 type: PropType<(row: TableRow, index: number) => VueClassAttribute>;
 default: () => "";
@@ -10318,6 +10320,8 @@ default: string;
 validator: (value: unknown) => boolean;
 };
 paginationRounded: BooleanConstructor;
+paginationSimple: BooleanConstructor;
+paginationSize: StringConstructor;
 rowClass: {
 type: PropType<(row: TableRow, index: number) => VueClassAttribute>;
 default: () => "";
@@ -10375,6 +10379,7 @@ focusable: boolean;
 perPage: string | number;
 currentPage: number;
 paginated: boolean;
+paginationSimple: boolean;
 bordered: boolean;
 striped: boolean;
 narrowed: boolean;

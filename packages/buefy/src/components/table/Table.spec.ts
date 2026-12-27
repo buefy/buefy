@@ -1450,6 +1450,37 @@ describe('BTable', () => {
         })
     })
 
+    describe('with pagination-simple and pagination-size', () => {
+        const mountPaginated = (props: BTableProps) =>
+            mount(BTable, {
+                props: { data: [{ id: 1 }], paginated: true, paginationPosition: 'both', ...props },
+            })
+
+        it('passes them to the pagination above and below', () => {
+            const table = mountPaginated({ paginationSimple: true, paginationSize: 'is-small' })
+
+            expect(table.props()).toMatchObject({
+                paginationSimple: true,
+                paginationSize: 'is-small',
+            })
+            expect(table.attributes()).toEqual({ class: 'b-table' })
+            const paginations = table.findAllComponents(BPagination)
+            expect(paginations).toHaveLength(2)
+            for (const pagination of paginations) {
+                expect(pagination.props()).toMatchObject({ simple: true, size: 'is-small' })
+                expect(pagination.classes()).toEqual(
+                    expect.arrayContaining(['is-simple', 'is-small']),
+                )
+            }
+        })
+
+        it('leaves the defaults of the pagination', () => {
+            for (const pagination of mountPaginated({}).findAllComponents(BPagination)) {
+                expect(pagination.props()).toMatchObject({ simple: false, size: undefined })
+            }
+        })
+    })
+
     describe('with fallthrough attributes', () => {
         const data = [
             { id: 1, name: 'Jesse' },

@@ -25,6 +25,8 @@
                         :per-page="perPage"
                         :paginated="paginated"
                         :rounded="paginationRounded"
+                        :pagination-simple="paginationSimple"
+                        :pagination-size="paginationSize"
                         :icon-pack="iconPack"
                         :total="newDataTotal"
                         v-model:current-page="newCurrentPage"
@@ -377,6 +379,8 @@
                         :per-page="perPage"
                         :paginated="paginated"
                         :rounded="paginationRounded"
+                        :pagination-simple="paginationSimple"
+                        :pagination-size="paginationSize"
                         :icon-pack="iconPack"
                         :total="newDataTotal"
                         v-model:current-page="newCurrentPage"
@@ -505,6 +509,8 @@ export default defineComponent({
             },
         },
         paginationRounded: Boolean,
+        paginationSimple: Boolean,
+        paginationSize: String,
         rowClass: {
             type: Function as PropType<(row: TableRow, index: number) => VueClassAttribute>,
             default: () => '',
