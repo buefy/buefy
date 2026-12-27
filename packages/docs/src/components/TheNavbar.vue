@@ -55,24 +55,8 @@
 
             <b-navbar-item tag="router-link" to="/expo"> Expo </b-navbar-item>
 
-            <b-navbar-dropdown label="Info" hoverable>
-                <strong class="navbar-item is-version">
-                    <span class="has-text-primary">Buefy version</span>
-                    <span class="has-text-grey">{{ version }}</span>
-                </strong>
-                <strong class="navbar-item is-version">
-                    <span class="has-text-bulma">Bulma version</span>
-                    <span class="has-text-grey">{{ bulmaVersion }}</span>
-                </strong>
-                <hr class="navbar-divider" />
-                <b-navbar-item
-                    tag="a"
-                    href="https://github.com/buefy/buefy/releases"
-                    target="_blank"
-                    rel="noopener">
-                    Changelogs
-                </b-navbar-item>
-            </b-navbar-dropdown>
+            <!-- Phones only. On desktop the sidebar of the docs has it. -->
+            <VersionMenu placement="navbar" />
 
             <b-navbar-item tag="div">
                 <router-link to="/documentation/start" class="navbar-cta">
@@ -89,21 +73,18 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BNavbar, BNavbarItem, BNavbarDropdown, BIcon } from 'buefy'
+import { BNavbar, BNavbarItem, BIcon } from 'buefy'
 
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
-import buefyPackage from '../../../../package.json'
-import bulmaPackage from 'bulma/package.json'
+import VersionMenu from '@/components/VersionMenu.vue'
 import { useTheme } from '@/composables/useTheme'
 
 export default defineComponent({
-    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeSwitcher },
+    components: { BNavbar, BNavbarItem, BIcon, ThemeSwitcher, VersionMenu },
     data() {
         return {
             isMenuOpen: false,
             isLight: useTheme().isLight,
-            version: buefyPackage.version,
-            bulmaVersion: bulmaPackage.version,
         }
     },
     methods: {

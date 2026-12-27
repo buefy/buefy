@@ -30,5 +30,5 @@ export const onErrorGlobal = (
     console.error(error)
     // the page was just loaded, so loading it again wouldn't help and could go on forever
     if (from === START_LOCATION) return
-    window.location.assign(to.fullPath)
+    window.location.assign(import.meta.env.BASE_URL.replace(/\/$/, '') + to.fullPath)
 }

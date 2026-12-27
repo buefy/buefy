@@ -36,7 +36,7 @@ export function createDocsRouter(vueApp: App) {
     const NotFound = () => import('@/pages/404.vue')
 
     const router = createRouter({
-        history: createWebHistory(),
+        history: createWebHistory(import.meta.env.BASE_URL),
         linkActiveClass: 'is-active',
         routes: [
             route('/', () => import('@/pages/Home.vue')),
