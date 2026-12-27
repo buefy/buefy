@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/controls" as controls;
+@use "../utils/functions" as fn;
 
 // Clockpicker variables defined here as exact numbers
 // must be known for use in the Vue component for calculations
@@ -82,8 +83,8 @@ $padding-inner: 5px;
     }
 
     .card-header {
-        background-color: cv.getVar("clockpicker-background-color");
-        color: cv.getVar("clockpicker-color");
+        background-color: fn.get-var-or("clockpicker-background-color", transparent);
+        color: fn.get-var-or("clockpicker-color", inherit);
         border-top-left-radius: cv.getVar("card-radius");
         border-top-right-radius: cv.getVar("card-radius");
     }
@@ -190,7 +191,7 @@ $padding-inner: 5px;
 
             &:after {
                 // Dot in center
-                background-color: cv.getVar("clockpicker-background-color");
+                background-color: fn.get-var-or("clockpicker-background-color", transparent);
                 border-radius: 50%;
                 content: "";
                 position: absolute;
@@ -264,8 +265,8 @@ $padding-inner: 5px;
                 &.active {
                     cursor: default;
                     z-index: 2;
-                    background-color: cv.getVar("clockpicker-background-color");
-                    color: cv.getVar("clockpicker-color");
+                    background-color: fn.get-var-or("clockpicker-background-color", transparent);
+                    color: fn.get-var-or("clockpicker-color", inherit);
                 }
 
                 &.disabled {
@@ -280,8 +281,8 @@ $padding-inner: 5px;
                 bottom: 50%;
                 left: calc(50% - 1px);
 
-                background-color: cv.getVar("clockpicker-background-color");
-                border-color: cv.getVar("clockpicker-background-color");
+                background-color: fn.get-var-or("clockpicker-background-color", transparent);
+                border-color: fn.get-var-or("clockpicker-background-color", currentColor);
 
                 transform-origin: center bottom;
                 position: absolute;

@@ -2,6 +2,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/functions" as fn;
 
 $floating-in-height: 3.25em !default;
 
@@ -142,7 +143,7 @@ $floating-in-height: 3.25em !default;
                 inset-inline-start: 0;
                 inset-inline-end: 0;
                 height: 0.375em;
-                background-color: cv.getVar("input-background-color");
+                background-color: fn.get-var-or("input-background-color", transparent);
                 z-index: -1;
             }
         }

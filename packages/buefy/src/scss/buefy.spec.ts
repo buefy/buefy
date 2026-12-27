@@ -3,13 +3,18 @@ import { fileURLToPath } from 'node:url'
 import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
 
-describe('buefy.scss', () => {
-    const { css } = compile(fileURLToPath(new URL('./buefy.scss', import.meta.url)), {
+const compileFile = (path: string) =>
+    compile(fileURLToPath(new URL(path, import.meta.url)), {
         loadPaths: [fileURLToPath(new URL('../../../../node_modules', import.meta.url))],
         quietDeps: true,
         logger: { warn: () => {} },
-    })
+    }).css
 
+// out here, because these take longer than a test may
+const css = compileFile('./buefy.scss')
+const bundle = compileFile('./versions/buefy-bulma-bundle.scss')
+
+describe('buefy.scss', () => {
     // Bulma variables such as `--bulma-link` hold a complete color, so browsers
     // ignore `rgba(var(--bulma-link), 0.25)`. Only the `-rgb` ones hold channels.
     it('does not pass a complete color to rgba()', () => {
@@ -86,6 +91,74 @@ describe('buefy.scss', () => {
 
     it('leaves sideways touch drags to a draggable carousel list', () => {
         expect(css).toMatch(/\.carousel-list\.has-drag \{\s*touch-action: pan-y pinch-zoom;/)
+    })
+})
+
+// Browsers drop a declaration that reads a variable without a value. This hid the outline of a
+// focused tree node, for example.
+describe('CSS variables', () => {
+    const rules = (css: string) =>
+        [...css.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+            ([, selector, body]) => ({ selectors: selector.split(/,(?![^(]*\))/), body }),
+        )
+    const type =
+        /\.is-(white|black|light|dark|text|primary|link|info|success|warning|danger)(?![\w-])/
+
+    /** The variables that have a value on every element, or on those of a component. */
+    const declared = (css: string) => {
+        const names = new Set<string>()
+        for (const { selectors, body } of rules(css)) {
+            // without a type, the component would have no value
+            if (selectors.every((selector) => type.test(selector))) continue
+            for (const [, name] of body.matchAll(/(?:^|[;\s])(--[\w-]+)\s*:/g)) names.add(name)
+        }
+        return names
+    }
+    /** The variables that are read without a fallback. */
+    const read = (css: string) =>
+        new Set(
+            rules(css).flatMap(({ body }) =>
+                [...body.matchAll(/var\((--[\w-]+)\s*\)/g)].map(([, name]) => name),
+            ),
+        )
+    const missing = (css: string, all: string) => {
+        const names = declared(all)
+        return [...read(css)].filter((name) => !names.has(name))
+    }
+
+    const known = [
+        // set by the scripts, on the element that reads them
+        '--b-carousel-list-shift',
+        '--b-slider-start',
+        // Bulma reads these two for the border of an item, which has no width
+        '--bulma-dropdown-item-active-border-l-delta',
+        '--bulma-dropdown-item-hover-border-l-delta',
+    ]
+
+    // A value that only another component has, counts here as well
+    it('have a value somewhere, or a fallback', () => {
+        expect(missing(css, bundle).sort()).toEqual(known)
+    })
+
+    // Bulma sets these two on fields and lists only
+    it.each(['input-disabled-color', 'input-arrow'])(
+        'have a fallback for %s in Switch and Table',
+        (name) => {
+            const own = rules(css).filter(
+                ({ selectors, body }) =>
+                    /\.switch|\.b-table/.test(selectors.join()) && body.includes(name),
+            )
+            expect(own).toHaveLength(1)
+            expect(own[0].body).toContain(`var(--bulma-${name}, inherit)`)
+        },
+    )
+
+    it('are found by this test if nothing sets them, or only a type does', () => {
+        const css = `
+            .a { --set: 1; color: var(--set); margin: var(--none); padding: var(--other, 0) }
+            .a.is-dark { --typed: 1 }
+            .b { width: var(--typed) }`
+        expect(missing(css, css)).toEqual(['--none', '--typed'])
     })
 })
 

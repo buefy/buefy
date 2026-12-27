@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
+@use "../utils/functions" as fn;
 
 $tooltip-arrow-size: 5px !default;
 $tooltip-arrow-margin: 2px !default;
@@ -78,9 +79,9 @@ $tooltip-colors: dv.$colors !default;
                 border-right: cv.getVar("tooltip-arrow-size") solid transparent;
                 border-bottom: cv.getVar("tooltip-arrow-size")
                     solid
-                    cv.getVar("tooltip-background-color");
+                    fn.get-var-or("tooltip-background-color", transparent);
                 border-left: cv.getVar("tooltip-arrow-size") solid transparent;
-                border-bottom-color: cv.getVar("tooltip-background-color");
+                border-bottom-color: fn.get-var-or("tooltip-background-color", transparent);
             } @else if ($direction == "is-top") {
                 top: 100%;
                 right: auto;
@@ -89,10 +90,10 @@ $tooltip-colors: dv.$colors !default;
                 transform: translateX(-50%);
                 border-top: cv.getVar("tooltip-arrow-size")
                     solid
-                    cv.getVar("tooltip-background-color");
+                    fn.get-var-or("tooltip-background-color", transparent);
                 border-right: cv.getVar("tooltip-arrow-size") solid transparent;
                 border-left: cv.getVar("tooltip-arrow-size") solid transparent;
-                border-top-color: cv.getVar("tooltip-background-color");
+                border-top-color: fn.get-var-or("tooltip-background-color", transparent);
             } @else if ($direction == "is-left") {
                 top: 50%;
                 right: auto;
@@ -103,8 +104,8 @@ $tooltip-colors: dv.$colors !default;
                 border-bottom: cv.getVar("tooltip-arrow-size") solid transparent;
                 border-left: cv.getVar("tooltip-arrow-size")
                     solid
-                    cv.getVar("tooltip-background-color");
-                border-left-color: cv.getVar("tooltip-background-color");
+                    fn.get-var-or("tooltip-background-color", transparent);
+                border-left-color: fn.get-var-or("tooltip-background-color", transparent);
             } @else if ($direction == "is-right") {
                 top: 50%;
                 right: 100%;
@@ -114,9 +115,9 @@ $tooltip-colors: dv.$colors !default;
                 border-top: cv.getVar("tooltip-arrow-size") solid transparent;
                 border-right: cv.getVar("tooltip-arrow-size")
                     solid
-                    cv.getVar("tooltip-background-color");
+                    fn.get-var-or("tooltip-background-color", transparent);
                 border-bottom: cv.getVar("tooltip-arrow-size") solid transparent;
-                border-right-color: cv.getVar("tooltip-background-color");
+                border-right-color: fn.get-var-or("tooltip-background-color", transparent);
             }
         }
     }
@@ -140,8 +141,8 @@ $tooltip-colors: dv.$colors !default;
         z-index: 38;
         white-space: nowrap;
         position: absolute;
-        background: cv.getVar("tooltip-background-color");
-        color: cv.getVar("tooltip-color");
+        background: fn.get-var-or("tooltip-background-color", transparent);
+        color: fn.get-var-or("tooltip-color", inherit);
     }
     .tooltip-content::before {
         position: absolute;

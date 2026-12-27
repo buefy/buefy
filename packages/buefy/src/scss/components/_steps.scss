@@ -10,6 +10,7 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/mirror";
+@use "../utils/functions" as fn;
 
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
@@ -243,7 +244,7 @@ $steps-colors: dv.$colors !default;
                 }
                 &.is-previous {
                     .step-marker {
-                        color: cv.getVar("step-previous-color");
+                        color: fn.get-var-or("step-previous-color", inherit);
                         background-color: cv.getVar("step-previous-background-color");
                     }
 

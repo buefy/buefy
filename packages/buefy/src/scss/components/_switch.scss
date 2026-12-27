@@ -219,7 +219,7 @@ $input-border-l-delta: 0% !default;
     &[disabled] {
         opacity: 0.5;
         cursor: not-allowed;
-        color: cv.getVar("input-disabled-color");
+        color: fn.get-var-or("input-disabled-color", inherit);
     }
 }
 

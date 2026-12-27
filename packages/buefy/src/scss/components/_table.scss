@@ -247,7 +247,7 @@ $sticky-column-z: 6;
                 @include mirror.icon("right");
             }
             > a {
-                color: cv.getVar("input-arrow") !important;
+                color: fn.get-var-or("input-arrow", inherit) !important;
             }
         }
         .checkbox-cell {

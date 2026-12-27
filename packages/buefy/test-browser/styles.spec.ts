@@ -2,7 +2,8 @@ import { expect, it } from 'vitest'
 
 import { mount } from './mount'
 
-const style = (selector: string) => getComputedStyle(document.querySelector(selector)!)
+const find = (selector: string) => document.querySelector(selector)!
+const style = (selector: string) => getComputedStyle(find(selector))
 
 it('sizes an SVG icon by its height variable, which follows the width by default', () => {
     mount(
@@ -42,4 +43,31 @@ it('shows the color name of a colorpicker in the code font', () => {
         </div>`,
     )
     expect(style('.color-name').fontFamily).toBe('Courier')
+})
+
+// Buefy gives these no value of their own without a type
+it('colors parts without a type by variables that an app sets further up', async () => {
+    const template = `<b-tooltip type="" label="Tip" always>Text</b-tooltip>
+        <b-clockpicker type="" inline />
+        <b-field label="Name" label-position="on-border"><b-input /></b-field>
+        <div class="notices"><div class="snackbar"><div class="action">
+            <button class="button">OK</button>
+        </div></div></div>`
+    const backgrounds = () =>
+        ['.tooltip-content', '.card-header', '.notices .button']
+            .map((selector) => style(selector).backgroundColor)
+            .concat(getComputedStyle(find('.label'), '::before').backgroundColor)
+    const names = ['tooltip', 'clockpicker', 'notice', 'input']
+
+    const state = mount(`<div :style="style" style="color: rgb(9, 8, 7)">${template}</div>`, {
+        style: {},
+    })
+    expect(backgrounds()).toEqual(names.map(() => 'rgba(0, 0, 0, 0)'))
+    expect(style('.tooltip-content').color).toBe('rgb(9, 8, 7)')
+
+    state.style = Object.fromEntries(
+        names.map((name, index) => [`--bulma-${name}-background-color`, `rgb(${index}, 2, 3)`]),
+    )
+    // the color of a button fades
+    await expect.poll(backgrounds).toEqual(names.map((_, index) => `rgb(${index}, 2, 3)`))
 })

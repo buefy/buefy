@@ -19,6 +19,12 @@
     @return color-mix(in srgb, #{cv.getVar($name)} #{math.percentage($alpha)}, transparent);
 }
 
+// A Bulma variable that nothing may have set. Without the fallback, browsers drop the declaration
+// then. Unlike a default on the component, it leaves in place what an app sets further up.
+@function get-var-or($name, $fallback) {
+    @return var(#{cv.buildVarName($name)}, #{$fallback});
+}
+
 // Encode svg function by http://codepen.io/jakob-e/pen/doMoML
 @function svg-encode($svg) {
     // Chunk up string in order to avoid "stack level too deep" error

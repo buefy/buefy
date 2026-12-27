@@ -36,4 +36,9 @@ export default [
         description: 'The box shadow of the snackbar',
         default: '<code>$notices-box-shadow</code>',
     },
+    {
+        css: '<code>--bulma-notice-background-color</code>',
+        description: 'The background color of the action button of the snackbar',
+        default: '<code>transparent</code>',
+    },
 ]
