@@ -52,6 +52,11 @@ $skeleton-margin-top: 0.5rem !default;
     &.is-animated {
         > .b-skeleton-item {
             animation: skeleton-loading cv.getVar("skeleton-duration") infinite;
+            // A still block is enough to show that something loads
+            @media (prefers-reduced-motion: reduce) {
+                animation-duration: 0.01ms;
+                animation-iteration-count: 1;
+            }
         }
     }
     &.is-centered {

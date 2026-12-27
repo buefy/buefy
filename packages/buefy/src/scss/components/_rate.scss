@@ -46,6 +46,9 @@ $rate-text-spaced: 0.35rem !default;
         display: inline-flex;
         position: relative;
         transition: all 0.3s;
+        @media (prefers-reduced-motion: reduce) {
+            transition-duration: 0.01ms;
+        }
         &:hover {
             transform: scale(1.1);
         }

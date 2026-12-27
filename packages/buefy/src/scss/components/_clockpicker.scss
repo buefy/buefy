@@ -144,6 +144,9 @@ $padding-inner: 5px;
 
     &-body {
         transition: 0.9s cv.getVar("transition-swing");
+        @media (prefers-reduced-motion: reduce) {
+            transition-duration: 0.01ms;
+        }
 
         .b-clockpicker-btn {
             padding: 0 8px;

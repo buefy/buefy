@@ -246,6 +246,17 @@ describe('with reduced motion', () => {
         expect([...motion]).toEqual([])
     })
 
+    it('does not animate what has a duration of its own', async () => {
+        mount(`<b-rate /><b-clockpicker inline /><b-skeleton />`)
+        const duration = (selector: string, kind: 'transition' | 'animation') =>
+            parseFloat(getComputedStyle(find(selector)!)[`${kind}Duration`])
+        expect(duration('.rate-item', 'transition')).toBeCloseTo(0.00001, 6)
+        expect(duration('.b-clockpicker-body', 'transition')).toBeCloseTo(0.00001, 6)
+        expect(duration('.b-skeleton-item', 'animation')).toBeCloseTo(0.00001, 6)
+        await wait(50)
+        expect(find('.b-skeleton-item')!.getAnimations()).toEqual([])
+    })
+
     it('keeps what shows that something is still working', async () => {
         mount(`<b-loading :model-value="true" :is-full-page="false" /><b-button loading>Save</b-button>
             <b-progress />`)

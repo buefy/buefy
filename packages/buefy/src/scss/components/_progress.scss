@@ -129,6 +129,9 @@ $progress-value-color-invert: functions.bulmaFindColorInvert($progress-value-col
 
         &::-webkit-progress-value {
             transition: width 0.5s ease;
+            @media (prefers-reduced-motion: reduce) {
+                transition-duration: 0.01ms;
+            }
         }
 
         &.is-more-than-half {
