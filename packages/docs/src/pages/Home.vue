@@ -1,6 +1,7 @@
 <template>
     <section class="home">
         <SkipLink />
+        <VersionBanner />
         <SiteAnnouncement />
         <TheNavbar />
         <main id="main-content" tabindex="-1">
@@ -21,6 +22,7 @@
 import { defineComponent } from 'vue'
 
 import SkipLink from '../components/SkipLink.vue'
+import VersionBanner from '../components/VersionBanner.vue'
 import SiteAnnouncement from '../components/SiteAnnouncement.vue'
 import TheNavbar from '../components/TheNavbar.vue'
 import TheFooter from '../components/TheFooter.vue'
@@ -38,6 +40,7 @@ export default defineComponent({
     name: 'HomePage',
     components: {
         SkipLink,
+        VersionBanner,
         SiteAnnouncement,
         TheNavbar,
         TheFooter,

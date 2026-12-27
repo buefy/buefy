@@ -18,23 +18,25 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { BIcon } from 'buefy'
 
-import { pageIn, useVersions } from '@/composables/useVersions'
+import { BASE, pageIn, useVersions } from '@/composables/useVersions'
 
 const route = useRoute()
 const { current, latest } = useVersions()
 
-const isNext = computed(() => current.value?.id === 'next')
+// Known without the list of versions, so the page doesn't move down when the list arrives
+const isNext = BASE === '/next/'
 const isOld = computed(() => !!current.value && !!latest.value && current.value !== latest.value)
-const kind = computed(() => (isNext.value ? 'is-next' : 'is-old'))
+const kind = isNext ? 'is-next' : 'is-old'
 const hasPage = computed(() => !!latest.value?.pages.includes(route.path))
 
 const message = computed(() => {
+    if (isNext) return 'These docs follow the next release. Parts of it are not on npm yet.'
     if (!isOld.value) return ''
-    if (isNext.value) return 'These docs follow the next release. Parts of it are not on npm yet.'
     return `These are the docs of Buefy ${current.value!.id}. The latest release is ${latest.value!.version}.`
 })
 const action = computed(() => {
-    const name = latest.value?.version
+    if (!latest.value) return 'Go to the latest release'
+    const name = latest.value.version
     return hasPage.value ? `See this page for ${name}` : `Go to the docs of ${name}`
 })
 const href = computed(() => (latest.value ? pageIn(latest.value, route.path, route.hash) : '/'))
@@ -42,13 +44,14 @@ const href = computed(() => (latest.value ? pageIn(latest.value, route.path, rou
 
 <style lang="scss">
 .version-banner {
-    background: var(--bulma-warning-90, #fff6d1);
-    color: var(--bulma-warning-20, #4d3b00);
+    // Bulma's soft and bold swap in the dark themes, also when the theme follows the system
+    background: var(--bulma-warning-soft, #fff6d1);
+    color: var(--bulma-warning-bold, #4d3b00);
     font-size: 0.875rem;
 
     &.is-next {
-        background: var(--bulma-info-90, #dbeeff);
-        color: var(--bulma-info-20, #00315c);
+        background: var(--bulma-info-soft, #dbeeff);
+        color: var(--bulma-info-bold, #00315c);
     }
     > .container {
         display: flex;

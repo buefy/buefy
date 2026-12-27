@@ -1,6 +1,7 @@
 <template>
     <aside class="sidebar">
         <div class="sidebar-menu">
+            <VersionMenu placement="sidebar" />
             <sidebar-search />
             <nav aria-label="Documentation pages">
                 <template v-for="items in data" :key="items.category">
@@ -73,6 +74,7 @@ import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
 import SidebarSearch from './SidebarSearch.vue'
 import SidebarAds from './SideBarAds.vue'
+import VersionMenu from './VersionMenu.vue'
 
 type PageRoute = Partial<PageTree & Route>
 
@@ -82,6 +84,7 @@ export default defineComponent({
         BTag,
         SidebarSearch,
         SidebarAds,
+        VersionMenu,
     },
     props: {
         data: Array<PageTree>,

@@ -4,7 +4,6 @@
         <vue-progress-bar/>
         -->
 
-        <VersionBanner />
         <router-view />
     </div>
 </template>
@@ -13,12 +12,9 @@
 import { defineComponent } from 'vue'
 import Clipboard from 'clipboard'
 
-import VersionBanner from '@/components/VersionBanner.vue'
-
 export default defineComponent({
     // eslint-disable-next-line vue/multi-word-component-names
     name: 'Buefy',
-    components: { VersionBanner },
     data() {
         return {
             clipboard: null as Clipboard | null,

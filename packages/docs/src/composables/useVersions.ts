@@ -32,11 +32,32 @@ export const BUILD_VERSION: string = buefyPackage.version
 const manifest = ref<VersionManifest | null>(null)
 let request: Promise<void> | undefined
 
+/**
+ * Keeps the versions that have everything the menu needs. A newer site may list things
+ * that docs frozen today don't understand, and those must not break their navbar.
+ */
+export function readManifest(data: VersionManifest): VersionManifest | null {
+    if (!Array.isArray(data?.versions)) return null
+    const isText = (value: unknown) => typeof value === 'string' && value !== ''
+    const versions = data.versions
+        .filter(
+            (version) =>
+                [version?.id, version.version].every(isText) &&
+                /^\/([\w.-]+\/)?$/.test(version.path) &&
+                Array.isArray(version.pages),
+        )
+        .map((version) => ({ ...version, tags: Array.isArray(version.tags) ? version.tags : [] }))
+    const external = (Array.isArray(data.external) ? data.external : []).filter(
+        (link) => isText(link?.label) && /^https:\/\//.test(link.url),
+    )
+    return { latest: data.latest, versions, external }
+}
+
 function load(): Promise<void> {
     request ??= fetch('/versions.json')
         .then((response) => (response.ok ? response.json() : null))
         .then((data: VersionManifest | null) => {
-            if (Array.isArray(data?.versions)) manifest.value = data
+            if (data) manifest.value = readManifest(data)
         })
         // A preview of a pull request has no such file. It shows its own version only.
         .catch(() => {})

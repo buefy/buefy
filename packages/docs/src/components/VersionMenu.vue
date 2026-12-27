@@ -1,81 +1,98 @@
 <template>
-    <b-navbar-dropdown
+    <div
+        ref="root"
         class="version-menu"
-        collapsible
-        right
-        role="button"
-        :active="isOpen"
-        :aria-expanded="isOpen"
-        aria-controls="version-menu-list"
-        @active-change="isOpen = $event"
-        @keydown.space.prevent="isOpen = !isOpen"
-        @keydown.esc="isOpen = false">
-        <template #label>
-            <span class="version-menu-prefix">Buefy version</span>
-            <span class="version-menu-label">{{ label }}</span>
-        </template>
+        :class="`is-in-${placement}`"
+        @keydown.esc="close"
+        @focusout="onFocusout">
+        <button
+            ref="trigger"
+            type="button"
+            class="version-menu-button"
+            :aria-expanded="isOpen"
+            :aria-controls="listId"
+            @click="isOpen = !isOpen">
+            <span class="version-menu-prefix">Version:</span>
+            <span class="version-menu-name">{{ name }}</span>
+            <span v-if="status" class="version-menu-status">{{ status }}</span>
+            <b-icon
+                class="version-menu-arrow"
+                :icon="isOpen ? 'chevron-up' : 'chevron-down'"
+                size="is-small"
+                aria-hidden="true" />
+        </button>
 
-        <ul id="version-menu-list" class="version-menu-list" aria-label="Buefy versions">
-            <li v-for="item in items" :key="item.id">
-                <a
-                    class="navbar-item"
-                    :href="item.href"
-                    :aria-current="item.isCurrent ? 'true' : undefined">
-                    <b-icon
-                        class="version-menu-check"
-                        :icon="item.isCurrent ? 'check' : ''"
-                        size="is-small"
-                        aria-hidden="true" />
-                    <span class="version-menu-name">{{ item.name }}</span>
-                    <span v-for="tag in item.tags" :key="tag" class="tag is-rounded">
-                        {{ tag }}
-                    </span>
-                    <span v-if="item.note" class="version-menu-note">{{ item.note }}</span>
-                </a>
-            </li>
-            <li v-for="link in manifest?.external" :key="link.url" class="is-external">
-                <a class="navbar-item" :href="link.url" target="_blank" rel="noopener">
-                    <b-icon class="version-menu-check" icon="" size="is-small" aria-hidden="true" />
-                    <span class="version-menu-name">{{ link.label }}</span>
-                    <span class="version-menu-note">
-                        <span class="is-sr-only">(opens in a new tab)</span>
-                        <b-icon icon="open-in-new" size="is-small" aria-hidden="true" />
-                    </span>
-                </a>
-            </li>
-            <li class="is-external">
-                <a
-                    class="navbar-item"
-                    href="https://github.com/buefy/buefy/releases"
-                    target="_blank"
-                    rel="noopener">
-                    <b-icon class="version-menu-check" icon="" size="is-small" aria-hidden="true" />
-                    <span class="version-menu-name">Changelog</span>
-                    <span class="version-menu-note">
-                        <span class="is-sr-only">(opens in a new tab)</span>
-                        <b-icon icon="open-in-new" size="is-small" aria-hidden="true" />
-                    </span>
-                </a>
-            </li>
-        </ul>
-        <p class="version-menu-meta">Built on Bulma {{ bulmaVersion }}</p>
-    </b-navbar-dropdown>
+        <!-- hidden with `display`, so that the links of a closed menu can't get focus -->
+        <div v-show="isOpen" :id="listId" class="version-menu-popup">
+            <ul class="version-menu-list" aria-label="Buefy versions">
+                <li v-for="item in items" :key="item.id">
+                    <a :href="item.href" :aria-current="item.isCurrent ? 'true' : undefined">
+                        <b-icon
+                            class="version-menu-check"
+                            :icon="item.isCurrent ? 'check' : ''"
+                            size="is-small"
+                            aria-hidden="true" />
+                        <span class="version-menu-name">{{ item.name }}</span>
+                        <span v-for="tag in item.tags" :key="tag" class="tag is-rounded">
+                            {{ tag }}
+                        </span>
+                        <span v-if="item.note" class="version-menu-note">{{ item.note }}</span>
+                    </a>
+                </li>
+                <li
+                    v-for="(link, index) in links"
+                    :key="link.url"
+                    :class="{ 'has-divider': index === 0 }">
+                    <a :href="link.url" target="_blank" rel="noopener">
+                        <b-icon
+                            class="version-menu-check"
+                            icon=""
+                            size="is-small"
+                            aria-hidden="true" />
+                        <span class="version-menu-name">{{ link.label }}</span>
+                        <span class="version-menu-note">
+                            <span class="is-sr-only">(opens in a new tab)</span>
+                            <b-icon icon="open-in-new" size="is-small" aria-hidden="true" />
+                        </span>
+                    </a>
+                </li>
+            </ul>
+            <p class="version-menu-meta">Built on Bulma {{ bulmaVersion }}</p>
+        </div>
+    </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { BIcon, BNavbarDropdown } from 'buefy'
+import { BIcon } from 'buefy'
 import bulmaPackage from 'bulma/package.json'
 
-import { BUILD_VERSION, pageIn, useVersions } from '@/composables/useVersions'
+import { BASE, BUILD_VERSION, pageIn, useVersions } from '@/composables/useVersions'
+
+/**
+ * The sidebar has it on desktop. Phones have no sidebar at the top of the page, so the
+ * opened navbar has a second one. CSS shows one of the two, and each has its own ids.
+ */
+const props = defineProps<{ placement: 'sidebar' | 'navbar' }>()
 
 const route = useRoute()
 const { manifest, current } = useVersions()
 const isOpen = ref(false)
+const root = ref<HTMLElement>()
+const trigger = ref<HTMLElement>()
+const listId = `version-menu-list-${props.placement}`
 const bulmaVersion = bulmaPackage.version
 
-const label = computed(() => (current.value?.id === 'next' ? 'next' : `v${BUILD_VERSION}`))
+// Known without the list of versions, so the button doesn't change when the list arrives
+const isNext = BASE === '/next/'
+// The row in the navbar says "Version:" in front, the button in the sidebar only to screen readers
+const name = isNext
+    ? 'Next'
+    : props.placement === 'navbar'
+      ? BUILD_VERSION
+      : `Buefy ${BUILD_VERSION}`
+const status = computed(() => (isNext ? 'unreleased' : (current.value?.tags[0] ?? '')))
 
 const items = computed(() => {
     const versions = manifest.value?.versions ?? []
@@ -93,45 +110,134 @@ const items = computed(() => {
         }
     })
 })
+const links = computed(() => [
+    ...(manifest.value?.external ?? []),
+    { label: 'Changelog', url: 'https://github.com/buefy/buefy/releases' },
+])
+
+function close() {
+    if (!isOpen.value) return
+    isOpen.value = false
+    trigger.value!.focus()
+}
+function onFocusout({ relatedTarget }: FocusEvent) {
+    // Tabbing out closes it. A click that moves focus nowhere doesn't, because the link
+    // that was clicked would be hidden before the browser follows it.
+    if (relatedTarget instanceof Node && !root.value!.contains(relatedTarget)) {
+        isOpen.value = false
+    }
+}
+function onPointerdown({ target }: Event) {
+    if (target instanceof Node && !root.value?.contains(target)) isOpen.value = false
+}
+onMounted(() => document.addEventListener('pointerdown', onPointerdown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown))
 </script>
 
 <style lang="scss">
 .version-menu {
-    .version-menu-label,
+    position: relative;
+
+    .version-menu-button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
     .version-menu-name {
         font-variant-numeric: tabular-nums;
     }
-    .version-menu-list {
+    .version-menu-arrow {
+        flex: none;
+        margin-left: auto;
+    }
+    // Doubled, to win over the sidebar's rules for its own lists of pages
+    &.version-menu .version-menu-list {
         margin: 0;
         list-style: none;
-    }
-    .is-external:first-of-type,
-    li:not(.is-external) + .is-external {
-        margin-top: 0.5rem;
-        padding-top: 0.5rem;
-        border-top: 1px solid var(--bulma-border-weak, #ededed);
+
+        li {
+            margin-bottom: 0;
+            font-weight: 400;
+        }
+        .has-divider {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid var(--bulma-border-weak, #ededed);
+        }
+        a {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0;
+            color: inherit;
+            white-space: nowrap;
+
+            &:hover,
+            &:focus-visible {
+                background-color: rgba(128, 128, 128, 0.15);
+                color: inherit;
+            }
+            &:focus-visible {
+                outline: 2px solid currentColor;
+                outline-offset: -2px;
+            }
+            &[aria-current] {
+                font-weight: 700;
+            }
+        }
     }
     .version-menu-check {
         flex: none;
-        color: var(--bulma-primary, #7957d5);
     }
     .version-menu-note {
         display: inline-flex;
         margin-left: auto;
-        padding-left: 1.5rem;
+        padding-left: 1rem;
         font-size: 0.75rem;
-        opacity: 0.8;
     }
     .version-menu-meta {
-        padding: 0.5rem 1rem 0 2.5rem;
+        padding: 0.5rem 0.75rem 0.25rem 2.25rem;
         font-size: 0.75rem;
-        opacity: 0.8;
     }
-    // In the navbar there is no room for it. In the phone's menu it tells what "next" means.
-    .version-menu-prefix {
-        margin-right: 0.375rem;
+    .tag {
+        height: 1.5em;
+        font-size: 0.6875rem;
+        font-weight: 400;
     }
-    @media screen and (min-width: 1024px) {
+
+    // Above the search, in the sidebar's own look. The list opens over the pages.
+    &.is-in-sidebar {
+        margin-bottom: 0.75rem;
+        // phones get the one in the navbar
+        @media screen and (max-width: 1023px) {
+            display: none;
+        }
+
+        .version-menu-button {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--bulma-border, #dbdbdb);
+            border-radius: 6px;
+            background: var(--bulma-scheme-main, #fff);
+            color: var(--bulma-text-strong, #2e333d);
+            font-weight: 600;
+
+            &:hover {
+                border-color: var(--bulma-border-hover, #b5b5b5);
+            }
+            &:focus-visible {
+                outline: 2px solid var(--bulma-primary, #7957d5);
+                outline-offset: 2px;
+            }
+        }
+        // for screen readers only: the place and the word "Buefy" say it to the eye
         .version-menu-prefix {
             position: absolute;
             width: 1px;
@@ -140,63 +246,59 @@ const items = computed(() => {
             clip-path: inset(50%);
             white-space: nowrap;
         }
-    }
-    .tag {
-        height: 1.5em;
-        font-size: 0.6875rem;
-    }
-}
-
-// Bulma paints the links of a dropdown in the navbar's own color when the navbar is
-// transparent, which turns this list into solid purple blocks
-.navbar.navbar .version-menu .navbar-dropdown {
-    min-width: 15rem;
-    color: var(--bulma-text, #404654);
-
-    a.navbar-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        background-color: transparent;
-        color: var(--bulma-text-strong, #2e333d);
-        white-space: nowrap;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--bulma-background, #f5f5f5);
+        .version-menu-status {
+            color: var(--bulma-text, #404654);
+            font-size: 0.75rem;
+            font-weight: 400;
         }
-        &:focus-visible {
-            outline: 2px solid var(--bulma-primary, #7957d5);
-            outline-offset: -2px;
-        }
-        &[aria-current] {
-            font-weight: 700;
-        }
-    }
-
-    // On phones the list is part of the opened navbar, which has the navbar's colors
-    @media screen and (max-width: 1023px) {
-        padding-bottom: 0.75rem;
-        color: inherit;
-
-        a.navbar-item {
-            padding-left: 1.5rem;
-            color: inherit;
-
-            &:hover,
-            &:focus-visible {
-                background-color: rgba(128, 128, 128, 0.2);
-            }
+        .version-menu-popup {
+            position: absolute;
+            z-index: 30;
+            top: calc(100% + 0.25rem);
+            right: 0;
+            left: 0;
+            padding: 0.5rem 0;
+            // an edge of its own, because in the dark themes it has nearly the page's color
+            border: 1px solid var(--bulma-border, #dbdbdb);
+            border-radius: 6px;
+            background: var(--bulma-scheme-main, #fff);
+            box-shadow: var(--bulma-shadow, 0 0.5em 1em -0.125em rgba(10, 10, 10, 0.1));
+            color: var(--bulma-text-strong, #2e333d);
         }
         .version-menu-check {
-            color: inherit;
+            color: var(--bulma-primary, #7957d5);
+        }
+        .version-menu-note,
+        .version-menu-meta {
+            color: var(--bulma-text, #404654);
+        }
+    }
+
+    // A row of the navbar's opened menu on phones, in the navbar's colors
+    &.is-in-navbar {
+        @media screen and (min-width: 1024px) {
+            display: none;
+        }
+        // what Bulma gives the other rows of the navbar
+        color: hsl(var(--bulma-navbar-h), var(--bulma-navbar-s), var(--bulma-navbar-item-color-l));
+
+        .version-menu-button {
+            padding: 0.5rem 0.75rem;
+        }
+        .version-menu-status::before {
+            content: '· ';
+        }
+        .version-menu-popup {
+            padding-bottom: 0.5rem;
+        }
+        &.version-menu .version-menu-list a {
+            padding-left: 1.5rem;
         }
         .version-menu-meta {
             padding-left: 3rem;
         }
-        .is-external {
-            border-top-color: rgba(128, 128, 128, 0.35) !important;
+        &.version-menu .has-divider {
+            border-top-color: rgba(128, 128, 128, 0.35);
         }
     }
 }

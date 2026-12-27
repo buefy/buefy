@@ -55,7 +55,8 @@
 
             <b-navbar-item tag="router-link" to="/expo"> Expo </b-navbar-item>
 
-            <VersionMenu />
+            <!-- Phones only. On desktop the sidebar of the docs has it. -->
+            <VersionMenu placement="navbar" />
 
             <b-navbar-item tag="div">
                 <router-link to="/documentation/start" class="navbar-cta">
