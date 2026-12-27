@@ -10,22 +10,20 @@
                         :icon="props.expanded ? 'menu-up' : 'menu-down'"></b-icon>
                 </template>
                 <b-menu-item icon="account" label="Users"></b-menu-item>
-                <b-menu-item icon="cellphone-link">
-                    <template #label>
-                        Devices
-                        <b-dropdown
-                            aria-role="list"
-                            class="is-pulled-right"
-                            position="is-bottom-left">
-                            <template #trigger>
-                                <b-icon icon="dots-vertical"></b-icon>
-                            </template>
-                            <b-dropdown-item aria-role="listitem">Action</b-dropdown-item>
-                            <b-dropdown-item aria-role="listitem">Another action</b-dropdown-item>
-                            <b-dropdown-item aria-role="listitem">Something else</b-dropdown-item>
-                        </b-dropdown>
-                    </template>
-                </b-menu-item>
+                <b-menu-item icon="cellphone-link" label="Devices"></b-menu-item>
+                <li>
+                    <b-dropdown aria-role="list" expanded>
+                        <template #trigger>
+                            <button type="button">
+                                <b-icon icon="dots-vertical" size="is-small"></b-icon>
+                                Device actions
+                            </button>
+                        </template>
+                        <b-dropdown-item aria-role="listitem">Action</b-dropdown-item>
+                        <b-dropdown-item aria-role="listitem">Another action</b-dropdown-item>
+                        <b-dropdown-item aria-role="listitem">Something else</b-dropdown-item>
+                    </b-dropdown>
+                </li>
                 <b-menu-item icon="cash-multiple" label="Payments" disabled></b-menu-item>
             </b-menu-item>
             <b-menu-item icon="account" label="My Account">
