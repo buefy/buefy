@@ -15,7 +15,9 @@ describe('sassParts', () => {
     const withoutIcon = (names: string[]) => names.filter((name) => name !== 'icon').sort()
 
     it('has every component of the docs', () => {
-        const pages = readdirSync(path('../../components'))
+        const pages = readdirSync(path('../../components'), { withFileTypes: true })
+            .filter((entry) => entry.isDirectory())
+            .map(({ name }) => name)
         expect(sassParts.map(({ component }) => plain(component)).sort()).toEqual(
             withoutIcon(pages),
         )
