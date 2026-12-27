@@ -49,9 +49,9 @@
                     <template v-if="sortedResults.length > 0">
                         <template v-for="section in sortedResults" :key="section.category">
                             <div role="group" :aria-label="`Results in ${section.category}`">
-                                <h4 class="has-text-primary">
+                                <h2 class="has-text-primary">
                                     {{ section.category }}
-                                </h4>
+                                </h2>
 
                                 <div
                                     v-for="result in section.results"

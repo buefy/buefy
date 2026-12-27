@@ -12,9 +12,9 @@
                     <h1 class="title">
                         {{ $route.meta.title }}
                     </h1>
-                    <h2 class="subtitle">
+                    <p class="subtitle">
                         {{ $route.meta.subtitle }}
-                    </h2>
+                    </p>
                     <b-button tag="router-link" to="/" type="is-primary"> Go to Homepage </b-button>
                 </div>
             </div>

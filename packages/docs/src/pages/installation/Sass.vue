@@ -10,10 +10,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">1</h3>
+                <p class="subtitle">1</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Install Dependencies</h3>
+                <h2 class="subtitle">Install Dependencies</h2>
                 <p class="content">Install Buefy and Dart Sass 1:</p>
                 <CodeView code="npm install buefy sass@1" lang="bash" expanded />
                 <p class="content mt-4">
@@ -30,10 +30,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">2</h3>
+                <p class="subtitle">2</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Modern Sass with @use (Recommended)</h3>
+                <h2 class="subtitle">Modern Sass with @use (Recommended)</h2>
                 <p class="content">
                     Use the modern <code>@use</code> directive for better performance and cleaner
                     code:
@@ -57,10 +57,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">3</h3>
+                <p class="subtitle">3</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Legacy Sass with @import</h3>
+                <h2 class="subtitle">Legacy Sass with @import</h2>
                 <p class="content">
                     If your project still uses <code>@import</code>, this also works. Don't use it
                     in new projects:
@@ -88,18 +88,18 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">4</h3>
+                <p class="subtitle">4</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Build Tool Configuration</h3>
-                <h5 class="title is-5 mt-4">Vite Configuration</h5>
+                <h2 class="subtitle">Build Tool Configuration</h2>
+                <h3 class="title is-5 mt-4">Vite Configuration</h3>
                 <p class="content">
                     Vite 6 and later need no settings for Sass. With Vite 5, choose the new Sass
                     API. Vite 5 uses the old one by default, which Sass 2 no longer has:
                 </p>
                 <CodeView :code="preformat(viteConfig)" lang="javascript" expanded />
 
-                <h5 class="title is-5 mt-5">Webpack Configuration</h5>
+                <h3 class="title is-5 mt-5">Webpack Configuration</h3>
                 <p class="content">
                     Install the loaders with
                     <code>npm install -D sass-loader@16 css-loader style-loader</code>, then add
@@ -111,10 +111,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">5</h3>
+                <p class="subtitle">5</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Import and use Buefy</h3>
+                <h2 class="subtitle">Import and use Buefy</h2>
                 <p class="content">Import and initialize Buefy in your Vue.js application:</p>
                 <CodeView :code="preformat(importing)" lang="javascript" expanded />
                 <b-message type="is-success">
@@ -130,7 +130,7 @@
         </div>
 
         <div class="content">
-            <h4 class="title is-4">Available Variables</h4>
+            <h2 class="title is-4">Available Variables</h2>
             <p>You can customize these key variables:</p>
             <ul>
                 <li>
@@ -153,7 +153,7 @@
                 </li>
             </ul>
 
-            <h4 class="title is-4">Learn More</h4>
+            <h2 class="title is-4 mt-0">Learn More</h2>
             <p>
                 For a complete list of Bulma variables, visit the
                 <a

@@ -15,10 +15,9 @@
         </div>
 
         <section>
-            <h2 id="buefy-next" class="title is-4">
-                <router-link to="#buefy-next"> # </router-link>
+            <SectionTitle id="buefy-next" class="title is-4">
                 Coming from @ntohq/buefy-next
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     <code>@ntohq/buefy-next</code> was the name of Buefy for Vue 3 until it moved
@@ -91,10 +90,7 @@
         </section>
 
         <section>
-            <h2 id="before-you-start" class="title is-4">
-                <router-link to="#before-you-start"> # </router-link>
-                Before you start
-            </h2>
+            <SectionTitle id="before-you-start" class="title is-4"> Before you start </SectionTitle>
             <div class="content">
                 <p>
                     Buefy 0.9 only runs on Vue 2, and Buefy 3 only on Vue 3, so you have to upgrade
@@ -136,10 +132,7 @@
         </section>
 
         <section>
-            <h2 id="install" class="title is-4">
-                <router-link to="#install"> # </router-link>
-                Install and register
-            </h2>
+            <SectionTitle id="install" class="title is-4"> Install and register </SectionTitle>
             <CodeView :code="install" lang="bash" expanded />
             <div class="content">
                 <p>
@@ -163,10 +156,7 @@
         </section>
 
         <section>
-            <h2 id="v-model" class="title is-4">
-                <router-link to="#v-model"> # </router-link>
-                v-model, .sync and events
-            </h2>
+            <SectionTitle id="v-model" class="title is-4"> v-model, .sync and events </SectionTitle>
             <div class="content">
                 <p>
                     A plain <code>v-model</code> keeps working. What changes is code that uses the
@@ -264,10 +254,9 @@
         </section>
 
         <section>
-            <h2 id="programmatic" class="title is-4">
-                <router-link to="#programmatic"> # </router-link>
+            <SectionTitle id="programmatic" class="title is-4">
                 Toasts, dialogs and modals from code
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     <code>this.$buefy</code> works as before. If you import
@@ -319,10 +308,9 @@
         </section>
 
         <section>
-            <h2 id="component-changes" class="title is-4">
-                <router-link to="#component-changes"> # </router-link>
+            <SectionTitle id="component-changes" class="title is-4">
                 Other component changes
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -386,10 +374,7 @@
         </section>
 
         <section>
-            <h2 id="styles" class="title is-4">
-                <router-link to="#styles"> # </router-link>
-                Styles: Bulma 0.9 to 1
-            </h2>
+            <SectionTitle id="styles" class="title is-4"> Styles: Bulma 0.9 to 1 </SectionTitle>
             <div class="content">
                 <p>
                     Buefy 3 uses Bulma 1. Your HTML classes stay the same, except that tiles are
@@ -465,10 +450,7 @@
         </section>
 
         <section>
-            <h2 id="check" class="title is-4">
-                <router-link to="#check"> # </router-link>
-                Check the result
-            </h2>
+            <SectionTitle id="check" class="title is-4"> Check the result </SectionTitle>
             <div class="content">
                 <ul>
                     <li>Type in each kind of form field, and check that the value is saved.</li>
@@ -499,6 +481,7 @@ import { BMessage } from 'buefy'
 
 import { preformat } from '@/utils'
 import CodeView from '@/components/CodeView.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 import {
     bindingAfter,
@@ -524,7 +507,7 @@ import {
 } from './usage/migration'
 
 export default defineComponent({
-    components: { BMessage, CodeView },
+    components: { BMessage, CodeView, SectionTitle },
     data() {
         return {
             bindingAfter,

@@ -33,10 +33,7 @@
             </p>
         </div>
 
-        <h2 id="components" class="title is-4">
-            <router-link to="#components"> # </router-link>
-            Components
-        </h2>
+        <SectionTitle id="components" class="title is-4"> Components </SectionTitle>
         <ComponentList />
     </article>
 </template>
@@ -44,8 +41,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import ComponentList from '@/components/ComponentList.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
-    components: { ComponentList },
+    components: { ComponentList, SectionTitle },
 })
 </script>
