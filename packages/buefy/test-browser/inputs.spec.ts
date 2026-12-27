@@ -224,6 +224,27 @@ it('keeps the native color picker visible in a grouped field', () => {
     expect(width).toBeGreaterThan(60)
 })
 
+it.each(['', 'is-large'])('leaves room for the color next to an icon: %s', (size) => {
+    const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
+    onTestFinished(() => userAgent.mockRestore())
+    mount(`<b-field grouped>
+        <b-colorpicker mobile-native icon="palette" size="${size}" aria-label="Color" />
+    </b-field>`)
+    const input = page.getByLabelText('Color').element()
+    const { paddingLeft, paddingRight } = getComputedStyle(input)
+    expect(input.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)).toBeGreaterThan(
+        40,
+    )
+})
+
+it('shows only the spinner on a loading color picker', () => {
+    mount('<b-colorpicker model-value="#223344" loading />')
+    const button = document.querySelector('.colorpicker .button')!
+    expect(getComputedStyle(button).color).toBe('rgba(0, 0, 0, 0)')
+    expect(getComputedStyle(button).textShadow).toBe('none')
+    expect(getComputedStyle(button, '::after').borderBottomColor).toBe('rgb(255, 255, 255)')
+})
+
 it('opens the color picker with a click on its label', async () => {
     mount(`<b-field label="Color" label-for="color">
         <b-colorpicker id="color" open-on-focus />

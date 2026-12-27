@@ -41,8 +41,7 @@ export default [
             },
             {
                 ...formProps.size,
-                description:
-                    "Size of the native color input, used on mobile with <code>mobile-native</code>. It doesn't change the trigger button",
+                description: 'Vertical size of the trigger button, or of the native color input',
             },
             {
                 name: '<code>inline</code>',
@@ -128,16 +127,18 @@ export default [
             },
             {
                 ...formProps.rounded,
-                description:
-                    'Makes the native color input rounded, used on mobile with <code>mobile-native</code>',
+                description: 'Makes the trigger button or the native color input rounded',
             },
             {
                 ...formProps.loading,
                 description:
-                    'Add the loading state to the native color input, used on mobile with <code>mobile-native</code>',
+                    'Add the loading state to the trigger button or the native color input',
             },
-            noEffect(formProps.icon),
-            noEffect(formProps.iconPack),
+            {
+                ...formProps.icon,
+                description: 'Icon name for the trigger button or the native color input',
+            },
+            formProps.iconPack,
             noEffect(formProps.maxlength),
             formProps.useHtml5Validation,
             formProps.validationMessage,

@@ -506,7 +506,7 @@ An Input that lets a user specify a color
 | alpha | Boolean | — | `false` | Allow color with transparency |
 | color-formatter | Function | — | `(color) => color.toString(color.alpha < 255 ? 'hexa' : 'hex')` | Function to format color to a string for display in the button |
 | color-parser | Function | — | `(color) => Color.parse(color)` | Function to parse value to a color |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Size of the native color input, used on mobile with `mobile-native`. It doesn't change the trigger button |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of the trigger button, or of the native color input |
 | inline | Boolean | — | `false` | Colorpicker is shown inline, button is removed |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | Bottom right | Optional, position of the colorpicker relative to the button |
 | open-on-focus | Boolean | — | `false` | Open the colorpicker when its trigger (the default button or the `trigger` slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual. |
@@ -519,10 +519,10 @@ An Input that lets a user specify a color
 | horizontal-color-picker | Boolean | — | `false` | Horizontal layout for the color picker |
 | expanded | Boolean | — | `false` | Makes the trigger button fill the width |
 | mobile-modal | Boolean | — | `true`. Can be changed via `defaultDatepickerMobileModal` config option. | Use modal on mobile devices |
-| rounded | Boolean | — | `false` | Makes the native color input rounded, used on mobile with `mobile-native` |
-| loading | Boolean | — | `false` | Add the loading state to the native color input, used on mobile with `mobile-native` |
-| icon | String | — | — | Has no effect here. |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Has no effect here. |
+| rounded | Boolean | — | `false` | Makes the trigger button or the native color input rounded |
+| loading | Boolean | — | `false` | Add the loading state to the trigger button or the native color input |
+| icon | String | — | — | Icon name for the trigger button or the native color input |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | maxlength | Number, String | — | — | Has no effect here. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |

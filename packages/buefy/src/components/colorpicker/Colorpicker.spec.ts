@@ -7,6 +7,7 @@ import BDropdown from '@components/dropdown/Dropdown.vue'
 import BField from '@components/field/Field.vue'
 import Palette from './ColorpickerHSLRepresentationTriangle.vue'
 import Color from '../../utils/color'
+import { BuefyOptions } from '@utils/BuefyOptions'
 import { isMobile } from '@utils/helpers'
 
 describe('BColorpicker', () => {
@@ -289,6 +290,46 @@ describe('BColorpicker', () => {
         })
     })
 
+    describe('look of the trigger button', () => {
+        const getButton = (props: object, options: object = {}) =>
+            mount(BColorpicker, { props, ...options }).get<HTMLElement>('.dropdown-trigger button')
+
+        it.each([
+            [{ size: 'is-large' }, 'is-large'],
+            [{ rounded: true }, 'is-rounded'],
+            [{ loading: true }, 'is-loading'],
+        ])('follows %o', (props, className) => {
+            expect(getButton({}).classes()).toEqual(['button'])
+            expect(getButton(props).classes()).toEqual(['button', className])
+        })
+
+        it('shows the icon before the color', () => {
+            const icon = getButton({ icon: 'palette', iconPack: 'fas' }).get('.icon:first-child i')
+            expect(icon.classes()).toEqual(expect.arrayContaining(['fas', 'fa-palette']))
+        })
+
+        it('leaves the button rounded if that is the default of buttons', () => {
+            const options = {
+                global: { plugins: [[BuefyOptions, { defaultButtonRounded: true }]] },
+            }
+            expect(getButton({}, options).classes()).toContain('is-rounded')
+        })
+
+        it('keeps the props of the button that an app passes itself', () => {
+            const attrs = { 'icon-left': 'eyedropper', type: 'is-dark' }
+            const button = getButton({ icon: 'palette' }, { attrs })
+            expect(button.get('.icon i').classes()).toContain('mdi-eyedropper')
+            expect(button.classes()).toContain('is-dark')
+        })
+
+        // Bulma only makes the text transparent
+        it('hides the shadow of the text while it is loading', () => {
+            const { style } = getButton({ modelValue: '#223344', loading: true }).element
+            expect(style.textShadow).toBe('none')
+            expect(style.getPropertyValue('--colorpicker-loading-color')).toBe('#FFFFFF')
+        })
+    })
+
     describe('mobile-native on a mobile device', () => {
         const render = (props: object = {}, options: object = {}) => {
             vi.spyOn(isMobile, 'any').mockReturnValue(true)
@@ -325,6 +366,11 @@ describe('BColorpicker', () => {
             await wrapper.get('input').setValue('#00ff00')
             const [[color]] = wrapper.emitted<[Color]>('update:modelValue')!
             expect(color.toString('hexa')).toBe('#00ff00ff')
+        })
+
+        it('should show the icon', () => {
+            const icon = render({ icon: 'palette', iconPack: 'fas' }).get('.icon.is-left i')
+            expect(icon.classes()).toEqual(expect.arrayContaining(['fas', 'fa-palette']))
         })
 
         it('should emit focus and blur', async () => {

@@ -23,8 +23,16 @@
                 <slot name="trigger">
                     <b-button
                         ref="button"
+                        :size="size"
+                        :icon-left="icon"
+                        :icon-pack="iconPack"
+                        :loading="loading"
+                        :rounded="rounded || undefined"
                         v-bind="inputAttrs"
-                        :style="triggerStyle"
+                        :style="[
+                            triggerStyle,
+                            loading && { '--colorpicker-loading-color': triggerStyle.color },
+                        ]"
                         :expanded="expanded"
                         :disabled="disabled">
                         <span class="color-name">{{ colorFormatter(computedValue) }}</span>
@@ -105,6 +113,8 @@
             type="color"
             :model-value="computedValue.toString('hex')"
             :size="size"
+            :icon="icon"
+            :icon-pack="iconPack"
             :rounded="rounded"
             :loading="loading"
             :status-icon="statusIcon"
@@ -305,7 +315,8 @@ export default defineComponent({
             return textsOf(getConfig(this.$.appContext), 'colorpicker', colorpickerTexts)
         },
         // attributes for the trigger button or the native input, like in the other
-        // pickers: without `value`, and built from $attrs to follow its changes
+        // pickers: without `value`, and built from $attrs to follow its changes. Bound after the
+        // props of the button, so that an app can still set those itself, such as `icon-left`
         inputAttrs() {
             /* eslint-disable @typescript-eslint/no-unused-vars */
             const { value: _, ...attrs } = this.$attrs
@@ -352,7 +363,8 @@ export default defineComponent({
                 backgroundSize: '100% 100%, 16px 16px, 16px 16px',
                 backgroundPosition: '0 0, 8px 8px, 0 0',
                 color: light ? '#000000' : '#FFFFFF',
-                textShadow: `0 0 2px ${light ? '#FFFFFFAA' : '#000000AA'}`,
+                // Bulma hides the text of a loading button, but not its shadow
+                textShadow: this.loading ? 'none' : `0 0 2px ${light ? '#FFFFFFAA' : '#000000AA'}`,
             }
         },
 

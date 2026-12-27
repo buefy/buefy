@@ -25,6 +25,14 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
     .input[type="color"] {
         min-width: 5rem;
     }
+    .has-icons-left .input[type="color"] {
+        min-width: 6.5em;
+    }
+    // the trigger button sets the color, to be visible on the chosen one
+    .button.is-loading::after {
+        border-bottom-color: var(--colorpicker-loading-color, #{cv.getVar("loading-color")});
+        border-left-color: var(--colorpicker-loading-color, #{cv.getVar("loading-color")});
+    }
     .colorpicker-footer {
         margin-top: 0.875rem;
         padding-top: 0.875rem;
