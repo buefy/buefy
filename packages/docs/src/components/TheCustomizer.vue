@@ -17,7 +17,7 @@
                     role="dialog"
                     aria-label="Theme customizer">
                     <div class="customizer-header">
-                        <span class="customizer-title">Customize</span>
+                        <h2 class="customizer-title">Customize</h2>
                         <button
                             class="customizer-close"
                             aria-label="Close customizer"
@@ -28,7 +28,7 @@
 
                     <div class="customizer-body">
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">Colors</h4>
+                            <h3 class="customizer-section-title">Colors</h3>
                             <div
                                 v-for="(label, key) in colorLabels"
                                 :key="key"
@@ -48,7 +48,7 @@
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">Shape</h4>
+                            <h3 class="customizer-section-title">Shape</h3>
                             <div class="customizer-row">
                                 <label>Border radius</label>
                                 <span class="customizer-value">{{ values.radius }}px</span>
@@ -63,7 +63,7 @@
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">Typography</h4>
+                            <h3 class="customizer-section-title">Typography</h3>
                             <div class="customizer-row">
                                 <label>Base font size</label>
                                 <span class="customizer-value">
@@ -80,7 +80,7 @@
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">Animations</h4>
+                            <h3 class="customizer-section-title">Animations</h3>
                             <div class="customizer-row">
                                 <label>Speed slow</label>
                                 <span class="customizer-value">{{ values.speedSlow }}ms</span>
@@ -106,7 +106,7 @@
                         </div>
 
                         <div class="customizer-section">
-                            <h4 class="customizer-section-title">Component Variables</h4>
+                            <h3 class="customizer-section-title">Component Variables</h3>
                             <select v-model="selectedComponent" class="customizer-select">
                                 <option value="">Select a component…</option>
                                 <option

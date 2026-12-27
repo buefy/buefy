@@ -72,7 +72,7 @@
             <b-carousel-item v-for="(carousel, i) in carousels" :key="i">
                 <section :class="`hero is-medium is-${carousel.color}`">
                     <div class="hero-body has-text-centered">
-                        <h1 class="title">{{ carousel.title }}</h1>
+                        <p class="title">{{ carousel.title }}</p>
                     </div>
                 </section>
             </b-carousel-item>

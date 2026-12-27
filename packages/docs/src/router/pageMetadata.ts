@@ -1,4 +1,5 @@
 import { stripHtmlTags } from '../utils'
+import { isComponentPage } from '../data/routes'
 import type { Route } from '../data/routes'
 
 export const SITE_URL = 'https://buefy.org'
@@ -13,10 +14,13 @@ export interface HeadTag {
     value: string
 }
 
-type PageRoute = Pick<Route, 'path' | 'title' | 'subtitle'>
+type PageRoute = Pick<Route, 'path' | 'title' | 'pageTitle' | 'subtitle' | 'githubPath'>
 
-export function pageTitle({ path, title }: PageRoute): string {
-    return path === '/' ? title : `${title} | Buefy`
+/** Title of the browser tab and in search results. Says what a page is about without the menu. */
+export function pageTitle({ path, title, pageTitle, githubPath }: PageRoute): string {
+    if (path === '/') return title
+    const name = isComponentPage({ githubPath }) ? `${title} - Vue 3 component` : title
+    return `${pageTitle ?? name} | Buefy`
 }
 
 export function pageUrl({ path }: Pick<Route, 'path'>): string {

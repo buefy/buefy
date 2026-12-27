@@ -12,8 +12,7 @@
             </h1>
 
             <p class="hero-sub home-hero">
-                40+ responsive components based on Bulma. Drop into any Buefy Vue 3 project in
-                minutes.
+                40+ responsive components based on Bulma. Add them to any Vue 3 project in minutes.
             </p>
 
             <div class="hero-ctas home-hero">

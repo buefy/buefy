@@ -4,7 +4,13 @@
             <div class="footer-grid">
                 <!-- Brand column -->
                 <div class="footer-brand">
-                    <img src="../assets/buefy.png" alt="Buefy logo" class="footer-logo" />
+                    <img
+                        src="../assets/buefy.png"
+                        alt="Buefy logo"
+                        class="footer-logo"
+                        width="601"
+                        height="235"
+                        loading="lazy" />
                     <p class="footer-tagline mt-2">
                         Lightweight UI components for Vue.js based on Bulma.
                     </p>
@@ -52,7 +58,9 @@
                             </router-link>
                         </li>
                         <li>
-                            <router-link to="/documentation/start#stackblitz" class="footer-link">
+                            <router-link
+                                to="/documentation/start#framework-tutorials"
+                                class="footer-link">
                                 StackBlitz examples
                             </router-link>
                         </li>
@@ -76,13 +84,9 @@
                             </a>
                         </li>
                         <li>
-                            <a
-                                href="https://github.com/buefy/buefy/blob/main/.github/CONTRIBUTING.md"
-                                class="footer-link"
-                                target="_blank"
-                                rel="noopener noreferrer">
+                            <router-link to="/contribute" class="footer-link">
                                 Contribute
-                            </a>
+                            </router-link>
                         </li>
                         <li>
                             <a

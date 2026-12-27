@@ -50,6 +50,15 @@ body {
     color: var(--color-link-text);
 }
 
+// A small title. Without this, Bulma's `.content h2` makes it as large as any other h2.
+.docs-main .content h2.subtitle {
+    margin: 0 0 1em;
+    color: cv.getVar("subtitle-color");
+    font-size: cv.getVar("subtitle-size");
+    font-weight: cv.getVar("subtitle-weight");
+    line-height: cv.getVar("subtitle-line-height");
+}
+
 #main-content:focus {
     outline: none;
 }

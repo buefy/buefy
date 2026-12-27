@@ -1,9 +1,6 @@
 <template>
-    <section id="api-view" class="api-view">
-        <h2 class="title is-4">
-            <router-link to="#api-view"> # </router-link>
-            API
-        </h2>
+    <section class="api-view">
+        <SectionTitle id="api-view" class="title is-4"> API </SectionTitle>
 
         <template v-for="component in data" :key="component.title">
             <div>
@@ -48,6 +45,8 @@
 import { defineComponent } from 'vue'
 import { BTable, BTabs, BTabItem } from 'buefy'
 
+import SectionTitle from './SectionTitle.vue'
+
 export interface PropInfo {
     name: string
     description: string
@@ -88,6 +87,7 @@ export default defineComponent({
         BTable,
         BTabs,
         BTabItem,
+        SectionTitle,
     },
     props: {
         data: Array<ComponentInfo>,

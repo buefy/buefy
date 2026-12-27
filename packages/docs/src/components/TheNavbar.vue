@@ -14,8 +14,13 @@
                 to="/"
                 active-class=""
                 title="Buefy: lightweight UI components for Vue.js based on Bulma">
-                <img v-if="isLight" src="../assets/buefy-light.png" alt="Buefy" />
-                <img v-else src="../assets/buefy.png" alt="Buefy" />
+                <img
+                    v-if="isLight"
+                    src="../assets/buefy-light.png"
+                    alt="Buefy"
+                    width="82"
+                    height="32" />
+                <img v-else src="../assets/buefy.png" alt="Buefy" width="82" height="32" />
             </b-navbar-item>
 
             <b-navbar-item

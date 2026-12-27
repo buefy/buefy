@@ -10,7 +10,7 @@
             </template>
             <div class="notification">
                 <div class="content">
-                    <h3>Subtitle</h3>
+                    <p class="title is-4 mb-4">Subtitle</p>
                     <p>
                         Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                         <br />

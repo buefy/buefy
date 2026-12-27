@@ -1,9 +1,6 @@
 <template>
-    <section id="variables-view" class="variables-view">
-        <h2 class="title is-4">
-            <router-link to="#variables-view"> # </router-link>
-            Variables
-        </h2>
+    <section class="variables-view">
+        <SectionTitle id="variables-view" class="title is-4"> Variables </SectionTitle>
         <p>You can use these variables to customize this component.</p>
 
         <b-table :mobile-cards="false" :data="data" :columns="variablesColumns" />
@@ -23,6 +20,8 @@
 import { defineComponent } from 'vue'
 import { BTable } from 'buefy'
 
+import SectionTitle from './SectionTitle.vue'
+
 interface VariableInfo {
     name?: string
     description?: string
@@ -32,7 +31,7 @@ interface VariableInfo {
 }
 
 export default defineComponent({
-    components: { BTable },
+    components: { BTable, SectionTitle },
     props: {
         data: Array<VariableInfo>,
         link: String,
