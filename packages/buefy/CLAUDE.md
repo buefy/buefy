@@ -14,6 +14,7 @@
 - `test-browser/axe.spec.ts` checks every exported component for accessibility problems. It lists the known ones. Remove one from the list with its fix, and don't add new ones.
 - `src/server-render.spec.ts` renders every exported component on a server, twice. Add a template for each new component to `test-browser/templates.ts`. Don't use `window`, `document`, counters or random values while rendering.
 - `test-browser/hydration.spec.ts` lets the browser take over that HTML. It fails when the browser would render something else, also for `aria-*`, `role` and `data-*` attributes, which Vue does not compare.
+- A new component also needs its plugin in the export list and the `allComponents` array of `src/components/index.ts`, a `BXxxProps` type in `src/components/props.ts`, and its SCSS file, if it has one, in `src/scss/buefy.scss`.
 
 ## Component structure
 
@@ -36,7 +37,6 @@ SCSS is **not** colocated — it lives in `src/scss/components/_componentname.sc
 - Use `defineComponent()` with Options API (not Composition API).
 - Import shared behavior from mixins in `src/utils/` (e.g., `CheckRadioMixin`, `FormElementMixin`).
 - Export with the `B` prefix: `export { Button as BButton }`.
-- Only use Vue APIs available in Vue 3.2, the oldest version that apps can use. No `defineModel()` (3.4), `useId()` or `useTemplateRef()` (3.5).
 - When matching objects users pass in (rows, options, selections), compare with `toRaw()` on both sides, not `===` or `indexOf`. Props can arrive as raw objects while copies in component state are reactive proxies (see `BTable` `isRowSelected` / `pressedArrow`).
 - A component that relies on `@event` listeners falling through `$attrs` needs `compatConfig: { INSTANCE_LISTENERS: false }`, or `@vue/compat` strips them. Don't declare a native event in `emits` unless the component emits it: declaring it stops the fallthrough.
 - Components that wrap a native input use `CompatFallthroughMixin`: `rootAttrs` (`class`, `style`, `id`) go on the root and `fallthroughAttrs` on the input. `compatFallthrough: false` sends everything to the input.
@@ -75,8 +75,7 @@ export { Button as BButton }
 
 ## SCSS conventions
 
-- Files: `src/scss/components/_componentname.scss` (lowercase, underscore prefix)
-- Use Bulma CSS variables: `cv.getVar('primary')`, `cv.getVar('primary-invert')`
+- Use Bulma CSS variables: `cv.getVar("primary")`, `cv.getVar("primary-invert")`
 - Use only classes as selectors, and `rem`/`em` for `padding`, `margin` and `font-size`. Animate only `transform`, `opacity` and `filter`.
 - Three CSS output variants are built: full (with Bulma reset), standalone, no-reset
 
