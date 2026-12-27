@@ -139,6 +139,20 @@ describe('BImage', () => {
         expect(vm.computedSrcset).toBe(srcset)
     })
 
+    it.each([
+        // drawn with a style, although Bulma has a class for it
+        ['2by1', ['image'], 'padding-top: 50%;', true],
+        ['3by1', ['image', 'is-3by1'], undefined, true],
+        ['b2y1', ['image'], undefined, false],
+    ])('keeps the HTML of ratio "%s"', (ratio, classes, style, hasRatio) => {
+        const image = mount(BImage, { props: { src: '/a.png', ratio, lazy: false } })
+        const figure = image.find('figure')
+
+        expect(figure.classes().filter((name) => !name.startsWith('b-'))).toEqual(classes)
+        expect(figure.attributes('style')).toBe(style)
+        expect(image.find('img').classes('has-ratio')).toBe(hasRatio)
+    })
+
     it('manage ratio as expected', async () => {
         const src = 'my-image-source.webp'
         let ratio: string

@@ -42,6 +42,8 @@ import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 // - BULMA_KNOWN_RATIO
 // - BulmaKnownRatio
 // - isBulmaKnownRatio
+// `2by1` is left out: images with it are drawn with `padding-top` in 3.x, and the class of Bulma would
+// give them another height with `:responsive="false"` or a caption.
 const BULMA_KNOWN_RATIO = [
     'square',
     '1by1',
@@ -50,7 +52,6 @@ const BULMA_KNOWN_RATIO = [
     '3by2',
     '5by3',
     '16by9',
-    'b2y1',
     '3by1',
     '4by5',
     '3by4',
