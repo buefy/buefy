@@ -22,7 +22,8 @@ import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { HTMLElement } from '../../utils/ssr'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { delayFocusReturn } from '../../utils/overlayFocus'
-import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
+import { listenForKeys } from '../../utils/overlayBase'
+import { markUnmounting } from '../../utils/unmountGuard'
 
 const Loading = defineComponent({
     name: 'BLoading',
@@ -116,9 +117,7 @@ const Loading = defineComponent({
             { isPartOfPage: () => !this.displayInFullPage },
         )
         delayFocusReturn(this, () => this.isActive && this.displayInFullPage)
-        if (typeof window !== 'undefined') {
-            document.addEventListener('keyup', this.keyPress)
-        }
+        listenForKeys(this)
     },
     mounted() {
         // Insert the Loading component in body tag
@@ -136,21 +135,8 @@ const Loading = defineComponent({
             if (!isClosedBeforeMounted(this)) this.isActive = true
         }
     },
-    activated() {
-        // it also runs after beforeUnmount() when a parent removes the component while the
-        // page returns
-        if (isUnmounting(this)) return
-        // does nothing after the first mounted(), because created() has added it already
-        document.addEventListener('keyup', this.keyPress)
-    },
-    deactivated() {
-        document.removeEventListener('keyup', this.keyPress)
-    },
     beforeUnmount() {
         markUnmounting(this)
-        if (typeof window !== 'undefined') {
-            document.removeEventListener('keyup', this.keyPress)
-        }
     },
 })
 

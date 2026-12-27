@@ -71,6 +71,7 @@ export { Button as BButton }
 | `scrollLock.ts`                                    | Page scroll lock shared by overlays, reference counted (#4407)             |
 | `openOverlays.ts`                                  | Order of the open overlays, for Escape (#4645) and clicks outside (#4681)  |
 | `overlayFocus.ts`                                  | Returns the focus when an overlay closes (#4679)                           |
+| `overlayBase.ts`                                   | Key presses of Modal, Dialog, Sidebar and Loading, and their place (#4646) |
 | `menuTriggers.ts`                                  | Finds the trigger of a menu, also if the menu is in the body (#4679)       |
 | `config.ts`                                        | The defaults, and the options of all apps merged                           |
 | `appConfig.ts`                                     | The options of each app (#4521)                                            |

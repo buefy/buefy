@@ -54,6 +54,7 @@ import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { hasInitialFocus, returnFocusOnClose } from '../../utils/overlayFocus'
+import { listenForKeys } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -324,9 +325,7 @@ const Modal = defineComponent({
             coversPage: () => !this.isInContainer,
             keepsFocus: () => !this.isInContainer && this.trapFocus,
         })
-        if (typeof window !== 'undefined') {
-            document.addEventListener('keyup', this.keyPress)
-        }
+        listenForKeys(this)
     },
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
@@ -354,18 +353,15 @@ const Modal = defineComponent({
         // removes the component while the page returns
         if (!this.$data._isDeactivated || isUnmounting(this)) return
         this.$data._isDeactivated = false
-        document.addEventListener('keyup', this.keyPress)
         this.handleScroll()
     },
     deactivated() {
         this.$data._isDeactivated = true
-        document.removeEventListener('keyup', this.keyPress)
         this.releaseScrollLock()
     },
     beforeUnmount() {
         markUnmounting(this)
         if (typeof window !== 'undefined') {
-            document.removeEventListener('keyup', this.keyPress)
             if (this.programmatic) {
                 removeElement(this.$el)
             }

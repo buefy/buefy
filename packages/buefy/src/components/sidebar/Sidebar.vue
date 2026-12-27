@@ -30,6 +30,7 @@ import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
 import { returnFocusOnClose } from '../../utils/overlayFocus'
+import { listenForKeys } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -289,8 +290,8 @@ export default defineComponent({
         )
         trackClicks(this)
         returnFocusOnClose(this, () => this.isOpen, { coversPage: () => this.overlay })
+        listenForKeys(this)
         if (typeof window !== 'undefined') {
-            document.addEventListener('keyup', this.keyPress)
             document.addEventListener('click', this.clickedOutside)
         }
     },
@@ -321,7 +322,6 @@ export default defineComponent({
         if (this.isFixed) {
             document.body.appendChild(this.$el)
         }
-        document.addEventListener('keyup', this.keyPress)
         // later, so that the click that opened the page doesn't close the sidebar
         setTimeout(() => {
             if (this.$data._isDeactivated || isUnmounting(this)) return
@@ -333,7 +333,6 @@ export default defineComponent({
     },
     deactivated() {
         this.$data._isDeactivated = true
-        document.removeEventListener('keyup', this.keyPress)
         document.removeEventListener('click', this.clickedOutside)
         this.releaseScrollLock()
         if (this.isFixed) {
@@ -344,7 +343,6 @@ export default defineComponent({
     beforeUnmount() {
         markUnmounting(this)
         if (typeof window !== 'undefined') {
-            document.removeEventListener('keyup', this.keyPress)
             document.removeEventListener('click', this.clickedOutside)
             // release the scroll lock if this sidebar holds it (e.g. unmounted while open)
             this.releaseScrollLock()
