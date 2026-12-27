@@ -126,10 +126,9 @@
         </Example>
 
         <div class="content">
-            <h2 id="server-side-rendering" class="title is-4">
-                <router-link to="#server-side-rendering"> # </router-link>
-                Server-side rendering
-            </h2>
+            <SectionTitle id="server-side-rendering" class="title is-4"
+                >Server-side rendering</SectionTitle
+            >
             <p>
                 A server knows neither the language nor the time zone of the visitor, and a page
                 that was built in advance has the date of the build. Vue corrects texts when it
@@ -221,12 +220,14 @@ import ExRangeInputCode from './examples/ExRangeInput.vue?raw'
 
 import ExMultipleInput from './examples/ExMultipleInput.vue'
 import ExMultipleInputCode from './examples/ExMultipleInput.vue?raw'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
     components: {
         ApiView,
         BMessage,
         Example,
+        SectionTitle,
         VariablesView,
     },
     data() {

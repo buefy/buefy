@@ -31,7 +31,7 @@
         </Example>
 
         <div class="content">
-            <h2 class="title is-4">Keyboard</h2>
+            <SectionTitle id="keyboard" class="title is-4">Keyboard</SectionTitle>
             <p>
                 <kbd>Enter</kbd> in the input opens the clock and moves the focus into it. The clock
                 is a slider for the hour, and then one for the minute. With <code>editable</code>,
@@ -95,13 +95,10 @@ import ExFooterCode from './examples/ExFooter.vue?raw'
 
 import ExColors from './examples/ExColors.vue'
 import ExColorsCode from './examples/ExColors.vue?raw'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
-    components: {
-        ApiView,
-        Example,
-        VariablesView,
-    },
+    components: { SectionTitle, ApiView, Example, VariablesView },
     data() {
         return {
             api,
