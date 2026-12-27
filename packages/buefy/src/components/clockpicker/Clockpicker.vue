@@ -53,8 +53,8 @@
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isSelectingHour"
                                 :aria-label="getSwitchLabel(hoursLabel, hoursDisplay)"
-                                @click="isSelectingHour = true"
-                                @keydown.enter.space.prevent="isSelectingHour = true"
+                                @click="selectFace(true)"
+                                @keydown.enter.space.prevent="selectFace(true)"
                                 >{{ hoursDisplay }}</span
                             >
                             <span>{{ hourLiteral }}</span>
@@ -64,8 +64,8 @@
                                 v-bind="buttonAttrs"
                                 :aria-pressed="!isSelectingHour"
                                 :aria-label="getSwitchLabel(minutesLabel, minutesDisplay)"
-                                @click="isSelectingHour = false"
-                                @keydown.enter.space.prevent="isSelectingHour = false"
+                                @click="selectFace(false)"
+                                @keydown.enter.space.prevent="selectFace(false)"
                                 >{{ minutesDisplay }}</span
                             >
                         </div>
@@ -393,7 +393,16 @@ export default defineComponent({
                 }
             }
         },
+        /** A fieldset around the clock can also disable it, which no prop tells. */
+        isInactive(): boolean {
+            return this.disabled || this.$el.closest('fieldset:disabled') !== null
+        },
+        /** For the switches of an inline clock, which stay visible when it is disabled. */
+        selectFace(isHour: boolean) {
+            if (!this.isInactive()) this.isSelectingHour = isHour
+        },
         onMeridienClick(value: string) {
+            if (this.isInactive()) return
             if (this.meridienSelected !== value) {
                 this.meridienSelected = value
                 this.onMeridienChange(value)

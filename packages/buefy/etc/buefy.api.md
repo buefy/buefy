@@ -1450,6 +1450,8 @@ onTextChange(value: string): void;
 openWithKeyboard(): void;
 onTriggerPress(event: MouseEvent | KeyboardEvent): void;
 toggle(active: boolean): void;
+isInactive(): boolean;
+selectFace(isHour: boolean): void;
 onMeridienClick(value: string): void;
 onInputClick(event: MouseEvent): void;
 }, DefineComponent<    {

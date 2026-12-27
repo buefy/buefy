@@ -179,6 +179,10 @@ export default defineComponent({
         },
     },
     methods: {
+        /** A fieldset around the clock can also disable it, which no prop tells. */
+        isInactive(): boolean {
+            return this.disabled || this.$el.closest('fieldset:disabled') !== null
+        },
         isDisabled(value: number) {
             return this.disabledValues && this.disabledValues(value)
         },
@@ -246,17 +250,20 @@ export default defineComponent({
             return this.isInnerRing(value) ? this.innerRadius / this.outerRadius : 1
         },
         onMouseDown(e: MouseEvent | TouchEvent) {
+            if (this.isInactive()) return
             e.preventDefault()
             this.isDragging = true
             this.onDragMove(e)
         },
         onMouseUp() {
             this.isDragging = false
+            if (this.isInactive()) return
             if (!this.isDisabled(this.inputValue!)) {
                 this.$emit('change', this.inputValue)
             }
         },
         onDragMove(e: MouseEvent | TouchEvent) {
+            if (this.isInactive()) return
             e.preventDefault()
             if (!this.isDragging && e.type !== 'click') return
 
@@ -318,7 +325,7 @@ export default defineComponent({
         },
         onKeydown(event: KeyboardEvent) {
             // such as Alt and an arrow, which goes back in the browser
-            if (this.disabled || event.altKey || event.ctrlKey || event.metaKey) return
+            if (this.isInactive() || event.altKey || event.ctrlKey || event.metaKey) return
             if (event.key === 'Enter') {
                 event.preventDefault()
                 if (!event.repeat) this.isEnterDown = true

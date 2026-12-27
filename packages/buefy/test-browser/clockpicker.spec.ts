@@ -77,6 +77,58 @@ it('reaches all controls with Tab, and leaves an inline clock', async () => {
     await expect.element(page.getByRole('button', { name: 'PM' })).toHaveFocus()
 })
 
+it.each([
+    ['disabled', '<b-clockpicker v-model="date" locale="en-US" inline :disabled="disabled" />'],
+    [
+        'a fieldset',
+        `<fieldset :disabled="disabled">
+            <b-clockpicker v-model="date" locale="en-US" inline />
+        </fieldset>`,
+    ],
+])('does nothing with the mouse or a finger when disabled by %s', async (_, template) => {
+    const state = mount(template, { ...data(), disabled: true })
+    const face = document.querySelector('.b-clockpicker-face')!
+    const { right, top, height } = face.getBoundingClientRect()
+    /** Presses the 3, which is on the right. */
+    const pressFace = (start: string, end: string) => {
+        const point = { clientX: right - 25, clientY: top + height / 2 }
+        const events = [start, end].map((type) => {
+            const event = new Event(type, { bubbles: true, cancelable: true })
+            // not every browser on a computer can create a TouchEvent
+            Object.assign(event, start === 'touchstart' ? { touches: [point] } : point)
+            face.dispatchEvent(event)
+            return event
+        })
+        return events.some((event) => event.defaultPrevented)
+    }
+    const expectUnchanged = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        expect(time(state.date)).toBe('10:30')
+        await expect.element(slider('Hours')).toBeInTheDocument()
+    }
+    pressFace('mousedown', 'mouseup')
+    await expectUnchanged()
+    // the page can still be scrolled with a finger on the clock
+    expect(pressFace('touchstart', 'touchend')).toBe(false)
+    await expectUnchanged()
+    for (const name of ['PM', 'Min 30']) {
+        // `force`, because it is marked as disabled
+        await userEvent.click(page.getByRole('button', { name }), { force: true })
+        await expectUnchanged()
+    }
+
+    // a fieldset doesn't take it out of the order of Tab
+    ;(slider('Hours').element() as HTMLElement).focus()
+    await press('{ArrowRight}{Enter}')
+    await expectUnchanged()
+
+    state.disabled = false
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    pressFace('touchstart', 'touchend')
+    await expect.poll(() => time(state.date)).toBe('3:30')
+    await expect.element(slider('Min')).toBeInTheDocument()
+})
+
 it('shows the focus', async () => {
     mount(`<b-clockpicker v-model="date" locale="en-US" inline />`, data())
     for (let i = 0; i < 5; i++) {
