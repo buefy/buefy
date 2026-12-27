@@ -297,7 +297,7 @@ export default [
             },
             {
                 name: '<code>trap-focus</code>',
-                description: `Trap focus inside the datepicker.`,
+                description: `Trap focus inside the datepicker. Has no effect with <code>inline</code>.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

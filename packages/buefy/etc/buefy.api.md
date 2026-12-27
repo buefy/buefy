@@ -1439,7 +1439,6 @@ role: string;
 tabindex: number | undefined;
 'aria-disabled': true | undefined;
 };
-trapsFocus(): boolean;
 }, {
 onClockInput(value: number): void;
 onClockChange(): void;
@@ -4463,6 +4462,7 @@ timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
 isInBody(): boolean;
+trapsFocus(): boolean;
 rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;

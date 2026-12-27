@@ -36,7 +36,7 @@
                 class="dropdown-menu"
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
-                v-trap-focus="trapFocus">
+                v-trap-focus="trapsFocus">
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
@@ -202,6 +202,10 @@ export default defineComponent({
         // an inline menu is a part of the page
         isInBody() {
             return this.appendToBody && !this.inline
+        },
+        /** Tab has to be able to leave an inline menu, which nothing closes. */
+        trapsFocus() {
+            return this.trapFocus && !this.inline
         },
         rootClasses() {
             return [

@@ -76,7 +76,7 @@ export default [
             },
             {
                 name: '<code>trap-focus</code>',
-                description: `Trap focus inside the dropdown.`,
+                description: `Trap focus inside the dropdown. Has no effect with <code>inline</code>.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

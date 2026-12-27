@@ -14,7 +14,6 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
-            :trap-focus="trapsFocus"
             :trigger-tabindex="$slots.trigger ? 0 : -1"
             @active-change="onActiveChange">
             <template #trigger v-if="!inline">
@@ -204,7 +203,7 @@ import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
 import TimepickerMixin from '../../utils/TimepickerMixin'
-import { currentConfig, getConfig } from '../../utils/appConfig'
+import { currentConfig } from '../../utils/appConfig'
 import { returnFocus } from '../../utils/returnFocus'
 
 import BDropdown from '../dropdown/Dropdown.vue'
@@ -305,10 +304,6 @@ export default defineComponent({
                 tabindex: this.disabled ? undefined : 0,
                 'aria-disabled': this.disabled || undefined,
             }
-        },
-        /** An inline clock is a part of the page, so Tab has to be able to leave it. */
-        trapsFocus() {
-            return !this.inline && getConfig(this.$.appContext).defaultTrapFocus
         },
     },
     watch: {

@@ -607,7 +607,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | range | Boolean | — | `false` | Flag to allow choosing a range of date |
 | multiple | Boolean | — | `false` | Flag to allow choosing multiple dates |
 | focusable | Boolean | — | `true` | Datepicker container can be focused |
-| trap-focus | Boolean | — | `true` | Trap focus inside the datepicker. |
+| trap-focus | Boolean | — | `true` | Trap focus inside the datepicker. Has no effect with `inline`. |
 | close-on-click | Boolean | - | `true` | Choose whether the Datepicker should close after selecting a date |
 | append-to-body | Boolean | — | `false` | Append datepicker calendar to body (prevents event bubbling) |
 | aria-next-label | String | — | — | Accessibility label for the next month button. |
@@ -792,7 +792,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | expanded | Boolean | — | `false` | Dropdown will be expanded (full-width) |
 | aria-role | String | `list`, `menu`, `dialog`, `listbox` | — | Role attribute to be passed to list container for better accessibility. Use `menu` only in situations where your dropdown is related to navigation menus. Use `listbox` when the dropdown replaces a native select. |
 | multiple | Boolean | — | `false` | Allows multiple selections |
-| trap-focus | Boolean | — | `true` | Trap focus inside the dropdown. |
+| trap-focus | Boolean | — | `true` | Trap focus inside the dropdown. Has no effect with `inline`. |
 | can-close | Boolean, Array | `escape`, `outside` | `true` | Can close dropdown by pressing escape or by clicking outside. Escape closes only the menu that was opened last, and then the modal around it. A dropdown that escape can't close leaves the key to the modal. |
 | close-on-click | Boolean | — | `true` | Close dropdown when content is clicked |
 | append-to-body | Boolean | — | `false` | Append dropdown content to body (prevents event bubbling). The menu then doesn't open with the `hover` trigger |
