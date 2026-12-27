@@ -5,6 +5,8 @@ mcp.txt
 mcp-examples.json
 packages/buefy/etc/
 **/dist/
+**/dist-*/
+packages/docs/archive/
 **/temp-dts/
 **/__snapshots__/
 packages/buefy/src/types/
