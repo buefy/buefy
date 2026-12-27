@@ -1,10 +1,18 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { createApp, h, nextTick } from 'vue'
 import type { App, Component } from 'vue'
+import { babelParse, parse } from 'vue/compiler-sfc'
 
 import Buefy, * as exported from '../index'
 import type { BuefyConfigOptions, BuefyTextOptions, BuefyTexts } from '../index'
+import config from './config'
 import { englishTexts, fillText, textsOf } from './texts'
+
+/** A copy, because installed apps change the options. */
+const defaults = { ...config }
 
 type Texts = Record<string, Record<string, string>>
 
@@ -56,7 +64,7 @@ const templates = [
     `<b-tree :data="[]" />`,
 ]
 
-/** The older options for a single text. */
+/** The older options for a single text. Each new one also needs a text in `BuefyTexts`. */
 const options: Record<string, string> = {
     defaultDialogConfirmText: 'dialog.confirm',
     defaultDialogCancelText: 'dialog.cancel',
@@ -306,5 +314,187 @@ describe('texts', () => {
         const wrongOption: BuefyTextOptions = { tree: { emtpy: '' } }
         const some: BuefyConfigOptions = { texts: { tree: { empty: '' } } }
         expect([noGroup, noText, wrongText, wrongOption, some]).toHaveLength(5)
+    })
+})
+
+/** What the tests below find, but isn't a text: the line from the message, such as `BTag.size: A b`. */
+const allowed: string[] = []
+
+/**
+ * These fail when Buefy gets a text that an app can't translate.
+ *
+ * @remarks
+ * They read the templates, the defaults of props and the names of options. Scripts aren't checked,
+ * apart from an `'aria-label'` in a render function, so they miss a text in a method or a computed
+ * property.
+ */
+describe('a new text', () => {
+    /** The problems, with what to do about them in the message of the failed test. */
+    const explain = (found: string[]) => {
+        const problems = found.filter((line) => !allowed.includes(line))
+        if (problems.length > 0) {
+            problems.push(
+                'Add each text to `BuefyTexts` in src/utils/texts.ts and read it with `textsOf()`.',
+                'If it is not a text, add its line to `allowed` in src/utils/texts.spec.ts.',
+            )
+        }
+        return problems
+    }
+    const isText = (text: string) => /\p{L}/u.test(text)
+    /** Attributes, props and options that hold a text. */
+    const textName = /(text|label|title|placeholder|alt|description)$/i
+    /**
+     * The strings that an expression can result in. Skips comments, arguments of functions, objects
+     * and what it only compares.
+     */
+    const stringsIn = (code: string): string[] => {
+        interface Expression {
+            type: string
+            value?: unknown
+            operator?: string
+            quasis?: { value: { raw: string } }[]
+            [part: string]: unknown
+        }
+        const results = (node: Expression): string[] => {
+            const from = (...parts: string[]) =>
+                parts.flatMap((part) => results(node[part] as Expression))
+            switch (node.type) {
+                case 'StringLiteral':
+                    return [node.value as string]
+                case 'TemplateLiteral':
+                    return node.quasis!.map(({ value }) => value.raw)
+                case 'ConditionalExpression':
+                    return from('consequent', 'alternate')
+                case 'LogicalExpression':
+                    return from('left', 'right')
+                case 'BinaryExpression':
+                    return node.operator === '+' ? from('left', 'right') : []
+                case 'TSAsExpression':
+                case 'TSNonNullExpression':
+                    return from('expression')
+                default:
+                    return []
+            }
+        }
+        const { program } = babelParse(`(${code}\n)`, { plugins: ['typescript'] })
+        const [statement] = program.body as unknown as { expression: Expression }[]
+        return results(statement.expression)
+    }
+
+    interface Node {
+        type: number
+        name?: string
+        content?: string | { content: string }
+        value?: { content: string }
+        arg?: { content: string }
+        exp?: { content: string }
+        props?: Node[]
+        children?: Node[]
+    }
+    const [TEXT, INTERPOLATION, ATTRIBUTE, DIRECTIVE] = [2, 5, 6, 7]
+
+    const fixedTexts = (node: Node): string[] => {
+        const own = () => {
+            if (node.type === TEXT) return [node.content as string]
+            if (node.type === INTERPOLATION) {
+                return stringsIn((node.content as { content: string }).content)
+            }
+            if (node.type === ATTRIBUTE && textName.test(node.name!)) {
+                return [node.value?.content ?? '']
+            }
+            // slots and events have an argument too, but never hold a text
+            const isBinding = node.type === DIRECTIVE && node.name === 'bind'
+            if (isBinding && textName.test(node.arg?.content ?? '')) {
+                return stringsIn(node.exp?.content ?? '')
+            }
+            return []
+        }
+        const inside = [...(node.props ?? []), ...(node.children ?? [])]
+        return [...own().filter(isText), ...inside.flatMap(fixedTexts)]
+    }
+    const templateTexts = (source: string) => {
+        const { ast } = parse(source).descriptor.template ?? {}
+        return ast ? fixedTexts(ast as unknown as Node) : []
+    }
+
+    const folder = path.resolve(import.meta.dirname, '..')
+    const files = (fs.readdirSync(folder, { recursive: true }) as string[]).filter(
+        (file) => /\.(vue|ts)$/.test(file) && !/\.spec\.ts$/.test(file),
+    )
+    const read = (file: string) => fs.readFileSync(path.join(folder, file), 'utf8')
+
+    it('is found in a template', () => {
+        const found = templateTexts(
+            `<template><a title="A" :aria-label="b ? 'B' : c">C {{ d ?? 'D' }} {{ e }} 1</a></template>`,
+        )
+        expect(found.map((text) => text.trim())).toEqual(['A', 'B', 'C', 'D'])
+    })
+
+    it('is not found in code of a template', () => {
+        const found = templateTexts(
+            `<template><!-- A --><a #label="{ l = 'M' }" @update:label="n = 1; o('P')" :title="/* it's B */ c('D')" :label="{ title: 'is-4' }" :alt="e === 'F' ? g['H'] : i">{{ j('K') }}</a></template>`,
+        )
+        expect(found).toEqual([])
+    })
+
+    it('is not in a template', () => {
+        const components = files.filter((file) => file.endsWith('.vue'))
+        expect(components.length).toBeGreaterThan(50)
+        const found = components.flatMap((file) =>
+            templateTexts(read(file)).map((text) => `${file}: ${text.trim()}`),
+        )
+        expect(explain(found)).toEqual([])
+    })
+
+    it('is not a fixed `aria-label` in a render function', () => {
+        const found = files.flatMap((file) =>
+            Array.from(
+                read(file).matchAll(/^(?!\s*(?:\/\/|\*|\/\*)).*['"]aria-label['"]: ['"`]\w.*/gm),
+                ([line]) => `${file}: ${line.trim()}`,
+            ),
+        )
+        expect(explain(found)).toEqual([])
+    })
+
+    it('is not the default of a prop', () => {
+        type Props = Record<string, { type?: unknown; default?: unknown } | null>
+        type Options = { name?: string; props?: Props; mixins?: Options[]; extends?: Options }
+        const propsOf = ({ props, mixins = [], extends: base }: Options): Props =>
+            Object.assign({}, base && propsOf(base), ...mixins.map(propsOf), props)
+        const known = Object.values(marked()).flatMap((texts) => Object.values(texts))
+        const found: string[] = []
+        const app = createApp({
+            // the defaults look for the app of the current component
+            setup() {
+                for (const [name, component] of Object.entries(exported)) {
+                    if (!/^B[A-Z]/.test(name)) continue
+                    for (const [prop, options] of Object.entries(propsOf(component as Options))) {
+                        const { type, default: value } = options ?? {}
+                        if (![type].flat().includes(String)) continue
+                        const text = typeof value === 'function' ? value() : value
+                        if (typeof text !== 'string' || known.includes(text)) continue
+                        // others are names, such as `is-primary`
+                        if (textName.test(prop) ? isText(text) : /\p{Lu}|\s/u.test(text)) {
+                            found.push(`${name}.${prop}: ${text}`)
+                        }
+                    }
+                }
+                return () => null
+            },
+        })
+        app.use(Buefy, { texts: marked() }).mount(document.createElement('div'))
+        app.unmount()
+        expect(explain(found)).toEqual([])
+    })
+
+    it('is not only an option of its own', () => {
+        const names = Object.keys(defaults).filter((name) => /(Text|Label)$/.test(name))
+        expect(explain(names.filter((name) => !(name in options)))).toEqual([])
+        for (const [option, name] of Object.entries(options)) {
+            expect(keys).toContain(name)
+            // `BThemeSwitcher` compares the two
+            const value = (defaults as unknown as Record<string, unknown>)[option]
+            expect([null, english(name)]).toContain(value)
+        }
     })
 })
