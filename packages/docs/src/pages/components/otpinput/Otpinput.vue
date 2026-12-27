@@ -2,13 +2,13 @@
     <div>
         <Example :component="ExSimple" :code="ExSimpleCode" vertical>
             <p>
-                Numeric mode preserves leading zeroes. Set <code>type="text"</code> for codes
-                containing letters or other characters. Both modes support browser one-time-code
-                autofill.
+                Numeric mode preserves leading zeroes. Use
+                <code>mode="alphanumeric"</code> to accept letters and digits. Other characters are
+                removed as the code is entered. Both modes support browser one-time-code autofill.
             </p>
         </Example>
 
-        <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />
+        <Example :component="ExTypes" :code="ExTypesCode" title="Modes" vertical />
 
         <Example :component="ExSizes" :code="ExSizesCode" title="Sizes" vertical />
 

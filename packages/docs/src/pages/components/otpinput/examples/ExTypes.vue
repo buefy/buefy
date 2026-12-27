@@ -4,8 +4,8 @@
             <b-otpinput v-model="numericCode" />
         </b-field>
 
-        <b-field label="Text code">
-            <b-otpinput v-model="textCode" type="text" />
+        <b-field label="Alphanumeric code">
+            <b-otpinput v-model="alphanumericCode" mode="alphanumeric" />
         </b-field>
     </section>
 </template>
@@ -15,5 +15,5 @@ import { ref } from 'vue'
 import { BField, BOtpinput } from 'buefy'
 
 const numericCode = ref('')
-const textCode = ref('')
+const alphanumericCode = ref('')
 </script>

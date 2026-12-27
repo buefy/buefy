@@ -3,8 +3,9 @@ export default [
         props: [
             {
                 name: '<code>v-model</code>',
-                description: 'OTP code as a string; leading zeroes are preserved',
-                type: 'String',
+                description:
+                    'OTP code as a string; leading zeroes are preserved. `null` is treated as an empty code.',
+                type: 'String | null',
                 values: '—',
                 default: '<code>""</code>',
             },
@@ -16,10 +17,11 @@ export default [
                 default: '<code>6</code>',
             },
             {
-                name: '<code>type</code>',
-                description: 'Character mode for the OTP code',
+                name: '<code>mode</code>',
+                description:
+                    'Allowed characters. Other characters are removed when entered or pasted.',
                 type: 'String',
-                values: '<code>numeric</code>, <code>text</code>',
+                values: '<code>numeric</code>, <code>alphanumeric</code>',
                 default: '<code>numeric</code>',
             },
             {
