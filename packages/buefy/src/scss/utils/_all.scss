@@ -1,5 +1,6 @@
 @forward "functions";
-@forward "input-border";
+// The rest is for the components
+@forward "input-border" show $input-border-strength;
 @forward "variables";
 @forward "reduced-motion";
 @forward "forced-colors";

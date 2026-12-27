@@ -329,6 +329,29 @@ describe('the borders of fields', () => {
         expect(select).toBe('var(--bulma-border-l)')
     })
 
+    const ownColors = compileWith(
+        `@use "bulma/sass/utilities/derived-variables" with ($custom-colors: ("brand": #fd0));
+        @use "components/form"; @use "components/select";`,
+    )
+    it('are easy to see for the types of an app as well', () => {
+        const typed =
+            /\.(input|textarea|select):is\(([^)]*)\)[^:{]*\{\s*--bulma-input-border-color/g
+        const found = [...ownColors.matchAll(typed)].map(([, , names]) => names)
+        expect(found).toHaveLength(2)
+        for (const names of found) {
+            expect(names).toContain('.is-brand')
+            expect(names).not.toMatch(/white|black|light|dark/)
+        }
+    })
+
+    const ownColor = compileWith(
+        '@use "bulma/sass/form/shared" with ($input-border-color: red); @use "components/form";',
+    )
+    it('keep the color that an app sets for all of them', () => {
+        expect(ownColor).not.toContain('@supports')
+        expect(last(ownColor, '.input', '--bulma-input-border-color')).toBe('red')
+    })
+
     it('let an app configure the form of Bulma after the utilities', () => {
         const css = compileWith(
             `@use "utils/all";

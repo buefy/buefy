@@ -153,6 +153,15 @@ $radio-shadow: cv.getVar("shadow") !default;
     }
 }
 
+@include input-border.supports-color {
+    .b-radio.radio {
+        input[type="radio"]:checked + .check,
+        &:hover input[type="radio"]:not(:disabled) + .check {
+            border-color: input-border.visible-color(cv.getVar("radio-active-background-color"));
+        }
+    }
+}
+
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`
 @media (forced-colors: active) {
     .b-radio.radio {

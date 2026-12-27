@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/form/shared";
@@ -7,6 +8,11 @@
 
 .#{iv.$class-prefix}select {
     @include input-border.input-border(shared.$input-border-l);
+    @include input-border.colors(
+        shared.$input-border-color,
+        map.keys(shared.$form-colors),
+        "& select"
+    );
     select {
         // TODO Remove below when the following problem will be fixed from Bulma or Safari:
         // https://github.com/jgthms/bulma/issues/2626

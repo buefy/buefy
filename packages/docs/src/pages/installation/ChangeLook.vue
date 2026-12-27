@@ -183,8 +183,20 @@
                         border is stronger than theirs. A lighter one changes the other parts only.
                     </li>
                     <li>
-                        The value of Bulma's Sass variable <code>$input-border-l</code> stays as you
-                        set it.
+                        Fields and radios with a type, such as <code>is-warning</code>, get a darker
+                        or lighter border in the same color where it would be hard to see. This also
+                        works for your own colors. Only the border changes, and only in browsers
+                        that can calculate with colors: Chrome 119, Firefox 128, Safari 16.4 and
+                        later. Others show the usual color.
+                    </li>
+                    <li>
+                        <code>is-white</code>, <code>is-light</code>, <code>is-black</code> and
+                        <code>is-dark</code> fields keep their border, because they are for a
+                        background of another color.
+                    </li>
+                    <li>
+                        The values of Bulma's Sass variables <code>$input-border-l</code> and
+                        <code>$input-border-color</code> stay as you set them.
                     </li>
                     <li>
                         With a colorful <code>--bulma-scheme-s</code>, check the contrast. The Ocean

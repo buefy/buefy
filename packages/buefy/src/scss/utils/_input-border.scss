@@ -1,10 +1,24 @@
+@use "sass:list";
+@use "sass:meta";
+@use "sass:string";
 @use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
 @use "functions" as fn;
 
 // How far the borders of inputs, selects and radios are from Bulma's usual border, which is hard
 // to see (1.4:1 on white). A number without a unit: 1 gives a contrast of 3:1 with the gray of
 // Bulma, and 0 is Bulma's look.
 $input-border-strength: 1 !default;
+
+// Far below 0% on a light page, and far above 100% on a dark one. From 45% on, a darker border has
+// more contrast than a lighter one.
+@function -dark-page() {
+    @return calc((45% - #{cv.getVar("scheme-main-l")}) * 1000);
+}
+
+@function -strength() {
+    @return fn.get-var-or("input-border-strength", $input-border-strength);
+}
 
 // The lightness of these borders. It is calculated from the lightness of the page and not set per
 // theme, so that it also fits in themes of an app, and in a part with a theme of its own.
@@ -14,9 +28,7 @@ $input-border-strength: 1 !default;
 @function input-border-l() {
     $border: cv.getVar("border-l");
     $page: cv.getVar("scheme-main-l");
-    // Far below 0% on a light page, and far above 100% on a dark one. From 45% on, a darker border
-    // has more contrast than a lighter one.
-    $dark: calc((45% - #{$page}) * 1000);
+    $dark: -dark-page();
     // The first values are for the pages of Bulma. The others keep the contrast on other pages.
     $on-dark: max(41%, #{$page} * 1.1 + 31%);
     $on-light: min(60%, #{$page} - 40%);
@@ -25,8 +37,7 @@ $input-border-strength: 1 !default;
         #{$border},
         clamp(#{$on-light}, #{$dark}, 100%)
     );
-    $strength: fn.get-var-or("input-border-strength", $input-border-strength);
-    @return calc(#{$border} + #{$strength} * (#{$strong} - #{$border}));
+    @return calc(#{$border} + #{-strength()} * (#{$strong} - #{$border}));
 }
 
 // For the elements on which Bulma sets the lightness itself, so a value on `:root` has no effect.
@@ -40,4 +51,75 @@ $input-border-strength: 1 !default;
             )
         );
     }
+}
+
+// A border in the color of a type, darker or lighter if it would be hard to see on the page.
+//
+// It is calculated by the browser, because an app can change the colors in CSS. In Oklab, colors of
+// the same lightness have about the same contrast, whatever their hue is: 0.64 gives 3:1 on white,
+// and 0.55 on the page of the dark theme. The chroma shrinks in the same way, so the color stays
+// recognizable. Include this only in `supports-color`.
+//
+// `$delta` is the change of the lightness while the pointer is on it, which `$color` has already.
+// The limits above can hide it, so the border gets a bit of the color for titles as well.
+@function visible-color($color, $delta: 0%) {
+    $strength: -strength();
+    $l: "max(0, 1 - 0.36 * #{$strength})";
+    $on-light: "oklch(from #{$color} min(l, #{$l}) calc(c * min(1, #{$l} / l)) h)";
+    $l: "min(1, 0.55 * #{$strength})";
+    $on-dark: "oklch(from #{$color} max(l, #{$l}) calc(c * min(1, (1 - #{$l}) / (1 - l))) h)";
+    $dark: "clamp(0%, #{-dark-page()}, 100%)";
+    $border: "color-mix(in oklab, #{$on-dark} #{$dark}, #{$on-light})";
+    @if $delta == 0% {
+        @return string.unquote($border);
+    }
+    // Not Bulma's `scheme-invert`, which is black in the dark theme as well
+    $invert: hsl(cv.getVar("text-h"), cv.getVar("text-s"), cv.getVar("text-title-l"));
+    $change: "clamp(0%, max(#{$delta}, -1 * #{$delta}) * #{$strength}, 100%)";
+    @return string.unquote("color-mix(in oklab, #{$invert} #{$change}, #{$border})");
+}
+
+// Other browsers show the usual color of the type
+@mixin supports-color {
+    @supports (color: oklch(from red l c h)) {
+        @content;
+    }
+}
+
+// The borders of an input, a textarea or the wrapper of a select that has a type. White, black,
+// light and dark are for pages of another color, so they stay. So does what an app sets as Bulma's
+// `$input-border-color`, which is passed here.
+@mixin colors($input-border-color, $names, $element: "&") {
+    $types: ();
+    @each $name in $names {
+        @if not list.index("white" "black" "light" "dark", $name) {
+            $types: list.append($types, ".#{iv.$class-prefix}is-#{$name}", comma);
+        }
+    }
+    @if string.index(meta.inspect($input-border-color), cv.buildVarName("input-border-l")) {
+        @include supports-color {
+            &:is(#{$types}) {
+                @include cv.register-vars(
+                    (
+                        "input-border-color": #{-type-color()},
+                    )
+                );
+                #{$element}:is(:focus, :focus-within, .#{iv.$class-prefix}is-focused) {
+                    border-color: #{-focus-color()};
+                }
+            }
+        }
+    }
+}
+
+@function -type-color() {
+    $delta: cv.getVar("input-border-l-delta");
+    $l: calc(#{cv.getVar("input-border-l")} + #{$delta});
+    @return visible-color(hsl(cv.getVar("input-h"), cv.getVar("input-s"), $l), $delta);
+}
+
+@function -focus-color() {
+    @return visible-color(
+        hsl(cv.getVar("input-focus-h"), cv.getVar("input-focus-s"), cv.getVar("input-focus-l"))
+    );
 }

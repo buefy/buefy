@@ -4,9 +4,16 @@ import { commands } from 'vitest/browser'
 import { mount } from './mount'
 import './no-animations.css'
 
+/** The channels of a color, from 0 to 255. Mixed colors are given in `oklab()`. */
+const channels = (color: string) => {
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = color
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+}
 const luminance = (color: string) => {
-    const [r, g, b] = color.match(/[\d.]+/g)!.map((channel) => {
-        const value = Number(channel) / 255
+    const [r, g, b] = channels(color).map((channel) => {
+        const value = channel / 255
         return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
     })
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -136,10 +143,9 @@ describe.each(['light', 'dark'] as const)('the borders of fields in the %s theme
         expect(low).toEqual([])
     })
 
-    it('do not change other borders, disabled fields and types', () => {
+    it('do not change other borders and disabled fields', () => {
         mount(
-            `<div data-theme="${theme}"><b-button>A</b-button><b-input disabled />
-                <b-field type="is-danger"><b-input /><b-select /></b-field></div>`,
+            `<div data-theme="${theme}"><b-button>A</b-button><b-input disabled type="is-danger" /></div>`,
         )
         const border = (selector: string) =>
             getComputedStyle(document.querySelector(selector)!).borderTopColor
@@ -147,8 +153,120 @@ describe.each(['light', 'dark'] as const)('the borders of fields in the %s theme
         expect(border('.input[disabled]')).toBe(
             getComputedStyle(document.querySelector('.input[disabled]')!).backgroundColor,
         )
-        expect([border('.input.is-danger'), border('.is-danger select')]).toEqual(
-            Array(2).fill('rgb(255, 102, 133)'),
+    })
+})
+
+const types = ['text', 'primary', 'link', 'info', 'success', 'warning', 'danger']
+
+/** The hue of a color in degrees. */
+const hue = (color: string) => {
+    const [r, g, b] = channels(color)
+    const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)]
+    const sector =
+        max === r
+            ? (g - b) / (max - min)
+            : max === g
+              ? 2 + (b - r) / (max - min)
+              : 4 + (r - g) / (max - min)
+    return (sector * 60 + 360) % 360
+}
+
+describe.each(['light', 'dark'] as const)('the borders of types in the %s theme', (theme) => {
+    const mountTypes = (names = types, css = '') => {
+        mount(
+            `<div id="part" data-theme="${theme}" style="background: var(--bulma-scheme-main); ${css}">
+                <div v-for="type in types" :class="'t-' + type">
+                    <b-field :type="'is-' + type"><b-input /></b-field>
+                    <b-field :type="'is-' + type"><b-input type="textarea" /></b-field>
+                    <b-field :type="'is-' + type"><b-select /></b-field>
+                    <b-field :type="'is-' + type"><b-taginput /></b-field>
+                    <b-radio :type="'is-' + type" native-value="a" model-value="a" />
+                    <i :style="{ color: 'var(--bulma-' + type + ')' }"></i>
+                </div></div>`,
+            { types: names },
         )
+        return names.map((type) => {
+            const find = (part: string) => document.querySelector(`.t-${type} ${part}`)!
+            return {
+                type,
+                parts: [
+                    '.input:not(.taginput-container)',
+                    '.textarea',
+                    'select',
+                    '.taginput-container',
+                    '.check',
+                ].map(find),
+                color: getComputedStyle(find('i')).color,
+            }
+        })
+    }
+    const border = (element: Element) => getComputedStyle(element).borderTopColor
+    const inputs = (parts: Element[]) => parts.filter((part) => !part.matches('.check'))
+
+    it('have a contrast of 3:1 and the hue of the type', () => {
+        for (const { parts, color } of mountTypes()) {
+            for (const part of parts) {
+                expect(contrast(border(part), page())).toBeGreaterThanOrEqual(3)
+                const difference = Math.abs(hue(border(part)) - hue(color))
+                expect(Math.min(difference, 360 - difference)).toBeLessThan(6)
+            }
+        }
+    })
+
+    it('stay as they are if they have enough contrast', () => {
+        for (const { parts, color } of mountTypes()) {
+            if (contrast(color, page()) < 3.5) continue
+            for (const part of parts) {
+                const [now, before] = [border(part), color].map(channels)
+                now.forEach((channel, index) => {
+                    expect(Math.abs(channel - before[index])).toBeLessThanOrEqual(1)
+                })
+            }
+        }
+    })
+
+    it('are not weaker with the focus, and stronger with the pointer', () => {
+        for (const { parts } of mountTypes()) {
+            for (const part of inputs(parts)) {
+                const usual = contrast(border(part), page())
+                part.classList.add('is-focused')
+                expect(contrast(border(part), page())).toBeCloseTo(usual, 1)
+                part.classList.remove('is-focused')
+                // the hover of a select has no effect in Bulma
+                if (part.matches('select')) continue
+                part.classList.add('is-hovered')
+                expect(contrast(border(part), page())).toBeGreaterThan(usual + 0.3)
+                part.classList.remove('is-hovered')
+            }
+        }
+    })
+
+    it('have the usual color of the type with a strength of 0', () => {
+        for (const { parts, color } of mountTypes(types, '--bulma-input-border-strength: 0')) {
+            for (const part of parts) {
+                const [now, before] = [border(part), color].map(channels)
+                now.forEach((channel, index) => {
+                    expect(Math.abs(channel - before[index])).toBeLessThanOrEqual(1)
+                })
+            }
+        }
+    })
+
+    it('have a contrast of 3:1 with any color that an app sets', () => {
+        const [{ parts }] = mountTypes(['danger'])
+        const part = document.querySelector<HTMLElement>('#part')!
+        const low = []
+        for (let h = 0; h < 360; h += 20) {
+            for (const l of [10, 30, 50, 70, 90]) {
+                part.style.setProperty('--bulma-danger-h', `${h}deg`)
+                part.style.setProperty('--bulma-danger-s', '100%')
+                part.style.setProperty('--bulma-danger-l', `${l}%`)
+                for (const element of parts) {
+                    const ratio = contrast(border(element), page())
+                    if (ratio < 3) low.push([element.className, h, l, ratio])
+                }
+            }
+        }
+        expect(low).toEqual([])
     })
 })

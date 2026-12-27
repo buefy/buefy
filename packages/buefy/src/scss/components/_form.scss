@@ -42,6 +42,11 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
     @include input-border.input-border(shared.$input-border-l);
 }
 
+.#{iv.$class-prefix}input,
+.#{iv.$class-prefix}textarea {
+    @include input-border.colors(shared.$input-border-color, map.keys(shared.$form-colors));
+}
+
 .#{iv.$class-prefix}field {
     &.is-grouped {
         .field {
