@@ -11,7 +11,7 @@
             :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
             :pattern="pattern"
             type="text"
-            :value="newValue"
+            :value="newValue || undefined"
             :disabled="disabled || undefined"
             :readonly="readonly || undefined"
             @input="onInput"

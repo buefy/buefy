@@ -65,6 +65,12 @@ describe('BOtpinput', () => {
 
         expect(input.element.value).toBe('123456')
         expect(wrapper.emitted('complete')).toEqual([['123456']])
+
+        input.element.value = ''
+        await input.trigger('input')
+
+        expect(input.element.value).toBe('')
+        expect(wrapper.findAll('.b-otpinput-cell').every((cell) => cell.text() === '')).toBe(true)
     })
 
     it('filters pasted separators before limiting the code length', async () => {
