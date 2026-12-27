@@ -131,7 +131,9 @@ export default defineComponent({
             if (this.disabled) return
             const menu = this.getMenu()
             this.reset(this.parent as MenuItemContainer, menu)
-            this.newExpanded = this.$props.expanded || !this.newExpanded
+            // Without a listener the prop can't follow a click, and `expanded` means always open
+            const staysOpen = this.expanded && !this.$.vnode.props?.['onUpdate:expanded']
+            this.newExpanded = staysOpen || !this.newExpanded
             this.$emit('update:expanded', this.newExpanded)
             if (menu && menu.activable) {
                 this.deactivateOthers()

@@ -1041,7 +1041,7 @@ A simple vertical menu
 | icon-pack | String | — | `mdi` | Icon pack to use |
 | disabled | Boolean | - | false | Item is disabled. \<kbd\>Tab\</kbd\> skips it, also if it is a link |
 | v-model | Boolean | - | false | Item is active |
-| v-model:expanded | Boolean | - | false | Item is expanded when `default` contains menu items |
+| v-model:expanded | Boolean | - | false | Item is expanded when `default` contains menu items. With `expanded` alone, a click doesn't close it |
 | animation | String | — | `slide` | Custom animation (transition name) |
 | tag | String, Object | `a`, `router-link`, `nuxt-link` or other nuxt alias | `a` | Button tag name |
 | aria-role | String | `menuitem` | — | Role attribute to be passed to list item for better accessibility. Use `menuitem` only in situations where your menu item is really related to navigation. |

@@ -157,6 +157,26 @@ describe('BMenuItem', () => {
         })
     })
 
+    it.each([
+        ['toggles with v-model:expanded', 'v-model:expanded="open"', [false, true, false]],
+        ['stays open with only expanded', 'expanded', [true, true, true]],
+        ['toggles without the prop', '', [true, false, true]],
+    ])('%s', async (_name, attributes, states) => {
+        const menu = mount({
+            components: { BMenuItem },
+            data: () => ({ open: true }),
+            template: `<b-menu-item label="A" ${attributes}><li /></b-menu-item>`,
+        })
+        const link = menu.find('a')
+        for (const state of states) {
+            await link.trigger('click')
+            expect(link.attributes('aria-expanded')).toBe(String(state))
+        }
+        expect(menu.findComponent(BMenuItem).emitted('update:expanded')).toEqual(
+            states.map((state) => [state]),
+        )
+    })
+
     describe('with fallthrough attributes', () => {
         const attrs = {
             class: 'fallthrough-class',

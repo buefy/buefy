@@ -118,7 +118,8 @@ export default [
             },
             {
                 name: '<code>v-model:expanded</code>',
-                description: 'Item is expanded when <code>default</code> contains menu items',
+                description:
+                    "Item is expanded when <code>default</code> contains menu items. With <code>expanded</code> alone, a click doesn't close it",
                 type: 'Boolean',
                 values: '-',
                 default: 'false',
