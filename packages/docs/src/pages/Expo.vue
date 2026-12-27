@@ -93,7 +93,7 @@ export default defineComponent({
             window.open(url, '_blank', opts)
         },
         expoImage,
-        // In one language and time zone, so that the prerendered page shows the same date
+        // In UTC, because the dates have no time: west of it they would be a day early
         formatDate: (date: string) =>
             new Date(date).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }),
     },

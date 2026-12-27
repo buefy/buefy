@@ -1,6 +1,12 @@
 <template>
     <component :is="`h${level}`" :id="id" :aria-labelledby="`${id}-title`">
-        <router-link :to="`#${id}`" aria-label="Link to this section"> # </router-link>
+        <router-link
+            :id="`${id}-link`"
+            :to="`#${id}`"
+            aria-label="Link to"
+            :aria-labelledby="`${id}-link ${id}-title`">
+            #
+        </router-link>
         <span :id="`${id}-title`"><slot /></span>
     </component>
 </template>

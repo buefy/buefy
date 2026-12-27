@@ -1,6 +1,5 @@
 import expo from './expo.json'
 
-// Not `new URL(…, import.meta.url)`: Vite leaves that alone when it prerenders the pages
 const images = import.meta.glob<string>('../assets/expo/*', {
     eager: true,
     import: 'default',

@@ -18,7 +18,8 @@ describe('SectionTitle', () => {
         expect(wrapper.element.tagName).toBe('H3')
         expect(wrapper.attributes('id')).toBe('sort-rows')
         expect(link.props('to')).toBe('#sort-rows')
-        expect(link.attributes('aria-label')).toBe('Link to this section')
+        expect(link.attributes('aria-label')).toBe('Link to')
+        expect(link.attributes('aria-labelledby')).toBe(`${link.attributes('id')} sort-rows-title`)
         expect(wrapper.get(`[id="${wrapper.attributes('aria-labelledby')}"]`).text()).toBe(
             'Sort rows',
         )
