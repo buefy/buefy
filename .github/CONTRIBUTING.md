@@ -191,6 +191,14 @@ import { server } from 'vitest/browser'
 it.skipIf(server.browser === 'firefox')('does something', async () => {})
 ```
 
+### Measuring Table and Tree with a lot of data
+
+```bash
+npm run measure
+```
+
+This prints how long Table and Tree need with up to 5000 rows and 3000 nodes, and how many of them render again after a click. Run it before and after a change to either component. It takes about two minutes and uses the same browser as the browser tests. The times depend on your computer, so compare only your own. The counts are the same everywhere. `npm run measure -- table` and `npm run measure -- tree` run only a part.
+
 ### Checking the code style and formatting
 
 ```bash

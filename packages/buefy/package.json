@@ -60,7 +60,8 @@
     "test:global-dts": "node build/generate-global-dts.mjs --check",
     "generate:mcp": "node build/generate-mcp.mjs",
     "test:mcp": "node build/generate-mcp.mjs --check",
-    "test:package": "node build/test-package.mjs"
+    "test:package": "node build/test-package.mjs",
+    "measure": "node build/measure-large-data.mjs"
   },
   "dependencies": {
     "bulma": "^1.0.4"
