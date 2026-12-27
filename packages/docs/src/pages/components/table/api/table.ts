@@ -274,7 +274,7 @@ export default [
             {
                 name: '<code>show-caption</code>',
                 description:
-                    'Shows the caption. Without it the caption is hidden with <code>v-show</code>, also from screen readers',
+                    'Shows the caption. If <code>false</code>, only screen readers get it, as the name of the table',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

@@ -1452,7 +1452,7 @@ describe('BTable', () => {
 
     it.each([
         [true, []],
-        [false, ['is-sr-only']],
+        [false, ['is-caption-hidden']],
     ])('keeps the caption for screen readers with show-caption %s', (showCaption, classes) => {
         const caption = mount(BTable, { props: { caption: 'Users', showCaption } }).find('caption')
 

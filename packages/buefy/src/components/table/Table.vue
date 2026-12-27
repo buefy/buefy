@@ -52,7 +52,7 @@
                     :tabindex="!focusable ? undefined : 0"
                     @keydown.up="onArrowKey($event, -1)"
                     @keydown.down="onArrowKey($event, 1)">
-                    <caption v-if="caption" :class="{ 'is-sr-only': !showCaption }">
+                    <caption v-if="caption" :class="{ 'is-caption-hidden': !showCaption }">
                         {{
                             caption
                         }}

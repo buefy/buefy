@@ -113,6 +113,19 @@ $sticky-column-z: 6;
         }
     }
 
+    // Only for screen readers. Not `is-sr-only` of Bulma, because apps can load the styles of a
+    // table without the helpers.
+    .is-caption-hidden {
+        position: absolute;
+        width: 0.01em;
+        height: 0.01em;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .icon {
         transition:
             transform cv.getVar("speed-slow") cv.getVar("easing"),
