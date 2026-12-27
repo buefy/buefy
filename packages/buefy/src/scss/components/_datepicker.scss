@@ -47,8 +47,13 @@ $datepicker-item-selected-background-color: cv.getVar("primary") !default;
             &.is-focused,
             &:active,
             &.is-active {
-                box-shadow: cv.getVar("input-focus-box-shadow-size")
-                    cv.getVar("input-focus-box-shadow-color");
+                box-shadow: cv.getVar("input-focus-shadow-size")
+                    hsla(
+                        cv.getVar("input-focus-h"),
+                        cv.getVar("input-focus-s"),
+                        cv.getVar("input-focus-l"),
+                        cv.getVar("input-focus-shadow-alpha")
+                    );
             }
         }
     }

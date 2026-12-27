@@ -23,3 +23,19 @@ it('outlines the tree node that has the keyboard focus', async () => {
     await userEvent.keyboard('{ArrowDown}')
     expect(outline(node)).toBe(focusOutline)
 })
+
+// They are read-only, which has its own style in Buefy
+it.each(['datepicker', 'clockpicker'])(
+    'gives the field of a %s the focus shadow of other fields',
+    async (name) => {
+        mount(`<b-${name} placeholder="Picker" /><b-input placeholder="Text" />`)
+        const shadow = (label: string) => {
+            find(`[placeholder="${label}"]`).focus()
+            return () => style(`[placeholder="${label}"]`).boxShadow
+        }
+        const expected = 'rgba(66, 88, 255, 0.25) 0px 0px 0px 3px'
+
+        await expect.poll(shadow('Text')).toBe(expected)
+        await expect.poll(shadow('Picker')).toBe(expected)
+    },
+)
