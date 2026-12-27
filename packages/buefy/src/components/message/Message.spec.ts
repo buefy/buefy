@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BMessage from '@components/message/Message.vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -26,6 +26,48 @@ describe('BMessage', () => {
             },
         })
         expect(wrapper.find('a').exists()).toBeTruthy()
+    })
+
+    describe('message prop', () => {
+        const getBody = (props: object, slots = {}) =>
+            shallowMount(BMessage, { props: { title: 'Title', ...props }, slots }).find(
+                '.message-body',
+            )
+
+        it('shows the text without a slot', () => {
+            expect(getBody({ message: 'Hello' }).text()).toBe('Hello')
+        })
+
+        it('shows HTML as text', () => {
+            const body = getBody({ message: '<b>Hello</b>' })
+            expect(body.text()).toBe('<b>Hello</b>')
+            expect(body.find('b').exists()).toBe(false)
+        })
+
+        it('shows the icon next to it', () => {
+            const body = getBody({ message: 'Hello', type: 'is-info', hasIcon: true })
+            expect(body.find('.media-left').exists()).toBe(true)
+        })
+
+        it('gives way to the default slot', () => {
+            expect(getBody({ message: 'Hello' }, { default: 'Slot' }).text()).toBe('Slot')
+        })
+
+        it('is shown while the slot is empty', async () => {
+            const wrapper = mount({
+                components: { BMessage },
+                data: () => ({ hasSlot: false }),
+                template: '<b-message message="Hello"><b v-if="hasSlot">Slot</b></b-message>',
+            })
+            expect(wrapper.find('.message-body').text()).toBe('Hello')
+            await wrapper.setData({ hasSlot: true })
+            expect(wrapper.find('.message-body').text()).toBe('Slot')
+        })
+
+        it('has no body without a text and a slot', () => {
+            expect(getBody({}).exists()).toBe(false)
+            expect(getBody({ message: '' }).exists()).toBe(false)
+        })
     })
 
     // #4110: `click` was declared in `emits` but never emitted, so a `@click`

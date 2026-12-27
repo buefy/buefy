@@ -1069,7 +1069,7 @@ Colored message blocks, to draw attention of your user
 |---|---|---|---|---|
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the message, optional |
 | v-model | Boolean | — | `true` | Whether message is active or not |
-| message | String | — | — | Message text content |
+| message | String | — | — | Text of the message. HTML in it is shown as text. Use the default slot for anything else. The slot replaces this text. |
 | closable | Boolean | — | `true` | Adds an 'X' button that closes the notification — works if has a `title` |
 | auto-close | Boolean | — | `false` | Hide notification after `duration` |
 | duration | Number | — | `2000` | Visibility duration in miliseconds |

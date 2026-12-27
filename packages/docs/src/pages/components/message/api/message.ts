@@ -20,7 +20,8 @@ export default [
             },
             {
                 name: '<code>message</code>',
-                description: 'Message text content',
+                description:
+                    'Text of the message. HTML in it is shown as text. Use the default slot for anything else. The slot replaces this text.',
                 type: 'String',
                 values: '—',
                 default: '—',

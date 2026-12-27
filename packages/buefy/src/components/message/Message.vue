@@ -15,7 +15,7 @@
                     @click="close"
                     :aria-label="ariaCloseLabel ?? buefyTexts.close" />
             </header>
-            <section class="message-body" v-if="$slots.default">
+            <section class="message-body" v-if="$slots.default || message">
                 <div class="media">
                     <div v-if="computedIcon && hasIcon" class="media-left">
                         <b-icon
@@ -26,7 +26,7 @@
                             :size="newIconSize" />
                     </div>
                     <div class="media-content">
-                        <slot />
+                        <slot>{{ message }}</slot>
                     </div>
                 </div>
             </section>
@@ -51,6 +51,10 @@ import MessageMixin from '../../utils/MessageMixin'
 import BIcon from '../icon/Icon.vue'
 import BProgress from '../progress/Progress.vue'
 
+/**
+ * Shows `message` as text, unlike Notification, which takes HTML: older versions ignore the prop,
+ * so apps may already pass text from users in it.
+ */
 const Message = defineComponent({
     name: 'BMessage',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
