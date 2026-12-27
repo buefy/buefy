@@ -44,7 +44,7 @@ export default [
             {
                 name: '<code>fullwidth</code>',
                 description:
-                    'Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar.',
+                    'Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar, at the top on the side where a line starts. To move it to the other side of a fixed sidebar, set the CSS variables <code>--bulma-modal-close-top</code> and <code>--bulma-modal-close-right</code> on <code>.b-sidebar</code>, for example to <code>1.25rem</code>.',
                 type: 'Boolean',
                 values: '-',
                 default: '<code>false</code>',

@@ -1616,7 +1616,7 @@ A sidebar to use as left/right overlay or static
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
 | can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside. Only applies when `position` is `fixed`. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A sidebar that Escape can't close leaves it to the ones below. A click in one that was opened later, such as a modal, doesn't count as a click outside. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
-| fullwidth | Boolean | - | `false` | Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar. |
+| fullwidth | Boolean | - | `false` | Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar, at the top on the side where a line starts. To move it to the other side of a fixed sidebar, set the CSS variables `--bulma-modal-close-top` and `--bulma-modal-close-right` on `.b-sidebar`, for example to `1.25rem`. |
 | fullheight | Boolean | - | `false` | Show sidebar in fullheight. |
 | mobile | String | `fullwidth`,`reduce`,`hide` | — | Custom layout on mobile |
 | right | Boolean | — | `false` | Show the sidebar on right |
