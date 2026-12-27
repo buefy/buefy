@@ -6,6 +6,7 @@
 - **A new component must be added to `src/components/index.ts`** (import and `export *`). If you skip this, it won't be in the full bundle or the named exports.
 - Programmatic components (dialog, loading, modal, notification, snackbar, toast, and config) expose both `XProgrammatic` and a `useX()` composable from their `index.ts`. They're registered through `registerComponentProgrammatic` in `src/utils/plugins.ts`. Look at an existing one before you add one.
 - Options belong to an app (`src/utils/appConfig.ts`). The `default` of a prop reads them with `currentConfig().defaultXxx`, always in a function. The `default` of a `type: Function` prop is the value itself: make it with `withConfig()`, and call the prop as a method (`this.dateFormatter(date, this)`). Code that runs later uses `getConfig(this.$.appContext)`. A new configurable default needs a new field in `BuefyConfig`.
+- A new text, also an `aria-label`, needs a key in `BuefyTexts` (`src/utils/texts.ts`). Read it with `textsOf()`, in the `default` of a prop or in a computed property named `buefyTexts`.
 - Build (`npm run build`): rollup does JS (normal and `MINIFY`), sass produces three CSS variants from `src/scss/buefy.scss` and `src/scss/versions/*`, and the types come from `vue-tsc`, then `api-extractor`, then `build/augment-dts.mjs`.
 - `etc/buefy.api.md` lists every public type, except `$buefy`, which is in `etc/vue-augmentation.d.ts`. `npm run build` updates both, and CI fails if they are out of date. Commit them with your change, and read the diff: a removed or changed line can break apps, which 3.x doesn't allow. Don't edit them by hand.
 - `@components` / `@utils` path aliases are available in tests (`vitest.config.mts`).
@@ -75,6 +76,7 @@ export { Button as BButton }
 | `menuTriggers.ts`                                  | Finds the trigger of a menu, also if the menu is in the body (#4679)       |
 | `config.ts`                                        | The defaults, and the options of all apps merged                           |
 | `appConfig.ts`                                     | The options of each app (#4521)                                            |
+| `texts.ts`                                         | The texts of Buefy, which the `texts` option translates (#4652)            |
 | `helpers.ts`, `color.ts`, `icons.ts`               | Utilities                                                                  |
 | `ssr.ts`                                           | SSR guards                                                                 |
 | `createId.ts`                                      | Ids that are unique on the page, only in the browser (#4648)               |
