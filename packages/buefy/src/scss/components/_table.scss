@@ -1,5 +1,8 @@
+@use "sass:list";
+@use "sass:map";
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/_functions" as fn;
 @use "../utils/mirror";
@@ -11,6 +14,15 @@ $table-checkbox-cell-width: 40px !default;
 // Above Bulma's control icons (4) and Buefy's floating labels (5), so controls scroll
 // under sticky cells (#4275). The sticky header uses the next two values.
 $sticky-column-z: 6;
+
+$-types: ();
+@each $name in map.keys(dv.$colors) {
+    $-types: list.append($-types, ".is-#{$name}", comma);
+}
+// What shows the focus of a Checkbox, Radio or Switch, or of their buttons, unless it is in
+// something that covers the color of the row
+$-apart: ":is(.dropdown-content, .modal, .box, .card) *";
+$-controls: ":is(.check, .button):not(#{$-apart})";
 
 .#{iv.$class-prefix}b-table {
     @include cv.register-vars(
@@ -237,10 +249,21 @@ $sticky-column-z: 6;
                         border-color: cv.getVar("table-row-active-color");
                     }
                 }
+                #{$-controls} {
+                    outline-color: cv.getVar("table-row-active-color");
+                }
             }
             &.is-empty:hover {
                 background-color: transparent;
             }
+        }
+        // The usual color of the outline is hard to see on a row or a cell of these colors
+        :is(tr, th, td):is(#{$-types}):not(.is-selected) #{$-controls} {
+            outline-color: cv.getVar("table-color");
+        }
+        // Bulma's color for text on this one is too light in the dark theme
+        :is(tr, th, td).is-text:not(.is-selected) #{$-controls} {
+            outline-color: cv.getVar("scheme-main");
         }
         .chevron-cell {
             vertical-align: middle;
@@ -405,11 +428,11 @@ $sticky-column-z: 6;
             @include contrast.chosen;
         }
         // Their edges and outlines are on the color of the row
-        :is(.check, .button):not(.dropdown-content *) {
+        #{$-controls} {
             border-color: SelectedItemText !important;
             outline-color: SelectedItemText !important;
         }
-        :focus-visible:not(.dropdown-content *) {
+        :focus-visible:not(#{$-apart}) {
             outline-color: SelectedItemText;
         }
     }

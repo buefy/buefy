@@ -152,6 +152,15 @@
                 receives <code>row</code> and <code>index</code> parameters.
             </p>
             <p>Note that <strong>you have to style the class yourself</strong>.</p>
+            <p>
+                Bulma's color classes, such as <code>is-danger</code>, work without styles of your
+                own. In rows and cells with one of them, and in the selected row, the focus outline
+                of checkboxes, radios and switches doesn't use your
+                <code>--bulma-focus-*</code> color, which could be hard to see there. It has the
+                text color of the row instead: <code>--bulma-table-color</code>, or
+                <code>--bulma-table-row-active-color</code> in the selected row. With
+                <code>is-text</code>, it is <code>--bulma-scheme-main</code>.
+            </p>
         </Example>
 
         <Example :component="ExCustomHeaders" :code="ExCustomHeadersCode" title="Custom headers">

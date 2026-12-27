@@ -5,6 +5,7 @@
 @use "../utils/shared";
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
+@use "../utils/focus";
 
 $radio-active-background-color: cv.getVar("primary") !default;
 $radio-size: 1.25em !default;
@@ -38,6 +39,14 @@ $radio-shadow: cv.getVar("shadow") !default;
 
 .b-radio {
     line-height: cv.getVar("control-line-height");
+
+    // The input can't be seen. The short selectors let the theme switcher and apps set another color.
+    :focus-visible + .check {
+        @include focus.outline;
+    }
+    &.button:has(:focus-visible) {
+        @include focus.outline;
+    }
 
     &.radio {
         @include mixins.unselectable;

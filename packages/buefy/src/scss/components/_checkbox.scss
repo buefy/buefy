@@ -6,6 +6,7 @@
 @use "bulma/sass/form/shared";
 @use "sass:list";
 @use "../utils/contrast";
+@use "../utils/focus";
 
 $checkbox-active-background-color: cv.getVar("primary") !default;
 $checkbox-border-color: cv.getVar("primary") !default;
@@ -55,6 +56,14 @@ $checkbox-no-palette-colors: ("white", "black", "light", "dark");
 
 .#{iv.$class-prefix}b-checkbox {
     line-height: cv.getVar("control-line-height");
+
+    // The input can't be seen. The short selectors let the theme switcher and apps set another color.
+    :focus-visible + .check {
+        @include focus.outline;
+    }
+    &.button:has(:focus-visible) {
+        @include focus.outline;
+    }
 
     &.checkbox {
         @extend %unselectable;

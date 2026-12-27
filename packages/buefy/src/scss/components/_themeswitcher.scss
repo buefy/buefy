@@ -85,7 +85,8 @@ $theme-switcher-focus-color: cv.getVar("link-text") !default;
     &.is-buttons .field {
         flex-wrap: wrap;
     }
-    input:focus-visible + .check {
+    input:focus-visible + .check,
+    .button:has(input:focus-visible) {
         outline: cv.getVar("focus-width") cv.getVar("focus-style")
             cv.getVar("theme-switcher-focus-color");
         outline-offset: cv.getVar("focus-offset");

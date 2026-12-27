@@ -5,7 +5,7 @@
             ref="label"
             :class="labelClass"
             :disabled="disabledOrUndefined"
-            @click="focus"
+            @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
             @keydown.prevent.enter="($refs.label as HTMLElement).click()">
             <slot />
             <input

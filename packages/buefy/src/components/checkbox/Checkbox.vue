@@ -4,7 +4,7 @@
         :class="[size, { 'is-disabled': disabled }]"
         ref="label"
         :disabled="disabledOrUndefined"
-        @click="focus"
+        @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
         @keydown.prevent.enter="($refs.label as HTMLElement).click()"
         @keydown.prevent.space="($refs.label as HTMLElement).click()">
         <!-- Checkbox needs to listen for a space event instead of a just a
