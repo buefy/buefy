@@ -65,6 +65,12 @@
 
         <Example title="Custom As indicators" :component="ExWithList" :code="ExWithListCode">
             <p>With <strong>Breakpoint</strong> and <strong>Switch like a Gallery</strong>.</p>
+            <p>
+                With <code>as-indicator</code>, each slide is a button: <kbd>Tab</kbd> reaches it,
+                and <kbd>Enter</kbd> or <kbd>Space</kbd> chooses it. Its name for screen readers is
+                the <code>alt</code> of the item, or else its number. With the <code>item</code>
+                slot, it is the text in the slot, which should have no links or buttons of its own.
+            </p>
         </Example>
 
         <ApiView :data="api" />

@@ -296,7 +296,7 @@ A Slideshow for cycling images in confined spaces
 | repeat | Boolean | — | `false` | Returns carousel to start when active item matches length of data |
 | items-to-show | Number | — | `4` | Count of items to be showed per view (supports a decimal). |
 | items-to-list | Number | `1-5` | `1` | Count of items to list when using navigation buttons |
-| as-indicator | Boolean | — | `false` | Switch mode to indicator for carousel |
+| as-indicator | Boolean | — | `false` | Each slide is a button that switches the carousel, also with the keyboard |
 | breakpoints | Object | — | `{}` | Responsive breakpoint settings for different screen sizes |
 | arrow | Boolean | — | `true` | Display the "next" or "prev" action when first or last item |
 | arrow-hover | Boolean | — | `true` | Display `arrow` action when hovered. Hidden on mobile |

@@ -386,7 +386,8 @@ export default [
             },
             {
                 name: '<code>as-indicator</code>',
-                description: 'Switch mode to indicator for carousel',
+                description:
+                    'Each slide is a button that switches the carousel, also with the keyboard',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

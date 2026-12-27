@@ -1,6 +1,8 @@
+import axe from 'axe-core'
 import { page, userEvent } from 'vitest/browser'
-import { expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { getContrast } from './get-contrast'
 import { mount } from './mount'
 import './no-animations.css'
 
@@ -47,4 +49,132 @@ it('plays on with the focus if pause-hover is off', async () => {
     await userEvent.click(page.getByText('Before'))
     await press('{Tab}')
     expect(await plays(state)).toBe(true)
+})
+
+it('chooses a slide of a list, and keeps the focused slide in view', async () => {
+    const state = mount(
+        `<main style="width: 600px"><b-carousel-list v-model="active" :data="items" as-indicator
+            :items-to-show="3" :arrow="false" @switch="active = $event" /></main>`,
+        {
+            active: 0,
+            items: Array.from({ length: 8 }, (_, i) => ({ image: '/a.png', alt: `Photo ${i}` })),
+        },
+    )
+    const list = document.querySelector('.carousel-list')!
+    const expectInView = async () => {
+        const box = list.getBoundingClientRect()
+        const slide = () => document.activeElement!.getBoundingClientRect()
+        // undone by the scroll event, which browsers fire before the next frame
+        await expect.poll(() => list.scrollLeft).toBe(0)
+        await expect.poll(() => slide().left).toBeGreaterThanOrEqual(box.left - 1)
+        await expect.poll(() => slide().right).toBeLessThanOrEqual(box.right + 1)
+    }
+    for (let i = 0; i < 8; i++) {
+        await press('{Tab}')
+        await expect.element(page.getByRole('button', { name: `Photo ${i}` })).toHaveFocus()
+        await expectInView()
+    }
+    const { outlineStyle, outlineColor } = getComputedStyle(document.activeElement!)
+    expect(outlineStyle).toBe('solid')
+    expect(getContrast(outlineColor)).toBeGreaterThan(3)
+    await press('{Shift>}{Tab}{Tab}{Tab}{Tab}{/Shift}')
+    await expectInView()
+    expect(state.active).toBe(0)
+    await press('{Enter}')
+    expect(state.active).toBe(3)
+    await expectInView()
+    await expect
+        .element(page.getByRole('button', { name: 'Photo 3' }))
+        .toHaveAttribute('aria-current', 'true')
+
+    const { violations } = await axe.run(document.body, {
+        runOnly: { type: 'tag', values: ['cat.aria', 'cat.name-role-value', 'cat.keyboard'] },
+    })
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
+})
+
+describe('a list in a carousel, which clicks once more after each press', () => {
+    const image = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>`
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
+    const slides = () => [...document.querySelectorAll<HTMLElement>('.carousel-slide')]
+    const mountNested = async (onSwitch = () => {}) => {
+        const chosen: number[] = []
+        mount(
+            `<b-carousel :autoplay="false" :arrow="false">
+                <b-carousel-item><b-carousel-list :data="items" as-indicator :arrow="false"
+                    @switch="choose" /></b-carousel-item>
+            </b-carousel>`,
+            {
+                items: [{ image }, { image }, { image }, { image }],
+                choose(index: number) {
+                    chosen.push(index)
+                    onSwitch()
+                },
+            },
+        )
+        await settle()
+        return chosen
+    }
+    /** Presses the image of the second slide, and moves before the release. */
+    const pressImage = (distance = 0) => {
+        const target = slides()[1].querySelector('img')!
+        const { x, y } = target.getBoundingClientRect()
+        const send = (type: string, to: EventTarget, moved: number) =>
+            to.dispatchEvent(
+                new MouseEvent(type, {
+                    bubbles: true,
+                    cancelable: true,
+                    clientX: x + 50 + moved,
+                    clientY: y + 5,
+                    detail: 1,
+                }),
+            )
+        send('mousedown', target, 0)
+        if (distance) send('mousemove', window, distance)
+        return () => send('mouseup', target, distance)
+    }
+
+    it('chooses once with the mouse, and with the click of assistive technology', async () => {
+        const chosen = await mountNested()
+        await userEvent.click(slides()[1])
+        expect(chosen).toEqual([1])
+        await settle()
+        slides()[2].click()
+        expect(chosen).toEqual([1, 2])
+    })
+
+    it('chooses once when the app needs long for it', async () => {
+        const chosen = await mountNested(() => {
+            const end = performance.now() + 80
+            while (performance.now() < end);
+        })
+        await userEvent.click(slides()[1])
+        await settle()
+        expect(chosen).toEqual([1])
+    })
+
+    it('chooses nothing with a right click', async () => {
+        const chosen = await mountNested()
+        await userEvent.click(slides()[1], { button: 'right' })
+        await settle()
+        expect(chosen).toEqual([])
+    })
+
+    it('chooses nothing with a short drag', async () => {
+        const chosen = await mountNested()
+        pressImage(20)()
+        await settle()
+        expect(chosen).toEqual([])
+    })
+
+    it('chooses nothing with a long press', async () => {
+        const chosen = await mountNested()
+        const now = Date.now()
+        const release = pressImage()
+        const spy = vi.spyOn(Date, 'now').mockReturnValue(now + 3000)
+        onTestFinished(() => spy.mockRestore())
+        release()
+        await settle()
+        expect(chosen).toEqual([])
+    })
 })

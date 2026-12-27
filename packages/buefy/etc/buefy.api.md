@@ -1107,6 +1107,7 @@ dragX: number | false;
 hold: number;
 pressX: number | null;
 pressTime: number;
+isPressEnding: boolean;
 hasDragged: boolean;
 windowWidth: number;
 touch: boolean;
@@ -1134,6 +1135,19 @@ switchTo(newIndex: number): void;
 next(): void;
 prev(): void;
 checkAsIndicator(value: number, event: MouseEvent | TouchEvent): void;
+selectItem(value: number): void;
+getButtonAttrs(item: {
+alt?: string;
+} | undefined, index: number): {
+role: string;
+tabindex: number;
+'aria-label': string | undefined;
+'aria-current': true | undefined;
+};
+onSlideClick(index: number, event: MouseEvent): void;
+onSlideKeydown(index: number, event: KeyboardEvent): void;
+showSlide(index: number): void;
+undoScroll(): void;
 dragStart(event: MouseEvent | TouchEvent): void;
 dragMove(event: MouseEvent | TouchEvent): void;
 dragEnd(event?: MouseEvent | TouchEvent): void;

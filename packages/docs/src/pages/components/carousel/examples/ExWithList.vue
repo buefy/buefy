@@ -55,34 +55,42 @@ export default defineComponent({
             items: [
                 {
                     title: 'Slide 1',
+                    alt: 'Slide 1',
                     image: 'https://picsum.photos/id/0/1230/500',
                 },
                 {
                     title: 'Slide 2',
+                    alt: 'Slide 2',
                     image: 'https://picsum.photos/id/1/1230/500',
                 },
                 {
                     title: 'Slide 3',
+                    alt: 'Slide 3',
                     image: 'https://picsum.photos/id/2/1230/500',
                 },
                 {
                     title: 'Slide 4',
+                    alt: 'Slide 4',
                     image: 'https://picsum.photos/id/3/1230/500',
                 },
                 {
                     title: 'Slide 5',
+                    alt: 'Slide 5',
                     image: 'https://picsum.photos/id/4/1230/500',
                 },
                 {
                     title: 'Slide 6',
+                    alt: 'Slide 6',
                     image: 'https://picsum.photos/id/5/1230/500',
                 },
                 {
                     title: 'Slide 7',
+                    alt: 'Slide 7',
                     image: 'https://picsum.photos/id/6/1230/500',
                 },
                 {
                     title: 'Slide 8',
+                    alt: 'Slide 8',
                     image: 'https://picsum.photos/id/7/1230/500',
                 },
             ],

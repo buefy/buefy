@@ -4,7 +4,8 @@
         :class="{ 'has-shadow': scrollIndex > 0, 'has-drag': settings.hasDrag }"
         @mousedown.prevent="dragStart"
         @touchstart="dragStart"
-        @click.capture="cancelClickAfterDrag">
+        @click.capture="cancelClickAfterDrag"
+        @scroll.self="undoScroll">
         <div
             class="carousel-slides"
             :class="listClass"
@@ -15,6 +16,10 @@
                 :class="{ 'is-active': asIndicator ? activeItem === index : scrollIndex === index }"
                 @mouseup="checkAsIndicator(index, $event)"
                 @touchend="checkAsIndicator(index, $event)"
+                v-bind="asIndicator ? getButtonAttrs(list, index) : {}"
+                @focusin="showSlide(index)"
+                @click="onSlideClick(index, $event)"
+                @keydown.enter.space.self="onSlideKeydown(index, $event)"
                 :key="index"
                 :style="itemStyle">
                 <slot
@@ -203,6 +208,8 @@ export default defineComponent({
             // where and when the last press started, for as-indicator clicks
             pressX: null as number | null,
             pressTime: 0,
+            // while the events of a release are still running
+            isPressEnding: false,
             // whether the last press moved far enough to be a drag
             hasDragged: false,
             windowWidth: 0,
@@ -340,6 +347,11 @@ export default defineComponent({
         },
         checkAsIndicator(value: number, event: MouseEvent | TouchEvent) {
             if (!this.asIndicator) return
+            // also for a press that chooses nothing, see onSlideClick()
+            this.isPressEnding = true
+            setTimeout(() => {
+                this.isPressEnding = false
+            })
 
             const dragEndX = (event as TouchEvent).changedTouches
                 ? (event as TouchEvent).changedTouches[0].clientX
@@ -358,11 +370,62 @@ export default defineComponent({
             this.dragX = false
             this.hold = 0
             event.preventDefault()
-
+            this.selectItem(value)
+        },
+        selectItem(value: number) {
             // Make the item appear in the middle
             this.activeItem = value
 
             this.$emit('switch', value)
+        },
+        getButtonAttrs(item: { alt?: string } | undefined, index: number) {
+            return {
+                role: 'button',
+                tabindex: 0,
+                // the content of the slot is the name
+                'aria-label': this.$slots.item ? undefined : item?.alt || String(index + 1),
+                'aria-current': this.activeItem === index || undefined,
+            }
+        },
+        /**
+         * Assistive technology clicks a button without pressing the mouse, so there is no `mouseup`
+         * to choose the slide.
+         */
+        onSlideClick(index: number, event: MouseEvent) {
+            if (!this.asIndicator || event.detail !== 0) return
+            // a BCarousel around the list clicks once more during each release
+            if (this.isPressEnding) return
+            // the keyboard also clicks the controls in the slot like this
+            const control = (event.target as Element).closest(
+                'a, button, input, label, select, summary, textarea, [tabindex]',
+            )
+            if (control === event.currentTarget) this.selectItem(index)
+        },
+        onSlideKeydown(index: number, event: KeyboardEvent) {
+            if (!this.asIndicator) return
+            // Space would scroll the page
+            event.preventDefault()
+            if (!event.repeat) this.selectItem(index)
+        },
+        /**
+         * Tab also reaches the slides that are out of view. Only for the keyboard: a press of the
+         * mouse doesn't move the focus.
+         */
+        showSlide(index: number) {
+            if (!this.asIndicator) return
+            const { itemsToShow } = this.settings
+            if (index < this.scrollIndex) {
+                this.switchTo(index)
+            } else if (index + 1 > this.scrollIndex + itemsToShow) {
+                this.switchTo(index + 1 - itemsToShow)
+            }
+        },
+        /**
+         * Browsers scroll the list to an element that gets the focus, although it hides what
+         * doesn't fit. The slides would then be moved twice.
+         */
+        undoScroll() {
+            if (this.asIndicator) this.$el.scrollLeft = 0
         },
         // handle drag event
         dragStart(event: MouseEvent | TouchEvent) {

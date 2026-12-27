@@ -195,6 +195,12 @@ $carousel-overlay-z: 40 !default;
         .carousel-slide {
             border: 2px solid transparent;
             flex-shrink: 0;
+            &:focus-visible {
+                outline: cv.getVar("focus-width") cv.getVar("focus-style")
+                    hsl(cv.getVar("focus-h"), cv.getVar("focus-s"), cv.getVar("focus-l"));
+                // inside, because the list hides what is around the slides
+                outline-offset: calc(-1 * #{cv.getVar("focus-width")});
+            }
         }
     }
 }

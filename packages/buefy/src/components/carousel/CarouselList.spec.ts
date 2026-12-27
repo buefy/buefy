@@ -279,6 +279,97 @@ describe('BCarouselList press handling', () => {
         },
     )
 
+    describe('as-indicator with the keyboard', () => {
+        const mountList = (props = {}, slots = {}) =>
+            mount(BCarouselList, { props: { data, asIndicator: true, ...props }, slots })
+
+        it.each(['Enter', ' '])('chooses a slide with "%s"', async (key) => {
+            const list = mountList()
+            const slide = list.findAll('.carousel-slide')[2]
+            expect(slide.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
+            expect(slide.attributes('aria-current')).toBeUndefined()
+            await slide.trigger('keydown', { key })
+            await slide.trigger('keydown', { key, repeat: true })
+            expect(list.emitted('switch')).toEqual([[2]])
+            expect(slide.attributes('aria-current')).toBe('true')
+        })
+
+        it('chooses with a bare click, but not with one of a control in the slot', async () => {
+            const list = mountList({}, { item: () => [h('b', 'Text'), h('button', 'More')] })
+            const slide = list.findAll('.carousel-slide')[2]
+            await slide.trigger('click')
+            await slide.find('b').trigger('click')
+            expect(list.emitted('switch')).toEqual([[2], [2]])
+            await slide.find('button').trigger('click')
+            // the mouse has chosen already
+            await slide.trigger('click', { detail: 1 })
+            expect(list.emitted('switch')).toHaveLength(2)
+
+            await list.setProps({ asIndicator: false })
+            await slide.trigger('click')
+            expect(list.emitted('switch')).toHaveLength(2)
+        })
+
+        it.each([
+            ['mousedown', { button: 0, clientX: 5 }, 'mouseup', { clientX: 5 }],
+            [
+                'touchstart',
+                { touches: [{ clientX: 5 }] },
+                'touchend',
+                { changedTouches: [{ clientX: 5 }] },
+            ],
+        ])('chooses once when a bare click follows %s', async (down, start, up, end) => {
+            const list = mountList()
+            const slide = list.findAll('.carousel-slide')[2]
+            await slide.trigger(down, start)
+            await slide.trigger(up, end)
+            await slide.trigger('click')
+            expect(list.emitted('switch')).toEqual([[2]])
+        })
+
+        it('names the slides', () => {
+            const names = (list: ReturnType<typeof mountList>) =>
+                list.findAll('.carousel-slide').map((slide) => slide.attributes('aria-label'))
+            const items = [{ image: '/a.png', alt: 'Harbor' }, { image: '/b.png' }]
+            expect(names(mountList({ data: items }))).toEqual(['Harbor', '2'])
+            const item = ({ list }: { list: { alt?: string } }) => h('p', list.alt)
+            expect(names(mountList({ data: items }, { item }))).toEqual([undefined, undefined])
+        })
+
+        it('leaves the keys to a control in the slot', async () => {
+            const list = mountList({}, { item: () => h('input') })
+            const event = new KeyboardEvent('keydown', {
+                key: ' ',
+                bubbles: true,
+                cancelable: true,
+            })
+            list.find('input').element.dispatchEvent(event)
+            expect(event.defaultPrevented).toBe(false)
+            expect(list.emitted('switch')).toBeUndefined()
+        })
+
+        it('shows a slide that gets the focus', async () => {
+            const list = mountList()
+            const slides = list.findAll('.carousel-slide')
+            await slides[3].trigger('focusin')
+            expect(list.vm.scrollIndex).toBe(0)
+            await slides[5].trigger('focusin')
+            expect(list.vm.scrollIndex).toBe(2)
+            await slides[1].trigger('focusin')
+            expect(list.vm.scrollIndex).toBe(1)
+            expect(list.emitted('switch')).toBeUndefined()
+        })
+
+        it('does nothing without as-indicator', async () => {
+            const list = mountList({ asIndicator: false })
+            const slide = list.find('.carousel-slide')
+            expect(slide.attributes('role')).toBeUndefined()
+            expect(slide.attributes('tabindex')).toBeUndefined()
+            await slide.trigger('keydown', { key: 'Enter' })
+            expect(list.emitted('switch')).toBeUndefined()
+        })
+    })
+
     it('ignores an as-indicator long press', async () => {
         const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
         try {
