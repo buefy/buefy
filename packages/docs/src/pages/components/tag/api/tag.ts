@@ -76,7 +76,7 @@ export default [
                 description: 'Accessibility label for the close button',
                 type: 'String',
                 values: '—',
-                default: '-',
+                default: '<code>Remove</code>',
             },
             {
                 name: '<code>icon</code>',

@@ -126,14 +126,14 @@ export default [
                 description: 'Accessibility label for the next navigation button',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Next step</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
                 description: 'Accessibility label for the previous navigation button',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Previous step</code>',
             },
         ],
         slots: [

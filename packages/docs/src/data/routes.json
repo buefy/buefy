@@ -79,6 +79,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/typography"]
     },
+    "documentation/languages": {
+        "title": "Languages",
+        "subtitle": "Translate the texts of Buefy and the names for screen readers with one option",
+        "path": "/documentation/languages",
+        "githubPath": "pages/installation/Languages.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/languages"],
+        "isNew": true
+    },
     "documentation/right-to-left": {
         "title": "Right-to-Left",
         "subtitle": "Use Buefy in Arabic, Hebrew, Persian and other languages that are written from right to left",

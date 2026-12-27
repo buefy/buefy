@@ -52,6 +52,14 @@ export default [
                 default: '<code>undefined</code>: default to browser locale.',
             },
             {
+                name: '<code>texts</code>',
+                description:
+                    'The texts of Buefy in another language, or only the ones to change. Props and the options for a single text win. See <a href="/documentation/languages">Languages</a>.',
+                type: '<code>BuefyTextOptions</code>',
+                values: '—',
+                default: '<code>englishTexts</code>',
+            },
+            {
                 name: '<code>defaultContainerElement</code>',
                 description: `Default container attribute for floating Notices (Toasts & Snackbars). Note that this also
                     changes the <code>position</code> of the Notices from <code>fixed</code> to <code>absolute</code>.
@@ -437,26 +445,26 @@ export default [
             {
                 name: '<code>defaultPaginationAriaLabel</code>',
                 description:
-                    'Default accessible name of <code>Pagination</code>, including the one in <code>Table</code>. Set it in the language of your app.',
+                    'Default accessible name of <code>Pagination</code>, including the one in <code>Table</code>.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Pagination</code>',
             },
             {
                 name: '<code>defaultPaginationAriaNextLabel</code>',
                 description:
-                    'Default <code>aria-next-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                    'Default <code>aria-next-label</code> attribute of <code>Pagination</code> and <code>Table</code>',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Next page</code>',
             },
             {
                 name: '<code>defaultPaginationAriaPreviousLabel</code>',
                 description:
-                    'Default <code>aria-previous-label</code> attribute of <code>Pagination</code> and <code>Table</code>. Without it, the button has no accessible name.',
+                    'Default <code>aria-previous-label</code> attribute of <code>Pagination</code> and <code>Table</code>',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Previous page</code>',
             },
             {
                 name: '<code>defaultThemeSwitcherLabel</code>',

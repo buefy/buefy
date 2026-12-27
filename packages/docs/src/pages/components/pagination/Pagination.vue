@@ -23,8 +23,10 @@
             <h2 id="accessibility">Accessibility</h2>
             <p>
                 The pagination, and the buttons that only show an icon, need a name for screen
-                readers. Buefy sets none by default, because the text depends on your language. Set
-                them once for the whole app, including paginated tables:
+                readers. They have an English one. If your app is in another language, set all texts
+                of Buefy with the
+                <router-link to="/documentation/languages"><code>texts</code> option</router-link>,
+                or only these, including the ones of paginated tables:
             </p>
             <CodeView :code="labelsCode" lang="javascript" expanded />
             <p>
@@ -61,8 +63,8 @@ import ExSlotCode from './examples/ExSlot.vue?raw'
 
 const labelsCode = `app.use(Buefy, {
     defaultPaginationAriaLabel: 'Pagination',
-    defaultPaginationAriaNextLabel: 'Next page',
-    defaultPaginationAriaPreviousLabel: 'Previous page',
+    defaultPaginationAriaNextLabel: 'Page suivante',
+    defaultPaginationAriaPreviousLabel: 'Page précédente',
 })`
 
 export default defineComponent({

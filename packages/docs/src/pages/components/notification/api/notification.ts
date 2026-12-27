@@ -103,7 +103,7 @@ export default [
                     'Label for the close button, to be read by accessibility screenreaders.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Close</code>',
             },
             {
                 name: '<code>message</code>',

@@ -321,14 +321,16 @@ export default [
                 description: 'Accessibility label for the next month button.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default:
+                    '<code>Next month</code>, or <code>Next year</code> if <code>type</code> is <code>month</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
                 description: 'Accessibility label for the previous month button.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default:
+                    '<code>Previous month</code>, or <code>Previous year</code> if <code>type</code> is <code>month</code>',
             },
             {
                 name: '<code>compat-fallthrough</code>',

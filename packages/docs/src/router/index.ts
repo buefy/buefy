@@ -77,6 +77,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/installation/Typography.vue'),
                     ),
                     route(
+                        'documentation/languages',
+                        () => import('@/pages/installation/Languages.vue'),
+                    ),
+                    route(
                         'documentation/right-to-left',
                         () => import('@/pages/installation/RightToLeft.vue'),
                     ),

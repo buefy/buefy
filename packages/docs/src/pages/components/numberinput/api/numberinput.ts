@@ -100,14 +100,14 @@ export default [
                 description: 'Accessibility label for the minus button.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Decrease</code>',
             },
             {
                 name: '<code>aria-plus-label</code>',
                 description: 'Accessibility label for the plus button.',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Increase</code>',
             },
             {
                 name: '<code>long-press</code>',
