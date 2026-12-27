@@ -9,10 +9,7 @@
         </div>
 
         <section>
-            <h2 id="props" class="title is-4">
-                <router-link to="#props"> # </router-link>
-                Props
-            </h2>
+            <SectionTitle id="props" class="title is-4">Props</SectionTitle>
             <div class="content">
                 <p>
                     These have no effect on the component that is named. A prop with the same name
@@ -47,10 +44,7 @@
         <hr />
 
         <section>
-            <h2 id="slots" class="title is-4">
-                <router-link to="#slots"> # </router-link>
-                Slots
-            </h2>
+            <SectionTitle id="slots" class="title is-4">Slots</SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -68,10 +62,7 @@
         <hr />
 
         <section>
-            <h2 id="javascript" class="title is-4">
-                <router-link to="#javascript"> # </router-link>
-                JavaScript
-            </h2>
+            <SectionTitle id="javascript" class="title is-4">JavaScript</SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -89,10 +80,7 @@
         <hr />
 
         <section>
-            <h2 id="sass-and-css" class="title is-4">
-                <router-link to="#sass-and-css"> # </router-link>
-                Sass and CSS variables
-            </h2>
+            <SectionTitle id="sass-and-css" class="title is-4">Sass and CSS variables</SectionTitle>
             <div class="content">
                 <p>Setting one of these has no effect.</p>
             </div>
@@ -121,6 +109,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 const NOTHING = 'Nothing'
 
@@ -214,6 +203,7 @@ const variables = [
 ]
 
 export default defineComponent({
+    components: { SectionTitle },
     data() {
         return { props, variables }
     },
