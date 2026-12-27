@@ -21,7 +21,9 @@
         </div>
 
         <div class="content">
-            <h3 class="title is-5">Options without all components</h3>
+            <SectionTitle id="without-all-components" class="title is-5"
+                >Options without all components</SectionTitle
+            >
             <p>
                 <code>BuefyOptions</code> sets the options of an app and registers no components.
                 Use it if you import single components from <code>buefy</code>. It also adds
@@ -39,7 +41,9 @@
                 <code>buefy/dist/components</code>, because each of them has its own copy of Buefy.
             </p>
 
-            <h3 class="title is-5">Which app uses the options</h3>
+            <SectionTitle id="which-app" class="title is-5"
+                >Which app uses the options</SectionTitle
+            >
             <p>
                 The options of <code>app.use(Buefy, options)</code> and
                 <code>app.use(BuefyOptions, options)</code> belong to that app. A second app on the
@@ -92,12 +96,10 @@ import { preformat } from '@/utils'
 
 import api from './api/constructor-options'
 import { usageBundle, usageCdn, usageComponents } from './usage/constructor-options'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 export default defineComponent({
-    components: {
-        ApiView,
-        CodeView,
-    },
+    components: { SectionTitle, ApiView, CodeView },
     data() {
         return {
             api,
