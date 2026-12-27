@@ -7,7 +7,20 @@
         @touchstart="onMouseDown"
         @touchend="onMouseUp"
         @touchmove="onDragMove">
-        <div class="b-clockpicker-face-outer-ring" ref="clock">
+        <div
+            :key="label"
+            class="b-clockpicker-face-slider"
+            role="slider"
+            :tabindex="disabled ? undefined : 0"
+            :aria-label="label"
+            :aria-valuemin="Math.min(displayedValue, ...selectableValues)"
+            :aria-valuemax="Math.max(displayedValue, ...selectableValues)"
+            :aria-valuenow="displayedValue"
+            :aria-valuetext="valueText?.(displayedValue)"
+            :aria-disabled="disabled || undefined"
+            @keydown="onKeydown"
+            @keyup.enter="onEnterUp" />
+        <div class="b-clockpicker-face-outer-ring" ref="clock" aria-hidden="true">
             <div class="b-clockpicker-face-hand" :style="handStyle" />
             <span
                 v-for="(num, index) of faceNumbers"
@@ -23,6 +36,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import type { PropType } from 'vue'
 
 // These should match the variables in clockpicker.scss
 const indicatorSize = 40
@@ -38,6 +52,11 @@ interface Point {
     y: number
 }
 
+/**
+ * The clock face, for the hour or for the minute. The mouse uses the numbers. The keyboard and
+ * screen readers use a slider that lies over them, because its content would have no meaning for
+ * them.
+ */
 export default defineComponent({
     name: 'BClockpickerFace',
     props: {
@@ -48,6 +67,10 @@ export default defineComponent({
         value: Number,
         faceNumbers: Array<FaceNumber>,
         disabledValues: Function,
+        disabled: Boolean,
+        /** Name of the slider. A new name makes a new slider, which screen readers announce. */
+        label: String,
+        valueText: Function as PropType<(value: number) => string>,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -60,6 +83,7 @@ export default defineComponent({
             isDragging: false,
             inputValue: this.value,
             prevAngle: 720,
+            isEnterDown: false,
         }
     },
     computed: {
@@ -137,6 +161,13 @@ export default defineComponent({
          */
         displayedValue() {
             return this.inputValue == null ? this.min! : this.inputValue
+        },
+        /** In the order of time. The 12 of a 12 hour clock comes first. */
+        selectableValues() {
+            return (this.faceNumbers ?? [])
+                .map(({ value }) => value)
+                .filter((value) => !this.isDisabled(value))
+                .sort((a, b) => a - b)
         },
     },
     watch: {
@@ -248,6 +279,70 @@ export default defineComponent({
                 value = insideClick ? this.max! : this.min!
             }
             this.update(value)
+        },
+        /**
+         * The nearest selectable value that is at least `distance` away, or else the last one in
+         * that direction. The hand can also be between two numbers, or at one that is disabled.
+         */
+        getValueAt(distance: number) {
+            const current = this.displayedValue
+            const goal = current + distance
+            if (distance > 0) {
+                const later = this.selectableValues.filter((value) => value > current)
+                return later.find((value) => value >= goal) ?? later[later.length - 1]
+            }
+            const earlier = this.selectableValues.filter((value) => value < current).reverse()
+            return earlier.find((value) => value <= goal) ?? earlier[earlier.length - 1]
+        },
+        /** Right is later in every language, because a clock always runs clockwise. */
+        getValueForKey(key: string) {
+            const quarter = this.countPerRing / 4
+            switch (key) {
+                case 'ArrowRight':
+                case 'ArrowUp':
+                    return this.getValueAt(1)
+                case 'ArrowLeft':
+                case 'ArrowDown':
+                    return this.getValueAt(-1)
+                case 'PageUp':
+                    return this.getValueAt(quarter)
+                case 'PageDown':
+                    return this.getValueAt(-quarter)
+                case 'Home':
+                    return this.selectableValues[0]
+                case 'End':
+                    return this.selectableValues[this.selectableValues.length - 1]
+                default:
+                    return null
+            }
+        },
+        onKeydown(event: KeyboardEvent) {
+            // such as Alt and an arrow, which goes back in the browser
+            if (this.disabled || event.altKey || event.ctrlKey || event.metaKey) return
+            if (event.key === 'Enter') {
+                event.preventDefault()
+                if (!event.repeat) this.isEnterDown = true
+                return
+            }
+            const value = this.getValueForKey(event.key)
+            if (value === null) return
+            event.preventDefault()
+            // undefined at the first and the last value
+            if (value !== undefined) this.update(value)
+        },
+        /**
+         * Confirms the value, like a release of the mouse. Not at the `keydown`: the focus moves,
+         * and the `keyup` of the same press would confirm the minute too, or open the menu again.
+         */
+        onEnterUp() {
+            if (!this.isEnterDown) return
+            this.isEnterDown = false
+            if (this.isDisabled(this.displayedValue)) return
+            // the hand already points at a value before the user chooses one
+            this.update(this.displayedValue)
+            // The mouse chooses with the press and confirms with the release. In one tick, `value`
+            // would go from empty to the hour and then to the empty minute, without a change.
+            this.$nextTick(() => this.$emit('change', this.inputValue))
         },
         update(value: number) {
             if (this.inputValue !== value && !this.isDisabled(value)) {

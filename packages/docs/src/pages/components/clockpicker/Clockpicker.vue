@@ -31,6 +31,31 @@
         </Example>
 
         <div class="content">
+            <h2 class="title is-4">Keyboard</h2>
+            <p>
+                <kbd>Enter</kbd> in the input opens the clock and moves the focus into it. The clock
+                is a slider for the hour, and then one for the minute. With <code>editable</code>,
+                an <kbd>Enter</kbd> that applies a typed time leaves the focus in the input.
+            </p>
+            <ul>
+                <li>
+                    The arrow keys choose the next or the previous time that can be selected.
+                    <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move by a quarter of the clock,
+                    <kbd>Home</kbd> and <kbd>End</kbd> to the first and the last time.
+                </li>
+                <li>
+                    <kbd>Enter</kbd> confirms the hour and continues with the minutes. There, it
+                    closes the clock.
+                </li>
+                <li>
+                    <kbd>Tab</kbd> reaches the switches for the hour and the minutes, and AM and PM.
+                </li>
+                <li><kbd>Escape</kbd> closes the clock and returns the focus to the input.</li>
+            </ul>
+            <p>
+                Screen readers use <code>hours-label</code> and <code>minutes-label</code> as the
+                names of the sliders, so set them in the language of your app.
+            </p>
             <p>
                 If your app renders on a server, see
                 <router-link to="/documentation/datepicker#server-side-rendering"

@@ -98,4 +98,121 @@ describe('BClockpickerFace', () => {
         expect(e.preventDefault).toHaveBeenCalled()
         expect(wrapper.vm.update).toHaveBeenCalled()
     })
+
+    describe('with the keyboard', () => {
+        const hours = (from: number, to: number) =>
+            Array.from({ length: to - from + 1 }, (_, i) => ({
+                value: from + i,
+                label: `${from + i}`,
+            }))
+        const mountFace = (props: Record<string, unknown> = {}) => {
+            const face = shallowMount(BClockpickerFace, {
+                props: {
+                    pickerSize,
+                    min: 0,
+                    max: 11,
+                    value: 5,
+                    faceNumbers: hours(0, 11),
+                    ...props,
+                },
+            })
+            const slider = face.find('[role="slider"]')
+            const press = async (key: string, options = {}) => {
+                await slider.trigger('keydown', { key, ...options })
+                await slider.trigger('keyup', { key, ...options })
+            }
+            return { face, slider, press }
+        }
+        const minutes = Array.from({ length: 12 }, (_, i) => ({ value: i * 5, label: `${i * 5}` }))
+        // 3 to 9 without 6
+        const disabledValues = (value: number) => value < 3 || value > 9 || value === 6
+
+        it.each([
+            ['ArrowRight', {}, 6],
+            ['ArrowUp', {}, 6],
+            ['ArrowLeft', {}, 4],
+            ['ArrowDown', {}, 4],
+            ['PageUp', {}, 8],
+            ['PageDown', {}, 2],
+            ['Home', {}, 0],
+            ['End', {}, 11],
+            // skips what can't be selected
+            ['ArrowRight', { disabledValues }, 7],
+            ['PageUp', { disabledValues, value: 8 }, 9],
+            ['PageDown', { disabledValues, value: 4 }, 3],
+            ['Home', { disabledValues }, 3],
+            ['End', { disabledValues }, 9],
+            ['ArrowUp', { disabledValues, value: undefined }, 3],
+            // the 12 of the afternoon is the first hour
+            ['Home', { faceNumbers: [...hours(13, 23), ...hours(12, 12)], min: 12, value: 15 }, 12],
+            // 24 hours in two rings
+            ['PageUp', { faceNumbers: hours(0, 23), max: 23, double: true, value: 11 }, 14],
+            // minutes
+            ['ArrowRight', { faceNumbers: minutes, max: 59, value: 33 }, 35],
+            ['ArrowLeft', { faceNumbers: minutes, max: 59, value: 33 }, 30],
+            ['PageUp', { faceNumbers: minutes, max: 59, value: 30 }, 45],
+        ])('moves with %s and %o to %i', async (key, props, expected) => {
+            const { face, press } = mountFace(props)
+            await press(key)
+            expect(face.emitted('input')).toEqual([[expected]])
+            expect(face.emitted('change')).toBeUndefined()
+        })
+
+        it.each([
+            ['ArrowRight', { value: 11 }],
+            ['ArrowLeft', { value: 0 }],
+            // a value that became disabled doesn't move the wrong way
+            ['ArrowRight', { disabledValues, value: 10 }],
+            ['ArrowRight', { disabledValues: () => true }],
+            ['ArrowRight', { disabled: true }],
+            ['Enter', { disabled: true }],
+            ['a', {}],
+        ])('does nothing with %s and %o', async (key, props) => {
+            const { face, press } = mountFace(props)
+            await press(key)
+            expect(face.emitted()).not.toHaveProperty('input')
+            expect(face.emitted()).not.toHaveProperty('change')
+        })
+
+        it('leaves shortcuts to the browser', async () => {
+            const { face, press } = mountFace()
+            await press('ArrowLeft', { altKey: true })
+            expect(face.emitted('input')).toBeUndefined()
+        })
+
+        it('confirms with Enter, also the value that the hand shows at first', async () => {
+            const { face, press } = mountFace({ value: undefined })
+            await press('Enter')
+            expect(face.emitted('input')).toEqual([[0]])
+            expect(face.emitted('change')).toEqual([[0]])
+        })
+
+        it('does not confirm a disabled value, or a key that went down elsewhere', async () => {
+            const { face, press } = mountFace({ value: undefined, disabledValues })
+            await press('Enter')
+            const other = mountFace()
+            await other.slider.trigger('keyup', { key: 'Enter' })
+            expect(face.emitted('change')).toBeUndefined()
+            expect(other.face.emitted('change')).toBeUndefined()
+        })
+
+        it('describes the value', async () => {
+            const { face, slider } = mountFace({
+                disabledValues,
+                label: 'Hours',
+                valueText: (value: number) => `${value} AM`,
+            })
+            expect(slider.attributes()).toMatchObject({
+                'aria-label': 'Hours',
+                'aria-valuemin': '3',
+                'aria-valuemax': '9',
+                'aria-valuenow': '5',
+                'aria-valuetext': '5 AM',
+                tabindex: '0',
+            })
+            await face.setProps({ disabled: true })
+            expect(slider.attributes('tabindex')).toBeUndefined()
+            expect(slider.attributes('aria-disabled')).toBe('true')
+        })
+    })
 })

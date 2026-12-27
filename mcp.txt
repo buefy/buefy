@@ -436,8 +436,8 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | mobile-modal | Boolean | `true`, `false` | `true` | Clockpicker is shown into a modal on mobile |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-left`, `is-auto-right`, `is-auto-left` | `Bottom Right` | Optional, position of the timepicker relative to the input |
 | open-on-focus | Boolean | — | `false` | Open clockpicker on input focus |
-| hours-label | String | — | `Hours` | Label to show on hour button |
-| minutes-label | String | — | `Min` | Label to show on minutes button |
+| hours-label | String | — | `Hours` | Label of the hour button, and name of the hour slider for screen readers |
+| minutes-label | String | — | `Min` | Label of the minutes button, and name of the minute slider for screen readers |
 | append-to-body | Boolean | — | `false` | Append clockpicker calendar to body (prevents event bubbling) |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |

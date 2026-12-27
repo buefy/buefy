@@ -215,14 +215,14 @@ export default [
             },
             {
                 name: '<code>hours-label</code>',
-                description: `Label to show on hour button`,
+                description: `Label of the hour button, and name of the hour slider for screen readers`,
                 type: 'String',
                 values: '—',
                 default: `<code>Hours</code>`,
             },
             {
                 name: '<code>minutes-label</code>',
-                description: `Label to show on minutes button`,
+                description: `Label of the minutes button, and name of the minute slider for screen readers`,
                 type: 'String',
                 values: '—',
                 default: `<code>Min</code>`,

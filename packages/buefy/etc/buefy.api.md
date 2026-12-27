@@ -1394,6 +1394,7 @@ default: () => string;
 }, unknown, {
 isSelectingHour: boolean;
 isDragging: boolean;
+isTextApplied: boolean;
 _isClockpicker: boolean;
 }, {
 hoursDisplay(): string | number;
@@ -1402,9 +1403,24 @@ minFaceValue(): 0 | 12;
 maxFaceValue(): 11 | 59 | 23;
 faceSize(): number;
 faceDisabledValues(): (hour: number) => boolean;
+isAmSelected(): boolean;
+isPmSelected(): boolean;
+buttonAttrs(): {
+role: string;
+tabindex: number | undefined;
+'aria-disabled': true | undefined;
+};
+trapsFocus(): boolean;
 }, {
 onClockInput(value: number): void;
 onClockChange(): void;
+getSwitchLabel(label: string, display: string | number): string;
+getFaceValueText(value: number): string;
+hasFaceFocus(): boolean;
+focusFace(): void;
+onTextChange(value: string): void;
+openWithKeyboard(): void;
+onTriggerPress(event: MouseEvent | KeyboardEvent): void;
 toggle(active: boolean): void;
 onMeridienClick(value: string): void;
 onInputClick(event: MouseEvent): void;

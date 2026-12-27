@@ -2,7 +2,9 @@
     <div
         class="b-clockpicker control"
         :class="[size, type, { 'is-expanded': expanded }]"
-        v-bind="rootAttrs">
+        v-bind="rootAttrs"
+        @click="onTriggerPress"
+        @keydown.enter.space="onTriggerPress">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -12,6 +14,8 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
+            :trap-focus="trapsFocus"
+            :trigger-tabindex="$slots.trigger ? 0 : -1"
             @active-change="onActiveChange">
             <template #trigger v-if="!inline">
                 <slot name="trigger">
@@ -33,8 +37,9 @@
                         :use-html5-validation="useHtml5Validation"
                         :validation-message="validationMessage"
                         @click="onInputClick"
-                        @keyup.enter="toggle(true)"
-                        @change="onChange($event.target.value)"
+                        @keydown.enter="isTextApplied = $event.repeat && isTextApplied"
+                        @keyup.enter="openWithKeyboard"
+                        @change="onTextChange($event.target.value)"
                         @focus="handleOnFocus"
                         @blur="checkHtml5Validity()" />
                 </slot>
@@ -46,14 +51,22 @@
                             <span
                                 class="b-clockpicker-btn"
                                 :class="{ active: isSelectingHour }"
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isSelectingHour"
+                                :aria-label="getSwitchLabel(hoursLabel, hoursDisplay)"
                                 @click="isSelectingHour = true"
+                                @keydown.enter.space.prevent="isSelectingHour = true"
                                 >{{ hoursDisplay }}</span
                             >
                             <span>{{ hourLiteral }}</span>
                             <span
                                 class="b-clockpicker-btn"
                                 :class="{ active: !isSelectingHour }"
+                                v-bind="buttonAttrs"
+                                :aria-pressed="!isSelectingHour"
+                                :aria-label="getSwitchLabel(minutesLabel, minutesDisplay)"
                                 @click="isSelectingHour = false"
+                                @keydown.enter.space.prevent="isSelectingHour = false"
                                 >{{ minutesDisplay }}</span
                             >
                         </div>
@@ -61,19 +74,23 @@
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active:
-                                        meridienSelected === amString || meridienSelected === AM,
+                                    active: isAmSelected,
                                 }"
-                                @click="onMeridienClick(amString)">
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isAmSelected"
+                                @click="onMeridienClick(amString)"
+                                @keydown.enter.space.prevent="onMeridienClick(amString)">
                                 {{ amString }}
                             </div>
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active:
-                                        meridienSelected === pmString || meridienSelected === PM,
+                                    active: isPmSelected,
                                 }"
-                                @click="onMeridienClick(pmString)">
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isPmSelected"
+                                @click="onMeridienClick(pmString)"
+                                @keydown.enter.space.prevent="onMeridienClick(pmString)">
                                 {{ pmString }}
                             </div>
                         </div>
@@ -87,13 +104,19 @@
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{ active: isSelectingHour }"
-                                @click="isSelectingHour = true">
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isSelectingHour"
+                                @click="isSelectingHour = true"
+                                @keydown.enter.space.prevent="isSelectingHour = true">
                                 {{ hoursLabel }}
                             </div>
                             <span
                                 class="b-clockpicker-btn"
                                 :class="{ active: !isSelectingHour }"
+                                v-bind="buttonAttrs"
+                                :aria-pressed="!isSelectingHour"
                                 @click="isSelectingHour = false"
+                                @keydown.enter.space.prevent="isSelectingHour = false"
                                 >{{ minutesLabel }}</span
                             >
                         </div>
@@ -101,19 +124,23 @@
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active:
-                                        meridienSelected === amString || meridienSelected === AM,
+                                    active: isAmSelected,
                                 }"
-                                @click="onMeridienClick(amString)">
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isAmSelected"
+                                @click="onMeridienClick(amString)"
+                                @keydown.enter.space.prevent="onMeridienClick(amString)">
                                 {{ amString }}
                             </div>
                             <div
                                 class="b-clockpicker-btn"
                                 :class="{
-                                    active:
-                                        meridienSelected === pmString || meridienSelected === PM,
+                                    active: isPmSelected,
                                 }"
-                                @click="onMeridienClick(pmString)">
+                                v-bind="buttonAttrs"
+                                :aria-pressed="isPmSelected"
+                                @click="onMeridienClick(pmString)"
+                                @keydown.enter.space.prevent="onMeridienClick(pmString)">
                                 {{ pmString }}
                             </div>
                         </div>
@@ -130,6 +157,9 @@
                                     ? (hoursSelected ?? undefined)
                                     : (minutesSelected ?? undefined)
                             "
+                            :disabled="disabled"
+                            :label="isSelectingHour ? hoursLabel : minutesLabel"
+                            :value-text="getFaceValueText"
                             @input="onClockInput"
                             @change="onClockChange" />
                     </div>
@@ -171,9 +201,11 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 
 import TimepickerMixin from '../../utils/TimepickerMixin'
-import { currentConfig } from '../../utils/appConfig'
+import { currentConfig, getConfig } from '../../utils/appConfig'
+import { returnFocus } from '../../utils/returnFocus'
 
 import BDropdown from '../dropdown/Dropdown.vue'
 import BInput from '../input/Input.vue'
@@ -221,6 +253,7 @@ export default defineComponent({
         return {
             isSelectingHour: true,
             isDragging: false,
+            isTextApplied: false,
             _isClockpicker: true,
         }
     },
@@ -259,6 +292,30 @@ export default defineComponent({
         faceDisabledValues() {
             return this.isSelectingHour ? this.isHourDisabled : this.isMinuteDisabled
         },
+        isAmSelected() {
+            return this.meridienSelected === this.amString || this.meridienSelected === this.AM
+        },
+        isPmSelected() {
+            return this.meridienSelected === this.pmString || this.meridienSelected === this.PM
+        },
+        /** Of the hour and minute switches, and of AM and PM. */
+        buttonAttrs() {
+            return {
+                role: 'button',
+                tabindex: this.disabled ? undefined : 0,
+                'aria-disabled': this.disabled || undefined,
+            }
+        },
+        /** An inline clock is a part of the page, so Tab has to be able to leave it. */
+        trapsFocus() {
+            return !this.inline && getConfig(this.$.appContext).defaultTrapFocus
+        },
+    },
+    watch: {
+        isSelectingHour() {
+            // the hour and the minute are separate sliders, and the one with the focus goes away
+            if (this.hasFaceFocus()) this.$nextTick(this.focusFace)
+        },
     },
     methods: {
         onClockInput(value: number) {
@@ -275,8 +332,58 @@ export default defineComponent({
                 this.isSelectingHour = !this.isSelectingHour
             } else {
                 // Minutes selected, let's close the clockpicker
+                if (this.hasFaceFocus()) returnFocus(this.$refs.dropdown as BDropdownInstance)
                 this.toggle(false)
             }
+        },
+        /** The visible text is a part of the name, so that voice control finds the switch. */
+        getSwitchLabel(label: string, display: string | number) {
+            return display === '--' ? label : `${label} ${display}`
+        },
+        getFaceValueText(value: number) {
+            if (!this.isSelectingHour || this.isHourFormat24) return this.pad(value)
+            return `${value % 12 || 12} ${value >= 12 ? this.pmString : this.amString}`
+        },
+        hasFaceFocus(): boolean {
+            const face = (this.$refs.clockpickerFace as ComponentPublicInstance | undefined)?.$el
+            if (!face) return false
+            // in a custom element, the document only knows that the focus is somewhere in there
+            return face.contains((face.getRootNode() as Document | ShadowRoot).activeElement)
+        },
+        focusFace() {
+            const face = (this.$refs.clockpickerFace as ComponentPublicInstance | undefined)?.$el
+            face?.querySelector('[role="slider"]')?.focus()
+        },
+        onTextChange(value: string) {
+            this.isTextApplied = true
+            this.onChange(value)
+        },
+        /**
+         * Only Enter moves the focus into the clock. A click and `open-on-focus` leave it in the
+         * input, where the user may want to type. So does an Enter that applies what was typed, or
+         * rejects it: the `change` event comes between its `keydown` and `keyup`.
+         */
+        openWithKeyboard() {
+            this.toggle(true)
+            if (!this.isTextApplied) this.$nextTick(this.focusFace)
+        },
+        /**
+         * Moves the focus into the clock when the keyboard opens it with a trigger of the app. Tab
+         * doesn't lead there from the trigger if the menu is in the body.
+         */
+        onTriggerPress(event: MouseEvent | KeyboardEvent) {
+            const dropdown = this.$refs.dropdown as BDropdownInstance | undefined
+            if (!this.$slots.trigger || !dropdown || dropdown.isActive) return
+            // a button turns the key into a click without detail, the trigger itself does not
+            const isKeyboard =
+                event.type === 'click'
+                    ? event.detail === 0
+                    : event.target === dropdown.$refs.trigger
+            if (!isKeyboard) return
+            // the dropdown opens after a timeout too, which it started before this one
+            setTimeout(() => {
+                if (dropdown.isActive) this.focusFace()
+            })
         },
         /*
          * Toggle clockpicker

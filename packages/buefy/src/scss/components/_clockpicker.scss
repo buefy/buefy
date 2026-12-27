@@ -91,8 +91,13 @@ $padding-inner: 5px;
         cursor: pointer;
         opacity: 0.6;
         &:hover,
+        &:focus-visible,
         &.active {
             opacity: 1;
+        }
+        &:focus-visible {
+            outline: cv.getVar("focus-width") cv.getVar("focus-style") currentColor;
+            outline-offset: cv.getVar("focus-offset");
         }
     }
 
@@ -184,6 +189,21 @@ $padding-inner: 5px;
                 width: cv.getVar("hand-endpoint-size");
                 height: cv.getVar("hand-endpoint-size");
                 z-index: 10;
+            }
+
+            // Only for the keyboard: the mouse goes through to the numbers
+            &-slider {
+                border-radius: 50%;
+                inset: 0;
+                outline: none;
+                pointer-events: none;
+                position: absolute;
+                z-index: 11;
+                &:focus-visible {
+                    outline: cv.getVar("focus-width") cv.getVar("focus-style")
+                        hsl(cv.getVar("focus-h"), cv.getVar("focus-s"), cv.getVar("focus-l"));
+                    outline-offset: cv.getVar("focus-offset");
+                }
             }
 
             &-outer-ring {

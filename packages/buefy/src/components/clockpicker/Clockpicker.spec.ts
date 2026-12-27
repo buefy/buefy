@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BClockpicker from '@components/clockpicker/Clockpicker.vue'
 
@@ -104,6 +104,64 @@ describe('BClockpicker', () => {
         wrapper.vm.onMeridienClick(wrapper.vm.AM)
         expect(wrapper.vm.meridienSelected).toBe(wrapper.vm.AM)
         expect(wrapper.vm.onMeridienChange).toHaveBeenCalledWith(wrapper.vm.AM)
+    })
+
+    describe('with the keyboard', () => {
+        const mountInline = (props = {}) =>
+            mount(BClockpicker, {
+                props: {
+                    inline: true,
+                    locale: 'en-US',
+                    modelValue: new Date(2026, 0, 15, 15, 5),
+                    ...props,
+                },
+            })
+        const attributes = (wrapper: ReturnType<typeof mountInline>, name: string) =>
+            wrapper.findAll('.b-clockpicker-btn').map((button) => button.attributes(name))
+
+        it('names the controls and tells their state', async () => {
+            const wrapper = mountInline()
+            expect(attributes(wrapper, 'role')).toEqual(Array(4).fill('button'))
+            expect(attributes(wrapper, 'tabindex')).toEqual(Array(4).fill('0'))
+            expect(attributes(wrapper, 'aria-label').slice(0, 2)).toEqual(['Hours 3', 'Min 05'])
+            expect(attributes(wrapper, 'aria-pressed')).toEqual(['true', 'false', 'false', 'true'])
+            const slider = () => wrapper.find('[role="slider"]').attributes()
+            expect(slider()).toMatchObject({ 'aria-label': 'Hours', 'aria-valuetext': '3 PM' })
+
+            await wrapper.findAll('.b-clockpicker-btn')[1].trigger('keydown', { key: 'Enter' })
+            expect(attributes(wrapper, 'aria-pressed')).toEqual(['false', 'true', 'false', 'true'])
+            expect(slider()).toMatchObject({ 'aria-label': 'Min', 'aria-valuetext': '05' })
+        })
+
+        it('shows 24 hours in the format of the clock', () => {
+            const wrapper = mountInline({ hourFormat: '24' })
+            expect(wrapper.find('[role="slider"]').attributes('aria-valuetext')).toBe('15')
+        })
+
+        it('changes AM and PM with Space', async () => {
+            const wrapper = mountInline()
+            await wrapper.findAll('.b-clockpicker-btn')[2].trigger('keydown', { key: ' ' })
+            const [[date]] = wrapper.emitted('update:modelValue') as [Date][]
+            expect(date.getHours()).toBe(3)
+        })
+
+        it('stays at the hour until Enter', async () => {
+            const wrapper = mountInline()
+            const slider = wrapper.find('[role="slider"]')
+            await slider.trigger('keydown', { key: 'ArrowUp' })
+            const [[date]] = wrapper.emitted('update:modelValue') as [Date][]
+            expect(date.getHours()).toBe(16)
+            expect(wrapper.vm.isSelectingHour).toBe(true)
+            await slider.trigger('keydown', { key: 'Enter' })
+            await slider.trigger('keyup', { key: 'Enter' })
+            expect(wrapper.vm.isSelectingHour).toBe(false)
+        })
+
+        it('has no stops when it is disabled', () => {
+            const wrapper = mountInline({ disabled: true })
+            expect(wrapper.find('[tabindex]').exists()).toBe(false)
+            expect(attributes(wrapper, 'aria-disabled')).toEqual(Array(4).fill('true'))
+        })
     })
 
     describe('with fallthrough behavior', () => {
