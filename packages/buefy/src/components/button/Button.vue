@@ -2,9 +2,11 @@
     <component
         :is="computedTag"
         class="button"
-        v-bind="$attrs"
+        v-bind="loading ? withoutClicks($attrs) : $attrs"
         :type="isNativeControl ? nativeType : undefined"
         :disabled="isNativeControl ? $attrs.disabled : undefined"
+        :aria-busy="loading || $attrs['aria-busy']"
+        :aria-disabled="loading || $attrs['aria-disabled']"
         :class="[
             size,
             type,
@@ -109,6 +111,26 @@ export default defineComponent({
                 return 'is-medium'
             }
             return this.size
+        },
+    },
+    methods: {
+        /**
+         * The attributes for a button that is loading. Bulma's `is-loading` only
+         * stops the mouse, so Enter or Space would send a form a second time. The
+         * `disabled` attribute would do it too, but it takes the focus away.
+         *
+         * As with the mouse, elements around the button still get the click, so a
+         * dropdown opens when its trigger is loading. Listeners with `.once` stay,
+         * because Vue would let them run again after they were taken away.
+         */
+        withoutClicks(attrs: Record<string, unknown>) {
+            const isClick = /^onClick(Capture|Passive)*$/
+            const rest = Object.entries(attrs).filter(([name]) => !isClick.test(name))
+            return {
+                ...Object.fromEntries(rest),
+                // before the listeners of a custom tag, so that a router link stays
+                onClickCapture: (event: Event) => event.preventDefault(),
+            }
         },
     },
 })

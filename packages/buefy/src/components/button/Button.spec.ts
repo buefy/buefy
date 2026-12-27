@@ -1,6 +1,6 @@
 import { shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import BButton from '@components/button/Button.vue'
 import config, { setOptions } from '@utils/config'
 
@@ -156,5 +156,115 @@ describe('BButton', () => {
             nativeType: 'submit',
         })
         expect((wrapper.element as HTMLButtonElement).type).toBe('submit')
+    })
+
+    describe('while loading', () => {
+        it('ignores clicks until it is done', async () => {
+            const click = vi.fn()
+            wrapper = mount(BButton, { props: { loading: true, onClick: click } })
+            await wrapper.trigger('click')
+            expect(click).not.toHaveBeenCalled()
+
+            await wrapper.setProps({ loading: false })
+            await wrapper.trigger('click')
+            expect(click).toHaveBeenCalledTimes(1)
+        })
+
+        it('does not follow the link of a custom tag', () => {
+            wrapper = mount(BButton, {
+                props: { loading: true, tag: 'a' },
+                attrs: { href: '#somewhere' },
+            })
+            const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+            wrapper.element.dispatchEvent(event)
+            expect(event.defaultPrevented).toBe(true)
+        })
+
+        it('runs a click right after it was created, also with a stopped clock', async () => {
+            vi.useFakeTimers()
+            onTestFinished(() => void vi.useRealTimers())
+            const click = vi.fn()
+            wrapper = mount(BButton, { props: { onClick: click } })
+            await wrapper.trigger('click')
+            expect(click).toHaveBeenCalledTimes(1)
+        })
+
+        it('ignores listeners for the capture phase too', async () => {
+            const click = vi.fn()
+            wrapper = mount(BButton, {
+                attrs: { onClickCapture: click },
+                props: { loading: true },
+            })
+            await wrapper.trigger('click')
+            expect(click).not.toHaveBeenCalled()
+
+            await wrapper.setProps({ loading: false })
+            await wrapper.trigger('click')
+            expect(click).toHaveBeenCalledTimes(1)
+        })
+
+        it('runs a listener with .once only once, also after it was loading', async () => {
+            const click = vi.fn()
+            wrapper = mount(BButton, { attrs: { onClickOnce: click } })
+            await wrapper.trigger('click')
+            await wrapper.setProps({ loading: true })
+            await wrapper.setProps({ loading: false })
+            await wrapper.trigger('click')
+            expect(click).toHaveBeenCalledTimes(1)
+        })
+
+        it('keeps the other events of a custom tag', async () => {
+            const clickIcon = vi.fn()
+            const Tag = { emits: ['click-icon'], template: '<i @focus="$emit(\'click-icon\')" />' }
+            wrapper = mount(BButton, {
+                props: { loading: true, tag: Tag },
+                attrs: { onClickIcon: clickIcon },
+            })
+            await wrapper.trigger('focus')
+            expect(clickIcon).toHaveBeenCalledTimes(1)
+        })
+
+        it('still lets the elements around it have the click, as with the mouse', async () => {
+            const around = vi.fn()
+            const parent = mount({
+                components: { BButton },
+                template: '<div @click="around"><b-button loading>Menu</b-button></div>',
+                methods: { around },
+            })
+            await parent.find('button').trigger('click')
+            expect(around).toHaveBeenCalledTimes(1)
+        })
+
+        it('cancels the click before a custom tag component handles it', async () => {
+            const navigate = vi.fn()
+            const Link = {
+                methods: {
+                    go: (event: Event) => {
+                        if (!event.defaultPrevented) navigate()
+                    },
+                },
+                template: '<a href="#somewhere" @click="go"><slot /></a>',
+            }
+            wrapper = mount(BButton, { props: { loading: true, tag: Link } })
+            await wrapper.trigger('click')
+            expect(navigate).not.toHaveBeenCalled()
+        })
+
+        it('says that it is busy and stays focusable', async () => {
+            wrapper = mount(BButton, { props: { loading: true } })
+            expect(wrapper.attributes('aria-busy')).toBe('true')
+            expect(wrapper.attributes('aria-disabled')).toBe('true')
+            expect(wrapper.attributes('disabled')).toBeUndefined()
+
+            await wrapper.setProps({ loading: false })
+            expect(wrapper.attributes('aria-busy')).toBeUndefined()
+            expect(wrapper.attributes('aria-disabled')).toBeUndefined()
+        })
+
+        it("keeps the app's own ARIA attributes when it is not loading", () => {
+            wrapper = mount(BButton, { attrs: { 'aria-disabled': 'true', 'aria-busy': 'true' } })
+            expect(wrapper.attributes('aria-disabled')).toBe('true')
+            expect(wrapper.attributes('aria-busy')).toBe('true')
+        })
     })
 })

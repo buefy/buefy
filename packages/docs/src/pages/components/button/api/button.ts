@@ -27,7 +27,8 @@ export default [
             },
             {
                 name: '<code>loading</code>',
-                description: 'Add the loading state to the button',
+                description:
+                    'Show a spinner in place of the text. The button keeps the focus, ignores clicks and keys, and screen readers are told that it is busy',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

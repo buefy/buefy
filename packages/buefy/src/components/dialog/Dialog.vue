@@ -54,7 +54,7 @@
                                         v-bind="safeInputAttrs"
                                         @compositionstart="isCompositing = true"
                                         @compositionend="isCompositing = false"
-                                        @keydown.enter="confirm" />
+                                        @keydown.enter="isLoading || confirm()" />
                                 </div>
                                 <p class="help is-danger">
                                     {{ validationMessage }}

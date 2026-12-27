@@ -178,7 +178,7 @@ The classic button, in different colors, sizes, and states
 | type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of button, optional |
 | label | String | — | — | Button label, optional when default slot |
-| loading | Boolean | — | `false` | Add the loading state to the button |
+| loading | Boolean | — | `false` | Show a spinner in place of the text. The button keeps the focus, ignores clicks and keys, and screen readers are told that it is busy |
 | rounded | Boolean | — | `false` | Rounded style |
 | outlined | Boolean | — | `false` | Outlined style |
 | focused | Boolean | — | `false` | Focused style |

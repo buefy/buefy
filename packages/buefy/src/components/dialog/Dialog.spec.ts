@@ -81,6 +81,33 @@ describe('BDialog', () => {
         expect(wrapper.emitted<string[]>().confirm[0][0]).toEqual('')
     })
 
+    it('ignores Enter in the prompt while it is loading', async () => {
+        const confirmCallback = vi.fn((_value, { startLoading }) => startLoading())
+        wrapper = mount(BDialog, {
+            attachTo: document.body,
+            props: {
+                hasInput: true,
+                inputAttrs: { value: 'Ada' },
+                closeOnConfirm: false,
+                confirmCallback,
+            },
+        })
+        await nextTick()
+        const input = wrapper.find('input')
+        await input.trigger('keydown', { key: 'Enter' })
+        await input.trigger('keydown', { key: 'Enter' })
+        expect(confirmCallback).toHaveBeenCalledTimes(1)
+
+        // an app can still confirm it
+        wrapper.vm.confirm()
+        expect(confirmCallback).toHaveBeenCalledTimes(2)
+
+        wrapper.vm.cancelLoading()
+        await input.trigger('keydown', { key: 'Enter' })
+        expect(confirmCallback).toHaveBeenCalledTimes(3)
+        wrapper.unmount()
+    })
+
     it('async confirm and keep Loading state', async () => {
         await wrapper.setProps({
             confirmCallback: vi.fn((confirmValue, { startLoading }) => {

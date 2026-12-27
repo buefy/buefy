@@ -768,7 +768,11 @@ validator: (value: unknown) => boolean;
 computedTag(): string | Record<string, any>;
 isNativeControl(): boolean;
 iconSize(): string;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+withoutClicks(attrs: Record<string, unknown>): {
+onClickCapture: (event: Event) => void;
+};
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: (StringConstructor | ObjectConstructor)[];
 size: StringConstructor;
 label: StringConstructor;
