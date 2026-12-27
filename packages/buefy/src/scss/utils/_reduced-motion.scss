@@ -1,15 +1,23 @@
 @use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
 
-// For users who ask their system for less motion. Most components take their durations from these
-// variables, so overlays, menus, notices and slides change at once. The others have the same media
-// query next to their own duration.
+// For users who ask their system for less motion. Most components, and those of Bulma, take their
+// durations from these variables, so overlays, menus, notices, slides and colors change at once.
+// The others have the same media query next to their own duration. Spinners keep turning, because
+// they have a fixed duration.
 //
 // Never `none` or 0: then the browser fires no `transitionend` and `animationend`, which Tooltip,
 // CarouselList and apps wait for.
+//
+// Bulma sets the variables again in each part of a page that has the light theme.
 @media (prefers-reduced-motion: reduce) {
-    :root {
+    #{iv.$variables-host},
+    [data-#{iv.$class-prefix}theme="light"],
+    .#{iv.$class-prefix}theme-light {
         @include cv.register-vars(
             (
+                "duration": 0.01ms,
+                "speed": 0.01ms,
                 "speed-slow": 0.01ms,
                 "speed-slower": 0.01ms,
             )

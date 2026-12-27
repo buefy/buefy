@@ -258,6 +258,20 @@ describe('with reduced motion', () => {
         expect(find('.b-skeleton-item')!.getAnimations()).toEqual([])
     })
 
+    it.each(['', 'data-theme="light"', 'class="theme-light"'])(
+        'does not move or fade the parts of Bulma in a page %s',
+        (theme) => {
+            mount(`<div class="app"><div ${theme}><b-button>Save</b-button><a href="#">Link</a><b-navbar>
+                <template #start><b-navbar-dropdown label="More" boxed>
+                    <b-navbar-item>Item</b-navbar-item>
+                </b-navbar-dropdown></template></b-navbar></div></div>`)
+            const durations = ['.button', 'a', '.navbar-burger span', '.navbar-dropdown'].map(
+                (selector) => getComputedStyle(find(`.app ${selector}`)!).transitionDuration,
+            )
+            expect(durations.map(parseFloat).filter((duration) => duration > 0.0001)).toEqual([])
+        },
+    )
+
     it('keeps what shows that something is still working', async () => {
         mount(`<b-loading :model-value="true" :is-full-page="false" /><b-button loading>Save</b-button>
             <b-progress />`)

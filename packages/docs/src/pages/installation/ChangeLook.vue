@@ -153,14 +153,15 @@
                 <p>
                     Some people get dizzy or distracted by things that move, and ask their system
                     for less motion. For them, overlays, menus, notices and slides of Buefy appear
-                    and disappear at once. Events such as <code>after-leave</code> stay the same.
-                    Spinners still turn, because they show that something is working, and a carousel
-                    with <code>autoplay</code> still changes its slides.
+                    and disappear at once, and colors change without a fade. Events such as
+                    <code>after-leave</code> stay the same. Spinners still turn, because they show
+                    that something is working, and a carousel with <code>autoplay</code> still
+                    changes its slides.
                 </p>
                 <p>
-                    Buefy sets two CSS variables for it. If you set them yourself, or use animations
-                    of your own, also think of these users. To get the motion back for everyone, set
-                    the variables again after Buefy's stylesheet:
+                    Buefy sets four CSS variables of Bulma for it. If you set them yourself, or use
+                    animations of your own, also think of these users. To get the motion back for
+                    everyone, set the variables again after Buefy's stylesheet:
                 </p>
             </div>
             <CodeView :code="preformat(keepMotion)" lang="css" expanded />

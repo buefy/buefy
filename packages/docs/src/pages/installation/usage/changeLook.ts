@@ -87,7 +87,11 @@ watchEffect(() => {
 
 export const keepMotion = `
 @media (prefers-reduced-motion: reduce) {
-    :root {
+    :root,
+    [data-theme="light"],
+    .theme-light {
+        --bulma-duration: 294ms;
+        --bulma-speed: 86ms;
         --bulma-speed-slow: 150ms;
         --bulma-speed-slower: 250ms;
     }

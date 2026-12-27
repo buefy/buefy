@@ -63,7 +63,9 @@ describe('buefy.scss', () => {
 
         it('shortens the durations that most components use', () => {
             expect(blocks[0].replace(/\s+/g, ' ')).toBe(
-                ' :root { --bulma-speed-slow: 0.01ms; --bulma-speed-slower: 0.01ms; }',
+                ' :root, [data-theme=light], .theme-light { --bulma-duration: 0.01ms;' +
+                    ' --bulma-speed: 0.01ms; --bulma-speed-slow: 0.01ms;' +
+                    ' --bulma-speed-slower: 0.01ms; }',
             )
         })
 
@@ -77,9 +79,9 @@ describe('buefy.scss', () => {
         )
 
         // without a transition or an animation, no event tells that it ended
-        it('does not remove motion, or change what is not of Buefy', () => {
+        it('does not remove motion, or change what is not of Buefy or Bulma', () => {
             for (const block of blocks) {
-                expect(block).not.toMatch(/none|\b0m?s|\*|--bulma-duration/)
+                expect(block).not.toMatch(/none|\b0m?s|\*/)
             }
         })
     })
