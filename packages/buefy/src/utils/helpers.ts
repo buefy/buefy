@@ -142,6 +142,8 @@ const mergeFn = <T>(
     if (deep || !Object.assign) {
         const isDeep = (prop: keyof T) =>
             isObject(source[prop]) &&
+            // `typeof null` is an object too, and merging two of them would make `{}`
+            (source[prop] !== null || target?.[prop] !== null) &&
             target !== null &&
             Object.prototype.hasOwnProperty.call(target, prop) &&
             isObject(target[prop])

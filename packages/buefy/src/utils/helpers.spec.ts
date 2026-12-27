@@ -110,6 +110,22 @@ describe('helpers', () => {
         })
 
         describe('deep merges', () => {
+            it('keeps null if both are null', () => {
+                type Option = { test: { a: string } | null }
+                const a: Option = { test: null }
+                expect(merge<Option>(a, { test: null }, true)).toEqual({ test: null })
+                expect(
+                    merge<{ inner: Option }>({ inner: a }, { inner: { test: null } }, true),
+                ).toEqual({ inner: { test: null } })
+            })
+
+            it('keeps an object instead of null', () => {
+                type Option = { test: { a: string } | null }
+                expect(merge<Option>({ test: { a: 'test' } }, { test: null }, true)).toEqual({
+                    test: { a: 'test' },
+                })
+            })
+
             it('merges objects', () => {
                 const a = { test: { a: 'discard', b: 'test' } }
                 const b = { test: { a: 'test' } }
