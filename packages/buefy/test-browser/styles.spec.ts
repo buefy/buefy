@@ -18,6 +18,12 @@ it('colors the rate icons by the rate color variable', () => {
     expect(style('.rate .icon').color).toBe('rgb(1, 2, 3)')
 })
 
+it("leaves the weight of labels in Bulma's variable", () => {
+    mount(`<b-field label="Name" /><p style="font-weight: var(--bulma-label-weight)">Text</p>`)
+    expect(style('p').fontWeight).toBe('600')
+    expect(style('.label').fontWeight).toBe('600')
+})
+
 it('changes the shadows of toasts and snackbars by the notices variable', () => {
     mount(
         `<div class="notices" style="--bulma-notices-box-shadow: rgb(1, 2, 3) 0px 0px 4px 0px">
