@@ -6,14 +6,14 @@ import mainJs from '../templates/stackblitz/main.ts?raw'
 import buefySass from '../templates/stackblitz/buefy.scss?raw'
 import themesSass from '../assets/scss/_themes.scss?raw'
 import buefyPackage from '../../../../package.json'
+import { chooseRange } from './buefyRange'
 
-/**
- * The Buefy that the example projects install. Docs of 3.3.3 ask for `~3.3.3`, so an example
- * keeps running against the minor it was written for. Docs of a prerelease ask for exactly it.
- */
-export const BUEFY_RANGE = buefyPackage.version.includes('-')
-    ? buefyPackage.version
-    : `~${buefyPackage.version}`
+/** Set by the build, which asks npm what exists. See vite.config.mjs. */
+declare const __BUEFY_RANGE__: string | undefined
+
+/** The Buefy that the example projects install. */
+export const BUEFY_RANGE =
+    typeof __BUEFY_RANGE__ === 'string' ? __BUEFY_RANGE__ : chooseRange(buefyPackage.version, null)
 const pinnedPackageJson = packageJson.replace(/("buefy": )"[^"]*"/, `$1"${BUEFY_RANGE}"`)
 
 export function createCustomNuxtProject(exampleTitle: string): Project {
@@ -53,7 +53,7 @@ const count = ref(0)
                     },
                     dependencies: {
                         nuxt: '^3.13.0',
-                        buefy: '^3.0.7',
+                        buefy: BUEFY_RANGE,
                         '@mdi/font': '^7.4.47',
                         '@fortawesome/fontawesome-free': '^6.7.2',
                     },

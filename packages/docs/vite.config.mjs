@@ -5,9 +5,13 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 import { pagesPlugin } from './src/router/pagesPlugin'
+import { chooseRange, fetchPublished } from './src/utils/buefyRange'
 import { supportersPlugin } from './src/supporters/vitePlugin'
 
 const readFile = util.promisify(fs.readFile)
+const { version: buefyVersion } = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'),
+)
 
 // Plugin to copy font files to public directory
 const copyFontsPlugin = () => ({
@@ -39,7 +43,13 @@ const copyFontsPlugin = () => ({
 })
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(async ({ command }) => ({
+    define: {
+        // Only a build asks npm. In development the examples install this very version.
+        __BUEFY_RANGE__: JSON.stringify(
+            chooseRange(buefyVersion, command === 'build' ? await fetchPublished() : null),
+        ),
+    },
     plugins: [
         vue(),
         copyFontsPlugin(),
@@ -104,4 +114,4 @@ export default defineConfig({
             },
         },
     },
-})
+}))
