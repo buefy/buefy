@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 import BOtpinput from './Otpinput.vue'
 import BField from '../field/Field.vue'
-import BInput from '../input/Input.vue'
 
 describe('BOtpinput', () => {
     it('renders correctly', () => {
@@ -22,20 +21,19 @@ describe('BOtpinput', () => {
         expect(wrapper.find('.b-otpinput-cell').text()).toBe('1')
     })
 
-    it('renders one input with OTP autofill and digit-only attributes', () => {
+    it('renders one accessible input with OTP autofill and mode attributes', () => {
         const wrapper = mount(BOtpinput)
         const input = wrapper.get('input')
 
         expect(wrapper.findAll('input')).toHaveLength(1)
         expect(input.attributes('autocomplete')).toBe('one-time-code')
         expect(input.attributes('inputmode')).toBe('numeric')
-        expect(input.attributes('maxlength')).toBe('6')
         expect(input.attributes('pattern')).toBe('[0-9]{6}')
+        expect(input.attributes('maxlength')).toBeUndefined()
         expect(wrapper.findAll('.b-otpinput-cell')).toHaveLength(6)
-        expect(wrapper.find('.counter').exists()).toBe(false)
     })
 
-    it('applies size and rounded styles to the OTP cells', async () => {
+    it('applies size and rounded styles to the OTP cells', () => {
         const wrapper = mount(BOtpinput, {
             props: { rounded: true, size: 'is-large' },
         })
@@ -43,62 +41,84 @@ describe('BOtpinput', () => {
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('input')
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-rounded')
         expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-large')
-        expect(wrapper.get('input').classes()).toContain('is-large')
-        expect(wrapper.props()).not.toHaveProperty('autocomplete')
     })
 
-    it('keeps leading zeroes, filters non-digits, and completes at the configured length', async () => {
-        const wrapper = mount(BOtpinput, {
-            props: { modelValue: '', length: 4 },
-        })
+    it('filters rejected characters without losing subsequent input or requiring v-model', async () => {
+        const wrapper = mount(BOtpinput, { props: { length: 6 } })
         const input = wrapper.get('input')
 
-        input.element.value = '0a12'
+        input.element.value = '12345a'
         await input.trigger('input')
 
-        expect(wrapper.emitted('update:modelValue')).toEqual([['012']])
-        expect(wrapper.emitted('complete')).toBeUndefined()
-
-        await wrapper.setProps({ modelValue: '012' })
-        input.element.value = '0012'
-        await input.trigger('input')
-
-        expect(wrapper.emitted('update:modelValue')).toEqual([['012'], ['0012']])
-        expect(wrapper.emitted('complete')).toEqual([['0012']])
-        await wrapper.setProps({ modelValue: '0012' })
+        expect(input.element.value).toBe('12345')
         expect(wrapper.findAll('.b-otpinput-cell').map((cell) => cell.text())).toEqual([
-            '0',
-            '0',
             '1',
             '2',
+            '3',
+            '4',
+            '5',
+            '',
         ])
+
+        input.element.value = '123456'
+        await input.trigger('input')
+
+        expect(input.element.value).toBe('123456')
+        expect(wrapper.emitted('complete')).toEqual([['123456']])
     })
 
-    it('accepts text codes when type is text', async () => {
+    it('filters pasted separators before limiting the code length', async () => {
+        const wrapper = mount(BOtpinput)
+        const input = wrapper.get('input')
+
+        input.element.value = '123-456'
+        await input.trigger('input')
+
+        expect(input.element.value).toBe('123456')
+        expect(wrapper.emitted('update:modelValue')).toEqual([['123456']])
+        expect(wrapper.emitted('complete')).toEqual([['123456']])
+    })
+
+    it('accepts alphanumeric codes and normalizes full-width characters', async () => {
         const wrapper = mount(BOtpinput, {
-            props: { modelValue: '', length: 4, type: 'text' },
+            props: { length: 4, mode: 'alphanumeric' },
         })
         const input = wrapper.get('input')
 
         expect(input.attributes('inputmode')).toBe('text')
-        expect(input.attributes('pattern')).toBeUndefined()
+        expect(input.attributes('pattern')).toBe('[0-9A-Za-z]{4}')
 
-        input.element.value = 'aB2-'
+        input.element.value = 'Ａb2-'
         await input.trigger('input')
 
-        expect(wrapper.emitted('update:modelValue')).toEqual([['aB2-']])
-        expect(wrapper.emitted('complete')).toEqual([['aB2-']])
-
-        await wrapper.setProps({ modelValue: 'aB2-' })
-        expect(wrapper.findAll('.b-otpinput-cell').map((cell) => cell.text())).toEqual([
-            'a',
-            'B',
-            '2',
-            '-',
-        ])
+        expect(input.element.value).toBe('Ab2')
+        expect(wrapper.emitted('update:modelValue')).toEqual([['Ab2']])
     })
 
-    it('forwards label ids to the native input through BInput', async () => {
+    it('treats null as an empty code', async () => {
+        const wrapper = mount(BOtpinput, {
+            props: { modelValue: null },
+        })
+
+        expect(wrapper.findAll('.b-otpinput-cell').every((cell) => cell.text() === '')).toBe(true)
+        await wrapper.get('input').setValue('1')
+        expect(wrapper.find('.b-otpinput-cell').text()).toBe('1')
+    })
+
+    it('shows focus on the last cell after the caret reaches the end', async () => {
+        const wrapper = mount(BOtpinput, {
+            props: { modelValue: '123456' },
+        })
+        const input = wrapper.get('input')
+        input.element.setSelectionRange(6, 6)
+        await input.trigger('focus')
+
+        const lastCell = wrapper.findAll('.b-otpinput-cell')[5]
+        expect(lastCell.classes()).toContain('is-focused')
+        expect(lastCell.classes()).toContain('is-caret-after')
+    })
+
+    it('forwards label ids to the native input', () => {
         const wrapper = mount(BField, {
             props: {
                 label: 'Verification code',
@@ -109,12 +129,29 @@ describe('BOtpinput', () => {
             },
         })
 
-        expect(wrapper.findComponent(BInput).find('input').attributes('id')).toBe(
-            'verification-code',
-        )
+        expect(wrapper.get('input').attributes('id')).toBe('verification-code')
     })
 
-    it('truncates the model when the configured length is reduced', async () => {
+    it('uses the supplied validation message for invalid values', async () => {
+        const wrapper = mount(BField, {
+            props: { label: 'Verification code' },
+            slots: {
+                default: () =>
+                    h(BOtpinput, {
+                        modelValue: '12',
+                        length: 6,
+                        validationMessage: 'Enter the full code',
+                    }),
+            },
+        })
+
+        await wrapper.get('input').trigger('blur')
+        await wrapper.vm.$nextTick()
+
+        expect(wrapper.text()).toContain('Enter the full code')
+    })
+
+    it('normalizes the value when the configured length is reduced', async () => {
         const wrapper = mount(BOtpinput, {
             props: { modelValue: '123456' },
         })

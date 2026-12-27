@@ -6243,7 +6243,7 @@ longPress: boolean;
 // @public (undocumented)
 const __VLS_Otpinput: DefineComponent<    {
 modelValue: {
-type: StringConstructor;
+type: PropType<string | null>;
 default: string;
 };
 length: {
@@ -6251,28 +6251,41 @@ type: NumberConstructor;
 default: number;
 validator: (value: number) => boolean;
 };
-type: {
-type: PropType<"numeric" | "text">;
+mode: {
+type: PropType<"numeric" | "alphanumeric">;
 default: string;
 validator: (value: string) => boolean;
 };
 disabled: BooleanConstructor;
 readonly: BooleanConstructor;
-rounded: BooleanConstructor;
 }, unknown, {
+newValue: string;
+selectionStart: number;
+selectionEnd: number;
 _elementRef: string;
 }, {
-normalizedValue(): string;
-pattern(): string | undefined;
-inputmode(): string;
-rootClasses(): {
-'is-disabled': boolean;
+pattern(): string;
+cells(): {
+char: string;
+classes: {
+'is-rounded': boolean;
+'is-filled': boolean;
+'is-focused': boolean;
+'is-caret-after': boolean;
+'is-selected': boolean;
 };
-disabledOrUndefined(): true | undefined;
+}[];
 }, {
-normalizeValue(value: string): string;
-emitNormalizedValue(value: string): void;
-onInput(value: string | number | undefined): void;
+clean(value: unknown): string;
+setFromOutside(): void;
+setValue(value: unknown): void;
+onInput(event: Event): void;
+onKeydown(event: KeyboardEvent): void;
+onMousedown(event: MouseEvent): void;
+onNativeFocus(event: Event): void;
+onNativeBlur(event: Event): void;
+trackSelection(on: boolean): void;
+readSelection(): void;
 }, DefineComponent<    {
 compatFallthrough: {
 type: BooleanConstructor;
@@ -6561,7 +6574,7 @@ statusIcon: boolean;
 complete: (value: string) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: {
-type: StringConstructor;
+type: PropType<string | null>;
 default: string;
 };
 length: {
@@ -6569,24 +6582,22 @@ type: NumberConstructor;
 default: number;
 validator: (value: number) => boolean;
 };
-type: {
-type: PropType<"numeric" | "text">;
+mode: {
+type: PropType<"numeric" | "alphanumeric">;
 default: string;
 validator: (value: string) => boolean;
 };
 disabled: BooleanConstructor;
 readonly: BooleanConstructor;
-rounded: BooleanConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 onComplete?: ((value: string) => any) | undefined;
 }, {
 length: number;
-type: "text" | "numeric";
 readonly: boolean;
-modelValue: string;
+mode: "numeric" | "alphanumeric";
+modelValue: string | null;
 disabled: boolean;
-rounded: boolean;
 }, {}>;
 
 // @public (undocumented)

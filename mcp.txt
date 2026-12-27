@@ -1297,9 +1297,9 @@ Enter a one-time numeric verification code
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| v-model | String | — | `""` | OTP code as a string; leading zeroes are preserved |
+| v-model | String \| null | — | `""` | OTP code as a string; leading zeroes are preserved. `null` is treated as an empty code. |
 | length | Number | Positive integer | `6` | Number of characters in the code |
-| type | String | `numeric`, `text` | `numeric` | Character mode for the OTP code |
+| mode | String | `numeric`, `alphanumeric` | `numeric` | Allowed characters. Other characters are removed when entered or pasted. |
 | disabled | Boolean | — | `false` | Disable the input |
 | readonly | Boolean | — | `false` | Make the input read-only |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of the input |

@@ -958,9 +958,9 @@
       },
       {
         "id": "types",
-        "title": "Types",
+        "title": "Modes",
         "file": "packages/docs/src/pages/components/otpinput/examples/ExTypes.vue",
-        "code": "<template>\n    <section>\n        <b-field label=\"Numeric code\">\n            <b-otpinput v-model=\"numericCode\" />\n        </b-field>\n\n        <b-field label=\"Text code\">\n            <b-otpinput v-model=\"textCode\" type=\"text\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst numericCode = ref('')\nconst textCode = ref('')\n</script>\n"
+        "code": "<template>\n    <section>\n        <b-field label=\"Numeric code\">\n            <b-otpinput v-model=\"numericCode\" />\n        </b-field>\n\n        <b-field label=\"Alphanumeric code\">\n            <b-otpinput v-model=\"alphanumericCode\" mode=\"alphanumeric\" />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst numericCode = ref('')\nconst alphanumericCode = ref('')\n</script>\n"
       },
       {
         "id": "sizes",

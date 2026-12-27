@@ -1,12 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`BOtpinput > renders correctly 1`] = `
-"<div class="b-otpinput">
+"<div class="control b-otpinput"><input class="b-otpinput-native" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="numeric" pattern="[0-9]{6}" type="text">
   <div class="b-otpinput-cells" aria-hidden="true"><span class="input b-otpinput-cell"></span><span class="input b-otpinput-cell"></span><span class="input b-otpinput-cell"></span><span class="input b-otpinput-cell"></span><span class="input b-otpinput-cell"></span><span class="input b-otpinput-cell"></span></div>
-  <div class="control is-clearfix"><input class="input b-otpinput-native" type="text" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric">
-    <!--v-if-->
-    <!--v-if-->
-    <!--v-if-->
-  </div>
 </div>"
 `;

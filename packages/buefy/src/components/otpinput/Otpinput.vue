@@ -1,41 +1,34 @@
 <template>
-    <div class="b-otpinput" :class="rootClasses" v-bind="rootAttrs">
-        <div class="b-otpinput-cells" aria-hidden="true">
+    <div class="control b-otpinput" v-bind="rootAttrs">
+        <input
+            ref="input"
+            class="b-otpinput-native"
+            v-bind="fallthroughAttrs"
+            autocomplete="one-time-code"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
+            :pattern="pattern"
+            type="text"
+            :value="newValue"
+            :disabled="disabled || undefined"
+            :readonly="readonly || undefined"
+            @input="onInput"
+            @compositionend="onInput"
+            @keydown="onKeydown"
+            @mousedown="onMousedown"
+            @focus="onNativeFocus"
+            @blur="onNativeBlur" />
+        <div ref="cells" class="b-otpinput-cells" aria-hidden="true">
             <span
-                v-for="index in length"
+                v-for="(cell, index) in cells"
                 :key="index"
                 class="input b-otpinput-cell"
-                :class="[
-                    size,
-                    statusType,
-                    {
-                        'is-focused': isFocused && index === normalizedValue.length + 1,
-                        'is-rounded': rounded,
-                    },
-                ]">
-                {{ normalizedValue[index - 1] }}
+                :class="[size, statusType, cell.classes]">
+                {{ cell.char }}
             </span>
         </div>
-        <b-input
-            ref="input"
-            v-bind="fallthroughAttrs"
-            type="text"
-            :model-value="normalizedValue"
-            :maxlength="length"
-            autocomplete="one-time-code"
-            :pattern="pattern"
-            :inputmode="inputmode"
-            :size="size"
-            :disabled="disabledOrUndefined"
-            :readonly="readonly"
-            :use-html5-validation="useHtml5Validation"
-            :status-icon="false"
-            :has-counter="false"
-            :compat-fallthrough="false"
-            custom-class="b-otpinput-native"
-            @update:model-value="onInput"
-            @focus="onFocus"
-            @blur="onBlur" />
     </div>
 </template>
 
@@ -43,17 +36,16 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
-import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 
 export default defineComponent({
     name: 'BOtpinput',
-    components: { BInput },
+    compatConfig: { INSTANCE_LISTENERS: false },
     mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
     props: {
         modelValue: {
-            type: String,
+            type: String as PropType<string | null>,
             default: '',
         },
         length: {
@@ -61,74 +53,149 @@ export default defineComponent({
             default: 6,
             validator: (value: number) => Number.isInteger(value) && value > 0,
         },
-        type: {
-            type: String as PropType<'numeric' | 'text'>,
+        mode: {
+            type: String as PropType<'numeric' | 'alphanumeric'>,
             default: 'numeric',
-            validator: (value: string) => ['numeric', 'text'].includes(value),
+            validator: (value: string) => ['numeric', 'alphanumeric'].includes(value),
         },
         disabled: Boolean,
         readonly: Boolean,
-        rounded: Boolean,
     },
     emits: {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        /* eslint-disable @typescript-eslint/no-unused-vars */
         'update:modelValue': (value: string) => true,
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         complete: (value: string) => true,
+        /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     data() {
         return {
+            newValue: '',
+            selectionStart: 0,
+            selectionEnd: 0,
             _elementRef: 'input',
         }
     },
     computed: {
-        normalizedValue(): string {
-            return this.normalizeValue(this.modelValue)
+        pattern(): string {
+            const characters = this.mode === 'numeric' ? '0-9' : '0-9A-Za-z'
+            return `[${characters}]{${this.length}}`
         },
-        pattern(): string | undefined {
-            return this.type === 'numeric' ? `[0-9]{${this.length}}` : undefined
-        },
-        inputmode(): string {
-            return this.type === 'numeric' ? 'numeric' : 'text'
-        },
-        rootClasses() {
-            return { 'is-disabled': this.disabled }
-        },
-        disabledOrUndefined() {
-            return this.disabled || undefined
+        cells() {
+            const { newValue, selectionStart: start, selectionEnd: end, isFocused, length } = this
+            const hasRange = isFocused && end > start
+            const caret = Math.min(start, length - 1)
+
+            return Array.from({ length }, (_, index) => ({
+                char: newValue[index],
+                classes: {
+                    'is-rounded': this.rounded,
+                    'is-filled': index < newValue.length,
+                    'is-focused': isFocused && !hasRange && index === caret,
+                    'is-caret-after': start === length,
+                    'is-selected': hasRange && index >= start && index < end,
+                },
+            }))
         },
     },
     watch: {
-        modelValue(value: string) {
-            this.emitNormalizedValue(value)
-        },
+        modelValue: { handler: 'setFromOutside', immediate: true },
         length() {
-            this.emitNormalizedValue(this.modelValue)
+            this.setValue(this.newValue)
         },
-        type() {
-            this.emitNormalizedValue(this.modelValue)
+        mode() {
+            this.setValue(this.newValue)
         },
     },
     methods: {
-        normalizeValue(value: string): string {
-            const normalized = this.type === 'numeric' ? value.replace(/\D/g, '') : value
-            return normalized.slice(0, this.length)
+        clean(value: unknown): string {
+            const text = String(value ?? '').normalize('NFKC')
+            const invalidCharacters = this.mode === 'numeric' ? /[^0-9]/g : /[^0-9a-z]/gi
+            return text.replace(invalidCharacters, '').slice(0, this.length)
         },
-        emitNormalizedValue(value: string) {
-            const normalized = this.normalizeValue(value)
+        setFromOutside() {
+            const value = this.clean(this.modelValue)
+            this.newValue = value
+            if (value !== (this.modelValue ?? '')) {
+                this.$emit('update:modelValue', value)
+            }
+            this.$nextTick(this.readSelection)
+        },
+        setValue(value: unknown) {
+            const normalized = this.clean(value)
+            this.newValue = normalized
             if (normalized !== value) {
                 this.$emit('update:modelValue', normalized)
             }
+            this.$nextTick(() => {
+                const input = this.getElement()
+                if (input) input.value = normalized
+                this.readSelection()
+            })
         },
-        onInput(value: string | number | undefined) {
-            const normalized = this.normalizeValue(String(value ?? ''))
-            if (normalized !== this.normalizedValue) {
-                this.$emit('update:modelValue', normalized)
-                if (normalized.length === this.length) {
-                    this.$emit('complete', normalized)
-                }
-            }
+        onInput(event: Event) {
+            if ((event as InputEvent).isComposing) return
+
+            const input = event.target as HTMLInputElement
+            const value = this.clean(input.value)
+            if (input.value !== value) input.value = value
+            this.readSelection()
+            if (value === this.newValue) return
+
+            this.newValue = value
+            this.$emit('update:modelValue', value)
+            if (value.length === this.length) this.$emit('complete', value)
+            if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
         },
+        onKeydown(event: KeyboardEvent) {
+            if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
+            const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+            if (!step) return
+
+            event.preventDefault()
+            const input = this.getElement()
+            const from = input.selectionStart ?? this.newValue.length
+            const at = Math.max(0, Math.min(this.newValue.length, from + step))
+            input.setSelectionRange(at, at)
+            this.readSelection()
+        },
+        onMousedown(event: MouseEvent) {
+            if (event.button !== 0 || event.detail > 1) return
+
+            const boxes = Array.from((this.$refs.cells as HTMLElement).children)
+            const index = boxes.findIndex(
+                (box) => event.clientX < box.getBoundingClientRect().right,
+            )
+            const at = Math.min(index < 0 ? this.length : index, this.newValue.length)
+            const input = this.getElement()
+            event.preventDefault()
+            input.focus()
+            input.setSelectionRange(at, at)
+            this.readSelection()
+        },
+        onNativeFocus(event: Event) {
+            this.trackSelection(true)
+            this.readSelection()
+            this.onFocus(event)
+        },
+        onNativeBlur(event: Event) {
+            this.trackSelection(false)
+            this.onBlur(event)
+        },
+        trackSelection(on: boolean) {
+            document[on ? 'addEventListener' : 'removeEventListener'](
+                'selectionchange',
+                this.readSelection,
+            )
+        },
+        readSelection() {
+            const input = this.getElement()
+            if (!input) return
+            this.selectionStart = input.selectionStart ?? this.newValue.length
+            this.selectionEnd = input.selectionEnd ?? this.selectionStart
+        },
+    },
+    beforeUnmount() {
+        this.trackSelection(false)
     },
 })
 </script>
