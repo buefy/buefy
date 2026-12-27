@@ -199,7 +199,7 @@ export default [
             {
                 name: '<code>custom-content-class</code>',
                 description: 'Custom class to apply to the dialog content',
-                type: 'String',
+                type: 'String, Array, Object',
                 values: '—',
                 default: '—',
             },

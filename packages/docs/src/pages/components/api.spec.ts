@@ -64,8 +64,6 @@ const allowed: Record<string, string> = {
     'BSnackbar prop queue default': '$buefy.snackbar.open() passes defaultNoticeQueue',
     'BSnackbar prop position default': '$buefy.snackbar.open() passes defaultSnackbarPosition',
     'BToast prop queue default': 'Toasts queue unless the config says otherwise',
-    'BTable prop paginationSimple': 'Not a prop of Table: it reaches Pagination as an attribute',
-    'BTable prop paginationSize': 'Not a prop of Table: it reaches Pagination as an attribute',
     'BTaginput prop readonly': 'Reaches the input as an attribute',
     'BTaginput prop selectOnClickOutside':
         'Taginput reads it from the attributes and passes it on to Autocomplete',

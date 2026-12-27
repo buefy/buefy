@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.5.0
+version: 3.5.0-rc.0
 ---
 
 # Buefy 3
@@ -289,7 +289,7 @@ A Slideshow for cycling images in confined spaces
 |---|---|---|---|---|
 | v-model | Number | — | `0` | Binding value |
 | scroll-value | Number | — | `0` | Initial scroll position value |
-| data | Array | — | `[]` | Carousel-list data. Each item can have `image`, any prop of `b-image`, `class`, `style`, `id`, `title`, `role`, `tabindex`, `lang`, `dir`, `hidden`, `draggable`, `translate`, microdata (such as `itemprop`), `data-*` and `aria-*` attributes, and listeners such as `onLoad`. Other keys are only for the `item` slot. |
+| data | Array | — | `[]` | Carousel-list data (any `b-image` prop can be used) |
 | has-drag | Boolean | — | `true` | Toggle touch dragging, when touch not detected. Auto switch mouse dragging |
 | has-grayscale | Boolean | — | `false` | Give a grayscale effect to img |
 | has-opacity | Boolean | — | `false` | Give an opacity effect to img |
@@ -746,8 +746,8 @@ Dialogs inform users about a specific task and may contain critical information 
 | full-screen | Boolean | — | `false` | Deprecated: has no effect. Use Modal for a full screen. |
 | auto-focus | Boolean | — | `true` | Deprecated: has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |
 | custom-class | String | — | — | Custom class to apply to the dialog |
-| custom-content-class | String | — | — | Custom class to apply to the dialog content |
-| aria-label | String | — | — | Accessibility label for the dialog. Set `aria-role` too: without a role, screen readers don't announce the label. |
+| custom-content-class | String, Array, Object | — | — | Custom class to apply to the dialog content |
+| aria-label | String | — | — | Accessibility label for the dialog |
 | close-button-aria-label | String | — | `close` | Deprecated: has no effect. A dialog has no close button. |
 | destroy-on-hide | Boolean | — | `true` | Deprecated: has no effect. A dialog always removes its content when it closes. |
 | component | Object, Function, String | — | — | Deprecated: has no effect. |
@@ -1891,7 +1891,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | sort-multiple | Boolean | — | `false` | Adds multiple column sorting |
 | sort-multiple-data | Array | `[{field, order}]` | `[]` | Used in combination with `backend-sorting` |
 | caption | String | — | — | Text of the table caption |
-| show-caption | Boolean | — | `true` | Shows the caption. Without it the caption is hidden with `v-show`, also from screen readers |
+| show-caption | Boolean | — | `true` | Shows the caption. If `false`, only screen readers get it, as the name of the table |
 | sort-multiple-key | String | `null`, `shiftKey`, `altKey`, `ctrlKey` | `null` | Adds a key which will be required for multi column sorting to work. Will always be enabled if `null` is selected (default). Requires `sort-multiple` |
 | row-class | Function (row: Object, index: Number) | — | — | Add a class to row (`<tr>` element) based on the return |
 | detailed | Boolean | — | `false` | Allow row details (check scoped slots documentation) |
