@@ -53,6 +53,7 @@
                 icon="calendar-today"
                 :icon-right="selected ? 'close-circle' : ''"
                 icon-right-clickable
+                aria-icon-right-label="Clear"
                 @icon-right-click="clearDateTime"
                 :locale="locale"
                 :first-day-of-week="firstDayOfWeek"

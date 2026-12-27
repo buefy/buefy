@@ -53,6 +53,11 @@ groupField: StringConstructor;
 groupOptions: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
+ariaClearLabel: {
+type: StringConstructor;
+default: () => string;
+};
 appendToBody: BooleanConstructor;
 type: {
 type: StringConstructor;
@@ -97,6 +102,7 @@ hasHeaderSlot(): boolean;
 hasFooterSlot(): boolean;
 isOpenedTop(): boolean;
 comboboxAttrs(): Record<string, unknown>;
+showsClear(): boolean;
 newIconRight(): string | undefined;
 newIconRightClickable(): boolean;
 contentStyle(): {
@@ -509,6 +515,11 @@ groupField: StringConstructor;
 groupOptions: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
+ariaClearLabel: {
+type: StringConstructor;
+default: () => string;
+};
 appendToBody: BooleanConstructor;
 type: {
 type: StringConstructor;
@@ -548,6 +559,7 @@ openOnFocus: boolean;
 keepOpen: boolean;
 selectOnClickOutside: boolean;
 clearable: boolean;
+ariaClearLabel: string;
 confirmKeys: unknown[];
 selectableHeader: boolean;
 selectableFooter: boolean;
@@ -2711,6 +2723,7 @@ default: () => boolean;
 position: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
 events: {
 (arrayLength: number): (Date | DatepickerEvent)[];
 (...items: (Date | DatepickerEvent)[]): (Date | DatepickerEvent)[];
@@ -3383,6 +3396,7 @@ default: () => boolean;
 position: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
 events: {
 (arrayLength: number): (Date | DatepickerEvent)[];
 (...items: (Date | DatepickerEvent)[]): (Date | DatepickerEvent)[];
@@ -3543,6 +3557,7 @@ default: () => number;
 icon: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
 iconPack: StringConstructor;
 inline: BooleanConstructor;
 openOnFocus: BooleanConstructor;
@@ -3957,6 +3972,7 @@ default: () => number;
 icon: StringConstructor;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
+ariaIconRightLabel: StringConstructor;
 iconPack: StringConstructor;
 inline: BooleanConstructor;
 openOnFocus: BooleanConstructor;
@@ -4956,12 +4972,19 @@ default: string;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
 iconRightType: StringConstructor;
+ariaIconLabel: StringConstructor;
+ariaIconRightLabel: StringConstructor;
+ariaPasswordRevealLabel: {
+type: StringConstructor;
+default: () => string;
+};
 autocomplete: StringConstructor;
 }, unknown, {
 newValue: string | number | null | undefined;
 newType: string;
 newAutocomplete: string;
 isPasswordVisible: boolean;
+isIconKeyDown: boolean;
 _elementRef: string;
 }, {
 computedValue: {
@@ -4986,6 +5009,17 @@ passwordVisibleIcon(): "eye" | "eye-off";
 valueLength(): number;
 }, {
 togglePasswordVisibility(): void;
+focusUnlessOnIcon(): void;
+getButtonAttrs(name: string | undefined): {
+role: string;
+tabindex: number | undefined;
+'aria-label': string | undefined;
+'aria-disabled': true | undefined;
+};
+getIconName(icon: string | undefined): string | undefined;
+rightIconAttrs(): {};
+onIconKeydown(event: KeyboardEvent): void;
+onIconKeyup(event: KeyboardEvent): void;
 keepFocus(event: MouseEvent, isClickable: boolean): void;
 iconClick(emit: "icon-click" | "icon-right-click", event: MouseEvent): void;
 rightIconClick(event: MouseEvent): void;
@@ -5362,6 +5396,12 @@ default: string;
 iconRight: StringConstructor;
 iconRightClickable: BooleanConstructor;
 iconRightType: StringConstructor;
+ariaIconLabel: StringConstructor;
+ariaIconRightLabel: StringConstructor;
+ariaPasswordRevealLabel: {
+type: StringConstructor;
+default: () => string;
+};
 autocomplete: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: string | number | undefined) => any) | undefined;
@@ -5375,6 +5415,7 @@ passwordReveal: boolean;
 iconClickable: boolean;
 hasCounter: boolean;
 iconRightClickable: boolean;
+ariaPasswordRevealLabel: string;
 }, {}>;
 
 // @public (undocumented)
@@ -12904,6 +12945,8 @@ export interface BuefyConfig {
     // (undocumented)
     customIconPacks?: Record<string, IconPack> | null;
     // (undocumented)
+    defaultAutocompleteAriaClearLabel?: string | null;
+    // (undocumented)
     defaultAutoFocus: boolean;
     // (undocumented)
     defaultBreadcrumbAlign: string;
@@ -12985,6 +13028,8 @@ export interface BuefyConfig {
     defaultImageSrcsetFormatter?: ((src: string, size: number) => string) | null;
     // (undocumented)
     defaultImageWebpFallback?: string | null;
+    // (undocumented)
+    defaultInputAriaPasswordRevealLabel?: string | null;
     // (undocumented)
     defaultInputAutocomplete: string;
     // (undocumented)

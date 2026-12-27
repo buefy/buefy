@@ -23,6 +23,7 @@
         :icon="icon"
         :icon-right="iconRight"
         :icon-right-clickable="iconRightClickable"
+        :aria-icon-right-label="ariaIconRightLabel"
         :icon-pack="iconPack"
         :size="datepickerSize"
         :placeholder="placeholder"
@@ -200,6 +201,7 @@ export default defineComponent({
         icon: String,
         iconRight: String,
         iconRightClickable: Boolean,
+        ariaIconRightLabel: String,
         iconPack: String,
         inline: Boolean,
         openOnFocus: Boolean,

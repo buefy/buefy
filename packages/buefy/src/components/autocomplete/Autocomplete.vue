@@ -11,6 +11,7 @@
             :icon="icon"
             :icon-right="newIconRight"
             :icon-right-clickable="newIconRightClickable"
+            :aria-icon-right-label="showsClear ? ariaClearLabel : ariaIconRightLabel"
             :icon-pack="iconPack"
             :maxlength="maxlength"
             :autocomplete="newAutocomplete"
@@ -145,6 +146,7 @@
 import { defineComponent, toRaw } from 'vue'
 import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 
+import { currentConfig } from '../../utils/appConfig'
 import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
 import {
@@ -353,6 +355,12 @@ export default defineComponent({
         groupOptions: String,
         iconRight: String,
         iconRightClickable: Boolean,
+        ariaIconRightLabel: String,
+        /** Name of the `clearable` icon for screen readers. */
+        ariaClearLabel: {
+            type: String,
+            default: () => currentConfig().defaultAutocompleteAriaClearLabel || 'Clear',
+        },
         appendToBody: Boolean,
         type: {
             type: String,
@@ -565,15 +573,20 @@ export default defineComponent({
             }
         },
 
+        /** An empty input has nothing to clear, so its right icon is the one of the app. */
+        showsClear(): boolean {
+            return this.clearable && !!this.newValue
+        },
+
         newIconRight() {
-            if (this.clearable && this.newValue) {
+            if (this.showsClear) {
                 return 'close-circle'
             }
             return this.iconRight
         },
 
         newIconRightClickable() {
-            if (this.clearable) {
+            if (this.showsClear) {
                 return true
             }
             return this.iconRightClickable
@@ -1081,11 +1094,13 @@ export default defineComponent({
             this.checkValidity()
         },
         rightIconClick(event: MouseEvent) {
-            if (this.clearable) {
+            if (this.showsClear) {
+                // `disabled` is no prop here, and can also come from a fieldset
+                if (this.getElement()?.matches(':disabled')) return
                 this.newValue = ''
                 this.setSelected(null, false)
                 // an input that already has the focus gets no focus event to open the list
-                if (this.openOnFocus && this.hasFocus && !this.getElement()?.matches(':disabled')) {
+                if (this.openOnFocus && this.hasFocus) {
                     this.openList()
                 }
             } else {

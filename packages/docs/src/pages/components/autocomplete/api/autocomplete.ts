@@ -106,6 +106,20 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            {
+                name: '<code>aria-icon-right-label</code>',
+                description: `Accessible name of the right icon when it is clickable. The name of the icon if you leave it out.`,
+                type: 'String',
+                values: '—',
+                default: `—`,
+            },
+            {
+                name: '<code>aria-clear-label</code>',
+                description: `Accessible name of the <code>clearable</code> icon`,
+                type: 'String',
+                values: '—',
+                default: `<code>Clear</code>. Can be changed via <code>defaultAutocompleteAriaClearLabel</code> config option.`,
+            },
             formProps.maxlength,
             {
                 name: '<code>check-infinite-scroll</code>',

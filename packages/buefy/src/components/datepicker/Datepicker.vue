@@ -24,6 +24,7 @@
                         :icon="icon"
                         :icon-right="iconRight"
                         :icon-right-clickable="iconRightClickable"
+                        :aria-icon-right-label="ariaIconRightLabel"
                         :icon-pack="iconPack"
                         :rounded="rounded"
                         :loading="loading"
@@ -424,6 +425,7 @@ export default defineComponent({
         position: String,
         iconRight: String,
         iconRightClickable: Boolean,
+        ariaIconRightLabel: String,
         events: Array<Date | DatepickerEvent>,
         indicators: {
             type: String,

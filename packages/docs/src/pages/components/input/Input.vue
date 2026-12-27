@@ -10,7 +10,12 @@
             title="Types and states"
             vertical />
 
-        <Example :component="ExIcons" :code="ExIconsCode" title="Icons" vertical />
+        <Example :component="ExIcons" :code="ExIconsCode" title="Icons" vertical>
+            <p>
+                A clickable icon is a button that the keyboard can reach. Name it for screen readers
+                with <code>aria-icon-label</code> or <code>aria-icon-right-label</code>.
+            </p>
+        </Example>
 
         <Example :component="ExValidation" :code="ExValidationCode" title="Validation" vertical>
             <p>Automatic HTML5 validation on-blur.</p>
@@ -27,7 +32,7 @@
         <Example :component="ExPassword" :code="ExPasswordCode" title="Password" vertical>
             <p>
                 You can use the <code>password-reveal</code> prop to add a button that reveals
-                password.
+                password. Set <code>aria-password-reveal-label</code> in the language of your app.
             </p>
         </Example>
 

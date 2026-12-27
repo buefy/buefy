@@ -130,6 +130,13 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            {
+                name: '<code>aria-icon-right-label</code>',
+                description: `Accessible name of the right icon when it is clickable. The name of the icon if you leave it out.`,
+                type: 'String',
+                values: '—',
+                default: `—`,
+            },
             formProps.iconPack,
             {
                 name: '<code>mobile-native</code>',

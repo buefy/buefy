@@ -66,7 +66,10 @@
             :icon="icon"
             :pack="iconPack"
             :size="iconSize"
+            v-bind="iconClickable ? getButtonAttrs(ariaIconLabel || getIconName(icon)) : {}"
             @mousedown="keepFocus($event, iconClickable)"
+            @keydown.enter.space="onIconKeydown"
+            @keyup.enter.space="onIconKeyup"
             @click="iconClick('icon-click', $event)" />
 
         <b-icon
@@ -78,7 +81,10 @@
             :size="iconSize"
             :type="rightIconType"
             both
+            v-bind="rightIconAttrs()"
             @mousedown="keepFocus($event, passwordReveal || iconRightClickable)"
+            @keydown.enter.space="onIconKeydown"
+            @keyup.enter.space="onIconKeyup"
             @click="rightIconClick" />
 
         <small
@@ -132,6 +138,15 @@ export default defineComponent({
         iconRight: String,
         iconRightClickable: Boolean,
         iconRightType: String,
+        /** Name of a clickable `icon` for screen readers. The name of the icon if it is missing. */
+        ariaIconLabel: String,
+        /** Name of a clickable `iconRight` for screen readers, like `ariaIconLabel`. */
+        ariaIconRightLabel: String,
+        /** Has to fit both states: screen readers add whether the button is pressed. */
+        ariaPasswordRevealLabel: {
+            type: String,
+            default: () => currentConfig().defaultInputAriaPasswordRevealLabel || 'Show password',
+        },
         // Native options to use in HTML5 validation
         autocomplete: String,
     },
@@ -149,6 +164,7 @@ export default defineComponent({
             newAutocomplete:
                 this.autocomplete || getConfig(this.$.appContext).defaultInputAutocomplete,
             isPasswordVisible: false,
+            isIconKeyDown: false,
             _elementRef: this.type === 'textarea' ? 'textarea' : 'input',
         }
     },
@@ -292,9 +308,67 @@ export default defineComponent({
             this.isPasswordVisible = !this.isPasswordVisible
             this.newType = this.isPasswordVisible ? 'text' : 'password'
 
-            this.$nextTick(() => {
-                this.focus()
-            })
+            this.$nextTick(this.focusUnlessOnIcon)
+        },
+
+        /**
+         * A click goes on in the input. The keyboard stays at the icon, unless the press removed it,
+         * so that the user can press it again and a screen reader tells its new state.
+         */
+        focusUnlessOnIcon() {
+            // in a custom element, the document only knows that the focus is somewhere in there
+            const { activeElement } = this.$el.getRootNode() as Document | ShadowRoot
+            const isOnIcon =
+                activeElement?.classList.contains('is-clickable') &&
+                this.$el.contains(activeElement)
+            if (!isOnIcon) this.focus()
+        },
+
+        /** Not a computed property, because `$attrs` isn't reactive. */
+        getButtonAttrs(name: string | undefined) {
+            const { disabled } = this.$attrs
+            const isDisabled = disabled != null && disabled !== false
+            return {
+                role: 'button',
+                tabindex: isDisabled ? undefined : 0,
+                'aria-label': name,
+                'aria-disabled': isDisabled || undefined,
+            }
+        },
+
+        /** Better than a button without a name. Apps should set a label in their language. */
+        getIconName(icon: string | undefined) {
+            return icon?.replace(/[-_]+/g, ' ')
+        },
+
+        rightIconAttrs() {
+            if (this.passwordReveal) {
+                return {
+                    ...this.getButtonAttrs(this.ariaPasswordRevealLabel),
+                    'aria-pressed': this.isPasswordVisible,
+                }
+            }
+            // Without `iconRight`, this is the icon of the status. A click still emits
+            // `icon-right-click`, but it only shows something, so it is no button.
+            if (!this.iconRightClickable || !this.iconRight) return {}
+            return this.getButtonAttrs(this.ariaIconRightLabel || this.getIconName(this.iconRight))
+        },
+
+        onIconKeydown(event: KeyboardEvent) {
+            // Space would scroll the page
+            event.preventDefault()
+            if (!event.repeat) this.isIconKeyDown = true
+        },
+
+        /**
+         * Not at the `keydown`: the press can move the focus to the input, and the `keyup` of Enter
+         * would then open the menu of a picker.
+         */
+        onIconKeyup(event: KeyboardEvent) {
+            if (!this.isIconKeyDown) return
+            this.isIconKeyDown = false
+            // a real click, because the listeners of apps expect a MouseEvent
+            ;(event.currentTarget as HTMLElement).click()
         },
 
         /*
@@ -310,9 +384,7 @@ export default defineComponent({
             // but not for both icon-click | icon-right-click
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             this.$emit(emit as any, event)
-            this.$nextTick(() => {
-                this.focus()
-            })
+            this.$nextTick(this.focusUnlessOnIcon)
         },
 
         rightIconClick(event: MouseEvent) {

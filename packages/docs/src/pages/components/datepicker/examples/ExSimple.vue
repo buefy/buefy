@@ -33,6 +33,7 @@
                 icon="calendar-today"
                 :icon-right="selected ? 'close-circle' : ''"
                 icon-right-clickable
+                aria-icon-right-label="Clear"
                 @icon-right-click="clearDate"
                 trap-focus>
             </b-datepicker>

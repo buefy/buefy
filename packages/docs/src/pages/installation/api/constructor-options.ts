@@ -158,6 +158,20 @@ export default [
                 default: '<code>on</code>',
             },
             {
+                name: '<code>defaultInputAriaPasswordRevealLabel</code>',
+                description: `Default <code>aria-password-reveal-label</code> attribute of <code>Input</code>. Set it in the language of your app.`,
+                type: 'String',
+                values: '—',
+                default: `<code>Show password</code>`,
+            },
+            {
+                name: '<code>defaultAutocompleteAriaClearLabel</code>',
+                description: `Default <code>aria-clear-label</code> attribute of <code>Autocomplete</code>. Set it in the language of your app.`,
+                type: 'String',
+                values: '—',
+                default: `<code>Clear</code>`,
+            },
+            {
                 name: '<code>defaultDateFormatter</code>',
                 description: `Default datepicker <code>date-formatter</code> attribute`,
                 type: 'Function',

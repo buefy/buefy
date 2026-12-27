@@ -1,12 +1,13 @@
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
 import { shallowMount, mount } from '@vue/test-utils'
-import type { VueWrapper } from '@vue/test-utils'
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MockInstance } from 'vitest'
 import BInput from '@components/input/Input.vue'
 import BIcon from '@components/icon/Icon.vue'
 import BField from '@components/field/Field.vue'
 import FormElementMixin from '@utils/FormElementMixin'
+import { BuefyOptions } from '@utils/BuefyOptions'
 import type { ExtractComponentData } from '@utils/helpers'
 
 type BInputInstance = InstanceType<typeof BInput>
@@ -438,5 +439,93 @@ describe('BInput icon press', () => {
         ['.icon.is-right', { iconRight: 'close' }],
     ])('leaves the press alone when %s is not clickable', (icon, props) => {
         expect(press(props, icon).defaultPrevented).toBe(false)
+    })
+})
+
+describe('BInput icons with the keyboard', () => {
+    const press = async (icon: DOMWrapper<Element>, key: string) => {
+        await icon.trigger('keydown', { key })
+        await icon.trigger('keyup', { key })
+    }
+
+    it.each(['Enter', ' '])('reveals the password with "%s"', async (key) => {
+        const wrapper = mount(BInput, { props: { type: 'password', passwordReveal: true } })
+        const button = wrapper.find('.icon.is-right')
+        expect(button.attributes()).toMatchObject({
+            role: 'button',
+            tabindex: '0',
+            'aria-label': 'Show password',
+            'aria-pressed': 'false',
+        })
+        await press(button, key)
+        expect(wrapper.find('input').attributes('type')).toBe('text')
+        expect(button.attributes('aria-pressed')).toBe('true')
+        expect(button.attributes('aria-label')).toBe('Show password')
+    })
+
+    it.each([
+        ['icon-click', '.is-left', { icon: 'magnify', iconClickable: true }],
+        ['icon-right-click', '.is-right', { iconRight: 'close', iconRightClickable: true }],
+    ])('emits %s with a MouseEvent', async (event, icon, props) => {
+        const wrapper = mount(BInput, { props })
+        await press(wrapper.find(icon), 'Enter')
+        expect(wrapper.emitted(event)).toHaveLength(1)
+        expect(wrapper.emitted(event)![0][0]).toBeInstanceOf(MouseEvent)
+    })
+
+    it('ignores a key that went down elsewhere', async () => {
+        const wrapper = mount(BInput, { props: { icon: 'magnify', iconClickable: true } })
+        await wrapper.find('.is-left').trigger('keyup', { key: 'Enter' })
+        expect(wrapper.emitted('icon-click')).toBeUndefined()
+    })
+
+    it('always has a name', async () => {
+        const wrapper = mount(BInput, {
+            props: {
+                icon: 'magnify',
+                iconClickable: true,
+                iconRight: 'close-circle',
+                iconRightClickable: true,
+            },
+        })
+        const names = () => wrapper.findAll('.icon').map((icon) => icon.attributes('aria-label'))
+        expect(names()).toEqual(['magnify', 'close circle'])
+        await wrapper.setProps({ ariaIconLabel: 'Search', ariaIconRightLabel: 'Clear' })
+        expect(names()).toEqual(['Search', 'Clear'])
+    })
+
+    it('makes no button of a status icon', () => {
+        const wrapper = mount(BField, {
+            props: { type: 'is-danger' },
+            slots: { default: () => h(BInput, { iconRightClickable: true }) },
+        })
+        const icon = wrapper.find('.icon.is-right')
+        expect(icon.exists()).toBe(true)
+        expect(icon.attributes('role')).toBeUndefined()
+        expect(icon.attributes('tabindex')).toBeUndefined()
+    })
+
+    it('takes the name of the password button from the options', () => {
+        const wrapper = mount(BInput, {
+            props: { passwordReveal: true },
+            global: {
+                plugins: [
+                    [BuefyOptions, { defaultInputAriaPasswordRevealLabel: 'Passwort anzeigen' }],
+                ],
+            },
+        })
+        expect(wrapper.find('.icon').attributes('aria-label')).toBe('Passwort anzeigen')
+    })
+
+    it('adds no stops for other icons or in a disabled input', () => {
+        const icons = { icon: 'magnify', iconRight: 'close' }
+        const plain = mount(BInput, { props: icons })
+        expect(plain.find('[tabindex], [role], [aria-label]').exists()).toBe(false)
+        const disabled = mount(BInput, {
+            props: { ...icons, iconClickable: true, iconRightClickable: true },
+            attrs: { disabled: true },
+        })
+        expect(disabled.find('[tabindex]').exists()).toBe(false)
+        expect(disabled.findAll('[aria-disabled="true"]')).toHaveLength(2)
     })
 })

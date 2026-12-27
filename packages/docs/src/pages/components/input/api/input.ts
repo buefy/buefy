@@ -58,6 +58,27 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>aria-icon-label</code>',
+                description: `Accessible name of the left icon when it is clickable. The name of the icon if you leave it out.`,
+                type: 'String',
+                values: '—',
+                default: `—`,
+            },
+            {
+                name: '<code>aria-icon-right-label</code>',
+                description: `Accessible name of the right icon when it is clickable. The name of the icon if you leave it out.`,
+                type: 'String',
+                values: '—',
+                default: `—`,
+            },
+            {
+                name: '<code>aria-password-reveal-label</code>',
+                description: `Accessible name of the button that reveals the password. It has to fit both states, because screen readers add whether the button is pressed.`,
+                type: 'String',
+                values: '—',
+                default: `<code>Show password</code>. Can be changed via <code>defaultInputAriaPasswordRevealLabel</code> config option.`,
+            },
+            {
                 name: '<code>icon-right-type</code>',
                 description: 'Type (color) for the right icon',
                 type: 'String',

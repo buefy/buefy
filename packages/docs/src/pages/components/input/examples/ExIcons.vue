@@ -7,6 +7,7 @@
                 type="search"
                 icon="magnify"
                 icon-clickable
+                aria-icon-label="Search"
                 @icon-click="searchIconClick">
             </b-input>
         </b-field>
@@ -19,6 +20,7 @@
                 icon="email"
                 icon-right="close-circle"
                 icon-right-clickable
+                aria-icon-right-label="Clear"
                 @icon-right-click="clearIconClick">
             </b-input>
         </b-field>

@@ -470,6 +470,44 @@ describe('BAutocomplete', () => {
         autocomplete.unmount()
     })
 
+    it('is a clear button only when there is something to clear', async () => {
+        const autocomplete = mount(BAutocomplete, {
+            props: { modelValue: '', clearable: true, iconRight: 'magnify' },
+        })
+        const icon = () => autocomplete.find('.icon.is-right')
+        expect(icon().attributes('role')).toBeUndefined()
+        expect(icon().classes()).not.toContain('is-clickable')
+
+        await autocomplete.setProps({ iconRightClickable: true, ariaIconRightLabel: 'Search' })
+        expect(icon().attributes('aria-label')).toBe('Search')
+        await icon().trigger('click')
+        expect(autocomplete.emitted('icon-right-click')).toHaveLength(1)
+
+        await autocomplete.setProps({ modelValue: 'Jquery' })
+        expect(icon().attributes('aria-label')).toBe('Clear')
+        await icon().trigger('click')
+        expect(autocomplete.emitted('icon-right-click')).toHaveLength(1)
+        expect(autocomplete.vm.newValue).toBe('')
+    })
+
+    it.each([
+        ['disabled', '<fieldset><BAutocomplete v-model="value" clearable disabled /></fieldset>'],
+        ['fieldset', '<fieldset disabled><BAutocomplete v-model="value" clearable /></fieldset>'],
+    ])('does not clear when it is disabled by %s', async (_, template) => {
+        const root = mount(
+            defineComponent({
+                components: { BAutocomplete },
+                data: () => ({ value: 'Jquery' }),
+                template,
+            }),
+        )
+        const icon = root.find('.icon.is-right')
+        await icon.trigger('click')
+        await icon.trigger('keydown', { key: 'Enter' })
+        await icon.trigger('keyup', { key: 'Enter' })
+        expect(root.vm.value).toBe('Jquery')
+    })
+
     it('clear button does not appear when clearable property is not set to true', async () => {
         await wrapper.setData({ newValue: 'Jquery' })
         const subject = wrapper.find('b-icon-stub').exists()
