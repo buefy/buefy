@@ -99,6 +99,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { findStatusColor, removeElement } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { getInitialFocus, setInitialFocus } from '../../utils/overlayFocus'
+import { moveOffPage, moveToEnd } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -237,8 +238,7 @@ const Dialog = defineComponent({
     },
     methods: {
         moveToContainer() {
-            const container = document.querySelector(this.container) || document.body
-            container.appendChild(this.$el)
+            moveToEnd(this.$el, this.container)
         },
 
         /*
@@ -325,8 +325,7 @@ const Dialog = defineComponent({
         this.moveToContainer()
     },
     deactivated() {
-        // Vue only moves the page out of the document. It needs a parent element for updates
-        document.createElement('div').appendChild(this.$el)
+        moveOffPage(this.$el)
     },
     beforeUnmount() {
         markUnmounting(this)

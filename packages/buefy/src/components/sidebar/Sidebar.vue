@@ -30,7 +30,7 @@ import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
 import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
 import { returnFocusOnClose } from '../../utils/overlayFocus'
-import { listenForKeys } from '../../utils/overlayBase'
+import { listenForKeys, moveOffPage, moveToEnd } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -300,7 +300,7 @@ export default defineComponent({
         if (isUnmounting(this)) return
         if (typeof window !== 'undefined') {
             if (this.isFixed) {
-                document.body.appendChild(this.$el)
+                moveToEnd(this.$el)
             }
         }
         if (this.overlay && this.modelValue) {
@@ -320,7 +320,7 @@ export default defineComponent({
         if (!this.$data._isDeactivated || isUnmounting(this)) return
         this.$data._isDeactivated = false
         if (this.isFixed) {
-            document.body.appendChild(this.$el)
+            moveToEnd(this.$el)
         }
         // later, so that the click that opened the page doesn't close the sidebar
         setTimeout(() => {
@@ -336,8 +336,7 @@ export default defineComponent({
         document.removeEventListener('click', this.clickedOutside)
         this.releaseScrollLock()
         if (this.isFixed) {
-            // Vue only moves the page out of the document. It needs a parent element for updates
-            document.createElement('div').appendChild(this.$el)
+            moveOffPage(this.$el)
         }
     },
     beforeUnmount() {

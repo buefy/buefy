@@ -54,7 +54,7 @@ import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { hasInitialFocus, returnFocusOnClose } from '../../utils/overlayFocus'
-import { listenForKeys } from '../../utils/overlayBase'
+import { listenForKeys, moveToEnd } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { acquireScrollLock, releaseScrollLock } from '../../utils/scrollLock'
 import type { ScrollLockMode } from '../../utils/scrollLock'
@@ -340,11 +340,10 @@ const Modal = defineComponent({
                 return
             }
             // not in `beforeMount`, where $el is still null
-            const container = this.container ? document.querySelector(this.container) : null
+            const parent = moveToEnd(this.$el, this.container)
             // Without a match it covers the page. `defaultContainerElement` doesn't count, because
             // the modals of apps that set it for dialogs and notices would move.
-            this.isInContainer = container !== null && container !== document.body
-            ;(container ?? document.body).appendChild(this.$el)
+            this.isInContainer = parent !== document.body
             this.isActive = true
         } else if (this.isActive) this.handleScroll()
     },

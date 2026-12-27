@@ -22,7 +22,7 @@ import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { HTMLElement } from '../../utils/ssr'
 import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { delayFocusReturn } from '../../utils/overlayFocus'
-import { listenForKeys } from '../../utils/overlayBase'
+import { listenForKeys, moveToEnd } from '../../utils/overlayBase'
 import { markUnmounting } from '../../utils/unmountGuard'
 
 const Loading = defineComponent({
@@ -125,13 +125,11 @@ const Loading = defineComponent({
         // (moved from beforeMount because $el is not bound during beforeMount)
         // TODO: should this happen outside this component; i.e., in index.js?
         if (this.programmatic) {
-            if (!this.container) {
-                document.body.appendChild(this.$el)
-            } else {
+            if (this.container) {
                 this.displayInFullPage = false
                 this.$emit('update:is-full-page', false)
-                this.container.appendChild(this.$el)
             }
+            moveToEnd(this.$el, this.container)
             if (!isClosedBeforeMounted(this)) this.isActive = true
         }
     },
