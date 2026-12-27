@@ -20,7 +20,7 @@
         </header>
 
         <div class="expo-grid">
-            <article v-for="item in expo" :key="item.title" class="expo-card">
+            <article v-for="(item, index) in expo" :key="item.title" class="expo-card">
                 <a
                     :href="item.url"
                     target="_blank"
@@ -28,7 +28,13 @@
                     class="expo-card-link-overlay"
                     :aria-label="item.title" />
                 <div class="card-thumb-wrap">
-                    <img class="card-thumb" :src="getImg(item.img)" :alt="item.title" />
+                    <img
+                        class="card-thumb"
+                        :src="expoImage(item)"
+                        :alt="item.title"
+                        width="1000"
+                        height="500"
+                        :loading="index < 3 ? 'eager' : 'lazy'" />
                     <div class="card-hover-overlay" aria-hidden="true">Visit →</div>
                 </div>
                 <div class="card-body">
@@ -39,7 +45,7 @@
                     <div v-if="item.tags && item.tags.length" class="card-tags">
                         <span v-for="tag in item.tags" :key="tag" class="card-tag">{{ tag }}</span>
                     </div>
-                    <div class="card-date">{{ new Date(item.date).toLocaleDateString() }}</div>
+                    <div class="card-date">{{ formatDate(item.date) }}</div>
                 </div>
             </article>
         </div>
@@ -64,7 +70,7 @@
 import { defineComponent } from 'vue'
 import { BIcon } from 'buefy'
 
-import expoData from '@/data/expo'
+import expoData, { expoImage } from '@/data/expo'
 
 export default defineComponent({
     components: { BIcon },
@@ -86,9 +92,10 @@ export default defineComponent({
 
             window.open(url, '_blank', opts)
         },
-        getImg(img: string) {
-            return new URL(`/src/assets/expo/${img}`, import.meta.url).href
-        },
+        expoImage,
+        // In one language and time zone, so that the prerendered page shows the same date
+        formatDate: (date: string) =>
+            new Date(date).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }),
     },
 })
 </script>

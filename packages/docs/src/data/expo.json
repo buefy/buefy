@@ -2,25 +2,25 @@
     {
         "title": "Robusta UI for Kubernetes Alerts",
         "date": "2022-01-08",
-        "img": "robusta.png",
+        "img": "robusta.webp",
         "url": "https://home.robusta.dev/ui"
     },
     {
         "title": "KodaDot",
         "date": "2020-08-04",
-        "img": "kodadot.png",
+        "img": "kodadot.webp",
         "url": "https://kodadot.js.org/"
     },
     {
         "title": "ScreenToGif",
         "date": "2020-08-04",
-        "img": "screentogif.png",
+        "img": "screentogif.webp",
         "url": "https://www.screentogif.com/"
     },
     {
         "title": "Leasy",
         "date": "2020-04-13",
-        "img": "leasy.png",
+        "img": "leasy.webp",
         "url": "https://leasy.co/",
         "featured": true,
         "description": "Modern property management platform for landlords and tenants.",
@@ -29,91 +29,91 @@
     {
         "title": "Taskflex",
         "date": "2020-04-13",
-        "img": "taskflex.png",
+        "img": "taskflex.webp",
         "url": "https://www.taskflex.dk/"
     },
     {
         "title": "Kennzeichen",
         "date": "2020-02-21",
-        "img": "kennzeichenking.png",
+        "img": "kennzeichenking.webp",
         "url": "https://www.kennzeichenking.de/"
     },
     {
         "title": "Édutechno",
         "date": "2020-02-07",
-        "img": "edutechno.png",
+        "img": "edutechno.webp",
         "url": "https://portail.edutechno.ca/"
     },
     {
         "title": "Swap",
         "date": "2020-01-29",
-        "img": "swap.png",
+        "img": "swap.webp",
         "url": "https://market.swap.gg/"
     },
     {
         "title": "Sponsus",
         "date": "2019-11-29",
-        "img": "sponsus.png",
+        "img": "sponsus.webp",
         "url": "https://sponsus.org/"
     },
     {
         "title": "Rate My Meeting",
         "date": "2019-11-05",
-        "img": "ratemymeeting.png",
+        "img": "ratemymeeting.webp",
         "url": "https://ratemymeeting.co/"
     },
     {
         "title": "Rekord Cloud",
         "date": "2019-11-05",
-        "img": "rekordcloud.png",
+        "img": "rekordcloud.webp",
         "url": "https://rekord.cloud/"
     },
     {
         "title": "Yan Dev",
         "date": "2019-10-25",
-        "img": "yandev.png",
+        "img": "yandev.webp",
         "url": "https://yandev.de/"
     },
     {
         "title": "Frenl",
         "date": "2019-10-20",
-        "img": "frenl.png",
+        "img": "frenl.webp",
         "url": "https://www.frenl.com"
     },
     {
         "title": "Kulap",
         "date": "2019-09-04",
-        "img": "kulap.png",
+        "img": "kulap.webp",
         "url": "https://www.kulap.io"
     },
     {
         "title": "JustBoil.me",
         "date": "2019-08-20",
-        "img": "justboilme.png",
+        "img": "justboilme.webp",
         "url": "https://justboil.me"
     },
     {
         "title": "Course Cosmos",
         "date": "2019-08-11",
-        "img": "coursecosmos.png",
+        "img": "coursecosmos.webp",
         "url": "https://coursecosmos.com"
     },
     {
         "title": "FileGator",
         "date": "2019-06-18",
-        "img": "filegator.png",
+        "img": "filegator.webp",
         "url": "https://filegator.io"
     },
     {
         "title": "Traject Ubudu",
         "date": "2019-06-18",
-        "img": "traject-ubudu.png",
+        "img": "traject-ubudu.webp",
         "url": "https://traject.ubudu.com"
     },
     {
         "title": "Travelstop",
         "date": "2019-06-13",
-        "img": "travelstop.png",
+        "img": "travelstop.webp",
         "url": "https://travelstop.com",
         "featured": true,
         "description": "Corporate travel management and expense tracking for teams.",
@@ -122,31 +122,31 @@
     {
         "title": "Brand Finance",
         "date": "2019-05-24",
-        "img": "brandirectory.png",
+        "img": "brandirectory.webp",
         "url": "https://brandirectory.com"
     },
     {
         "title": "Repo Remover",
         "date": "2019-05-24",
-        "img": "reporemover.png",
+        "img": "reporemover.webp",
         "url": "https://reporemover.xyz"
     },
     {
         "title": "Nest&Cut",
         "date": "2019-05-22",
-        "img": "nestandcut.png",
+        "img": "nestandcut.webp",
         "url": "https://nestandcut.com"
     },
     {
         "title": "Switchblade",
         "date": "2019-04-24",
-        "img": "switchblade.png",
+        "img": "switchblade.webp",
         "url": "https://switchblade.xyz"
     },
     {
         "title": "Moonlight",
         "date": "2019-04-24",
-        "img": "moonlight.png",
+        "img": "moonlight.webp",
         "url": "https://www.moonlightwork.com",
         "featured": true,
         "description": "Freelance marketplace connecting engineers with top companies.",
@@ -155,37 +155,37 @@
     {
         "title": "Im Done",
         "date": "2019-04-24",
-        "img": "imdone.png",
+        "img": "imdone.webp",
         "url": "https://imdone.io"
     },
     {
         "title": "Tainacan",
         "date": "2019-04-24",
-        "img": "tainacan.png",
+        "img": "tainacan.webp",
         "url": "http://tainacan.org/"
     },
     {
         "title": "Reaction Role",
         "date": "2019-04-24",
-        "img": "reaction-role.png",
+        "img": "reaction-role.webp",
         "url": "https://reaction-role.com"
     },
     {
         "title": "Buchfink",
         "date": "2019-04-24",
-        "img": "buchfink.png",
+        "img": "buchfink.webp",
         "url": "https://buchfink.ch"
     },
     {
         "title": "Salamander Garten",
         "date": "2019-04-24",
-        "img": "salamander-garten.png",
+        "img": "salamander-garten.webp",
         "url": "https://www.salamander-garten.ch"
     },
     {
         "title": "Pumpipumpe Map",
         "date": "2019-04-24",
-        "img": "pumpipumpe-map.png",
+        "img": "pumpipumpe-map.webp",
         "url": "https://map.pumpipumpe.ch"
     }
 ]

@@ -4,7 +4,13 @@
             <div class="footer-grid">
                 <!-- Brand column -->
                 <div class="footer-brand">
-                    <img src="../assets/buefy.png" alt="Buefy logo" class="footer-logo" />
+                    <img
+                        src="../assets/buefy.png"
+                        alt="Buefy logo"
+                        class="footer-logo"
+                        width="601"
+                        height="235"
+                        loading="lazy" />
                     <p class="footer-tagline mt-2">
                         Lightweight UI components for Vue.js based on Bulma.
                     </p>
