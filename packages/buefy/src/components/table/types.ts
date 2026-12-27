@@ -109,6 +109,7 @@ export interface TableRowHost {
     ): void
     buefyTexts: BuefyTexts['table']
     checkable: boolean
+    detailed: boolean
     checkboxPosition: string
     checkboxType: string
     stickyCheckbox: boolean

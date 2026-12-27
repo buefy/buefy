@@ -79,7 +79,7 @@
         </td>
     </tr>
 
-    <transition :name="table.detailTransition">
+    <transition v-if="table.detailed" :name="table.detailTransition">
         <tr v-if="isOpen && !table.customDetailRow" class="detail">
             <td :colspan="table.columnCount">
                 <div class="detail-container">
@@ -117,6 +117,8 @@ import type { TableRow, TableRowHost } from './types'
  * It is a component so that Vue can render one row without the others (#4760). What the table
  * finds out for each row comes in props with plain values: a row for which they stay the same
  * doesn't render. Everything else is read from the table while rendering, so Vue notices changes.
+ *
+ * Each transition is two more components, so rows of a table without details have none.
  */
 export default defineComponent({
     name: 'BTableRow',

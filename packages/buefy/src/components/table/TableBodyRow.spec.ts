@@ -422,6 +422,17 @@ describe('rows of BTable (#4760)', () => {
         })
     })
 
+    it('has transitions only in a table with details', async () => {
+        const wrapper = mount(BTable, { props: { data: createRows() } })
+        const transitions = () => wrapper.findAllComponents({ name: 'transition' })
+        const html = () => wrapper.html({ raw: true }).replace(/<\/?transition-stub[^>]*>/g, '')
+        expect(transitions()).toHaveLength(0)
+        const before = html()
+        await wrapper.setProps({ detailed: true, showDetailIcon: false })
+        expect(transitions()).toHaveLength(3)
+        expect(html()).toBe(before)
+    })
+
     it('passes the row and its place to the events', async () => {
         const onCellclick = vi.fn()
         const onSelect = vi.fn()
