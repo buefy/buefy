@@ -7,6 +7,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { parsePageRedirects } from '../src/site/assemble.ts'
+
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.resolve(process.argv[2] ?? path.join(docs, 'archive'))
 const { version } = JSON.parse(fs.readFileSync(path.join(docs, '../../package.json'), 'utf8'))
@@ -15,6 +17,7 @@ const routes = JSON.parse(fs.readFileSync(path.join(docs, 'src/data/routes.json'
 const pages = Object.entries(routes)
     .filter(([key]) => key !== 'notfound')
     .map(([, route]) => route.path)
+const redirects = parsePageRedirects(fs.readFileSync(path.join(docs, 'netlify.toml'), 'utf8'))
 
 fs.mkdirSync(out, { recursive: true })
 for (const [name, base] of [
@@ -31,8 +34,8 @@ for (const [name, base] of [
         path.join(dist, 'docs-version.json'),
         JSON.stringify({
             version,
-            minor,
             pages,
+            redirects,
             hasPageFiles: fs.existsSync(path.join(dist, '404.html')),
         }),
     )

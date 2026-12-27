@@ -10,7 +10,7 @@ on:
     workflow_dispatch:
         inputs:
             tag:
-                description: 'Pack the docs of this tag again, such as v3.4.0, to refresh its sponsors or after fixing its docs on a branch.'
+                description: 'Pack the docs of this tag again, such as v3.4.0, after fixing its docs on a branch.'
                 type: string
                 required: true
             ref:
@@ -38,13 +38,26 @@ jobs:
               with:
                   node-version: '22.x'
                   cache: npm
+            # The site trusts that the files of release v3.4.0 hold the docs of 3.4.0
+            - name: Check that the checkout is the release
+              run: |
+                  version=$(node -p "require('./package.json').version")
+                  if [ "v$version" != "$TAG" ]; then
+                      echo "::error::package.json says $version, which is not $TAG"
+                      exit 1
+                  fi
             - run: npm ci
             - run: npm -w buefy run build
             - run: node packages/docs/scripts/archive-docs.mjs archive
+            # One file at a time. The site's build fails while a release has only one of its
+            # two files, so it never falls back to an older release halfway through.
             - name: Attach the docs to the release
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: gh release upload "$TAG" archive/docs-*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+              run: |
+                  for file in archive/docs-root.tar.gz archive/docs-v*.tar.gz; do
+                      gh release upload "$TAG" "$file" --clobber --repo "$GITHUB_REPOSITORY"
+                  done
             - name: Rebuild the site
               env:
                   BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
@@ -53,4 +66,5 @@ jobs:
                       echo "::notice::NETLIFY_BUILD_HOOK is not set, so the site picks these docs up at its next build."
                       exit 0
                   fi
-                  curl --fail --silent --show-error -X POST -d '{}' "$BUILD_HOOK"
+                  curl --fail --silent --show-error --retry 3 --max-time 30 \
+                      --request POST --data '{}' "$BUILD_HOOK?trigger_title=Docs+of+$TAG"
