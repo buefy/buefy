@@ -1,6 +1,7 @@
 import type { BuefyTexts } from 'buefy'
 
 export const french: BuefyTexts = {
+    autocomplete: { clear: 'Effacer' },
     carousel: { pause: 'Pause' },
     clockpicker: { hours: 'Heures', minutes: 'Min' },
     colorpicker: {
@@ -23,6 +24,7 @@ export const french: BuefyTexts = {
         year: 'Année',
     },
     dialog: { confirm: 'OK', cancel: 'Annuler' },
+    input: { showPassword: 'Afficher le mot de passe' },
     message: { close: 'Fermer' },
     modal: { close: 'Fermer' },
     navbar: { label: 'Navigation principale', menu: 'Menu' },

@@ -19,6 +19,10 @@ import type { BuefyConfig } from './config'
  * @public
  */
 export interface BuefyTexts {
+    autocomplete: {
+        /** Name of the button that empties the field. */
+        clear: string
+    }
     carousel: {
         /** Shown while the pointer keeps the slides from moving. */
         pause: string
@@ -68,6 +72,10 @@ export interface BuefyTexts {
         confirm: string
         /** The button that cancels. */
         cancel: string
+    }
+    input: {
+        /** Name of the button that shows the password. Screen readers add whether it is pressed. */
+        showPassword: string
     }
     message: {
         /** Name of the close button. */
@@ -176,6 +184,8 @@ export type BuefyTextOptions = {
 
 // One constant for each group, so that the bundle of a component only gets its own texts
 
+export const autocompleteTexts: BuefyTexts['autocomplete'] = { clear: 'Clear' }
+
 export const carouselTexts: BuefyTexts['carousel'] = { pause: 'Pause' }
 
 export const clockpickerTexts: BuefyTexts['clockpicker'] = { hours: 'Hours', minutes: 'Min' }
@@ -202,6 +212,8 @@ export const datepickerTexts: BuefyTexts['datepicker'] = {
 }
 
 export const dialogTexts: BuefyTexts['dialog'] = { confirm: 'OK', cancel: 'Cancel' }
+
+export const inputTexts: BuefyTexts['input'] = { showPassword: 'Show password' }
 
 export const messageTexts: BuefyTexts['message'] = { close: 'Close' }
 
@@ -267,11 +279,13 @@ export const treeTexts: BuefyTexts['tree'] = { empty: 'No data' }
  * @public
  */
 export const englishTexts: BuefyTexts = {
+    autocomplete: autocompleteTexts,
     carousel: carouselTexts,
     clockpicker: clockpickerTexts,
     colorpicker: colorpickerTexts,
     datepicker: datepickerTexts,
     dialog: dialogTexts,
+    input: inputTexts,
     message: messageTexts,
     modal: modalTexts,
     navbar: navbarTexts,

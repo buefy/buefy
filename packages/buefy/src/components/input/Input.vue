@@ -102,6 +102,7 @@ import type { PropType } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { findStatusColor } from '../../utils/helpers'
@@ -145,7 +146,13 @@ export default defineComponent({
         /** Has to fit both states: screen readers add whether the button is pressed. */
         ariaPasswordRevealLabel: {
             type: String,
-            default: () => currentConfig().defaultInputAriaPasswordRevealLabel || 'Show password',
+            default: () => {
+                const config = currentConfig()
+                return (
+                    config.defaultInputAriaPasswordRevealLabel ||
+                    textsOf(config, 'input', inputTexts).showPassword
+                )
+            },
         },
         // Native options to use in HTML5 validation
         autocomplete: String,

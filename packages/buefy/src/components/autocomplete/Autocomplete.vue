@@ -147,6 +147,7 @@ import { defineComponent, toRaw } from 'vue'
 import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
+import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
 import {
@@ -359,7 +360,13 @@ export default defineComponent({
         /** Name of the `clearable` icon for screen readers. */
         ariaClearLabel: {
             type: String,
-            default: () => currentConfig().defaultAutocompleteAriaClearLabel || 'Clear',
+            default: () => {
+                const config = currentConfig()
+                return (
+                    config.defaultAutocompleteAriaClearLabel ||
+                    textsOf(config, 'autocomplete', autocompleteTexts).clear
+                )
+            },
         },
         appendToBody: Boolean,
         type: {

@@ -10884,10 +10884,10 @@ onRemove?: ((tag: any) => any) | undefined;
 onAdd?: ((tag: any) => any) | undefined;
 }, {
 data: any[];
+autocomplete: boolean;
 field: string;
 modelValue: any[];
 disabled: boolean;
-autocomplete: boolean;
 closable: boolean;
 ellipsis: boolean;
 hasCounter: boolean;
@@ -13182,6 +13182,10 @@ export type BuefyTextOptions = {
 // @public
 export interface BuefyTexts {
     // (undocumented)
+    autocomplete: {
+        clear: string;
+    };
+    // (undocumented)
     carousel: {
         pause: string;
     };
@@ -13215,6 +13219,10 @@ export interface BuefyTexts {
     dialog: {
         confirm: string;
         cancel: string;
+    };
+    // (undocumented)
+    input: {
+        showPassword: string;
     };
     // (undocumented)
     message: {

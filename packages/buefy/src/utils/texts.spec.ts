@@ -39,12 +39,14 @@ const marked = (language = ''): BuefyTexts => {
 
 /** Together, these show every text. Add a new text here. */
 const templates = [
+    `<b-autocomplete clearable model-value="A" />`,
     `<b-carousel :interval="1e6" ref="carousel"><b-carousel-item>A</b-carousel-item></b-carousel>`,
     `<b-clockpicker />`,
     `<b-colorpicker inline alpha />`,
     `<b-colorpicker inline representation="square" />`,
     `<b-datepicker inline />`,
     `<b-datepicker inline type="month" />`,
+    `<b-input type="password" password-reveal />`,
     `<b-message title="A">A</b-message>`,
     `<b-modal model-value>A</b-modal>`,
     `<b-navbar />`,
@@ -68,6 +70,8 @@ const templates = [
 const options: Record<string, string> = {
     defaultDialogConfirmText: 'dialog.confirm',
     defaultDialogCancelText: 'dialog.cancel',
+    defaultAutocompleteAriaClearLabel: 'autocomplete.clear',
+    defaultInputAriaPasswordRevealLabel: 'input.showPassword',
     defaultClockpickerHoursLabel: 'clockpicker.hours',
     defaultClockpickerMinutesLabel: 'clockpicker.minutes',
     defaultPaginationAriaLabel: 'pagination.label',
