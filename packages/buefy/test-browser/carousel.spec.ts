@@ -132,6 +132,60 @@ it.each([
     await expect.poll(getSlot).toBeCloseTo(slot, 1)
 })
 
+describe('a list that repeats, as an indicator', () => {
+    const slides = () => [...document.querySelectorAll<HTMLElement>('.carousel-slide')]
+    /** The slot of the active slide, counted from the left. */
+    const getSlot = () => {
+        const list = document.querySelector('.carousel-list')!.getBoundingClientRect()
+        const slide = slides().find((slide) => slide.matches('.is-active'))!
+        const { left, width } = slide.getBoundingClientRect()
+        return (left - list.left) / width
+    }
+    const mountList = (itemsToShow: number, length: number) =>
+        mount(
+            `<main style="width: 600px"><b-carousel-list v-model="active" :data="items" repeat
+                as-indicator :items-to-show="${itemsToShow}" :arrow="false"
+                @switch="active = $event" /></main>`,
+            { active: 3, items: Array.from({ length }, () => ({ image: '/a.png' })) },
+        )
+
+    it.each([
+        // the slots of the slides 0, 1, 10 and 11
+        [2, [0, 0, 0, 1]],
+        [3, [0, 0, 1, 2]],
+        [4, [0, 0.5, 2, 3]],
+        [6, [0, 1, 4, 5]],
+    ])('shows the active slide at both ends, %d in view', async (itemsToShow, slots) => {
+        const state = mountList(itemsToShow, 12)
+        for (const [i, index] of [0, 1, 10, 11].entries()) {
+            state.active = index
+            await expect.poll(getSlot).toBeCloseTo(slots[i], 1)
+        }
+    })
+
+    it('shows the slide that is clicked at both ends', async () => {
+        const state = mountList(4, 12)
+        state.active = 9
+        await expect.poll(getSlot).toBeCloseTo(1, 1)
+        await userEvent.click(slides()[11])
+        expect(state.active).toBe(11)
+        await expect.poll(getSlot).toBeCloseTo(3, 1)
+        state.active = 2
+        await expect.poll(getSlot).toBeCloseTo(0.5, 1)
+        state.active = 1
+        await expect.poll(getSlot).toBeCloseTo(0.5, 1)
+        await userEvent.click(slides()[0], { position: { x: 120, y: 5 } })
+        expect(state.active).toBe(0)
+        await expect.poll(getSlot).toBeCloseTo(0, 1)
+    })
+
+    it('stays where it is in a short list that showed it anyway', async () => {
+        const state = mountList(5, 7)
+        state.active = 4
+        await expect.poll(getSlot).toBeCloseTo(4, 1)
+    })
+})
+
 describe('a list in a carousel, which clicks once more after each press', () => {
     const image = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>`
     const settle = () => new Promise((resolve) => setTimeout(resolve, 100))

@@ -344,8 +344,16 @@ export default defineComponent({
          * with fewer than 3 slides, or when a breakpoint shows fewer than `itemsToShow`.
          */
         getIndicatorScroll(index: number) {
-            const scroll = index - (this.itemsToShow - 3) / 2
-            return Math.min(Math.max(scroll, index + 1 - this.settings.itemsToShow), index)
+            const { itemsToShow, repeat } = this.settings
+            const middle = index - (this.itemsToShow - 3) / 2
+            const scroll = Math.min(Math.max(middle, index + 1 - itemsToShow), index)
+            if (repeat) {
+                // switchTo() goes around at the ends, which is fine in a short list that still
+                // shows the slide there
+                const wrapped = bound(mod(scroll, Math.max(this.total, 0) + 1), 0, this.total)
+                if (wrapped <= index && index + 1 <= wrapped + itemsToShow) return scroll
+            }
+            return bound(scroll, 0, this.total)
         },
         next() {
             this.switchTo(this.scrollIndex + this.settings.itemsToList)
