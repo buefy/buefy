@@ -160,7 +160,8 @@ export default [
             },
             {
                 name: '<code>v-model</code>',
-                description: 'Binding value for dialog visibility',
+                description:
+                    'Whether the dialog is open, for a dialog in a template. It always opens as soon as it is rendered, also if this is <code>false</code>, so use <code>v-if</code> to keep it closed at first. Later changes close it and open it again.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

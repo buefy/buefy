@@ -329,10 +329,6 @@ const Dialog = defineComponent({
             // only so that mounted() knows: a dialog in a template can close more than once
             startClosing(this)
             this.isLoading = false
-            // Timeout for the animation complete before destroying
-            setTimeout(() => {
-                removeElement(this.$el)
-            }, 150)
             // lets the programmatic API unmount its app on every close path (#4398)
             this.$emit('close')
             this.$emit('update:modelValue', false)
@@ -371,13 +367,30 @@ const Dialog = defineComponent({
         }
     },
     mounted() {
-        if (isClosedBeforeMounted(this)) return
-        this.isActive = true
-
-        this.$nextTick(() => {
+        const focus = () => {
             // already closed (e.g. close() right after open()): the buttons are gone (#4416)
             if (!this.isActive || isUnmounting(this)) return
             getInitialFocus(this)?.focus()
+        }
+        if (!isClosedBeforeMounted(this)) {
+            this.isActive = true
+            this.$nextTick(focus)
+        }
+        // From here on, `v-model` closes it and opens it again. Not in `watch`, which would also see
+        // the first time, and take the focus from an app that moved it in the meantime.
+        this.$watch('isActive', (value: boolean) => {
+            if (isUnmounting(this)) return
+            if (!value) {
+                this.isLoading = false
+                this.isCompositing = false
+                this.validationMessage = ''
+                return
+            }
+            this.prompt = this.hasInput ? this.inputAttrs.value || '' : ''
+            // Before Vue renders it in the place of the comment that it left behind, so that it
+            // covers what has opened since. On a page that `<keep-alive>` hides, activated() does it.
+            if (!this.$data._isDeactivated) this.moveToContainer()
+            this.$nextTick(focus)
         })
     },
     activated() {

@@ -204,4 +204,69 @@ describe('BDialog in a template (#4533)', () => {
         await flushPromises()
         expect(document.body.innerHTML).toBe('')
     })
+
+    it.each([
+        ['its own button', () => document.querySelector<HTMLElement>('.dialog .button')!.click()],
+        ['v-model', (wrapper: VueWrapper) => wrapper.setProps({ show: false })],
+    ])('opens again after %s closed it', async (_, close) => {
+        const wrapper = mount(
+            {
+                components: { BDialog },
+                props: { show: Boolean },
+                emits: ['update:show'],
+                template: `<b-dialog
+                    :model-value="show"
+                    @update:model-value="$emit('update:show', $event)"
+                    message="Sure?" />`,
+            },
+            {
+                props: {
+                    show: true,
+                    'onUpdate:show': (show: boolean): unknown => wrapper.setProps({ show }),
+                },
+                attachTo: document.body,
+            },
+        )
+        await flushPromises()
+        for (let i = 0; i < 2; i++) {
+            await close(wrapper)
+            // longer than the transition
+            await new Promise((resolve) => setTimeout(resolve, 200))
+            expect(dialogs()).toHaveLength(0)
+            await wrapper.setProps({ show: true })
+            expect(dialogs()).toHaveLength(1)
+        }
+        wrapper.unmount()
+        expect(dialogs()).toHaveLength(0)
+    })
+
+    // apps show it with `v-if`, and may pass a `v-model` that is still false
+    it('opens as soon as it is rendered, also with false', async () => {
+        const dialog = mount(BDialog, { props: { modelValue: false }, attachTo: document.body })
+        await flushPromises()
+        expect(dialogs()).toHaveLength(1)
+        dialog.unmount()
+    })
+
+    it('starts again when it reopens', async () => {
+        const dialog = mount(BDialog, {
+            props: { modelValue: true, hasInput: true, inputAttrs: { value: 'old' } },
+            attachTo: document.body,
+        })
+        await flushPromises()
+        const input = document.querySelector<HTMLInputElement>('.dialog input')!
+        input.value = ''
+        input.dispatchEvent(new Event('input'))
+        dialog.vm.confirm()
+        dialog.vm.startLoading()
+        await nextTick()
+        expect(document.querySelector('.dialog .help')!.textContent!.trim()).not.toBe('')
+
+        await dialog.setProps({ modelValue: false })
+        await dialog.setProps({ modelValue: true })
+        expect(document.querySelector<HTMLInputElement>('.dialog input')!.value).toBe('old')
+        expect(document.querySelector('.dialog .help')!.textContent!.trim()).toBe('')
+        expect(document.querySelector('.dialog .is-loading')).toBeNull()
+        dialog.unmount()
+    })
 })
