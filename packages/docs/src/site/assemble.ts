@@ -124,6 +124,11 @@ export async function collectVersions(
     if (!versions.some(({ id }) => id === root)) {
         throw new Error(`Found no packed docs of ${root}, which npm calls stable`)
     }
+    // Docs from before 3.3 are a single page that routes in the browser. In a folder a rule
+    // sends every address to it, but at the root that rule would also catch /api and /next/.
+    if (!versions.find(({ id }) => id === root)!.hasPageFiles) {
+        throw new Error(`The docs of ${root} can't be at the root: they lack a file per page`)
+    }
     return versions
 }
 

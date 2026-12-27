@@ -26,22 +26,25 @@
         <div v-show="isOpen" :id="listId" class="version-menu-popup">
             <ul class="version-menu-list" aria-label="Buefy versions">
                 <VersionMenuItem v-for="item in items.main" :key="item.id" v-bind="item" />
-                <li v-if="items.older.length">
+                <li v-if="items.others.length">
                     <button
                         type="button"
-                        class="version-menu-older"
-                        :aria-expanded="showsOlder"
-                        :aria-controls="`${listId}-older`"
-                        @click="showsOlder = !showsOlder">
-                        Older versions
+                        class="version-menu-more"
+                        :aria-expanded="showsOthers"
+                        :aria-controls="`${listId}-others`"
+                        @click="showsOthers = !showsOthers">
+                        Other versions
                         <b-icon
                             class="version-menu-arrow"
-                            :icon="showsOlder ? 'chevron-up' : 'chevron-down'"
+                            :icon="showsOthers ? 'chevron-up' : 'chevron-down'"
                             size="is-small"
                             aria-hidden="true" />
                     </button>
-                    <ul v-show="showsOlder" :id="`${listId}-older`" aria-label="Older versions">
-                        <VersionMenuItem v-for="item in items.older" :key="item.id" v-bind="item" />
+                    <ul v-show="showsOthers" :id="`${listId}-others`" aria-label="Other versions">
+                        <VersionMenuItem
+                            v-for="item in items.others"
+                            :key="item.id"
+                            v-bind="item" />
                     </ul>
                 </li>
                 <li
@@ -93,7 +96,7 @@ const props = defineProps<{ placement: 'sidebar' | 'navbar' }>()
 const route = useRoute()
 const { manifest, current } = useVersions()
 const isOpen = ref(false)
-const showsOlder = ref(false)
+const showsOthers = ref(false)
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLElement>()
 const listId = `version-menu-list-${props.placement}`
@@ -133,8 +136,8 @@ const toItem = (version: DocsVersion) => {
     }
 }
 const items = computed(() => {
-    const { main, older } = splitVersions(manifest.value, current.value)
-    return { main: main.map(toItem), older: older.map(toItem) }
+    const { main, others } = splitVersions(manifest.value, current.value)
+    return { main: main.map(toItem), others: others.map(toItem) }
 })
 const links = computed(() => [
     ...(manifest.value?.external ?? []),
@@ -202,7 +205,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
             list-style: none;
         }
         a,
-        .version-menu-older {
+        .version-menu-more {
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -230,7 +233,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
             }
         }
         // in line with the names above it, which have room for a check mark in front
-        .version-menu-older {
+        .version-menu-more {
             padding-left: 2.25rem;
         }
     }
@@ -334,7 +337,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerdown)
         &.version-menu .version-menu-list a {
             padding-left: 1.5rem;
         }
-        &.version-menu .version-menu-older {
+        &.version-menu .version-menu-more {
             padding-left: 3rem;
         }
         .version-menu-meta {

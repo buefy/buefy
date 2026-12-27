@@ -83,17 +83,17 @@ export const isPrerelease = (version: string) => version.includes('-')
 export function splitVersions(
     manifest: VersionManifest | null,
     current?: DocsVersion,
-): { main: DocsVersion[]; older: DocsVersion[] } {
-    if (!manifest) return { main: [], older: [] }
+): { main: DocsVersion[]; others: DocsVersion[] } {
+    if (!manifest) return { main: [], others: [] }
     const versions = manifest.versions.filter(
         (version) => version.id !== 'next' || version === current || isPrerelease(version.version),
     )
     const isMain = (version: DocsVersion) =>
         version === current || ['next', manifest.latest, manifest.root].includes(version.id)
-    const older = versions.filter((version) => !isMain(version))
+    const others = versions.filter((version) => !isMain(version))
     // one version takes no more room than the button that would hide it
-    if (older.length < 2) return { main: versions, older: [] }
-    return { main: versions.filter(isMain), older }
+    if (others.length < 2) return { main: versions, others: [] }
+    return { main: versions.filter(isMain), others }
 }
 
 export function useVersions() {

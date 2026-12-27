@@ -86,6 +86,8 @@ jobs:
                   npm dist-tag add "buefy@$VERSION" stable
             # buefy.org shows the docs of the stable release at its root
             - name: Rebuild the site
+              # the tag has moved by now, so a problem here doesn't fail the run
+              continue-on-error: true
               env:
                   BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
               run: |

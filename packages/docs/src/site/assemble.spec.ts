@@ -108,6 +108,22 @@ describe('collectVersions', () => {
         },
     )
 
+    it('fails when the stable release has no file per page', async () => {
+        const { source } = fakeSource(['v3.4.0', 'v3.2.0'], {
+            ...packed('3.4.0'),
+            ...packed('3.2.0'),
+        })
+        const { unpack } = source
+        source.unpack = async (version, ...rest) => ({
+            ...(await unpack(version, ...rest)),
+            hasPageFiles: version !== '3.2.0',
+        })
+        await expect(collectVersions(source, FIRST, '3.2.0')).rejects.toThrow(
+            "The docs of 3.2 can't be at the root",
+        )
+        await expect(collectVersions(source, FIRST, '3.4.0')).resolves.toHaveLength(2)
+    })
+
     it('fails when the stable release is not packed', async () => {
         const { source } = fakeSource(['v3.4.0', 'v3.3.3'], packed('3.3.3'))
         await expect(collectVersions(source, FIRST, '3.4.0')).rejects.toThrow(

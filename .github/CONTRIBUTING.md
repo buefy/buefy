@@ -295,7 +295,7 @@ Do these in order. Until the last step the site stays as it is.
 1. Merge the pull request that adds the version menu.
 2. When 3.4.0 is published, its docs are packed by the workflow. If it was published before step 1, pack it by hand from `main` while `main` still has version `3.4.0`: `gh workflow run docs_archive.yml --repo buefy/buefy -f tag=v3.4.0 -f ref=main`. The tag itself doesn't have the version menu, so it can't be packed without `ref`.
 3. Attach the docs of 3.1, 3.2 and 3.3, which were built once with the version menu added, to the releases `v3.1.1`, `v3.2.0` and `v3.3.3`. Upload one file per call, as the workflow does, so that a release never has neither file while one is being replaced: `gh release upload v3.3.3 docs-root.tar.gz --repo buefy/buefy`, then `gh release upload v3.3.3 docs-v3.3.tar.gz --repo buefy/buefy`, and the same for the other two.
-4. Check that `stable` points at the release that `/` should show (see below).
+4. Move `stable` to 3.3.3 or later (see below). The docs of 3.1 and 3.2 have no file per page, so they work in their folder but not at `/`, and the build stops if `stable` points at them.
 5. Change Netlify's build command to `npm run build:netlify`.
 
 ## Marking a release as stable
@@ -310,4 +310,4 @@ gh workflow run npm_deploy.yml --repo buefy/buefy -f stable=3.2.0
 
 The same command with an older version moves `stable` back.
 
-The front page of buefy.org shows the docs of the stable release, so the workflow also asks Netlify for a build.
+The front page of buefy.org shows the docs of the stable release, so the workflow also asks Netlify for a build. The release needs its docs first, see [Docs of each release](#docs-of-each-release): while `stable` points at a release without them, every build of the site fails and the last good one stays online.

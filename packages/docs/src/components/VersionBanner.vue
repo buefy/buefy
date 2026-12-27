@@ -37,11 +37,11 @@ const hasPage = computed(() => !!stable.value?.pages.includes(route.path))
 const message = computed(() => {
     if (isNext) return 'These docs follow the next release. Parts of it are not on npm yet.'
     if (!isOld.value) return ''
-    return `These are the docs of Buefy ${current.value!.id}. The stable release is ${stable.value!.version}.`
+    return `These are the docs of Buefy ${current.value!.id}. The stable release is ${stable.value!.id}.`
 })
 const action = computed(() => {
     if (!stable.value) return 'Go to the stable release'
-    const name = stable.value.version
+    const name = stable.value.id
     return hasPage.value ? `See this page for ${name}` : `Go to the docs of ${name}`
 })
 const href = computed(() => (stable.value ? pageIn(stable.value, route.path, route.hash) : '/'))

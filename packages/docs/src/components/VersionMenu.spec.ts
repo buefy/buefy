@@ -97,7 +97,7 @@ describe('VersionMenu', () => {
         expect(button.attributes('aria-expanded')).toBe('false')
     })
 
-    it('keeps older versions behind a button', async () => {
+    it('keeps other versions behind a button', async () => {
         const old = (id: string) => ({
             id,
             version: `${id}.0`,
@@ -108,7 +108,7 @@ describe('VersionMenu', () => {
         const versions = [...manifest.versions, old('3.2'), old('3.0')]
         const menu = await mountMenu('sidebar', '/', { ...manifest, versions })
         await menu.get('.version-menu-button').trigger('click')
-        const button = menu.get('.version-menu-older')
+        const button = menu.get('.version-menu-more')
         const list = menu.get(`#${button.attributes('aria-controls')}`)
         expect(list.findAll('a').map((link) => link.text())).toEqual(['3.2.0', '3.0.0'])
         expect(button.attributes('aria-expanded')).toBe('false')
