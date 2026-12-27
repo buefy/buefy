@@ -404,7 +404,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | v-model | Date | — | — | Binding value |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the button **when checked** |
 | hour-format | String | `12` or `24` | `undefined`: default to browser locale. | Hour format for input and display |
-| increment-minutes | Number | — | `5` | Unit for increment minutes |
+| increment-minutes | Number | — | `5` | Unit for increment minutes. The mouse can also choose the minutes in between. |
 | picker-size | Number | — | `290` | Size of the clock face |
 | placeholder | String | — | — | Input placeholder |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |

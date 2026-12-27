@@ -29,7 +29,8 @@ export default [
             },
             {
                 name: '<code>increment-minutes</code>',
-                description: 'Unit for increment minutes ',
+                description:
+                    'Unit for increment minutes. The mouse can also choose the minutes in between.',
                 type: 'Number',
                 values: '—',
                 default: '<code>5</code>',
