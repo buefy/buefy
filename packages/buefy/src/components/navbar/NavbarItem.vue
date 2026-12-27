@@ -16,7 +16,12 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
-import { clickWithKey, hasClickListener, isAnchorWithoutHref } from '../../utils/keyboardClick'
+import {
+    clickWithKey,
+    hasClickListener,
+    hasKeyListener,
+    isAnchorWithoutHref,
+} from '../../utils/keyboardClick'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 const clickableWhiteList = ['div', 'span', 'input']
@@ -53,12 +58,16 @@ export default defineComponent({
     computed: {
         /** Without a click listener or a link, an item is only text, and Tab must not stop there. */
         isButton(): boolean {
-            return isAnchorWithoutHref(this.tag, this.$attrs) && hasClickListener(this.$attrs)
+            return (
+                isAnchorWithoutHref(this.tag, this.$attrs) &&
+                hasClickListener(this.$attrs) &&
+                !hasKeyListener(this.$attrs)
+            )
         },
     },
     methods: {
         onKeydown(event: KeyboardEvent) {
-            if (this.isButton) clickWithKey(event, this.$attrs)
+            if (this.isButton) clickWithKey(event)
         },
         /*
          * Keypress event that is bound to the document

@@ -128,9 +128,9 @@ describe('BNavbarItem', () => {
         })
 
         it('leaves the keys to an app that listens to them', async () => {
-            const { item, onClick } = mountItem({ onKeyup: vi.fn(), tabindex: '-1' })
+            const { item, onClick } = mountItem({ onKeyup: vi.fn() })
 
-            expect(item.attributes('tabindex')).toBe('-1')
+            expect(item.attributes()).toEqual({ class: 'navbar-item' })
             await item.trigger('keydown', { key: 'Enter' })
             expect(onClick).not.toHaveBeenCalled()
         })

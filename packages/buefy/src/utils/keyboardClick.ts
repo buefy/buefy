@@ -6,7 +6,12 @@ const clickListener = /^onClick/
 const hasListener = (attrs: Attributes, name: RegExp) =>
     Object.keys(attrs).some((key) => name.test(key) && !!attrs[key])
 
-/** Whether the app listens to key presses of a component by itself. */
+/**
+ * Whether the app listens to key presses of a component by itself. Then the component must neither
+ * handle Enter and Space nor call itself a button: before components did this, apps called their
+ * click handler from such a listener, which would now run twice. `$attrs` doesn't tell which keys
+ * the app listens to, so `@keydown.esc` counts too.
+ */
 export const hasKeyListener = (attrs: Attributes) => hasListener(attrs, keyListener)
 
 /** Whether the app listens to clicks on a component. */
@@ -24,15 +29,12 @@ export const isAnchorWithoutHref = (tag: unknown, attrs: Attributes) =>
  *
  * @remarks
  * It is a real click, so the listeners of the app run too, once, with a `MouseEvent`. Does nothing
- * for keys that were pressed in something inside the element, such as an input in a slot. Also does
- * nothing if the app has a key listener: before components did this, apps called their click
- * handler from it, which would now run twice.
- *
- * @param attrs - The attributes that the app set on the component, with its listeners.
+ * for keys that were pressed in something inside the element, such as an input in a slot. Call it
+ * only if the app has no key listener, see {@link hasKeyListener}.
  */
-export const clickWithKey = (event: KeyboardEvent, attrs: Attributes, disabled = false) => {
+export const clickWithKey = (event: KeyboardEvent, disabled = false) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
-    if (event.target !== event.currentTarget || hasKeyListener(attrs)) return
+    if (event.target !== event.currentTarget) return
     // Space would scroll the page
     event.preventDefault()
     // a held key must not click again

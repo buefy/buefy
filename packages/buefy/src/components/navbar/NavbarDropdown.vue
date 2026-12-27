@@ -16,7 +16,7 @@
                 'is-active': newActive && collapsible,
             }"
             :role="isButton ? 'button' : undefined"
-            :aria-expanded="newActive ? 'true' : 'false'"
+            :aria-expanded="hasRole ? (newActive ? 'true' : 'false') : undefined"
             v-bind="fallthroughAttrs"
             aria-haspopup="true"
             @click.prevent="toggleMenu"
@@ -86,13 +86,21 @@ export default defineComponent({
         }
     },
     computed: {
-        /** Links and native buttons have a role already. */
-        isButton(): boolean {
+        /** Links and native buttons have a role already, these have none. */
+        isGeneric(): boolean {
             return (
                 isAnchorWithoutHref(this.tag, this.$attrs) ||
                 this.tag === 'div' ||
                 this.tag === 'span'
             )
+        },
+        /** Not with a key listener of the app, because Space is left to it. */
+        isButton(): boolean {
+            return this.isGeneric && !hasKeyListener(this.$attrs)
+        },
+        /** An element without a role must not have `aria-expanded`. */
+        hasRole(): boolean {
+            return !this.isGeneric || this.isButton || !!this.$attrs.role
         },
     },
     watch: {

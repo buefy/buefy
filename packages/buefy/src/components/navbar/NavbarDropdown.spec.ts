@@ -68,11 +68,19 @@ describe('BNavbarDropdown', () => {
         })
 
         it('leaves Space to an app that listens to keys', async () => {
-            const { wrapper, link } = mountLink({ attrs: { onKeyup: vi.fn(), role: 'link' } })
+            const { wrapper, link } = mountLink({ attrs: { onKeyup: vi.fn() } })
 
-            expect(link.attributes('role')).toBe('link')
+            expect(link.attributes('role')).toBeUndefined()
+            expect(link.attributes('aria-expanded')).toBeUndefined()
             await link.trigger('keyup', { key: ' ' })
             expect(wrapper.emitted('active-change')).toBeUndefined()
+        })
+
+        it.each([
+            ['a link', { attrs: { onKeyup: vi.fn(), href: '#' } }],
+            ['a role of the app', { attrs: { onKeyup: vi.fn(), role: 'button' } }],
+        ])('says whether it is open with a key listener and %s', (_name, options) => {
+            expect(mountLink(options).link.attributes('aria-expanded')).toBe('false')
         })
 
         it('leaves Space to an input in the label', async () => {

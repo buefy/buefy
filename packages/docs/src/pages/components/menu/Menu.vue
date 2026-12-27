@@ -6,8 +6,10 @@
                 <kbd>Enter</kbd> or <kbd>Space</kbd> activates an item, and opens or closes its
                 submenu. Items that are links, with <code>href</code> or as a
                 <code>router-link</code>, are followed with <kbd>Enter</kbd>. Disabled items are
-                skipped. An item with a key listener of your own, such as <code>@keyup.enter</code>,
-                leaves the keys to it.
+                skipped. An item with a key listener of your own, also one such as
+                <code>@keydown.esc</code>, leaves all keys to you: it is not a button, and
+                <kbd>Tab</kbd> skips it unless you add <code>role="button"</code>,
+                <code>tabindex="0"</code> and the keys.
             </p>
             <p>
                 Screen readers announce items without a link as buttons, and whether a submenu is

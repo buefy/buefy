@@ -5784,6 +5784,7 @@ newExpanded: boolean;
 }, {
 ariaRoleMenu(): "menuitem" | undefined;
 isButton(): boolean;
+hasRole(): boolean;
 }, {
 onClick(): void;
 onKeydown(event: KeyboardEvent): void;
@@ -6323,7 +6324,9 @@ newActive: boolean;
 isHoverable: boolean;
 _isNavbarDropdown: boolean;
 }, {
+isGeneric(): boolean;
 isButton(): boolean;
+hasRole(): boolean;
 }, {
 toggleMenu(): void;
 onEnterUp(event: KeyboardEvent): void;

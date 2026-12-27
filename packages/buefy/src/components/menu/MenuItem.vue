@@ -5,7 +5,9 @@
             :role="isButton ? 'button' : undefined"
             :tabindex="disabled ? -1 : isButton ? 0 : undefined"
             :aria-disabled="disabled ? 'true' : undefined"
-            :aria-expanded="$slots.default ? (newExpanded ? 'true' : 'false') : undefined"
+            :aria-expanded="
+                $slots.default && hasRole ? (newExpanded ? 'true' : 'false') : undefined
+            "
             v-bind="fallthroughAttrs"
             :class="{
                 'is-active': newActive,
@@ -39,7 +41,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import BMenu from './Menu.vue'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
 import type { IMenuItem, MenuItemContainer } from './MenuItemContainerMixin'
-import { clickWithKey, isAnchorWithoutHref } from '../../utils/keyboardClick'
+import { clickWithKey, hasKeyListener, isAnchorWithoutHref } from '../../utils/keyboardClick'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 type MenuInstance = InstanceType<typeof BMenu>
@@ -107,7 +109,13 @@ export default defineComponent({
         },
         /** Links and native buttons work with the keyboard by themselves. */
         isButton(): boolean {
-            return isAnchorWithoutHref(this.tag, this.$attrs)
+            return isAnchorWithoutHref(this.tag, this.$attrs) && !hasKeyListener(this.$attrs)
+        },
+        /** An `<a>` without a role must not have `aria-expanded`. */
+        hasRole(): boolean {
+            return (
+                this.isButton || !isAnchorWithoutHref(this.tag, this.$attrs) || !!this.$attrs.role
+            )
         },
     },
     watch: {
@@ -132,7 +140,7 @@ export default defineComponent({
             }
         },
         onKeydown(event: KeyboardEvent) {
-            if (this.isButton) clickWithKey(event, this.$attrs, this.disabled)
+            if (this.isButton) clickWithKey(event, this.disabled)
         },
         /*
          * Deactivates the items of the other submenus, which `reset` leaves

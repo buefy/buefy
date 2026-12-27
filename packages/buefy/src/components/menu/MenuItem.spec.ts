@@ -95,6 +95,18 @@ describe('BMenuItem', () => {
                 { attrs: { role: 'link', tabindex: '3', 'aria-expanded': 'true' } },
                 { role: 'link', tabindex: '3', 'aria-expanded': 'true' },
             ],
+            // `$attrs` doesn't tell that this is only for Escape
+            ['an app with a key listener', { attrs: { onKeydown: vi.fn() }, slots: children }, {}],
+            [
+                'a role and a key listener of the app',
+                { attrs: { onKeyup: vi.fn(), role: 'button' }, slots: children },
+                { role: 'button', 'aria-expanded': 'false' },
+            ],
+            [
+                'a link with a key listener of the app',
+                { attrs: { onKeyup: vi.fn(), href: '#' }, slots: children },
+                { 'aria-expanded': 'false' },
+            ],
         ])('has the right attributes for %s', (_name, options, expected) => {
             expect(attributesOf(options)).toEqual(expected)
         })

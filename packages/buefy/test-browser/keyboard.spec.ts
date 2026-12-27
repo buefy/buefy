@@ -272,3 +272,29 @@ describe('Navbar', () => {
         expect(await findViolations()).toEqual([])
     })
 })
+
+describe('with key listeners of the app', () => {
+    const data = () => ({ clicks: [] as string[], keys: [] as string[] })
+    const template = `<main><b-menu><b-menu-list>
+            <b-menu-item label="Esc" @click="clicks.push('Esc')" @keydown.esc="keys.push('Esc')">
+                <b-menu-item label="Inside" />
+            </b-menu-item>
+            <b-menu-item label="Own" role="button" tabindex="0" @click="clicks.push('Own')"
+                @keyup.enter="clicks.push('Own')" />
+        </b-menu-list></b-menu>
+        <b-navbar><template #start>
+            <b-navbar-item @click="clicks.push('Item')" @keydown.esc="keys.push('Item')">Item</b-navbar-item>
+            <b-navbar-dropdown label="More" @keydown.esc="keys.push('More')" />
+        </template></b-navbar></main>`
+
+    it('makes no button that does not work', async () => {
+        const { clicks } = mount(template, data())
+        expect(await tabStops()).toEqual(['Own', 'More'])
+        expect(page.getByRole('button', { name: 'Esc' }).query()).toBeNull()
+        expect(page.getByRole('button', { name: 'More' }).query()).toBeNull()
+        focus('Own')
+        await press('Enter')
+        expect(clicks).toEqual(['Own'])
+        expect(await findViolations()).toEqual([])
+    })
+})
