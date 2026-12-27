@@ -53,6 +53,23 @@ describe('buefy.scss', () => {
     })
 })
 
+// The highlighted item of an autocomplete had no color with another prefix
+it('uses the prefix that an app sets for the CSS variables', () => {
+    const { css } = compileString(
+        `@use "bulma/sass/utilities/initial-variables" with ($cssvars-prefix: "app-");
+        @use "buefy";`,
+        {
+            loadPaths: ['.', '../../../../node_modules'].map((path) =>
+                fileURLToPath(new URL(path, import.meta.url)),
+            ),
+            quietDeps: true,
+            logger: { warn: () => {} },
+        },
+    )
+    expect(css).toContain('var(--app-dropdown-item-hover-background-l-delta)')
+    expect(css.match(/--bulma-[\w-]+/g)).toBe(null)
+})
+
 describe('loading background', () => {
     const compileWith = (settings = '', before = '') =>
         compileString(

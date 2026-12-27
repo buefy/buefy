@@ -31,10 +31,16 @@ $dropdown-content-max-height: 200px !default;
         overflow: hidden;
         text-overflow: ellipsis;
         &.is-hovered {
-            --bulma-dropdown-item-background-l-delta: var(
-                --bulma-dropdown-item-hover-background-l-delta
+            @include cv.register-vars(
+                (
+                    "dropdown-item-background-l-delta": #{cv.getVar(
+                            "dropdown-item-hover-background-l-delta"
+                        )},
+                    "dropdown-item-border-l-delta": #{cv.getVar(
+                            "dropdown-item-hover-border-l-delta"
+                        )},
+                )
             );
-            --bulma-dropdown-item-border-l-delta: var(--bulma-dropdown-item-hover-border-l-delta);
         }
         &.is-disabled {
             opacity: 0.5;
