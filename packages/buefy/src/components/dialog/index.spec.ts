@@ -65,6 +65,24 @@ describe('DialogProgrammatic', () => {
         await settle()
     })
 
+    it.each([
+        { form: 'an array', customContentClass: ['first', { second: true, third: false }] },
+        { form: 'an object', customContentClass: { first: true, second: true, third: false } },
+    ])('accepts $form as customContentClass', async ({ customContentClass }) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const dialog = dialogs.confirm({
+            message: 'Sure?',
+            customContentClass,
+        }) as unknown as OpenedDialog
+        await nextTick()
+
+        const { classList } = document.querySelector('.modal-card')!
+        expect([...classList]).toEqual(['modal-card', 'animation-content', 'first', 'second'])
+        expect(warn).not.toHaveBeenCalled()
+        dialog.close()
+        await settle()
+    })
+
     // Regression for #4398: only the cancel path used to unmount the dialog's app,
     // leaving it (and its document keyup listener) alive after confirm/OK/close()
     it.each([

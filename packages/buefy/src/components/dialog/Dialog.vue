@@ -174,7 +174,7 @@ const Dialog = defineComponent({
             default: '',
         },
         customContentClass: {
-            type: String,
+            type: [String, Array, Object],
             default: '',
         },
         title: String,
