@@ -1812,7 +1812,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| data | Array\<Object\> | — | `[]` | Table data |
+| data | Array\<Object\> | — | `[]` | Table data. When a row is added to a reactive array, removed or replaced, the table filters and sorts its rows again. A row that is being edited can then move; `custom-row-key` keeps its inputs with it. A change to only a field does not sort: pass a new array for that. With an array in a `shallowRef`, only a new array updates the table |
 | columns | Array\<Object\> (same as TableColumns props) | — | `[]` | Table columns |
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']`. Also applies with `sort-multiple`, unless `sort-multiple-data` is set |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |

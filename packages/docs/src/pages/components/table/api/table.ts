@@ -4,7 +4,8 @@ export default [
         props: [
             {
                 name: '<code>data</code>',
-                description: 'Table data',
+                description:
+                    'Table data. When a row is added to a reactive array, removed or replaced, the table filters and sorts its rows again. A row that is being edited can then move; <code>custom-row-key</code> keeps its inputs with it. A change to only a field does not sort: pass a new array for that. With an array in a <code>shallowRef</code>, only a new array updates the table',
                 type: 'Array<Object>',
                 values: '—',
                 default: '<code>[]</code>',
