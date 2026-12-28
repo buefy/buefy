@@ -479,7 +479,7 @@ export default [
                 name: '<code>defaultThemeSwitcherThemes</code>',
                 description:
                     'Default <code>themes</code> of <code>ThemeSwitcher</code>: names, or objects with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>',
-                type: 'Array&lt;String | Object&gt;',
+                type: 'Array<String | Object>',
                 values: '—',
                 default: `<code>['light', 'dark', 'system']</code>`,
             },

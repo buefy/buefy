@@ -38,6 +38,20 @@ export function isSameColumn(a: object | null | undefined, b: object | null | un
     return first === second
 }
 
+/**
+ * The text that a browser makes of a value for `innerHTML`. Vue would show an object as JSON, and a
+ * server would show nothing for `0` and `false`.
+ */
+function toCellText(value: unknown): string {
+    if (value == null) return ''
+    try {
+        return String(value)
+    } catch {
+        // an object without a prototype has no text, and one cell must not stop the whole page
+        return ''
+    }
+}
+
 export default function mockTableColumn(table: TableColumnHost, column: TableColumnProps) {
     const defaultProps = {
         label: undefined,
@@ -50,6 +64,7 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         searchable: undefined,
         sortable: undefined,
         visible: true,
+        renderHtml: undefined,
         subheading: undefined,
         customSort: undefined,
         customSearch: undefined,
@@ -94,9 +109,16 @@ export default function mockTableColumn(table: TableColumnHost, column: TableCol
         },
         $slots: {
             default: (props: TableColumnSlotProps) => {
-                const vnode = createElement('span', {
-                    innerHTML: getValueByPath(props.row, column.field!),
-                })
+                const value = getValueByPath(props.row, column.field!)
+                const text = toCellText(value)
+                // The value may come from a user of the app, so it is only HTML if the app
+                // says that it trusts it.
+                // The key makes Vue replace the element when `renderHtml` changes. Vue can't
+                // patch an element between `innerHTML` and children: it throws or empties it.
+                const vnode =
+                    column.renderHtml === true
+                        ? createElement('span', { key: 'html', innerHTML: text })
+                        : createElement('span', text)
                 return [vnode]
             },
         } as Slots,

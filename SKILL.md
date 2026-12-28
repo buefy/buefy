@@ -69,7 +69,7 @@ export default { components: { BButton, BField, BInput } }
 3. **Always wrap form inputs in `<b-field>`** — `<b-field>` provides the label, validation message, and grouping. Direct bare inputs miss label/message wiring.
 4. **v-model target** — Most components bind to `modelValue`. Named v-models on `b-table`: `v-model:selected`, `v-model:checked-rows`, `v-model:current-page`, `v-model:opened-detailed`.
 5. **Icons** — Use the `icon` prop with the icon name only (no `mdi-` prefix). The icon pack (MDI by default) must be registered in your project. Example: `icon="home"` not `icon="mdi-home"`.
-6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop.
+6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop, which shows values as text; `renderHtml: true` on a column renders trusted HTML.
 7. **Theming** — Customize via Bulma SCSS variable overrides in a `.scss` file, not a JS config object. The `ConfigProgrammatic` utility sets defaults (icon pack, locale, etc.).
 8. **Programmatic APIs** — Toast, Snackbar, Dialog, Loading, Modal, and Notification can be opened imperatively. The composables and `this.$buefy` need `app.use(Buefy)`, or the component's own plugin (e.g. `app.use(Toast)`). Pick the form by where the code runs:
     ```typescript
