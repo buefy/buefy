@@ -90,6 +90,105 @@ describe('BTable', () => {
         expect(cols[3].attributes('style')).toBe('width: 100px;')
     })
 
+    describe('cells of the columns prop', () => {
+        const cell = (value: unknown, column = {}) =>
+            mount(BTable, {
+                props: {
+                    data: [{ name: value }],
+                    columns: [{ field: 'name', label: 'Name', ...column }],
+                },
+            }).find('td')
+
+        it('shows HTML in a value as text', () => {
+            const html = '<img src="x" onerror="window.buefyTableHtml = 1"><b>Ada</b>'
+            const td = cell(html)
+            expect(td.find('img').exists()).toBe(false)
+            expect(td.find('b').exists()).toBe(false)
+            expect(td.text()).toBe(html)
+        })
+
+        it('shows HTML in a nested value as text', () => {
+            const td = mount(BTable, {
+                props: {
+                    data: [{ user: { name: '<b>Ada</b>' } }],
+                    columns: [{ field: 'user.name', label: 'Name' }],
+                },
+            }).find('td')
+            expect(td.find('b').exists()).toBe(false)
+            expect(td.text()).toBe('<b>Ada</b>')
+        })
+
+        it('renders HTML in a value with renderHtml', () => {
+            const td = cell('<b>Ada</b> &amp; Alan', { renderHtml: true })
+            expect(td.find('b').text()).toBe('Ada')
+            expect(td.text()).toBe('Ada & Alan')
+        })
+
+        it.each(['false', 'true', 1])('shows text for %j as renderHtml', (renderHtml) => {
+            expect(cell('<b>Ada</b>', { renderHtml }).text()).toBe('<b>Ada</b>')
+        })
+
+        it('reacts to a change of renderHtml', async () => {
+            const wrapper = mount(BTable, {
+                props: {
+                    data: [{ name: '<b>Ada</b>' }],
+                    columns: [{ field: 'name', label: 'Name', renderHtml: true }],
+                },
+            })
+            expect(wrapper.find('td b').exists()).toBe(true)
+            await wrapper.setProps({ columns: [{ field: 'name', label: 'Name' }] })
+            expect(wrapper.find('td b').exists()).toBe(false)
+            expect(wrapper.find('td').text()).toBe('<b>Ada</b>')
+            await wrapper.setProps({
+                columns: [{ field: 'name', label: 'Name', renderHtml: true }],
+            })
+            expect(wrapper.find('td b').text()).toBe('Ada')
+        })
+
+        it.each([
+            ['a string', 'Ada', 'Ada'],
+            ['an entity', 'Ada &amp; Alan', 'Ada &amp; Alan'],
+            ['null', null, ''],
+            ['undefined', undefined, ''],
+            ['zero', 0, '0'],
+            ['a number', 1.5, '1.5'],
+            ['true', true, 'true'],
+            ['false', false, 'false'],
+            ['an object', { first: 'Ada' }, '[object Object]'],
+            ['an array', ['Ada', 'Alan'], 'Ada,Alan'],
+            ['an object without a prototype', Object.create(null), ''],
+        ])('shows %s in one span', (_, value, text) => {
+            const td = cell(value)
+            expect(td.element.children).toHaveLength(1)
+            expect(td.element.firstElementChild!.tagName).toBe('SPAN')
+            expect(td.element.firstElementChild!.textContent).toBe(text)
+        })
+
+        it.each([
+            ['null', null, ''],
+            ['zero', 0, '0'],
+            ['false', false, 'false'],
+            ['an array', ['Ada', 'Alan'], 'Ada,Alan'],
+        ])('shows %s the same with renderHtml', (_, value, text) => {
+            expect(cell(value, { renderHtml: true }).text()).toBe(text)
+        })
+
+        it('still searches and sorts by the value', async () => {
+            const wrapper = mount(BTable, {
+                props: {
+                    data: [{ name: '<i>Bo</i>' }, { name: '<b>Al</b>' }],
+                    columns: [{ field: 'name', label: 'Name', sortable: true, searchable: true }],
+                    defaultSort: 'name',
+                },
+            })
+            const names = () => wrapper.findAll('td').map((td) => td.text())
+            expect(names()).toEqual(['<b>Al</b>', '<i>Bo</i>'])
+            wrapper.vm.filters.name = '<i>'
+            await wrapper.vm.$nextTick()
+            expect(names()).toEqual(['<i>Bo</i>'])
+        })
+    })
+
     describe('Sticky columns', () => {
         it('gives stacked sticky columns distinct left offsets, in header and body', () => {
             const stickyWrapper = shallowMount(BTable, {

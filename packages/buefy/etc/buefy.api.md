@@ -8339,6 +8339,7 @@ headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
 sticky?: boolean | undefined;
@@ -8377,6 +8378,7 @@ headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
 sticky?: boolean | undefined;
@@ -13985,6 +13987,7 @@ interface TableColumnProps {
     meta?: any;
     // (undocumented)
     numeric?: boolean;
+    renderHtml?: boolean;
     // (undocumented)
     searchable?: boolean;
     // (undocumented)

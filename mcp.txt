@@ -1813,7 +1813,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | data | Array\<Object\> | — | `[]` | Table data |
-| columns | Array\<Object\> (same as TableColumns props) | — | `[]` | Table columns |
+| columns | Array\<Object\> (same as TableColumns props, and renderHtml) | — | `[]` | Table columns. The values of `field` are shown as text. Add `renderHtml: true` to a column object to render its values as HTML. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']`. Also applies with `sort-multiple`, unless `sort-multiple-data` is set |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
 | sort-icon | String | - | `arrow-up` | Sets the header sorting icon |
@@ -1965,7 +1965,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | header-class | String | — | - | CSS classes to be applied on header |
 | cell-class | String | — | - | CSS classes to be applied on cell |
 | th-attrs | Function | — | - | Adds native attributes to th `:th-attrs="(column)" => ({})"` |
-| td-attrs | Function: `(row, column) => Record<string, any>` | — | - | Adds native attributes to td. Do not specify an inline arrow function to this prop. Otherwise, you will face infinite updates. |
+| td-attrs | Function: (row, column) =\> Record\<string, any\> | — | - | Adds native attributes to td. Do not specify an inline arrow function to this prop. Otherwise, you will face infinite updates. |
 
 #### Slots
 | Slot | Props | Description |
