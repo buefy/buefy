@@ -45,6 +45,7 @@
     "test": "npm run lint && npm run unit",
     "unit": "vitest --run",
     "test:browser": "vitest run --config vitest.browser.config.mts",
+    "test:browser:render-on-open": "vitest run --config vitest.browser.config.mts --mode render-on-open render-on-open hydration overlay dropdown- nested-menus menu-follow datepicker-focus clockpicker pickers-server combobox autocomplete- escape form-focus inline-focus keyboard click-inside reduced-motion focus-style axe options",
     "unit:update": "vitest -u --run",
     "coverage": "vitest --run --coverage --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml",
     "lint": "eslint src test-browser --cache --cache-location ../../node_modules/.cache/eslint/",

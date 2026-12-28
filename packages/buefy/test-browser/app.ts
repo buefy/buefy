@@ -1,6 +1,15 @@
 import { createSSRApp, defineAsyncComponent, h } from 'vue'
 
-import Buefy, { BSnackbar, BSteps, BTabs, BToast, buefyIcons, componentIcons } from '../src'
+import Buefy, {
+    BAutocomplete,
+    BDropdown,
+    BSnackbar,
+    BSteps,
+    BTabs,
+    BToast,
+    buefyIcons,
+    componentIcons,
+} from '../src'
 import { templateData } from './templates'
 
 const WrappedTab = {
@@ -44,6 +53,9 @@ export const testIcons = [
     buefyIcons,
 ]
 
+/** A parent of an app that starts open, also on a server. */
+const startOpen = (parent: object) => ({ extends: parent, data: () => ({ isActive: true }) })
+
 /** The same app for the server and the browser. */
 export const createTestApp = (
     template: string,
@@ -62,6 +74,8 @@ export const createTestApp = (
             WrappedStep,
             TabsWithListBelow: listBelow(BTabs),
             StepsWithListBelow: listBelow(BSteps),
+            OpenDropdown: startOpen(BDropdown),
+            OpenAutocomplete: startOpen(BAutocomplete),
             // a new one for each app, as it remembers that it's loaded
             AsyncTab: loadLater(),
             // a server has loaded it for an earlier request, but the browser hasn't

@@ -4,6 +4,13 @@ import { expect, onTestFinished } from 'vitest'
 import Buefy, { BSnackbar, BToast } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
 
+/**
+ * `npm run test:browser:render-on-open` runs the tests again with menus that get their content
+ * when they first open. A test that looks into a menu before it opens fails then.
+ */
+export const rendersOnOpen = import.meta.env.MODE === 'render-on-open'
+const options = rendersOnOpen ? { defaultRenderOnOpen: true } : undefined
+
 /** Mounts a template with all components on the page, and returns its data. */
 export const mount = <T extends object>(template: string, data = {} as T): T => {
     const state = reactive(data) as T
@@ -15,7 +22,7 @@ export const mount = <T extends object>(template: string, data = {} as T): T => 
         template,
         setup: () => ({ state, ...toRefs(state) }),
     })
-    app.use(Buefy)
+    options ? app.use(Buefy, options) : app.use(Buefy)
     const warnings: string[] = []
     app.config.warnHandler = (message) => {
         warnings.push(message)

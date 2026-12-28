@@ -51,7 +51,8 @@ it('opens a dropdown with a click, and closes it with a click outside', async ()
         { value: '' },
     )
     const second = page.getByText('Second')
-    await expect.element(second).not.toBeVisible()
+    // with `render-on-open`, the items aren't there yet
+    expect(getComputedStyle(document.querySelector('.dropdown-menu')!).display).toBe('none')
     await page.getByText('Menu').click()
     await expect.element(second).toBeVisible()
     await page.getByText('Outside').click()
@@ -145,7 +146,8 @@ it.each([
         </div>`,
     )
     const item = page.getByText('Item')
-    const menu = item.element().closest('.dropdown-menu')!
+    // with `render-on-open`, the item isn't there yet
+    const menu = document.querySelector('body > div > .dropdown > .dropdown-menu')!
     const root = menu.parentElement!.parentElement!
     expect(root.className).toBe(classes)
     expect(root.getBoundingClientRect().height).toBe(0)

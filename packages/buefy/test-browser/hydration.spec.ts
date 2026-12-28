@@ -15,6 +15,33 @@ const cases: Record<string, string> = {
     'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,
 }
 
+// closed, where `render-on-open` leaves the content out on both sides
+const closed: Record<string, string> = {
+    dropdown: `<b-dropdown $ aria-role="menu"><template #trigger><button>Open</button></template><b-dropdown-item value="a">A</b-dropdown-item></b-dropdown>`,
+    'dropdown with links': `<b-dropdown $><b-dropdown-item has-link><a href="#a">A</a></b-dropdown-item></b-dropdown>`,
+    datepicker: `<b-datepicker $ :model-value="date" />`,
+    timepicker: `<b-timepicker $ :model-value="date" />`,
+    clockpicker: `<b-clockpicker $ :model-value="date" />`,
+    colorpicker: `<b-colorpicker $ model-value="#ff0000" />`,
+    datetimepicker: `<b-datetimepicker $ :model-value="date" :timepicker="{ enableSeconds: true }" />`,
+    autocomplete: `<b-autocomplete $ aria-label="Letter" :data="['a', 'b']" open-on-focus />`,
+    taginput: `<b-taginput $ aria-label="Letters" :model-value="['a']" autocomplete :data="['c']" />`,
+}
+for (const [name, template] of Object.entries(closed)) {
+    cases[`a closed ${name}`] = template.replace('$', '')
+    cases[`a closed ${name} with render-on-open`] = template.replace('$', 'render-on-open')
+}
+
+// open from the start, where the server renders the content also with `render-on-open`
+const open: Record<string, string> = {
+    dropdown: `<open-dropdown $ aria-role="menu"><template #trigger><button>Open</button></template><b-dropdown-item value="a">A</b-dropdown-item></open-dropdown>`,
+    autocomplete: `<open-autocomplete $ aria-label="Letter" :data="['a', 'b']" />`,
+}
+for (const [name, template] of Object.entries(open)) {
+    cases[`an open ${name}`] = template.replace('$', '')
+    cases[`an open ${name} with render-on-open`] = template.replace('$', 'render-on-open')
+}
+
 // where the attributes go is decided before the first render, also on a server (#4659)
 for (const name of ['checkbox', 'checkbox-button', 'radio', 'radio-button', 'switch', 'input']) {
     for (const idOnInput of [false, true]) {
@@ -91,3 +118,29 @@ it.each(sameAtOnce)('%s has the same ARIA attributes on a server', async (name) 
     // before Vue updates what changed in mounted()
     expect(accessibility(server)).toEqual(accessibility(browser))
 })
+
+it.each(['', 'render-on-open'])(
+    'a menu that is open on the server keeps its content when it closes (%s)',
+    async (attribute) => {
+        const template = Object.values(open).join('').replace(/\$/g, attribute)
+        const host = document.createElement('div')
+        host.innerHTML = await commands.renderOnServer(template)
+        document.body.append(host)
+        const count = () => host.querySelectorAll('.dropdown-item').length
+        expect(count()).toBe(3)
+        const app = createTestApp(template)
+        onTestFinished(() => {
+            app.unmount()
+            host.remove()
+        })
+        app.mount(host)
+        expect(count()).toBe(3)
+        // closes both
+        document.body.click()
+        await vi.waitFor(() => {
+            const menus = Array.from(host.querySelectorAll('.dropdown-menu'))
+            expect(menus.map((menu) => getComputedStyle(menu).display)).toEqual(['none', 'none'])
+        })
+        expect(count()).toBe(3)
+    },
+)
