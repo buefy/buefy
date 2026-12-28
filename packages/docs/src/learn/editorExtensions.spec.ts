@@ -1,6 +1,6 @@
 import { html } from '@codemirror/lang-html'
 import { vue } from '@codemirror/lang-vue'
-import { getIndentation, indentUnit } from '@codemirror/language'
+import { ensureSyntaxTree, getIndentation, indentUnit } from '@codemirror/language'
 import { EditorState } from '@codemirror/state'
 import { expect, it } from 'vitest'
 
@@ -9,7 +9,10 @@ import { flatBlocks } from './editorExtensions'
 /** Columns of a line after this text. */
 function indentAfter(doc: string) {
     const extensions = [vue({ base: html() }), flatBlocks, indentUnit.of('    ')]
-    return getIndentation(EditorState.create({ doc: `${doc}\n`, extensions }), doc.length + 1)
+    const state = EditorState.create({ doc: `${doc}\n`, extensions })
+    // the editor reads code for only a few milliseconds at once, which isn't enough on a busy computer
+    ensureSyntaxTree(state, state.doc.length, 10_000)
+    return getIndentation(state.update({}).state, doc.length + 1)
 }
 
 it.each([
