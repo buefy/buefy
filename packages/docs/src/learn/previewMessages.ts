@@ -19,11 +19,14 @@ export type PreviewReply =
     | {
           type: 'problem'
           id: number
-          kind: 'runtime' | 'warning'
+          kind: 'runtime' | 'missing' | 'warning'
           message: string
           /** Path of the file that it comes from. */
           file?: string
-          /** The guard that has stopped the code, see `addGuards()`. */
+          /**
+           * The guard that has stopped the code, see `addGuards()`. For `missing` the name of the
+           * tag as it is in the template.
+           */
           place?: string
       }
     /** Something of the last run remains, so the code needs a new frame. */
@@ -45,7 +48,8 @@ export function readReply(data: unknown): PreviewReply | null {
         return { type }
     if (typeof id !== 'number') return null
     if (type === 'started' || type === 'rendered' || type === 'leftovers') return { type, id }
-    if (type !== 'problem' || (kind !== 'runtime' && kind !== 'warning')) return null
+    if (type !== 'problem') return null
+    if (kind !== 'runtime' && kind !== 'missing' && kind !== 'warning') return null
     if (typeof message !== 'string') return null
     return {
         type,

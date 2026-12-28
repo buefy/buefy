@@ -77,12 +77,23 @@ describe('createCompiler', () => {
             undefined,
         ],
         ['JSX', '<script lang="tsx">export default {}</script>', /JSX/, undefined],
+        ['half a tag at the end', sfc('const a = 1', '<p />', '\n<templ'), /EOF in tag/, 9],
+        ['half a start tag', '<template><p /></template>\n<style', /EOF in tag/, 2],
+        ['half an end tag', '<template>\n<p />\n</templ', /EOF in tag/, 3],
     ])('explains a mistake: %s', async (_, source, message, line) => {
         const [problem] = await problems(singleFile(source))
         expect(problem.kind).toBe('compile')
         expect(problem.message).toMatch(message)
         expect(problem.message).not.toMatch(/\n|compiler-sfc/)
         expect(problem.line).toBe(line)
+    })
+
+    it.each([
+        ['a comment', '<!-- <templ -->'],
+        ['a block of its own', '<docs>a <b</docs>'],
+        ['text', 'a < b'],
+    ])('finds no half a tag in %s', async (_, end) => {
+        expect(await problems(singleFile(sfc('const a = 1', '<p />', end)))).toEqual([])
     })
 
     it('names what needs a newer Vue', async () => {

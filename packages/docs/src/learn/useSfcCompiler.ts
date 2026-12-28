@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 
 import { createCompilerClient } from './compilerClient'
 import type { CompiledCode } from './compileSfc'
-import { findImport, findLine } from './problems'
+import { findImport, findLine, findTag } from './problems'
 import type { Problem } from './problems'
 import type { Project } from './project'
 
@@ -17,7 +17,9 @@ const SLOW_COMPILATION = 300
 
 /** Why there is no result: it didn't answer, it opened another page, or it didn't load. */
 export type Failure = 'hung' | 'left' | 'unavailable'
-export type LiveState = 'loading' | 'held' | 'current' | 'stale' | 'error' | 'unavailable'
+/** `flawed` is the current code, which runs but can't be what the reader wants. */
+export type LiveState =
+    'loading' | 'held' | 'current' | 'flawed' | 'stale' | 'error' | 'unavailable'
 
 /**
  * The reader's files, compiled while the reader types. `CodeWork` shows it with
@@ -148,13 +150,16 @@ export function useSfcCompiler(
     }
 
     /** Where the problem is. It can come from anybody's code, so nothing in it is certain. */
-    function locate({ message, file, place }: Problem & { place?: string }) {
+    function locate({ kind, message, file, place }: Problem & { place?: string }) {
         const { places = {}, packageImports = [] } = compiled.value ?? {}
         if (place && Object.hasOwn(places, place)) {
             const path = place.slice(0, place.lastIndexOf(':'))
             return { file: path, line: findLine(compiledFiles[path], places[place]) }
         }
-        if (file && Object.hasOwn(compiledFiles, file)) return { file }
+        if (file && Object.hasOwn(compiledFiles, file)) {
+            const isTag = kind === 'missing' && place
+            return { file, line: isTag ? findTag(compiledFiles[file], place) : undefined }
+        }
         // Browsers don't say which file has the wrong name
         const [, name] = /provide an export named:? ['"]?([\w$]+)/.exec(message) ?? []
         const found = packageImports.find(({ names }) => names.includes(name))
@@ -204,8 +209,10 @@ export function useSfcCompiler(
     const state = computed((): LiveState => {
         if (held.value) return 'held'
         if (failure.value) return failure.value === 'unavailable' ? 'unavailable' : 'error'
-        if (isWrong.value) return compileProblems.value.length && compiled.value ? 'stale' : 'error'
-        return hasRendered.value ? 'current' : 'loading'
+        if (problems.value.some(({ kind }) => kind === 'compile' || kind === 'runtime'))
+            return compileProblems.value.length && compiled.value ? 'stale' : 'error'
+        if (!hasRendered.value) return 'loading'
+        return isWrong.value ? 'flawed' : 'current'
     })
 
     return {

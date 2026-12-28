@@ -73,6 +73,52 @@ window.__stopEndlessCode = (place) => {
     }
 }
 
+/** How many letters have to change to get from one name to the other. */
+function countChanges(from, to) {
+    let row = Array.from({ length: to.length + 1 }, (_, i) => i)
+    for (let i = 0; i < from.length; i++) {
+        const next = [i + 1]
+        for (let j = 0; j < to.length; j++) {
+            const replaced = row[j] + (from[i] === to[j] ? 0 : 1)
+            next.push(Math.min(replaced, row[j + 1] + 1, next[j] + 1))
+        }
+        row = next
+    }
+    return row.at(-1)
+}
+
+/** The component of Buefy that a name is likely meant for, spelled in the same way. */
+function findSimilar(name, components) {
+    const plain = (text) => text.replaceAll('-', '').toLowerCase()
+    const wanted = plain(name)
+    let best
+    // More than two are another word, and so is one in three letters of a short name
+    let fewest = Math.min(2, Math.floor(wanted.length / 3)) + 1
+    for (const component of components) {
+        const count = countChanges(wanted, plain(component))
+        if (count >= fewest) continue
+        fewest = count
+        best = component
+    }
+    const isPascal = /^[A-Z][^-]*$/.test(name)
+    return isPascal ? best : best?.replace(/\B[A-Z]/g, '-$&').toLowerCase()
+}
+
+/** Whether the browser knows this tag, such as a custom element or `<center>`. Vue doesn't. */
+function isElement(name) {
+    // `<Button>` is meant to be a component
+    if (!/^[a-z][\w-]*$/.test(name)) return false
+    if (name.includes('-')) return !!customElements.get(name)
+    return !(document.createElement(name) instanceof HTMLUnknownElement)
+}
+
+function reportMissing(name, components, file) {
+    if (isElement(name)) return
+    const similar = findSimilar(name, components)
+    const suggestion = similar ? ` Did you mean “${similar}”?` : ''
+    report('missing', `There is no component “${name}”.${suggestion}`, { file, place: name })
+}
+
 const reportError = (error) =>
     report('runtime', error, {
         file: fileOf(error),
@@ -202,9 +248,19 @@ async function start({ id, modules, css }) {
             console.warn(`[Vue warn]: ${message}${trace}`)
             // Vue also says this when `setup()` has thrown, which the reader knows by now
             if (problemCount && message.startsWith('Component is missing template')) return
-            report('warning', message, { file: instance?.$options.__file })
+            const file = instance?.$options.__file
+            const [, name] = /^Failed to resolve component: (\S{1,100})/.exec(message) ?? []
+            if (!name) {
+                report('warning', message, { file })
+                return
+            }
+            // The code may define a custom element in `onMounted()`
+            queueMicrotask(() => {
+                if (run === current) reportMissing(name, components, file)
+            })
         }
         app.use(Buefy)
+        const components = Object.keys(app._context.components)
         app.mount(root)
     } catch (error) {
         console.error(error)

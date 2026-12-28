@@ -62,7 +62,9 @@ function placeOf({ file, line }: Problem) {
 const errors = computed(() => props.problems.filter(({ kind }) => kind !== 'warning'))
 const warnings = computed(() => props.problems.filter(({ kind }) => kind === 'warning'))
 const title = computed(() => {
-    if (errors.value[0].kind === 'runtime') return 'The code ran into an error.'
+    const kinds = errors.value.map(({ kind }) => kind)
+    if (kinds.includes('runtime')) return 'The code ran into an error.'
+    if (kinds.includes('missing')) return 'The code runs, but a component in it does not exist.'
     return props.isStale
         ? 'The code has an error, so the result shows the last version that worked.'
         : 'The code has an error, so there is no result yet.'
