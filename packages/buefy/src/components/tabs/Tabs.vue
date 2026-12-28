@@ -143,6 +143,13 @@ export default defineComponent({
             }
         },
         manageTablistKeydown(event: KeyboardEvent) {
+            // Something in the slots has used the key, for example a dropdown. An app can also
+            // prevent the keys of the tabs themselves, and they still move.
+            const tab = (event.target as Element).closest('[role="tab"]')
+            const isOwnTab =
+                tab === event.target &&
+                tab?.closest('[role="tablist"]')?.parentElement === event.currentTarget
+            if (event.defaultPrevented && !isOwnTab) return
             // https://developer.mozilla.org/fr/docs/Web/API/KeyboardEvent/key/Key_Values#Navigation_keys
             const { key } = event
             // the next tab is on the left in right-to-left pages

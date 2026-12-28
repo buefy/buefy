@@ -474,3 +474,38 @@ describe('a link in a disabled item', () => {
         await expect.poll(() => prevented).toEqual([true])
     })
 })
+
+it.each(['', 'vertical'])('tabs move when an app prevents their keys, "%s"', async (attributes) => {
+    mount(
+        `<div @keydown.capture.prevent><b-tabs ${attributes}>
+            <b-tab-item label="A" /><b-tab-item label="B" />
+        </b-tabs></div>`,
+    )
+    await expect.poll(() => $('[role="tab"]')).toBeTruthy()
+    $('[role="tab"]').focus()
+    await press(attributes ? 'ArrowDown' : 'ArrowRight')
+    expect(focused()).toBe('B')
+})
+
+it('does not move the focus of the vertical tabs around it', async () => {
+    mount(
+        `<b-tabs vertical><b-tab-item label="A" /><b-tab-item label="B" />
+            <template #end><b-dropdown><template #trigger>
+                <button class="open">Open</button></template>${items(3)}</b-dropdown></template>
+        </b-tabs>`,
+    )
+    $('.open').focus()
+    await press('ArrowDown')
+    await expect.poll(focused).toBe('Item 1')
+    await settle()
+    expect(focused()).toBe('Item 1')
+    for (const text of ['Item 2', 'Item 3', 'Item 3']) {
+        await press('ArrowDown')
+        expect(focused()).toBe(text)
+    }
+    await press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    $('[role="tab"]').focus()
+    await press('ArrowDown')
+    expect(focused()).toBe('B')
+})
