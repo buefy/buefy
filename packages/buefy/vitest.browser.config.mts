@@ -7,6 +7,7 @@ import vue from '@vitejs/plugin-vue'
 
 import { emulateCommands } from './test-browser/emulate'
 import { commands } from './test-browser/render-on-server'
+import { stylesheetCommands } from './test-browser/stylesheets'
 
 const browsers = ['chromium', 'firefox', 'webkit'] as const
 const browser = browsers.find((name) => name === (process.env.TEST_BROWSER || 'chromium'))
@@ -52,7 +53,7 @@ export default defineConfig({
         maxWorkers: Math.min(8, Math.max(1, availableParallelism() - 1)),
         browser: {
             enabled: true,
-            commands: { ...commands, ...emulateCommands },
+            commands: { ...commands, ...emulateCommands, ...stylesheetCommands },
             headless: true,
             screenshotFailures: false,
             viewport: { width: 1200, height: 800 },

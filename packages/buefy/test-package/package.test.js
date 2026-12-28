@@ -251,6 +251,8 @@ describe('files', () => {
             'dist/buefy.min.js',
             'dist/components/collapse/index.js',
             'dist/css/versions/buefy-no-reset.css',
+            'dist/css/versions/buefy-only.css',
+            'dist/css/versions/buefy-only.min.css',
             'dist/esm/index.js',
         ]) {
             assert.ok(existsSync(join(packageDir, file)), file)
@@ -264,6 +266,29 @@ describe('files', () => {
             silenceDeprecations: ['import', 'global-builtin'],
         })
         assert.match(css, /\.b-table/)
+    })
+
+    it('has a stylesheet without the rules of Bulma', () => {
+        const folder = join(packageDir, 'dist/css/versions')
+        for (const end of ['.css', '.min.css']) {
+            const [only, standalone] = ['only', 'standalone'].map((name) =>
+                readFileSync(join(folder, `buefy-${name}${end}`), 'utf-8'),
+            )
+            // not `assert.match()`, which would print the whole file
+            for (const [text, isInOnly] of [
+                ['/*! Buefy v', true],
+                ['.b-table', true],
+                // the file has no source map
+                ['sourceMappingURL', false],
+                // a variable of Bulma, which an app may have changed
+                ['--bulma-navbar-height:', false],
+            ]) {
+                assert.equal(only.includes(text), isInOnly, `${text} in buefy-only${end}`)
+            }
+            assert.ok(standalone.includes('--bulma-navbar-height:'))
+        }
+        const size = kilobytes(readFileSync(join(folder, 'buefy-only.min.css')))
+        assert.ok(size < 30, `it is ${size.toFixed(1)} KB`)
     })
 
     it('compiles only some components, as in the docs', () => {
