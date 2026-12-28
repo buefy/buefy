@@ -22,7 +22,7 @@ export const install = `npm install vue@3 buefy@latest`
 
 export const search = `
 grep -rnE '\\.sync|\\.native|slot-scope|slot=' src
-grep -rnE 'buefy/dist/buefy|nuxt-buefy|Programmatic|\\$parent\\.close' src
+grep -rnE 'buefy/dist/buefy|nuxt-buefy|Programmatic|parent:|\\$parent\\.close' src
 grep -rnE '<b-[a-z-]+[^>]* (:value|@input|:active|:open|:current)' src
 `
 
