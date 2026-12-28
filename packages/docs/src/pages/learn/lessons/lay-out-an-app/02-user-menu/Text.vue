@@ -69,7 +69,8 @@
             <LearnCheck
                 >Click next to the heading “All throwbacks”, and open the navbar again if it is
                 folded. Press <kbd>Tab</kbd> until “Selma” has the focus, then <kbd>Enter</kbd>. The
-                menu opens, and <kbd>Tab</kbd> moves to its items.</LearnCheck
+                menu opens with the focus on “Profile”, and <kbd>↓</kbd> moves to “Sign
+                out”.</LearnCheck
             >
             <LearnCheck
                 >Press <kbd>Esc</kbd>. The menu closes, the navbar stays as it is, and “Selma” has

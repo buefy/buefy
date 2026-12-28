@@ -109,13 +109,21 @@ testTrack('lay-out-an-app', steps, {
             expect(isUserMenuOpen(page)).toBe(false)
             expect(body().get('.toast').text()).toBe('You are signed out.')
         },
-        'Click next to the heading “All throwbacks”, and open the navbar again if it is folded. Press Tab until “Selma” has the focus, then Enter. The menu opens, and Tab moves to its items.':
+        'Click next to the heading “All throwbacks”, and open the navbar again if it is folded. Press Tab until “Selma” has the focus, then Enter. The menu opens with the focus on “Profile”, and ↓ moves to “Sign out”.':
             async (page) => {
-                // One stop for the button, and one for each item
-                await openUserMenu(page)
+                // One stop for the button
                 expect(page.get('.dropdown-trigger').attributes('tabindex')).toBe('-1')
-                for (const item of page.findAll('[role="menuitem"]')) {
-                    expect(item.attributes('tabindex')).toBe('0')
+                await burger(page).trigger('click')
+                const button = find(page, 'button', 'Selma')
+                ;(button.element as HTMLElement).focus()
+                await button.trigger('keydown', { key: 'Enter' })
+                // The browser clicks with Enter, and jsdom doesn't
+                await button.trigger('click', { detail: 0 })
+                await settle()
+                for (const text of ['Profile', 'Sign out']) {
+                    const item = find(page, '[role="menuitem"]', text)
+                    expect(document.activeElement).toBe(item.element)
+                    await item.trigger('keydown', { key: 'ArrowDown' })
                 }
             },
         'Press Esc. The menu closes, the navbar stays as it is, and “Selma” has the focus again.':

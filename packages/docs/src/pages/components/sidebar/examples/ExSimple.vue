@@ -26,19 +26,19 @@
                                 <template #label>
                                     Devices
                                     <b-dropdown
-                                        aria-role="list"
+                                        aria-role="menu"
                                         class="is-pulled-right"
                                         position="is-bottom-left">
                                         <template #trigger>
                                             <b-icon icon="dots-vertical"></b-icon>
                                         </template>
-                                        <b-dropdown-item aria-role="listitem"
+                                        <b-dropdown-item aria-role="menuitem"
                                             >Action</b-dropdown-item
                                         >
-                                        <b-dropdown-item aria-role="listitem"
+                                        <b-dropdown-item aria-role="menuitem"
                                             >Another action</b-dropdown-item
                                         >
-                                        <b-dropdown-item aria-role="listitem"
+                                        <b-dropdown-item aria-role="menuitem"
                                             >Something else</b-dropdown-item
                                         >
                                     </b-dropdown>

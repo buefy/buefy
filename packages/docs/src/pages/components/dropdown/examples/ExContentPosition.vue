@@ -24,7 +24,7 @@
                             </a>
                         </template>
 
-                        <b-dropdown-item custom aria-role="listitem">
+                        <b-dropdown-item custom :focusable="false" aria-role="listitem">
                             <b-input v-model="searchTerm" placeholder="search" expanded />
                         </b-dropdown-item>
 

@@ -345,6 +345,13 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>defaultDropdownKeyboardNavigation</code>',
+                description: 'Default dropdown <code>keyboard-navigation</code> attribute',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
                 name: '<code>defaultNoticeQueue</code>',
                 description: 'Default snackbar/toast/notification <code>queue</code> attribute',
                 type: 'Boolean',

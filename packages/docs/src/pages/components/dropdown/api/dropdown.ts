@@ -62,7 +62,7 @@ export default [
             {
                 name: '<code>aria-role</code>',
                 description:
-                    'Role attribute to be passed to list container for better accessibility. Use <code>menu</code> only in situations where your dropdown is related to navigation menus. Use <code>listbox</code> when the dropdown replaces a native select. The label or the text of the trigger names a <code>dialog</code>.',
+                    'Role of the menu for screen readers. Use <code>menu</code> for actions, <code>listbox</code> when the dropdown replaces a native select, <code>list</code> for links and <code>dialog</code> for other content, such as a form. The label or the text of the trigger names a <code>dialog</code>.',
                 type: 'String',
                 values: '<code>list</code>, <code>menu</code>, <code>dialog</code>, <code>listbox</code>',
                 default: '—',
@@ -133,6 +133,14 @@ export default [
                 values: '-',
                 default: '<code>0</code>',
             },
+            {
+                name: '<code>keyboard-navigation</code>',
+                description:
+                    'Move between the items with the arrow keys, <code>Home</code>, <code>End</code> and letters, and into the menu when a key opens it. Has no effect with <code>aria-role="dialog"</code>',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
         ],
         slots: [
             {
@@ -191,7 +199,8 @@ export default [
             },
             {
                 name: '<code>disabled</code>',
-                description: 'Item is disabled',
+                description:
+                    'Item is disabled. It can still get the focus, and has <code>aria-disabled</code>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -227,7 +236,7 @@ export default [
             {
                 name: '<code>aria-role</code>',
                 description:
-                    'Role attribute to be passed to list item for better accessibility. Use <code>menuitem</code> only in situations where your dropdown is related to navigation menus. Use <code>option</code> when the parent dropdown has <code>aria-role="listbox"</code>; the item will also expose <code>aria-selected</code>.',
+                    'Role of the item for screen readers. Use <code>menuitem</code> when the parent dropdown has <code>aria-role="menu"</code>, and <code>listitem</code> when it has <code>list</code>. Use <code>option</code> when the parent dropdown has <code>aria-role="listbox"</code>; the item will also expose <code>aria-selected</code>.',
                 type: 'String',
                 values: '<code>listitem</code>, <code>menuitem</code>, <code>option</code>',
                 default: '—',

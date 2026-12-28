@@ -55,14 +55,14 @@
                 <b-button label="Button" type="is-primary" />
             </p>
             <p class="control">
-                <b-dropdown>
+                <b-dropdown aria-role="menu">
                     <template #trigger>
                         <b-button type="is-primary" icon-left="menu-down" />
                     </template>
 
-                    <b-dropdown-item>Action</b-dropdown-item>
-                    <b-dropdown-item>Another action</b-dropdown-item>
-                    <b-dropdown-item>Something else</b-dropdown-item>
+                    <b-dropdown-item aria-role="menuitem">Action</b-dropdown-item>
+                    <b-dropdown-item aria-role="menuitem">Another action</b-dropdown-item>
+                    <b-dropdown-item aria-role="menuitem">Something else</b-dropdown-item>
                 </b-dropdown>
             </p>
         </b-field>

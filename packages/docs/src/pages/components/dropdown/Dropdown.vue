@@ -10,10 +10,8 @@
                 <code>"click"</code> trigger.
             </p>
             <p>
-                With the keyboard, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a dropdown with the
-                <code>"click"</code> or <code>"hover"</code> trigger and selects an item. When the
-                menu closes after a selection, the focus returns to the trigger.
-                <kbd>Escape</kbd> closes the menu.
+                Dropdowns with the <code>"click"</code> or <code>"hover"</code> trigger also open
+                <router-link to="#keyboard">with the keyboard</router-link>.
             </p>
         </Example>
 
@@ -27,7 +25,10 @@
             </p>
             <p>
                 Add the <code>:focusable="false"</code> prop to the <code>dropdown-item</code> if
-                you dont want it to be focusable.
+                you don't want it to be focusable. The item around the search field has it, so the
+                arrow keys go from item to item without stopping there. When a key opens the menu,
+                the focus is on the first item after the field, and <kbd>Shift</kbd> +
+                <kbd>Tab</kbd> goes to the field.
             </p>
         </Example>
 
@@ -94,6 +95,108 @@
             </p>
         </Example>
 
+        <section class="example-section">
+            <SectionTitle id="keyboard" class="title is-4">Keyboard</SectionTitle>
+            <div class="content">
+                <p>
+                    On the trigger, these keys open a dropdown with the <code>"click"</code> or
+                    <code>"hover"</code> trigger. The focus moves into the menu only if a key opened
+                    it. In the menu, they work while an item has the focus. A text field or a button
+                    inside an item keeps its own keys, and a text field in the trigger keeps its
+                    arrow keys.
+                </p>
+                <div class="table-container">
+                    <table class="table is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th scope="col">Key</th>
+                                <th scope="col">On the trigger</th>
+                                <th scope="col">In the menu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="{ keys, trigger, menu } in keyRows" :key="menu">
+                                <th scope="row">
+                                    <template v-for="(key, index) in keys" :key="key"
+                                        ><template v-if="index">, </template
+                                        ><kbd>{{ key }}</kbd></template
+                                    ><template v-if="!keys.length">A letter or digit</template>
+                                </th>
+                                <td>{{ trigger }}</td>
+                                <td>{{ menu }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    In a menu with <code>aria-role="listbox"</code>, the selected item counts as the
+                    first one when it opens. Disabled items get the focus too, so that people who
+                    use a screen reader find them.
+                </p>
+                <p>
+                    When you type a name, <kbd>Space</kbd> is a part of it. Half a second after the
+                    last letter, it selects the item again.
+                </p>
+                <p>
+                    If your app handles these keys itself, call <code>preventDefault()</code> in a
+                    <code>keydown</code> listener on the item, or turn them off with
+                    <code>:keyboard-navigation="false"</code>. For all dropdowns, set
+                    <code>defaultDropdownKeyboardNavigation</code> to <code>false</code> in the
+                    <router-link to="/documentation/constructor-options"
+                        >constructor options</router-link
+                    >. Then only <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>Escape</kbd> and
+                    <kbd>Tab</kbd> work, and opening the menu leaves the focus on the trigger.
+                </p>
+                <p>
+                    If your app calls <code>toggle()</code> itself, do it on <code>click</code> or
+                    <code>keydown</code>, not on <code>keyup</code>. Selecting an item with
+                    <kbd>Enter</kbd> returns the focus to the trigger while the key is still down,
+                    so its <code>keyup</code> would open the menu again.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section class="example-section">
+            <SectionTitle id="roles-for-screen-readers" class="title is-4"
+                >Roles for screen readers</SectionTitle
+            >
+            <div class="content">
+                <p>
+                    Set <code>aria-role</code> on the dropdown and on each item. It tells screen
+                    readers what the menu is for. Without it, they only read the text of the items.
+                </p>
+                <div class="table-container">
+                    <table class="table is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th scope="col">What the dropdown has</th>
+                                <th scope="col">Dropdown</th>
+                                <th scope="col">Items</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="{ use, role, itemRole } in roleRows" :key="use">
+                                <td>{{ use }}</td>
+                                <td>
+                                    <code>{{ role }}</code>
+                                </td>
+                                <td>
+                                    <code v-if="itemRole">{{ itemRole }}</code>
+                                    <template v-else>—</template>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    The arrow keys and letters work with every role except <code>dialog</code>,
+                    whose content has its own keys.
+                </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
         <ApiView :data="api" />
         <VariablesView :data="variables" />
     </div>
@@ -105,6 +208,7 @@ import { defineComponent } from 'vue'
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import Example from '@/components/Example.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 import VariablesView from '@/components/VariablesView.vue'
 
 import api from './api/dropdown'
@@ -134,16 +238,36 @@ import ExCustomizeMultipleCode from './examples/ExCustomizeMultiple.vue?raw'
 import ExCustomizeScrollable from './examples/ExCustomizeScrollable.vue'
 import ExCustomizeScrollableCode from './examples/ExCustomizeScrollable.vue?raw'
 
+const keyRows = [
+    { keys: ['Enter', 'Space'], trigger: 'Opens, to the first item', menu: 'Selects the item' },
+    { keys: ['↓'], trigger: 'Opens, to the first item', menu: 'Next item' },
+    { keys: ['↑'], trigger: 'Opens, to the last item', menu: 'Previous item' },
+    { keys: ['Home', 'End'], trigger: '—', menu: 'First or last item' },
+    { keys: [], trigger: '—', menu: 'Next item that starts with it' },
+    { keys: ['Escape'], trigger: 'Closes', menu: 'Closes, and returns to the trigger' },
+    { keys: ['Tab'], trigger: 'Leaves', menu: 'Next item or control' },
+]
+
+const roleRows = [
+    { use: 'Actions, such as Edit and Delete', role: 'menu', itemRole: 'menuitem' },
+    { use: 'Values to choose from, with v-model', role: 'listbox', itemRole: 'option' },
+    { use: 'Links to other pages, with has-link', role: 'list', itemRole: 'listitem' },
+    { use: 'Anything else, such as a form', role: 'dialog', itemRole: '' },
+]
+
 export default defineComponent({
     components: {
         ApiView,
         Example,
+        SectionTitle,
         VariablesView,
     },
     data() {
         return {
             api,
             variables,
+            keyRows,
+            roleRows,
             ...shallowFields({
                 ExSimple,
                 ExContentPosition,

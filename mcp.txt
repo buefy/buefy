@@ -797,7 +797,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | inline | Boolean | — | `false` | Dropdown content (items) are shown inline, trigger is removed |
 | mobile-modal | Boolean | — | `true` | Dropdown content (items) are shown into a modal on mobile |
 | expanded | Boolean | — | `false` | Dropdown will be expanded (full-width) |
-| aria-role | String | `list`, `menu`, `dialog`, `listbox` | — | Role attribute to be passed to list container for better accessibility. Use `menu` only in situations where your dropdown is related to navigation menus. Use `listbox` when the dropdown replaces a native select. The label or the text of the trigger names a `dialog`. |
+| aria-role | String | `list`, `menu`, `dialog`, `listbox` | — | Role of the menu for screen readers. Use `menu` for actions, `listbox` when the dropdown replaces a native select, `list` for links and `dialog` for other content, such as a form. The label or the text of the trigger names a `dialog`. |
 | multiple | Boolean | — | `false` | Allows multiple selections |
 | trap-focus | Boolean | — | `true` | Trap focus inside the dropdown. Has no effect with `inline`. |
 | can-close | Boolean, Array | `escape`, `outside` | `true` | Can close dropdown by pressing escape or by clicking outside. Escape closes only the menu that was opened last, and then the modal around it. A dropdown that escape can't close leaves the key to the modal. |
@@ -807,6 +807,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | scrollable | Boolean | — | `false` | Dropdown content will be scrollable |
 | max-height | String, Number | — | `200` | Max height of dropdown content |
 | trigger-tabindex | Number | - | `0` | Set the tabindex attribute on the dropdown trigger div (-1 to prevent selection via tab key) |
+| keyboard-navigation | Boolean | — | `true` | Move between the items with the arrow keys, `Home`, `End` and letters, and into the menu when a key opens it. Has no effect with `aria-role="dialog"` |
 
 #### Events
 | Event | Parameters | Description |
@@ -833,12 +834,12 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 |---|---|---|---|---|
 | value | Any | — | `null` | The value that will be returned on events and v-model |
 | separator | Boolean | — | `false` | Set the item to be a separator |
-| disabled | Boolean | — | `false` | Item is disabled |
+| disabled | Boolean | — | `false` | Item is disabled. It can still get the focus, and has `aria-disabled` |
 | focusable | Boolean | — | `true` | Item can be focused |
 | custom | Boolean | — | `false` | Item is not a clickable item |
 | has-link | Boolean | — | `false` | Use it if your item is an anchor tag or `router-link` |
 | paddingless | Boolean | — | `false` | Remove padding |
-| aria-role | String | `listitem`, `menuitem`, `option` | — | Role attribute to be passed to list item for better accessibility. Use `menuitem` only in situations where your dropdown is related to navigation menus. Use `option` when the parent dropdown has `aria-role="listbox"`; the item will also expose `aria-selected`. |
+| aria-role | String | `listitem`, `menuitem`, `option` | — | Role of the item for screen readers. Use `menuitem` when the parent dropdown has `aria-role="menu"`, and `listitem` when it has `list`. Use `option` when the parent dropdown has `aria-role="listbox"`; the item will also expose `aria-selected`. |
 
 #### Events
 | Event | Parameters | Description |
