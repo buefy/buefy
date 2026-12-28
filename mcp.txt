@@ -797,7 +797,9 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | inline | Boolean | — | `false` | Dropdown content (items) are shown inline, trigger is removed |
 | mobile-modal | Boolean | — | `true` | Dropdown content (items) are shown into a modal on mobile |
 | expanded | Boolean | — | `false` | Dropdown will be expanded (full-width) |
-| aria-role | String | `list`, `menu`, `dialog`, `listbox` | — | Role of the menu for screen readers. Use `menu` for actions, `listbox` when the dropdown replaces a native select, `list` for links and `dialog` for other content, such as a form. The label or the text of the trigger names a `dialog`. |
+| aria-role | String | `list`, `menu`, `dialog`, `listbox` | — | Role of the menu for screen readers. Use `menu` for actions, `listbox` when the dropdown replaces a native select, `list` for links and `dialog` for other content, such as a form. The label or the text of the trigger names a `listbox` or a `dialog`. |
+| aria-label | String | — | — | Name of the menu for screen readers, if it has an `aria-role`. Without it, a `listbox` or a `dialog` is named like its trigger. An `inline` `listbox` has no trigger, so it needs this. |
+| automatic-roles | Boolean | — | `true` | Give the items and the trigger what fits the `aria-role` of the dropdown, and name a `listbox` like its trigger. A valid `aria-role` on an item wins |
 | multiple | Boolean | — | `false` | Allows multiple selections |
 | trap-focus | Boolean | — | `true` | Trap focus inside the dropdown. If it is off, the menu closes when `Tab` leaves it. Has no effect with `inline`. |
 | can-close | Boolean, Array | `escape`, `outside` | `true` | Can close dropdown by pressing escape or by clicking outside. Escape closes only the menu that was opened last, and then the modal around it. A dropdown that escape can't close leaves the key to the modal. |
@@ -839,7 +841,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | custom | Boolean | — | `false` | Item is not a clickable item |
 | has-link | Boolean | — | `false` | Use it if your item is an anchor tag or `router-link` |
 | paddingless | Boolean | — | `false` | Remove padding |
-| aria-role | String | `listitem`, `menuitem`, `option` | — | Role of the item for screen readers. Use `menuitem` when the parent dropdown has `aria-role="menu"`, and `listitem` when it has `list`. Use `option` when the parent dropdown has `aria-role="listbox"`; the item will also expose `aria-selected`. |
+| aria-role | String | `listitem`, `menuitem`, `menuitemradio`, `menuitemcheckbox`, `option` | — | Role of the item for screen readers. Only needed to replace the one that the item gets from the `aria-role` of the dropdown. An `option` also gets `aria-selected`, and a `menuitemradio` or `menuitemcheckbox` gets `aria-checked`. |
 
 #### Events
 | Event | Parameters | Description |

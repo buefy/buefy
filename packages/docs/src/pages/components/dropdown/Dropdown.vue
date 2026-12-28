@@ -59,10 +59,9 @@
 
         <Example :component="ExListbox" :code="ExListboxCode" title="As a select replacement">
             <p>
-                Use <code>aria-role="listbox"</code> on the dropdown and
-                <code>aria-role="option"</code> on its items to expose the dropdown as a listbox,
-                the appropriate semantics when replacing a native <code>select</code>. Selected
-                items are exposed via <code>aria-selected</code>.
+                Use <code>aria-role="listbox"</code> on the dropdown when it replaces a native
+                <code>select</code>. Screen readers then say which item is selected. The trigger
+                shows only the value here, so <code>aria-label</code> says what the list is for.
             </p>
             <p>
                 For items with several levels, see the
@@ -196,8 +195,9 @@
             >
             <div class="content">
                 <p>
-                    Set <code>aria-role</code> on the dropdown and on each item. It tells screen
-                    readers what the menu is for. Without it, they only read the text of the items.
+                    Set <code>aria-role</code> on the dropdown. It tells screen readers what the
+                    menu is for, and the items get the role that fits. Without it, they only read
+                    the text of the items.
                 </p>
                 <div class="table-container">
                     <table class="table is-fullwidth">
@@ -222,6 +222,35 @@
                         </tbody>
                     </table>
                 </div>
+                <p>
+                    An <code>aria-role</code> on an item wins if it is <code>menuitem</code>,
+                    <code>menuitemradio</code>, <code>menuitemcheckbox</code>,
+                    <code>listitem</code> or <code>option</code>. With any other value, the item has
+                    no role.
+                </p>
+                <p>
+                    Use <code>has-link</code> in a <code>list</code> or a <code>menu</code>, not in
+                    a <code>listbox</code>, where screen readers may not announce the link. Text in
+                    a <code>listbox</code> that nobody can choose, such as "Logged in as", should be
+                    <code>custom</code> with <code>:focusable="false"</code>. Otherwise it counts as
+                    an option.
+                </p>
+                <p>
+                    The label or the text of the trigger names a <code>listbox</code> and a
+                    <code>dialog</code>. It is read when the menu opens. Set
+                    <code>aria-label</code> on the dropdown for another name;
+                    <code>aria-labelledby</code> doesn't name the menu. An
+                    <code>inline</code> listbox has no trigger, so it needs an
+                    <code>aria-label</code>. <code>aria-haspopup</code> on the trigger follows the
+                    role too.
+                </p>
+                <p>
+                    To set all of this yourself, use <code>:automatic-roles="false"</code> or, for
+                    all dropdowns,
+                    <router-link to="/documentation/constructor-options"
+                        ><code>defaultDropdownAutomaticRoles</code></router-link
+                    >.
+                </p>
                 <p>
                     The arrow keys and letters work with every role except <code>dialog</code>,
                     whose content has its own keys.
@@ -288,6 +317,12 @@ const keyRows = [
 
 const roleRows = [
     { use: 'Actions, such as Edit and Delete', role: 'menu', itemRole: 'menuitem' },
+    { use: 'Settings in a menu, with v-model', role: 'menu', itemRole: 'menuitemradio' },
+    {
+        use: 'Settings in a menu, with v-model and multiple',
+        role: 'menu',
+        itemRole: 'menuitemcheckbox',
+    },
     { use: 'Values to choose from, with v-model', role: 'listbox', itemRole: 'option' },
     { use: 'Links to other pages, with has-link', role: 'list', itemRole: 'listitem' },
     { use: 'Anything else, such as a form', role: 'dialog', itemRole: '' },

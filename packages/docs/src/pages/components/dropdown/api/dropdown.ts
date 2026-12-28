@@ -62,10 +62,26 @@ export default [
             {
                 name: '<code>aria-role</code>',
                 description:
-                    'Role of the menu for screen readers. Use <code>menu</code> for actions, <code>listbox</code> when the dropdown replaces a native select, <code>list</code> for links and <code>dialog</code> for other content, such as a form. The label or the text of the trigger names a <code>dialog</code>.',
+                    'Role of the menu for screen readers. Use <code>menu</code> for actions, <code>listbox</code> when the dropdown replaces a native select, <code>list</code> for links and <code>dialog</code> for other content, such as a form. The label or the text of the trigger names a <code>listbox</code> or a <code>dialog</code>.',
                 type: 'String',
                 values: '<code>list</code>, <code>menu</code>, <code>dialog</code>, <code>listbox</code>',
                 default: '—',
+            },
+            {
+                name: '<code>aria-label</code>',
+                description:
+                    'Name of the menu for screen readers, if it has an <code>aria-role</code>. Without it, a <code>listbox</code> or a <code>dialog</code> is named like its trigger. An <code>inline</code> <code>listbox</code> has no trigger, so it needs this.',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>automatic-roles</code>',
+                description:
+                    'Give the items and the trigger what fits the <code>aria-role</code> of the dropdown, and name a <code>listbox</code> like its trigger. A valid <code>aria-role</code> on an item wins',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
             },
             {
                 name: '<code>multiple</code>',
@@ -236,9 +252,9 @@ export default [
             {
                 name: '<code>aria-role</code>',
                 description:
-                    'Role of the item for screen readers. Use <code>menuitem</code> when the parent dropdown has <code>aria-role="menu"</code>, and <code>listitem</code> when it has <code>list</code>. Use <code>option</code> when the parent dropdown has <code>aria-role="listbox"</code>; the item will also expose <code>aria-selected</code>.',
+                    'Role of the item for screen readers. Only needed to replace the one that the item gets from the <code>aria-role</code> of the dropdown. An <code>option</code> also gets <code>aria-selected</code>, and a <code>menuitemradio</code> or <code>menuitemcheckbox</code> gets <code>aria-checked</code>.',
                 type: 'String',
-                values: '<code>listitem</code>, <code>menuitem</code>, <code>option</code>',
+                values: '<code>listitem</code>, <code>menuitem</code>, <code>menuitemradio</code>, <code>menuitemcheckbox</code>, <code>option</code>',
                 default: '—',
             },
         ],

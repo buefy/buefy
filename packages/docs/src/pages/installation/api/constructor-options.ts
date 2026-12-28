@@ -352,6 +352,13 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>defaultDropdownAutomaticRoles</code>',
+                description: 'Default dropdown <code>automatic-roles</code> attribute',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
                 name: '<code>defaultNoticeQueue</code>',
                 description: 'Default snackbar/toast/notification <code>queue</code> attribute',
                 type: 'Boolean',

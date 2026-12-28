@@ -26,7 +26,8 @@
             :scrollable="isScrollable"
             :max-height="maxHeight"
             v-model="currentMenu"
-            aria-role="list">
+            aria-role="listbox"
+            aria-label="Page">
             <template #trigger>
                 <b-button
                     :label="currentMenu.text"
@@ -35,11 +36,7 @@
                     icon-right="menu-down" />
             </template>
 
-            <b-dropdown-item
-                v-for="(menu, index) in menus"
-                :key="index"
-                :value="menu"
-                aria-role="listitem">
+            <b-dropdown-item v-for="(menu, index) in menus" :key="index" :value="menu">
                 <div class="media">
                     <b-icon class="media-left" :icon="menu.icon"></b-icon>
                     <div class="media-content">

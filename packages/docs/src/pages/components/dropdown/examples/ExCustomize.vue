@@ -1,6 +1,6 @@
 <template>
     <section>
-        <b-dropdown v-model="isPublic" aria-role="list">
+        <b-dropdown v-model="isPublic" aria-role="listbox" aria-label="Who can see it">
             <template v-if="isPublic" #trigger>
                 <b-button
                     label="Public"
@@ -17,7 +17,7 @@
                     icon-right="menu-down" />
             </template>
 
-            <b-dropdown-item :value="true" aria-role="listitem">
+            <b-dropdown-item :value="true">
                 <div class="media">
                     <b-icon class="media-left" icon="earth"></b-icon>
                     <div class="media-content">
@@ -27,7 +27,7 @@
                 </div>
             </b-dropdown-item>
 
-            <b-dropdown-item :value="false" aria-role="listitem">
+            <b-dropdown-item :value="false">
                 <div class="media">
                     <b-icon class="media-left" icon="account-multiple"></b-icon>
                     <div class="media-content">
