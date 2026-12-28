@@ -20,7 +20,10 @@
             detailed
             detail-key="id"
             :detail-transition="transitionName"
-            @details-open="(row: TableRow) => $buefy.toast.open(`Expanded ${row.user.first_name}`)"
+            @details-open="
+                (row: TableRow) =>
+                    $buefy.toast.open({ message: [`Expanded ${row.user.first_name}`] })
+            "
             :show-detail-icon="showDetailIcon"
             aria-pagination-label="Detailed table pagination"
             aria-next-label="Next page"

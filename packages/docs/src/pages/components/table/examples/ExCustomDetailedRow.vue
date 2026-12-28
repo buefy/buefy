@@ -20,7 +20,9 @@
             :opened-detailed="['Board Games']"
             :default-sort="['name', 'asc']"
             detail-key="name"
-            @details-open="(row: TableRow) => $buefy.toast.open(`Expanded ${row.name}`)"
+            @details-open="
+                (row: TableRow) => $buefy.toast.open({ message: [`Expanded ${row.name}`] })
+            "
             :show-detail-icon="showDetailIcon">
             <b-table-column
                 field="name"
