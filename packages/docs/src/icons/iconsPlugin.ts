@@ -6,6 +6,7 @@ import {
     charactersOf,
     iconsIn,
     keepIcons,
+    otherIcons,
     readFontAwesome,
     readMdi,
     readSources,
@@ -13,8 +14,13 @@ import {
     useFonts,
     wordsIn,
 } from './siteIcons'
+import type { FontFile } from './siteIcons'
 
 const ID = 'virtual:site-icons.css'
+const OTHERS_ID = 'virtual:other-icons.css'
+
+const fullFiles = (fonts: FontFile[]) =>
+    fonts.map(({ source }) => source.replace(/\.ttf$/, '.woff2'))
 
 /**
  * Provides `virtual:site-icons.css`: Material Design Icons and Font Awesome with only the icons
@@ -22,8 +28,11 @@ const ID = 'virtual:site-icons.css'
  *
  * @remarks
  * The two packs have 9,000 icons, and were more than half of what a page loads. The build looks
- * for the names in the sources, so there is no list to keep. It fails when a finished script uses
- * an icon that the stylesheet lacks. Development has the full packs.
+ * for the names in the sources, so there is no list to keep. As a second look, it fails when it
+ * sees a finished script use an icon that the stylesheet lacks. That finds the usual forms, not
+ * all of them: see {@link iconsIn}. Development has the full packs.
+ *
+ * `virtual:other-icons.css` has all the others, for examples where readers type a name.
  *
  * The preview of Learn and the Playground is not part of this: its icons come from
  * `runtimePlugin.ts`, because readers can write any name there.
@@ -36,6 +45,7 @@ export function iconsPlugin(packages: string): Plugin {
     )
     let isBuild = false
     let cache = ''
+    let source: string | undefined
     /** All icons of the packs, and whether the site has them. */
     const isKept = new Map<string, boolean>()
 
@@ -62,24 +72,27 @@ export function iconsPlugin(packages: string): Plugin {
             cache = path.join(config.cacheDir, 'site-icons')
         },
         resolveId(id) {
-            if (id === ID) return ID
+            if (id === ID || id === OTHERS_ID) return id
         },
         async load(id) {
-            if (id !== ID) return
+            if (id !== ID && id !== OTHERS_ID) return
             if (!isBuild) {
+                if (id === OTHERS_ID) return ''
+                return packs
+                    .map(({ pack, fonts }) => useFonts(pack.css, fullFiles(fonts)))
+                    .join('\n')
+            }
+            source ??= readSources(packages)
+            if (id === OTHERS_ID) {
                 return packs
                     .map(({ pack, fonts }) =>
-                        useFonts(
-                            pack.css,
-                            fonts.map(({ source }) => source.replace(/\.ttf$/, '.woff2')),
-                        ),
+                        otherIcons(pack, wordsIn(source!, pack.prefix), fullFiles(fonts)),
                     )
                     .join('\n')
             }
             // Vite takes the fonts from there, and gives them a name with a hash
             fs.mkdirSync(cache, { recursive: true })
-            const source = readSources(packages)
-            const css = await Promise.all(packs.map((pack) => shrink(pack, source)))
+            const css = await Promise.all(packs.map((pack) => shrink(pack, source!)))
             return css.join('\n')
         },
         generateBundle(_, bundle) {

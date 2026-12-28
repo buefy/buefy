@@ -599,6 +599,7 @@ function forgetAll() {
     color: var(--color-text-muted);
     font: 400 1em / 1 'Material Design Icons';
     vertical-align: -0.05em;
+    /* chevron-down: the build keeps an icon when its name is in a file */
     content: '\F0140';
 }
 .learn-track.is-open h4 button::after {

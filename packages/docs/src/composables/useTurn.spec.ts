@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 
-import { useTurn } from './useTurn'
+import { finishParts, useTurn } from './useTurn'
 
 const Part = defineComponent({
     setup: () => ({ isReady: useTurn() }),
@@ -73,6 +73,63 @@ describe('useTurn', () => {
         window.location.hash = '#selection'
         const page = mount(Page)
         expect(statesOf(page)).not.toContain(false)
+        page.unmount()
+    })
+
+    it('shows all parts when asked, before the router scrolls to a heading', async () => {
+        const page = mount(Page)
+        finishParts()
+        await page.vm.$nextTick()
+        expect(statesOf(page)).not.toContain(false)
+        page.unmount()
+    })
+
+    it('shows all parts when the reader scrolls to one that is not there', async () => {
+        const page = mount(Page)
+        await measured(page)
+        window.dispatchEvent(new Event('scroll'))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).toContain(false)
+        top = 700
+        window.dispatchEvent(new Event('scroll'))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).not.toContain(false)
+        page.unmount()
+    })
+
+    it('shows all parts before the End key scrolls', async () => {
+        const page = mount(Page)
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).toContain(false)
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).not.toContain(false)
+        page.unmount()
+    })
+
+    it('shows all parts when the reader takes the scrollbar', async () => {
+        vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000)
+        const page = mount(Page)
+        window.dispatchEvent(new MouseEvent('pointerdown', { clientX: 500 }))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).toContain(false)
+        window.dispatchEvent(new MouseEvent('pointerdown', { clientX: 1005 }))
+        await page.vm.$nextTick()
+        expect(statesOf(page)).not.toContain(false)
+        page.unmount()
+    })
+
+    it('stops listening when all parts are there', async () => {
+        const remove = vi.spyOn(window, 'removeEventListener')
+        const page = mount(Page)
+        finishParts()
+        expect(remove.mock.calls.map(([name]) => name).sort()).toEqual([
+            'beforeprint',
+            'keydown',
+            'pointerdown',
+            'scroll',
+        ])
         page.unmount()
     })
 

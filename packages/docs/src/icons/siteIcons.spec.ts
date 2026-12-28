@@ -6,6 +6,7 @@ import {
     charactersOf,
     iconsIn,
     keepIcons,
+    otherIcons,
     readFontAwesome,
     readMdi,
     readSources,
@@ -61,6 +62,25 @@ describe('icons of the site', () => {
         const css = useFonts(fa.pack.css, ['/regular.woff2', '/solid.woff2', '/brands.woff2'])
         expect(css).toMatch(/font-weight: 900;[^}]*solid\.woff2/)
         expect(css.match(/url\([^)]*\)/g)).toHaveLength(3)
+    })
+
+    it('uses forward slashes on Windows', () => {
+        expect(useFonts(mdi.pack.css, ['C:\\docs\\a.woff2'])).toContain('url("C:/docs/a.woff2")')
+    })
+
+    it('has the icons that are left out in the other stylesheet', () => {
+        const css = otherIcons(fa.pack, new Set(['sync-alt', 'user']), ['/r', '/s', '/b'])
+        expect(css.match(/@font-face/g)).toHaveLength(3)
+        expect(css).toContain('.fa-bicycle')
+        expect(css).not.toMatch(/\.fa-(user|sync-alt)[\s,{]/)
+        // Another name of a character that the small font has
+        expect(css).toMatch(/\.fa-rotate\s*{/)
+        const ranges = css.match(/unicode-range:[^}]*/g)!
+        expect(ranges).toHaveLength(3)
+        expect(ranges[0]).toContain('U+f206')
+        expect(ranges[0]).not.toMatch(/U\+f2f1|U\+f007/)
+        // Nothing but icons
+        expect(css).not.toMatch(/\.fa-spin\s*{/)
     })
 
     it('makes a font with the icons', async () => {

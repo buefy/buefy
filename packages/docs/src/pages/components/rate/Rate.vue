@@ -8,7 +8,12 @@
             </p>
         </Example>
 
-        <Example :component="ExFull" :code="ExFullCode" title="Custom Rate" />
+        <!-- Readers can type the name of any icon -->
+        <Example
+            :component="ExFull"
+            :code="ExFullCode"
+            title="Custom Rate"
+            @focusin="loadAllIcons" />
 
         <ApiView :data="api" />
         <VariablesView :data="variables" />
@@ -22,6 +27,7 @@ import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
+import { loadAllIcons } from '@/icons/loadAllIcons'
 
 import api from './api/rate'
 import variables from './variables/rate'
@@ -50,5 +56,6 @@ export default defineComponent({
             ExFullCode,
         }
     },
+    methods: { loadAllIcons },
 })
 </script>

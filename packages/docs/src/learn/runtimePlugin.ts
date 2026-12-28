@@ -3,7 +3,7 @@ import * as path from 'node:path'
 import { build, transformWithEsbuild } from 'vite'
 import type { Connect, Plugin } from 'vite'
 
-import { charactersOf, readMdi, readSources, subset, wordsIn } from '../icons/siteIcons'
+import { charactersOf, rangeOf, readMdi, readSources, subset, wordsIn } from '../icons/siteIcons'
 import { RUNTIME_FILES, RUNTIME_FOLDER } from './runtimeFiles'
 
 type Source = string | Uint8Array
@@ -27,14 +27,13 @@ const ALL_ICONS = 'U+F0000-F1FFF, U+E000-F8FF'
 export function useIconsFont(css: string, common: Iterable<string>): string {
     const face = (file: string, range: string) =>
         `@font-face{font-family:"Material Design Icons";src:url("${file}") format("woff2");font-weight:normal;font-style:normal;unicode-range:${range}}`
-    const codes = [...common].map((text) => `U+${text.codePointAt(0)!.toString(16)}`)
     let count = 0
     const result = css.replace(/@font-face\s*{[^}]*}/g, () => {
         count++
         // Where both have a character, the browser takes the last one
         return (
             face(RUNTIME_FILES.iconsFont, ALL_ICONS) +
-            face(RUNTIME_FILES.commonIconsFont, codes.join(','))
+            face(RUNTIME_FILES.commonIconsFont, rangeOf(common))
         )
     })
     if (count !== 1 || !css.includes('"Material Design Icons"')) {

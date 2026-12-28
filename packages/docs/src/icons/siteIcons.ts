@@ -114,11 +114,40 @@ export function keepIcons({ css, rule, prefix }: IconPack, names: Set<string>): 
     })
 }
 
+/** For `unicode-range`. */
+export const rangeOf = (characters: Iterable<string>) =>
+    [...characters].map((text) => `U+${text.codePointAt(0)!.toString(16)}`).join(',')
+
+/**
+ * What {@link keepIcons} leaves out: a stylesheet to add later, with the other icons.
+ *
+ * @remarks
+ * Its fonts are only for the characters that the small ones lack. So the browser loads one when
+ * such an icon is on the page, and the icons that are there already don't flicker.
+ */
+export function otherIcons(pack: IconPack, names: Set<string>, files: string[]): string {
+    const { css, rule, prefix } = pack
+    const all = [...charactersOf(pack)]
+    const kept = new Set(all.filter(([name]) => names.has(name)).map(([, character]) => character))
+    const range = rangeOf(
+        new Set(all.map(([, character]) => character).filter((character) => !kept.has(character))),
+    )
+    const faces = (css.match(/@font-face\s*{[^}]*}/g) ?? []).join('\n')
+    const rules = [...css.matchAll(rule)].map(([text, selectors]) => {
+        const other = selectors
+            .split(',')
+            .filter((selector) => namesIn(selector, prefix).some((name) => !names.has(name)))
+        return other.length ? other.join(',').trim() + text.slice(selectors.length) : ''
+    })
+    return useFonts(faces, files).replace(/;?\s*}/g, `;unicode-range:${range}}`) + rules.join('\n')
+}
+
 /** Gives the `@font-face` rules of a stylesheet these files, in the same order. */
 export function useFonts(css: string, files: string[]): string {
     let count = 0
     const result = css.replace(/@font-face\s*{[^}]*}/g, (rule) => {
-        const file = files[count++]
+        // Windows has backslashes, which mean something else in CSS
+        const file = files[count++]?.replace(/\\/g, '/')
         return rule
             .replace(/\bsrc:[^;]*;\s*(?=src:)/, '') // the first one of two is for old browsers
             .replace(/\bsrc:[^;}]*/, () => `src: url("${file}") format("woff2")`)
@@ -160,7 +189,11 @@ export function readSources(packages: string): string {
 
 /**
  * Names of icons that a script uses as an icon, for example `icon-left="check"`, `icon: "check"`
- * or `mdi-check`. Finds fewer than {@link wordsIn}, but in what the visitor gets.
+ * or `mdi-check`.
+ *
+ * @remarks
+ * Only a second look, at what the visitor gets. It doesn't see a name in a condition, in a
+ * variable or in a prop with another name, which {@link wordsIn} finds in the sources.
  */
 export function iconsIn(code: string): Set<string> {
     const names = new Set<string>()

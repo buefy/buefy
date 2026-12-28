@@ -15,6 +15,7 @@ let timer: number | undefined
 
 function giveTurn() {
     waiting.shift()!.turn.value = true
+    if (!waiting.length) stopListening()
 }
 
 /**
@@ -38,9 +39,44 @@ function next() {
     if (waiting.length) timer = window.setTimeout(next)
 }
 
-/** Paper has all of the page. */
-function finish() {
+/** Builds the rest of the page now, for paper or for a place further down. */
+export function finishParts() {
     while (waiting.length) giveTurn()
+}
+
+/** The reader is faster than the page: what comes in later would move it under them. */
+function onScroll() {
+    const element = waiting[0]?.instance.proxy?.$el as Element | undefined
+    if (element && element.getBoundingClientRect().top < window.innerHeight) finishParts()
+}
+
+/** The browser reads where the end is right after the event. */
+function onKeydown({ key, metaKey }: KeyboardEvent) {
+    if (key === 'End' || (metaKey && key === 'ArrowDown')) finishParts()
+}
+
+/** The browser reads how long the page is when a drag of the scrollbar starts. */
+function onPointerdown({ clientX }: PointerEvent) {
+    if (clientX >= document.documentElement.clientWidth) finishParts()
+}
+
+let isListening = false
+
+function listen() {
+    if (isListening) return
+    isListening = true
+    window.addEventListener('beforeprint', finishParts)
+    window.addEventListener('pointerdown', onPointerdown, { capture: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('keydown', onKeydown, { capture: true })
+}
+
+function stopListening() {
+    isListening = false
+    window.removeEventListener('beforeprint', finishParts)
+    window.removeEventListener('pointerdown', onPointerdown, { capture: true })
+    window.removeEventListener('scroll', onScroll)
+    window.removeEventListener('keydown', onKeydown, { capture: true })
 }
 
 /**
@@ -51,8 +87,9 @@ function finish() {
  * A page with 18 examples kept the browser busy for seconds before anything was on screen. Now
  * the top of the page shows first, and a click or a key gets its turn between two examples. All
  * of them are there soon after, whether they are in view or not, so that searching in the page
- * finds them. Headings must not wait: links go to them. After a link to one everything is `true`
- * at once, or the page would move under the reader.
+ * finds them. Headings must not wait: links go to them. After a link to one, or when the reader
+ * scrolls to a part that isn't there yet, everything is `true` at once, or the page would move
+ * under them.
  */
 export function useTurn(): Readonly<Ref<boolean>> {
     // The old page is gone before the parts of the next one ask
@@ -61,7 +98,7 @@ export function useTurn(): Readonly<Ref<boolean>> {
     count++
     if (!turn.value) {
         if (!waiting.length) {
-            window.addEventListener('beforeprint', finish, { once: true })
+            listen()
             void fillWindow()
         }
         waiting.push(part)
@@ -69,6 +106,7 @@ export function useTurn(): Readonly<Ref<boolean>> {
     onBeforeUnmount(() => {
         count--
         waiting = waiting.filter((other) => other !== part)
+        if (!waiting.length) stopListening()
     })
     return readonly(turn)
 }
