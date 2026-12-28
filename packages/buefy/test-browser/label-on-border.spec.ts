@@ -46,6 +46,9 @@ describe.each(['light', 'dark'])('a label on the border in the %s theme', (theme
         ['<b-datepicker />', '.input'],
         ['<b-numberinput />', '.input'],
         ['<b-select /><b-input />', 'select'],
+        ['<b-input /><b-input disabled />', '.input'],
+        ['<b-input /><b-button>Go</b-button>', '.input'],
+        ['<input class="input" />', '.input'],
     ])('has no line behind it with %s', (content, part) => {
         for (const type of types) {
             mountIn(
@@ -82,6 +85,16 @@ describe.each(['light', 'dark'])('a label on the border in the %s theme', (theme
         '<b-select disabled />',
         '<b-taginput disabled />',
         '<fieldset disabled><b-input /></fieldset>',
+        '<b-input disabled /><b-input />',
+        '<b-switch />',
+        '<b-slider />',
+        '<b-checkbox />',
+        '<b-radio />',
+        '<b-rate />',
+        '<b-upload />',
+        '<b-button>Go</b-button>',
+        '<b-button>Go</b-button><b-input />',
+        '<b-datepicker inline />',
     ])('adds nothing to a field without a line: %s', (content) => {
         mountIn(
             content.startsWith('<fieldset')

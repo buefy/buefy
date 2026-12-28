@@ -12,13 +12,6 @@
 
 $floating-in-height: 3.25em !default;
 
-// Covers the border of a field behind its label, in the color of the field. A label can't read the
-// variables of the field, so an app that gives fields another background has to set this one.
-@function -label-background($h: cv.getVar("scheme-h"), $s: cv.getVar("scheme-s")) {
-    $l: calc(#{shared.$input-background-l} + #{shared.$input-background-l-delta});
-    @return fn.get-var-or("input-background-color", hsl($h, $s, $l));
-}
-
 // The buttons with a color that is told apart from the page in every theme
 $-colored: ();
 $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class-prefix}select";
@@ -26,6 +19,30 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
     @if not list.index("white" "light", $name) {
         $-colored: list.append($-colored, ".#{iv.$class-prefix}is-#{$name}", comma);
     }
+}
+
+// The label of a field in which `$control` is below it. If there are several controls, that is the
+// first one. `:where()` lets the order decide between these rules.
+@mixin -label-over($control) {
+    $first: "> .label + .field-body > .field > :first-child";
+    &:has(
+            > .label + :where(#{$control}),
+            > .label + :not(.field-body) :where(#{$control}),
+            #{$first}:where(#{$control}),
+            #{$first} :where(#{$control})
+        )
+        > .label:before {
+        @content;
+    }
+}
+
+// A border runs behind the label only with these. A switch, for example, has none there.
+@function -bordered($borderless) {
+    $input: ".#{iv.$class-prefix}input";
+    $textarea: ".#{iv.$class-prefix}textarea";
+    $select: ".#{iv.$class-prefix}select select";
+    $in-menu: ".#{iv.$class-prefix}dropdown-content *";
+    @return ":is(#{$input}, #{$textarea}, #{$select}):not(#{$borderless}, #{$in-menu})";
 }
 
 .#{iv.$class-prefix}field {
@@ -71,8 +88,9 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
                 z-index: 1;
             }
         }
-        // It would get a line of the field's border at its edge
-        &:has(.input, .textarea, .select) + .control .button:is(#{$-colored}) {
+        // It would get a line of the field's border at its edge. `:where()` lets Bulma raise it
+        // further with the pointer or the focus, above a field that comes after it.
+        &:where(:has(.input, .textarea, .select)) + .control .button:where(#{$-colored}) {
             z-index: 1;
         }
     }
@@ -192,23 +210,37 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
                 inset-inline-start: 0;
                 inset-inline-end: 0;
                 height: 0.375em;
-                background-color: -label-background();
                 z-index: -1;
+                @include cv.register-vars(
+                    (
+                        "input-h": #{cv.getVar("scheme-h")},
+                        "input-s": #{cv.getVar("scheme-s")},
+                    )
+                );
             }
         }
         // Fields with a type have a tinted background in the dark theme
         @each $name in map.keys(shared.$form-colors) {
-            &:has(> .label + * :is(#{$-inputs}).is-#{$name}) > .label:before {
-                background-color: -label-background(
-                    cv.getVar($name, "", "-h"),
-                    cv.getVar($name, "", "-s")
+            @include -label-over(".#{iv.$class-prefix}is-#{$name}:is(#{$-inputs})") {
+                @include cv.register-vars(
+                    (
+                        "input-h": #{cv.getVar($name, "", "-h")},
+                        "input-s": #{cv.getVar($name, "", "-s")},
+                    )
                 );
             }
         }
-        // Their border can't be told apart from the background, so there is no line to cover
-        &:has(> .label + * :is(#{$-inputs}, select):is([disabled], .is-static)) > .label:before,
-        fieldset[disabled] & > .label:before {
-            background-color: transparent;
+        // Covers the border in the color of the field. A label can't read the variables of the field,
+        // so an app that gives fields another background has to set `--bulma-input-background-color`.
+        // The border of a disabled field has the color of its background, so there is no line.
+        @include -label-over(
+            -bordered("[disabled], fieldset[disabled] *, .#{iv.$class-prefix}is-static")
+        ) {
+            $l: calc(#{shared.$input-background-l} + #{shared.$input-background-l-delta});
+            background-color: fn.get-var-or(
+                "input-background-color",
+                hsl(cv.getVar("input-h"), cv.getVar("input-s"), $l)
+            );
         }
         .taginput .taginput-container {
             padding-top: 0.475em;
@@ -431,7 +463,9 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
         @include contrast.spinner;
     }
     // Here, a disabled field has a line as well
-    .#{iv.$class-prefix}field.is-floating-label .label.label:before {
-        background-color: Canvas !important;
+    .#{iv.$class-prefix}field.is-floating-label {
+        @include -label-over(-bordered(".#{iv.$class-prefix}is-static")) {
+            background-color: Canvas !important;
+        }
     }
 }

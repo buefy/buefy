@@ -69,6 +69,18 @@ describe.each(['ltr', 'rtl'])('joined parts in %s', (dir) => {
         })
     })
 
+    it.each(['is-hovered', 'is-focused', 'is-active'])(
+        'show the whole edge of a colored button between fields that %s',
+        (state) => {
+            mount(`<div dir="${dir}" style="width: 30em"><b-field><b-input expanded />
+                ${button('type="is-primary"')}<b-select class="last"><option>A</option></b-select>
+                </b-field></div>`)
+            find('.next').classList.add(state)
+            expect(onTop('.input', '.next')).toBe('.next')
+            expect(onTop('.next', '.last select')).toBe('.next')
+        },
+    )
+
     // its parts touch, but don't overlap
     it('show the edge of a number input', () => {
         mount(`<div dir="${dir}"><b-numberinput controls-position="compact" /></div>`)
