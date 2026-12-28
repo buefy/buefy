@@ -19,6 +19,7 @@
 }
 
 .b-otpinput-native {
+    // Keep the native input interactive while the Bulma-styled cells provide its appearance.
     position: absolute;
     inset: 0;
     width: 100%;
@@ -46,6 +47,7 @@
 }
 
 .b-otpinput-cells {
+    // The visual cells are a single decorative layer over the native input.
     position: relative;
     display: flex;
     gap: 0.5rem;

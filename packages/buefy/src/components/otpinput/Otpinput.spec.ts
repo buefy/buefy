@@ -32,9 +32,9 @@ describe('BOtpinput', () => {
         const input = wrapper.get('input')
 
         expect(wrapper.findAll('input')).toHaveLength(1)
-        expect(input.attributes('autocomplete')).toBe('one-time-code')
-        expect(input.attributes('inputmode')).toBe('numeric')
-        expect(input.attributes('pattern')).toBe('[0-9]{6}')
+        expect(input.attributes('autocomplete')).toBe('off')
+        expect(input.attributes('inputmode')).toBe('email')
+        expect(input.attributes('pattern')).toBe('.*')
         expect(input.attributes('maxlength')).toBeUndefined()
         expect(wrapper.findAll('.b-otpinput-cell')).toHaveLength(6)
     })
@@ -80,6 +80,24 @@ describe('BOtpinput', () => {
 
         expect(input.element.value).toBe('')
         expect(wrapper.findAll('.b-otpinput-cell').every((cell) => cell.text() === '')).toBe(true)
+    })
+
+    it('does not alter text while an input method editor is composing', async () => {
+        const wrapper = mount(BOtpinput, { props: { mode: 'alphanumeric' } })
+        const input = wrapper.get('input')
+
+        await input.trigger('compositionstart')
+        input.element.value = 'にほん'
+        await input.trigger('input')
+
+        expect(input.element.value).toBe('にほん')
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+        input.element.value = 'Nihon'
+        await input.trigger('compositionend')
+
+        expect(input.element.value).toBe('Nihon')
+        expect(wrapper.emitted('update:modelValue')).toEqual([['Nihon']])
     })
 
     it('filters pasted separators before limiting the code length', async () => {

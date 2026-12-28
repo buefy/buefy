@@ -3,18 +3,19 @@
         <input
             ref="input"
             class="b-otpinput-native"
-            v-bind="fallthroughAttrs"
             autocomplete="one-time-code"
             autocapitalize="none"
             spellcheck="false"
             :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
             :pattern="pattern"
+            v-bind="fallthroughAttrs"
             type="text"
             :value="newValue || undefined"
             :disabled="disabled || undefined"
             :readonly="readonly || undefined"
             @input="onInput"
-            @compositionend="onInput"
+            @compositionstart="onCompositionStart"
+            @compositionend="onCompositionEnd"
             @keydown="onKeydown"
             @mousedown="onMousedown"
             @focus="onNativeFocus"
@@ -78,6 +79,7 @@ export default defineComponent({
             newValue: '',
             selectionStart: 0,
             selectionEnd: 0,
+            isComposing: false,
             _elementRef: 'input',
         }
     },
@@ -148,7 +150,7 @@ export default defineComponent({
             })
         },
         onInput(event: Event) {
-            if ((event as InputEvent).isComposing) return
+            if (this.isComposing || (event as InputEvent).isComposing) return
 
             const input = event.target as HTMLInputElement
             const value = this.clean(input.value)
@@ -166,6 +168,13 @@ export default defineComponent({
             this.$emit('update:modelValue', value)
             if (value.length === this.length) this.$emit('complete', value)
             if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
+        },
+        onCompositionStart() {
+            this.isComposing = true
+        },
+        onCompositionEnd(event: CompositionEvent) {
+            this.isComposing = false
+            this.onInput(event)
         },
         onKeydown(event: KeyboardEvent) {
             if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
@@ -203,6 +212,7 @@ export default defineComponent({
             this.onBlur(event)
         },
         trackSelection(on: boolean) {
+            // Reflect native caret movement in the active visual cell.
             document[on ? 'addEventListener' : 'removeEventListener'](
                 'selectionchange',
                 this.readSelection,
