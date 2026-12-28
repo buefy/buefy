@@ -3014,6 +3014,7 @@ focusedDateData: FocusedDate;
 hadFocus: boolean | null;
 _elementRef: string;
 _isDatepicker: boolean;
+_isTouched: boolean;
 }, {
 buefyTexts(): BuefyTexts["datepicker"];
 buefyArrowTexts(): {
@@ -3186,6 +3187,7 @@ focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;
 startEnter: typeof startEnter;
 togglePicker(active: boolean): void;
+onCalendarPress(event: PointerEvent | KeyboardEvent): void;
 openWithKeyboard(event: KeyboardEvent): void;
 skipClosingCalendar(event: KeyboardEvent): void;
 handleOnFocus(event?: Event): void;

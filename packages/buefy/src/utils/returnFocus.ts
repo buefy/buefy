@@ -32,9 +32,11 @@ export function forgetContextOrigin(trigger: Element | undefined) {
  * The trigger of a context menu can be a large part of the page. Its first link would scroll the
  * page to the top, so only what had the focus before gets it back.
  *
+ * @param opensKeyboard - Whether a text field would open the keyboard on the screen, as it does after
+ * a touch. The element around the field gets the focus then, so that it still doesn't get lost.
  * @returns Whether the menu had the focus.
  */
-export function returnFocus(dropdown: DropdownWithFocus): boolean {
+export function returnFocus(dropdown: DropdownWithFocus, opensKeyboard = false): boolean {
     const { trigger, dropdownMenu } = dropdown.$refs as Record<string, HTMLElement | undefined>
     if (!trigger || !dropdownMenu || !losesFocus(dropdownMenu)) return false
     const { triggers } = dropdown
@@ -44,7 +46,8 @@ export function returnFocus(dropdown: DropdownWithFocus): boolean {
         const origin = contextOrigins.get(trigger) as HTMLElement | null | undefined
         if (origin && trigger.contains(origin)) origin.focus({ preventScroll: true })
     } else {
-        getFocusTarget(trigger).focus()
+        const target = getFocusTarget(trigger)
+        ;(opensKeyboard && target.matches(':read-write') ? trigger : target).focus()
     }
     // of the trigger that opens with the focus
     clearTimeout(dropdown.timeOutID2)

@@ -133,6 +133,52 @@ it('leaves the focus where the app moves it', async () => {
     expect(state.date?.getDate()).toBe(20)
 })
 
+describe('after a touch, which would open the keyboard in a text field', () => {
+    const press = (element: HTMLElement, pointerType: string) =>
+        element.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }))
+    const pick = (day: string, pointerType: string) => {
+        press(cell(day), pointerType)
+        cell(day).focus()
+        cell(day).click()
+    }
+
+    it.each([
+        ['touch', 'editable', '.dropdown-trigger'],
+        ['pen', 'editable', '.dropdown-trigger'],
+        ['touch', 'editable append-to-body', '.dropdown-trigger'],
+        ['touch', 'editable open-on-focus', '.dropdown-trigger'],
+        ['mouse', 'editable', 'input'],
+        ['touch', '', 'input'],
+    ])('a %s with "%s" moves the focus to %s', async (pointerType, attributes, selector) => {
+        const state = mount(`<b-datepicker v-model="date" ${attributes} />`, data())
+        await open('input')
+        pick('20', pointerType)
+        await expectClosedWithFocusOn(selector)
+        expect(state.date?.getDate()).toBe(20)
+    })
+
+    it('returns the focus to a button', async () => {
+        const state = mount(
+            `<b-datepicker v-model="date" editable>${button}</b-datepicker>`,
+            data(),
+        )
+        await open('.trigger')
+        pick('20', 'touch')
+        await expectClosedWithFocusOn('.trigger')
+        expect(state.date?.getDate()).toBe(20)
+    })
+
+    it('returns the focus to the field if a key picks the day', async () => {
+        const state = mount('<b-datepicker v-model="date" editable />', data())
+        await open('input')
+        press($('.datepicker-header'), 'touch')
+        cell('20').focus()
+        await userEvent.keyboard('{Enter}')
+        await expectClosedWithFocusOn('input')
+        expect(state.date?.getDate()).toBe(20)
+    })
+})
+
 describe('Tab after typing', () => {
     const fields = (attributes = '') => `
         <b-datepicker v-model="date" editable ${attributes} /><input class="next">`

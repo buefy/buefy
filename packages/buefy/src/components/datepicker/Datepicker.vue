@@ -48,6 +48,8 @@
                 :disabled="disabledOrUndefined"
                 :focusable="focusable"
                 custom
+                @pointerdown.capture="onCalendarPress"
+                @keydown.capture="onCalendarPress"
                 :class="{ 'dropdown-horizontal-timepicker': horizontalTimePicker }">
                 <div>
                     <header class="datepicker-header">
@@ -559,6 +561,7 @@ export default defineComponent({
             hadFocus: null as boolean | null,
             _elementRef: 'input',
             _isDatepicker: true,
+            _isTouched: false,
         }
     },
     computed: {
@@ -997,10 +1000,17 @@ export default defineComponent({
                 } else if (this.closeOnClick) {
                     // the calendar closes with a click or a `keydown`, whose key is still down
                     const dropdown = this.$refs.dropdown as BDropdownInstance
-                    if (dropdown.isActive && returnFocus(dropdown)) trackPresses()
+                    const opensKeyboard = this.$data._isTouched
+                    if (dropdown.isActive && returnFocus(dropdown, opensKeyboard)) trackPresses()
                     dropdown.isActive = isActive
                 }
             }
+        },
+
+        /** Remembers whether a touch or a pen was used last in the calendar. */
+        onCalendarPress(event: PointerEvent | KeyboardEvent) {
+            const { pointerType } = event as PointerEvent
+            this.$data._isTouched = pointerType === 'touch' || pointerType === 'pen'
         },
 
         openWithKeyboard(event: KeyboardEvent) {
