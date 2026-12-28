@@ -22,6 +22,12 @@ export function forgetContextOrigin(trigger: Element | undefined) {
     if (trigger) contextOrigins.delete(trigger)
 }
 
+/** What had the focus in the trigger when a context menu opened, if it is still there. */
+export function getContextOrigin(trigger: Element): HTMLElement | undefined {
+    const origin = contextOrigins.get(trigger) as HTMLElement | null | undefined
+    return origin && trigger.contains(origin) ? origin : undefined
+}
+
 /**
  * Moves the focus from a menu that Escape is about to close back to its trigger (#4709).
  *
@@ -43,8 +49,7 @@ export function returnFocus(dropdown: DropdownWithFocus, opensKeyboard = false):
     const isContextMenu =
         contextOrigins.has(trigger) || (triggers.length === 1 && triggers[0] === 'contextmenu')
     if (isContextMenu) {
-        const origin = contextOrigins.get(trigger) as HTMLElement | null | undefined
-        if (origin && trigger.contains(origin)) origin.focus({ preventScroll: true })
+        getContextOrigin(trigger)?.focus({ preventScroll: true })
     } else {
         const target = getFocusTarget(trigger)
         ;(opensKeyboard && target.matches(':read-write') ? trigger : target).focus()

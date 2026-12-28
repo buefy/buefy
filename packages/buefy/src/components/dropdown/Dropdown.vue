@@ -12,6 +12,7 @@
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
             @keydown="onTriggerArrow"
+            @pointerdown.capture="$data._hasMenuKey = false"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -67,7 +68,12 @@ import { getMenuLabel } from '../../utils/menuLabel'
 import type { MenuLabel } from '../../utils/menuLabel'
 import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
-import { forgetContextOrigin, returnFocus, setContextOrigin } from '../../utils/returnFocus'
+import {
+    forgetContextOrigin,
+    getContextOrigin,
+    returnFocus,
+    setContextOrigin,
+} from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import {
@@ -241,6 +247,8 @@ export default defineComponent({
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
             _press: undefined as KeyPress | undefined,
+            _hasMenuKey: false, // Whether the last key on the trigger asks for a context menu
+            _opensWithMenuKey: false, // Until the menu that it asked for has opened
             _typed: undefined as TypedText | undefined, // To find an item by its first letters
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -390,7 +398,7 @@ export default defineComponent({
                     trigger && this.ariaRole === 'dialog'
                         ? getMenuLabel(getFocusTarget(trigger))
                         : {}
-                const edge = this.$data._press?.focusOnOpen
+                const edge = this.$data._opensWithMenuKey ? 'first' : this.$data._press?.focusOnOpen
                 this.$nextTick(() => {
                     this.startAutoPosition()
                     // once the menu is in its place, or the page would scroll to the old one
@@ -548,6 +556,8 @@ export default defineComponent({
          * It captures, to know of a press before the app handles it.
          */
         onTriggerKeydown(event: KeyboardEvent) {
+            this.$data._hasMenuKey =
+                event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
             if (event.key !== 'Enter' && event.key !== ' ') return
             const canOpen = this.hoverable || this.triggers.indexOf('click') >= 0
             const needsPress = this.hoverable || (canOpen && this.hasMenuKeys)
@@ -732,12 +742,29 @@ export default defineComponent({
             // in a custom element, the document only knows that the focus is somewhere in there
             const { activeElement } = menu.getRootNode() as Document | ShadowRoot
             if (!menu.contains(activeElement)) return
-            getFocusTarget(trigger).focus()
+            // the trigger of a context menu can be a large part of the page
+            const origin = this.hasMenuKeys ? getContextOrigin(trigger) : undefined
+            origin ? origin.focus({ preventScroll: true }) : getFocusTarget(trigger).focus()
         },
-        onContextMenu() {
+        /**
+         * The Menu key and Shift+F10 fire this event too, after their `keydown`.
+         *
+         * @remarks
+         * The event itself can't tell: in Firefox, it has the button and the `detail` of a click, like
+         * the one of Ctrl and a click on a Mac.
+         */
+        onContextMenu(event?: MouseEvent) {
+            const isRightClick = event?.button === 2
+            const isKey = this.$data._hasMenuKey && !isRightClick
+            this.$data._hasMenuKey = false
             if (this.triggers.indexOf('contextmenu') < 0) return
             if (!this.isActive && !this.disabled) setContextOrigin(this.$refs.trigger as Element)
+            this.$data._opensWithMenuKey = isKey
             this.toggle()
+            // `toggle()` opens the menu in a timeout, which comes before this one
+            setTimeout(() => {
+                this.$data._opensWithMenuKey = false
+            })
         },
         onHover() {
             if (this.triggers.indexOf('hover') < 0) return

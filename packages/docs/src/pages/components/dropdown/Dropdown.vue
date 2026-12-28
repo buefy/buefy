@@ -147,6 +147,12 @@
                     use a screen reader find them.
                 </p>
                 <p>
+                    With the <code>"contextmenu"</code> trigger, the <kbd>Menu</kbd> key and
+                    <kbd>Shift</kbd> + <kbd>F10</kbd> do the same as the right mouse button, and
+                    move the focus into the menu. The trigger needs something that can have the
+                    focus, such as a button. It gets the focus back when the menu closes.
+                </p>
+                <p>
                     When you type a name, <kbd>Space</kbd> is a part of it. Half a second after the
                     last letter, it selects the item again.
                 </p>
@@ -257,6 +263,11 @@ const keyRows = [
     { keys: ['↑'], trigger: 'Opens, to the last item', menu: 'Previous item' },
     { keys: ['Home', 'End'], trigger: '—', menu: 'First or last item' },
     { keys: [], trigger: '—', menu: 'Next item that starts with it' },
+    {
+        keys: ['Menu', 'Shift + F10'],
+        trigger: 'Opens a context menu, to the first item',
+        menu: '—',
+    },
     { keys: ['Escape'], trigger: 'Closes', menu: 'Closes, and returns to the trigger' },
     { keys: ['Tab'], trigger: 'Leaves', menu: 'Next item or control' },
 ]

@@ -1,5 +1,5 @@
 import axe from 'axe-core'
-import { page, userEvent } from 'vitest/browser'
+import { page, server, userEvent } from 'vitest/browser'
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
@@ -655,3 +655,39 @@ describe.each(['', 'append-to-body', 'append-to-body aria-role="listbox"'])(
         })
     },
 )
+
+describe.each(['', 'append-to-body'])('a context menu, "%s"', (attributes) => {
+    const mountArea = () =>
+        mount(
+            `<b-dropdown :triggers="['contextmenu']" ${attributes}>
+                <template #trigger><button>First</button>
+                    <button class="open">Open</button></template>${items(3)}</b-dropdown>`,
+        )
+
+    it.each(['{ContextMenu}', '{Shift>}{F10}{/Shift}'])('goes to an item with %s', async (keys) => {
+        mountArea()
+        $('.open').focus()
+        await userEvent.keyboard(keys)
+        // Playwright's Firefox doesn't ask for the menu. A real one does, with this event.
+        if (server.browser === 'firefox') {
+            const init = { bubbles: true, cancelable: true, button: 0, detail: 1 }
+            $('.open').dispatchEvent(new MouseEvent('contextmenu', init))
+        }
+        await expect.poll(isOpen).toBe(true)
+        await expect.poll(focused).toBe('Item 1')
+        await press('ArrowDown')
+        expect(focused()).toBe('Item 2')
+        await press('Enter')
+        await expect.poll(isOpen).toBe(false)
+        expect(focused()).toBe('Open')
+    })
+
+    it('leaves the focus alone with the right button', async () => {
+        mountArea()
+        $('.open').focus()
+        await userEvent.click($('.open'), { button: 'right' })
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        expect(focused()).toBe('Open')
+    })
+})

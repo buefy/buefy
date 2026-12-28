@@ -658,6 +658,82 @@ describe('The menu keys of BDropdown', () => {
         })
     })
 
+    describe('on the trigger of a context menu', () => {
+        const contextMenu = `:triggers="['contextmenu']"`
+        const area = '<a href="#first">First</a> <button>Row</button>'
+        const row = () => wrapper.find('button').element
+        const requestMenu = (init: MouseEventInit = {}) =>
+            row().dispatchEvent(
+                new MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...init }),
+            )
+
+        it.each([
+            ['ContextMenu', {}],
+            ['F10', { shiftKey: true }],
+        ])('open it with %s, to the first item, and return', async (key, init) => {
+            mountMenu(contextMenu, { trigger: area })
+            row().focus()
+            press(key, init)
+            requestMenu()
+            await settle()
+            expect(focused()).toBe('Apple')
+            press('Enter')
+            await settle()
+            expect(dropdown().isOpen).toBe(false)
+            expect(wrapper.vm.$data).toEqual({ value: 'apple' })
+            expect(document.activeElement).toBe(row())
+        })
+
+        it.each([
+            ['the right button', undefined, { button: 2 }],
+            ['the right button after the key', 'ContextMenu', { button: 2 }],
+            ['Ctrl and a click on a Mac', 'Control', { ctrlKey: true }],
+            ['a long touch', undefined, {}],
+            ['F10 without Shift', 'F10', {}],
+        ])('leave the focus alone with %s', async (_, key, init) => {
+            mountMenu(contextMenu, { trigger: area })
+            row().focus()
+            if (key) press(key)
+            requestMenu(init)
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement).toBe(row())
+            // the key counts only once
+            requestMenu()
+            await settle()
+            requestMenu()
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement).toBe(row())
+        })
+
+        it('forget a key that opened nothing when a pointer goes down', async () => {
+            mountMenu(contextMenu, { trigger: area })
+            row().focus()
+            press('ContextMenu')
+            row().dispatchEvent(new Event('pointerdown', { bubbles: true }))
+            // a long touch, or Ctrl and a click on a Mac
+            requestMenu()
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement).toBe(row())
+        })
+
+        it('leave the focus alone if they are off', async () => {
+            mountMenu(`${contextMenu} :keyboard-navigation="false"`, { trigger: area })
+            row().focus()
+            press('ContextMenu')
+            requestMenu()
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement).toBe(row())
+            focus('Apple')
+            press('Enter')
+            // as before 3.12
+            expect(document.activeElement!.textContent).toBe('First')
+        })
+    })
+
     it('keep a click in a custom item working while a test stops the clock', () => {
         wrapper = mount(
             {
