@@ -50,7 +50,7 @@
     "lint:fix": "eslint src test-browser --fix && prettier --write src test-browser",
     "type-check": "vue-tsc --noEmit -p tsconfig.test.json --composite false",
     "build": "rimraf dist && npm run build:js && npm run build:scss && npm run build:dts",
-    "build:js": "rollup -c && rollup -c --environment MINIFY",
+    "build:js": "rollup -c",
     "build:dts": "node build/generate-global-dts.mjs && rimraf temp-dts && vue-tsc -b tsconfig.types.json --force && node build/name-component-types.mjs && api-extractor run --local && node build/augment-dts.mjs",
     "build:scss": "npm run build:scss-buefy && npm run build:scss-buefy-standalone && npm run build:scss-no-reset",
     "build:scss-buefy": "sass --load-path=../../node_modules --load-path=node_modules src/scss/versions/buefy-bulma-bundle.scss dist/css/buefy.css && node ./build/banner.js < dist/css/buefy.css > dist/css/buefy.banner.css && mv dist/css/buefy.banner.css dist/css/buefy.css && node ./build/minify-css.mjs dist/css/buefy.css dist/css/buefy.min.css",

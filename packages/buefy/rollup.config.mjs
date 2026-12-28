@@ -59,6 +59,13 @@ const esbuildConfig = {
     target: 'es2015',
 }
 
+/** The same file, minified, next to the normal one. */
+const minified = (output) => ({
+    ...output,
+    file: output.file.replace(/\.js/g, '.min.js'),
+    plugins: [terser({ format: { comments: '/^!/' } })],
+})
+
 export default () => {
     const mapComponent = (name) => {
         return [
@@ -87,7 +94,7 @@ export default () => {
         ]
     }
 
-    let config = [
+    const config = [
         {
             input: entries,
             external: ['vue'],
@@ -164,25 +171,20 @@ export default () => {
         ...components.map((f) => mapComponent(f)).reduce((r, a) => r.concat(a), []),
     ]
 
-    if (process.env.MINIFY === 'true') {
-        config = config.filter((c) => !!c.output.file)
-        config.forEach((c) => {
-            c.output.file = c.output.file.replace(/\.js/g, '.min.js')
-            c.plugins.push(
-                terser({
-                    format: {
-                        comments: '/^!/',
-                    },
-                }),
-            )
-        })
-        // the minified UMD bundle is what CDN users load
-        config
-            .find((c) => c.output.file === 'dist/buefy.min.js')
-            .plugins.push(codecov('buefy-umd-min'))
-    } else {
-        // the ESM build with one entry per component is what bundlers consume
-        config[0].plugins.push(codecov('buefy-esm'))
+    // the ESM build with one entry per component is what bundlers consume
+    config[0].plugins.push(codecov('buefy-esm'))
+    // the minified UMD bundle is what CDN users load
+    const umd = config.find(({ output }) => output.file === 'dist/buefy.js')
+    const umdMin = {
+        ...umd,
+        output: minified(umd.output),
+        plugins: [...umd.plugins, codecov('buefy-umd-min')],
     }
-    return config
+
+    // Each other file is bundled once, and written twice
+    const files = config.filter((each) => each.output.file && each !== umd)
+    for (const each of files) {
+        each.output = [each.output, minified(each.output)]
+    }
+    return [...config, umdMin]
 }
