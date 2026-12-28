@@ -1,0 +1,178 @@
+import { describe, expect, it, onTestFinished } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+
+import { mount } from './mount'
+
+/* The keyboard must not lose its place in a form when a control changes under it. */
+
+const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
+    document.querySelector<T>(selector)!
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
+const focused = () => document.activeElement
+/** Longer than it takes to update the page and to move the focus. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
+
+describe('Taginput at `maxtags`', () => {
+    const template = `<b-taginput v-model="tags" :maxtags="2" ATTRIBUTES /><button class="after">After</button>`
+    const mountTags = (attributes = '', tags = ['a']) =>
+        mount(template.replace('ATTRIBUTES', attributes), { tags })
+    const closeButtons = () => all('.taginput [role="button"]')
+
+    const box = () => $('.taginput-container')
+    const ring = (element: Element) => {
+        const { boxShadow, borderColor } = getComputedStyle(element)
+        return [boxShadow, borderColor]
+    }
+
+    it.each(['', 'attached'])('moves the focus to the box and back %s', async (attributes) => {
+        const state = mountTags(attributes)
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        expect(state.tags).toEqual(['a', 'b'])
+
+        await userEvent.keyboard('{Tab}{Tab}')
+        expect(focused()).toBe(closeButtons()[1])
+        await userEvent.keyboard('{Backspace}')
+        await expect.poll(() => state.tags).toEqual(['a'])
+        await expect.poll(focused).toBe($('.taginput input'))
+        // the tags are no Tab stops while Backspace in the input removes them
+        expect(closeButtons()[0].hasAttribute('tabindex')).toBe(false)
+
+        await userEvent.keyboard('c{Enter}')
+        await expect.poll(focused).toBe(box())
+        expect(state.tags).toEqual(['a', 'c'])
+    })
+
+    it.each([
+        ['Enter', '', 'b{Enter}', '{Enter}{Enter}'],
+        ['Space', `:confirm-keys="[' ']"`, 'b[Space]', '[Space][Space]'],
+        [
+            'Enter in a list in the body',
+            `autocomplete append-to-body open-on-focus :data="['b', 'bc']"`,
+            'b{ArrowDown}{Enter}',
+            '{Enter}{Enter}',
+        ],
+    ])('keeps the last tag when %s is pressed again', async (_, attributes, add, again) => {
+        const state = mountTags(attributes)
+        document.body.style.minHeight = '300vh'
+        onTestFinished(() => {
+            document.body.style.removeProperty('min-height')
+        })
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard(add)
+        await userEvent.keyboard(again)
+        await settle()
+        expect(state.tags).toEqual(['a', 'b'])
+        expect(focused()).toBe(box())
+        // Space scrolls a page if nothing uses it
+        expect(window.scrollY).toBe(0)
+    })
+
+    it('has a name and the ring of the input', async () => {
+        mountTags('aria-label="Letters"')
+        expect(box().hasAttribute('role')).toBe(false)
+        const none = ring(box())
+        await userEvent.click($('.taginput input'))
+        await expect.poll(() => ring(box())).not.toEqual(none)
+        await new Promise((resolve) => setTimeout(resolve, 400)) // the transition
+        const expected = ring(box())
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        await expect.poll(() => ring(box())).toEqual(expected)
+        await expect.element(page.getByRole('group', { name: 'Letters, a, b' })).toBeVisible()
+    })
+
+    it.each(['', 'append-to-body'])('keeps it after a click on an option %s', async (place) => {
+        const state = mountTags(`autocomplete open-on-focus :data="['b']" ${place}`)
+        await userEvent.click($('.taginput input'))
+        await userEvent.click(page.getByRole('option', { name: 'b' }))
+        await settle()
+        expect(state.tags).toEqual(['a', 'b'])
+        expect(focused()).toBe(box())
+    })
+
+    it('keeps it without crosses', async () => {
+        mountTags(':closable="false"')
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        await userEvent.keyboard('{Tab}')
+        expect(focused()).toBe($('.after'))
+    })
+
+    const isInInput = () => !!focused()?.matches('.taginput input')
+    const limited = `<b-taginput v-model="tags" :maxtags="max" />`
+
+    it.each(['a cross', 'the box'])('goes from %s to the input that comes back', async (from) => {
+        const state = mount(limited, { tags: ['a', 'b'], max: 2 })
+        ;(from === 'the box' ? box() : closeButtons()[1]).focus()
+        state.max = 3
+        await expect.poll(isInInput).toBe(true)
+    })
+
+    it('keeps it when the app removes another tag', async () => {
+        const state = mount(limited, { tags: ['a', 'b', 'c'], max: 2 })
+        closeButtons()[2].focus()
+        state.tags = ['b', 'c']
+        await settle()
+        expect(focused()).toBe(box())
+        state.tags = ['c']
+        await expect.poll(isInInput).toBe(true)
+    })
+
+    it('does not take a button of the app for a cross', async () => {
+        const state = mount(
+            `<b-taginput v-model="tags" :maxtags="1.5"><template #tag="{ tag }">
+                <span role="button" tabindex="0">{{ tag }}</span>
+            </template></b-taginput>`,
+            { tags: ['a', 'b', 'c'] },
+        )
+        const crosses = () => all('.taginput .delete')
+        crosses()[1].focus()
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(() => state.tags).toEqual(['a', 'c'])
+        await settle()
+        expect(focused()).toBe(crosses()[1])
+    })
+
+    it('stays on the tags while there are too many', async () => {
+        const state = mountTags('', ['a', 'b', 'c', 'd'])
+        await userEvent.keyboard('{Tab}')
+        expect(focused()).toBe(closeButtons()[0])
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(() => state.tags).toEqual(['b', 'c', 'd'])
+        await settle()
+        expect(focused()).toBe(closeButtons()[0])
+    })
+
+    it.each([
+        ['', 'b{Tab}'],
+        [`autocomplete open-on-focus :data="['b', 'bc']"`, 'b{ArrowDown}{Tab}'],
+    ])('lets Tab add the last tag and go on %s', async (attributes, keys) => {
+        const state = mountTags(attributes)
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard(keys)
+        await settle()
+        expect(state.tags).toEqual(['a', 'b'])
+        expect(focused()).toBe($('.after'))
+    })
+
+    it('leaves the focus where a click moves it', async () => {
+        const state = mountTags()
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard('b')
+        await userEvent.click($('.after'))
+        await settle()
+        expect(state.tags).toEqual(['a', 'b'])
+        expect($('.taginput').contains(focused())).toBe(false)
+    })
+
+    it('does not open the keyboard of a phone after a click on a cross', async () => {
+        const state = mountTags('', ['a', 'b'])
+        await userEvent.click(closeButtons()[0])
+        await settle()
+        expect(state.tags).toEqual(['b'])
+        expect(focused()).not.toBe($('.taginput input'))
+    })
+})

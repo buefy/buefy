@@ -118,7 +118,7 @@ $taginput-height: calc(2em - 1px) !default;
 
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`
 @media (forced-colors: active) {
-    .#{iv.$class-prefix}taginput .taginput-container.is-focused {
+    .#{iv.$class-prefix}taginput .taginput-container:is(.is-focused, :focus-visible) {
         @include contrast.focus;
     }
 }

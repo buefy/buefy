@@ -6726,6 +6726,7 @@ isDisabled(control: ControlOperation): boolean;
 decrement(): void;
 increment(): void;
 onControlClick(event: MouseEvent, inc: boolean): void;
+onControlBlur(input: FocusEvent): void;
 longPressTick(inc: boolean): void;
 onStartLongPress(event: MouseEvent | TouchEvent, inc: boolean): void;
 onStopLongPress(): void;
@@ -10934,6 +10935,15 @@ hasHeaderSlot(): boolean;
 hasFooterSlot(): boolean;
 hasInput(): boolean;
 tagsLength(): number;
+groupAttrs(): {
+role?: undefined;
+tabindex?: undefined;
+'aria-label'?: undefined;
+} | {
+role: string | undefined;
+tabindex: number;
+'aria-label': string | undefined;
+};
 separatorsAsRegExp(): RegExp | null;
 disabledOrUndefined(): true | undefined;
 }, {
@@ -10941,8 +10951,11 @@ hasFallthroughInput(): boolean;
 addTag(tag?: U): void;
 getNormalizedTagText(tag: T): string;
 customOnBlur(event?: Event): void;
-onSelect(option: U): void;
+onSelect(option: U, event?: Event): void;
 onClickOutside(): void;
+focusCloseButton(index: number): void;
+leaveWithTab(event?: Event): void;
+keepFocus(): void;
 removeTag(index: number, event?: Event): any;
 removeLastTag(): void;
 keydown(event: KeyboardEvent): void;

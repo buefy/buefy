@@ -1,9 +1,12 @@
 <template>
     <div class="taginput control" :class="rootClasses" v-bind="rootAttrs">
         <div
+            ref="container"
             class="taginput-container input"
             :class="[statusType, size, containerClasses]"
             :disabled="disabledOrUndefined"
+            v-bind="groupAttrs"
+            @keydown.space.self.prevent
             @click="hasInput && focus()">
             <slot name="selected" :tags="tags">
                 <b-tag
@@ -14,7 +17,7 @@
                     :size="size"
                     :rounded="rounded"
                     :attached="attached"
-                    :tabstop="false"
+                    :tabstop="!hasInput && !disabled"
                     :disabled="disabledOrUndefined"
                     :ellipsis="ellipsis"
                     :closable="closable"
@@ -112,6 +115,9 @@ type T = any
 // `U` represents the type of the inputs to `createTag` and `beforeAdding`.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type U = any
+
+/** So many tags are part of the name of the group. It gets too long to listen to otherwise. */
+const MAX_NAMES = 10
 
 export default defineComponent({
     name: 'BTaginput',
@@ -261,6 +267,27 @@ export default defineComponent({
             return this.tags.length
         },
 
+        /**
+         * Without the input, the container takes over the focus. Nothing happens there with a key
+         * that was meant for the input, such as a second Enter.
+         */
+        groupAttrs() {
+            if (this.hasInput || this.disabled) return {}
+            // Slots can show tags that have no text in `field`
+            const texts = this.tags
+                .map((tag: T) => (typeof tag === 'object' ? getValueByPath(tag, this.field) : tag))
+                .filter((text: unknown) => typeof text === 'string' || typeof text === 'number')
+            const names = [this.$attrs['aria-label'], ...texts.slice(0, MAX_NAMES)]
+            if (texts.length > MAX_NAMES) names.push(`+${texts.length - MAX_NAMES}`)
+            const name = names.filter((text) => text != null && text !== '').join(', ')
+            // Without a name, screen readers read what is inside instead of an unnamed group
+            return {
+                role: name ? 'group' : undefined,
+                tabindex: -1,
+                'aria-label': name || undefined,
+            }
+        },
+
         /*
          * If Taginput has onPasteSeparators prop,
          * returning new RegExp used to split pasted string.
@@ -355,10 +382,11 @@ export default defineComponent({
             this.onBlur(event)
         },
 
-        onSelect(option: U) {
+        onSelect(option: U, event?: Event) {
             if (!option) return
 
             this.addTag(option)
+            this.leaveWithTab(event)
             this.$nextTick(() => {
                 this.newTag = ''
             })
@@ -383,13 +411,65 @@ export default defineComponent({
             }
         },
 
+        /** Moves the focus to the button that removes a tag, or to the last one. */
+        focusCloseButton(index: number) {
+            const container = this.$refs.container as HTMLElement
+            // not a button in the content of a tag
+            const buttons = container.querySelectorAll<HTMLElement>(
+                '.tag > .delete[role="button"], .tags > .tag[role="button"]',
+            )
+            buttons[Math.min(index, buttons.length - 1)]?.focus()
+        },
+
+        /** Lets Tab go on to the next field, and not to the tags, if it added the last one. */
+        leaveWithTab(event?: Event) {
+            if ((event as KeyboardEvent | undefined)?.key !== 'Tab' || this.hasInput) return
+            // before the browser moves the focus on from there
+            this.$nextTick(() => this.focusCloseButton(this.tagsLength))
+        },
+
+        /** Keeps the focus in the component if an update removes the element that has it. */
+        keepFocus() {
+            const container = this.$refs.container as HTMLElement
+            const root = container.getRootNode() as Document | ShadowRoot
+            const focused = root.activeElement
+            // with `append-to-body`, the list is outside of the container
+            const list = (this.$refs.autocomplete as BAutocompleteInstance | undefined)?.$refs
+                .dropdown as HTMLElement | undefined
+            if (!focused || !(container.contains(focused) || list?.contains(focused))) return
+
+            this.$nextTick(() => {
+                const { activeElement } = root
+                const isMoved =
+                    activeElement && activeElement !== focused && activeElement !== document.body
+                // With the input, neither the container nor the crosses can have the focus
+                const isLost =
+                    !focused.isConnected ||
+                    (this.hasInput &&
+                        focused.matches('.taginput-container, [role="button"]:not([tabindex])'))
+                if (isMoved || !isLost) return
+                if (this.hasInput) this.getElement()?.focus()
+                else container.focus()
+            })
+        },
+
         removeTag(index: number, event?: Event) {
+            const wasFull = !this.hasInput
+            const isPointer = event?.type === 'click' && (event as MouseEvent).detail > 0
             const tag = this.tags.splice(index, 1)[0]
             this.$emit('update:modelValue', this.tags)
             this.$emit('remove', tag)
             if (event) event.stopPropagation()
             if (this.openOnFocus && this.$refs.autocomplete) {
                 ;(this.$refs.autocomplete as BAutocompleteInstance).focus()
+            }
+            if (event && wasFull) {
+                if (!this.hasInput) {
+                    if (!isPointer) this.$nextTick(() => this.focusCloseButton(index))
+                } else if (isPointer) {
+                    // or `keepFocus()` moves it to the input, which opens the keyboard of a phone
+                    ;(event.currentTarget as HTMLElement | null)?.blur()
+                }
             }
             return tag
         },
@@ -420,6 +500,7 @@ export default defineComponent({
                 const canSelect = autocomplete?.isActive && !autocomplete.isEmpty
                 if (this.autocomplete && canSelect && autocomplete.hovered != null) return
                 this.addTag()
+                this.leaveWithTab(event)
                 // Tab moves the focus right away, and the blur handler adds the
                 // input text again before addTag clears it on the next frame.
                 if (key === 'Tab' && !this.autocomplete) this.newTag = ''
@@ -433,6 +514,10 @@ export default defineComponent({
         emitInfiniteScroll() {
             this.$emit('infinite-scroll')
         },
+    },
+
+    beforeUpdate() {
+        this.keepFocus()
     },
 
     beforeUnmount() {

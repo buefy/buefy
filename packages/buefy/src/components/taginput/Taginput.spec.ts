@@ -406,6 +406,29 @@ describe('BTaginput', () => {
     })
 
     describe('maxtags', () => {
+        it.each([
+            ['objects with a text', [{ value: 'a' }, { value: 0 }], {}, 'a, 0'],
+            ['objects without one', [{ id: 1 }, { value: {} }, null], {}, undefined],
+            ['symbols', [Symbol('a'), 'b'], {}, 'b'],
+            ['a label only', [{ id: 1 }], { 'aria-label': 'Letters' }, 'Letters'],
+            [
+                'many tags',
+                Array.from({ length: 500 }, (_, index) => index),
+                { 'aria-label': 'Numbers' },
+                'Numbers, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, +490',
+            ],
+        ])('names the box at the limit with %s', (_, modelValue, attrs, name) => {
+            const wrapper = mount(BTaginput, {
+                props: { modelValue, maxtags: 0 },
+                attrs,
+                slots: { selected: '<i />' },
+            })
+            const box = wrapper.find('.taginput-container')
+            expect(box.attributes('aria-label')).toBe(name)
+            expect(box.attributes('role')).toBe(name && 'group')
+            expect(box.attributes('tabindex')).toBe('-1')
+        })
+
         it('should not be exceeded by several tags at once', async () => {
             const wrapper = mount(BTaginput, { props: { modelValue: ['a'], maxtags: 3 } })
             await wrapper.get('input').setValue('b,c,d')

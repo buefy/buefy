@@ -46,7 +46,10 @@
         <Example :component="ExLimit" :code="ExLimitCode" title="Limits" vertical>
             <p>
                 You can limit the length and number of tags with the <code>maxlength</code> and
-                <code>maxtags</code> props. Maxlength counter is only shown when typing.
+                <code>maxtags</code> props. Maxlength counter is only shown when typing. The input
+                goes away at the limit of tags, and the focus moves to the box around the tags.
+                <kbd>Tab</kbd> then leads to the crosses, and removing a tag with one brings the
+                input back.
             </p>
         </Example>
 
