@@ -508,6 +508,20 @@ describe('The menu keys of BDropdown', () => {
         })
     })
 
+    it('keep a click in a custom item working while a test stops the clock', () => {
+        wrapper = mount(
+            {
+                template: `<b-dropdown inline><b-dropdown-item custom>
+                    <button @click="clicks++">Add</button></b-dropdown-item></b-dropdown>`,
+                data: () => ({ clicks: 0 }),
+            },
+            { global: { plugins: [Buefy] } },
+        )
+        // `trigger()` would make the event newer than the listeners
+        wrapper.find('button').element.click()
+        expect(wrapper.vm.$data).toEqual({ clicks: 1 })
+    })
+
     it.each(['b-datepicker', 'b-timepicker', 'b-clockpicker', 'b-colorpicker'])(
         'are off in %s, which has its own keys',
         (picker) => {

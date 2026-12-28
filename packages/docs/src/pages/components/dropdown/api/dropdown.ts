@@ -200,7 +200,7 @@ export default [
             {
                 name: '<code>disabled</code>',
                 description:
-                    'Item is disabled. It can still get the focus, and has <code>aria-disabled</code>',
+                    "Item is disabled. It can still get the focus, and has <code>aria-disabled</code>. A link in it isn't followed",
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

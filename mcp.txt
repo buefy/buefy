@@ -834,7 +834,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 |---|---|---|---|---|
 | value | Any | — | `null` | The value that will be returned on events and v-model |
 | separator | Boolean | — | `false` | Set the item to be a separator |
-| disabled | Boolean | — | `false` | Item is disabled. It can still get the focus, and has `aria-disabled` |
+| disabled | Boolean | — | `false` | Item is disabled. It can still get the focus, and has `aria-disabled`. A link in it isn't followed |
 | focusable | Boolean | — | `true` | Item can be focused |
 | custom | Boolean | — | `false` | Item is not a clickable item |
 | has-link | Boolean | — | `false` | Use it if your item is an anchor tag or `router-link` |

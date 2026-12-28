@@ -4925,6 +4925,7 @@ itemClasses(): {
 ariaRoleItem(): string | undefined;
 ariaSelected(): boolean | undefined;
 ariaDisabled(): true | undefined;
+linkListeners(): Record<string, (event: Event) => void>;
 isClickable(): boolean;
 isActive(): boolean;
 isFocusable(): boolean;

@@ -17,6 +17,7 @@
         v-else
         :class="itemClasses"
         @click="selectItem"
+        v-on="linkListeners"
         @keydown.enter.self="onKeydown"
         @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
@@ -94,6 +95,20 @@ export default defineComponent({
         /** Such an item keeps its tab stop, so a screen reader has to say that it does nothing. */
         ariaDisabled() {
             return (this.parent as DropdownInstance).disabled || this.disabled ? true : undefined
+        },
+        /**
+         * Keeps a disabled item from following its link. Enter clicks on the link too, and the middle
+         * button opens it in a tab.
+         *
+         * @remarks
+         * It captures, because a link of vue-router goes to its page unless the default is prevented
+         * already. Only for these items: in tests of apps that stop the clock, Vue ignores the
+         * listeners inside of one that captures if they are as old as the click.
+         */
+        linkListeners(): Record<string, (event: Event) => void> {
+            if (!this.hasLink || !this.ariaDisabled) return {}
+            const stop = (event: Event) => event.preventDefault()
+            return { clickCapture: stop, auxclickCapture: stop }
         },
         isClickable() {
             return (

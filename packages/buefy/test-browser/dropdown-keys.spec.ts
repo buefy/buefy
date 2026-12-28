@@ -423,3 +423,54 @@ describe('without the menu keys', () => {
         expect(focused()).toBe('After')
     })
 })
+
+describe('a link in a disabled item', () => {
+    const mountLink = (attributes: string) => {
+        onTestFinished(() => history.replaceState(null, '', ' '))
+        mount(
+            `<b-dropdown><template #trigger><button class="open">Open</button></template>
+                <b-dropdown-item has-link ${attributes}><a class="link" href="#followed">Link</a>
+            </b-dropdown-item></b-dropdown>`,
+        )
+        $('.open').focus()
+    }
+    const follow = {
+        Enter: () => press('Enter'),
+        'the mouse': () => userEvent.click($('.link'), { force: true }),
+    }
+
+    it.each(Object.keys(follow) as (keyof typeof follow)[])(
+        'does nothing with %s, unlike in other items',
+        async (way) => {
+            for (const [attributes, hash] of [
+                ['disabled', ''],
+                ['', '#followed'],
+            ]) {
+                mountLink(attributes)
+                await press('Enter')
+                await expect.poll(focused).toBe('Link')
+                await settle()
+                await follow[way]()
+                await settle()
+                expect(location.hash).toBe(hash)
+                document.querySelector('.dropdown')!.parentElement!.replaceChildren()
+            }
+        },
+    )
+
+    it('does not open a tab with the middle button', async () => {
+        const prevented: boolean[] = []
+        const onAuxclick = (event: Event) => {
+            prevented.push(event.defaultPrevented)
+            event.preventDefault()
+        }
+        document.addEventListener('auxclick', onAuxclick)
+        onTestFinished(() => document.removeEventListener('auxclick', onAuxclick))
+        mountLink('disabled')
+        await press('Enter')
+        await expect.poll(focused).toBe('Link')
+        await settle()
+        await userEvent.click($('.link'), { force: true, button: 'middle' })
+        await expect.poll(() => prevented).toEqual([true])
+    })
+})
