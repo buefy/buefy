@@ -6,6 +6,9 @@
                 :aria-label="buefyTexts.sortBy"
                 expanded
                 v-if="sortMultiple">
+                <option v-if="placeholder" :value="-1" disabled hidden>
+                    {{ placeholder }}
+                </option>
                 <option v-for="(column, index) in sortableColumns" :key="index" :value="index">
                     {{ getLabel(column) }}
                     <template v-if="getSortingObjectOfColumn(column)">
@@ -16,7 +19,7 @@
             </b-select>
             <b-select v-model="mobileSortIndex" :aria-label="buefyTexts.sortBy" expanded v-else>
                 <template v-if="placeholder">
-                    <option v-show="showPlaceholder" :value="{}" selected disabled hidden>
+                    <option v-show="showPlaceholder" :value="-1" disabled hidden>
                         {{ placeholder }}
                     </option>
                 </template>

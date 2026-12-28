@@ -137,8 +137,25 @@ describe('BTableMobileSort', () => {
             expect(sorted(wrapper)).toBeUndefined()
         })
 
-        it('shows the placeholder until a column is chosen', () => {
-            expect(mountSort({ placeholder: 'Sort by' }).find('option').text()).toBe('Sort by')
+        it.each([
+            ['one column', {}],
+            ['multiple columns', { sortMultiple: true, sortMultipleData: [] }],
+        ])('shows the placeholder until a column is chosen: %s', async (_name, props) => {
+            const wrapper = mountSort({ placeholder: 'Sort by', ...props })
+            const { element } = wrapper.find('select')
+            const shown = () => element.selectedOptions[0]?.text.trim()
+            expect(shown()).toBe('Sort by')
+
+            await wrapper.setProps({ columns: [city, name, age] })
+            expect(shown()).toBe('Sort by')
+            expect(sorted(wrapper)).toBeUndefined()
+
+            await wrapper.find('select').setValue(1)
+            expect(shown()).toBe('NAME')
+            expect(sorted(wrapper)).toEqual(['name'])
+
+            await wrapper.setProps({ columns: [city, age] })
+            expect(shown()).toBe('Sort by')
         })
 
         it('reverses the order with the button', async () => {
