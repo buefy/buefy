@@ -4,11 +4,7 @@
             <b-icon icon="arrow-left-right" size="is-small" />
             <span>Scroll sideways to see all of it</span>
         </p>
-        <div
-            ref="box"
-            class="example-component"
-            :class="{ 'is-wide': isWide, 'is-paddingless': paddingless }"
-            v-bind="attrs">
+        <div ref="box" class="example-component" :class="{ 'is-wide': isWide }" v-bind="attrs">
             <slot />
         </div>
     </div>
@@ -30,8 +26,6 @@ export default defineComponent({
     props: {
         /** Names the box for screen readers when it scrolls. */
         title: String,
-        /** For an example that goes up to the edges. */
-        paddingless: Boolean,
     },
     data() {
         return {
@@ -63,7 +57,8 @@ export default defineComponent({
         },
     },
     mounted() {
-        // The height changes with the example, so this also sees data that loads later.
+        // The height changes with the example, so this also sees data that loads later. It doesn't
+        // see an example that later gets wider and not taller.
         // jsdom has no `ResizeObserver`.
         if ('ResizeObserver' in window) {
             this.resizeObserver = markRaw(new ResizeObserver(this.checkWidth))

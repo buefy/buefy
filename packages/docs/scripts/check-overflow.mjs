@@ -17,11 +17,11 @@ const PARALLEL = 4
 
 /**
  * Runs in the page. An element is cut off when it reaches over the screen or over a parent that
- * hides what is outside, and no parent before that scrolls.
+ * hides what is outside. Inside a parent that scrolls, people can scroll to it, so from there on
+ * that parent has to fit instead.
  */
 function findCutOff() {
     const found = new Set()
-    const screen = { left: 0, right: document.documentElement.clientWidth }
     const describe = (element) => {
         const example = element.closest('.example-section')?.querySelector('.title')?.textContent
         const name = [element.localName, ...element.classList].slice(0, 3).join('.')
@@ -29,42 +29,49 @@ function findCutOff() {
     }
 
     for (const element of document.querySelectorAll('.docs-main *, .home *')) {
-        const box = element.getBoundingClientRect()
-        const isContent = element.matches('a, button, input, select, textarea, img, td, th, code')
+        let box = element.getBoundingClientRect()
+        const isContent = element.matches(
+            'a, button, input, select, textarea, img, td, th, code, .icon',
+        )
         const hasText = [...element.childNodes].some((n) => n.nodeType === 3 && n.data.trim())
         if (!(isContent || hasText) || box.width < 2 || box.height < 2) continue
         if (element.closest('.codeview, .carousel')) continue // these hide parts on purpose
         if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
 
-        let { left, right } = screen
-        let scrolls = false
+        let subject = element
+        let left = -Infinity
+        let right = Infinity
+        const compare = () => {
+            const pixels = Math.round(Math.max(left - box.left, box.right - right))
+            if (pixels > 2) found.add(`${describe(subject)} is cut off by ${pixels} px`)
+        }
+        const continueWith = (parent, area) => {
+            subject = parent
+            box = area
+            left = -Infinity
+            right = Infinity
+        }
         for (let parent = element.parentElement; parent; parent = parent.parentElement) {
-            const { overflowX, textOverflow } = getComputedStyle(parent)
+            if (parent === document.body) break
+            const { direction, overflowX, textOverflow } = getComputedStyle(parent)
             const area = parent.getBoundingClientRect()
             if (overflowX === 'auto' || overflowX === 'scroll') {
                 // Nobody can scroll to what is before the start
-                const isRtl = getComputedStyle(parent).direction === 'rtl'
-                if (isRtl) right = area.right - parent.scrollLeft
-                else left = area.left - parent.scrollLeft
-                scrolls = isRtl ? box.right <= right + 2 : box.left >= left - 2
-                break
-            }
-            if (textOverflow === 'ellipsis') {
-                scrolls = true
-                break
-            }
-            if (parent.matches('.example-stage')) {
-                // The code is next to it, on top of what is outside
-                left = Math.max(left, area.left)
-                right = Math.min(right, area.right)
-            }
-            if (overflowX !== 'visible' && parent !== document.body) {
+                if (direction === 'rtl') right = Math.min(right, area.right - parent.scrollLeft)
+                else left = Math.max(left, area.left - parent.scrollLeft)
+                compare()
+                continueWith(parent, area)
+            } else if (textOverflow === 'ellipsis') {
+                continueWith(parent, area) // shortened on purpose
+            } else if (overflowX !== 'visible' || parent.matches('.example-stage')) {
+                // The code is next to an example, on top of what is outside
                 left = Math.max(left, area.left)
                 right = Math.min(right, area.right)
             }
         }
-        const pixels = Math.round(Math.max(left - box.left, box.right - right))
-        if (!scrolls && pixels > 2) found.add(`${describe(element)} is cut off by ${pixels} px`)
+        left = Math.max(left, 0)
+        right = Math.min(right, document.documentElement.clientWidth)
+        compare()
     }
 
     // A dropdown is on top of the page only on wide screens. Below, it covers the screen.
@@ -77,12 +84,18 @@ function findCutOff() {
 }
 
 const routes = JSON.parse(fs.readFileSync(path.join(root, 'src/data/routes.json'), 'utf8'))
-const paths = process.argv.slice(2)
-if (!paths.length) {
-    // The lessons and the Playground have a layout of their own
-    paths.push(...Object.values(routes).map((route) => route.path))
-    paths.splice(0, Infinity, ...paths.filter((p) => !/^\/(learn|playground|notfound)/.test(p)))
+const known = Object.values(routes).map((route) => route.path)
+const chosen = process.argv.slice(2)
+const unknown = chosen.filter((chosenPath) => !known.includes(chosenPath))
+if (unknown.length) {
+    // The page for unknown paths would pass
+    console.error(`Not in routes.json: ${unknown.join(', ')}`)
+    process.exit(1)
 }
+// The lessons and the Playground have a layout of their own
+const paths = chosen.length
+    ? chosen
+    : known.filter((p) => !/^\/(learn|playground|notfound)/.test(p))
 
 const server = process.env.DOCS_URL
     ? undefined

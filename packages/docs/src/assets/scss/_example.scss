@@ -83,7 +83,8 @@
                 outline-offset: -2px; // the page hides what is outside of it
             }
         }
-        // Long texts wrap on a phone. Bulma keeps both as wide as their text.
+        // Long texts wrap on a phone. Bulma keeps both as wide as their text, so in an app the
+        // copied code of an example doesn't wrap.
         .field.is-grouped-multiline > :is(.control, .field) {
             max-width: 100%;
         }

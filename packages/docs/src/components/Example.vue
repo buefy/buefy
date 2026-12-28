@@ -14,7 +14,7 @@
                 <PlaygroundButton v-if="runsInPlayground" :code="code" :title="title" />
                 <StackBlitzEdit :code="code" :title="title" />
             </div>
-            <ExampleStage :title="title" :paddingless="paddingless">
+            <ExampleStage :title="title">
                 <component :is="component" />
             </ExampleStage>
             <CodeView :code="code" bordered codepen />
@@ -51,7 +51,6 @@ export default defineComponent({
         title: String,
         /** Level of the heading. Set 3 when the example is inside a section with a heading. */
         level: { type: Number, default: 2 },
-        paddingless: Boolean,
         vertical: Boolean,
     },
     computed: {

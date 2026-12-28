@@ -81,6 +81,16 @@
                 border-color: cv.getVar("link");
                 color: cv.getVar("link");
             }
+            .icon {
+                flex-shrink: 0;
+            }
+        }
+        // Two long names don't fit next to each other on a phone
+        @include mixins.mobile {
+            flex-wrap: wrap;
+            .docs-pager-btn {
+                max-width: 100%;
+            }
         }
         .docs-pager-next {
             margin-left: auto;
