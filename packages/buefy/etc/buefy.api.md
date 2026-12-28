@@ -9175,7 +9175,9 @@ default: null;
 };
 }, unknown, {
 newDuration: number;
+_nameId: string | undefined;
 }, {}, {
+getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
 type: {
@@ -15864,7 +15866,9 @@ default: null;
 };
 }, unknown, {
 newDuration: number;
+_nameId: string | undefined;
 }, {}, {
+getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
 type: {

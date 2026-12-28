@@ -33,7 +33,47 @@ describe('BSnackbar', () => {
 
     it('render correctly', () => {
         // the notice isn't in the wrapper's own HTML, because it's teleported
-        expect(wrapper.getComponent(Transition).html()).toMatchSnapshot()
+        const html = wrapper.getComponent(Transition).html()
+        // the number depends on how many snackbars were there before
+        expect(html.replace(/b-snackbar-\d+/g, 'b-snackbar-1')).toMatchSnapshot()
+    })
+
+    describe('accessible name', () => {
+        const mountNotice = (options: object) =>
+            shallowMount(BSnackbar, {
+                attachTo: document.body,
+                global: { stubs: { teleport: false } },
+                ...options,
+            }).vm.$refs.notice as HTMLElement
+        const getNaming = (notice: HTMLElement) => {
+            const id = notice.getAttribute('aria-labelledby')
+            return id && [notice, ...notice.querySelectorAll('*')].filter((el) => el.id === id)
+        }
+
+        it('is the message', () => {
+            const notice = mountNotice({ props: { message: 'File <b>deleted</b>' } })
+            expect(notice.getAttribute('role')).toBe('alertdialog')
+            expect(getNaming(notice)).toEqual([notice.querySelector('.text')])
+        })
+
+        it.each([
+            ['', {}],
+            [' with the id of the app', { id: 'mine' }],
+        ])('is the whole snackbar for a slot%s', (_, attrs) => {
+            const notice = mountNotice({ slots: { default: 'File deleted' }, attrs })
+            expect(getNaming(notice)).toEqual([notice])
+        })
+
+        it('is left to an aria-label', () => {
+            const notice = mountNotice({ attrs: { 'aria-label': 'Undo' } })
+            expect(notice.getAttribute('aria-labelledby')).toBeNull()
+        })
+
+        it('is not needed for an alert, which has no button', () => {
+            const notice = mountNotice({ props: { message: 'Deleted', actionText: '' } })
+            expect(notice.getAttribute('role')).toBe('alert')
+            expect(getNaming(notice)).toBeNull()
+        })
     })
 
     it('calls the action listener and close on action', async () => {

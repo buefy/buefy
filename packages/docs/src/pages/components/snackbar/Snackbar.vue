@@ -6,6 +6,10 @@
                 default they are queued to not confuse the user.
             </p>
             <p>
+                Screen readers announce a snackbar with an action button as a dialog with the
+                message as its name, so keep the message short.
+            </p>
+            <p>
                 <small
                     ><b>Note:</b> They queue with
                     <router-link to="/documentation/toast">Toasts</router-link> as well.</small

@@ -2,9 +2,9 @@
 
 exports[`BSnackbar > render correctly 1`] = `
 "<transition-stub enteractiveclass="fadeInDown" leaveactiveclass="fadeOut" appear="false" persisted="true" css="true">
-  <div class="snackbar is-dark is-top" role="alertdialog" style="">
+  <div class="snackbar is-dark is-top" role="alertdialog" aria-labelledby="b-snackbar-1" style="">
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <div class="text"></div>
+    <div class="text" id="b-snackbar-1"></div>
     <!--v-if-->
     <div class="action is-dark"><button class="button">OK</button></div>
   </div>

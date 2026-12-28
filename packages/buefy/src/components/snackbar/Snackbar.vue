@@ -9,13 +9,15 @@
                 @mouseenter="pause"
                 @mouseleave="removePause"
                 :role="actionText ? 'alertdialog' : 'alert'"
+                :id="$slots.default ? getNameId() : undefined"
+                :aria-labelledby="getNameId()"
                 v-bind="noticeAttrs">
                 <template v-if="$slots.default">
                     <slot />
                 </template>
                 <template v-else>
                     <!-- eslint-disable-next-line vue/no-v-html -->
-                    <div class="text" v-html="message" />
+                    <div class="text" :id="getNameId()" v-html="message" />
                 </template>
                 <div
                     v-if="cancelText"
@@ -43,6 +45,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import { currentConfig, getConfig } from '../../utils/appConfig'
 import { snackbarTexts, textsOf } from '../../utils/texts'
+import { createId } from '../../utils/createId'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
 
@@ -70,9 +73,20 @@ const Snackbar = defineComponent({
     data() {
         return {
             newDuration: this.duration || getConfig(this.$.appContext).defaultSnackbarDuration,
+            _nameId: undefined as string | undefined,
         }
     },
     methods: {
+        /**
+         * Id of the element that names an `alertdialog` for screen readers: the message, or the
+         * whole snackbar if the message is in the slot, which has no element of its own. Not a
+         * computed property, because `$slots` isn't reactive.
+         */
+        getNameId(): string | undefined {
+            if (!this.actionText || this.$attrs['aria-label']) return undefined
+            const ownId = this.$slots.default && (this.$attrs.id as string | undefined)
+            return ownId || this.$data._nameId
+        },
         /*
          * Click listener.
          * Call action prop before closing (from Mixin).
@@ -85,6 +99,10 @@ const Snackbar = defineComponent({
             this.isPaused = false
             this.close()
         },
+    },
+    beforeMount() {
+        // only runs in the browser, and a snackbar is never a part of the HTML of a server
+        this.$data._nameId = createId('b-snackbar')
     },
 })
 
