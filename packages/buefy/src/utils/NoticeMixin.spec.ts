@@ -1,7 +1,7 @@
 import { defineComponent } from 'vue'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import NoticeMixin from '@utils/NoticeMixin'
 
 describe('NoticeMixin', () => {
@@ -51,5 +51,16 @@ describe('NoticeMixin', () => {
     it('reset isActive on close', () => {
         wrapper.vm.close()
         expect(wrapper.vm.isActive).toBeFalsy()
+    })
+
+    it('does not close after it is unmounted', () => {
+        vi.useFakeTimers()
+        onTestFinished(() => {
+            vi.useRealTimers()
+        })
+        const notice = shallowMount(component, { props: { duration: 1000 } })
+        expect(vi.getTimerCount()).toBe(1)
+        notice.unmount()
+        expect(vi.getTimerCount()).toBe(0)
     })
 })
