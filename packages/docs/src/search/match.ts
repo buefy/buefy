@@ -23,13 +23,15 @@ const STOP_WORDS = new Set(
 /** The letters and digits only, so that `sticky-header` equals "Sticky header". */
 const flat = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
+const INNER_CAPITAL = /(\p{Ll})(\p{Lu})/gu
+
 /**
  * Cuts a text into words without their endings. `+` and `#` belong to a word, because "c++" isn't
  * the letter C.
  */
 function wordsOf(text: string) {
     const parts = text
-        .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
+        .replace(INNER_CAPITAL, '$1 $2')
         .normalize('NFD')
         .replace(/\p{M}/gu, '')
         .toLowerCase()
@@ -42,6 +44,12 @@ function wordsOf(text: string) {
               : word,
     )
 }
+
+/** The names with an inner capital as one word each, because readers also type `typescript`. */
+const namesOf = (text: string) =>
+    (text.match(/[\p{L}\p{N}]+/gu) ?? [])
+        .filter((name) => name.search(INNER_CAPITAL) >= 0)
+        .flatMap((name) => wordsOf(name.toLowerCase()))
 
 /** Whether a word is another one with a typing mistake: a wrong, missing, extra or swapped letter. */
 function isNear(a: string, b: string) {
@@ -86,11 +94,18 @@ const ENOUGH = 5
 export function createMatcher<Item>(entries: Entry<Item>[]) {
     const pages = new Map<string, Set<string>>()
     const prepared = entries.map(({ text, context, ...entry }) => {
-        const words = wordsOf(text)
+        const own = wordsOf(text)
+        const words = [...own, ...namesOf(text)]
         const onPage = pages.get(entry.page) ?? new Set()
         pages.set(entry.page, onPage)
         words.forEach((word) => onPage.add(word))
-        return { ...entry, words, context: wordsOf(context), flat: flat(text) }
+        return {
+            ...entry,
+            words,
+            length: own.length,
+            context: [...wordsOf(context), ...namesOf(context)],
+            flat: flat(text),
+        }
     })
 
     return (term: string): Item[] => {
@@ -140,7 +155,7 @@ export function createMatcher<Item>(entries: Entry<Item>[]) {
             if (isCode && entry.isCode) score *= 2
             if (entry.flat === whole) score *= 1.6
             // The more other words, the less it is about the term
-            else score *= 1 - Math.min(0.3, entry.words.length * 0.02)
+            else score *= 1 - Math.min(0.3, entry.length * 0.02)
             found.push({ item: entry.item, score, isGood: missing <= (words.length > 2 ? 1 : 0) })
         }
         // The sort is stable, so that equal ones stay in the order of the docs

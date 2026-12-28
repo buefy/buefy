@@ -112,8 +112,8 @@ const missesOf = (queries: Query[]) =>
 describe('what readers look for', () => {
     // Not every single one, because a new page can move a result. The message lists the others.
     it.each([
-        ['planned', plannedQueries, 7],
-        ['fresh', freshQueries, 4],
+        ['planned', plannedQueries, 2],
+        ['fresh', freshQueries, 3],
         ['second', secondQueries, 3],
     ])('finds nearly all of the %s ones', (_, queries, allowed) => {
         const misses = missesOf(queries)
@@ -127,6 +127,9 @@ describe('what readers look for', () => {
         ['datepciker', '/documentation/datepicker'],
         ['table', '/documentation/table'],
         ['tab', '/documentation/tabs'],
+        // Names with an inner capital, as most people type them
+        ['typescript', '/documentation/start#typescript'],
+        ['startloading', '/documentation/dialog#api-dialog-method-startLoading'],
     ])('opens the best place for %s', (term, path) => {
         expect(search(term)[0].path).toBe(path)
     })
