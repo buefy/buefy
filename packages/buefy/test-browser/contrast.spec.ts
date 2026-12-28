@@ -1,5 +1,7 @@
 import axe from 'axe-core'
 import { expect, it, onTestFinished } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { nextTick } from 'vue'
 
 import { mount } from './mount'
 import './no-animations.css'
@@ -46,4 +48,41 @@ it.each(['light', 'dark'])('shows an outlined button without a type in the %s th
     expect(outlined.borderColor).toBe(plain.color)
     // a type keeps its own color
     expect(primary.color).toBe('rgb(0, 209, 178)')
+})
+
+// The colors for the focus were empty, so the text of `is-toggle` was light on the page
+it.each(['', 'is-boxed', 'is-toggle'])('keeps the look of a "%s" tab in focus', async (type) => {
+    mount(
+        `<b-tabs :type="type">
+            <b-tab-item label="One">1</b-tab-item>
+            <b-tab-item label="Two">2</b-tab-item>
+        </b-tabs>`,
+        { type },
+    )
+    await nextTick()
+    const tab = document.querySelector<HTMLElement>('.tabs li.is-active a')!
+    const look = () => {
+        const { color, backgroundColor, borderColor } = getComputedStyle(tab)
+        return { color, backgroundColor, borderColor }
+    }
+    const before = look()
+    tab.focus()
+    expect(document.activeElement).toBe(tab)
+    expect(look()).toEqual(before)
+})
+
+it('outlines a tab that has the focus from the keyboard', async () => {
+    mount(`<main>
+        <button>Before</button>
+        <b-tabs type="is-toggle"><b-tab-item label="One">1</b-tab-item></b-tabs>
+    </main>`)
+    await nextTick()
+    const tab = document.querySelector<HTMLElement>('.tabs a')!
+    await userEvent.click(tab)
+    expect(document.activeElement).toBe(tab)
+    expect(getComputedStyle(tab).outlineStyle).toBe('none')
+    document.querySelector<HTMLElement>('main > button')!.focus()
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe(tab)
+    expect(getComputedStyle(tab).outlineStyle).toBe('solid')
 })

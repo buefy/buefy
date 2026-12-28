@@ -2,8 +2,9 @@ export default [
     {
         sass: '<code>$tabs-focused-outline</code>',
         css: '<code>--bulma-tabs-focused-outline</code>',
-        description: 'The outline style for focused tabs',
-        default: '<code>none</code>',
+        description:
+            'The outline style for focused tabs. By default, only a tab that is reached with the keyboard has one',
+        default: '<code>2px solid currentColor</code>',
     },
     {
         sass: '<code>$tabs-items-focused-outline</code>',
