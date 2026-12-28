@@ -51,6 +51,34 @@ import type {
     SelectionMode,
 } from '../../utils/TreeHelpers'
 
+/** What can have the focus in a tree: the nodes, and what an app puts in them. */
+const FOCUSABLE =
+    '[role="treeitem"], a[href], button, input, select, textarea, summary, audio, video, ' +
+    '[contenteditable]:not([contenteditable="false"]), [tabindex]'
+
+/** In these, the arrow keys, Home and End move the cursor or change the value. */
+const USES_ARROWS =
+    ':read-write, select, textarea, [role="combobox"], input[type="range"], ' +
+    'input[type="radio"], audio, video'
+
+/**
+ * The button, link, field or other control in a node that a key was pressed in. Null for the
+ * nodes of this tree and their checkboxes.
+ */
+function findControl(event: Event, tree: HTMLElement): Element | null {
+    // the target of an event from a web component is only its outer element
+    const path = event.composedPath()
+    const inside = path.slice(0, path.indexOf(tree)) as Element[]
+    const nearest = inside.find(
+        // a shadow root is in the path too, and has no matches()
+        (el) => el.matches?.(FOCUSABLE) || el === document.activeElement,
+    )
+    const isOwnPart =
+        nearest?.matches('[role="treeitem"], .b-tree-node-checkbox input') &&
+        nearest.closest('.b-tree') === tree
+    return isOwnPart ? null : (nearest ?? null)
+}
+
 export default defineComponent({
     name: 'BTree',
 
@@ -381,13 +409,11 @@ export default defineComponent({
 
         onKeydown(e: KeyboardEvent): void {
             const el = this.$el as HTMLElement
-            // Something in a node has used the key, for example a dropdown. An app can also
-            // prevent the keys of the nodes themselves, and they still work.
-            const target = e.target as Element
-            const isOwnPart =
-                target.matches('[role="treeitem"], .b-tree-node-checkbox input') &&
-                target.closest('.b-tree') === el
-            if (e.defaultPrevented && !isOwnPart) return
+            const control = findControl(e, el)
+            const isPress = e.key === 'Enter' || e.key === ' '
+            // The other keys still leave a button, a link or a checkbox, unless something like a
+            // dropdown has used them.
+            if (control && (isPress || e.defaultPrevented || control.matches(USES_ARROWS))) return
             const items = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'))
             if (!items.length) return
 

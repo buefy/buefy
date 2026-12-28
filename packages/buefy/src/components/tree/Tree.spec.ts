@@ -3,6 +3,7 @@ import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { createSSRApp, markRaw, nextTick, reactive, version } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import type { VueWrapper } from '@vue/test-utils'
+import Buefy from '../../index'
 import BTree from './Tree.vue'
 import BTreeNode from './TreeNode.vue'
 import { BuefyOptions } from '../../utils/BuefyOptions'
@@ -825,6 +826,95 @@ describe('BTree keyboard', () => {
         await press(key)
 
         expect(wrapper.emitted()['update:selected']).toEqual([['2']])
+    })
+
+    describe('with a control in a node', () => {
+        const mountControl = (control: string, props: object = {}) => {
+            wrapper = mount(
+                {
+                    template: `<b-tree v-bind="props"><template #default="{ data }">
+                        <b class="name">{{ data.label }}</b>
+                        <span v-if="data.id === '1'">${control}</span></template></b-tree>`,
+                    data: () => ({
+                        props: { data: simpleData, selectionMode: 'single', ...props },
+                    }),
+                },
+                { attachTo: document.body, global: { plugins: [Buefy] } },
+            )
+            const node = wrapper.find('[data-node-key="1"]')
+            const inner = node.find<HTMLElement>('.control input')
+            ;(inner.exists() ? inner : node.find<HTMLElement>('.control')).element.focus()
+            expect(document.activeElement!.closest('.name')).toBeNull()
+            expect(document.activeElement).not.toBe(document.body)
+        }
+        const isUntouched = () => {
+            const tree = wrapper.findComponent(BTree)
+            return ['node-click', 'update:selected', 'update:expandedKeys', 'update:checkedKeys']
+                .map((event) => tree.emitted(event))
+                .every((events) => !events)
+        }
+
+        it.each([
+            '<button class="control">Edit</button>',
+            '<a class="control" href="#edit">Edit</a>',
+            '<input class="control">',
+            '<input class="control" type="checkbox">',
+            '<select class="control"><option>A</option></select>',
+            '<textarea class="control"></textarea>',
+            '<p class="control" contenteditable="true" tabindex="0">Text</p>',
+            '<b-button class="control">Edit</b-button>',
+            '<b-input class="control" />',
+        ])('leaves Enter and Space to %s', async (control) => {
+            mountControl(control)
+            for (const key of ['Enter', ' ']) {
+                expect((await press(key)).defaultPrevented).toBe(false)
+            }
+            expect(isUntouched()).toBe(true)
+        })
+
+        it.each([
+            '<input class="control">',
+            '<input class="control" type="number">',
+            '<input class="control" type="radio">',
+            '<select class="control"><option>A</option></select>',
+            '<textarea class="control"></textarea>',
+        ])('leaves the arrow keys, Home and End to %s', async (control) => {
+            mountControl(control)
+            const { activeElement } = document
+            const keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
+            for (const key of keys) {
+                expect((await press(key)).defaultPrevented).toBe(false)
+                expect(document.activeElement).toBe(activeElement)
+            }
+            expect(isUntouched()).toBe(true)
+        })
+
+        it.each([
+            '<button class="control">Edit</button>',
+            '<a class="control" href="#edit">Edit</a>',
+            '<input class="control" type="checkbox">',
+        ])('moves on from %s with the arrow keys', async (control) => {
+            mountControl(control)
+            expect((await press('ArrowDown')).defaultPrevented).toBe(true)
+            expect(focused()).toBe('2')
+        })
+
+        it('still chooses the node with a key from its text', async () => {
+            // tests of apps send keys to any element
+            mountControl('<button class="control">Edit</button>')
+            await wrapper.find('.name').trigger('keydown', { key: 'Enter' })
+            expect(wrapper.findComponent(BTree).emitted('node-click')).toHaveLength(1)
+        })
+
+        it('keeps the keys of its own checkbox', async () => {
+            mountControl('<button class="control">Edit</button>', { selectionMode: 'checkbox' })
+            const node = wrapper.find('[data-node-key="1"]')
+            node.find<HTMLElement>('.b-tree-node-checkbox input').element.focus()
+            await press(' ')
+            expect(node.attributes('aria-checked')).toBe('true')
+            await press('ArrowDown')
+            expect(focused()).toBe('2')
+        })
     })
 
     it('leaves other keys alone', async () => {

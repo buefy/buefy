@@ -1,5 +1,5 @@
 import { page, userEvent } from 'vitest/browser'
-import { expect, it, onTestFinished } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 
@@ -118,4 +118,218 @@ it('lets an app set the size of the icons', () => {
     const icon = document.querySelector('.b-tree-node-content > .icon')!
     expect(icon.getBoundingClientRect().width).toBe(50)
     expect(getComputedStyle(icon.firstElementChild!, '::before').fontSize).toBe('36px')
+})
+
+describe('a control in a node', () => {
+    const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
+    const isOpen = () => !!$('.dropdown-menu')?.checkVisibility()
+
+    /** A tree with a control in its first node, "Fruit", which is closed. */
+    const mountControl = (control: string, attrs = '') => {
+        const state = { own: 0, node: 0, text: 'ab', on: false, chosen: '' }
+        const live = mount(
+            `<b-tree :data="state.data" @node-click="state.node++" ${attrs}>
+                <template #default="{ data }"><b class="name">{{ data.label }}</b>
+                    <span v-if="data.id === 1">${control}</span></template>
+            </b-tree>`,
+            {
+                ...state,
+                data: [
+                    { id: 1, label: 'Fruit', children: [{ id: 2, label: 'Apple' }] },
+                    { id: 3, label: 'Bread' },
+                ],
+            },
+        )
+        return live as typeof state
+    }
+    const focusedNode = () =>
+        document.activeElement!.closest('[role="treeitem"]')!.querySelector('.name')!.textContent
+    const isOnNode = () => document.activeElement!.getAttribute('role') === 'treeitem'
+
+    const button = '<button class="control" @click="state.own++">Edit</button>'
+    const link = '<a class="control" href="#edit" @click="state.own++">Edit</a>'
+
+    it.each([
+        ['a button', button, ['Enter', 'Space']],
+        [
+            'a b-button',
+            '<b-button class="control" @click="state.own++">Edit</b-button>',
+            ['Enter', 'Space'],
+        ],
+        ['a link', link, ['Enter']],
+    ])('%s gets a click from a key, as with the mouse', async (_, control, keys) => {
+        const state = mountControl(control)
+        onTestFinished(() => history.replaceState(null, '', ' '))
+        await userEvent.click($('.control'))
+        const withMouse = { own: state.own, node: state.node }
+        expect(withMouse).toEqual({ own: 1, node: 1 })
+        $('.control').focus()
+        for (const key of keys) {
+            Object.assign(state, { own: 0, node: 0 })
+            await userEvent.keyboard(`[${key}]`)
+            await expect.poll(() => state.own).toBe(1)
+            expect({ own: state.own, node: state.node }).toEqual(withMouse)
+        }
+    })
+
+    it('a click handler with .stop keeps the node out of it, with a key too', async () => {
+        const state = mountControl(button.replace('@click', '@click.stop'))
+        $('.control').focus()
+        await userEvent.keyboard('[Enter][Space]')
+        expect([state.own, state.node]).toEqual([2, 0])
+    })
+
+    it.each(['ltr', 'rtl'])('a text field can be edited, in a %s page', async (dir) => {
+        document.documentElement.dir = dir
+        onTestFinished(() => document.documentElement.removeAttribute('dir'))
+        const state = mountControl('<b-input class="control" v-model="state.text" />')
+        $('input').focus()
+        await userEvent.keyboard('[Home]x[End]y z[Enter]')
+        await userEvent.keyboard('[ArrowDown][ArrowUp][ArrowLeft][ArrowRight]')
+        expect($('input')).toHaveProperty('value', 'xaby z')
+        expect(document.activeElement).toBe($('input'))
+        expect(state.node).toBe(0)
+        expect($('[role="treeitem"]').getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it('editable text can be edited', async () => {
+        const state = mountControl('<i class="control" contenteditable="true">ab</i>')
+        $('.control').focus()
+        await userEvent.keyboard('[End]c d[ArrowLeft]-')
+        expect($('.control').textContent!.replace(/\s/, ' ')).toBe('abc -d')
+        expect(state.node).toBe(0)
+    })
+
+    it.each(['open', 'closed'] as const)('a field in an %s web component', async (mode) => {
+        const name = `test-field-${mode}`
+        let input!: HTMLInputElement
+        customElements.define(
+            name,
+            class extends HTMLElement {
+                connectedCallback() {
+                    input = document.createElement('input')
+                    this.attachShadow({ mode }).append(input)
+                }
+            },
+        )
+        const state = mountControl(`<component is="${name}" />`)
+        input.focus()
+        await userEvent.keyboard('a b[Enter]')
+        expect(input.value).toBe('a b')
+        expect(state.node).toBe(0)
+        // nothing outside can tell what is in a closed one
+        if (mode === 'closed') return
+        await userEvent.keyboard('[ArrowLeft]c')
+        expect(input.value).toBe('a cb')
+    })
+
+    it.each(['b-checkbox', 'b-switch'])('a %s changes once with Space', async (name) => {
+        const state = mountControl(`<${name} v-model="state.on">On</${name}>`)
+        $('input').focus()
+        await userEvent.keyboard('[Space]')
+        await expect.poll(() => state.on).toBe(true)
+        await userEvent.keyboard('[Space]')
+        await expect.poll(() => state.on).toBe(false)
+    })
+
+    it.each([
+        ['ltr', 'ArrowRight', 'ArrowLeft'],
+        ['rtl', 'ArrowLeft', 'ArrowRight'],
+    ])('the arrow keys leave a button, in a %s page', async (dir, open, close) => {
+        document.documentElement.dir = dir
+        onTestFinished(() => document.documentElement.removeAttribute('dir'))
+        const state = mountControl(button)
+        $('.control').focus()
+        await userEvent.keyboard(`[${open}]`)
+        await expect.poll(() => $('[data-node-key="2"]')).toBeTruthy()
+        await userEvent.keyboard(`[${open}]`)
+        expect([focusedNode(), isOnNode()]).toEqual(['Apple', true])
+        $('.control').focus()
+        await userEvent.keyboard(`[${close}]`)
+        await expect.poll(() => $('[data-node-key="2"]')).toBeNull()
+        await userEvent.keyboard('[ArrowDown]')
+        expect([focusedNode(), isOnNode()]).toEqual(['Bread', true])
+        expect(state.node).toBe(0)
+    })
+
+    it('the checkbox of the node keeps its keys', async () => {
+        const state = mountControl(button, 'selection-mode="checkbox"')
+        const node = $('[role="treeitem"]')
+        const isChecked = () => node.getAttribute('aria-checked')
+        node.focus()
+        await userEvent.keyboard('[Space]')
+        await expect.poll(isChecked).toBe('true')
+        expect(node.getAttribute('aria-expanded')).toBe('false')
+        $('.b-tree-node-checkbox input').focus()
+        await userEvent.keyboard('[Space]')
+        await expect.poll(isChecked).toBe('false')
+        await userEvent.keyboard('[ArrowDown]')
+        expect(focusedNode()).toBe('Bread')
+        expect([state.own, state.node]).toEqual([0, 0])
+    })
+
+    it('a button in a node that loads its children', async () => {
+        const state: { own: number; loads: number } = mount(
+            `<b-tree :data="[{ id: 1, label: 'A' }]" lazy :load="state.load"
+                :expand-on-click-node="false">
+                <template #default="{ data }"><button class="control" @click.stop="state.own++">
+                    {{ data.label }}</button></template>
+            </b-tree>`,
+            {
+                own: 0,
+                loads: 0,
+                load: async () => {
+                    state.loads++
+                    return [{ id: 2, label: 'B', isLeaf: true }]
+                },
+            },
+        )
+        $('.control').focus()
+        await userEvent.keyboard('[Enter]')
+        expect([state.own, state.loads]).toEqual([1, 0])
+        await userEvent.keyboard('[ArrowRight]')
+        await expect.poll(() => $('[data-node-key="2"]')).toBeTruthy()
+        expect([state.own, state.loads]).toEqual([1, 1])
+    })
+
+    it.each(['Enter', 'Space'])('a dropdown opens from its button with %s', async (key) => {
+        const state = mountControl(
+            `<b-dropdown @change="(value) => (state.chosen = value)">
+                <template #trigger><button class="control">More</button></template>
+                <b-dropdown-item value="copy">Copy</b-dropdown-item>
+                <b-dropdown-item value="move">Move</b-dropdown-item>
+            </b-dropdown>`,
+        )
+        $('.control').focus()
+        await userEvent.keyboard(`[${key}]`)
+        await expect.poll(isOpen).toBe(true)
+        await expect.poll(() => document.activeElement!.textContent!.trim()).toBe('Copy')
+        await userEvent.keyboard('[ArrowDown][Enter]')
+        await expect.poll(() => state.chosen).toBe('move')
+        await expect.poll(isOpen).toBe(false)
+        expect(document.activeElement).toBe($('.control'))
+    })
+
+    it('a button in a tree in a dropdown', async () => {
+        const state = mount(
+            `<b-dropdown><template #trigger><button class="open">Open</button></template>
+                <b-tree :data="[{ id: 1, label: 'A' }, { id: 2, label: 'B' }]"
+                    @node-click="state.node++">
+                    <template #default="{ data }"><b class="name">{{ data.label }}</b>
+                        <button class="control" @click.stop="state.own++">Edit</button></template>
+                </b-tree>
+            </b-dropdown>`,
+            { own: 0, node: 0 },
+        )
+        await userEvent.click($('.open'))
+        await expect.poll(isOpen).toBe(true)
+        $('.control').focus()
+        await userEvent.keyboard('[Enter][Space]')
+        expect([state.own, state.node]).toEqual([2, 0])
+        expect(isOpen()).toBe(true)
+        await userEvent.keyboard('[ArrowDown]')
+        expect([focusedNode(), isOnNode()]).toEqual(['B', true])
+        await userEvent.keyboard('[Enter]')
+        await expect.poll(() => state.node).toBe(1)
+    })
 })

@@ -82,7 +82,18 @@
             :component="ExCustomNode"
             :code="ExCustomNodeCode"
             title="Custom node slot"
-            vertical />
+            vertical>
+            <p>
+                A node can also have buttons, links and fields. <kbd>Tab</kbd> reaches them, and
+                they get <kbd>Enter</kbd> and <kbd>Space</kbd> themselves. Text fields, selects and
+                other controls that use the arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> get those
+                too. From a button, a link or a checkbox, they move through the tree.
+            </p>
+            <p>
+                A click on a control is also a click on its node, with the mouse and with a key. Use
+                <code>@click.stop</code> on a button that shouldn't select or expand the node.
+            </p>
+        </Example>
 
         <ApiView :data="api" />
         <VariablesView :data="variables" />
