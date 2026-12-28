@@ -176,3 +176,32 @@ describe('Taginput at `maxtags`', () => {
         expect(focused()).not.toBe($('.taginput input'))
     })
 })
+
+describe('Upload', () => {
+    const outline = (selector: string) => {
+        const { outlineStyle, outlineWidth } = getComputedStyle($(selector))
+        return outlineStyle === 'none' ? 'none' : `${outlineWidth} ${outlineStyle}`
+    }
+
+    it.each([
+        [
+            'a button',
+            '<b-upload class="file-label"><span class="file-cta">Choose</span></b-upload>',
+        ],
+        ['a drop zone', '<b-upload drag-drop>Drop</b-upload>'],
+    ])('shows the keyboard focus on %s', async (_, template) => {
+        mount(template)
+        expect(outline('.upload')).toBe('none')
+        await userEvent.keyboard('{Tab}')
+        expect(focused()).toBe($('.upload input'))
+        expect(outline('.upload')).toBe('2px solid')
+    })
+
+    it('keeps the shape of a rounded one', async () => {
+        mount('<b-upload rounded>Choose</b-upload>')
+        const { borderRadius } = getComputedStyle($('.upload'))
+        await userEvent.keyboard('{Tab}')
+        expect(focused()).toBe($('.upload input'))
+        expect(getComputedStyle($('.upload')).borderRadius).toBe(borderRadius)
+    })
+})

@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/contrast";
+@use "../utils/focus";
 
 // .#{iv.$class-prefix}upload {
 //     @include cv.register-vars((
@@ -65,6 +66,14 @@
     &.is-expanded {
         width: 100%;
     }
+    // The input itself can't be seen. `:where()` keeps the weight, so that a rounded one stays so
+    &:where(:has(input:focus-visible)) {
+        @include focus.outline;
+        border-radius: cv.getVar("radius");
+    }
+    &:where(:has(input:focus-visible):has(.upload-draggable)) {
+        border-radius: cv.getVar("radius-large");
+    }
     &.is-rounded {
         border-radius: cv.getVar("radius-rounded");
 
@@ -93,7 +102,6 @@
 
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`
 @media (forced-colors: active) {
-    // The input itself can't be seen
     .#{iv.$class-prefix}upload:has(input:focus-visible) {
         @include contrast.focus;
     }
