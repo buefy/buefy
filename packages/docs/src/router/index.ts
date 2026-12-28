@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router } from 'vue-router'
-import { afterEachGlobal, onErrorGlobal } from './guards'
+import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
 import { CODE_HASH } from '@/learn/codeHash'
@@ -321,6 +321,7 @@ export function createDocsRouter(vueApp: App) {
     })
 
     router.afterEach(afterEachGlobal.bind(null, vueApp))
+    router.afterEach(focusTitle)
     router.onError(onErrorGlobal)
 
     return router

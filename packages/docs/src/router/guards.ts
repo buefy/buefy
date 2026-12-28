@@ -1,4 +1,5 @@
 import type { App } from 'vue'
+import { nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 import type { NavigationHookAfter, RouteLocationNormalized } from 'vue-router'
 import { pageHeadTags, pageTitle } from './pageMetadata'
@@ -13,6 +14,22 @@ export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>
     })
 
     vueApp.config.globalProperties.$eventHub.emit('navigate', to.meta)
+}
+
+/**
+ * Puts the focus on the title of a page that was opened by a link, which a screen reader then
+ * reads. Otherwise the focus stays on the link in the menu, or is lost with the old page.
+ */
+export const focusTitle: NavigationHookAfter = async (to, from, failure) => {
+    // A link to a heading goes there by itself
+    if (failure || from === START_LOCATION || to.path === from.path || to.hash) return
+    await nextTick()
+    const main = document.getElementById('main-content')
+    // The page has put the focus somewhere itself
+    if (!main || main.contains(document.activeElement)) return
+    const title = main.querySelector<HTMLElement>('h1') ?? main
+    title.tabIndex = -1
+    title.focus({ preventScroll: true })
 }
 
 /**
