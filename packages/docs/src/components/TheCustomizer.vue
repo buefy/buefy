@@ -2,7 +2,7 @@
     <button
         v-show="!isFooterVisible || isOpen || hasFocus"
         type="button"
-        class="customizer-toggle"
+        class="customizer-wrapper customizer-toggle"
         title="Customize theme"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"
@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import type { Component } from 'vue'
-import { BIcon } from 'buefy'
+import { BIcon, ToastProgrammatic } from 'buefy'
 
 /**
  * Opens the panel that changes the colors and sizes of these docs. The panel needs a list of all
@@ -33,7 +33,18 @@ const hasFocus = ref(false)
 let observer: IntersectionObserver | undefined
 
 async function open() {
-    panel.value ??= (await import('./CustomizerPanel.vue')).default
+    try {
+        panel.value ??= (await import('./CustomizerPanel.vue')).default
+    } catch (error) {
+        // Offline, or the file has a new name since the page was opened
+        console.error(error)
+        new ToastProgrammatic().open({
+            message: 'The customizer did not load. Reload the page and try again.',
+            type: 'is-danger',
+            duration: 6000,
+        })
+        return
+    }
     isOpen.value = true
 }
 

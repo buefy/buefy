@@ -99,5 +99,5 @@ vueApp.directive('highlight', {
 })
 
 document.addEventListener('DOMContentLoaded', function () {
-    vueApp.mount('#site')
+    vueApp.mount('#app')
 })

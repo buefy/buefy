@@ -1,5 +1,5 @@
 <template>
-    <div id="app">
+    <div>
         <!-- TODO: use vue3-progressbar?
         <vue-progress-bar/>
         -->

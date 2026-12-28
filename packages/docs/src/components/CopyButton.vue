@@ -1,22 +1,14 @@
 <template>
-    <button type="button" class="copy-btn" @click="copy">
-        {{ copied ? '✓ Copied' : 'Copy' }}
+    <button type="button" class="copy-btn" @click="copy(text)">
+        {{ result ? { copied: '✓ Copied', failed: 'Could not copy' }[result] : 'Copy' }}
     </button>
-    <span class="is-sr-only" role="status">{{ copied ? 'Copied to clipboard' : '' }}</span>
+    <span class="is-sr-only" role="status">{{ result && COPY_STATUS[result] }}</span>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { COPY_STATUS, useCopy } from '@/composables/useCopy'
 
-const props = defineProps<{ text: string }>()
+defineProps<{ text: string }>()
 
-const copied = ref(false)
-
-async function copy() {
-    await navigator.clipboard.writeText(props.text)
-    copied.value = true
-    setTimeout(() => {
-        copied.value = false
-    }, 2000)
-}
+const { result, copy } = useCopy()
 </script>

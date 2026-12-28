@@ -69,4 +69,45 @@ describe('TheCustomizer', () => {
         const ids = wrapper.findAll('[id]').map(({ element }) => element.id)
         expect(new Set(ids).size).toBe(ids.length)
     })
+
+    it('says that a value can not be used, and keeps it to correct', async () => {
+        const wrapper = await openPanel()
+        const field = wrapper.get<HTMLInputElement>('.customizer-var-input')
+        await field.setValue('50px}')
+        expect(field.attributes('aria-invalid')).toBe('true')
+        expect(field.element.value).toBe('50px}')
+        expect(wrapper.get('[role="alert"]').text()).toContain('Not applied')
+        await field.setValue('50px')
+        expect(field.attributes('aria-invalid')).toBeUndefined()
+        expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+        await wrapper.get('.customizer-footer .is-light').trigger('click')
+    })
+
+    it.each([
+        ['Copied!', 'Copied to clipboard', { writeText: async () => {} }],
+        ['Could not copy', 'does not allow', undefined],
+    ])('says "%s" after a click on Copy CSS', async (label, status, clipboard) => {
+        vi.stubGlobal('navigator', { ...navigator, clipboard })
+        const wrapper = await openPanel()
+        const button = wrapper.findAll('.customizer-footer .button')[1]
+        await button.trigger('click')
+        await flushPromises()
+        expect(button.text()).toBe(label)
+        expect(wrapper.get('[role="status"]').text()).toContain(status)
+    })
+
+    it('says so when the panel does not load', async () => {
+        vi.resetModules()
+        vi.doMock('./CustomizerPanel.vue', () => {
+            throw new Error('Failed to fetch')
+        })
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const { default: Fresh } = await import('./TheCustomizer.vue')
+        const wrapper = mount(Fresh, { attachTo: document.body })
+        await wrapper.get('.customizer-toggle').trigger('click')
+        await vi.waitFor(() => expect(document.body.textContent).toContain('did not load'), 20_000)
+        expect(wrapper.get('.customizer-toggle').attributes('aria-expanded')).toBe('false')
+        expect(log).toHaveBeenCalledOnce()
+        vi.doUnmock('./CustomizerPanel.vue')
+    })
 })

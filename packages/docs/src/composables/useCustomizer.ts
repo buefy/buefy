@@ -14,11 +14,11 @@ export type ColorKey = keyof typeof COLOR_LABELS
 export const COLOR_KEYS = Object.keys(COLOR_LABELS) as ColorKey[]
 
 /** Lengths and times, with the variable that each one sets. */
-const NUMBERS = {
-    radius: ['--bulma-radius', 'px'],
-    sizeNormal: ['--bulma-size-normal', 'rem'],
-    speedSlow: ['--bulma-speed-slow', 'ms'],
-    speedSlower: ['--bulma-speed-slower', 'ms'],
+export const NUMBERS = {
+    radius: { variable: '--bulma-radius', unit: 'px', min: 0, max: 20 },
+    sizeNormal: { variable: '--bulma-size-normal', unit: 'rem', min: 0.75, max: 1.25 },
+    speedSlow: { variable: '--bulma-speed-slow', unit: 'ms', min: 0, max: 500 },
+    speedSlower: { variable: '--bulma-speed-slower', unit: 'ms', min: 0, max: 500 },
 } as const
 export type NumberKey = keyof typeof NUMBERS
 const NUMBER_KEYS = Object.keys(NUMBERS) as NumberKey[]
@@ -76,6 +76,11 @@ const COMPONENT_SELECTORS: Record<string, string> = {
     upload: '.upload',
 }
 
+const selectorOf = (component: string) =>
+    Object.hasOwn(COMPONENT_SELECTORS, component)
+        ? COMPONENT_SELECTORS[component]
+        : `.b-${component}`
+
 const values = reactive<Values>({ ...DEFAULTS })
 const componentVariables = reactive<ComponentVariables>({})
 
@@ -116,16 +121,28 @@ function getRootVariables(): [name: string, value: string | null][] {
             ]
         }),
         ...NUMBER_KEYS.map((key): [string, string | null] => {
-            const [name, unit] = NUMBERS[key]
-            return [name, values[key] !== DEFAULTS[key] ? `${values[key]}${unit}` : null]
+            const { variable, unit } = NUMBERS[key]
+            return [variable, values[key] !== DEFAULTS[key] ? `${values[key]}${unit}` : null]
         }),
     ]
+}
+
+/** Whether a value ends where its declaration ends. Anything else could change other rules. */
+export function isUsableValue(value: unknown): value is string {
+    if (typeof value !== 'string' || /[{};\\]|\/\*/.test(value)) return false
+    let rest = value.replace(/"[^"\n]*"|'[^'\n]*'/g, '')
+    let length
+    do {
+        length = rest.length
+        rest = rest.replace(/\([^()[\]]*\)|\[[^()[\]]*\]/g, '')
+    } while (rest.length < length)
+    return !/["'()[\]]/.test(rest)
 }
 
 function getComponentCss(): string {
     const bySelector: Record<string, string[]> = {}
     for (const [component, variables] of Object.entries(componentVariables)) {
-        const lines = (bySelector[COMPONENT_SELECTORS[component] ?? `.b-${component}`] ??= [])
+        const lines = (bySelector[selectorOf(component)] ??= [])
         lines.push(...Object.entries(variables).map(([name, value]) => `  ${name}: ${value};`))
     }
     return Object.entries(bySelector)
@@ -173,15 +190,21 @@ export function applyStoredLook() {
     // The oldest format has only the values
     const storedValues = stored.values ?? stored
     for (const key of COLOR_KEYS) {
-        if (/^#[0-9a-f]{6}$/i.test(storedValues[key])) values[key] = storedValues[key]
+        const color = storedValues[key]
+        if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) values[key] = color
     }
     for (const key of NUMBER_KEYS) {
-        if (Number.isFinite(storedValues[key])) values[key] = storedValues[key]
+        const { min, max } = NUMBERS[key]
+        const number = storedValues[key]
+        if (Number.isFinite(number)) values[key] = Math.min(Math.max(number, min), max)
     }
     for (const [component, variables] of Object.entries(stored.componentVarOverrides ?? {})) {
-        if (variables && typeof variables === 'object') {
-            componentVariables[component] = { ...variables }
-        }
+        // The name becomes part of a selector
+        if (!/^[a-z]+$/.test(component) || !variables || typeof variables !== 'object') continue
+        const usable = Object.entries(variables).filter(
+            ([name, value]) => /^--[\w-]+$/.test(name) && isUsableValue(value),
+        )
+        if (usable.length) componentVariables[component] = Object.fromEntries(usable)
     }
     apply()
 }
@@ -196,8 +219,12 @@ export function useCustomizer() {
             apply()
             save()
         },
-        /** An empty value goes back to the default. */
-        setComponentVariable(component: string, name: string, value: string) {
+        /**
+         * An empty value goes back to the default. Returns whether the value could be used, and
+         * changes nothing otherwise.
+         */
+        setComponentVariable(component: string, name: string, value: string): boolean {
+            if (!isUsableValue(value)) return false
             const variables = { ...componentVariables[component] }
             if (value.trim()) variables[name] = value.trim()
             else delete variables[name]
@@ -205,6 +232,7 @@ export function useCustomizer() {
             else delete componentVariables[component]
             apply()
             save()
+            return true
         },
         reset() {
             Object.assign(values, DEFAULTS)

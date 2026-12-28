@@ -31,6 +31,12 @@
     }
 }
 
+// The page stays where it is behind the panel, and keeps the space of its scrollbar
+html:has(.customizer-panel[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
 // The dialog also closes with a transition, in browsers that can keep it on top until the end
 .customizer-panel {
     position: fixed;
@@ -123,6 +129,7 @@
 .customizer-body {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .customizer-note {
@@ -239,6 +246,12 @@
         color: var(--color-text-muted);
         opacity: 1;
     }
+}
+
+.customizer-var-error {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: cv.getVar("danger-on-scheme");
 }
 
 .customizer-footer {

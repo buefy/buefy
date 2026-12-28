@@ -50,8 +50,8 @@
                             :id="`customizer-${slider.key}`"
                             type="range"
                             class="customizer-slider"
-                            :min="slider.min"
-                            :max="slider.max"
+                            :min="NUMBERS[slider.key].min"
+                            :max="NUMBERS[slider.key].max"
                             :step="slider.step"
                             :value="values[slider.key]"
                             :aria-valuetext="textOf(slider)"
@@ -91,32 +91,36 @@
                                 type="text"
                                 class="customizer-var-input"
                                 :aria-describedby="`customizer${variable.name}-text`"
+                                :aria-invalid="unusable?.name === variable.name || undefined"
                                 :placeholder="variable.default"
-                                :value="componentVariables[component]?.[variable.name] ?? ''"
-                                @change="
-                                    setComponentVariable(
-                                        component,
-                                        variable.name,
-                                        inputOf($event).value,
-                                    )
-                                " />
+                                :value="
+                                    unusable?.name === variable.name
+                                        ? unusable.value
+                                        : (componentVariables[component]?.[variable.name] ?? '')
+                                "
+                                @change="setVariable(variable.name, inputOf($event).value)" />
+                            <p
+                                v-if="unusable?.name === variable.name"
+                                class="customizer-var-error"
+                                role="alert">
+                                Not applied. Check the brackets and quotes, and leave out
+                                <code>;</code>, <code>{</code> and <code>}</code>.
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="customizer-footer">
-                <button type="button" class="button is-light" @click="reset">Reset</button>
+                <button type="button" class="button is-light" @click="resetAll">Reset</button>
                 <button
                     type="button"
                     class="button"
-                    :class="isCopied ? 'is-success' : 'is-primary'"
-                    @click="copy">
-                    {{ isCopied ? 'Copied!' : 'Copy CSS' }}
+                    :class="result ? COPY_LOOKS[result].type : 'is-primary'"
+                    @click="copy(toCss())">
+                    {{ result ? COPY_LOOKS[result].label : 'Copy CSS' }}
                 </button>
-                <span class="is-sr-only" role="status">{{
-                    isCopied ? 'Copied to clipboard' : ''
-                }}</span>
+                <span class="is-sr-only" role="status">{{ result && COPY_STATUS[result] }}</span>
             </div>
         </div>
     </dialog>
@@ -136,7 +140,7 @@ for (const [path, { default: rows = [] }] of Object.entries(files)) {
         .filter(({ css }) => css)
         .map((row) => ({
             name: stripHtmlTags(row.css!).trim(),
-            description: row.description,
+            description: stripHtmlTags(row.description),
             default: stripHtmlTags(row.default).trim(),
         }))
     const component = /components\/(\w+)\/variables/.exec(path)?.[1]
@@ -150,23 +154,21 @@ import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { BIcon } from 'buefy'
 
-import { COLOR_LABELS, useCustomizer } from '@/composables/useCustomizer'
+import { COPY_STATUS, useCopy } from '@/composables/useCopy'
+import { COLOR_LABELS, NUMBERS, useCustomizer } from '@/composables/useCustomizer'
 import type { NumberKey } from '@/composables/useCustomizer'
 
 interface Slider {
     key: NumberKey
     label: string
-    min: number
-    max: number
     step: number
-    unit: string
     digits?: number
 }
 
 const sliderGroups: { title: string; sliders: Slider[] }[] = [
     {
         title: 'Shape',
-        sliders: [{ key: 'radius', label: 'Border radius', min: 0, max: 20, step: 1, unit: 'px' }],
+        sliders: [{ key: 'radius', label: 'Border radius', step: 1 }],
     },
     {
         title: 'Typography',
@@ -174,10 +176,7 @@ const sliderGroups: { title: string; sliders: Slider[] }[] = [
             {
                 key: 'sizeNormal',
                 label: 'Base font size',
-                min: 0.75,
-                max: 1.25,
                 step: 0.05,
-                unit: 'rem',
                 digits: 2,
             },
         ],
@@ -185,8 +184,8 @@ const sliderGroups: { title: string; sliders: Slider[] }[] = [
     {
         title: 'Animations',
         sliders: [
-            { key: 'speedSlow', label: 'Speed slow', min: 0, max: 500, step: 10, unit: 'ms' },
-            { key: 'speedSlower', label: 'Speed slower', min: 0, max: 500, step: 10, unit: 'ms' },
+            { key: 'speedSlow', label: 'Speed slow', step: 10 },
+            { key: 'speedSlower', label: 'Speed slower', step: 10 },
         ],
     },
 ]
@@ -198,23 +197,32 @@ const { values, componentVariables, setValue, setComponentVariable, reset, toCss
 const route = useRoute()
 const dialog = ref<HTMLDialogElement>()
 const component = ref('')
-const isCopied = ref(false)
+/** What was typed last, if it can't be used. It stays in the field to be corrected. */
+const unusable = ref<{ name: string; value: string }>()
+const { result, copy } = useCopy()
+
+const COPY_LOOKS = {
+    copied: { type: 'is-success', label: 'Copied!' },
+    failed: { type: 'is-danger', label: 'Could not copy' },
+}
 
 const inputOf = (event: Event) => event.target as HTMLInputElement
-const textOf = ({ key, unit, digits = 0 }: Slider) => values[key].toFixed(digits) + unit
+const textOf = ({ key, digits = 0 }: Slider) => values[key].toFixed(digits) + NUMBERS[key].unit
 
 function nameOf(name: string): string {
     const label = name[0].toUpperCase() + name.slice(1)
     return componentVariables[name] ? `${label} (changed)` : label
 }
 
-async function copy() {
-    await navigator.clipboard.writeText(toCss())
-    isCopied.value = true
-    setTimeout(() => {
-        isCopied.value = false
-    }, 2000)
+function setVariable(name: string, value: string) {
+    const isUsed = setComponentVariable(component.value, name, value)
+    unusable.value = isUsed ? undefined : { name, value }
 }
+function resetAll() {
+    reset()
+    unusable.value = undefined
+}
+watch(component, () => (unusable.value = undefined))
 
 // Starts with the component of the page
 watch(

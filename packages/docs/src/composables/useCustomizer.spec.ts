@@ -83,6 +83,66 @@ describe('useCustomizer', () => {
         },
     )
 
+    it('keeps stored numbers in the range of their slider, and colors that are texts', async () => {
+        const stale = { primary: ['#ff0000'], radius: 900, sizeNormal: 0, speedSlow: -5 }
+        stored.set(KEY, JSON.stringify({ values: stale }))
+        const { values } = await openSite()
+        expect(values).toMatchObject({
+            primary: '#7957d5',
+            radius: 20,
+            sizeNormal: 0.75,
+            speedSlow: 0,
+        })
+    })
+
+    it('takes only stored variables that change nothing else', async () => {
+        const override = (component: string, name: string, value: unknown) =>
+            JSON.stringify({ componentVarOverrides: { [component]: { [name]: value } } })
+        for (const broken of [
+            override('table', '--a', '1px} body { display: none'),
+            override('table', '--a', 5),
+            override('table', 'display', 'none'),
+            override('table', '--a: 0} body{display', 'none'),
+            override('x{} body', '--display', 'none'),
+        ]) {
+            stored.set(KEY, broken)
+            await openSite()
+            expect(document.head.textContent).toBe('')
+        }
+        stored.set(KEY, override('constructor', '--a', '1px'))
+        await openSite()
+        expect(document.head.textContent).toBe('.b-constructor {\n  --a: 1px;\n}')
+    })
+
+    it.each([
+        '50px}',
+        '1px; color: red',
+        'calc(1px',
+        '1px)',
+        '(1px]',
+        '"a',
+        "it's",
+        '1px /*',
+        '\\',
+    ])('does not take %s as a value', async (value) => {
+        const { setComponentVariable } = await openSite()
+        expect(setComponentVariable('table', '--a', '1px')).toBe(true)
+        expect(setComponentVariable('table', '--a', value)).toBe(false)
+        expect(document.head.textContent).toContain('--a: 1px;')
+    })
+
+    it.each([
+        'calc((1px + 2px) * 2)',
+        'var(--b, "a(")',
+        '[full] 1px',
+        '#fff',
+        '0 0 1px rgb(0 0 0 / 5%)',
+    ])('takes %s as a value', async (value) => {
+        const { setComponentVariable } = await openSite()
+        expect(setComponentVariable('table', '--a', value)).toBe(true)
+        expect(document.head.textContent).toContain(`--a: ${value};`)
+    })
+
     it('forgets everything with a reset', async () => {
         const { setValue, setComponentVariable, reset, toCss } = await openSite()
         setValue('primary', '#ff0000')
