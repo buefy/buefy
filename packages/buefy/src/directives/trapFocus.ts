@@ -82,11 +82,18 @@ const bind = (el: HTMLElement) => {
             !event.defaultPrevented &&
             (firstFocusable.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING) !==
                 0
+        // Before the last one, the browser finds the next one itself. If Tab skips all of them, it
+        // would leave.
+        const isAfterLast =
+            isProgrammatic &&
+            !event.defaultPrevented &&
+            (inTabOrder.length === 0 ||
+                !(target.compareDocumentPosition(lastFocusable) & Node.DOCUMENT_POSITION_FOLLOWING))
 
         if (event.shiftKey && (target === firstFocusable || isBeforeFirst)) {
             event.preventDefault()
             ;(lastFocusable as HTMLElement).focus()
-        } else if (!event.shiftKey && (target === lastFocusable || isProgrammatic)) {
+        } else if (!event.shiftKey && (target === lastFocusable || isAfterLast)) {
             event.preventDefault()
             ;(firstFocusable as HTMLElement).focus()
         }

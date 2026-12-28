@@ -235,6 +235,56 @@ describe('v-trap-focus edge cases', () => {
         wrapper.unmount()
     })
 
+    it('leaves Tab to the browser before the last tabbable element', () => {
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus class="trapped" tabindex="-1">
+                <h1 tabindex="-1">Title</h1><button class="first" />
+                <p class="middle" tabindex="-1" /><button class="last" />
+                <p class="end" tabindex="-1" />
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        const element = (selector: string) => wrapper.find<HTMLElement>(selector).element
+        for (const selector of ['.trapped', 'h1', '.middle']) {
+            pressTab(element(selector))
+            expect(document.activeElement).toBe(element(selector))
+        }
+        pressTab(element('.end'))
+        expect(document.activeElement).toBe(element('.first'))
+        wrapper.unmount()
+    })
+
+    it('keeps the focus inside if Tab skips every button', () => {
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus>
+                <button class="a" tabindex="-1" /><button class="b" tabindex="-1" />
+                <button class="c" tabindex="-1" />
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        const element = (selector: string) => wrapper.find<HTMLElement>(selector).element
+        for (const selector of ['.b', '.c']) {
+            pressTab(element(selector))
+            expect(document.activeElement).toBe(element('.a'))
+        }
+        wrapper.unmount()
+    })
+
+    it('leaves Tab to a trap inside of another one', () => {
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus><button />
+                <div v-trap-focus><button class="inner" /><p tabindex="-1" /></div>
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        pressTab(wrapper.find<HTMLElement>('p').element)
+        expect(document.activeElement).toBe(wrapper.find('.inner').element)
+        wrapper.unmount()
+    })
+
     it('leaves a key alone that something inside has handled', () => {
         const Page = {
             directives: { trapFocus },

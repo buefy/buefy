@@ -102,6 +102,41 @@ describe('Taginput at `maxtags`', () => {
     })
 
     const isInInput = () => !!focused()?.matches('.taginput input')
+    it.each([
+        ['the first cross', '', () => closeButtons()[0]],
+        ['the next field', ':closable="false"', () => $('#after')],
+    ])('goes on to %s in a modal', async (_, attributes, next) => {
+        mount(
+            `<b-modal :model-value="true" trap-focus><input id="first" />
+                <b-taginput v-model="tags" :maxtags="2" ${attributes} />
+                <input id="after" /><button id="save">Save</button></b-modal>`,
+            { tags: ['a'] },
+        )
+        await expect.poll(() => !!$('.taginput input')?.checkVisibility()).toBe(true)
+        await settle()
+        await userEvent.click($('.taginput input'))
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        await userEvent.keyboard('{Tab}')
+        expect(focused()).toBe(next())
+        box().focus()
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+        expect(focused()).toBe($('#first'))
+    })
+
+    it('goes from the title of a modal to its first field', async () => {
+        mount(`<b-modal :model-value="true" trap-focus><h1 tabindex="-1">Title</h1>
+            <input id="first" /><button id="save">Save</button></b-modal>`)
+        await expect.poll(() => !!$('#first')?.checkVisibility()).toBe(true)
+        await settle()
+        for (const start of ['h1', '.modal']) {
+            $(start).focus()
+            expect(focused()).toBe($(start))
+            await userEvent.keyboard('{Tab}')
+            expect(focused()).toBe($('#first'))
+        }
+    })
+
     const limited = `<b-taginput v-model="tags" :maxtags="max" />`
 
     it.each(['a cross', 'the box'])('goes from %s to the input that comes back', async (from) => {
