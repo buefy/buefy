@@ -50,6 +50,17 @@ describe('options on a server', () => {
         html.forEach((text) => expect(text).toContain('fas fa-home'))
     })
 
+    it('of an app reach a function that a template calls', async () => {
+        const text = (color: string) =>
+            renderToString(
+                createSSRApp({
+                    render: () => h(library.BColorpicker, { modelValue: '#ff0000' }),
+                }).use(library, { defaultColorFormatter: () => color }),
+            )
+        expect(await text('red of A')).toContain('red of A')
+        expect(await text('red of B')).toContain('red of B')
+    })
+
     // the way of the Nuxt module, which registers the components itself (#4717)
     it('of BuefyOptions stay in their request', async () => {
         const request = async (n: number) => {

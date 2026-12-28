@@ -112,6 +112,10 @@ describe('options of an app', () => {
                 expect(refs.time.timeCreator()).toEqual(new Date(year, 3))
                 expect(refs.datetime.datetimeCreator(date)).toEqual(new Date(year, 4))
                 expect(refs.color.colorFormatter(new library.Color())).toBe(`color ${year}`)
+                // the template has to call it on the component too, or it can't find its app
+                expect(refs.color.$el.querySelector('.color-name').textContent).toBe(
+                    `color ${year}`,
+                )
                 expect(refs.color.colorParser('').red).toBe(year % 256)
                 expect(refs.image.srcsetFormatter('', 1, refs.image)).toBe(`image ${year}`)
             })
