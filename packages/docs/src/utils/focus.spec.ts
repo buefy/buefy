@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { findPlace, focusPageTitle } from './focus'
+import { findPlace, focusPageTitle, untilSteady } from './focus'
 
 const hidden = (element: Element) => !!element.closest('[hidden]')
 
@@ -46,6 +46,44 @@ describe('findPlace', () => {
         const start = performance.now()
         expect(await findPlace('#gone')).toBeNull()
         expect(performance.now() - start).toBeLessThan(1000)
+    })
+})
+
+describe('untilSteady', () => {
+    const place = () => document.getElementById('here')!
+    const moveTo = (tops: number[]) =>
+        vi
+            .spyOn(place(), 'getBoundingClientRect')
+            .mockImplementation(
+                () => ({ top: tops.length > 1 ? tops.shift() : tops[0] }) as DOMRect,
+            )
+
+    it('waits until the place no longer moves', async () => {
+        const read = moveTo([124, 110, 100])
+        await untilSteady(place())
+        expect(read).toHaveBeenCalledTimes(4)
+    })
+
+    it('waits for a margin that did not start to change yet', async () => {
+        const read = moveTo([100])
+        const running = [
+            [{ transitionProperty: 'margin-bottom' }],
+            [{ transitionProperty: 'color' }],
+        ]
+        const getAnimations = vi.fn(() => (running.length > 1 ? running.shift() : running[0]))
+        Object.assign(document, { getAnimations })
+        await untilSteady(place())
+        Reflect.deleteProperty(document, 'getAnimations')
+        expect(read).toHaveBeenCalledTimes(3)
+    })
+
+    it('gives up when the place never stops', async () => {
+        let top = 0
+        vi.spyOn(place(), 'getBoundingClientRect').mockImplementation(
+            () => ({ top: top++ }) as DOMRect,
+        )
+        await untilSteady(place())
+        expect(top).toBe(30)
     })
 })
 

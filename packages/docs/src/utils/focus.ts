@@ -4,15 +4,37 @@ import { CODE_HASH } from '@/learn/codeHash'
 export const isShown = (element: Element | null | undefined): element is HTMLElement =>
     !!element && element.isConnected && element.getClientRects().length > 0
 
+/** The properties that move the rest of a page. Colors don't, and loops such as a spinner never end. */
+const MOVES_OTHERS = /^(margin|padding|min-|max-|width|height|font-size|line-height)/
+
+const isMoving = () =>
+    // Not in jsdom
+    (document.getAnimations?.() ?? []).some(
+        (animation) =>
+            'transitionProperty' in animation &&
+            MOVES_OTHERS.test(String(animation.transitionProperty)),
+    )
+
+/** In frames, half a second on most screens. */
+const LONGEST_MOVE = 30
+
 /**
- * Waits until a new page has its final layout. For people who want less motion, the site gives every
- * property a very short transition, so even margins get their size one frame later.
+ * Waits until a place of a new page keeps its position. For people who want less motion, the site
+ * gives every property a very short transition, so even margins get their size some frames later.
+ *
+ * @remarks
+ * The same position twice isn't enough, because a busy browser starts such a transition late.
  */
-export const afterPaint = () =>
-    new Promise<void>((resolve) => {
+export async function untilSteady(place: Element) {
+    let last: number | undefined
+    for (let frame = 0; frame < LONGEST_MOVE; frame++) {
         // In a tab in the background the frames come when somebody looks at it
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-    })
+        await new Promise(requestAnimationFrame)
+        const top = place.getBoundingClientRect().top + window.scrollY
+        if (top === last && !isMoving()) return
+        last = top
+    }
+}
 
 /** How long a part of a page may take to show, such as one that is built after the rest. */
 const LONGEST_WAIT = 2000

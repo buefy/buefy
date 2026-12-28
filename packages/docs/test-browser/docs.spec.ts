@@ -244,6 +244,16 @@ describe('what the search finds in the pages', () => {
         expect(await isAtPlace('cdn-links')).toBe(true)
     })
 
+    // With less motion, a margin above the section gets its size some frames after the page opens
+    it('scrolls to a section only when its position is final', async () => {
+        await open('/documentation/button')
+        await searchFor('next steps')
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/documentation/start#next-steps')
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+        expect(Math.abs(await topOf('#next-steps'))).toBeLessThan(2)
+    })
+
     it('still finds the pages when the index does not load', async () => {
         await open('/documentation/button')
         await page.route('**/*search-index*', (route) => route.abort())
