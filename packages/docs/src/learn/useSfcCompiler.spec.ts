@@ -1,6 +1,6 @@
-import { effectScope, nextTick, shallowRef } from 'vue'
+import { effectScope, nextTick, shallowRef, watch } from 'vue'
 import type { EffectScope } from 'vue'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { CompiledCode } from './compileSfc'
 import type { Problem } from './problems'
@@ -15,6 +15,7 @@ const compiler = {
             modules: [{ path: 'App.vue', parts: [files['App.vue']] }],
             css: '',
             places: {},
+            tags: {},
             packageImports: [],
         },
     })),
@@ -138,19 +139,144 @@ it('removes the compiler too when the result could not load, so that "Try again"
     expect(live.compiled.value).toBeNull()
 })
 
-it('says that the code runs with a mistake when a component is missing, and where', async () => {
-    files.value = { 'App.vue': '<template>\n<b-buton />\n</template>' }
-    const live = use(false)
-    await live.run()
-    live.preview.rendered()
-    live.preview.problem({ kind: 'warning', message: 'harmless' })
-    expect(live.state.value).toBe('current')
-    expect(live.notes.value.code).toBeUndefined()
-    const message = 'There is no component “b-buton”.'
-    live.preview.problem({ kind: 'missing', message, file: 'App.vue', place: 'b-buton' })
-    expect(live.state.value).toBe('flawed')
-    expect(live.notes.value.code).toBe('has a problem')
-    expect(live.problems.value[1]).toEqual({ kind: 'missing', message, file: 'App.vue', line: 2 })
-    live.preview.problem({ kind: 'runtime', message: 'thrown' })
-    expect(live.state.value).toBe('error')
+describe('a component that does not exist', () => {
+    const missing = {
+        kind: 'missing' as const,
+        message: 'There is no component “b-buton”.',
+        file: 'App.vue',
+        place: 'b-buton',
+    }
+    /** The compiler gives these next. The text of the module says whether it is another one. */
+    const compileTo = (text: string, line: number) =>
+        compiler.compile.mockResolvedValueOnce({
+            code: {
+                modules: [{ path: 'App.vue', parts: [text] }],
+                css: '',
+                places: {},
+                tags: { 'App.vue': { 'b-buton': line } },
+                packageImports: [],
+            },
+        })
+    async function edit(code: string) {
+        files.value = { 'App.vue': code }
+        await vi.advanceTimersByTimeAsync(2000)
+    }
+    async function start() {
+        const live = use(false)
+        compileTo('one', 2)
+        await live.run()
+        live.preview.start()
+        live.preview.problem(missing)
+        live.preview.rendered()
+        return live
+    }
+    beforeEach(() => void vi.useFakeTimers())
+    afterEach(() => void vi.useRealTimers())
+
+    it('is a mistake with a line, and not an error', async () => {
+        const live = await start()
+        expect(live.state.value).toBe('flawed')
+        expect(live.notes.value.code).toBe('has a problem')
+        const { kind, message, file } = missing
+        expect(live.problems.value).toEqual([{ kind, message, file, line: 2 }])
+        live.preview.problem({ kind: 'runtime', message: 'thrown' })
+        expect(live.state.value).toBe('error')
+    })
+
+    it('leaves the state alone for a warning', async () => {
+        const live = use(false)
+        await live.run()
+        live.preview.start()
+        live.preview.problem({ kind: 'warning', message: 'harmless' })
+        live.preview.rendered()
+        expect(live.state.value).toBe('current')
+        expect(live.notes.value.code).toBeUndefined()
+    })
+
+    it.each([
+        ['flawed', missing],
+        ['error', { kind: 'runtime' as const, message: 'thrown' }],
+    ])('never says in between that all is well: %s', async (state, problem) => {
+        const live = await start()
+        live.preview.start()
+        live.preview.problem(problem)
+        live.preview.rendered()
+        const states: string[] = []
+        scope.run(() => watch(live.state, (value) => states.push(value), { flush: 'sync' }))
+        compileTo('two', 2)
+        await edit('b')
+        live.preview.start()
+        live.preview.problem({ kind: 'warning', message: 'harmless' })
+        live.preview.problem(problem)
+        live.preview.rendered()
+        expect(live.state.value).toBe(state)
+        expect(states).toEqual([])
+    })
+
+    it('never says so between an error of the compiler and the result', async () => {
+        const live = await start()
+        compiler.compile.mockResolvedValueOnce({ problems: [{ kind: 'compile', message: 'x' }] })
+        await edit('b')
+        expect(live.state.value).toBe('stale')
+        const states: string[] = []
+        scope.run(() => watch(live.state, (value) => states.push(value), { flush: 'sync' }))
+        compileTo('two', 2)
+        await edit('c')
+        live.preview.start()
+        live.preview.problem(missing)
+        live.preview.rendered()
+        expect(states).toEqual(['flawed'])
+    })
+
+    it('goes away when the next run does not report, and the result counts as loading', async () => {
+        const live = await start()
+        compiler.compile.mockResolvedValueOnce({ problems: [{ kind: 'compile', message: 'x' }] })
+        await edit('b')
+        compileTo('two', 2)
+        files.value = { 'App.vue': 'c' }
+        await vi.advanceTimersByTimeAsync(400)
+        live.preview.start()
+        await vi.advanceTimersByTimeAsync(2900)
+        expect(live.state.value).toBe('stale')
+        await vi.advanceTimersByTimeAsync(200)
+        expect(live.state.value).toBe('loading')
+        expect(live.problems.value).toEqual([])
+        live.preview.rendered()
+        expect(live.state.value).toBe('current')
+        await vi.advanceTimersByTimeAsync(5000)
+        expect(live.state.value).toBe('current')
+    })
+
+    it('goes away when it is corrected after a run that never renders', async () => {
+        const live = await start()
+        await edit('b')
+        live.preview.start()
+        await vi.advanceTimersByTimeAsync(4000)
+        expect(live.state.value).toBe('loading')
+        compiler.compile.mockResolvedValueOnce({ problems: [{ kind: 'compile', message: 'x' }] })
+        await edit('c')
+        expect(live.state.value).toBe('error')
+        // the same code as before the mistake, so nothing runs again
+        await edit('b')
+        expect(live.problems.value).toEqual([])
+        expect(live.state.value).toBe('loading')
+    })
+
+    it('goes away when the next run has none', async () => {
+        const live = await start()
+        compileTo('two', 2)
+        await edit('b')
+        live.preview.start()
+        live.preview.rendered()
+        expect(live.state.value).toBe('current')
+        expect(live.problems.value).toEqual([])
+    })
+
+    it('moves with its line when nothing runs again', async () => {
+        const live = await start()
+        compileTo('one', 4)
+        await edit('\n\na')
+        expect(live.problems.value).toMatchObject([{ kind: 'missing', line: 4 }])
+        expect(live.state.value).toBe('flawed')
+    })
 })

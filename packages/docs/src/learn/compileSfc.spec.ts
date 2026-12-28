@@ -96,6 +96,21 @@ describe('createCompiler', () => {
         expect(await problems(singleFile(sfc('const a = 1', '<p />', end)))).toEqual([])
     })
 
+    it('knows the first line of each tag, and only of tags', async () => {
+        const source = `<script setup>
+// <b-buton>
+</script>
+<template>
+    <p title="<b-buton>">{{ '<b-buton>' }}</p>
+    <!-- <b-buton> -->
+    <div><b-buton
+        a="1" /></div>
+    <b-buton />
+</template>`
+        const { tags } = await compile(singleFile(source))
+        expect(tags).toEqual({ [MAIN_FILE]: { p: 5, div: 7, 'b-buton': 7 } })
+    })
+
     it('names what needs a newer Vue', async () => {
         const [problem] = await problems(
             singleFile(sfc("import { ref, useId as id } from 'vue'\nconst a = ref(id())")),

@@ -27,6 +27,8 @@ export interface CompiledCode {
     modules: CompiledModule[]
     css: string
     places: GuardedCode['places']
+    /** The first line of each tag in the template of each `.vue` file. */
+    tags: Record<string, Record<string, number>>
     /** The names that each file takes from the packages. */
     packageImports: { file: string; module: string; names: string[] }[]
 }
@@ -35,6 +37,7 @@ export type CompileResult = { code: CompiledCode } | { problems: Problem[] }
 
 interface CompiledFile extends GuardedCode {
     css: string
+    tags: Record<string, number>
 }
 type FileResult = CompiledFile | { problems: Problem[] }
 
@@ -103,6 +106,26 @@ function findUnsupported(source: string, filename: string): string | null {
         return 'A block with “src” does not work here. Import the file in the script.'
     }
     return null
+}
+
+/** See `tags` of {@link CompiledCode}. */
+function findTags(source: string, filename: string): Record<string, number> {
+    interface Node {
+        tag?: string
+        loc: { start: { line: number } }
+        children?: unknown
+    }
+    const { template } = sfcCompiler.parse(source, { filename }).descriptor
+    const lines = new Map<string, number>()
+    // A list, because a template can be nested deeper than functions can call each other
+    const nodes = [template?.ast] as (Node | undefined)[]
+    for (let node; (node = nodes.pop());) {
+        const { tag, loc, children } = node
+        if (tag) lines.set(tag, Math.min(lines.get(tag) ?? Infinity, loc.start.line))
+        // The other kinds of nodes have none, or an expression
+        if (Array.isArray(children)) for (const child of children as Node[]) nodes.push(child)
+    }
+    return Object.fromEntries(lines)
 }
 
 /**
@@ -194,6 +217,7 @@ async function compileText(path: string, source: string): Promise<FileResult> {
             ...addGuards(withoutTwins(js), path),
             // Without styles `compileFile()` says so in a comment
             css: css.startsWith('/* No <style>') ? '' : css,
+            tags: isVue ? findTags(source, path) : {},
         }
     } catch (error) {
         // Nobody has parsed a `.js` file before
@@ -232,6 +256,7 @@ export function createCompiler(): (files: Project) => Promise<CompileResult> {
         const exportsOf = new Map<string, Set<string>>()
         const css: string[] = []
         const places: CompiledCode['places'] = {}
+        const tags: CompiledCode['tags'] = {}
         const packageImports: CompiledCode['packageImports'] = []
         const add = (file: string, problem: Omit<Problem, 'kind' | 'file'>) =>
             problems.push({ kind: 'compile', file, ...problem })
@@ -311,6 +336,7 @@ export function createCompiler(): (files: Project) => Promise<CompileResult> {
             compiled.set(path, result)
             addExports(path, result)
             Object.assign(places, result.places)
+            tags[path] = result.tags
             if (result.css) css.push(result.css)
             const parts = result.parts.map((part) =>
                 typeof part === 'number' ? targets[part] : part,
@@ -321,6 +347,6 @@ export function createCompiler(): (files: Project) => Promise<CompileResult> {
         await visit(MAIN_FILE, [])
         known = now
         if (problems.length) return { problems }
-        return { code: { modules, css: css.join('\n'), places, packageImports } }
+        return { code: { modules, css: css.join('\n'), places, tags, packageImports } }
     }
 }

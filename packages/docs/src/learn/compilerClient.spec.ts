@@ -12,6 +12,7 @@ const code = {
     ],
     css: '',
     places: { 'App.vue:0': 'while (a)' },
+    tags: { 'App.vue': { p: 1 } },
     packageImports: [{ file: 'App.vue', module: 'vue', names: ['ref'] }],
 }
 
@@ -50,6 +51,7 @@ describe('readResult', () => {
         { code: { ...code, modules: [{ path: 'App.vue', parts: [0] }] } },
         { code: { ...code, modules: [{ path: 'App.vue', parts: [{}] }] } },
         { code: { ...code, places: null } },
+        { code: { ...code, tags: null } },
     ])('ignores %j', (value) => {
         expect(readResult(value, files)).toBeNull()
     })
@@ -64,8 +66,9 @@ describe('readResult', () => {
     it('leaves out files that the project does not have', () => {
         const places = { 'toString:0': 'x', 'App.vue:0': 1 }
         const packageImports = [{ file: 'toString', module: 'vue', names: [] }]
-        const result = readResult({ code: { ...code, places, packageImports } }, files)
-        expect(result).toEqual({ code: { ...code, places: {}, packageImports: [] } })
+        const tags = { toString: { p: 1 }, 'App.vue': { p: 'x' } }
+        const result = readResult({ code: { ...code, places, tags, packageImports } }, files)
+        expect(result).toEqual({ code: { ...code, places: {}, tags: {}, packageImports: [] } })
     })
 })
 
