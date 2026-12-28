@@ -1,7 +1,7 @@
 import { addTo, insertAfter, insertBefore, replace } from '../steps'
 import type { Steps } from '../steps'
 
-const COMMENT = /<!--.*?-->/
+const COMMENT = /<!--[\s\S]*?-->/
 const buttons = /<div class="buttons mt-5">([\s\S]*?)<\/div>/
 
 /** The field around an input, or a component that has taken its place. */

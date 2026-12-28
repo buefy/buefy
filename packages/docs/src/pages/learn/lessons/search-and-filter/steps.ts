@@ -9,7 +9,7 @@ const LAST_FIELD = /<\/b-field>(?=\s*<\/div>)/
 export const steps: Steps = {
     '01-search-box': [
         (code, { shown }) => replace(code, /\/\/ The script .*/, shown(0)),
-        (code, { shown }) => replace(code, /<!-- .* -->/, shown(0)),
+        (code, { shown }) => replace(code, /<!-- [\s\S]*? -->/, shown(0)),
         (code, { shown }) =>
             insertBefore(
                 insertAfter(code, '<script setup lang="ts">', shown(0)),
