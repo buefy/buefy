@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="example-component">
+        <div class="block">
             <b-field grouped group-multiline>
                 <div class="control">
                     <b-switch v-model="autoPlay">Autoplay</b-switch>

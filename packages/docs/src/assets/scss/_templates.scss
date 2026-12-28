@@ -17,6 +17,14 @@
     }
     .docs-main-container {
         padding: 3rem;
+        // `.docs-main` cuts off what is wider than the page, such as a long name in the text
+        overflow-wrap: break-word;
+        .content td {
+            overflow-wrap: anywhere;
+        }
+        .content .button {
+            white-space: normal;
+        }
         &.is-header {
             border-bottom: 2px solid cv.getVar("scheme-main-ter");
         }

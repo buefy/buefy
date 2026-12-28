@@ -1,5 +1,5 @@
 <template>
-    <section class="is-flex is-flex-direction-row">
+    <section class="is-flex is-flex-direction-row is-flex-wrap-wrap">
         <b-dropdown aria-role="list">
             <template #trigger="{ active }">
                 <b-button

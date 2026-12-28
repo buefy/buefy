@@ -13,7 +13,10 @@
             </div>
             <div class="column">
                 <b-field label="Max Time">
-                    <b-clockpicker v-model="maxTime" :hour-format="format"></b-clockpicker>
+                    <b-clockpicker
+                        v-model="maxTime"
+                        :hour-format="format"
+                        position="is-bottom-left"></b-clockpicker>
                 </b-field>
             </div>
         </div>

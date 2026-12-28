@@ -10,8 +10,11 @@
         padding: 64px 24px;
         margin: -3rem -3rem 0;
 
-        @include mixins.mobile {
+        @include mixins.touch {
             margin: -1.5rem -1.5rem 0;
+        }
+
+        @include mixins.mobile {
             padding: 48px 20px;
         }
     }
