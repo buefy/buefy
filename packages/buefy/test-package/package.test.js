@@ -53,6 +53,15 @@ const bundlers = {
     },
 }
 
+/** Bundles each file once, because some tests need the same one. */
+const once = (build) => {
+    const bundles = new Map()
+    return (name) => {
+        if (!bundles.has(name)) bundles.set(name, build(name))
+        return bundles.get(name)
+    }
+}
+
 /** Runs a bundle in a page, and returns the page's document. */
 async function run(code) {
     const errors = []
@@ -69,7 +78,8 @@ async function run(code) {
 
 const kilobytes = (code) => gzipSync(code).length / 1024
 
-for (const [bundler, build] of Object.entries(bundlers)) {
+for (const [bundler, bundle] of Object.entries(bundlers)) {
+    const build = once(bundle)
     describe(bundler, () => {
         it('bundles the full plugin', async () => {
             const document = await run(await build('full'))
