@@ -8,12 +8,12 @@
                 class="field"
                 @click="checkedRows = []" />
 
-            <b-select v-model="checkboxPosition">
+            <b-select v-model="checkboxPosition" aria-label="Checkbox position">
                 <option value="left">Checkbox at left</option>
                 <option value="right">Checkbox at right</option>
             </b-select>
 
-            <b-select v-model="checkboxType">
+            <b-select v-model="checkboxType" aria-label="Checkbox type">
                 <option value="is-primary">Default</option>
                 <option value="is-info">Info</option>
                 <option value="is-success">Success</option>

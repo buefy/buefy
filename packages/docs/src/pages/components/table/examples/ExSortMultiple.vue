@@ -15,7 +15,10 @@
                 >
             </div>
             <div class="control is-flex">
-                <b-select v-model="customKey" :disabled="multiColumnSortingDisabledOrUndefined">
+                <b-select
+                    v-model="customKey"
+                    aria-label="Key to hold"
+                    :disabled="multiColumnSortingDisabledOrUndefined">
                     <option :value="null">None</option>
                     <option value="shiftKey">Shift</option>
                     <option value="altKey">Alt/Option</option>

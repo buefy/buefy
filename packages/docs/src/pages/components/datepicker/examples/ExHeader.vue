@@ -6,6 +6,7 @@
                     <b-autocomplete
                         open-on-focus
                         readonly
+                        aria-label="Month"
                         v-model="month"
                         :data="months"
                         field="name"

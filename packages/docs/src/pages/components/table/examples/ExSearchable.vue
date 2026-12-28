@@ -12,6 +12,7 @@
                         <b-input
                             v-model="props.filters[props.column.field]"
                             placeholder="Search..."
+                            :aria-label="`Search ${props.column.label}`"
                             icon="magnify"
                             size="is-small" />
                     </template>
