@@ -23,7 +23,11 @@
             </b-field>
         </b-field>
 
-        <b-steps :position="position" :label-position="labelPosition" :size="size" vertical>
+        <b-steps
+            :position="position"
+            :label-position="labelPosition"
+            :size="size ?? undefined"
+            vertical>
             <b-step-item label="Account" icon="account-key">
                 Account: Lorem ipsum dolor sit amet. <br />
                 Account: Lorem ipsum dolor sit amet. <br />
@@ -37,7 +41,7 @@
                 Profile: Lorem ipsum dolor sit amet.
             </b-step-item>
 
-            <b-step-item label="Social" icon="account-plus" disabled>
+            <b-step-item label="Social" icon="account-plus">
                 Social: Lorem ipsum dolor sit amet. <br />
                 Social: Lorem ipsum dolor sit amet. <br />
                 Social: Lorem ipsum dolor sit amet. <br />
@@ -50,13 +54,15 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BField, BSelect, BStepItem, BSteps, BSwitch } from 'buefy'
 
 export default defineComponent({
+    components: { BField, BSelect, BStepItem, BSteps, BSwitch },
     data() {
         return {
-            labelPosition: 'bottom',
-            position: null,
-            size: null,
+            labelPosition: 'bottom' as 'bottom' | 'right' | 'left',
+            position: 'is-left',
+            size: null as string | null,
         }
     },
 })

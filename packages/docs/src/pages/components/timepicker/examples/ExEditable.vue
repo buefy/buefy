@@ -19,7 +19,7 @@
                     <option value="ja-JP">ja-JP</option>
                     <option value="pt-BR">pt-BR</option>
                     <option value="ru-RU">ru-RU</option>
-                    <option value="zn-CN">zn-CN</option>
+                    <option value="zh-CN">zh-CN</option>
                 </b-select>
             </b-field>
             <b-field label="Hour format">
@@ -70,7 +70,7 @@ export default defineComponent({
                 minute: 'numeric',
                 second: this.enableSeconds ? 'numeric' : undefined,
                 // Fixes 12 hour display github.com/buefy/buefy/issues/3418
-                hourCycle: this.hourFormat === '12' ? 'h12' : 'h23',
+                hourCycle: this.hourFormat ? (this.hourFormat === '12' ? 'h12' : 'h23') : undefined,
             })
             return dtf.format(new Date(2000, 12, 12, 22, 23, 24))
         },

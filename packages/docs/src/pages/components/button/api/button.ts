@@ -132,6 +132,14 @@ export default [
                 default: '—',
             },
         ],
+        slots: [
+            {
+                name: 'default',
+                description:
+                    'Text or content of the button. <code>label</code> is used instead when set',
+                props: '—',
+            },
+        ],
         events: [
             {
                 name: '<code>click</code>',

@@ -66,4 +66,9 @@ export default [
             'Outline color of the focused option, also of the <code>radio</code>, <code>dropdown</code> and <code>toggle</code> variants',
         default: '<code>$link-text</code>',
     },
+    {
+        sass: '<code>$theme-switcher-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$form-colors</code>',
+    },
 ]

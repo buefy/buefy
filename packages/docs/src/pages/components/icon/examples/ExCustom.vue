@@ -91,7 +91,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BIcon } from 'buefy'
+import { BButton, BIcon } from 'buefy'
 
 const customIconConfig = {
     customIconPacks: {
@@ -156,7 +156,7 @@ const customIconConfig = {
     },
 }
 export default defineComponent({
-    components: { BIcon },
+    components: { BButton, BIcon },
     created() {
         this.$buefy.config.setOptions(customIconConfig)
     },

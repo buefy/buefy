@@ -13,7 +13,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as vm from 'node:vm'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkgBuefyDir = path.resolve(__dirname, '..')
@@ -99,12 +99,24 @@ function toNameCell(value) {
     return toCell(value).replace(/`/g, '')
 }
 
+/** The rows that API files import, as globals for the scripts that read those files. */
+const sharedRows = {
+    ...(await import(pathToFileURL(path.join(repoRoot, 'packages/docs/src/data/formApi.ts')).href)),
+}
+
+/**
+ * Reads an API file as a plain script. CI runs this without installed packages, so no bundler can
+ * resolve the import of the shared rows.
+ */
 function parseApiFile(filePath) {
-    const content = fs.readFileSync(filePath, 'utf-8')
-    const src = content.replace(/^export default\s+/, '').trim()
+    const src = fs
+        .readFileSync(filePath, 'utf-8')
+        .replace(/^import \{[^}]*\} from '[./]+\/data\/formApi'$/m, '')
+        .trim()
+        .replace(/^export default\s+/, '')
     let data
     try {
-        data = vm.runInNewContext(src, {})
+        data = vm.runInNewContext(src, { ...sharedRows })
     } catch (e) {
         fail(`could not parse ${path.relative(repoRoot, filePath)}: ${e.message}`)
     }

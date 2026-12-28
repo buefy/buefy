@@ -22,7 +22,7 @@ export default [
                 description: 'Apply animation on the initial render',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>undefined</code>',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>animation</code>',
@@ -34,7 +34,7 @@ export default [
             {
                 name: '<code>type</code>',
                 description: 'Default Type/Style for the steps, optional',
-                type: 'String',
+                type: 'String, Object',
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
@@ -198,7 +198,7 @@ export default [
                 description: `Default Type/Style for the step, optional.
                     This will override parent type. Could be used to set a completed step to
                     <code>is-success</code> for example`,
-                type: 'String',
+                type: 'String, Object',
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
@@ -225,7 +225,7 @@ export default [
                     If undefined, previous steps are clickable while the others are not.`,
                 type: 'Boolean',
                 values: '—',
-                default: '—',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>visible</code>',

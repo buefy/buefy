@@ -12,21 +12,21 @@ export default [
             {
                 name: '<code>per-page</code>',
                 description: 'Items count for each page',
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>20</code>',
             },
             {
                 name: '<code>range-before</code>',
                 description: 'Number of pagination items to show before current page',
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>1</code>',
             },
             {
                 name: '<code>range-after</code>',
                 description: 'Items to paginatation items to show after current page',
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>1</code>',
             },
@@ -141,7 +141,7 @@ export default [
             {
                 name: '<code>debounce-page-input</code>',
                 description: `Sets the page input debounce time (in milliseconds)`,
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '—',
             },
@@ -219,8 +219,15 @@ export default [
                 description:
                     'The prop page need to be passed upon the component (<code>:page="props.page"</code>).',
                 type: 'Object',
-                values: '—',
+                values: 'Required',
                 default: '—',
+            },
+            {
+                name: '<code>disabled</code>',
+                description: 'Disables the button',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>tag</code>',

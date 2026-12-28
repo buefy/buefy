@@ -12,8 +12,8 @@
         <Example :component="ExSimple" :code="ExSimpleCode" paddingless vertical />
 
         <Example title="Custom" :component="ExFull" :code="ExFullCode" paddingless>
-            This example uses <code>order</code> to maintain the consitent order while the number of
-            items may change.
+            This example uses <code>order</code> to maintain the consistent order while the number
+            of items may change.
         </Example>
 
         <Example title="Arrow" :component="ExArrow" :code="ExArrowCode" paddingless>
@@ -37,9 +37,8 @@
             :component="ExCustomIndicator"
             :code="ExCustomIndicatorCode"
             paddingless>
-            When there are more than 6 images, add <code>indicator-custom</code><br />
-            If you want custom indicator to stay big, use <code>is-medium</code> on
-            <code>indicator-custom-size</code>
+            Use the <code>indicators</code> slot to draw each indicator yourself. Its
+            <code>i</code> is the index of the slide.
         </Example>
 
         <Example
@@ -47,6 +46,11 @@
             :component="ExGallery"
             :code="ExGalleryCode"
             paddingless>
+            <p>
+                When there are more than 6 images, add <code>indicator-custom</code>. If you want
+                custom indicator to stay big, use <code>is-medium</code> on
+                <code>indicator-custom-size</code>.
+            </p>
             <p>
                 You may also want to add the <code>is-clipped</code> modifier to a containing
                 element (usually <code>html</code>) to stop scroll overflow.

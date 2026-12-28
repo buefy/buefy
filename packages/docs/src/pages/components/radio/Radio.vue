@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Give the radios of one group the same <code>name</code>, so that the arrow keys move
+                between them.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExSizes" :code="ExSizesCode" title="Sizes" vertical />

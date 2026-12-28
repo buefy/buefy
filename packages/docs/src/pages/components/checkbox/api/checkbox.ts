@@ -21,7 +21,7 @@ export default [
                 description: 'Same as native <code>indeterminate</code>',
                 type: 'Boolean',
                 values: '—',
-                default: '—',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>true-value</code>',

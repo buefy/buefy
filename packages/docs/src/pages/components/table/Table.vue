@@ -32,7 +32,7 @@
             </p>
             <p>
                 Use <code>focusable</code> prop make table to be focused and navigable with a
-                keyboard using <strong>arrow keys</strong>.
+                keyboard using the <kbd>Up</kbd> and <kbd>Down</kbd> arrow keys.
             </p>
         </Example>
 
@@ -95,10 +95,6 @@
         </Example>
 
         <Example :component="ExSortMultiple" :code="ExSortMultipleCode" title="Sorting multiple">
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.8.11</span>
-            </div>
             <p>To sort on additional columns, use <code>sort-multiple</code> is enabled</p>
             <p>
                 Use <code>$refs.YOURREF.resetMultiSorting()</code> to reset the current multi column
@@ -120,10 +116,6 @@
                 You can have detailed rows by adding a <code>detail</code> named scoped slot and the
                 <code>detailed</code> prop.
             </p>
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.7.2</span>
-            </div>
             <p>
                 You can also toggle row detail programmatically using
                 <code>toggleDetails</code> method by ref or by default slot and
@@ -157,8 +149,8 @@
 
         <Example :component="ExCustomHeaders" :code="ExCustomHeadersCode" title="Custom headers">
             <p>
-                By adding a scoped slot named <code>header</code> in table component you can
-                customize the headers. Use the <code>meta</code> prop on column to pass anything you
+                By adding a scoped slot named <code>header</code> to a table column you can
+                customize its header. Use the <code>meta</code> prop on column to pass anything you
                 may need.
             </p>
             <p>Previous scoped slot named <code>header</code> in table will be deprecated.</p>
@@ -170,8 +162,8 @@
                 particularly useful to display a summary when dealing with long tables.
             </p>
             <p>
-                By adding a scoped slot named <code>subheading</code> in table component you can
-                customize the subheadings.
+                By adding a slot named <code>subheading</code> to a table column you can customize
+                its subheading.
             </p>
         </Example>
 
@@ -184,10 +176,6 @@
                 Use the <code>sticky</code> prop on column to show a scrolling table with a fixed
                 column.
             </p>
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.8.13</span>
-            </div>
             <p>
                 The default height is <code>300px</code> but you can overwrite it using
                 <code>height</code> prop or <code>$table-sticky-header-height</code> Sass variable.
@@ -236,6 +224,23 @@
                 You have to <strong>double-tap and hold</strong> a row to start dragging the row on
                 touch devices.
             </b-message>
+        </Example>
+
+        <Example :component="ExTypedRows" :code="ExTypedRowsCode" title="Typed rows">
+            <p>
+                In TypeScript, the <code>row</code> of a slot or an event has the type
+                <code>any</code>, so a misspelled field isn't an error. Vue can't pass the type of
+                <code>data</code> on to the columns.
+            </p>
+            <p>
+                Give <code>row</code> a type where you use it, and <code>vue-tsc</code> and your
+                editor find such mistakes. The <code>detail</code> slot works the same way. This
+                needs <code>lang="ts"</code> on the <code>&lt;script&gt;</code> of your component.
+            </p>
+            <p>
+                TypeScript doesn't compare this type with <code>data</code>, or check the name in
+                <code>field</code>. Use the same type for your data, as in this example.
+            </p>
         </Example>
 
         <ApiView :data="api" />
@@ -307,6 +312,9 @@ import ExAsyncDataCode from './examples/ExAsyncData.vue?raw'
 import ExDraggableRows from './examples/ExDraggableRows.vue'
 import ExDraggableRowsCode from './examples/ExDraggableRows.vue?raw'
 
+import ExTypedRows from './examples/ExTypedRows.vue'
+import ExTypedRowsCode from './examples/ExTypedRows.vue?raw'
+
 export default defineComponent({
     components: {
         ApiView,
@@ -336,6 +344,7 @@ export default defineComponent({
                 ExFooter,
                 ExAsyncData,
                 ExDraggableRows,
+                ExTypedRows,
             }),
             ExSimpleCode,
             ExSandboxCode,
@@ -354,6 +363,7 @@ export default defineComponent({
             ExFooterCode,
             ExAsyncDataCode,
             ExDraggableRowsCode,
+            ExTypedRowsCode,
         }
     },
 })

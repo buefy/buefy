@@ -7,7 +7,7 @@ export default [
                 description: 'Binding value',
                 type: 'Number, Array',
                 values: '—',
-                default: '—',
+                default: '<code>0</code>',
             },
             {
                 name: '<code>min</code>',
@@ -60,14 +60,14 @@ export default [
                 description: 'Show tooltip when thumb is being dragged',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>false</code>',
+                default: '<code>true</code>',
             },
             {
                 name: '<code>indicator</code>',
                 description: 'Show v-model value inside thumb',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>true</code>',
+                default: '<code>false</code>',
             },
             {
                 name: '<code>tooltip-type</code>',
@@ -189,7 +189,7 @@ export default [
                 description: 'The value that the tick represents',
                 type: 'Number',
                 values: '—',
-                default: '—',
+                default: '<code>0</code>',
             },
         ],
         slots: [

@@ -10,7 +10,7 @@
     </section>
 </template>
 <script setup>
-import { useNotification } from 'buefy'
+import { BButton, useNotification } from 'buefy'
 
 const Notification = useNotification()
 

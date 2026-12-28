@@ -52,7 +52,7 @@ export default [
                 default: '<code>undefined</code>: default to browser locale.',
             },
             {
-                name: '<code>defaultContainerElement</>',
+                name: '<code>defaultContainerElement</code>',
                 description: `Default container attribute for floating Notices (Toasts & Snackbars). Note that this also
                     changes the <code>position</code> of the Notices from <code>fixed</code> to <code>absolute</code>.
                     Meaning that the container <em>should</em> be <code>fixed</code>.`,
@@ -117,7 +117,7 @@ export default [
                 type: 'String',
                 values: `<code>is-top-right</code>, <code>is-top</code>, <code>is-top-left</code>,
                     <code>is-bottom-right</code>, <code>is-bottom</code>, <code>is-bottom-left</code>`,
-                default: '<code>is-bottom-right</code>',
+                default: '<code>is-top-right</code>',
             },
             {
                 name: '<code>defaultTooltipType</code>',
@@ -134,6 +134,20 @@ export default [
                 description: `Default tooltip delay attribute.`,
                 type: 'Number',
                 values: `—`,
+                default: '—',
+            },
+            {
+                name: '<code>defaultTooltipCloseDelay</code>',
+                description: 'Default tooltip <code>close-delay</code> attribute',
+                type: 'Number',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>defaultSidebarDelay</code>',
+                description: 'Default sidebar <code>delay</code> attribute',
+                type: 'Number',
+                values: '—',
                 default: '—',
             },
             {
@@ -208,6 +222,48 @@ export default [
                 default: '<code>HH:mm</code> or <code>HH:mm AM/PM</code>',
             },
             {
+                name: '<code>defaultTimeCreator</code>',
+                description: 'Default timepicker <code>time-creator</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: '<code>new Date()</code>',
+            },
+            {
+                name: '<code>defaultDatetimeFormatter</code>',
+                description: 'Default datetimepicker <code>datetime-formatter</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: 'Date and time in the format of the locale',
+            },
+            {
+                name: '<code>defaultDatetimeParser</code>',
+                description: 'Default datetimepicker <code>datetime-parser</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: 'Tries to parse the date and time using the locale specific format',
+            },
+            {
+                name: '<code>defaultDatetimeCreator</code>',
+                description: 'Default datetimepicker <code>datetime-creator</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: 'Returns the date as it is',
+            },
+            {
+                name: '<code>defaultColorFormatter</code>',
+                description: 'Default colorpicker <code>color-formatter</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: '<code>hexa</code> if alpha is below 255, else <code>hex</code>',
+            },
+            {
+                name: '<code>defaultColorParser</code>',
+                description: 'Default colorpicker <code>color-parser</code> attribute',
+                type: 'Function',
+                values: '—',
+                default: '<code>Color.parse</code>',
+            },
+            {
                 name: '<code>defaultModalCanCancel</code>',
                 description: `Default modal <code>canCancel</code> attribute`,
                 type: 'Boolean, Array',
@@ -239,6 +295,21 @@ export default [
             {
                 name: '<code>defaultTimepickerMobileNative</code>',
                 description: 'Default native timepicker on mobile',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
+                name: '<code>defaultTimepickerMobileModal</code>',
+                description:
+                    'Default <code>mobile-modal</code> attribute of Timepicker and Clockpicker',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
+                name: '<code>defaultDropdownMobileModal</code>',
+                description: 'Default dropdown <code>mobile-modal</code> attribute',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
@@ -283,7 +354,7 @@ export default [
                 description: 'Default years range relative to selected year',
                 type: 'Array',
                 values: '—',
-                default: '<code>[-100, 3]</code>',
+                default: '<code>[-100, 10]</code>',
             },
             {
                 name: '<code>defaultDatepickerNearbyMonthDays</code>',
@@ -302,6 +373,21 @@ export default [
             {
                 name: '<code>defaultDatepickerShowWeekNumber</code>',
                 description: 'It allows to display week number',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
+                name: '<code>defaultDatepickerMobileModal</code>',
+                description:
+                    'Default <code>mobile-modal</code> attribute of Datepicker and Colorpicker',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
+                name: '<code>defaultDatepickerWeekNumberClickable</code>',
+                description: 'Default datepicker <code>week-number-clickable</code> attribute',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -400,7 +486,14 @@ export default [
             {
                 name: '<code>defaultTrapFocus</code>',
                 description:
-                    'Default config to trap focus inside components (Dialog, Dropdown and Modal).',
+                    'Default config to trap focus inside components (Colorpicker, Datepicker, Dialog, Dropdown and Modal).',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
+                name: '<code>defaultAutoFocus</code>',
+                description: 'Default modal <code>auto-focus</code> attribute',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
@@ -465,12 +558,31 @@ export default [
             },
             {
                 name: '<code>defaultBreadcrumbTag</code>',
-                description:
-                    'Default link tags accepted as tag in Breadcrumb component. Can be used when using custom component or other Vue Router plugin like inertia.',
-                type: 'string',
+                description: 'Default <code>tag</code> attribute of <code>BreadcrumbItem</code>',
+                type: 'String',
                 values: '—',
-                default:
-                    '<code>[a, button, input, router-link, nuxt-link, n-link, RouterLink, NuxtLink, NLink]</code>',
+                default: '<code>a</code>',
+            },
+            {
+                name: '<code>defaultBreadcrumbAlign</code>',
+                description: 'Default breadcrumb <code>align</code> attribute',
+                type: 'String',
+                values: '<code>is-left</code>, <code>is-centered</code>, <code>is-right</code>',
+                default: '<code>is-left</code>',
+            },
+            {
+                name: '<code>defaultBreadcrumbSeparator</code>',
+                description: 'Default breadcrumb <code>separator</code> attribute',
+                type: 'String',
+                values: '<code>has-arrow-separator</code>, <code>has-bullet-separator</code>, <code>has-dot-separator</code>, <code>has-succeeds-separator</code>',
+                default: '—',
+            },
+            {
+                name: '<code>defaultBreadcrumbSize</code>',
+                description: 'Default breadcrumb <code>size</code> attribute',
+                type: 'String',
+                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
+                default: '<code>is-medium</code>',
             },
             {
                 name: '<code>defaultImageWebpFallback</code>',

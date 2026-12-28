@@ -12,25 +12,25 @@
 
         <Example :component="ExRange" :code="ExRangeCode" title="Range" vertical>
             <p>
-                You can limit the date range with <code>min-time</code> and
+                You can limit the time range with <code>min-time</code> and
                 <code>max-time</code> props.
             </p>
         </Example>
 
         <Example :component="ExFooter" :code="ExFooterCode" title="Footer" vertical>
-            <p>Any slots are added to the footer of the timepicker.</p>
+            <p>The default slot is added to the footer of the timepicker.</p>
         </Example>
 
         <Example :component="ExInline" :code="ExInlineCode" title="Inline" vertical>
             <p>
                 Timepicker can also be shown inline with the <code>inline</code> prop, input is
-                removed, set a <code>v-model</code> to get the date.
+                removed, set a <code>v-model</code> to get the time.
             </p>
         </Example>
 
         <Example :component="ExGranularity" :code="ExGranularityCode" title="Granularity" vertical>
             <p>
-                Timepicker can be set with a minute or hour ganularity with
+                Timepicker can be set with a minute or hour granularity with
                 <code>incrementMinutes</code> or <code>incrementHours</code>.
             </p>
         </Example>

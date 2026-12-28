@@ -21,15 +21,15 @@
 import { defineComponent } from 'vue'
 import { BField, BSelect } from 'buefy'
 
-export default {
+export default defineComponent({
     components: {
         BField,
         BSelect,
     },
     data() {
         return {
-            selectedOptions: [],
+            selectedOptions: [] as string[],
         }
     },
-}
+})
 </script>

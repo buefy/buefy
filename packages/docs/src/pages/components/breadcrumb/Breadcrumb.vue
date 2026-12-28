@@ -1,5 +1,13 @@
 <template>
     <section>
+        <div class="content">
+            <p>
+                Give <code>b-breadcrumb</code> an <code>aria-label</code>, and add
+                <code>aria-current="page"</code> to the active item, so that screen readers know
+                where the user is.
+            </p>
+        </div>
+
         <Example :component="ExAlignments" :code="ExAlignmentsCode" title="Alignments" />
 
         <Example :component="ExSeparators" :code="ExSeparatorsCode" title="Separators" />

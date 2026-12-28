@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Menu items are links. An item is only reachable with the keyboard if it gets an
+                <code>href</code>, a <code>to</code> (with <code>tag="router-link"</code>), or
+                <code>tag="button"</code>.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <ApiView :data="api" />

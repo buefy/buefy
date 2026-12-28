@@ -3,6 +3,7 @@
         <b-navbar>
             <template #brand>
                 <b-navbar-item tag="router-link" :to="{ path: '/' }">
+                    <!-- the path of the logo in these docs: use your own -->
                     <img
                         src="/src/assets/buefy.png"
                         alt="Lightweight UI components for Vue.js based on Bulma" />
@@ -20,10 +21,10 @@
             <template #end>
                 <b-navbar-item tag="div">
                     <div class="buttons">
-                        <a class="button is-primary">
+                        <a class="button is-primary" href="#">
                             <strong>Sign up</strong>
                         </a>
-                        <a class="button is-light"> Log in </a>
+                        <a class="button is-light" href="#"> Log in </a>
                     </div>
                 </b-navbar-item>
             </template>

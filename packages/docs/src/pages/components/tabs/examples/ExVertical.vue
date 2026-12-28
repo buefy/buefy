@@ -61,7 +61,7 @@
 import { defineComponent } from 'vue'
 import { BField, BSelect, BSwitch, BTabs, BTabItem } from 'buefy'
 
-export default {
+export default defineComponent({
     components: {
         BField,
         BSelect,
@@ -77,5 +77,5 @@ export default {
             type: null as string | null,
         }
     },
-}
+})
 </script>

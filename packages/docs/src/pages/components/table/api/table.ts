@@ -7,14 +7,14 @@ export default [
                 description: 'Table data',
                 type: 'Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>columns</code>',
                 description: 'Table columns',
                 type: 'Array<Object> (same as TableColumns props)',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>default-sort</code>',
@@ -116,7 +116,7 @@ export default [
                     'Set which rows are checked, use <code>v-model:checked-rows</code> to make it two-way binding',
                 type: 'Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>header-checkable</code>',
@@ -160,7 +160,7 @@ export default [
             {
                 name: '<code>total</code>',
                 description: `Total number of table data if <code>backend-pagination</code> is enabled`,
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>0</code>',
             },
@@ -223,7 +223,7 @@ export default [
             {
                 name: '<code>per-page</code>',
                 description: 'How many rows per page (if <code>paginated</code>)',
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>20</code>',
             },
@@ -244,7 +244,7 @@ export default [
             {
                 name: '<code>debounce-page-input</code>',
                 description: `Sets the page input debounce time (in milliseconds)`,
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '—',
             },
@@ -258,9 +258,24 @@ export default [
             {
                 name: '<code>sort-multiple-data</code>',
                 description: 'Used in combination with <code>backend-sorting</code>',
-                type: 'Object',
+                type: 'Array',
                 values: '<code>[{field, order}]</code>',
                 default: '<code>[]</code>',
+            },
+            {
+                name: '<code>caption</code>',
+                description: 'Text of the table caption',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>show-caption</code>',
+                description:
+                    'Shows the caption. Without it the caption is hidden with <code>v-show</code>, also from screen readers',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
             },
             {
                 name: '<code>sort-multiple-key</code>',
@@ -510,12 +525,14 @@ export default [
             },
             {
                 name: '<code>header</code>',
-                description: 'Table custom header',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the <code>header</code> slot of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {
                 name: '<code>subheading</code>',
-                description: 'Table subheading',
+                description:
+                    'Only shows the subheading row. Put the content in the <code>subheading</code> slot of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {
@@ -526,6 +543,16 @@ export default [
             {
                 name: '<code>empty</code>',
                 description: 'Replaces table body when <code>data</code> array prop is empty',
+                props: '—',
+            },
+            {
+                name: '<code>check-all</code>',
+                description: 'Replaces the checkbox that checks all rows',
+                props: '<code>isAllChecked: Boolean</code>, <code>isAllUncheckable: Boolean</code>, <code>checkAll: Function</code>',
+            },
+            {
+                name: '<code>loading</code>',
+                description: 'Replaces the loading indicator',
                 props: '—',
             },
             {

@@ -16,7 +16,7 @@
                     <option value="ja-JP">ja-JP</option>
                     <option value="pt-BR">pt-BR</option>
                     <option value="ru-RU">ru-RU</option>
-                    <option value="zn-CN">zn-CN</option>
+                    <option value="zh-CN">zh-CN</option>
                 </b-select>
             </b-field>
             <b-field label="Hour format">
@@ -47,19 +47,17 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BClockpicker, BField, BRadio, BSelect } from 'buefy'
+import { BClockpicker, BField, BSelect } from 'buefy'
 
 export default defineComponent({
     components: {
         BClockpicker,
         BField,
-        BRadio,
         BSelect,
     },
     data() {
         return {
             time: new Date(),
-            isAmPm: false,
             selectedColor: 'primary',
             colors: [
                 'primary',

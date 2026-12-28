@@ -5,6 +5,16 @@ import viteConfig from '../templates/stackblitz/vite.config.ts?raw'
 import mainJs from '../templates/stackblitz/main.ts?raw'
 import buefySass from '../templates/stackblitz/buefy.scss?raw'
 import themesSass from '../assets/scss/_themes.scss?raw'
+import buefyPackage from '../../../../package.json'
+import { chooseRange } from './buefyRange'
+
+/** Set by the build, which asks npm what exists. See vite.config.mjs. */
+declare const __BUEFY_RANGE__: string | undefined
+
+/** The Buefy that the example projects install. */
+export const BUEFY_RANGE =
+    typeof __BUEFY_RANGE__ === 'string' ? __BUEFY_RANGE__ : chooseRange(buefyPackage.version, null)
+const pinnedPackageJson = packageJson.replace(/("buefy": )"[^"]*"/, `$1"${BUEFY_RANGE}"`)
 
 export function createCustomNuxtProject(exampleTitle: string): Project {
     const appVue = `<script setup lang="ts">
@@ -43,7 +53,7 @@ const count = ref(0)
                     },
                     dependencies: {
                         nuxt: '^3.13.0',
-                        buefy: '^3.0.7',
+                        buefy: BUEFY_RANGE,
                         '@mdi/font': '^7.4.47',
                         '@fortawesome/fontawesome-free': '^6.7.2',
                     },
@@ -83,7 +93,7 @@ export function createCustomVueProject(exampleCode: string, exampleTitle: string
         template: 'node',
         files: {
             'index.html': indexHtml,
-            'package.json': packageJson,
+            'package.json': pinnedPackageJson,
             'vite.config.js': viteConfig,
             'src/main.js': mainJs,
             'src/App.vue': exampleCode,

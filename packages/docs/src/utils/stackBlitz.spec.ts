@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createCustomVueProject } from './stackBlitz'
+import { BUEFY_RANGE, createCustomNuxtProject, createCustomVueProject } from './stackBlitz'
 
 describe('createCustomVueProject', () => {
     it('adds the styles of the named themes only to examples that use them', () => {
@@ -11,5 +11,13 @@ describe('createCustomVueProject', () => {
         const plain = createCustomVueProject('<template><b-button /></template>', 'Button').files
         expect(plain).not.toHaveProperty(['src/styles/_themes.scss'])
         expect(plain['src/styles/buefy.scss']).not.toContain('themes')
+    })
+
+    it('installs the Buefy that the docs describe', () => {
+        const { files } = createCustomVueProject('<template><b-button /></template>', 'Button')
+        expect(JSON.parse(files['package.json']).dependencies.buefy).toBe(BUEFY_RANGE)
+        const nuxt = createCustomNuxtProject('Nuxt').files
+        expect(JSON.parse(nuxt['package.json']).dependencies.buefy).toBe(BUEFY_RANGE)
+        expect(BUEFY_RANGE).toMatch(/^~?\d+\.\d+\.\d+/)
     })
 })

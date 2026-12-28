@@ -1,5 +1,13 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                A <code>fixed</code> sidebar closes with <kbd>Escape</kbd> and a click outside, as
+                <code>can-cancel</code> says. It only has a close button with
+                <code>fullwidth</code>, and no ARIA role.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" />
 
         <Example :component="ExStatic" :code="ExStaticCode" title="Static" />

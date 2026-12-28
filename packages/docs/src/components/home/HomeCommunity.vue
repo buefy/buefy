@@ -20,8 +20,11 @@
                         <a :href="item.url" target="_blank" rel="noopener noreferrer">
                             <img
                                 class="image-has-shadow"
-                                :src="getExpoImg(item.img)"
-                                :alt="item.title" />
+                                :src="expoImage(item)"
+                                :alt="item.title"
+                                width="1000"
+                                height="500"
+                                loading="lazy" />
                         </a>
                         <a
                             class="community-item-title"
@@ -39,8 +42,8 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import expoData from '@/data/expo'
-import supporters from '@/data/supporters'
+import expoData, { expoImage } from '@/data/expo'
+import { useSupporters } from '@/composables/useSupporters'
 import SupporterList from '@/components/SupporterList.vue'
 
 export default defineComponent({
@@ -49,8 +52,13 @@ export default defineComponent({
     data() {
         return {
             expo: expoData.filter((item) => item.featured),
-            sponsors: supporters?.sponsors ?? [],
+            supporters: useSupporters(),
         }
+    },
+    computed: {
+        sponsors() {
+            return this.supporters?.sponsors ?? []
+        },
     },
     methods: {
         tweet() {
@@ -64,9 +72,7 @@ export default defineComponent({
             const opts = `status=1,width=${width},height=${height},top=${top},left=${left}`
             window.open(url, '', opts)
         },
-        getExpoImg(img: string) {
-            return new URL(`/src/assets/expo/${img}`, import.meta.url).href
-        },
+        expoImage,
     },
 })
 </script>

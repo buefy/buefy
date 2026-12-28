@@ -17,7 +17,9 @@
             src="https://picsum.photos/600/400"
             alt="A random image"
             ratio="6by4"
-            :rounded="rounded"></b-image>
+            :rounded="rounded">
+            <template #caption>A random image from picsum.photos</template>
+        </b-image>
     </section>
 </template>
 
