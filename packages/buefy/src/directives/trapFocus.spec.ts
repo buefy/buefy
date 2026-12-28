@@ -155,6 +155,34 @@ describe('v-trap-focus edge cases', () => {
         wrapper.unmount()
     })
 
+    it('goes back to the end from a button that Tab skips before the first one', () => {
+        const wrapper = mount(Trapped, { attachTo: document.body })
+        const [skipped, only] = ['.first', '.last'].map(
+            (el) => wrapper.find<HTMLElement>(el).element,
+        )
+        skipped.tabIndex = -1
+        only.focus()
+        skipped.focus()
+        pressTab(skipped, true)
+        expect(document.activeElement).toBe(only)
+        wrapper.unmount()
+    })
+
+    it('leaves out buttons that Tab skips, unless there are no others', () => {
+        const wrapper = mount(Trapped, { attachTo: document.body })
+        const [first, last] = ['.first', '.last'].map((el) => wrapper.find<HTMLElement>(el).element)
+        last.tabIndex = -1
+        pressTab(first)
+        expect(document.activeElement).toBe(first)
+        pressTab(first, true)
+        expect(document.activeElement).toBe(first)
+
+        first.tabIndex = -1
+        pressTab(first, true)
+        expect(document.activeElement).toBe(last)
+        wrapper.unmount()
+    })
+
     it('lets Tab through when there are no tabbable elements', () => {
         // only a programmatically focusable child: nothing to trap, so the key
         // event must not be cancelled (and must not throw)
