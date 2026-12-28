@@ -1812,7 +1812,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| data | Array\<Object\> | — | `[]` | Table data. When a row is added to a reactive array, removed or replaced, the table filters and sorts its rows again. A row that is being edited can then move; `custom-row-key` keeps its inputs with it. A change to only a field does not sort: pass a new array for that. With an array in a `shallowRef`, only a new array updates the table |
+| data | Array\<Object\> | — | `[]` | Table data. When a row is added to a reactive array, removed or replaced, the table filters the rows again (without `backend-filtering`) and sorts them again (without `backend-sorting`). A change to only a field does not do this. With a `shallowRef`, pass a new array to update the table. See `custom-row-key` for rows with inputs |
 | columns | Array\<Object\> (same as TableColumns props) | — | `[]` | Table columns |
 | default-sort | String, Array | — | order: `default-sort-direction` prop | Sets the default sort column and order — e.g. `['first_name', 'desc']`. Also applies with `sort-multiple`, unless `sort-multiple-data` is set |
 | default-sort-direction | String | `asc`, `desc` | `asc` | Sets the default sort column direction on the first click |
@@ -1865,7 +1865,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | is-row-selectable | Function (row: Object) | — | true | Custom method to verify if a row is selectable, works when is `selected`. |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | mobile-sort-placeholder | String | — | — | Text when nothing is selected |
-| custom-row-key | String | - | - | Use a unique key of your `data` Object for each row. Useful if your `data` prop has dynamic indices. (id recommended) |
+| custom-row-key | String | - | - | Use a unique key of your `data` Object for each row. Useful if your `data` prop has dynamic indices. (id recommended) A sorted or filtered table with inputs needs it: without it, typing can go into another record when the rows change. An input can still lose the focus when its row moves |
 | draggable | Boolean | — | `false` | Allows rows to be draggable |
 | draggable-column | Boolean | — | `false` | Allows columns to be draggable |
 | backend-filtering | Boolean | — | `false` | Columns won't be filtered with Javascript, use with `searchable` prop to the columns to filter in your backend |

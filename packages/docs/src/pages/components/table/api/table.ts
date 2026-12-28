@@ -5,7 +5,7 @@ export default [
             {
                 name: '<code>data</code>',
                 description:
-                    'Table data. When a row is added to a reactive array, removed or replaced, the table filters and sorts its rows again. A row that is being edited can then move; <code>custom-row-key</code> keeps its inputs with it. A change to only a field does not sort: pass a new array for that. With an array in a <code>shallowRef</code>, only a new array updates the table',
+                    'Table data. When a row is added to a reactive array, removed or replaced, the table filters the rows again (without <code>backend-filtering</code>) and sorts them again (without <code>backend-sorting</code>). A change to only a field does not do this. With a <code>shallowRef</code>, pass a new array to update the table. See <code>custom-row-key</code> for rows with inputs',
                 type: 'Array<Object>',
                 values: '—',
                 default: '<code>[]</code>',
@@ -394,7 +394,7 @@ export default [
             {
                 name: '<code>custom-row-key</code>',
                 description:
-                    'Use a unique key of your <code>data</code> Object for each row. Useful if your <code>data</code> prop has dynamic indices. (id recommended)',
+                    'Use a unique key of your <code>data</code> Object for each row. Useful if your <code>data</code> prop has dynamic indices. (id recommended) A sorted or filtered table with inputs needs it: without it, typing can go into another record when the rows change. An input can still lose the focus when its row moves',
                 type: 'String',
                 values: '-',
                 default: '-',
