@@ -56,7 +56,11 @@
                 when people need to see where an item belongs, or when there are too many items for
                 a flat list. For a short list without levels, use a
                 <router-link to="/documentation/select">select</router-link>. If people work with
-                the tree all the time, show it on the page.
+                the tree all the time, show it on the page. For the other ways to choose from a
+                list, see
+                <router-link to="/documentation/select#which-one-do-i-use"
+                    >Which one do I use?</router-link
+                >
             </p>
             <p>
                 The dropdown opens with the focus in the search and the branch of the chosen city

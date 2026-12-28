@@ -68,7 +68,10 @@
                 For items with several levels, see the
                 <router-link to="/documentation/tree#tree-in-a-dropdown">
                     tree in a dropdown</router-link
-                >.
+                >. To compare the dropdown with a select, an autocomplete and a taginput, see
+                <router-link to="/documentation/select#which-one-do-i-use"
+                    >Which one do I use?</router-link
+                >
             </p>
         </Example>
 

@@ -6,6 +6,12 @@
                 <kbd>Backspace</kbd> in an empty input removes the last one. The close buttons of
                 the tags are not reached with <kbd>Tab</kbd>.
             </p>
+            <p>
+                To choose from a list, compare it with the select and the others in
+                <router-link to="/documentation/select#which-one-do-i-use"
+                    >Which one do I use?</router-link
+                >
+            </p>
         </div>
 
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />

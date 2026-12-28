@@ -1,5 +1,14 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Not sure if you need an autocomplete, a select or a taginput? See
+                <router-link to="/documentation/select#which-one-do-i-use"
+                    >Which one do I use?</router-link
+                >
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode">
             <p>
                 With the keyboard, the arrow keys open the list and move through it,
