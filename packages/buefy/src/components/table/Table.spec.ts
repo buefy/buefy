@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { defineAsyncComponent, reactive, toRaw } from 'vue'
+import { defineAsyncComponent, reactive, shallowRef, toRaw } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { config, flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
+import BPagination from '@components/pagination/Pagination.vue'
+import type { BTableProps } from '@components/props'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
 import BTablePagination from '@components/table/TablePagination.vue'
@@ -1649,5 +1651,149 @@ describe('BTable touch listeners', () => {
             await table.vm.$nextTick()
             expect(names(table)).toEqual(['ab', 'aa'])
         })
+    })
+})
+
+describe('BTable with data that changes in place', () => {
+    const columns = [
+        { field: 'name', label: 'Name', sortable: true, searchable: true },
+    ] as ITableColumn[]
+    const row = (name: string) => ({ name })
+    const mountTable = async (props: Partial<BTableProps>) => {
+        const data = reactive(['b', 'd', 'c'].map(row))
+        const table = mount(BTable, { props: { data, columns, ...props } })
+        await table.vm.$nextTick()
+        return { data, table }
+    }
+    const names = (table: VueWrapper) => table.findAll('tbody tr').map((tr) => tr.text())
+    type Mounted = Awaited<ReturnType<typeof mountTable>>
+
+    it.each<[string, Partial<BTableProps>, (mounted: Mounted) => unknown]>([
+        ['sorted by default', { defaultSort: 'name' }, () => {}],
+        ['sorted by a click', {}, ({ table }) => table.find('th').trigger('click')],
+        ['sorted by several columns', { sortMultiple: true, defaultSort: 'name' }, () => {}],
+    ])('shows and sorts the rows of a table %s', async (_title, props, prepare) => {
+        const mounted = await mountTable(props)
+        const { data, table } = mounted
+        await prepare(mounted)
+        expect(names(table)).toEqual(['b', 'c', 'd'])
+
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
+
+        data.splice(0, 1)
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'c', 'd'])
+
+        data[0] = row('e')
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'c', 'e'])
+    })
+
+    it('shows the first rows of a sorted table that was empty', async () => {
+        const data = reactive<{ name: string }[]>([])
+        const table = mount(BTable, { props: { data, columns, defaultSort: 'name' } })
+        data.push(row('b'), row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b'])
+    })
+
+    it('shows them after the array was replaced once', async () => {
+        const { table } = await mountTable({})
+        const data = reactive([row('b')])
+        await table.setProps({ data })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'a'])
+    })
+
+    it('filters them', async () => {
+        const { data, table } = await mountTable({})
+        await table.setData({ filters: { name: 'b' } })
+        data.push(row('a'), row('bb'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'bb'])
+    })
+
+    it('counts them for the pages', async () => {
+        const { data, table } = await mountTable({ paginated: true, perPage: 2 })
+        data.push(row('a'), row('e'))
+        await table.vm.$nextTick()
+        expect(table.findComponent(BPagination).props('total')).toBe(5)
+
+        // the last page is gone, as with a new array
+        await table.setProps({ currentPage: 3 })
+        expect(names(table)).toEqual(['e'])
+        data.splice(4)
+        await flushPromises()
+        expect(names(table)).toEqual(['c', 'a'])
+    })
+
+    it.each([null, undefined])('shows rows again after %s', async (nothing) => {
+        const { data, table } = await mountTable({ defaultSort: 'name' })
+
+        await table.setProps({ data: nothing as never })
+        expect(table.find('tbody tr.is-empty').exists()).toBe(true)
+
+        await table.setProps({ data })
+        expect(names(table)).toEqual(['b', 'c', 'd'])
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
+    })
+
+    it.each([
+        ['', {}],
+        [' with backend pagination', { paginated: true, backendPagination: true }],
+    ])('shows the first rows after null%s', async (_title, props) => {
+        const table = mount(BTable, { props: { data: null as never, columns, ...props } })
+        const data = reactive([row('b')])
+        await table.setProps({ data })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'a'])
+    })
+
+    it('shows no changes in an array that is not reactive', async () => {
+        const data = shallowRef(['b', 'c'].map(row))
+        const table = mount(BTable, { props: { data: data.value, columns, defaultSort: 'name' } })
+        data.value.push(row('a'))
+        await flushPromises()
+        expect(names(table)).toEqual(['b', 'c'])
+    })
+
+    it('leaves the total and the order to the server', async () => {
+        const { data, table } = await mountTable({
+            paginated: true,
+            backendPagination: true,
+            backendSorting: true,
+            total: 50,
+            defaultSort: 'name',
+        })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'd', 'c', 'a'])
+        expect(table.findComponent(BPagination).props('total')).toBe(50)
+    })
+
+    it('keeps a row in its place while a field changes', async () => {
+        const { data, table } = await mountTable({ defaultSort: 'name' })
+        data[0].name = 'z'
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['z', 'c', 'd'])
+    })
+
+    it('emits no sort event, whose listener may change the array', async () => {
+        const { data, table } = await mountTable({})
+        const onSort = vi.fn(() => void data.reverse())
+        await table.setProps({ onSort } as object)
+        await table.find('th').trigger('click')
+        await flushPromises()
+        expect(onSort).toHaveBeenCalledTimes(1)
+        data.push(row('a'))
+        await flushPromises()
+        expect(onSort).toHaveBeenCalledTimes(1)
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
     })
 })

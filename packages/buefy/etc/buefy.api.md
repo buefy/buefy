@@ -8849,6 +8849,9 @@ height: string;
 touchDraggedCellClasses(): {
 'has-mobile-cards': boolean;
 };
+dataChange(): {
+data: any[];
+};
 visibleData(): any[];
 visibleColumns(): {
 thAttrs: (column: ITableColumn) => Record<string, any> | null;
