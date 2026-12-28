@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { lessons, lessonsOf, tracks } from '@/data/learn'
 import type { Lesson } from '@/data/learn'
 import { DocsPager } from '@/learn/docs'
+import { focusTitle } from '@/router/guards'
 import LessonPage from './LessonPage.vue'
 
 // The editor and the result have tests of their own
@@ -119,4 +120,29 @@ it('offers the certificate for all of Learn with the last lesson of it', async (
     const end = main.at(-1)!
     expect(await doLesson(end, main.slice(0, -1))).toContain('Certificate for all of Learn')
     expect(await doLesson(end, lessonsOf(end.track))).not.toContain('all of Learn')
+})
+
+it.each([
+    ['a link', 'puts the focus on its title', true],
+    ['the address', 'leaves the focus alone', false],
+])('opened by %s, it %s once it has loaded', async (_name, _text, isLink) => {
+    const [lesson] = items
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+            { path: '/', component: {} },
+            { name: lesson.page, path: '/lesson', component: {} },
+        ],
+    })
+    router.afterEach(focusTitle)
+    if (isLink) await router.push('/')
+    await router.push('/lesson')
+    const wrapper = mount(LessonPage, {
+        attachTo: document.body,
+        global: { plugins: [router], stubs: { LessonBar: true, DocsPager: true } },
+    })
+    await vi.waitFor(() => wrapper.get('.learn-checks input'), 50_000)
+    await flushPromises()
+    const title = isLink ? wrapper.get('h1').element : document.body
+    expect(document.activeElement).toBe(title)
 })

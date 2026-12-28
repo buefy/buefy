@@ -7,7 +7,10 @@ import type { Route } from '@/data/routes'
 import { CODE_HASH } from '@/learn/codeHash'
 
 declare module 'vue-router' {
-    interface RouteMeta extends Route {}
+    interface RouteMeta extends Route {
+        /** The page puts the focus on its title itself. */
+        focusesTitle?: boolean
+    }
 }
 
 declare module 'vue' {
@@ -283,7 +286,10 @@ export function createDocsRouter(vueApp: App) {
                     // From the list of pages, because `learn.json` would load on every page
                     ...Object.keys(routes)
                         .filter((key) => /^learn\/.+\//.test(key))
-                        .map((key) => route(key, () => import('@/pages/learn/LessonPage.vue'))),
+                        .map((key) => {
+                            const lesson = route(key, () => import('@/pages/learn/LessonPage.vue'))
+                            return { ...lesson, meta: { ...lesson.meta, focusesTitle: true } }
+                        }),
                     route('playground', () => import('@/pages/Playground.vue')),
                 ],
             },

@@ -1,8 +1,9 @@
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createApp } from 'vue'
+import type { RouteMeta } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { focusTitle, onErrorGlobal } from './guards'
+import { focusTitle, isFirstPage, onErrorGlobal } from './guards'
 
 describe('a page whose file is gone after a deployment', () => {
     const setup = () => {
@@ -43,7 +44,7 @@ describe('a page whose file is gone after a deployment', () => {
 
 describe('the focus after a link', () => {
     const page = (title: string) => ({
-        template: `<main id="main-content" tabindex="-1"><h1>${title}</h1><input></main>`,
+        template: `<main id="main-content" tabindex="-1"><h1>${title}</h1><h2 id="api">API of ${title}</h2></main>`,
     })
 
     async function openSite() {
@@ -52,7 +53,30 @@ describe('the focus after a link', () => {
             history: createMemoryHistory(),
             routes: [
                 { path: '/', component: page('Home') },
-                { path: '/table', component: page('Table') },
+                {
+                    path: '/',
+                    // Like the pages of the docs, whose links at the end stay when the page changes
+                    component: {
+                        template: `<main id="main-content" tabindex="-1">
+                            <router-view /><input><a class="next">Next</a></main>`,
+                    },
+                    children: [
+                        { path: 'table', component: { template: '<h1>Table</h1>' } },
+                        { path: 'tabs', component: { template: '<h1>Tabs</h1>' } },
+                        {
+                            path: 'search',
+                            component: {
+                                template: '<h1>Search</h1><input class="own">',
+                                mounted: () => document.querySelector<HTMLElement>('.own')!.focus(),
+                            },
+                        },
+                    ],
+                },
+                {
+                    path: '/lesson',
+                    component: page('Lesson'),
+                    meta: { focusesTitle: true } as RouteMeta,
+                },
             ],
         })
         router.afterEach(focusTitle)
@@ -61,23 +85,57 @@ describe('the focus after a link', () => {
         document.querySelector('a')!.focus()
         return router
     }
-    const focused = () => document.activeElement?.textContent
+    const focused = () => {
+        const { tagName, textContent } = document.activeElement!
+        return `${tagName} ${textContent}`
+    }
+    const settle = () => new Promise((resolve) => setTimeout(resolve))
 
     it('goes to the title of the new page', async () => {
         const router = await openSite()
-        expect(focused()).toBe('Table')
-        expect(document.activeElement?.tagName).toBe('A')
-
+        expect(isFirstPage()).toBe(true)
+        expect(focused()).toBe('A Table')
         await router.push('/table')
-        await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H1'))
-        expect(focused()).toBe('Table')
+        await settle()
+        expect(focused()).toBe('H1 Table')
+        expect(isFirstPage()).toBe(false)
     })
 
-    it('stays with a link to a heading, or to the same page', async () => {
+    it('leaves a link in the page that stays when the page changes', async () => {
         const router = await openSite()
-        await router.push('/table#api')
-        await router.push('/table?a=1')
-        await new Promise((resolve) => setTimeout(resolve))
-        expect(document.activeElement?.tagName).toBe('A')
+        await router.push('/table')
+        await settle()
+        document.querySelector<HTMLElement>('.next')!.focus()
+        await router.push('/tabs')
+        await settle()
+        expect(focused()).toBe('H1 Tabs')
+    })
+
+    it('goes to the heading that the link leads to, or else to the title', async () => {
+        const router = await openSite()
+        await router.push('/table')
+        await router.push('/#api')
+        await settle()
+        expect(focused()).toBe('H2 API of Home')
+        await router.push('/table#gone')
+        await settle()
+        expect(focused()).toBe('H1 Table')
+    })
+
+    it('stays where a page puts it itself', async () => {
+        const router = await openSite()
+        await router.push('/search')
+        await settle()
+        expect(document.activeElement?.className).toBe('own')
+    })
+
+    it('stays when the page stays, or puts it on its title later', async () => {
+        const router = await openSite()
+        await router.push('/?a=1')
+        await settle()
+        expect(focused()).toBe('A Table')
+        await router.push('/lesson')
+        await settle()
+        expect(focused()).toBe('A Table')
     })
 })
