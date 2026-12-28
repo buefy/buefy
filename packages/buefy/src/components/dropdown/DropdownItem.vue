@@ -129,6 +129,7 @@ export default defineComponent({
          */
         onKeydown(event: KeyboardEvent) {
             if (!this.isClickable) return
+            if ((this.parent as DropdownInstance).isTypedSpace(event)) return
             // Space would scroll the page
             event.preventDefault()
             // a held key must not select again

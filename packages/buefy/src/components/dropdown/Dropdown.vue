@@ -70,8 +70,16 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { forgetContextOrigin, returnFocus, setContextOrigin } from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
-import { getItemForKey, getMenuItems, getSelectedItem } from '../../utils/menuKeys'
-import type { MenuEdge } from '../../utils/menuKeys'
+import {
+    addTypedCharacter,
+    findTypedItem,
+    getItemForKey,
+    getMenuItems,
+    getSelectedItem,
+    isTypedCharacter,
+    isTypingName,
+} from '../../utils/menuKeys'
+import type { MenuEdge, TypedText } from '../../utils/menuKeys'
 import {
     followTrigger,
     getBodyPosition,
@@ -229,6 +237,7 @@ export default defineComponent({
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
             _press: undefined as KeyPress | undefined,
+            _typed: undefined as TypedText | undefined, // To find an item by its first letters
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -369,6 +378,7 @@ export default defineComponent({
 
         isOpen(value) {
             this.stopAutoPosition()
+            this.$data._typed = undefined
             if (value) {
                 const trigger = this.$refs.trigger as HTMLElement | undefined
                 // the calendar of a Datepicker, for example, needs a name itself
@@ -651,6 +661,10 @@ export default defineComponent({
             item?.focus()
             return !!item
         },
+        /** Whether Space belongs to a name that is being typed, so that it must not choose an item. */
+        isTypedSpace({ key }: KeyboardEvent) {
+            return key === ' ' && this.hasMenuKeys && isTypingName(this.$data._typed)
+        },
         /**
          * Moves the focus between the items. A key that is pressed in something inside of an item,
          * such as a text field, belongs to that.
@@ -664,9 +678,19 @@ export default defineComponent({
             if (items.indexOf(current) < 0) return
             // Enter is still down since it opened the menu, and must not follow a link too
             if (event.repeat && event.key === 'Enter' && this.$data._press) event.preventDefault()
-            const next = getItemForKey(items, current, event.key)
+            const isSpace = this.isTypedSpace(event)
+            if (isSpace) event.preventDefault()
+            // a key that is held down doesn't add more spaces
+            if (isSpace && event.repeat) return
+            let next = getItemForKey(items, current, event.key)
+            // the word ends when the user goes somewhere else
+            if (next) this.$data._typed = undefined
+            if (isSpace || isTypedCharacter(event.key)) {
+                this.$data._typed = addTypedCharacter(this.$data._typed, event.key)
+                next = findTypedItem(items, current, this.$data._typed.text)
+            }
             if (!next) return
-            // it would scroll the page
+            // it would scroll the page, or start a search in it
             event.preventDefault()
             next.focus()
         },

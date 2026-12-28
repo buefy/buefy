@@ -75,6 +75,45 @@ describe('in the menu', () => {
         expect(window.scrollY).toBe(0)
     })
 
+    it('letters find an item', async () => {
+        mountMenu(
+            'append-to-body',
+            ['Edit', 'Duplicate', 'Delete', 'Download']
+                .map((text) => `<b-dropdown-item>${text}</b-dropdown-item>`)
+                .join(''),
+        )
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(focused).toBe('Edit')
+        await userEvent.keyboard('do')
+        expect(focused()).toBe('Download')
+        await new Promise((resolve) => setTimeout(resolve, 600))
+        await userEvent.keyboard('dd')
+        expect(focused()).toBe('Delete')
+    })
+
+    it('Space is a part of a name, and does not scroll or choose', async () => {
+        const state = mount(
+            `<b-dropdown v-model="value"><template #trigger><button class="open">Open</button></template>
+                <b-dropdown-item value="copy">Copy</b-dropdown-item>
+                <b-dropdown-item value="row">Delete row</b-dropdown-item>
+                <b-dropdown-item value="all">Delete all</b-dropdown-item></b-dropdown>`,
+            { value: null as string | null },
+        )
+        makePageScroll()
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(focused).toBe('Copy')
+        await userEvent.keyboard('delete a')
+        expect(focused()).toBe('Delete all')
+        await settle()
+        expect(state.value).toBeNull()
+        expect(window.scrollY).toBe(0)
+        await new Promise((resolve) => setTimeout(resolve, 500))
+        await press('Space')
+        await expect.poll(() => state.value).toBe('all')
+    })
+
     it('a menu that scrolls shows the item with the focus', async () => {
         mountMenu('scrollable max-height="100"', items(20))
         await openWithMouse()

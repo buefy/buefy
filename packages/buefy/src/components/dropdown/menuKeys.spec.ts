@@ -104,6 +104,9 @@ describe('The menu keys of BDropdown', () => {
 
         it.each([
             ['Ctrl', 'ArrowDown', { ctrlKey: true }],
+            ['a letter with Ctrl', 'c', { ctrlKey: true }],
+            ['a letter with Cmd', 'c', { metaKey: true }],
+            ['a letter of an input method', 'c', { isComposing: true }],
             ['Alt', 'ArrowDown', { altKey: true }],
             ['Cmd', 'ArrowDown', { metaKey: true }],
             ['an input method', 'ArrowDown', { isComposing: true }],
@@ -122,7 +125,7 @@ describe('The menu keys of BDropdown', () => {
             await open()
             const input = wrapper.find('input').element
             input.focus()
-            for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+            for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'c']) {
                 expect(press(key)).toBe(true)
                 expect(document.activeElement).toBe(input)
             }
@@ -162,6 +165,89 @@ describe('The menu keys of BDropdown', () => {
             expect(focused()).toBe('In B')
         })
 
+        it('find an item by its first letters', async () => {
+            mountMenu()
+            await open()
+            focus('Date')
+            for (const [key, item] of [
+                ['c', 'Cherry'],
+                ['i', 'Citron'],
+            ]) {
+                expect(press(key)).toBe(false)
+                expect(focused()).toBe(item)
+            }
+            vi.advanceTimersByTime(501)
+            for (const item of ['Cherry', 'Citron', 'Cherry']) {
+                press('C', { shiftKey: true })
+                expect(focused()).toBe(item)
+            }
+            vi.advanceTimersByTime(501)
+            expect(press('x')).toBe(true)
+            expect(focused()).toBe('Cherry')
+        })
+
+        describe('with names of several words', () => {
+            const cities = `
+                <b-dropdown-item value="oslo">Oslo</b-dropdown-item>
+                <b-dropdown-item value="york">New
+                    York</b-dropdown-item>
+                <b-dropdown-item value="jersey"><b>New</b>  <i>Jersey</i></b-dropdown-item>`
+            const name = () => focused()!.replace(/\s+/g, ' ')
+            const mountCities = async () => {
+                mountMenu('', { items: cities })
+                await open()
+                wrapper.find<HTMLElement>('.dropdown-item').element.focus()
+            }
+
+            it('count Space as a part of the name', async () => {
+                await mountCities()
+                for (const key of 'new') press(key)
+                expect(name()).toBe('New York')
+                expect(press(' ')).toBe(false)
+                expect(press(' ', { repeat: true })).toBe(false)
+                expect(name()).toBe('New York')
+                press('j')
+                expect(name()).toBe('New Jersey')
+                await settle()
+                expect(wrapper.vm.$data).toEqual({ value: null })
+                expect(dropdown().isOpen).toBe(true)
+            })
+
+            it('do not scroll the page with a Space that finds nothing', async () => {
+                await mountCities()
+                expect(press('x')).toBe(true)
+                expect(press(' ')).toBe(false)
+                expect(name()).toBe('Oslo')
+                expect(wrapper.vm.$data).toEqual({ value: null })
+            })
+
+            it.each([
+                ['nothing typed before', 'york', () => undefined],
+                ['a pause', 'jersey', () => (press('n'), vi.advanceTimersByTime(501))],
+                ['another key', 'york', () => (press('n'), press('Home'), press('ArrowDown'))],
+            ])('choose an item with Space after %s', async (_, value, prepare) => {
+                await mountCities()
+                press('ArrowDown')
+                prepare()
+                expect(press(' ')).toBe(false)
+                await settle()
+                expect(wrapper.vm.$data).toEqual({ value })
+            })
+        })
+
+        it('forget the letters when the menu closes', async () => {
+            mountMenu()
+            await open()
+            focus('Apple')
+            press('c')
+            dropdown().toggle()
+            await settle()
+            await open()
+            focus('Apple')
+            press('d')
+            expect(focused()).toBe('Date')
+        })
+
         it('keep the focus on an item with multiple', async () => {
             mountMenu('multiple', { value: [] })
             await open()
@@ -197,7 +283,7 @@ describe('The menu keys of BDropdown', () => {
             mountMenu(attributes, { options })
             if (!attributes.includes('inline')) await open()
             focus('Apple')
-            for (const key of ['ArrowDown', 'End']) expect(press(key)).toBe(true)
+            for (const key of ['ArrowDown', 'End', 'c']) expect(press(key)).toBe(true)
             expect(focused()).toBe('Apple')
         })
     })

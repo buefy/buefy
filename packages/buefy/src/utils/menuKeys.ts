@@ -69,8 +69,12 @@ export function getItemForKey(
 export const getSelectedItem = (items: HTMLElement[]) =>
     items.find((item) => item.closest(ITEM)?.matches('.is-active'))
 
-/** Whether a key types a letter or a digit, in any script. Space chooses an item instead. */
+/** Whether a key types a letter or a digit, in any script. See {@link isTypingName} for Space. */
 export const isTypedCharacter = (key: string) => /^[\p{L}\p{M}\p{N}]$/u.test(key)
+
+/** Whether a name is being typed. Space is then a part of it, instead of choosing the item. */
+export const isTypingName = (typed: TypedText | undefined, time = Date.now()) =>
+    !!typed && time - typed.time <= TYPING_PAUSE
 
 /** Adds a character to what was typed shortly before. */
 export function addTypedCharacter(
@@ -78,9 +82,13 @@ export function addTypedCharacter(
     character: string,
     time = Date.now(),
 ): TypedText {
-    const isSameWord = !!previous && time - previous.time <= TYPING_PAUSE
-    return { text: (isSameWord ? previous.text : '') + character.toLowerCase(), time }
+    const start = previous && isTypingName(previous, time) ? previous.text : ''
+    return { text: start + character.toLowerCase(), time }
 }
+
+/** Line breaks and indents of a template are one space on the page. */
+const getName = (item: HTMLElement) =>
+    (item.textContent ?? '').replace(/\s+/g, ' ').trim().toLowerCase()
 
 /**
  * The next item that starts with the typed text, from the current one on and then from the top.
@@ -98,6 +106,6 @@ export function findTypedItem(
     // while a word is typed, the current item can still be the right one
     const start = items.indexOf(current) + (isRepeated ? 1 : 0)
     return [...items.slice(start), ...items.slice(0, start)].find((item) =>
-        (item.textContent ?? '').trim().toLowerCase().startsWith(text),
+        getName(item).startsWith(text),
     )
 }

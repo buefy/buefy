@@ -4739,6 +4739,7 @@ _dialogLabel: MenuLabel;
 _isUnmounting: boolean;
 _menuObserver: ResizeObserver | undefined;
 _press: KeyPress | undefined;
+_typed: TypedText | undefined;
 _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
@@ -4775,6 +4776,7 @@ startPress(input: KeyboardEvent, focusOnOpen?: MenuEdge): void;
 toggleWithKeyboard(): void;
 focusOpenedMenu(edge: MenuEdge): void;
 focusItem(edge: MenuEdge): boolean;
+isTypedSpace(input: KeyboardEvent): boolean;
 onMenuKeydown(event: KeyboardEvent): void;
 focusTrigger(): void;
 onContextMenu(): void;
@@ -16457,6 +16459,13 @@ export type TreeNodeData = Record<string, unknown>;
 
 // @public (undocumented)
 export type TreeSelectionMode = 'none' | 'single' | 'multiple' | 'checkbox';
+
+// @public
+interface TypedText {
+    // (undocumented)
+    text: string;
+    time: number;
+}
 
 // @public (undocumented)
 type U = any;
