@@ -6,13 +6,14 @@
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
         @keydown.prevent.enter="($refs.label as HTMLElement).click()"
-        @keydown.prevent.space="($refs.label as HTMLElement).click()">
+        @keydown.prevent.space="($refs.label as HTMLElement).click()"
+        v-bind="rootAttrs">
         <!-- Checkbox needs to listen for a space event instead of a just a
              click and enter event so that that using the keyboard spacebar will also
              trigger the checkbox change in the b-table -->
         <input
             v-model="computedValue"
-            :id="inputId"
+            :id="idForInput ?? inputId"
             :indeterminate.prop="indeterminate"
             type="checkbox"
             ref="input"

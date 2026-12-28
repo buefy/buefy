@@ -54,6 +54,56 @@
                 these attributes on their outer element, and the field still adds its own to the
                 control inside.
             </p>
+            <SectionTitle id="id-on-input" class="title is-4"
+                >The id of a form component</SectionTitle
+            >
+            <p>
+                The <code>class</code>, <code>style</code> and <code>id</code> of a form component
+                go to its root element, and all other attributes to its native element. Checkbox,
+                Radio and Switch keep the others on the root element too. So
+                <code>document.getElementById()</code> or a label outside of a Field finds the root
+                element, not the input.
+            </p>
+            <p>
+                Set the <code>id-on-input</code> prop, or the
+                <code>defaultIdOnInput</code> constructor option for all form components, to put the
+                <code>id</code> on the native element. <code>class</code> and <code>style</code>
+                stay on the root element, so you can still style the whole component.
+            </p>
+            <CodeView :code="idOnInputCode" lang="html" expanded />
+            <ul>
+                <li>
+                    The native element is an input, textarea or select, or the button of a
+                    Colorpicker. Without one, such as in an inline picker, with a custom trigger, or
+                    in a full Taginput, the <code>id</code> stays on the root element.
+                </li>
+                <li>
+                    Slider and Rate don't have the prop, because they have no native input. Neither
+                    do Table and other components that aren't form components.
+                </li>
+                <li>
+                    With <code>:compat-fallthrough="false"</code>, <code>class</code>,
+                    <code>style</code> and <code>id</code> all go to the native element, and
+                    <code>id-on-input</code> changes nothing.
+                </li>
+                <li>
+                    A Checkbox with both an <code>id</code> and an <code>input-id</code> keeps them
+                    on the root element and the input.
+                </li>
+                <li>
+                    If your own component extends Checkbox, Radio, Switch or one of the buttons, and
+                    has its own template, change that template before you turn this on. Add
+                    <code>v-bind="rootAttrs"</code> to its root element and
+                    <code>:id="idForInput"</code> to its input. Without them, a component with an
+                    <code>id</code> loses all its attributes and listeners. If it sets
+                    <code>inheritAttrs</code>, <code>id-on-input</code> does nothing.
+                </li>
+            </ul>
+            <p>
+                Before you turn it on in an existing app, look for styles, tests and scripts that
+                use the <code>id</code> to find the root element, such as <code>#email .icon</code>.
+                Use a <code>class</code> for those.
+            </p>
         </div>
 
         <hr />
@@ -185,7 +235,9 @@ import { BMessage } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
+import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 import VariablesView from '@/components/VariablesView.vue'
 
 import api from './api/field'
@@ -227,11 +279,21 @@ import ExLabelSlotCode from './examples/ExLabelSlot.vue?raw'
 import ExLabelPosition from './examples/ExLabelPosition.vue'
 import ExLabelPositionCode from './examples/ExLabelPosition.vue?raw'
 
+const idOnInputCode = `<label for="email">Email</label>
+<b-input id="email" class="wide" id-on-input />
+
+<!-- renders -->
+<div class="control wide">
+    <input id="email" class="input" type="text">
+</div>`
+
 export default defineComponent({
     components: {
         ApiView,
         BMessage,
+        CodeView,
         Example,
+        SectionTitle,
         VariablesView,
     },
     data() {
@@ -252,6 +314,7 @@ export default defineComponent({
                 ExLabelSlot,
                 ExLabelPosition,
             }),
+            idOnInputCode,
             ExSimpleCode,
             ExObjectSyntaxCode,
             ExAddonsCode,

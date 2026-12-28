@@ -26,9 +26,10 @@ export default defineComponent({
     computed: {
         /*
          * Whether the `id` attribute goes to the underlying input even though
-         * `compatFallthrough` is on: when the closest `BField` with a
-         * `label-for` targets that `id`, the label must point at the native
-         * input to label it (#4159). Fields wrapped by grouped, addons, or
+         * `compatFallthrough` is on: with `id-on-input` (#4659), which only form
+         * components have, or when the closest `BField` with a `label-for`
+         * targets that `id`, because the label must point at the native input
+         * to label it (#4159). Fields wrapped by grouped, addons, or
          * horizontal fields have no `label-for` of their own, so the lookup
          * climbs to the outer field.
          */
@@ -37,6 +38,8 @@ export default defineComponent({
             if (!this.compatFallthrough || id == null || !this.hasFallthroughInput()) {
                 return false
             }
+            // from `$props`, because Vue warns about unknown properties of `this`
+            if ((this.$props as { idOnInput?: boolean }).idOnInput) return true
             let field = this.compatParentField as LabelingField | null
             while (field) {
                 if (field.labelFor != null) return field.labelFor === id

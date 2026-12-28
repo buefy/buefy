@@ -5,9 +5,11 @@
         :class="[size, { 'is-disabled': disabled }]"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
-        @keydown.prevent.enter="($refs.label as HTMLElement).click()">
+        @keydown.prevent.enter="($refs.label as HTMLElement).click()"
+        v-bind="rootAttrs">
         <input
             v-model="computedValue"
+            :id="idForInput"
             type="radio"
             ref="input"
             @click.stop

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { JSDOM } from 'jsdom'
 import { createSSRApp } from 'vue'
+import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Buefy, * as exported from './index'
@@ -10,14 +11,14 @@ import { templateData, templates } from '../test-browser/templates'
 /** These open in `mounted()`, which doesn't run on a server, so they render nothing there. */
 const openedOnMount = ['BDialog', 'BSnackbar', 'BToast']
 
-const render = (template: string) => {
+const render = (template: string, options = {}) => {
     const app = createSSRApp({
         // the plugin doesn't register these two
         components: { BSnackbar: exported.BSnackbar, BToast: exported.BToast },
         template,
         data: templateData,
     })
-    app.use(Buefy)
+    app.use(Buefy, options)
     return renderToString(app)
 }
 
@@ -46,6 +47,69 @@ describe('on a server', () => {
         expect(/<[a-z]/.test(html)).toBe(!openedOnMount.includes(name))
         expect(logged.mock.calls).toEqual([])
     })
+
+    // #4659
+    it.each([
+        'b-input',
+        'b-select',
+        'b-numberinput',
+        'b-autocomplete',
+        'b-taginput',
+        'b-datepicker',
+        'b-timepicker',
+        'b-clockpicker',
+        'b-datetimepicker',
+        'b-colorpicker',
+        'b-upload',
+        'b-checkbox',
+        'b-checkbox-button',
+        'b-radio',
+        'b-radio-button',
+        'b-switch',
+    ])('puts the id on the native element of <%s> with `defaultIdOnInput`', async (name) => {
+        const template = `<${name} id="target" class="custom" />`
+        const targets = async (options = {}) => {
+            const { document } = new JSDOM(await render(template, options)).window
+            return Array.from(document.querySelectorAll('#target'), (el) => [
+                /^(INPUT|SELECT|BUTTON)$/.test(el.tagName),
+                el.classList.contains('custom'),
+            ])
+        }
+        expect(await targets()).toEqual([[false, true]])
+        expect(await targets({ defaultIdOnInput: true })).toEqual([[true, false]])
+        expect(logged.mock.calls).toEqual([])
+    })
+
+    // `inheritAttrs` of the instance has to be right before a server renders (#4659)
+    it.each(['BCheckbox', 'BCheckboxButton', 'BRadio', 'BRadioButton', 'BSwitch'] as const)(
+        'gives the attributes to a component made from %s',
+        async (name) => {
+            const base = exported[name] as Component
+            const targets = async (own: object, idOnInput = false) => {
+                const app = createSSRApp({
+                    components: { MyBox: own as Component },
+                    template: `<my-box id="target" class="custom" :id-on-input="${idOnInput}" />`,
+                })
+                app.use(Buefy)
+                const { document } = new JSDOM(await renderToString(app)).window
+                return Array.from(
+                    document.querySelectorAll('#target, .custom'),
+                    (el) => `${el.tagName === 'INPUT' ? 'input' : 'root'} ${el.id}`,
+                )
+            }
+            const template = '<label><input /></label>'
+            expect(await targets({ extends: base, template })).toEqual(['root target'])
+            expect(await targets(base)).toEqual(['root target'])
+            expect(await targets(base, true)).toEqual(['root ', 'input target'])
+            // a copy, because the test compiles the original in a way that `extends` can't use
+            for (const idOnInput of [false, true]) {
+                const always = { ...base, inheritAttrs: true }
+                expect(await targets(always, idOnInput)).toEqual(['root target'])
+                expect(await targets({ ...base, inheritAttrs: false }, idOnInput)).toEqual([])
+            }
+            expect(logged.mock.calls).toEqual([])
+        },
+    )
 
     describe('marks the selected option of BSelect', () => {
         const options = `<option value="a">A</option><option value="b">B</option>`

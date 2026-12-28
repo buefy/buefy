@@ -9,9 +9,11 @@
         @mousedown="isMouseDown = true"
         @mouseup="isMouseDown = false"
         @mouseout="isMouseDown = false"
-        @blur="isMouseDown = false">
+        @blur="isMouseDown = false"
+        v-bind="rootAttrs">
         <input
             v-model="computedValue"
+            :id="idForInput"
             type="checkbox"
             ref="input"
             @click.stop
@@ -32,6 +34,7 @@
 <script lang="ts">
 import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
+import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -41,7 +44,7 @@ import type { ExtractComponentProps } from '../../utils/helpers'
  */
 const Switch = defineComponent({
     name: 'BSwitch',
-    mixins: [FieldControlMixin],
+    mixins: [FieldControlMixin, CheckRadioAttrsMixin],
     props: {
         modelValue: [String, Number, Boolean, Function, Object, Array, Date],
         nativeValue: [String, Number, Boolean, Function, Object, Array, Date],

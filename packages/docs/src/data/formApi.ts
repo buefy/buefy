@@ -75,6 +75,15 @@ export const formProps = {
         values: '—',
         default: '<code>undefined</code>: default to browser locale.',
     },
+    idOnInput: {
+        name: '<code>id-on-input</code>',
+        description:
+            'Puts the <code>id</code> on the native element, such as the &lt;input&gt;, while <code>class</code> and <code>style</code> stay on the root element. If there is no native element, such as in an inline picker, the <code>id</code> stays on the root element.',
+        type: 'Boolean',
+        values: '—',
+        default:
+            '<code>false</code>. Can be changed via <code>defaultIdOnInput</code> config option.',
+    },
     statusIcon: {
         name: '<code>status-icon</code>',
         description: 'Show status icon using field and variant prop',

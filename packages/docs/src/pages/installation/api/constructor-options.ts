@@ -315,6 +315,14 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>defaultIdOnInput</code>',
+                description:
+                    'Default <code>id-on-input</code> of the form components. If <code>true</code>, an <code>id</code> goes to the native element, such as the &lt;input&gt;, while <code>class</code> and <code>style</code> stay on the root element.',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>defaultTimepickerMobileNative</code>',
                 description: 'Default native timepicker on mobile',
                 type: 'Boolean',

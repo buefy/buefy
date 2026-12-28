@@ -1,3 +1,5 @@
+import { formProps } from '../../../../data/formApi'
+
 export default [
     {
         title: 'Radio',
@@ -54,6 +56,7 @@ export default [
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
                 default: '—',
             },
+            formProps.idOnInput,
         ],
         events: [
             {
@@ -151,6 +154,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            formProps.idOnInput,
         ],
         events: [
             {

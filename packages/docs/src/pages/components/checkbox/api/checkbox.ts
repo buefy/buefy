@@ -1,3 +1,5 @@
+import { formProps } from '../../../../data/formApi'
+
 export default [
     {
         title: 'Checkbox',
@@ -85,7 +87,8 @@ export default [
             },
             {
                 name: '<code>input-id</code>',
-                description: 'String to set the inner input id',
+                description:
+                    'String to set the inner input id. With <code>id-on-input</code>, an <code>id</code> then stays on the root element.',
                 type: 'String',
                 values: '—',
                 default: '—',
@@ -97,6 +100,7 @@ export default [
                 values: '—',
                 default: '<code>on</code>',
             },
+            formProps.idOnInput,
         ],
         slots: [
             {
@@ -194,6 +198,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            formProps.idOnInput,
         ],
         slots: [
             {

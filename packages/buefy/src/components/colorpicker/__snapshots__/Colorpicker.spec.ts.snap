@@ -32,7 +32,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Red"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" idoninput="false" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Red"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>
@@ -43,7 +43,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Green"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" idoninput="false" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Green"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>
@@ -54,7 +54,7 @@ exports[`BColorpicker > render correctly 1`] = `
                       <div class="field-body">
                         <div class="field">
                           <!--v-if-->
-                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Blue"></b-input-stub>
+                          <b-input-stub modelvalue="0" size="is-small" compatfallthrough="true" expanded="false" loading="false" rounded="false" usehtml5validation="true" statusicon="true" idoninput="false" type="number" lazy="false" passwordreveal="false" iconclickable="false" hascounter="true" customclass="" iconrightclickable="false" ariapasswordreveallabel="Show password" modelmodifiers="[object Object]" aria-label="Blue"></b-input-stub>
                           <!--v-if-->
                         </div>
                       </div>

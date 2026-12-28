@@ -245,6 +245,7 @@ export default [
                 default:
                     '<code>true</code>. Can be changed via the <code>defaultCompatFallthrough</code> config option.',
             },
+            formProps.idOnInput,
             {
                 name: 'Any other native attribute',
                 description: '—',

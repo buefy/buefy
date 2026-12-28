@@ -1,3 +1,5 @@
+import { formProps } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -106,6 +108,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            formProps.idOnInput,
         ],
         events: [
             {

@@ -14,6 +14,14 @@ const cases: Record<string, string> = {
     'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,
 }
 
+// where the attributes go is decided before the first render, also on a server (#4659)
+for (const name of ['checkbox', 'checkbox-button', 'radio', 'radio-button', 'switch', 'input']) {
+    for (const idOnInput of [false, true]) {
+        cases[`b-${name} with an id and id-on-input ${idOnInput}`] =
+            `<b-${name} id="a" class="mine" style="color: red" data-test="1" :id-on-input="${idOnInput}" />`
+    }
+}
+
 // Vue doesn't compare these
 const accessibility = (host: Element) =>
     Array.from(host.querySelectorAll('*'), (el) => [

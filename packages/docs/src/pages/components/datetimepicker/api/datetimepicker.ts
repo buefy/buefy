@@ -69,6 +69,7 @@ export default [
             formProps.useHtml5Validation,
             formProps.validationMessage,
             formProps.statusIcon,
+            formProps.idOnInput,
             {
                 name: '<code>min-datetime</code>',
                 description: 'Earliest datetime available for selection',

@@ -488,6 +488,13 @@ export interface BuefyConfig {
      * See: https://github.com/ntohq/buefy-next/issues/16
      */
     defaultCompatFallthrough: boolean
+    /**
+     * Whether the `id` of a form component goes to its native element, such as the `<input>`, while
+     * `class` and `style` stay on the root element.
+     * Default value of the `id-on-input` prop of the form components.
+     * `false` by default.
+     */
+    defaultIdOnInput: boolean
     /*
      * Default counter behavior of `Taginput`.
      * Default value of `has-counter` prop of `Taginput`.
@@ -752,6 +759,7 @@ let config: BuefyConfig = {
     defaultNoticeQueue: true,
     defaultInputHasCounter: true,
     defaultCompatFallthrough: true,
+    defaultIdOnInput: false,
     defaultTaginputHasCounter: true,
     defaultUseHtml5Validation: true,
     defaultDropdownMobileModal: true,

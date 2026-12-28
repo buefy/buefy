@@ -211,6 +211,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -480,6 +484,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -490,6 +498,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 active: (active: boolean) => true;
 blur: (event: Event) => true;
@@ -1337,7 +1346,22 @@ getLabelTarget(): HTMLElement | null | undefined;
 getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}> | DefineComponent<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+idForInput(): string | undefined;
+rootAttrs(): Record<string, unknown> | undefined;
+}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+idOnInput: boolean;
+}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1374,9 +1398,9 @@ default: string;
 }>>, {
 autocomplete: string;
 indeterminate: boolean;
+inputId: string;
 trueValue: string | number | boolean | Function | unknown[] | Record<string, any>;
 falseValue: string | number | boolean | Function | unknown[] | Record<string, any>;
-inputId: string;
 }, {}>;
 
 // @public (undocumented)
@@ -1415,7 +1439,22 @@ getLabelTarget(): HTMLElement | null | undefined;
 getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}> | DefineComponent<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+idForInput(): string | undefined;
+rootAttrs(): Record<string, unknown> | undefined;
+}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+idOnInput: boolean;
+}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1781,6 +1820,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -2050,6 +2093,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -2060,6 +2107,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'update:modelValue': (_value: Date | null) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -2430,6 +2478,10 @@ default: () => boolean;
         type: BooleanConstructor;
         default: () => boolean;
     };
+    idOnInput: {
+        type: BooleanConstructor;
+        default: () => boolean;
+    };
 }, unknown, {
     isValid: boolean;
     isFocused: boolean;
@@ -2699,6 +2751,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
     onFocus?: ((event?: Event | undefined) => any) | undefined;
     onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -2709,6 +2765,7 @@ default: () => boolean;
     locale: string | string[];
     useHtml5Validation: boolean;
     statusIcon: boolean;
+    idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
     'active-change': (_active: boolean) => true;
     'update:modelValue': (_value: Color) => true;
@@ -3193,6 +3250,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -3462,6 +3523,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -3472,6 +3537,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'active-change': (_active: boolean) => true;
 'change-month': (_month: number) => true;
@@ -3801,6 +3867,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -4070,6 +4140,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -4080,6 +4154,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'active-change': (_active: boolean) => true;
 'change-month': (_month: number) => true;
@@ -5313,6 +5388,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -5582,6 +5661,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -5592,6 +5675,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'icon-click': (event: MouseEvent) => true;
 'icon-right-click': (event: MouseEvent) => true;
@@ -6707,6 +6791,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -6976,6 +7064,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -6986,6 +7078,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 blur: (_event: Event) => true;
 focus: (_event: Event) => true;
@@ -7885,7 +7978,22 @@ getLabelTarget(): HTMLElement | null | undefined;
 getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}> | DefineComponent<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+idForInput(): string | undefined;
+rootAttrs(): Record<string, unknown> | undefined;
+}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+idOnInput: boolean;
+}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -7943,7 +8051,22 @@ getLabelTarget(): HTMLElement | null | undefined;
 getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}> | DefineComponent<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+idForInput(): string | undefined;
+rootAttrs(): Record<string, unknown> | undefined;
+}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+idOnInput: boolean;
+}, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: any) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -8226,6 +8349,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -8495,6 +8622,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -8505,6 +8636,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 blur: (_event: FocusEvent) => true;
 focus: (_event: FocusEvent) => true;
@@ -9508,7 +9640,22 @@ getLabelTarget(): HTMLElement | null | undefined;
 getDescribedElements(): HTMLElement[];
 registerInField(): void;
 unregisterInField(): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}> | DefineComponent<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+idForInput(): string | undefined;
+rootAttrs(): Record<string, unknown> | undefined;
+}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+idOnInput: boolean;
+}, {}>, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
@@ -10855,6 +11002,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -11124,6 +11275,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -11134,6 +11289,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 add: (tag: U) => true;
 'infinite-scroll': () => true;
@@ -11653,6 +11809,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -11922,6 +12082,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -11932,6 +12096,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'update:modelValue': (_value: Date | null) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -12603,6 +12768,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 isValid: boolean;
 isFocused: boolean;
@@ -12872,6 +13041,10 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
@@ -12882,6 +13055,7 @@ expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 invalid: () => true;
 'update:modelValue': (newValue: File | Array<File> | null) => true;
@@ -13486,6 +13660,7 @@ export interface BuefyConfig {
     defaultIconPack: string;
     // (undocumented)
     defaultIconPrev: string;
+    defaultIdOnInput: boolean;
     // (undocumented)
     defaultImageLazy: boolean;
     // (undocumented)

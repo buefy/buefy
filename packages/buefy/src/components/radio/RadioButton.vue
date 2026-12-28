@@ -1,5 +1,5 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }">
+    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
         <label
             class="b-radio radio button"
             ref="label"
@@ -10,6 +10,7 @@
             <slot />
             <input
                 v-model="computedValue"
+                :id="idForInput"
                 type="radio"
                 ref="input"
                 @click.stop

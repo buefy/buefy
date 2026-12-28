@@ -1,5 +1,5 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }">
+    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
         <label
             class="b-checkbox checkbox button"
             ref="label"
@@ -17,6 +17,7 @@
             <slot />
             <input
                 v-model="computedValue"
+                :id="idForInput"
                 type="checkbox"
                 ref="input"
                 @click.stop

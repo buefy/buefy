@@ -341,6 +341,7 @@ export default [
                 default:
                     '<code>true</code>. Can be changed via <code>defaultCompatFallthrough</code> config option.',
             },
+            formProps.idOnInput,
             formProps.expanded,
             formProps.rounded,
             {

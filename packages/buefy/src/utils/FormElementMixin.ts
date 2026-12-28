@@ -2,6 +2,7 @@ import { defineComponent } from 'vue'
 
 import { currentConfig, getConfig } from '../utils/appConfig'
 import FieldControlMixin from '../utils/FieldControlMixin'
+import { idOnInputProp } from '../utils/idOnInput'
 import BField from '../components/field/Field.vue'
 import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
 
@@ -60,6 +61,8 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             validationMessage: String,
             locale: localeProp,
             statusIcon: statusIconProp,
+            // read by CompatFallthroughMixin
+            idOnInput: idOnInputProp,
         },
         emits: {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars

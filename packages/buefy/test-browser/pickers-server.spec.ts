@@ -134,6 +134,7 @@ describe('on a phone', () => {
         `<b-${name} inline :model-value="date" />`,
         `<b-${name} :mobile-native="false" />`,
         `<b-field label="Label" label-for="a"><b-${name} id="a" /></b-field>`,
+        `<b-${name} id="a" class="mine" id-on-input />`,
     ])
     const slot = '<template #trigger><button>Open</button></template>'
 

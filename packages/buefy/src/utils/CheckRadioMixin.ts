@@ -1,12 +1,13 @@
 import { defineComponent } from 'vue'
 
+import CheckRadioAttrsMixin from './CheckRadioAttrsMixin'
 import FieldControlMixin from './FieldControlMixin'
 
 // components that mix this in must have `input: HTMLElement` in `$refs`.
 // A click on their label focuses the input by script, because Firefox and Safari on macOS don't.
 // `focusVisible: false` keeps the outline away then, which is for the keyboard.
 export default defineComponent({
-    mixins: [FieldControlMixin],
+    mixins: [FieldControlMixin, CheckRadioAttrsMixin],
     props: {
         modelValue: [String, Number, Boolean, Function, Object, Array],
         nativeValue: [String, Number, Boolean, Function, Object, Array],
