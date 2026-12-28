@@ -63,7 +63,7 @@ describe('splitVersions', () => {
     }
     const [candidate, , , stable, seven] = manifest.versions
 
-    it('shows the release candidate, the latest and the stable release, and hides the rest', () => {
+    it('shows the docs of `main`, the latest and the stable release, and hides the rest', () => {
         const { main, others } = splitVersions(manifest, stable)
         expect(ids(main)).toEqual(['next', '3.10', '3.8'])
         expect(ids(others)).toEqual(['3.9', '3.7', '3.6'])
@@ -73,13 +73,6 @@ describe('splitVersions', () => {
         const { main, others } = splitVersions(manifest, seven)
         expect(ids(main)).toEqual(['next', '3.10', '3.8', '3.7'])
         expect(ids(others)).toEqual(['3.9', '3.6'])
-    })
-
-    it('leaves `main` out while there is no release candidate, unless it is being read', () => {
-        const main = entry('next', '3.10.0')
-        const between = { ...manifest, versions: [main, ...releases] }
-        expect(ids(splitVersions(between, stable).main)).toEqual(['3.10', '3.8'])
-        expect(ids(splitVersions(between, main).main)).toEqual(['next', '3.10', '3.8'])
     })
 
     it('does not hide a single version', () => {

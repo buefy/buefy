@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
+    addLearnLink,
     buildManifest,
     collectVersions,
     headerRules,
+    learnRedirects,
     minorFile,
     parsePageRedirects,
     redirectRules,
@@ -11,6 +13,7 @@ import {
     ROOT_FILE,
 } from './assemble'
 import type { ArchiveInfo, ArchiveSource, PackedVersion } from './assemble'
+import learnLink from './learnLink.js?raw'
 import netlifyToml from '../../netlify.toml?raw'
 
 const FIRST: [number, number] = [3, 1]
@@ -214,5 +217,60 @@ describe('redirectRules and headerRules', () => {
             '/v3.1/learn-runtime/*',
             '  Access-Control-Allow-Origin: *',
         ])
+    })
+})
+
+describe('Learn from docs that are older than it', () => {
+    const menu =
+        '<nav class="docs-navbar"><div class="navbar-end"><a href="/">Home</a>' +
+        '<a href="/documentation">Documentation</a><a href="/expo">Expo</a></div></nav>'
+    const labels = () => [...document.querySelectorAll('.navbar-end a')].map((a) => a.textContent)
+    const drawMenu = () => (document.body.innerHTML = menu)
+
+    // The script never stops watching, so one run serves all tests
+    beforeAll(() => {
+        const script = document.createElement('script')
+        script.dataset.learn = '/next/learn'
+        const current = vi.spyOn(document, 'currentScript', 'get').mockReturnValue(script)
+        new Function(learnLink)()
+        current.mockRestore()
+    })
+    afterEach(() => {
+        document.body.innerHTML = ''
+    })
+
+    it('sends the address and those of the lessons to /next/, not for good', () => {
+        expect(learnRedirects('/learn')).toEqual([
+            '/learn  /next/learn  302',
+            '/learn/*  /next/learn/:splat  302',
+        ])
+    })
+
+    it('puts the script on a page', () => {
+        const page = '<html><head><title>x</title></head><body></body></html>'
+        expect(addLearnLink(page, '/learn')).toBe(
+            '<html><head><title>x</title>' +
+                '<script defer src="/js/learn-link.js" data-learn="/next/learn"></script></head>' +
+                '<body></body></html>',
+        )
+    })
+
+    it('adds the link after Documentation, once', async () => {
+        drawMenu()
+        await vi.waitFor(() => expect(labels()).toContain('Learn'))
+        document.body.append(document.createElement('p'))
+        await new Promise((resolve) => setTimeout(resolve))
+        expect(labels()).toEqual(['Home', 'Documentation', 'Learn', 'Expo'])
+        expect(document.querySelector('.navbar-end a:nth-child(3)')?.getAttribute('href')).toBe(
+            '/next/learn',
+        )
+    })
+
+    it('adds it again when the app draws the menu anew', async () => {
+        drawMenu()
+        await vi.waitFor(() => expect(labels()).toContain('Learn'))
+        drawMenu()
+        expect(labels()).not.toContain('Learn')
+        await vi.waitFor(() => expect(labels()).toContain('Learn'))
     })
 })

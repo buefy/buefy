@@ -208,6 +208,25 @@ export function redirectRules(folders: SiteFolder[]): string[] {
     ])
 }
 
+/** Where the site build puts `learnLink.js`. */
+export const LEARN_LINK_PATH = '/js/learn-link.js'
+
+/**
+ * Lines for `_redirects`, for a root that is older than Learn. `learn` is the address of Learn
+ * in the docs of `main`. Not permanent, because the root gets its own Learn later.
+ */
+export const learnRedirects = (learn: string) => [
+    `${learn}  /next${learn}  302`,
+    `${learn}/*  /next${learn}/:splat  302`,
+]
+
+/** Loads the script that adds Learn to the menu of such a page. */
+export function addLearnLink(html: string, learn: string): string {
+    // `defer`, because the script needs the body
+    const script = `<script defer src="${LEARN_LINK_PATH}" data-learn="/next${learn}"></script>`
+    return html.replace('</head>', `${script}</head>`)
+}
+
 /**
  * Lines for `_headers`. Search engines list the root, which the folders repeat. The preview of
  * the Playground may load its files from the folder; `netlify.toml` says why.
