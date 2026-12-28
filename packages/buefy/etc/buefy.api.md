@@ -6262,7 +6262,6 @@ readonly: BooleanConstructor;
 newValue: string;
 selectionStart: number;
 selectionEnd: number;
-isComposing: boolean;
 _elementRef: string;
 }, {
 pattern(): string;

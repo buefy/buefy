@@ -67,12 +67,48 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>icon</code>',
+                description: 'Icon name to be added',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>icon-pack</code>',
+                description: 'Icon pack to use',
+                type: 'String',
+                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
+                default: 'Uses global config <code>defaultIconPack</code>',
+            },
+            {
+                name: '<code>maxlength</code>',
+                description: 'Maximum length of the native input value',
+                type: 'String, Number',
+                values: '—',
+                default: '—',
+            },
+            {
                 name: '<code>use-html5-validation</code>',
                 description: 'Enable HTML5 native validation',
                 type: 'Boolean',
                 values: '—',
                 default:
                     '<code>true</code>. Can be changed via <code>defaultUseHtml5Validation</code> config option.',
+            },
+            {
+                name: '<code>locale</code>',
+                description: 'Locale used for validation messages',
+                type: 'String, Array',
+                values: '—',
+                default: 'Uses global config <code>defaultLocale</code>',
+            },
+            {
+                name: '<code>status-icon</code>',
+                description: 'Show status icon using field and variant prop',
+                type: 'Boolean',
+                values: '—',
+                default:
+                    '<code>true</code>. Can be changed via <code>defaultStatusIcon</code> config option.',
             },
             {
                 name: '<code>validation-message</code>',
