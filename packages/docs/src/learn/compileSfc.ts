@@ -106,6 +106,20 @@ function findUnsupported(source: string, filename: string): string | null {
 }
 
 /**
+ * Whether a `.vue` file ends in the name of a tag, such as `<templ`, after its last block.
+ *
+ * @remarks
+ * The parser of Vue has an error for this everywhere but between the blocks, where it drops the
+ * tag without a word. Inside of a block it is left to Vue, so this is only for a file that Vue
+ * finds nothing wrong with.
+ */
+function endsInTagName(source: string, filename: string): boolean {
+    return (
+        /<[a-z][^\s<>/]*$/i.test(source) && !sfcCompiler.parse(source, { filename }).errors.length
+    )
+}
+
+/**
  * Compiles one file, without a look at the others.
  *
  * @remarks
@@ -117,6 +131,11 @@ async function compileText(path: string, source: string): Promise<FileResult> {
     if (isVue && !source.trim()) return failed('The file is empty.')
     const unsupported = isVue && findUnsupported(source, path)
     if (unsupported) return failed(unsupported)
+    if (isVue && endsInTagName(source, path)) {
+        // The words of Vue, which `explain()` knows
+        const message = 'Unexpected EOF in tag.'
+        return { problems: [{ kind: 'compile', message, line: source.split('\n').length }] }
+    }
 
     // The original errors. `compileFile()` returns some of them as the text of their stack,
     // which has no message in Firefox.

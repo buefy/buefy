@@ -14,6 +14,7 @@ const TEXTS: Record<LiveState, string> = {
     loading: 'Loading…',
     held: 'Not run yet',
     current: 'Up to date',
+    flawed: 'Runs with a mistake',
     stale: 'Last version that worked',
     error: 'Stopped by an error',
     unavailable: 'Not loaded',
@@ -64,11 +65,11 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 .state-pill.is-current::before {
     background: var(--bulma-success);
 }
-.state-pill.is-stale {
+.state-pill:is(.is-stale, .is-flawed) {
     color: var(--bulma-text-strong);
     background: hsla(var(--bulma-warning-h), var(--bulma-warning-s), var(--bulma-warning-l), 0.25);
 }
-.state-pill.is-stale::before {
+.state-pill:is(.is-stale, .is-flawed)::before {
     background: var(--bulma-warning);
 }
 .state-pill:is(.is-error, .is-unavailable) {

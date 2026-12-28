@@ -137,3 +137,20 @@ it('removes the compiler too when the result could not load, so that "Try again"
     expect(compiler.stop).toHaveBeenCalledOnce()
     expect(live.compiled.value).toBeNull()
 })
+
+it('says that the code runs with a mistake when a component is missing, and where', async () => {
+    files.value = { 'App.vue': '<template>\n<b-buton />\n</template>' }
+    const live = use(false)
+    await live.run()
+    live.preview.rendered()
+    live.preview.problem({ kind: 'warning', message: 'harmless' })
+    expect(live.state.value).toBe('current')
+    expect(live.notes.value.code).toBeUndefined()
+    const message = 'There is no component “b-buton”.'
+    live.preview.problem({ kind: 'missing', message, file: 'App.vue', place: 'b-buton' })
+    expect(live.state.value).toBe('flawed')
+    expect(live.notes.value.code).toBe('has a problem')
+    expect(live.problems.value[1]).toEqual({ kind: 'missing', message, file: 'App.vue', line: 2 })
+    live.preview.problem({ kind: 'runtime', message: 'thrown' })
+    expect(live.state.value).toBe('error')
+})

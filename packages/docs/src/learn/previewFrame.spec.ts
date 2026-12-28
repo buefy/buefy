@@ -1,15 +1,18 @@
-import { beforeEach, expect, it, vi } from 'vitest'
+import * as vue from 'vue'
+import * as buefy from 'buefy'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import frameCode from './previewFrame.js?raw'
 
 const post = vi.fn()
+const load = vi.fn()
 let listeners: Record<string, (event: Event) => void>
 let port: { onmessage?: (event: Event) => void; postMessage: typeof post }
 
 const dataGetter = Object.getOwnPropertyDescriptor(MessageEvent.prototype, 'data')!
 
 /** Runs the code of the frame in this window, which is its own parent, and connects it. */
-beforeEach(() => {
+function startFrame() {
     vi.stubGlobal('RTCPeerConnection', class {})
     vi.stubGlobal('webkitRTCPeerConnection', class {})
     Object.defineProperty(MessageEvent.prototype, 'data', dataGetter)
@@ -19,13 +22,15 @@ beforeEach(() => {
     post.mockReset()
     port = { postMessage: post }
     const add = vi.spyOn(window, 'addEventListener')
-    new Function(frameCode)()
+    // `import()` of the packages and of the reader's code, which only a browser can load
+    new Function('load', frameCode.replaceAll('import(', 'load('))(load)
     listeners = Object.fromEntries(add.mock.calls) as typeof listeners
     add.mockRestore()
     const event = new MessageEvent('message', { source: window })
     Object.defineProperty(event, 'ports', { value: [port] })
     window.dispatchEvent(event)
-})
+}
+beforeEach(startFrame)
 
 const receive = (data: unknown) => port.onmessage!(new MessageEvent('message', { data }))
 
@@ -82,4 +87,73 @@ it('tells of the mouse of the reader, and not of one that the code plays', () =>
     listeners.pointermove(trusted)
     listeners.pointermove(trusted)
     expect(post.mock.calls).toEqual([[{ type: 'pointer' }]])
+})
+
+describe('a component that does not exist', () => {
+    /** Runs a component that uses these tags, and returns what the frame says about them. */
+    async function run(tags: string[], options: vue.ComponentOptions = {}) {
+        const App = {
+            __file: 'App.vue',
+            render: () => tags.map((tag) => vue.h(vue.resolveComponent(tag))),
+            ...options,
+        }
+        load.mockImplementation(async (name: string) => ({ vue, buefy })[name] ?? { default: App })
+        receive({ type: 'run', id: 1, modules: [{ path: 'App.vue', parts: [''] }], css: '' })
+        await vi.waitFor(() => expect(post).toHaveBeenCalledWith({ type: 'rendered', id: 1 }))
+        return post.mock.calls.map(([reply]) => reply).filter(({ type }) => type === 'problem')
+    }
+
+    beforeEach(() => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        // As if the stylesheets had loaded
+        vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+            fontFamily: 'Material Design Icons',
+            getPropertyValue: () => 'black',
+        } as unknown as CSSStyleDeclaration)
+        URL.createObjectURL = () => 'blob:null/1'
+        URL.revokeObjectURL = () => {}
+        startFrame()
+    })
+    afterEach(() => vi.restoreAllMocks())
+
+    it.each([
+        ['b-buton', 'b-button'],
+        ['BButon', 'BButton'],
+        ['b-tabel', 'b-table'],
+        ['b-date-picker', 'b-datepicker'],
+        ['datepicker', 'b-datepicker'],
+    ])('suggests one for %s', async (tag, similar) => {
+        expect(await run([tag])).toEqual([
+            {
+                type: 'problem',
+                id: 1,
+                kind: 'missing',
+                message: `There is no component “${tag}”. Did you mean “${similar}”?`,
+                file: 'App.vue',
+                place: tag,
+            },
+        ])
+    })
+
+    it('suggests nothing that is not similar', async () => {
+        const [problem] = await run(['greet-person'])
+        expect(problem.message).toBe('There is no component “greet-person”.')
+    })
+
+    it('accepts custom elements, other elements and the components of the reader', async () => {
+        customElements.define('known-element', class extends HTMLElement {})
+        const found = await run(
+            ['known-element', 'late-element', 'center', 'b-button', 'b-buton'],
+            {
+                components: { BButon: { render: () => null } },
+                mounted: () => customElements.define('late-element', class extends HTMLElement {}),
+            },
+        )
+        expect(found).toEqual([])
+    })
+
+    it('leaves other warnings as they are', async () => {
+        const [problem] = await run([], { render: () => (vue.resolveDirective('nope'), null) })
+        expect(problem).toMatchObject({ kind: 'warning', message: expect.stringMatching(/nope/) })
+    })
 })

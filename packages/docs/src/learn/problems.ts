@@ -1,7 +1,10 @@
 /** Something that went wrong with the reader's code, in words for the reader. */
 export interface Problem {
-    /** `compile` means that the code can't run. The others come from the running code. */
-    kind: 'compile' | 'runtime' | 'warning'
+    /**
+     * `compile` means that the code can't run. The others come from the running code. `missing` is
+     * a component that doesn't exist: the rest works, but the result is not what the reader wants.
+     */
+    kind: 'compile' | 'runtime' | 'missing' | 'warning'
     message: string
     /** Path of the file. Missing when it isn't known. */
     file?: string
@@ -14,6 +17,23 @@ export function findLine(source: string, text: string): number | undefined {
     const index = text ? source.indexOf(text) : -1
     if (index < 0 || source.indexOf(text, index + 1) >= 0) return undefined
     return source.slice(0, index).split('\n').length
+}
+
+/** Line of the first use of this tag in the template of a `.vue` file. */
+export function findTag(source: string, tag: string): number | undefined {
+    const start = Math.max(0, source.search(/^<template/m))
+    // Comments keep their length. One without an end goes on to the end of the file, which also
+    // keeps this quick for code with thousands of them.
+    const template = source
+        .slice(start)
+        .replace(/<!--[\s\S]*?(?:-->|$)/g, (comment) => comment.replace(/\S/g, ' '))
+    for (let at = -1; (at = template.indexOf(`<${tag}`, at + 1)) >= 0;) {
+        const next = template[at + tag.length + 1]
+        if (!next || /[\s/>]/.test(next)) {
+            return source.slice(0, start + at).split('\n').length
+        }
+    }
+    return undefined
 }
 
 /** Line of the first import of this module. */
@@ -42,8 +62,9 @@ const EXPLANATIONS: [pattern: RegExp, text: string][] = [
     ],
     [/at least one <template> or <script>/i, 'The file needs a <template> with what to show.'],
     [
-        /failed to resolve component/i,
-        'No component has this name. Compare it with the docs, and import your own components.',
+        // Without a suggestion
+        /^there is no component “[^”]*”\.$/i,
+        'Compare the name with the docs, and import your own components.',
     ],
     [
         /does not provide an export named|doesn't provide an export named/i,
