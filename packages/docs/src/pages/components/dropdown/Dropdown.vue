@@ -273,8 +273,9 @@
                 The work moves to the first opening, which is slower than a later one. On a slow
                 phone, that can be a noticeable moment for a picker. With a processor slowed down 4
                 times, the first opening of a Datepicker took 155 ms, against 54 ms without
-                <code>render-on-open</code> and 64 ms for later openings. A page with 20 Datepickers
-                loaded in 453 ms, against 1007 ms.
+                <code>render-on-open</code>, and 64 ms for the first opening of the next Datepicker.
+                Opening one again takes as long as without it. A page with 20 Datepickers loaded in
+                453 ms, against 1007 ms.
             </p>
             <p>
                 To turn it on for the whole app, set <code>defaultRenderOnOpen</code> in the
