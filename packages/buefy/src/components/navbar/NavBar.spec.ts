@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbar from '@components/navbar/Navbar.vue'
+import BNavbarItem from '@components/navbar/NavbarItem.vue'
 
 describe('BNavbar', () => {
     let wrapper: VueWrapper<InstanceType<typeof BNavbar>>
@@ -144,5 +145,31 @@ describe('BNavbar invalid fixed-top + fixed-bottom', () => {
         await wrapper.setProps({ fixedTop: true })
         wrapper.unmount()
         expect(Array.from(document.body.classList)).toEqual([])
+    })
+})
+
+// jsdom has no layout, so the menu counts as hidden. The rest is in test-browser/navbar-escape.spec.ts
+describe('BNavbar focus with Escape', () => {
+    const Page = {
+        components: { BNavbar, BNavbarItem },
+        props: { open: { type: Boolean, default: true }, closeOnClick: { default: true } },
+        template: `<div><b-navbar :model-value="open" :close-on-click="closeOnClick"><template #start>
+            <b-navbar-item class="a" href="#">A</b-navbar-item>
+            <b-navbar-item class="b" href="#">B</b-navbar-item>
+        </template></b-navbar><button class="outside" /></div>`,
+    }
+
+    it.each([
+        ['goes to the burger', {}, '.b', '.navbar-burger'],
+        ['stays outside of the menu', {}, '.outside', '.outside'],
+        ['stays if the menu was not open', { open: false }, '.b', '.b'],
+        ['stays without close-on-click', { closeOnClick: false }, '.b', '.b'],
+    ])('%s', async (_, props, from, to) => {
+        const wrapper = mount(Page, { props, attachTo: document.body })
+        wrapper.find<HTMLElement>(from).element.focus()
+        await wrapper.find(from).trigger('keyup', { key: 'Escape' })
+        await flushPromises()
+        expect(document.activeElement).toBe(wrapper.find(to).element)
+        wrapper.unmount()
     })
 })

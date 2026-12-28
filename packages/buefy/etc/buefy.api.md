@@ -6324,6 +6324,7 @@ computedClasses(): VueClassAttribute[];
 }, {
 toggleActive(): void;
 closeMenu(): void;
+returnFocus(): Promise<void>;
 emitUpdateParentEvent(): void;
 setBodyClass(className: string): void;
 removeBodyClass(className: string): void;
@@ -15420,6 +15421,7 @@ type NavbarItemParent = ComponentPublicInstance<{}, // P(rops)
     {}, // C(omputed)
     {
     closeMenu: () => void;
+    returnFocus?: () => void;
 }>;
 
 // @public (undocumented)

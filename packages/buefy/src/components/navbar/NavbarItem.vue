@@ -38,6 +38,8 @@ type NavbarItemParent = ComponentPublicInstance<
     {}, // C(omputed)
     {
         closeMenu: () => void
+        // only a navbar has it
+        returnFocus?: () => void
     } // M(ethods)
 >
 /* eslint-enable @typescript-eslint/no-empty-object-type */
@@ -74,7 +76,7 @@ export default defineComponent({
          */
         keyPress({ key }: { key?: KeyboardEvent['key'] }) {
             if (key === 'Escape' || key === 'Esc') {
-                this.closeMenuRecursive(this, ['NavBar'])
+                this.closeMenuRecursive(this, ['NavBar'])?.returnFocus?.()
             }
         },
         /*

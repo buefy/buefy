@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
     defineComponent,
+    Fragment,
     h as createElement,
     resolveComponent,
     resolveDirective,
@@ -22,6 +23,19 @@ const FIXED_BOTTOM_CLASS = 'is-fixed-bottom'
 const BODY_FIXED_BOTTOM_CLASS = 'has-navbar-fixed-bottom'
 const BODY_SPACED_FIXED_BOTTOM_CLASS = 'has-spaced-navbar-fixed-bottom'
 const BODY_CENTERED_CLASS = 'has-navbar-centered'
+
+/** What each navbar rendered for its burger. Not in `data()`, which is public. */
+const burgers = new WeakMap<object, VNode>()
+
+/** The elements of a fragment, which has no element of its own around them. */
+function getElements({ el, anchor }: VNode): HTMLElement[] {
+    const elements: HTMLElement[] = []
+    for (let node = el as Node | null; node; node = node.nextSibling) {
+        if (node.nodeType === Node.ELEMENT_NODE) elements.push(node as HTMLElement)
+        if (node === anchor) break
+    }
+    return elements
+}
 
 const isFilled = (str?: StyleValue) => !!str
 
@@ -138,6 +152,35 @@ export default defineComponent({
                 this.emitUpdateParentEvent()
             }
         },
+        /**
+         * Moves the focus to the burger if it is in the menu that Escape folds. NavbarItem calls it
+         * after `closeMenu()`, but before the page is updated.
+         */
+        async returnFocus() {
+            const menu = this.$refs.menu as HTMLElement
+            // still shown as open, so it is this press that folds it
+            if (this.isOpened || !menu.classList.contains('is-active')) return
+            const root = menu.getRootNode() as Document | ShadowRoot
+            const focused = root.activeElement
+            if (!focused || !menu.contains(focused)) return
+
+            await this.$nextTick()
+            // on a wide screen, the menu stays visible
+            if (menu.getClientRects().length > 0) return
+            const { activeElement } = root
+            const isMoved =
+                activeElement && activeElement !== focused && activeElement !== document.body
+            const burger = burgers.get(this.$)
+            if (isMoved || !burger) return
+            // a slot can have several controls, and some of them can be hidden
+            for (const element of getElements(burger)) {
+                const controls = element.querySelectorAll<HTMLElement>('*')
+                for (const control of [element, ...controls]) {
+                    control.focus?.()
+                    if (root.activeElement === control) return
+                }
+            }
+        },
         emitUpdateParentEvent() {
             this.$emit('update:modelValue', this.internalIsActive)
         },
@@ -184,10 +227,10 @@ export default defineComponent({
             return withDirectives(vnode, [[resolveDirective('click-outside'), this.closeMenu]])
         },
         genNavbarBrandNode() {
-            const children =
-                this.$slots.brand != null
-                    ? [this.$slots.brand(), this.genBurgerNode()]
-                    : this.genBurgerNode()
+            // a fragment, to tell the burger from what else is in the brand
+            const burger = createElement(Fragment, [this.genBurgerNode()])
+            burgers.set(this.$, burger)
+            const children = this.$slots.brand != null ? [this.$slots.brand(), burger] : [burger]
             return createElement('div', { class: 'navbar-brand' }, children)
         },
         genBurgerNode() {
@@ -217,7 +260,7 @@ export default defineComponent({
         genNavbarSlotsNode() {
             return createElement(
                 'div',
-                { class: ['navbar-menu', { 'is-active': this.isOpened }] },
+                { ref: 'menu', class: ['navbar-menu', { 'is-active': this.isOpened }] },
                 [this.genMenuPosition('start'), this.genMenuPosition('end')],
             )
         },
