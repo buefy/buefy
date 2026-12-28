@@ -73,6 +73,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/installation/CssVariables.vue'),
                     ),
                     route(
+                        'documentation/tailwind',
+                        () => import('@/pages/installation/Tailwind.vue'),
+                    ),
+                    route(
                         'documentation/theme-switching',
                         () => import('@/pages/installation/ThemeSwitching.vue'),
                     ),

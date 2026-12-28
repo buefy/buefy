@@ -14,7 +14,8 @@
                         "documentation/change-the-look",
                         "documentation/sass",
                         "documentation/css-variables",
-                        "documentation/theme-switching"
+                        "documentation/theme-switching",
+                        "documentation/tailwind"
                     ]
                 },
                 "documentation/constructor-options",

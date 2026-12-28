@@ -80,6 +80,15 @@
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/theme-switching"]
     },
+    "documentation/tailwind": {
+        "title": "Buefy next to Tailwind",
+        "subtitle": "Use Buefy and Tailwind CSS 4 in one app, and know which styles win",
+        "path": "/documentation/tailwind",
+        "githubPath": "pages/installation/Tailwind.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/tailwind"],
+        "isNew": true
+    },
     "documentation/typography": {
         "title": "Typography",
         "subtitle": "Type scale, font helpers, custom fonts, and fluid sizing for Vue 3 with Bulma",

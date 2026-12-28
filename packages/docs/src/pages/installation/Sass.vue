@@ -168,6 +168,16 @@
                                 <td>26 KB, and 64 KB for Bulma</td>
                             </tr>
                             <tr>
+                                <td>Uses Tailwind</td>
+                                <td>
+                                    <code>buefy-no-reset-no-spacing.min.css</code> in a layer, as in
+                                    <router-link to="/documentation/tailwind"
+                                        >Buefy next to Tailwind</router-link
+                                    >
+                                </td>
+                                <td>88 KB</td>
+                            </tr>
+                            <tr>
                                 <td>Sets Sass variables</td>
                                 <td>The Sass files of Bulma and Buefy, as in step 2</td>
                                 <td>89 KB</td>
