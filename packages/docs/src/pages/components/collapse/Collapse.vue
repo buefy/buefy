@@ -15,11 +15,12 @@
 
         <Example :component="ExPosition" :code="ExPositionCode" title="Position" vertical />
 
-        <Example
-            :component="ExAccordion"
-            :code="ExAccordionCode"
-            title="Accordion Effect"
-            vertical />
+        <Example :component="ExAccordion" :code="ExAccordionCode" title="Accordion Effect" vertical>
+            <p>
+                Opening an item closes the others. Each title is a button, so <kbd>Tab</kbd> reaches
+                it, and <kbd>Enter</kbd> or <kbd>Space</kbd> opens and closes its text.
+            </p>
+        </Example>
 
         <ApiView :data="api" />
     </div>
