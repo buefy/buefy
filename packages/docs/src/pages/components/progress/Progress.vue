@@ -1,6 +1,11 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode" vertical />
+        <Example :component="ExSimple" :code="ExSimpleCode" vertical>
+            <p>
+                Tell screen readers what is in progress with <code>aria-label</code>, or with
+                <code>aria-labelledby</code> and the <code>id</code> of a text on the page.
+            </p>
+        </Example>
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />
 

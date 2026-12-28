@@ -1,6 +1,7 @@
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
+import type { Component } from 'vue'
 import BProgress from '@components/progress/Progress.vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 describe('BProgress', () => {
     it('is called', () => {
@@ -13,6 +14,77 @@ describe('BProgress', () => {
         const wrapper = shallowMount(BProgress)
 
         expect(wrapper.html()).toMatchSnapshot()
+    })
+
+    describe('with attributes of the app', () => {
+        const mountProgress = (attrs: Record<string, unknown>, slots = {}) => {
+            const wrapper = mount(BProgress, { props: { value: 40 }, attrs, slots })
+            return { wrapper, progress: wrapper.find('progress') }
+        }
+
+        it.each(['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-valuetext'])(
+            'puts %s on the <progress>, also when it changes',
+            async (name) => {
+                const { wrapper, progress } = mountProgress({ [name]: 'a' })
+                expect(progress.attributes(name)).toBe('a')
+                expect(wrapper.attributes(name)).toBeUndefined()
+                await wrapper.setProps({ [name]: 'b' })
+                expect(progress.attributes(name)).toBe('b')
+                await wrapper.setProps({ [name]: undefined })
+                expect(progress.attributes(name)).toBeUndefined()
+            },
+        )
+
+        it('leaves all others on the wrapper', async () => {
+            const onClick = vi.fn()
+            const attrs = { id: 'a', class: 'b', style: 'color: red;', title: 'c', 'data-d': 'd' }
+            const { wrapper, progress } = mountProgress({
+                ...attrs,
+                'aria-hidden': 'true',
+                onClick,
+            })
+            expect(wrapper.attributes()).toEqual({
+                ...attrs,
+                class: 'progress-wrapper b',
+                'aria-hidden': 'true',
+            })
+            expect(Object.keys(progress.attributes()).sort()).toEqual(['class', 'max', 'value'])
+            await wrapper.trigger('click')
+            expect(onClick).toHaveBeenCalledTimes(1)
+        })
+
+        it.each([
+            ['with a role', { role: 'group' }, {}],
+            ['with the `bar` slot', {}, { bar: () => 'bars' }],
+        ])('leaves the name on a wrapper %s', (_, attrs, slots) => {
+            const { wrapper } = mountProgress({ ...attrs, 'aria-label': 'Files' }, slots)
+            expect(wrapper.attributes('aria-label')).toBe('Files')
+            expect(wrapper.findAll('[aria-label]')).toHaveLength(1)
+        })
+
+        // also those that get no name, or whose template doesn't know that one can move
+        it.each([
+            ['extends', { extends: BProgress }],
+            ['mixins', { mixins: [BProgress] }],
+        ])('gives a component with its own template all of them: %s', async (_, own) => {
+            const Own = { ...own, template: '<p class="own"><progress /></p>' } as Component
+            const attrs = { class: 'b', style: 'color: red;', 'data-d': 'd' }
+            for (const name of [{}, { 'aria-label': 'Files' }]) {
+                const wrapper = mount(Own, { attrs: { ...attrs, ...name } })
+                const all = { ...attrs, ...name, class: 'own b' }
+                expect(wrapper.attributes()).toEqual(all)
+                await wrapper.setProps({ value: 3 } as object)
+                expect(wrapper.attributes()).toEqual(all)
+            }
+        })
+
+        it('works in a component that extends it without a template', () => {
+            const Own = { extends: BProgress } as Component
+            const wrapper = mount(Own, { attrs: { class: 'b', 'aria-label': 'Files' } })
+            expect(wrapper.classes()).toContain('b')
+            expect(wrapper.attributes('aria-label')).toBeUndefined()
+            expect(wrapper.find('progress').attributes('aria-label')).toBe('Files')
+        })
     })
 
     it('add value attribute when a value is passed', async () => {

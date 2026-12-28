@@ -7936,6 +7936,9 @@ showValue: {
 type: BooleanConstructor;
 default: boolean;
 };
+movedAttrs(): string[];
+progressAttrs(): Record<string, unknown>;
+rootAttrs(): Record<string, unknown> | undefined;
 format: {
 type: StringConstructor;
 default: string;

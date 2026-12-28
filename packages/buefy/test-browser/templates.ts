@@ -39,7 +39,7 @@ export const templates: Record<string, string> = {
     BOtpinput: `<b-otpinput aria-label="Verification code" model-value="123" :length="6" />`,
     BPagination: `<b-pagination :model-value="2" :total="100" :per-page="10" />`,
     BPaginationButton: `<b-pagination :model-value="1" :total="20" :per-page="10"><template #default="{ page }"><b-pagination-button :page="page" /></template></b-pagination>`,
-    BProgress: `<b-progress :value="40" show-value />`,
+    BProgress: `<b-progress aria-label="Upload" :value="40" show-value />`,
     BProgressBar: `<b-progress><template #bar><b-progress-bar aria-label="Done" :value="40" show-value /></template></b-progress>`,
     BRadio: `<b-radio model-value="a" native-value="a">A</b-radio>`,
     BRadioButton: `<b-radio-button model-value="a" native-value="a">A</b-radio-button>`,

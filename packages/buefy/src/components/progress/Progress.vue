@@ -1,12 +1,16 @@
 <template>
-    <div class="progress-wrapper" :class="[wrapperClasses, { 'is-squared': !rounded }]">
+    <div
+        class="progress-wrapper"
+        :class="[wrapperClasses, { 'is-squared': !rounded }]"
+        v-bind="rootAttrs">
         <progress
             v-if="isNative"
             ref="progress"
             class="progress"
             :class="[newType, { 'is-squared': !rounded }]"
             :max="max"
-            :value="value">
+            :value="value"
+            v-bind="progressAttrs">
             {{ newValue }}
         </progress>
         <slot v-else name="bar" />
@@ -21,8 +25,12 @@ import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
 import { numberFormat } from '../../utils/intl'
+import { canMoveAttrs, setInheritAttrs } from '../../utils/inheritAttrs'
 
 export const PROGRESS_INJECTION_KEY = Symbol('bprogress')
+
+/** Attributes that only mean something on an element with a role, as `<progress>` has. */
+const PROGRESS_ATTRS = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-valuetext']
 
 const Progress = defineComponent({
     name: 'BProgress',
@@ -102,6 +110,26 @@ const Progress = defineComponent({
         isNative() {
             return this.$slots.bar === undefined
         },
+        /**
+         * The names of the attributes that go to `<progress>`. Everything else stays on the wrapper,
+         * where apps style it and listen to it, and where `aria-hidden` also hides the value. With a
+         * `role`, the app has made the wrapper the element to name, and with the `bar` slot there is
+         * no `<progress>`.
+         */
+        movedAttrs(): string[] {
+            if (!this.isNative || this.$attrs.role) return []
+            const names = PROGRESS_ATTRS.filter((name) => this.$attrs[name] != null)
+            return names.length && canMoveAttrs(this) ? names : []
+        },
+        progressAttrs(): Record<string, unknown> {
+            return Object.fromEntries(this.movedAttrs.map((name) => [name, this.$attrs[name]]))
+        },
+        /** `undefined` while Vue puts the attributes on the root. */
+        rootAttrs(): Record<string, unknown> | undefined {
+            if (!this.movedAttrs.length) return undefined
+            const none = Object.fromEntries(this.movedAttrs.map((name) => [name, undefined]))
+            return { ...this.$attrs, ...none }
+        },
         wrapperClasses() {
             return {
                 'is-not-native': !this.isNative,
@@ -151,6 +179,12 @@ const Progress = defineComponent({
                 maximumFractionDigits,
             }).format(value)
         },
+    },
+    created() {
+        setInheritAttrs(this, this.rootAttrs === undefined)
+    },
+    beforeUpdate() {
+        setInheritAttrs(this, this.rootAttrs === undefined)
     },
 })
 
