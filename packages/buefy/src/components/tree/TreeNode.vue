@@ -45,6 +45,7 @@
                 v-if="tree.selectionMode === 'checkbox'"
                 class="b-tree-node-checkbox"
                 aria-hidden="true"
+                @focusin="focusNode"
                 @click.stop
                 @keydown.enter.stop
                 @keydown.space.stop>
@@ -262,7 +263,15 @@ export default defineComponent({
         onCheckboxClick(): void {
             if (this.isDisabled) return
             this.tree.toggleCheck(this.myKey, this.data)
-            // the click has put the focus on the checkbox, which screen readers don't see
+            // Safari on a Mac doesn't focus a checkbox that is clicked
+            this.focusNode()
+        },
+
+        /*
+         * Screen readers don't see the checkbox. A click puts the focus on it, in Safari only after
+         * the `click` event.
+         */
+        focusNode(): void {
             ;(this.$el as HTMLElement).focus({ preventScroll: true })
         },
 
