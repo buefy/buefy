@@ -40,6 +40,38 @@
         text-underline-offset: 0.4em;
     }
 
+    // The logo, the icons and the burger just fit in the narrowest phones
+    @media (max-width: 340px) {
+        .navbar-brand > .navbar-item {
+            padding-inline: 0.5rem;
+        }
+    }
+
+    // All of them just fit in the narrowest desktop navbar, next to a scrollbar
+    @media (min-width: 1024px) and (max-width: 1140px) {
+        .navbar-end > .navbar-item {
+            padding-inline: 0.5rem;
+        }
+    }
+
+    .docs-search-button {
+        border: none;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+
+        @include mixins.touch {
+            justify-content: center;
+            min-width: 2.75rem;
+            // Next to the burger, which has a margin of its own
+            margin-left: auto;
+
+            + .navbar-burger {
+                margin-left: 0;
+            }
+        }
+    }
+
     .is-version {
         flex-direction: column;
         align-items: flex-start;

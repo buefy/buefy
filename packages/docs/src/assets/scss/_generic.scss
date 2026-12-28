@@ -59,7 +59,8 @@ body {
     line-height: cv.getVar("subtitle-line-height");
 }
 
-#main-content:focus {
+#main-content:focus,
+#main-content h1:focus {
     outline: none;
 }
 
