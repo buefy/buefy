@@ -1,6 +1,6 @@
 import axe from 'axe-core'
-import { userEvent } from 'vitest/browser'
-import { describe, expect, it, onTestFinished } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
@@ -44,6 +44,15 @@ const openWithMouse = async () => {
     await settle()
 }
 
+// the pointer of the test before would open a hover menu
+beforeEach(async () => {
+    const corner = document.createElement('div')
+    corner.style.cssText = 'position: fixed; bottom: 0; right: 0; width: 9px; height: 9px'
+    document.body.append(corner)
+    await userEvent.hover(corner)
+    corner.remove()
+})
+
 describe('in the menu', () => {
     it('the arrow keys move the focus and do not scroll the page', async () => {
         mountMenu()
@@ -69,7 +78,8 @@ describe('in the menu', () => {
     it('a menu that scrolls shows the item with the focus', async () => {
         mountMenu('scrollable max-height="100"', items(20))
         await openWithMouse()
-        await userEvent.tab()
+        // Tab stops at the box that scrolls first in Firefox
+        $('.dropdown-item').focus()
         const isShown = () => {
             const item = document.activeElement!.getBoundingClientRect()
             const box = $('.dropdown-content').getBoundingClientRect()
@@ -104,4 +114,273 @@ it.each([
         runOnly: { type: 'tag', values: ['cat.aria', 'cat.structure', 'cat.keyboard'] },
     })
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
+})
+
+describe.each(['click', 'hover'])('a key on the trigger, with the %s trigger,', (trigger) => {
+    it.each([
+        ['Enter', '', 'Item 1'],
+        ['Space', '', 'Item 1'],
+        ['ArrowDown', '', 'Item 1'],
+        ['ArrowUp', '', 'Item 3'],
+        ['Enter', 'append-to-body', 'Item 1'],
+        ['ArrowUp', 'append-to-body', 'Item 3'],
+    ])('%s %s opens the menu and goes to %s', async (key, attributes, text) => {
+        mountMenu(`:triggers="['${trigger}']" ${attributes}`)
+        $('.open').focus()
+        await press(key)
+        await expect.poll(focused).toBe(text)
+        await settle()
+        expect(isOpen()).toBe(true)
+        await press('Escape')
+        await expect.poll(isOpen).toBe(false)
+        expect(focused()).toBe('Open')
+    })
+})
+
+it('chooses an item with the keyboard only', async () => {
+    const state = mountMenu('aria-role="listbox"')
+    $('.open').focus()
+    for (const [keys, value] of [
+        [['Enter', 'ArrowDown', 'Enter'], '2'],
+        // from the selected item
+        [['ArrowDown', 'ArrowDown', 'Space'], '3'],
+    ] as const) {
+        for (const key of keys) {
+            await press(key)
+            await settle()
+        }
+        expect(state.value).toBe(value)
+        expect(isOpen()).toBe(false)
+        expect(focused()).toBe('Open')
+    }
+})
+
+it('leaves the focus where it is when the mouse opens the menu', async () => {
+    mountMenu()
+    $('.open').focus()
+    await openWithMouse()
+    expect(focused()).toBe('Open')
+})
+
+it.each(['', 'append-to-body', 'append-to-body position="is-auto-right"'])(
+    'does not scroll the page when it opens with "%s"',
+    async (attributes) => {
+        mount(
+            `<div style="height: 6000px; padding-top: 3000px"><b-dropdown ${attributes}>
+                <template #trigger><button class="open">Open</button></template>${items(3)}
+            </b-dropdown></div>`,
+        )
+        onTestFinished(() => window.scrollTo(0, 0))
+        window.scrollTo(0, 2800)
+        $('.open').focus({ preventScroll: true })
+        for (const key of ['Enter', 'ArrowUp', 'ArrowDown']) {
+            await press(key)
+            await expect.poll(isOpen).toBe(true)
+            await settle()
+            expect(focused()).toBe(key === 'ArrowUp' ? 'Item 3' : 'Item 1')
+            expect(window.scrollY).toBe(2800)
+            await press('Escape')
+            await expect.poll(isOpen).toBe(false)
+        }
+    },
+)
+
+it('does not follow a link while Enter is still down', async () => {
+    const link = '<b-dropdown-item has-link><a href="#followed">Link</a></b-dropdown-item>'
+    onTestFinished(() => history.replaceState(null, '', ' '))
+    mountMenu('', link)
+    $('.open').focus()
+    await userEvent.keyboard('{Enter>99/}')
+    expect(focused()).toBe('Link')
+    await settle()
+    expect(location.hash).toBe('')
+    await press('Enter')
+    await expect.poll(() => location.hash).toBe('#followed')
+})
+
+it('works in a menu that covers a small screen', async () => {
+    onTestFinished(() => page.viewport(1200, 800))
+    await page.viewport(400, 800)
+    mountMenu()
+    await openWithMouse()
+    expect(focused()).not.toBe('Item 1')
+    await press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    $('.open').focus()
+    await press('Enter')
+    await expect.poll(focused).toBe('Item 1')
+    await press('ArrowDown')
+    expect(focused()).toBe('Item 2')
+})
+
+it('works the same from right to left', async () => {
+    mount(
+        `<div dir="rtl"><b-dropdown><template #trigger><button class="open">Open</button></template>
+            ${items(3)}</b-dropdown></div>`,
+    )
+    $('.open').focus()
+    await press('ArrowDown')
+    await expect.poll(focused).toBe('Item 1')
+    await press('ArrowDown')
+    expect(focused()).toBe('Item 2')
+    for (const key of ['ArrowLeft', 'ArrowRight']) {
+        await press(key)
+        expect(focused()).toBe('Item 2')
+    }
+})
+
+it.each(['', 'append-to-body'])('stays in a menu in a modal with "%s"', async (attributes) => {
+    const state = mount(
+        `<b-modal v-model="open"><div class="box">
+            <b-dropdown ${attributes}><template #trigger><button class="open">Open</button></template>
+                ${items(2)}</b-dropdown>
+            <button>After</button></div></b-modal>`,
+        { open: true },
+    )
+    await settle()
+    $('.open').focus()
+    await press('ArrowDown')
+    await expect.poll(focused).toBe('Item 1')
+    await press('ArrowDown')
+    await press('ArrowDown')
+    expect(focused()).toBe('Item 2')
+    await press('Escape')
+    await expect.poll(isOpen).toBe(false)
+    expect(state.open).toBe(true)
+    expect(focused()).toBe('Open')
+    await press('Escape')
+    await expect.poll(() => state.open).toBe(false)
+})
+
+it.each([
+    ...['text', 'search', 'number', 'date', 'time', 'month', 'range', 'radio'].map(
+        (type) => `<input type="${type}" class="open">`,
+    ),
+    '<textarea class="open"></textarea>',
+    '<p contenteditable="true" class="open">Text</p>',
+])('leaves the arrow keys to %s in the trigger', async (field) => {
+    mount(`<b-dropdown><template #trigger>${field}</template>${items(3)}</b-dropdown>`)
+    $('.open').focus()
+    for (const key of ['ArrowDown', 'ArrowUp']) {
+        await press(key)
+        await settle()
+        expect(isOpen()).toBe(false)
+        expect(document.activeElement).toBe($('.open'))
+    }
+})
+
+/* Content with keys of its own. */
+describe('leaves the keys to', () => {
+    it('the days of a datepicker', async () => {
+        mount('<b-datepicker :mobile-native="false" v-model="date" />', {
+            date: new Date(2026, 4, 13) as Date | null,
+        })
+        $('input').focus()
+        await press('ArrowDown')
+        await settle()
+        expect(isOpen()).toBe(false)
+        await press('Enter')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        const days = Array.from(document.querySelectorAll<HTMLElement>('a.datepicker-cell'))
+        days.find(({ textContent }) => textContent?.trim() === '13')!.focus()
+        await press('ArrowDown')
+        await expect.poll(focused).toBe('20')
+        await press('ArrowRight')
+        await expect.poll(focused).toBe('21')
+    })
+
+    it('the selects of a timepicker', async () => {
+        mount('<b-timepicker :mobile-native="false" v-model="time" />', {
+            time: new Date(2026, 4, 13, 9, 30) as Date | null,
+        })
+        $('input').focus()
+        await press('ArrowDown')
+        await settle()
+        expect(isOpen()).toBe(false)
+    })
+
+    it('the sliders of a colorpicker', async () => {
+        mount('<b-colorpicker />')
+        $('button').focus()
+        await press('ArrowDown')
+        await settle()
+        expect(isOpen()).toBe(false)
+        await press('Enter')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        const thumb = $('.dropdown-menu [role="slider"]')
+        thumb.focus()
+        const before = Number(thumb.ariaValueNow)
+        await press('ArrowUp')
+        await settle()
+        expect(document.activeElement).toBe(thumb)
+        expect(Math.abs(Number(thumb.ariaValueNow) - before)).toBeLessThanOrEqual(1)
+    })
+
+    it('a tree', async () => {
+        mount(
+            `<b-dropdown><template #trigger><button class="open">Open</button></template>
+                <b-tree :data="data" />
+            </b-dropdown>`,
+            { data: ['A', 'B', 'C'].map((label) => ({ id: label, label })) },
+        )
+        $('.open').focus()
+        await press('ArrowDown')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        expect(focused()).toBe('Open')
+        await userEvent.tab()
+        expect(focused()).toBe('A')
+        await press('ArrowDown')
+        expect(focused()).toBe('B')
+    })
+
+    it('a theme switcher, which moves the focus itself', async () => {
+        mount('<b-theme-switcher variant="dropdown" />')
+        const isChecked = () => (document.activeElement as HTMLInputElement).checked
+        $('button').focus()
+        for (const key of ['Enter', 'ArrowDown']) {
+            await press(key)
+            await expect.poll(isOpen).toBe(true)
+            await settle()
+            expect(isChecked()).toBe(true)
+            await press('Escape')
+            await expect.poll(isOpen).toBe(false)
+            expect(document.activeElement).toBe($('button'))
+        }
+    })
+})
+
+/* What the switch keeps as it was. */
+describe('without the menu keys', () => {
+    const off = ':keyboard-navigation="false"'
+
+    it('a key opens the menu and the page scrolls', async () => {
+        mountMenu(off)
+        makePageScroll()
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        expect(focused()).toBe('Open')
+        await userEvent.tab()
+        expect(focused()).toBe('Item 1')
+        await press('ArrowDown')
+        expect(focused()).toBe('Item 1')
+        await expect.poll(() => window.scrollY).toBeGreaterThan(0)
+    })
+
+    it('Tab does not reach a menu in the body', async () => {
+        mountMenu(`${off} append-to-body`, items(2))
+        const after = document.createElement('button')
+        after.textContent = 'After'
+        $('.open').closest('.dropdown')!.after(after)
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        await userEvent.tab()
+        expect(focused()).toBe('After')
+    })
 })

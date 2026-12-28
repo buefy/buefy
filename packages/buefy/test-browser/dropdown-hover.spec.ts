@@ -37,6 +37,8 @@ describe.each([
         $(target).focus()
         await press(key)
         await expect.poll(isOpen).toBe(true)
+        await expect.poll(focused).toBe($('.item'))
+        $(target).focus()
         await press(key)
         await expect.poll(isOpen).toBe(false)
         expect(changes).toEqual([true, false])
@@ -54,8 +56,7 @@ describe.each([
         $(target).focus()
         await press('Enter')
         await expect.poll(isOpen).toBe(true)
-        await userEvent.tab()
-        expect(focused()).toBe($('.item'))
+        await expect.poll(focused).toBe($('.item'))
         await press('Enter')
         await expect.poll(() => state.value).toBe('a')
         await expect.poll(isOpen).toBe(false)
@@ -119,8 +120,9 @@ describe.each([
         ['Space', ' '],
     ])('toggles once with %s', async (_, key) => {
         const { changes } = mountDropdown(own, 'ref="menu"')
-        $('.open').focus()
         for (const expected of [true, false, true]) {
+            // opening moves the focus into the menu
+            $('.open').focus()
             await hold(key)
             expect(isOpen()).toBe(expected)
         }

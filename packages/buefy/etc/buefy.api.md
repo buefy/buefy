@@ -4770,8 +4770,11 @@ key?: KeyboardEvent["key"];
 }): void;
 onClick(event?: MouseEvent): void;
 onTriggerKeydown(event: KeyboardEvent): void;
-startPress(input: KeyboardEvent): void;
+onTriggerArrow(event: KeyboardEvent): void;
+startPress(input: KeyboardEvent, focusOnOpen?: MenuEdge): void;
 toggleWithKeyboard(): void;
+focusOpenedMenu(edge: MenuEdge): void;
+focusItem(edge: MenuEdge): boolean;
 onMenuKeydown(event: KeyboardEvent): void;
 focusTrigger(): void;
 onContextMenu(): void;
@@ -4919,6 +4922,7 @@ itemClasses(): {
 };
 ariaRoleItem(): string | undefined;
 ariaSelected(): boolean | undefined;
+ariaDisabled(): true | undefined;
 isClickable(): boolean;
 isActive(): boolean;
 isFocusable(): boolean;
@@ -15011,6 +15015,7 @@ interface ITimepickerMixin {
 interface KeyPress {
     // (undocumented)
     cancel: () => void;
+    focusOnOpen?: MenuEdge;
     isClick: boolean;
     isHandled: boolean;
 }
@@ -15117,6 +15122,9 @@ type LoadingProps = ExtractComponentProps<typeof Loading_2>;
 export const Menu: {
     install(Vue: App): void;
 };
+
+// @public
+type MenuEdge = 'first' | 'last';
 
 // @public (undocumented)
 type MenuInstance = InstanceType<typeof BMenu>;

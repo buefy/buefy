@@ -11,6 +11,7 @@
             class="dropdown-trigger"
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
+            @keydown="onTriggerArrow"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -69,7 +70,8 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { forgetContextOrigin, returnFocus, setContextOrigin } from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
-import { getItemForKey, getMenuItems } from '../../utils/menuKeys'
+import { getItemForKey, getMenuItems, getSelectedItem } from '../../utils/menuKeys'
+import type { MenuEdge } from '../../utils/menuKeys'
 import {
     followTrigger,
     getBodyPosition,
@@ -92,9 +94,18 @@ export const DROPDOWN_INJECTION_KEY = Symbol('bdropdown')
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ItemValueType = any
 
-/** A press of Enter or Space on the trigger of a hover menu. */
+/**
+ * In these, the arrow keys move the cursor or change the value. An app can also have built an
+ * autocomplete with a text field, where they mark an item while the user goes on typing.
+ */
+const USES_ARROWS =
+    ':read-write, select, textarea, [role="combobox"], input[type="range"], input[type="radio"]'
+
+/** A press of a key on the trigger, until it is released. */
 interface KeyPress {
-    /** It would toggle a menu with the click trigger. */
+    /** Where the focus goes if the menu opens during the press, whoever opens it. */
+    focusOnOpen?: MenuEdge
+    /** For a hover menu: it would toggle a menu with the click trigger. */
     isClick: boolean
     /** The app has called `toggle()` meanwhile, which opens the menu only a moment later. */
     isHandled: boolean
@@ -186,8 +197,8 @@ export default defineComponent({
             default: 0,
         },
         /**
-         * Whether the arrow keys, Home and End move between the items. Turn it off if the app
-         * handles these keys itself. Has no effect with the role `dialog`.
+         * Whether keys move the focus from item to item, and into the menu when they open it. Turn it
+         * off if the app does this itself. Has no effect with the role `dialog`.
          */
         keyboardNavigation: {
             type: Boolean,
@@ -365,7 +376,12 @@ export default defineComponent({
                     trigger && this.ariaRole === 'dialog'
                         ? getMenuLabel(getFocusTarget(trigger))
                         : {}
-                this.$nextTick(this.startAutoPosition)
+                const edge = this.$data._press?.focusOnOpen
+                this.$nextTick(() => {
+                    this.startAutoPosition()
+                    // once the menu is in its place, or the page would scroll to the old one
+                    if (edge) this.$nextTick(() => this.focusOpenedMenu(edge))
+                })
             } else forgetContextOrigin(this.$refs.trigger as Element | undefined)
         },
     },
@@ -519,20 +535,47 @@ export default defineComponent({
          */
         onTriggerKeydown(event: KeyboardEvent) {
             if (event.key !== 'Enter' && event.key !== ' ') return
-            if (this.hoverable && !event.repeat) this.startPress(event)
+            const canOpen = this.hoverable || this.triggers.indexOf('click') >= 0
+            const needsPress = this.hoverable || (canOpen && this.hasMenuKeys)
+            if (needsPress && !event.repeat && !isComposing(event)) {
+                // an app can open the menu while the user types
+                const isTyping = (event.target as Element).matches(':read-write')
+                this.startPress(event, isTyping ? undefined : 'first')
+            }
             if (event.target !== event.currentTarget) return
-            if (this.triggers.indexOf('click') < 0 && !this.hoverable) return
+            if (!canOpen) return
             // Space would scroll the page
             event.preventDefault()
             if (event.repeat) return
-            if (this.$data._press) this.$data._press.isClick = true
+            if (this.hoverable && this.$data._press) this.$data._press.isClick = true
             else this.onClick()
         },
+        /** Doesn't capture, so that a control in the trigger can use the arrow keys itself. */
+        onTriggerArrow(event: KeyboardEvent) {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+            if (!this.hasMenuKeys || event.defaultPrevented || isComposing(event)) return
+            if (event.ctrlKey || event.altKey || event.metaKey) return
+            if ((event.target as Element).matches(USES_ARROWS)) return
+            const edge = event.key === 'ArrowDown' ? 'first' : 'last'
+            const isClickable = this.triggers.indexOf('click') >= 0
+            if (this.isOpen) {
+                if (!this.focusItem(edge)) return
+            } else if (!this.hoverable && !isClickable) return
+            else if (!event.repeat) {
+                this.startPress(event, edge)
+                this.hoverable ? this.toggleWithKeyboard() : this.toggle()
+            }
+            // it would scroll the page
+            event.preventDefault()
+        },
         /**
-         * Toggles a hover menu at the end of a key press, unless it changed meanwhile. Before 3.11 only
-         * the app could, with a listener for the click, the `keydown` or the `keyup`.
+         * Remembers the key until it is released, because a button in the trigger or the app can open
+         * the menu at any time until then.
+         *
+         * Toggles a hover menu at the end, unless it changed meanwhile. Before 3.11 only the app
+         * could, with a listener for the click, the `keydown` or the `keyup`.
          */
-        startPress({ key }: KeyboardEvent) {
+        startPress({ key }: KeyboardEvent, focusOnOpen?: MenuEdge) {
             this.$data._press?.cancel()
             const wasOpen = this.isOpen
             let timer: ReturnType<typeof setTimeout> | undefined
@@ -547,12 +590,15 @@ export default defineComponent({
                 // after the listeners of the app, and after the click, which follows the `keyup` of
                 // Space
                 timer = setTimeout(() => {
-                    press.cancel()
                     const isUnchanged = !press.isHandled && this.isOpen === wasOpen
                     if (press.isClick && isUnchanged) this.toggleWithKeyboard()
+                    press.isClick = false
+                    // `toggle()` opens the menu in a timeout, which comes before this one
+                    timer = setTimeout(press.cancel)
                 })
             }
             const press: KeyPress = {
+                focusOnOpen,
                 isClick: false,
                 isHandled: false,
                 cancel: () => {
@@ -583,6 +629,28 @@ export default defineComponent({
                 this.toggle()
             }
         },
+        /** For a menu that a key has opened. A click or a tap leaves the focus where it is. */
+        focusOpenedMenu(edge: MenuEdge) {
+            if (!this.hasMenuKeys || !this.isOpen || this.$data._isUnmounting) return
+            const trigger = this.$refs.trigger as HTMLElement
+            const { activeElement } = trigger.getRootNode() as Document | ShadowRoot
+            // the app can have moved it, for example to a search field in the menu
+            const isElsewhere = activeElement && activeElement !== document.body
+            if (isElsewhere && !trigger.contains(activeElement)) return
+            this.focusItem(edge)
+        },
+        /**
+         * In a listbox, the selected item is the first one.
+         *
+         * @returns Whether the menu has an item.
+         */
+        focusItem(edge: MenuEdge): boolean {
+            const items = getMenuItems(this.$refs.dropdownMenu as Element)
+            const selected = this.ariaRole === 'listbox' ? getSelectedItem(items) : undefined
+            const item = edge === 'last' ? items[items.length - 1] : (selected ?? items[0])
+            item?.focus()
+            return !!item
+        },
         /**
          * Moves the focus between the items. A key that is pressed in something inside of an item,
          * such as a text field, belongs to that.
@@ -594,6 +662,8 @@ export default defineComponent({
             const items = getMenuItems(event.currentTarget as Element)
             const current = event.target as HTMLElement
             if (items.indexOf(current) < 0) return
+            // Enter is still down since it opened the menu, and must not follow a link too
+            if (event.repeat && event.key === 'Enter' && this.$data._press) event.preventDefault()
             const next = getItemForKey(items, current, event.key)
             if (!next) return
             // it would scroll the page

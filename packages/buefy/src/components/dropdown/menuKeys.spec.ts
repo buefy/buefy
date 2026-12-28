@@ -162,6 +162,21 @@ describe('The menu keys of BDropdown', () => {
             expect(focused()).toBe('In B')
         })
 
+        it('keep the focus on an item with multiple', async () => {
+            mountMenu('multiple', { value: [] })
+            await open()
+            focus('Apple')
+            press(' ')
+            await settle()
+            expect(wrapper.vm.$data).toEqual({ value: ['apple'] })
+            expect(focused()).toBe('Apple')
+        })
+
+        it('do not move the focus of an inline menu by itself', () => {
+            mountMenu('inline')
+            expect(document.activeElement).toBe(document.body)
+        })
+
         it.each(['', 'aria-role="list"', 'aria-role="menu"', 'aria-role="listbox"', 'inline'])(
             'work with "%s"',
             async (attributes) => {
@@ -184,6 +199,226 @@ describe('The menu keys of BDropdown', () => {
             focus('Apple')
             for (const key of ['ArrowDown', 'End']) expect(press(key)).toBe(true)
             expect(focused()).toBe('Apple')
+        })
+    })
+
+    describe('on the trigger', () => {
+        const text = '<p>Open</p>'
+        const focusTrigger = () => {
+            const trigger = wrapper.find<HTMLElement>('.dropdown-trigger').element
+            const control = trigger.querySelector<HTMLElement>('button, input, textarea')
+            ;(control ?? trigger).focus()
+        }
+        const release = async (key: string) => {
+            document.activeElement!.dispatchEvent(
+                new KeyboardEvent('keyup', { key, bubbles: true }),
+            )
+            await settle()
+        }
+        /** The browser clicks on a button with Enter and Space, and jsdom doesn't. */
+        const clickWithKey = async (key: string) => {
+            const trigger = wrapper.find('button').element
+            press(key)
+            if (key === ' ') {
+                trigger.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }))
+            }
+            trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))
+            await settle()
+            if (key === 'Enter') await release(key)
+        }
+
+        describe.each([
+            ['click', ''],
+            ['hover', ':triggers="[\'hover\']"'],
+        ])('that opens with a %s', (_, triggers) => {
+            it.each(['Enter', ' '])('"%s" goes to the first item', async (key) => {
+                mountMenu(triggers, { trigger: text })
+                focusTrigger()
+                press(key)
+                await release(key)
+                expect(dropdown().isOpen).toBe(true)
+                expect(focused()).toBe('Apple')
+            })
+
+            it.each(['Enter', ' '])('"%s" on a button goes to the first item', async (key) => {
+                mountMenu(triggers)
+                focusTrigger()
+                await clickWithKey(key)
+                expect(dropdown().isOpen).toBe(true)
+                expect(focused()).toBe('Apple')
+            })
+
+            it.each([
+                ['ArrowDown', text, 'Apple'],
+                ['ArrowDown', '<button>Open</button>', 'Apple'],
+                ['ArrowDown', '<input readonly>', 'Apple'],
+                ['ArrowUp', text, 'Date'],
+                ['ArrowUp', '<button>Open</button>', 'Date'],
+            ])('"%s" on %s opens and goes to %s', async (key, trigger, item) => {
+                mountMenu(triggers, { trigger })
+                focusTrigger()
+                expect(press(key)).toBe(false)
+                await settle()
+                expect(dropdown().isOpen).toBe(true)
+                expect(focused()).toBe(item)
+                await release(key)
+                expect(dropdown().isOpen).toBe(true)
+            })
+        })
+
+        it.each([
+            ['Enter', 'aria-role="listbox"', 'Date'],
+            ['ArrowDown', 'aria-role="listbox"', 'Date'],
+            ['ArrowUp', 'aria-role="listbox"', 'Date'],
+            ['ArrowDown', 'aria-role="menu"', 'Apple'],
+        ])('"%s" with %s and a selected item goes to %s', async (key, attributes, item) => {
+            mountMenu(attributes, { trigger: text, value: 'date' })
+            focusTrigger()
+            press(key)
+            await settle()
+            expect(focused()).toBe(item)
+        })
+
+        it('leaves the focus alone if it opens with a click or by itself', async () => {
+            mountMenu()
+            focusTrigger()
+            await wrapper.find('button').trigger('click')
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(focused()).toBe('Open')
+            dropdown().toggle()
+            await settle()
+            await open()
+            expect(focused()).toBe('Open')
+        })
+
+        it('forgets a key that opened nothing', async () => {
+            mountMenu()
+            focusTrigger()
+            press(' ')
+            await release(' ')
+            await wrapper.find('button').trigger('click')
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(focused()).toBe('Open')
+        })
+
+        it('stays in a text field if the app opens the menu while the user types', async () => {
+            mountMenu('ref="menu"', { trigger: '<input @keydown="$refs.menu.toggle()">' })
+            focusTrigger()
+            press(' ')
+            await release(' ')
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement).toBe(wrapper.find('input').element)
+        })
+
+        it('does nothing if the menu is removed while it opens', async () => {
+            mountMenu('v-if="!value" @active-change="value = true"', { trigger: text })
+            focusTrigger()
+            press('Enter')
+            await settle()
+            expect(wrapper.find('.dropdown').exists()).toBe(false)
+            expect(document.activeElement).toBe(document.body)
+        })
+
+        it.each(['keydown', 'keyup'])(
+            'goes to the first item if the app opens it on %s',
+            async (on) => {
+                mountMenu('ref="menu" :triggers="[\'hover\']"', {
+                    trigger: `<button @${on}.enter="$refs.menu.toggle()">Open</button>`,
+                })
+                focusTrigger()
+                press('Enter')
+                await release('Enter')
+                expect(dropdown().isOpen).toBe(true)
+                expect(focused()).toBe('Apple')
+            },
+        )
+
+        it('leaves the focus where the app put it', async () => {
+            mountMenu('@active-change="$refs.search.focus()"', {
+                trigger: text,
+                items: '<b-dropdown-item>One</b-dropdown-item><input ref="search">',
+            })
+            focusTrigger()
+            press('Enter')
+            await settle()
+            expect(document.activeElement).toBe(wrapper.find('input').element)
+        })
+
+        it('goes into a menu that is open already', async () => {
+            mountMenu(':triggers="[\'focus\']"')
+            focusTrigger()
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(focused()).toBe('Open')
+            expect(press('ArrowUp')).toBe(false)
+            expect(focused()).toBe('Date')
+        })
+
+        it.each([
+            ['the focus trigger', ':triggers="[\'focus\']" :can-close="[\'escape\']"'],
+            ['a context menu', ':triggers="[\'contextmenu\']"'],
+            ['a disabled menu', 'disabled'],
+            ['a dialog', 'aria-role="dialog"'],
+            ['the switch', ':keyboard-navigation="false"'],
+        ])('leaves the arrow keys alone with %s', async (_, attributes) => {
+            mountMenu(attributes)
+            focusTrigger()
+            await settle()
+            dropdown().isActive = false
+            await settle()
+            for (const key of ['ArrowDown', 'ArrowUp']) expect(press(key)).toBe(true)
+            await settle()
+            expect(dropdown().isOpen).toBe(false)
+        })
+
+        it.each(['aria-role="dialog"', ':keyboard-navigation="false"'])(
+            'opens with Enter and keeps the focus with %s',
+            async (attributes) => {
+                mountMenu(attributes, { trigger: text })
+                focusTrigger()
+                press('Enter')
+                await settle()
+                expect(dropdown().isOpen).toBe(true)
+                expect(document.activeElement!.className).toBe('dropdown-trigger')
+            },
+        )
+
+        it.each([
+            ['a text field', '<input>'],
+            ['a text area', '<textarea />'],
+            ['a number', '<input type="number">'],
+            ['a handler of the app', '<button @keydown.down.prevent>Open</button>'],
+        ])('leaves the arrow keys to %s', async (_, trigger) => {
+            mountMenu('', { trigger })
+            focusTrigger()
+            press('ArrowDown')
+            await settle()
+            expect(dropdown().isOpen).toBe(false)
+        })
+
+        it.each(['ArrowDown', 'ArrowUp'])(
+            'leaves "%s" to a text field while the menu is open',
+            async (key) => {
+                // the app finds the items of its own autocomplete with these keys
+                mountMenu(':triggers="[\'focus\']"', { trigger: '<input>' })
+                focusTrigger()
+                await settle()
+                expect(dropdown().isOpen).toBe(true)
+                expect(press(key)).toBe(true)
+                expect(document.activeElement).toBe(wrapper.find('input').element)
+            },
+        )
+
+        it('has nowhere to go in a menu without items', async () => {
+            mountMenu('', { trigger: text, items: '<p>Text</p>' })
+            focusTrigger()
+            press('Enter')
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(document.activeElement!.className).toBe('dropdown-trigger')
+            expect(press('ArrowDown')).toBe(true)
         })
     })
 
