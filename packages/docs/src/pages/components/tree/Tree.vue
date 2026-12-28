@@ -9,7 +9,8 @@
                 </li>
                 <li>
                     <kbd>→</kbd> expands a node, or moves into it if it is expanded.
-                    <kbd>←</kbd> collapses it, or moves to its parent.
+                    <kbd>←</kbd> collapses it, or moves to its parent. On right-to-left pages, the
+                    two are swapped.
                 </li>
                 <li>
                     <kbd>Enter</kbd> does the same as a click: it selects or checks the node, and
