@@ -4698,6 +4698,11 @@ type: StringConstructor;
 validator(value: unknown): boolean;
 default: null;
 };
+ariaLabel: StringConstructor;
+automaticRoles: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 animation: {
 type: StringConstructor;
 default: string;
@@ -4747,6 +4752,11 @@ timeOutID2: ReturnType<typeof setTimeout> | undefined;
 isInBody(): boolean;
 trapsFocus(): boolean;
 hasMenuKeys(): boolean;
+hasModel(): boolean;
+popupRole(): "dialog" | "menu" | "true" | "listbox";
+isMultiselectable(): boolean;
+namesMenu(): boolean;
+menuLabel(): MenuLabel;
 rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;
@@ -4839,6 +4849,11 @@ type: StringConstructor;
 validator(value: unknown): boolean;
 default: null;
 };
+ariaLabel: StringConstructor;
+automaticRoles: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 animation: {
 type: StringConstructor;
 default: string;
@@ -4885,6 +4900,7 @@ appendToBody: boolean;
 triggers: ("click" | "contextmenu" | "focus" | "hover")[];
 scrollable: boolean;
 mobileModal: boolean;
+automaticRoles: boolean;
 closeOnClick: boolean;
 canClose: boolean | unknown[];
 appendToBodyCopyParent: boolean;
@@ -4924,8 +4940,11 @@ itemClasses(): {
 'is-active': boolean;
 'has-link': boolean;
 };
+separatorRole(): "none" | undefined;
 ariaRoleItem(): string | undefined;
+automaticRole(): "listitem" | "menuitem" | "option" | "menuitemradio" | "menuitemcheckbox" | undefined;
 ariaSelected(): boolean | undefined;
+ariaChecked(): boolean | undefined;
 ariaDisabled(): true | undefined;
 linkListeners(): Record<string, (event: Event) => void>;
 isClickable(): boolean;
@@ -13716,6 +13735,8 @@ export interface BuefyConfig {
     defaultDialogCancelText?: string | null;
     // (undocumented)
     defaultDialogConfirmText?: string | null;
+    // (undocumented)
+    defaultDropdownAutomaticRoles: boolean;
     // (undocumented)
     defaultDropdownKeyboardNavigation: boolean;
     // (undocumented)

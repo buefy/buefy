@@ -1,5 +1,5 @@
 <template>
-    <hr v-if="separator" class="dropdown-divider" />
+    <hr v-if="separator" class="dropdown-divider" :role="separatorRole" />
     <a
         v-else-if="!custom && !hasLink"
         class="dropdown-item"
@@ -9,6 +9,7 @@
         @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
+        :aria-checked="ariaChecked"
         :aria-disabled="ariaDisabled"
         :tabindex="isFocusable ? 0 : undefined">
         <slot />
@@ -22,6 +23,7 @@
         @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
+        :aria-checked="ariaChecked"
         :aria-disabled="ariaDisabled"
         :tabindex="isFocusable ? 0 : undefined">
         <slot />
@@ -36,6 +38,8 @@ import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
+
+const ITEM_ROLES = ['menuitem', 'menuitemradio', 'menuitemcheckbox', 'listitem', 'option']
 
 export default defineComponent({
     name: 'BDropdownItem',
@@ -84,13 +88,44 @@ export default defineComponent({
                 'has-link': this.hasLink,
             }
         },
+        /** Only a menu can have separators. In a list, one is an item that has no content. */
+        separatorRole() {
+            // unlike the other items, a separator also works outside of a dropdown
+            const parent = this.parent as DropdownInstance | undefined
+            const isList = parent?.ariaRole === 'list' || parent?.ariaRole === 'listbox'
+            return parent?.automaticRoles && isList ? 'none' : undefined
+        },
         ariaRoleItem() {
-            return ['menuitem', 'listitem', 'option'].indexOf(this.ariaRole) > -1
-                ? this.ariaRole
-                : undefined
+            const { automaticRoles } = this.parent as DropdownInstance
+            // it replaces ours on the element, so the state has to fit it
+            const hasNativeRole = automaticRoles && 'role' in this.$attrs
+            const role = hasNativeRole
+                ? (this.$attrs.role as string | undefined)
+                : this.ariaRole || this.automaticRole
+            return role && ITEM_ROLES.indexOf(role) > -1 ? role : undefined
+        },
+        /** The role that fits the one of the dropdown. */
+        automaticRole() {
+            const { automaticRoles, ariaRole, hasModel, multiple } = this.parent as DropdownInstance
+            if (!automaticRoles) return undefined
+            if (ariaRole === 'list') return 'listitem'
+            // such as a search field or a title, which nobody can choose
+            if (this.custom && !this.focusable) return undefined
+            if (ariaRole === 'listbox') return 'option'
+            if (ariaRole !== 'menu') return undefined
+            // a screen reader takes what is inside of the other two for plain text
+            if (!hasModel || this.custom || this.hasLink) return 'menuitem'
+            if (multiple) return 'menuitemcheckbox'
+            // without a value, such as "Clear", it can never be the checked one
+            return this.value == null ? 'menuitem' : 'menuitemradio'
         },
         ariaSelected() {
             return this.ariaRoleItem === 'option' ? this.isActive : undefined
+        },
+        ariaChecked() {
+            return this.ariaRoleItem === 'menuitemradio' || this.ariaRoleItem === 'menuitemcheckbox'
+                ? this.isActive
+                : undefined
         },
         /** Such an item keeps its tab stop, so a screen reader has to say that it does nothing. */
         ariaDisabled() {

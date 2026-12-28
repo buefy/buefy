@@ -148,8 +148,6 @@ it.each([
     )
     await openWithMouse()
     const { violations } = await axe.run(document.body, {
-        // a listbox has no name, with or without these keys
-        rules: { 'aria-input-field-name': { enabled: false } },
         runOnly: { type: 'tag', values: ['cat.aria', 'cat.structure', 'cat.keyboard'] },
     })
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
@@ -1008,4 +1006,27 @@ describe('Tab without trap-focus', () => {
         expect(focused()).toBe('After')
         expect(isOpen()).toBe(true)
     })
+})
+
+const PLAIN = '<b-dropdown-item value="a">A</b-dropdown-item>'
+const SEPARATOR = '<b-dropdown-item separator />'
+const LINK = '<b-dropdown-item has-link><a href="#a">A</a></b-dropdown-item>'
+const CUSTOM = '<b-dropdown-item custom>Text</b-dropdown-item>'
+const TEXT = '<b-dropdown-item custom :focusable="false">Logged in as Ada</b-dropdown-item>'
+
+// without a role on the items, axe reports the menu, because of what is inside
+it.each([
+    ['aria-role="menu"', PLAIN + SEPARATOR + CUSTOM + LINK],
+    ['aria-role="menu" model-value="a"', PLAIN + SEPARATOR + CUSTOM + LINK],
+    [`aria-role="menu" multiple :model-value="['a']"`, PLAIN + SEPARATOR + CUSTOM + LINK],
+    ['aria-role="listbox" model-value="a"', TEXT + PLAIN + SEPARATOR + CUSTOM],
+    [`aria-role="listbox" multiple :model-value="['a']"`, PLAIN + SEPARATOR + CUSTOM],
+    ['aria-role="list"', PLAIN + SEPARATOR + CUSTOM + LINK],
+])('axe finds nothing in a menu with %s and all kinds of items', async (attributes, content) => {
+    mount(`<main><b-dropdown ${attributes}>
+        <template #trigger><button class="open">Open</button></template>${content}
+    </b-dropdown></main>`)
+    await openWithMouse()
+    const { violations } = await axe.run(document.querySelector('main')!)
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })

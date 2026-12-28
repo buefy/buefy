@@ -520,6 +520,12 @@ export interface BuefyConfig {
      */
     defaultDropdownKeyboardNavigation: boolean
     /*
+     * Whether the items and the trigger of `Dropdown` get roles that fit its `aria-role`.
+     * Default value of `automatic-roles` prop of `Dropdown`.
+     * `true` by default.
+     */
+    defaultDropdownAutomaticRoles: boolean
+    /*
      * Default label position of `Field`.
      * Default value of `label-position` prop of `Field`.
      * `null` by default.
@@ -770,6 +776,7 @@ let config: BuefyConfig = {
     defaultUseHtml5Validation: true,
     defaultDropdownMobileModal: true,
     defaultDropdownKeyboardNavigation: true,
+    defaultDropdownAutomaticRoles: true,
     defaultFieldLabelPosition: null,
     defaultDatepickerYearsRange: [-100, 10],
     defaultDatepickerNearbyMonthDays: true,

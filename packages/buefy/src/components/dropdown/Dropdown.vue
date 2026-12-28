@@ -3,6 +3,7 @@
         class="dropdown dropdown-menu-animation"
         ref="dropdown"
         :class="rootClasses"
+        :aria-label="namesMenu ? undefined : ariaLabel"
         @mouseleave="isHoverable = false">
         <div
             v-if="!inline"
@@ -18,7 +19,7 @@
             @touchstart="onTouchStart"
             @touchmove="onTouchMove"
             @touchend="onTouchEnd"
-            aria-haspopup="true">
+            :aria-haspopup="popupRole">
             <slot name="trigger" :active="isActive" />
         </div>
 
@@ -43,7 +44,8 @@
                     class="dropdown-content"
                     :role="ariaRole"
                     :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
-                    v-bind="$data._dialogLabel"
+                    :aria-multiselectable="isMultiselectable || undefined"
+                    v-bind="menuLabel"
                     :style="contentStyle">
                     <slot />
                 </div>
@@ -105,6 +107,9 @@ import {
     reuseStyle,
     stopFollowing,
 } from '../../utils/menuPosition'
+
+/** The roles that `aria-haspopup` can announce. A list isn't one of them. */
+const POPUP_ROLES = ['menu', 'listbox', 'dialog'] as const
 
 const DEFAULT_CLOSE_OPTIONS = ['escape', 'outside']
 
@@ -184,6 +189,18 @@ export default defineComponent({
             },
             default: null,
         },
+        /** Names the menu. Without a role, it can't have a name, and this stays on the root. */
+        ariaLabel: String,
+        /**
+         * Whether the items, the trigger and a listbox get what fits the `aria-role` of the menu. An
+         * `aria-role` or `role` on an item wins.
+         */
+        automaticRoles: {
+            type: Boolean,
+            default: () => {
+                return currentConfig().defaultDropdownAutomaticRoles
+            },
+        },
         animation: {
             type: String,
             default: 'fade',
@@ -238,7 +255,7 @@ export default defineComponent({
             isTouchEnabled: false, // Opened by a tap or a key, so hovering does nothing
             opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
-            _dialogLabel: {} as MenuLabel, // Name of a menu with the role of a dialog
+            _dialogLabel: {} as MenuLabel, // Name of a dialog or listbox, from its trigger
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
@@ -261,6 +278,27 @@ export default defineComponent({
         /** The content of a dialog, such as a form, has its own keys. */
         hasMenuKeys() {
             return this.keyboardNavigation && !this.disabled && this.ariaRole !== 'dialog'
+        },
+        /** Whether people choose a value here. Without `v-model`, the items are actions. */
+        hasModel(): boolean {
+            if (this.multiple || this.modelValue !== null) return true
+            // nothing is chosen yet
+            const props = this.$.vnode.props ?? {}
+            return 'modelValue' in props || 'model-value' in props
+        },
+        popupRole() {
+            const role = POPUP_ROLES.find((popupRole) => popupRole === this.ariaRole)
+            return (this.automaticRoles && role) || 'true'
+        },
+        isMultiselectable() {
+            return this.automaticRoles && this.multiple && this.ariaRole === 'listbox'
+        },
+        namesMenu() {
+            return this.automaticRoles && !!this.ariaRole
+        },
+        menuLabel(): MenuLabel {
+            const label = this.namesMenu ? this.ariaLabel : undefined
+            return label ? { 'aria-label': label } : this.$data._dialogLabel
         },
         rootClasses() {
             return [
@@ -388,10 +426,11 @@ export default defineComponent({
             if (value) {
                 const trigger = this.$refs.trigger as HTMLElement | undefined
                 // the calendar of a Datepicker, for example, needs a name itself
+                const needsName =
+                    this.ariaRole === 'dialog' ||
+                    (this.automaticRoles && this.ariaRole === 'listbox')
                 this.$data._dialogLabel =
-                    trigger && this.ariaRole === 'dialog'
-                        ? getMenuLabel(getFocusTarget(trigger))
-                        : {}
+                    trigger && needsName ? getMenuLabel(getFocusTarget(trigger)) : {}
                 const edge = this.$data._press?.focusOnOpen
                 this.$nextTick(() => {
                     this.startAutoPosition()
