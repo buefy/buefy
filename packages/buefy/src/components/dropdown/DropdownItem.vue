@@ -9,6 +9,7 @@
         @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
+        :aria-disabled="ariaDisabled"
         :tabindex="isFocusable ? 0 : undefined">
         <slot />
     </a>
@@ -20,6 +21,7 @@
         @keydown.space.self="onKeydown"
         :role="ariaRoleItem"
         :aria-selected="ariaSelected"
+        :aria-disabled="ariaDisabled"
         :tabindex="isFocusable ? 0 : undefined">
         <slot />
     </div>
@@ -88,6 +90,10 @@ export default defineComponent({
         },
         ariaSelected() {
             return this.ariaRoleItem === 'option' ? this.isActive : undefined
+        },
+        /** Such an item keeps its tab stop, so a screen reader has to say that it does nothing. */
+        ariaDisabled() {
+            return (this.parent as DropdownInstance).disabled || this.disabled ? true : undefined
         },
         isClickable() {
             return (

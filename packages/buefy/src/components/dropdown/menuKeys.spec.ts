@@ -88,6 +88,20 @@ describe('The menu keys of BDropdown', () => {
             expect(focused()).toBe('Apple')
         })
 
+        it('stop at a disabled item, which does nothing', async () => {
+            mountMenu()
+            await open()
+            focus('Apple')
+            press('ArrowDown')
+            expect(document.activeElement!.getAttribute('aria-disabled')).toBe('true')
+            press('Enter')
+            press(' ')
+            await settle()
+            expect(dropdown().isOpen).toBe(true)
+            expect(wrapper.vm.$data).toEqual({ value: null })
+            expect(wrapper.findAll('[aria-disabled]')).toHaveLength(1)
+        })
+
         it.each([
             ['Ctrl', 'ArrowDown', { ctrlKey: true }],
             ['Alt', 'ArrowDown', { altKey: true }],

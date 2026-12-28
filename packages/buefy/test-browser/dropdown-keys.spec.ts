@@ -1,3 +1,4 @@
+import axe from 'axe-core'
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
@@ -81,4 +82,26 @@ describe('in the menu', () => {
         expect(focused()).toBe('Item 1')
         await expect.poll(isShown).toBe(true)
     })
+})
+
+it.each([
+    ['menu', 'menuitem'],
+    ['listbox', 'option'],
+    ['list', 'listitem'],
+    ['', ''],
+])('axe finds nothing in an open menu with the role "%s"', async (role, itemRole) => {
+    mount(
+        `<main><b-dropdown aria-role="${role || undefined}" :model-value="1">
+            <template #trigger><button class="open">Open</button></template>
+            <b-dropdown-item aria-role="${itemRole}" :value="1">One</b-dropdown-item>
+            <b-dropdown-item aria-role="${itemRole}" disabled>Two</b-dropdown-item>
+        </b-dropdown></main>`.replace('aria-role="undefined"', ''),
+    )
+    await openWithMouse()
+    const { violations } = await axe.run(document.body, {
+        // a listbox has no name, with or without these keys
+        rules: { 'aria-input-field-name': { enabled: false } },
+        runOnly: { type: 'tag', values: ['cat.aria', 'cat.structure', 'cat.keyboard'] },
+    })
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })
