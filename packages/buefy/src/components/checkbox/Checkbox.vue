@@ -13,7 +13,7 @@
              trigger the checkbox change in the b-table -->
         <input
             v-model="computedValue"
-            :id="idForInput ?? inputId"
+            :id="idForInput || inputId || undefined"
             :indeterminate.prop="indeterminate"
             type="checkbox"
             ref="input"

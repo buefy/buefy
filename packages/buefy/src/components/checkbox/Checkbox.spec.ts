@@ -23,6 +23,17 @@ describe('BCheckbox', () => {
         expect(wrapper.find('label input[type=checkbox]').exists()).toBeTruthy()
     })
 
+    it('has an id on the input only when `inputId` is set', async () => {
+        const input = wrapper.find('input')
+        expect(input.attributes('id')).toBeUndefined()
+
+        await wrapper.setProps({ inputId: 'terms' })
+        expect(input.attributes('id')).toBe('terms')
+
+        await wrapper.setProps({ inputId: '' })
+        expect(input.attributes('id')).toBeUndefined()
+    })
+
     it('emit input event with value when value change', async () => {
         await wrapper.setProps({ modelValue: true })
         expect(wrapper.vm.computedValue).toBeTruthy()
