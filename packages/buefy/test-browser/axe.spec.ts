@@ -11,8 +11,6 @@ import { templateData, templates } from './templates'
  * template if an app has to give it a label.
  */
 const known: Record<string, Record<string, number>> = {
-    // the text "PM"
-    BClockpicker: { 'color-contrast': 1 },
     // the checkboxes have no name
     BTable: { label: 3 },
 }

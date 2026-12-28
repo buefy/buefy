@@ -96,12 +96,6 @@ $padding-inner: 5px;
 
     &-btn {
         cursor: pointer;
-        opacity: 0.6;
-        &:hover,
-        &:focus-visible,
-        &.active {
-            opacity: 1;
-        }
         &:focus-visible {
             outline: cv.getVar("focus-width") cv.getVar("focus-style") currentColor;
             outline-offset: cv.getVar("focus-offset");
@@ -137,6 +131,10 @@ $padding-inner: 5px;
                 height: cv.getVar("time-font-size");
                 font-size: cv.getVar("time-font-size");
             }
+            // Only here: the contrast of a small text would be too low. Large text needs 3:1.
+            .b-clockpicker-btn:not(.active, :hover, :focus-visible) {
+                opacity: 0.75;
+            }
         }
 
         // am/pm in the title for inline display
@@ -146,6 +144,11 @@ $padding-inner: 5px;
             flex-direction: column;
             margin: 8px 0 6px;
             margin-inline-start: 8px;
+            gap: 5px;
+            .b-clockpicker-btn.active {
+                text-decoration: underline 2px;
+                text-underline-offset: 2px;
+            }
         }
     }
 
@@ -162,7 +165,7 @@ $padding-inner: 5px;
             &:hover,
             &.active {
                 background-color: cv.getVar("primary");
-                color: cv.getVar("text");
+                color: cv.getVar("primary-invert");
             }
         }
 
@@ -184,6 +187,8 @@ $padding-inner: 5px;
             border-radius: 50%;
             position: relative;
             background-color: cv.getVar("grey-lighter");
+            // The face is light in the dark theme too, where the color of the page is also light
+            color: cv.getVar("grey-dark");
             width: 100%;
             height: 100%;
             align-items: center;

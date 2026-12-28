@@ -1,6 +1,6 @@
 import axe from 'axe-core'
 import { page, userEvent } from 'vitest/browser'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { getContrast } from './get-contrast'
 import { mount } from './mount'
@@ -220,6 +220,54 @@ it('shows the focus', async () => {
     }
     expect(document.activeElement).toBe(slider('Hours').element())
     expect(getContrast(getComputedStyle(document.activeElement!).outlineColor)).toBeGreaterThan(3)
+})
+
+describe.each(['light', 'dark'])('has readable switches in the %s theme', (theme) => {
+    // no `is-text`: in the dark theme, Bulma's own colors for it have too little contrast
+    const types = ['white', 'black', 'light', 'dark', 'primary', 'link', 'info', 'success']
+
+    it.each(['', ...types, 'warning', 'danger'])('with the color "%s"', async (type) => {
+        document.documentElement.dataset.theme = theme
+        onTestFinished(() => {
+            delete document.documentElement.dataset.theme
+        })
+        mount(
+            `<main><b-clockpicker v-model="date" locale="en-US" inline type="${type && `is-${type}`}" /></main>`,
+            data(),
+        )
+        const { violations, passes } = await axe.run('.card-header', {
+            runOnly: ['color-contrast'],
+        })
+        const low = violations.flatMap(({ nodes }) => nodes.map(({ html }) => html))
+        expect(low).toEqual([])
+        // both parts of the time, AM and PM
+        expect(passes[0].nodes.length).toBeGreaterThanOrEqual(4)
+    })
+
+    it('in a menu', async () => {
+        document.documentElement.dataset.theme = theme
+        onTestFinished(() => {
+            delete document.documentElement.dataset.theme
+        })
+        mount(`<b-clockpicker v-model="date" locale="en-US" />`, data())
+        await userEvent.click(input())
+        await expect.poll(isOpen).toBe(true)
+        // axe skips what is still invisible
+        await expect.poll(() => document.querySelector('[class*="-enter-"]')).toBeNull()
+        const face = getComputedStyle(document.querySelector('.b-clockpicker-face')!)
+        const number = getComputedStyle(
+            document.querySelector('.b-clockpicker-face-number:not(.active)')!,
+        )
+        const contrast = getContrast(number.color) / getContrast(face.backgroundColor)
+        expect(contrast).toBeGreaterThan(4.5)
+        // the square of the clock lies behind them, so axe can't tell
+        document.querySelector('.b-clockpicker-face')!.remove()
+        const { violations, passes } = await axe.run('.b-clockpicker-body', {
+            runOnly: ['color-contrast'],
+        })
+        expect(violations.flatMap(({ nodes }) => nodes.map(({ html }) => html))).toEqual([])
+        expect(passes[0].nodes).toHaveLength(4)
+    })
 })
 
 it('skips times outside of the limits', async () => {
