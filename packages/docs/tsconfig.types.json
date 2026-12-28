@@ -1,6 +1,12 @@
 {
     "extends": "./tsconfig.json",
-    "include": ["src/**/*", "src/**/*.vue", "../buefy/src/**/*", "../buefy/src/**/*.vue"],
+    "include": [
+        "src/**/*",
+        "src/**/*.vue",
+        "test-browser/**/*",
+        "../buefy/src/**/*",
+        "../buefy/src/**/*.vue"
+    ],
     "exclude": [
         "node_modules",
         "src/assets/*",
