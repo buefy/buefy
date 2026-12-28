@@ -21,6 +21,8 @@ interface OpenOverlay {
     closesOnKeydown?: boolean
     /** Not there if a version before 3.6 added the overlay. */
     isPartOfPage?: () => boolean
+    /** Only for what is below the others, however late it opened. Not there before 3.11. */
+    yieldsTo?: (other: OverlayInstance) => boolean
 }
 
 interface OpenOverlaysState {
@@ -121,6 +123,8 @@ function stopIfUnused() {
  * reaches the document while it is open, because the focus can be anywhere.
  * @param options.isPartOfPage - Whether it lies in the page instead of above it. A click on it is
  * then a click on the page for {@link isClickAbove}.
+ * @param options.yieldsTo - For a part of the page that Escape closes too, such as a navbar. The
+ * overlays above it come first, even if they opened earlier. Return `false` for the one it is in.
  */
 export function trackOverlay(
     vm: OverlayInstance,
@@ -130,11 +134,12 @@ export function trackOverlay(
         getElement?: () => Element | undefined
         onKeydown?: (event: KeyboardEvent) => void
         isPartOfPage?: () => boolean
+        yieldsTo?: (other: OverlayInstance) => boolean
     } = {},
 ) {
     if (typeof window === 'undefined') return
     const { overlays } = getState()
-    const { getElement, onKeydown, isPartOfPage } = options
+    const { getElement, onKeydown, isPartOfPage, yieldsTo } = options
     const overlay: OpenOverlay = {
         vm,
         isHidden: false,
@@ -142,6 +147,7 @@ export function trackOverlay(
         handlesEscape: onKeydown ? (isKeydown) => !!isKeydown && handlesEscape() : handlesEscape,
         getElement,
         isPartOfPage,
+        yieldsTo,
         closesOnKeydown: !!onKeydown,
     }
     const remove = () => {
@@ -185,11 +191,17 @@ function isOnScreen({ vm, getElement }: OpenOverlay): boolean {
     return element?.checkVisibility?.() !== false
 }
 
-/** The overlay that was opened last, of those that want Escape. */
+/**
+ * The overlay that was opened last, of those that want Escape. One that yields comes after the
+ * others, but before the one that it is in.
+ */
 function findTarget(isKeydown: boolean): OpenOverlay | undefined {
-    return [...getState().overlays]
+    const items = [...getState().overlays]
         .reverse()
-        .find((item) => !item.isHidden && item.handlesEscape(isKeydown) && isOnScreen(item))
+        .filter((item) => !item.isHidden && item.handlesEscape(isKeydown) && isOnScreen(item))
+    const top = items.find((item) => !item.yieldsTo)
+    if (!top) return items[0]
+    return items.find((item) => item.yieldsTo?.(top.vm) === false) ?? top
 }
 
 /**

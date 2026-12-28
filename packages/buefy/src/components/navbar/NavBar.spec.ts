@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
+import BModal from '@components/modal/Modal.vue'
 import BNavbar from '@components/navbar/Navbar.vue'
 import BNavbarItem from '@components/navbar/NavbarItem.vue'
 
@@ -170,6 +171,48 @@ describe('BNavbar focus with Escape', () => {
         await wrapper.find(from).trigger('keyup', { key: 'Escape' })
         await flushPromises()
         expect(document.activeElement).toBe(wrapper.find(to).element)
+        wrapper.unmount()
+    })
+})
+
+describe('BNavbar with Escape and a modal', () => {
+    const pressEscape = async () => {
+        document.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
+        await flushPromises()
+    }
+    const mountPage = (template: string, data: object) =>
+        mount(
+            { components: { BModal, BNavbar, BNavbarItem }, template, data: () => data },
+            { attachTo: document.body },
+        )
+    const item = '<b-navbar-item href="#">A</b-navbar-item>'
+    const navbar = (slot: string) =>
+        `<b-navbar v-model="open"><template #start>${slot}</template></b-navbar>`
+
+    it('folds only when the modal is closed', async () => {
+        const wrapper = mountPage(`<div><b-modal v-model="show" />${navbar(item + item)}</div>`, {
+            show: true,
+            open: true,
+        })
+        await pressEscape()
+        expect(wrapper.vm.$data).toEqual({ show: false, open: true })
+        await pressEscape()
+        expect(wrapper.vm.$data).toEqual({ show: false, open: false })
+        expect(wrapper.findComponent(BNavbar).emitted('update:modelValue')).toEqual([[false]])
+        wrapper.unmount()
+    })
+
+    it.each([
+        ['folds first', item, [true, false]],
+        ['does not keep the modal open without an item', '<a href="#">A</a>', [false, true]],
+    ])('in a modal %s', async (_, slot, [show, open]) => {
+        const wrapper = mountPage(`<b-modal v-model="show">${navbar(slot)}</b-modal>`, {
+            show: true,
+            open: true,
+        })
+        await flushPromises()
+        await pressEscape()
+        expect(wrapper.vm.$data).toEqual({ show, open })
         wrapper.unmount()
     })
 })

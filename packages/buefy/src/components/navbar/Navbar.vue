@@ -2,6 +2,7 @@
 import {
     defineComponent,
     Fragment,
+    markRaw,
     h as createElement,
     resolveComponent,
     resolveDirective,
@@ -12,6 +13,8 @@ import type { PropType, StyleValue, VNode } from 'vue'
 import { getConfig } from '../../utils/appConfig'
 import { textsOf, navbarTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
+import { isInside } from '../../utils/menuTriggers'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import NavbarBurger from './NavbarBurger.vue'
 import clickOutside from '../../directives/clickOutside'
 import type { VueClassAttribute } from '../../utils/config'
@@ -91,6 +94,8 @@ export default defineComponent({
         return {
             internalIsActive: this.modelValue,
             _isNavBar: true, // Used internally by NavbarItem
+            // The items on the page. NavbarItem fills it, and Escape only works with one
+            _items: markRaw(new Set<object>()),
         }
     },
     computed: {
@@ -153,13 +158,18 @@ export default defineComponent({
             }
         },
         /**
-         * Moves the focus to the burger if it is in the menu that Escape folds. NavbarItem calls it
-         * after `closeMenu()`, but before the page is updated.
+         * Folds the menu, unless this press of Escape is meant for an overlay. Each NavbarItem calls
+         * it with the same event.
          */
-        async returnFocus() {
+        closeWithEscape(event: KeyboardEvent) {
+            if (!this.isOpened || !isEscapeTarget(this, event)) return
+            this.closeMenu()
+            // the page still shows it as open until the next tick
+            this.keepFocus()
+        },
+        /** Moves the focus to the burger if it is in the menu that folds with the next update. */
+        async keepFocus() {
             const menu = this.$refs.menu as HTMLElement
-            // still shown as open, so it is this press that folds it
-            if (this.isOpened || !menu.classList.contains('is-active')) return
             const root = menu.getRootNode() as Document | ShadowRoot
             const focused = root.activeElement
             if (!focused || !menu.contains(focused)) return
@@ -180,6 +190,17 @@ export default defineComponent({
                     if (root.activeElement === control) return
                 }
             }
+        },
+        /**
+         * Whether the menu is hidden while it is folded. On a wide screen it isn't, but only the
+         * CSS knows how wide that is.
+         */
+        canFold() {
+            const menu = this.$refs.menu as HTMLElement
+            menu.classList.remove('is-active')
+            const isHidden = menu.getClientRects().length === 0
+            menu.classList.add('is-active')
+            return isHidden
         },
         emitUpdateParentEvent() {
             this.$emit('update:modelValue', this.internalIsActive)
@@ -295,6 +316,18 @@ export default defineComponent({
                 this.removeBodyClass(BODY_SPACED_FIXED_BOTTOM_CLASS)
             }
         },
+    },
+    created() {
+        trackOverlay(
+            this,
+            () => this.isOpened,
+            () => this.closeOnClick && this.$data._items.size > 0,
+            {
+                getElement: () => this.$refs.menu as Element | undefined,
+                isPartOfPage: () => true,
+                yieldsTo: ({ $el }) => !isInside($el, this.$el) || !this.canFold(),
+            },
+        )
     },
     beforeMount() {
         this.fixedTop && this.setBodyFixedTopClass(true)

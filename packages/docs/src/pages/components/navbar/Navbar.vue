@@ -5,11 +5,12 @@
                 With the keyboard, <kbd>Tab</kbd> reaches the burger, the links and the dropdowns.
                 <kbd>Enter</kbd> or <kbd>Space</kbd> opens and closes the menu and a dropdown, and
                 <kbd>Escape</kbd> closes the mobile menu and moves the focus from there to the
-                burger. An item without a link can be used the same way if it has a
-                <code>@click</code> listener, and screen readers announce it as a button. If you add
-                a key listener of your own to such an item or to a dropdown, Buefy doesn't make it a
-                button, and <kbd>Space</kbd> is left to you. For an item that only contains other
-                controls, use <code>tag="div"</code>.
+                burger. An open modal or dropdown closes before it, with a press of its own. An item
+                without a link can be used the same way if it has a <code>@click</code> listener,
+                and screen readers announce it as a button. If you add a key listener of your own to
+                such an item or to a dropdown, Buefy doesn't make it a button, and
+                <kbd>Space</kbd> is left to you. For an item that only contains other controls, use
+                <code>tag="div"</code>.
             </p>
             <p>
                 The navigation is named "main navigation" and the burger "menu"; to change these

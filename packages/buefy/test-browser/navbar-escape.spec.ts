@@ -110,6 +110,10 @@ describe('Escape in the menu of a navbar', () => {
         $('.option').focus()
         expect(focused()).toBe($('.option'))
         await userEvent.keyboard('{Escape}')
+        await expect.poll(focused).toBe($('.trigger'))
+        await settle()
+        expect(state.open).toBe(true)
+        await userEvent.keyboard('{Escape}')
         await expect.poll(() => state.open).toBe(false)
         await settle()
         expect(focused()).toBe($('.navbar-burger'))
@@ -139,4 +143,152 @@ it('leaves the focus in the menu of a wide navbar', async () => {
     await settle()
     expect(isFolded()).toBe(false)
     expect(focused()).toBe($('.link'))
+})
+
+describe('Escape with a navbar and an overlay', () => {
+    const items = `<template #start><b-navbar-item class="link" href="#">Link</b-navbar-item>
+        <b-navbar-item href="#">Second</b-navbar-item></template>`
+    const bar = `<b-navbar v-model="open" @update:model-value="changes.push($event)">${items}</b-navbar>`
+    const data = () => ({ open: false, show: false, changes: [] as boolean[] })
+    const isShown = (selector: string) => !!$(selector)?.checkVisibility()
+
+    beforeEach(() => resize(600))
+
+    const overlays = [
+        ['modal', '<b-modal v-model="show"><p class="inside">Hi</p></b-modal>', '.inside'],
+        [
+            'dialog',
+            '<b-dialog v-if="show" v-model="show" :can-cancel="[\'escape\']" message="Hi" />',
+            '.dialog .modal-card',
+        ],
+        ['sidebar', '<b-sidebar v-model="show"><p class="inside">Hi</p></b-sidebar>', '.inside'],
+        ['loading', '<b-loading v-model="show" can-cancel />', '.loading-overlay'],
+        [
+            'dropdown',
+            `<b-dropdown><template #trigger><button class="opener">Open</button></template>
+                <b-dropdown-item class="inside">Item</b-dropdown-item></b-dropdown>`,
+            '.inside',
+        ],
+        [
+            'autocomplete, which closes with the keydown',
+            `<b-autocomplete class="opener" open-on-focus :data="['a']" />`,
+            '.dropdown-item',
+        ],
+        ['datepicker', '<b-datepicker class="opener" />', '.datepicker-table'],
+    ]
+
+    describe.each(overlays)('%s', (name, overlay, inside) => {
+        const openOverlay = async (state: { show: boolean }) => {
+            state.show = true
+            await settle()
+            const opener = $('button.opener, .opener input')
+            opener?.focus()
+            if (opener && !isShown(inside)) await userEvent.keyboard('{Enter}')
+            await expect.poll(() => isShown(inside)).toBe(true)
+            await settle()
+        }
+
+        // the click that opens a dropdown outside of the navbar folds the navbar
+        const orders = name === 'dropdown' ? ['before'] : ['before', 'after']
+        it.each(orders)('closes first if it opened %s the navbar', async (order) => {
+            const state = mount(`<div>${bar}${overlay}</div>`, data())
+            if (order === 'before') await openOverlay(state)
+            state.open = true
+            await settle()
+            if (order === 'after') await openOverlay(state)
+
+            await userEvent.keyboard('{Escape}')
+            await expect.poll(() => isShown(inside)).toBe(false)
+            await settle()
+            expect(state.open).toBe(true)
+            expect(state.changes).toEqual([])
+
+            await userEvent.keyboard('{Escape}')
+            await expect.poll(() => state.open).toBe(false)
+            expect(state.changes).toEqual([false])
+        })
+    })
+
+    describe.each([
+        ['modal', `<b-modal v-model="show">${bar}</b-modal>`],
+        ['sidebar', `<b-sidebar v-model="show">${bar}</b-sidebar>`],
+    ])('in a %s', (_, template) => {
+        it.each(['open from the start', 'opened later'])('folds first if %s', async (when) => {
+            const isFirst = when === 'open from the start'
+            const state = mount(template, { ...data(), open: isFirst })
+            state.show = true
+            await expect.poll(() => isShown('.navbar-burger')).toBe(true)
+            state.open = true
+            await settle()
+            $('.link').focus()
+            await userEvent.keyboard('{Escape}')
+            await expect.poll(() => state.open).toBe(false)
+            await settle()
+            expect(state.show).toBe(true)
+            expect(focused()).toBe($('.navbar-burger'))
+
+            await userEvent.keyboard('{Escape}')
+            await expect.poll(() => state.show).toBe(false)
+        })
+
+        it('does not take the key on a wide screen, where nothing folds', async () => {
+            await resize(1200)
+            const state = mount(template, { ...data(), show: true, open: true })
+            await expect.poll(() => isShown('.link')).toBe(true)
+            await settle()
+            await userEvent.keyboard('{Escape}')
+            await expect.poll(() => state.show).toBe(false)
+            expect(state.changes).toEqual([])
+        })
+    })
+
+    it('returns the focus to the item that opened a modal, and then to the burger', async () => {
+        const state = mount(
+            `<div><b-navbar v-model="open"><template #start><b-navbar-item tag="div">
+                <button class="opener" @click.stop="show = true">Log in</button>
+            </b-navbar-item></template></b-navbar>
+            <b-modal v-model="show"><button class="inside">Inside</button></b-modal></div>`,
+            { ...data(), open: true },
+        )
+        $('.opener').focus()
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(() => isShown('.inside')).toBe(true)
+        await settle()
+        await userEvent.keyboard('{Escape}')
+        await expect.poll(() => state.show).toBe(false)
+        await expect.poll(focused).toBe($('.opener'))
+        await settle()
+        expect(state.open).toBe(true)
+
+        await userEvent.keyboard('{Escape}')
+        await expect.poll(() => state.open).toBe(false)
+        await expect.poll(focused).toBe($('.navbar-burger'))
+    })
+
+    it('emits once and moves the focus once with several items', async () => {
+        const state = mount(bar, { ...data(), open: true })
+        const moves: EventTarget[] = []
+        const onFocus = ({ target }: Event) => moves.push(target!)
+        $('.link').focus()
+        document.addEventListener('focusin', onFocus)
+        onTestFinished(() => document.removeEventListener('focusin', onFocus))
+        await userEvent.keyboard('{Escape}')
+        await settle()
+        expect(state.changes).toEqual([false])
+        expect(moves).toEqual([$('.navbar-burger')])
+    })
+
+    it('stays open when Escape ends an IME composition', async () => {
+        const state = mount(bar, { ...data(), open: true })
+        const send = (type: string, isComposing: boolean) =>
+            $('.link').dispatchEvent(
+                new KeyboardEvent(type, { key: 'Escape', isComposing, bubbles: true }),
+            )
+        send('keydown', true)
+        send('keyup', false)
+        await settle()
+        expect(state.open).toBe(true)
+        await userEvent.keyboard('{Escape}')
+        await expect.poll(() => state.open).toBe(false)
+    })
 })

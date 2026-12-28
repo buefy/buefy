@@ -6317,6 +6317,7 @@ shadow: BooleanConstructor;
 }, unknown, {
 internalIsActive: boolean;
 _isNavBar: boolean;
+_items: Raw<Set<object>>;
 }, {
 buefyTexts(): BuefyTexts["navbar"];
 isOpened(): boolean;
@@ -6324,7 +6325,9 @@ computedClasses(): VueClassAttribute[];
 }, {
 toggleActive(): void;
 closeMenu(): void;
-returnFocus(): Promise<void>;
+closeWithEscape(event: KeyboardEvent): void;
+keepFocus(): Promise<void>;
+canFold(): boolean;
 emitUpdateParentEvent(): void;
 setBodyClass(className: string): void;
 removeBodyClass(className: string): void;
@@ -6506,9 +6509,10 @@ active: BooleanConstructor;
 isButton(): boolean;
 }, {
 onKeydown(event: KeyboardEvent): void;
-keyPress(input: {
+keyPress(event: {
 key?: KeyboardEvent["key"];
 }): void;
+findNavbar(): NavbarItemParent | null;
 handleClickEvent(event: {
 target: {
 localName: string;
@@ -15421,7 +15425,7 @@ type NavbarItemParent = ComponentPublicInstance<{}, // P(rops)
     {}, // C(omputed)
     {
     closeMenu: () => void;
-    returnFocus?: () => void;
+    closeWithEscape?: (event: object) => void;
 }>;
 
 // @public (undocumented)
