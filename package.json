@@ -77,6 +77,6 @@
     "lint:prettier": "prettier --write .",
     "test:lint": "npm run test:eslint && npm run test:prettier",
     "test:eslint": "eslint . --cache --cache-location node_modules/.cache/eslint/",
-    "test:prettier": "prettier --check ."
+    "test:prettier": "prettier --check . --cache --cache-strategy content"
   }
 }
