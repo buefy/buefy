@@ -24,6 +24,11 @@ const system = (color: string) => {
 
 beforeEach(() => commands.emulateForcedColors('active'))
 afterEach(() => commands.emulateForcedColors(null))
+// the next test file on this page would start with the theme
+afterEach(() => {
+    localStorage.removeItem('theme')
+    document.documentElement.removeAttribute('data-theme')
+})
 
 const tabs = `<b-tabs :model-value="0" STYLE><b-tab-item label="A" /><b-tab-item label="B" /></b-tabs>`
 const themes = `:themes="[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]"`
