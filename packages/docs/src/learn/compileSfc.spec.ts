@@ -41,6 +41,18 @@ describe('createCompiler', () => {
         expect(code.css).toMatch(/p\[data-v-\w+\]/)
     })
 
+    it('compiles `??` and `?.` in the script and in the template of the Options API', async () => {
+        const script = 'export default { data: () => ({ a: [1] as number[] | null }) }\n'
+        const code = await compile(
+            singleFile(
+                `<template><p>{{ a?.at(0) ?? 'none' }}</p></template>\n<script lang="ts">\n${script}export const b = (a?: number[]) => a?.at(0) ?? 1\n</script>`,
+            ),
+        )
+        const names = textOf(code).match(/function _\w+\(/g)!
+        expect(names.length).toBeGreaterThan(2)
+        expect(new Set(names).size).toBe(names.length)
+    })
+
     it('has no CSS without styles', async () => {
         expect((await compile(singleFile('<template><p /></template>'))).css).toBe('')
     })

@@ -74,6 +74,23 @@ function toProblem(error: string | CompileError, lineOffset = 0): Problem {
 
 const failed = (message: string): FileResult => ({ problems: [{ kind: 'compile', message }] })
 
+/**
+ * Two functions of one name are an error. `@vue/repl` compiles the script and the template of a
+ * component without `setup` one after the other, and both bring the same functions for `??` and
+ * `?.` along. The second ones get another name, and nothing calls them.
+ */
+function withoutTwins(js: string): string {
+    const names = new Set<string>()
+    return js.replace(
+        /function (_(?:asyncN|n)ullishCoalesce|_(?:asyncO|o)ptionalChain(?:Delete)?)\(/g,
+        (text, name: string) => {
+            if (names.has(name)) return `function ${name}Twin(`
+            names.add(name)
+            return text
+        },
+    )
+}
+
 /** What is in the blocks of a `.vue` file that the preview can't do, or `null`. */
 function findUnsupported(source: string, filename: string): string | null {
     const { descriptor } = sfcCompiler.parse(source, { filename })
@@ -155,7 +172,7 @@ async function compileText(path: string, source: string): Promise<FileResult> {
     const { js, css } = file.compiled
     try {
         return {
-            ...addGuards(js, path),
+            ...addGuards(withoutTwins(js), path),
             // Without styles `compileFile()` says so in a comment
             css: css.startsWith('/* No <style>') ? '' : css,
         }
