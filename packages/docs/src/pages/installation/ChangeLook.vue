@@ -186,13 +186,19 @@
                         Fields and radios with a type, such as <code>is-warning</code>, get a darker
                         or lighter border in the same color where it would be hard to see. This also
                         works for your own colors. Only the border changes, and only in browsers
-                        that can calculate with colors: Chrome 119, Firefox 128, Safari 16.4 and
+                        that can calculate with colors: Chrome 122, Firefox 135, Safari 18 and
                         later. Others show the usual color.
+                    </li>
+                    <li>
+                        Radios without a type have the primary color when they are checked or the
+                        pointer is on them, so their border changes in the same way.
                     </li>
                     <li>
                         <code>is-white</code>, <code>is-light</code>, <code>is-black</code> and
                         <code>is-dark</code> fields keep their border, because they are for a
-                        background of another color.
+                        background of another color. Radios don't: the border of a checked
+                        <code>is-white</code> or <code>is-light</code> radio is gray on a light
+                        page.
                     </li>
                     <li>
                         The values of Bulma's Sass variables <code>$input-border-l</code> and

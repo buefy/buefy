@@ -79,9 +79,14 @@ $input-border-strength: 1 !default;
     @return string.unquote("color-mix(in oklab, #{$invert} #{$change}, #{$border})");
 }
 
-// Other browsers show the usual color of the type
+// Other browsers show the usual color of the type. The first versions with `from` have to be told
+// apart, because they would show a wrong color: Firefox 128 to 134 can't divide by a channel, and
+// Chrome 119, 120 and Safari 16.4 to 17 calculate with other units. Those two don't know the mix of
+// numbers and percentages in `rgb()` either. It is a string, because Sass would unify the mix.
 @mixin supports-color {
-    @supports (color: oklch(from red l c h)) {
+    $divides: "(color: oklch(from red l calc(c * min(1, 0.64 / l)) h))";
+    $has-right-units: "(color: rgb(0 50% 0))";
+    @supports #{$divides} and #{$has-right-units} {
         @content;
     }
 }
@@ -89,7 +94,10 @@ $input-border-strength: 1 !default;
 // The borders of an input, a textarea or the wrapper of a select that has a type. White, black,
 // light and dark are for pages of another color, so they stay. So does what an app sets as Bulma's
 // `$input-border-color`, which is passed here.
-@mixin colors($input-border-color, $names, $element: "&") {
+//
+// `:where()` keeps these rules as weak as the ones of Bulma, so the styles of an app still win. For
+// that reason, the fields that have no border in Bulma are left out.
+@mixin colors($input-border-color, $names, $element: "&", $only-focus: false) {
     $types: ();
     @each $name in $names {
         @if not list.index("white" "black" "light" "dark", $name) {
@@ -98,13 +106,17 @@ $input-border-strength: 1 !default;
     }
     @if string.index(meta.inspect($input-border-color), cv.buildVarName("input-border-l")) {
         @include supports-color {
-            &:is(#{$types}) {
-                @include cv.register-vars(
-                    (
-                        "input-border-color": #{-type-color()},
-                    )
-                );
-                #{$element}:is(:focus, :focus-within, .#{iv.$class-prefix}is-focused) {
+            &:where(#{$types}) {
+                @if not $only-focus {
+                    @include cv.register-vars(
+                        (
+                            "input-border-color": #{-type-color()},
+                        )
+                    );
+                }
+                #{$element}:is(:focus, :focus-within, .#{iv.$class-prefix}is-focused):where(
+                        :not([disabled], .#{iv.$class-prefix}is-static)
+                    ) {
                     border-color: #{-focus-color()};
                 }
             }

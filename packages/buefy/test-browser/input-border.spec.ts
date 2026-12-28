@@ -156,6 +156,44 @@ describe.each(['light', 'dark'] as const)('the borders of fields in the %s theme
     })
 })
 
+describe('the styles of an app for fields', () => {
+    const border = (selector: string) =>
+        getComputedStyle(document.querySelector(selector)!).borderTopColor
+    const own = 'rgb(1, 2, 3)'
+    const states = ['', 'is-hovered', 'is-focused']
+
+    it.each(['input', 'textarea', 'select'])('win with a variable on an %s with a type', (name) => {
+        addStyle(`.${name} { --bulma-input-border-color: ${own} }`)
+        mount(
+            name === 'select'
+                ? `<div class="select is-warning"><select class="part"></select></div>`
+                : `<${name} class="part ${name} is-warning"></${name}>`,
+        )
+        expect(border('.part')).toBe(own)
+    })
+
+    it.each(states)('win with a color for a type %s', (state) => {
+        addStyle(`.input.is-warning { border-color: ${own} }
+            .select.is-warning select { border-color: ${own} }`)
+        mount(`<div><input class="input is-warning ${state}" />
+            <div class="select is-warning"><select></select></div></div>`)
+        expect(border('.input')).toBe(own)
+        expect(border('select')).toBe(own)
+    })
+
+    it('are not needed for a focused field without a border', () => {
+        const fields = (type: string) =>
+            `<div><input class="input is-static is-focused ${type}" readonly />
+                <input class="input is-focused ${type}" disabled />
+                <div class="select ${type}"><select class="is-focused" disabled></select></div></div>`
+        const parts = ['.is-static', '.input[disabled]', 'select']
+        mount(fields(''))
+        const plain = parts.map(border)
+        mount(fields('is-warning').replace('<div>', '<div class="typed">'))
+        expect(parts.map((part) => border(`.typed ${part}`))).toEqual(plain)
+    })
+})
+
 const types = ['text', 'primary', 'link', 'info', 'success', 'warning', 'danger']
 
 /** The hue of a color in degrees. */

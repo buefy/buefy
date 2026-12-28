@@ -1,11 +1,14 @@
+@use "sass:map";
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/controls" as controls;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/form/input-textarea";
+@use "bulma/sass/form/shared" as form;
 @use "../utils/shared";
 @use "../utils/contrast";
+@use "../utils/input-border";
 
 $taginput-height: calc(2em - 1px) !default;
 
@@ -22,6 +25,12 @@ $taginput-height: calc(2em - 1px) !default;
         @extend %input-textarea;
         display: flex;
         box-shadow: cv.getVar("input-shadow");
+        // It has the class `input` as well, but the color of its focus is set here again
+        @include input-border.colors(
+            form.$input-border-color,
+            map.keys(form.$form-colors),
+            $only-focus: true
+        );
 
         input {
             border: none;

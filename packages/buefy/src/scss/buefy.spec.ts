@@ -1,7 +1,11 @@
 // @vitest-environment node
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { compile, compileString } from 'sass'
 import { describe, expect, it } from 'vitest'
+
+// It has no types
+const CleanCSS = createRequire(import.meta.url)('clean-css')
 
 const compileFile = (path: string) =>
     compile(fileURLToPath(new URL(path, import.meta.url)), {
@@ -335,12 +339,29 @@ describe('the borders of fields', () => {
     )
     it('are easy to see for the types of an app as well', () => {
         const typed =
-            /\.(input|textarea|select):is\(([^)]*)\)[^:{]*\{\s*--bulma-input-border-color/g
+            /\.(input|textarea|select):where\(([^)]*)\)[^:{]*\{\s*--bulma-input-border-color/g
         const found = [...ownColors.matchAll(typed)].map(([, , names]) => names)
         expect(found).toHaveLength(2)
         for (const names of found) {
             expect(names).toContain('.is-brand')
             expect(names).not.toMatch(/white|black|light|dark/)
+        }
+    })
+
+    // checked in real browsers: Chrome 119 to 122, Firefox 127 to 140
+    it('are left alone by browsers that would calculate a wrong color', () => {
+        const guard =
+            '(color: oklch(from red l calc(c * min(1, 0.64 / l)) h)) and (color: rgb(0 50% 0))'
+        const { styles } = new CleanCSS({ level: 1 }).minify(bundle)
+        const plain = (css: string) => css.replace(/\s/g, '')
+        for (const css of [bundle, styles]) {
+            const guards = [...css.matchAll(/@supports([^{]*oklch[^{]*)\{/g)].map(([, one]) => one)
+            expect(guards).toHaveLength(4)
+            for (const one of guards) {
+                expect(plain(one)).toBe(plain(guard))
+                // without these spaces, the condition is wrong
+                expect(one).toMatch(/c \* min.* and .*rgb\(0 50% 0\)/)
+            }
         }
     })
 
