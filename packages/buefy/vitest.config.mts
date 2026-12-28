@@ -25,6 +25,10 @@ export default defineConfig({
         // Files with `@vitest-environment node` don't wait for jsdom. They can't see what code does
         // with a `window`, so remove that line when what they test starts to use the page.
         environment: 'jsdom',
+        // Some tests compile Sass or many templates first. On a busy computer, that alone can take
+        // longer than the defaults of 5 and 10 seconds.
+        testTimeout: 30_000,
+        hookTimeout: 30_000,
         // used by `npm run coverage` (CI uploads lcov to Codecov)
         coverage: {
             provider: 'v8',

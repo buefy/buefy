@@ -13,4 +13,4 @@ it('causes no Sass warnings in the files of Buefy', () => {
         logger: { warn: (_, { span }) => files.push(span?.url?.pathname ?? 'unknown') },
     })
     expect(files.filter((file) => !file.includes('/node_modules/bulma/'))).toEqual([])
-}, 30_000)
+})
