@@ -1,0 +1,52 @@
+@charset "utf-8";
+
+/*
+ * Like buefy-no-reset, without the spacing helpers of Bulma, such as `p-6`. Other libraries have
+ * helpers with the same names and other sizes (#4230).
+ */
+@forward "bulma/sass/utilities";
+@forward "bulma/sass/themes";
+@forward "bulma/sass/base/generic";
+@forward "bulma/sass/base/animations";
+@forward "bulma/sass/elements";
+@forward "bulma/sass/form";
+@forward "bulma/sass/components";
+@forward "bulma/sass/grid";
+@forward "bulma/sass/layout";
+@forward "bulma/sass/base/skeleton";
+@forward "bulma/sass/helpers/aspect-ratio";
+@forward "bulma/sass/helpers/border";
+@forward "bulma/sass/helpers/color";
+@forward "bulma/sass/helpers/flexbox";
+@forward "bulma/sass/helpers/float";
+@forward "bulma/sass/helpers/gap";
+@forward "bulma/sass/helpers/overflow";
+@forward "bulma/sass/helpers/position";
+@forward "bulma/sass/helpers/typography";
+@forward "bulma/sass/helpers/visibility";
+@forward "bulma/sass/helpers/other";
+
+// After the `@forward`s, which else could not set the variables that an app chooses
+@use "bulma/sass/utilities/initial-variables" as iv;
+@use "../buefy";
+
+// What components need from a reset, and don't get from every one, such as the one of Tailwind
+
+// The cells of Buefy's tables have separate borders, without space between them. `:where()` keeps
+// this and the next rule below every other rule.
+:where(.#{iv.$class-prefix}b-table .#{iv.$class-prefix}table) {
+    border-spacing: 0;
+}
+
+// Browsers don't pass on the weight of the text around a field, such as the search in the header of
+// a table, but a reset can.
+:where(.#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class-prefix}select select) {
+    font-weight: normal;
+}
+
+// Tailwind has a helper with the name of this component, `visibility: collapse`, and adds it to the
+// page when any file of an app has the word. This keeps the component visible, and leaves out the
+// helpers that hide it on purpose, such as `invisible`.
+.#{iv.$class-prefix}collapse:has(> .collapse-trigger):not([class*="invisible"]) {
+    visibility: inherit !important;
+}

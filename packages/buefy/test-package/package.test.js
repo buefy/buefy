@@ -251,6 +251,8 @@ describe('files', () => {
             'dist/buefy.min.js',
             'dist/components/collapse/index.js',
             'dist/css/versions/buefy-no-reset.css',
+            'dist/css/versions/buefy-no-reset-no-spacing.css',
+            'dist/css/versions/buefy-no-reset-no-spacing.min.css',
             'dist/css/versions/buefy-only.css',
             'dist/css/versions/buefy-only.min.css',
             'dist/esm/index.js',
@@ -289,6 +291,25 @@ describe('files', () => {
         }
         const size = kilobytes(readFileSync(join(folder, 'buefy-only.min.css')))
         assert.ok(size < 30, `it is ${size.toFixed(1)} KB`)
+    })
+
+    it('has a stylesheet without the spacing helpers, for a layer', () => {
+        for (const end of ['.css', '.min.css']) {
+            const [noSpacing, noReset] = ['buefy-no-reset-no-spacing', 'buefy-no-reset'].map(
+                (name) =>
+                    readFileSync(join(packageDir, `dist/css/versions/${name}${end}`), 'utf-8'),
+            )
+            for (const [text, isInNoSpacing] of [
+                ['/*! Buefy v', true],
+                ['.b-table', true],
+                ['.mt-4', false],
+                // Tailwind warns about it in a layer
+                ['@charset', false],
+            ]) {
+                assert.equal(noSpacing.includes(text), isInNoSpacing, `${text} in ${end}`)
+                assert.ok(noReset.includes(text))
+            }
+        }
     })
 
     it('compiles only some components, as in the docs', () => {

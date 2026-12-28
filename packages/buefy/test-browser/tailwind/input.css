@@ -1,0 +1,38 @@
+/*
+ * The source of `output.css`, which stands in for the CSS of an app with Tailwind 4, so that Buefy
+ * doesn't need Tailwind to test this. Make it again for a new version of Tailwind or Bulma, or when
+ * Buefy gets new class names. After `npm run build`, from `packages/buefy`:
+ *
+ *     mkdir /some/empty/folder && cp test-browser/tailwind/input.css /some/empty/folder
+ *     grep -oE '\.[a-zA-Z][a-zA-Z0-9_-]*' dist/css/versions/buefy-no-reset.css \
+ *         | tr -d . | sort -u > /some/empty/folder/names.txt
+ *     cd /some/empty/folder && npm install tailwindcss@4 @tailwindcss/cli@4
+ *     npx @tailwindcss/cli -i input.css -o output.css
+ *
+ * Copy `output.css` back and run `npm run lint:fix`. If `no-spacing.spec.ts` then fails, there is
+ * a new name that both have: explain it on the page about Tailwind in the docs.
+ */
+@import 'tailwindcss' source(none);
+
+/* From the page about Tailwind in the docs */
+@custom-variant dark {
+    &:where([data-theme='dark'], [data-theme='dark'] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+            @slot;
+        }
+    }
+}
+
+/* All class names of Bulma and Buefy. Tailwind makes CSS for those that it has too. */
+@source './names.txt';
+
+/* Words in the code of Buefy that Tailwind knows, in case that one of them is a class in the HTML */
+@source inline("absolute blur contents filter fixed hidden inline invisible outline relative");
+@source inline("resize ring rounded shadow static sticky transform transition visible");
+
+/* What the tests use */
+@source inline("bg-rose-600 hover:bg-rose-700 dark:bg-black md:invisible text-white text-white! text-3xl");
+@source inline("flex gap-8 grid-cols-3 rounded-full w-64");
