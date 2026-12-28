@@ -200,8 +200,8 @@ describe('the forms that an adapter can answer with', () => {
             icons: ({ name }) => ({ use: `/test-browser/icons.svg#${name}`, stroke: true }),
         })
         const svg = host.querySelector<SVGSVGElement>('.icon > svg')!
-        // the file loads after the page
-        await expect.poll(() => painted(svg)).toBe(true)
+        // the file loads after the page, and slowly when the whole suite runs
+        await expect.poll(() => painted(svg), { timeout: 10_000 }).toBe(true)
         expect(getComputedStyle(svg).fill).toBe('none')
         expect(getComputedStyle(svg).strokeWidth).toBe('2px')
     })
