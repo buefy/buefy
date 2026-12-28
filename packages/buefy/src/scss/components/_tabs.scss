@@ -3,7 +3,8 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 
-$tabs-focused-outline: none !default;
+// Without a value, only a tab that is reached with the keyboard has an outline.
+$tabs-focused-outline: null !default;
 $tabs-items-focused-outline: none !default;
 $tabs-link-focus-active-border-bottom-color: cv.getVar(
     "tabs-link-active-border-bottom-color"
@@ -33,9 +34,11 @@ $tabs-toggle-link-focus-active-border-color: cv.getVar(
 $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-color") !default;
 
 .#{iv.$class-prefix}b-tabs {
+    @if $tabs-focused-outline {
+        @include cv.register-var("tabs-focused-outline", $tabs-focused-outline);
+    }
     @include cv.register-vars(
         (
-            "tabs-focused-outline": #{$tabs-focused-outline},
             "tabs-items-focused-outline": #{$tabs-items-focused-outline},
             "tabs-link-focus-active-border-bottom-color":
                 #{$tabs-link-focus-active-border-bottom-color},
@@ -61,14 +64,32 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
     .tabs {
         margin-bottom: 0;
         flex-shrink: 0;
+        // The variables for the focus refer to variables of Bulma that only exist on this element,
+        // and not on the one around it, where they are set. So they are empty unless an app sets them.
         li {
             a:focus {
-                outline: cv.getVar("tabs-focused-outline");
-                border-bottom-color: cv.getVar("tabs-link-focus-active-border-bottom-color");
+                outline: var(#{cv.buildVarName("tabs-focused-outline")}, none);
+                border-bottom-color: cv.getVarWithBackup(
+                    "tabs-link-focus-active-border-bottom-color",
+                    "tabs-link-active-border-bottom-color"
+                );
+            }
+            // inside, because the list cuts off what is around it
+            @if not $tabs-focused-outline {
+                a:focus-visible {
+                    outline: var(
+                        #{cv.buildVarName("tabs-focused-outline")},
+                        2px solid currentColor
+                    );
+                    outline-offset: -4px;
+                }
             }
             &:not(.is-active) {
                 a:focus {
-                    border-bottom-color: cv.getVar("tabs-link-focus-border-bottom-color");
+                    border-bottom-color: cv.getVarWithBackup(
+                        "tabs-link-focus-border-bottom-color",
+                        "tabs-link-hover-border-bottom-color"
+                    );
                 }
             }
 
@@ -83,15 +104,25 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
         &.is-boxed {
             li {
                 a:focus {
-                    background-color: cv.getVar("tabs-boxed-link-focus-active-background-color");
-                    border-bottom-color: cv.getVar(
-                        "tabs-boxed-link-focus-active-border-bottom-color"
+                    background-color: cv.getVarWithBackup(
+                        "tabs-boxed-link-focus-active-background-color",
+                        "tabs-boxed-link-active-background-color"
+                    );
+                    border-bottom-color: cv.getVarWithBackup(
+                        "tabs-boxed-link-focus-active-border-bottom-color",
+                        "tabs-boxed-link-active-border-bottom-color"
                     );
                 }
                 &:not(.is-active) {
                     a:focus {
-                        background-color: cv.getVar("tabs-boxed-link-focus-background-color");
-                        border-bottom-color: cv.getVar("tabs-boxed-link-focus-border-bottom-color");
+                        background-color: cv.getVarWithBackup(
+                            "tabs-boxed-link-focus-background-color",
+                            "tabs-boxed-link-hover-background-color"
+                        );
+                        border-bottom-color: cv.getVarWithBackup(
+                            "tabs-boxed-link-focus-border-bottom-color",
+                            "tabs-boxed-link-hover-border-bottom-color"
+                        );
                     }
                 }
             }
@@ -99,13 +130,25 @@ $tabs-toggle-link-focus-border-color: cv.getVar("tabs-toggle-link-hover-border-c
         &.is-toggle {
             li {
                 a:focus {
-                    background-color: cv.getVar("tabs-toggle-link-focus-active-background-color");
-                    border-color: cv.getVar("tabs-toggle-link-focus-active-border-color");
+                    background-color: cv.getVarWithBackup(
+                        "tabs-toggle-link-focus-active-background-color",
+                        "tabs-toggle-link-active-background-color"
+                    );
+                    border-color: cv.getVarWithBackup(
+                        "tabs-toggle-link-focus-active-border-color",
+                        "tabs-toggle-link-active-border-color"
+                    );
                 }
                 &:not(.is-active) {
                     a:focus {
-                        background-color: cv.getVar("tabs-toggle-link-focus-background-color");
-                        border-color: cv.getVar("tabs-toggle-link-focus-border-color");
+                        background-color: cv.getVarWithBackup(
+                            "tabs-toggle-link-focus-background-color",
+                            "tabs-toggle-link-hover-background-color"
+                        );
+                        border-color: cv.getVarWithBackup(
+                            "tabs-toggle-link-focus-border-color",
+                            "tabs-toggle-link-hover-border-color"
+                        );
                     }
                 }
             }
