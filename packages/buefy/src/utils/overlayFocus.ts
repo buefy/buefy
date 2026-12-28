@@ -122,6 +122,16 @@ function focusOpener({ opener, above }: ClosedOverlay, vm: OverlayInstance, isRe
 
 const MODIFIERS = ['Alt', 'AltGraph', 'Control', 'Meta', 'Shift']
 
+/** The `keyup` events of presses that moved the focus with their `keydown`. */
+const endsOfPresses = new WeakSet<Event>()
+
+/**
+ * Whether the press of this `keyup` already did something elsewhere, which then moved the focus
+ * here. For a field that reacts to the `keyup`: the Enter that picks a day must not open the
+ * calendar again.
+ */
+export const isEndOfPress = (event: Event) => endsOfPresses.has(event)
+
 /**
  * Call it after moving the focus. It does two things:
  *
@@ -130,7 +140,7 @@ const MODIFIERS = ['Alt', 'AltGraph', 'Control', 'Meta', 'Shift']
  *   click the button and open the overlay again. So it is ignored until the key is up.
  * - It forgets `returned` with the next press.
  */
-function trackPresses() {
+export function trackPresses() {
     const state = getState()
     const { returned } = state
     let heldKey: string | undefined
@@ -154,7 +164,9 @@ function trackPresses() {
             event.preventDefault()
         } else if (type === 'keyup') {
             // of Ctrl+Enter, Ctrl can come up first
-            if (heldKey ? key === heldKey : !MODIFIERS.includes(key)) onBlur()
+            if (isKeyDone || (heldKey ? key !== heldKey : MODIFIERS.includes(key))) return
+            endsOfPresses.add(event)
+            onBlur()
         } else {
             if (state.returned === returned) state.returned = undefined
             stop()

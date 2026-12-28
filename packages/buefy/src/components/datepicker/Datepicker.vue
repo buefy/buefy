@@ -37,7 +37,8 @@
                         @click="onInputClick"
                         @icon-right-click="$emit('icon-right-click', $event)"
                         @keydown.enter="startEnter"
-                        @keyup.enter="endEnter($event) && togglePicker(true)"
+                        @keydown.tab="skipClosingCalendar"
+                        @keyup.enter="openWithKeyboard"
                         @change="onChange($event.target.value)"
                         @focus="handleOnFocus" />
                 </slot>
@@ -221,6 +222,7 @@ import { textsOf, datepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
 import { isEscapeTarget } from '../../utils/openOverlays'
+import { isEndOfPress, trackPresses } from '../../utils/overlayFocus'
 import { returnFocus } from '../../utils/returnFocus'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 
@@ -747,10 +749,12 @@ export default defineComponent({
         /**
          * For the days and months, which take the focus when another one is shown. An inline
          * calendar is always visible, so without this check it takes the focus from the page when
-         * it loads or when the app changes its value.
+         * it loads or when the app changes its value. In a dropdown they are still visible while it
+         * closes, and would take the focus back from the field.
          */
         canFocusCells(): boolean {
-            return !this.inline || !!this.hadFocus
+            if (this.inline) return !!this.hadFocus
+            return !!(this.$refs.dropdown as BDropdownInstance | undefined)?.isActive
         },
 
         // the default trigger, or the native input on mobile, renders an input
@@ -954,7 +958,6 @@ export default defineComponent({
         },
 
         startEnter,
-        endEnter,
 
         /*
          * Toggle datepicker
@@ -968,9 +971,34 @@ export default defineComponent({
                 if (isActive) {
                     ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
                 } else if (this.closeOnClick) {
-                    ;(this.$refs.dropdown as BDropdownInstance).isActive = isActive
+                    // the calendar closes with a click or a `keydown`, whose key is still down
+                    const dropdown = this.$refs.dropdown as BDropdownInstance
+                    if (dropdown.isActive && returnFocus(dropdown)) trackPresses()
+                    dropdown.isActive = isActive
                 }
             }
+        },
+
+        openWithKeyboard(event: KeyboardEvent) {
+            // first, because it also forgets the key
+            if (endEnter(event) && !isEndOfPress(event)) this.togglePicker(true)
+        },
+
+        /**
+         * Tab from a changed text applies it, which closes the calendar. But the browser has chosen
+         * the calendar as the next stop before that, so the focus would get lost with it.
+         */
+        skipClosingCalendar(event: KeyboardEvent) {
+            const dropdown = this.$refs.dropdown as BDropdownInstance
+            const closes = dropdown.isActive && this.closeOnClick && !this.multiple
+            const { value } = event.target as HTMLInputElement
+            if (!closes || value === (this.formattedValue ?? '')) return
+            const menu = dropdown.$refs.dropdownMenu as HTMLElement
+            menu.inert = true
+            // the browser moves the focus right after this event
+            setTimeout(() => {
+                menu.inert = false
+            })
         },
 
         /*

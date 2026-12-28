@@ -31,10 +31,12 @@ export function forgetContextOrigin(trigger: Element | undefined) {
  *
  * The trigger of a context menu can be a large part of the page. Its first link would scroll the
  * page to the top, so only what had the focus before gets it back.
+ *
+ * @returns Whether the menu had the focus.
  */
-export function returnFocus(dropdown: DropdownWithFocus) {
+export function returnFocus(dropdown: DropdownWithFocus): boolean {
     const { trigger, dropdownMenu } = dropdown.$refs as Record<string, HTMLElement | undefined>
-    if (!trigger || !dropdownMenu || !losesFocus(dropdownMenu)) return
+    if (!trigger || !dropdownMenu || !losesFocus(dropdownMenu)) return false
     const { triggers } = dropdown
     const isContextMenu =
         contextOrigins.has(trigger) || (triggers.length === 1 && triggers[0] === 'contextmenu')
@@ -46,4 +48,5 @@ export function returnFocus(dropdown: DropdownWithFocus) {
     }
     // of the trigger that opens with the focus
     clearTimeout(dropdown.timeOutID2)
+    return true
 }
