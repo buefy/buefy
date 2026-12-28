@@ -3,5 +3,5 @@ import { renderToString } from 'vue/server-renderer'
 
 import { createTestApp } from './app'
 
-export const render = (template: string, locale?: string) =>
-    renderToString(createTestApp(template, createSSRApp, locale))
+export const render = (template: string, locale?: string, withIcons?: boolean) =>
+    renderToString(createTestApp(template, createSSRApp, locale, withIcons))

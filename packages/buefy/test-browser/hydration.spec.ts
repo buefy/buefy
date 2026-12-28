@@ -31,13 +31,14 @@ const accessibility = (host: Element) =>
             .sort(),
     ])
 
-it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name) => {
+/** Lets the browser take over what a server rendered, and returns what Vue complained about. */
+const takesOver = async (name: string, withIcons = false) => {
     const host = document.createElement('div')
-    host.innerHTML = await commands.renderOnServer(cases[name])
+    host.innerHTML = await commands.renderOnServer(cases[name], withIcons)
     document.body.append(host)
 
     const problems: string[] = []
-    const app = createTestApp(cases[name])
+    const app = createTestApp(cases[name], undefined, undefined, withIcons)
     app.config.warnHandler = (message) => {
         problems.push(message)
     }
@@ -52,7 +53,19 @@ it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name)
     })
     app.mount(host)
     await new Promise((resolve) => setTimeout(resolve))
+    return { host, problems }
+}
+
+it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name) => {
+    expect((await takesOver(name)).problems).toEqual([])
+})
+
+// The adapters of the `icons` option run on the server and in the browser, and have to agree.
+it.each(Object.keys(cases))('%s takes over the icons of adapters', async (name) => {
+    const { host, problems } = await takesOver(name, true)
     expect(problems).toEqual([])
+    // every icon in these templates is one that the adapters of the test have
+    expect(host.querySelectorAll('.icon:not(.has-adapter-icon)')).toHaveLength(0)
 })
 
 /**

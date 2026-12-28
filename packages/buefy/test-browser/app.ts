@@ -1,6 +1,6 @@
-import { createSSRApp, defineAsyncComponent } from 'vue'
+import { createSSRApp, defineAsyncComponent, h } from 'vue'
 
-import Buefy, { BSnackbar, BSteps, BTabs, BToast } from '../src'
+import Buefy, { BSnackbar, BSteps, BTabs, BToast, buefyIcons, componentIcons } from '../src'
 import { templateData } from './templates'
 
 const WrappedTab = {
@@ -33,12 +33,25 @@ const loadLater = () =>
 
 const sharedTab = loadLater()
 
+/** Stands for an icon of a library of components. */
+const HomeIcon = {
+    render: () => h('svg', { viewBox: '0 0 24 24' }, [h('path', { d: 'M3,12L12,3L21,12V21H3Z' })]),
+}
+
+/** For the tests with adapters: one icon of the app, and Buefy's own. */
+export const testIcons = [
+    componentIcons({ home: HomeIcon, check: HomeIcon, cog: HomeIcon }),
+    buefyIcons,
+]
+
 /** The same app for the server and the browser. */
 export const createTestApp = (
     template: string,
     create = createSSRApp,
     // the server would use the language of the computer
     defaultLocale = 'en-US',
+    /** With {@link testIcons}. Not the adapters themselves, because a server gets only data. */
+    withIcons = false,
 ) => {
     const app = create({
         // the plugin doesn't register these two
@@ -57,5 +70,5 @@ export const createTestApp = (
         template,
         data: templateData,
     })
-    return app.use(Buefy, { defaultLocale })
+    return app.use(Buefy, { defaultLocale, icons: withIcons ? testIcons : null })
 }
