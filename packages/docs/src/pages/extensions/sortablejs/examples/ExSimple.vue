@@ -53,9 +53,9 @@ const createSortable = (
             }
             data[evt.newIndex!] = item
             taginput.$emit('update:modelValue', [...data])
-            taginput.$buefy.toast.open(
-                `Moved ${item} from row ${evt.oldIndex! + 1} to ${evt.newIndex! + 1}`,
-            )
+            taginput.$buefy.toast.open({
+                message: [`Moved ${item} from row ${evt.oldIndex! + 1} to ${evt.newIndex! + 1}`],
+            })
         },
     })
 }
