@@ -6262,6 +6262,7 @@ readonly: BooleanConstructor;
 newValue: string;
 selectionStart: number;
 selectionEnd: number;
+isComposing: boolean;
 _elementRef: string;
 }, {
 pattern(): string;
@@ -6284,6 +6285,8 @@ clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
 onInput(event: Event): void;
+onCompositionStart(): void;
+onCompositionEnd(event: CompositionEvent): void;
 onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;
 onNativeFocus(event: Event): void;
