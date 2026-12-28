@@ -22,6 +22,7 @@ export type DateSelector = (day: Date) => boolean
 export type IDatepicker = ComponentPublicInstance<
     {
         multiple?: boolean
+        range?: boolean
     }, // P(rops)
     {}, // B (raw bindings)
     {}, // D(ata)

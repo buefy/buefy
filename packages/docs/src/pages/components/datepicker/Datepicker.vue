@@ -115,6 +115,10 @@
                 <span class="tag is-info">0.8.2</span>
             </div>
             <p>Dates selected can be within a range.</p>
+            <p>
+                With <code>editable</code>, the user can also type both dates with a dash and spaces
+                between them: <b>1/1/2026 - 1/5/2026</b>.
+            </p>
         </Example>
 
         <Example

@@ -243,6 +243,49 @@ describe('BDatepicker', () => {
         })
     })
 
+    describe('typed text with a range', () => {
+        const type = async (text: string, props?: object) => {
+            const picker = mount(BDatepicker, {
+                props: {
+                    range: true,
+                    editable: true,
+                    locale: 'en-US',
+                    dateCreator: () => new Date(2026, 11, 24),
+                    ...props,
+                },
+            })
+            await picker.find('input').setValue(text)
+            const [[value]] = picker.emitted('update:modelValue')!
+            return { value, text: picker.find('input').element.value }
+        }
+        const january = (day: number) => new Date(1990, 0, day, 12)
+
+        it.each([
+            ['1/1/1990 - 1/5/1990', [january(1), january(5)]],
+            ['  1/1/1990  -  1/5/1990 ', [january(1), january(5)]],
+            // in any order, as in the calendar
+            ['1/5/1990 - 1/1/1990', [january(1), january(5)]],
+            // not in the format of the locale
+            ['January 1, 1990 - 1/5/1990', [new Date(1990, 0, 1), january(5)]],
+            // one date stays one, as before
+            ['1/1/1990', january(1)],
+            ['1/1/1990 - abc', null],
+            ['1/1/1990 - 1/5/1990 - 1/9/1990', null],
+            ['', null],
+        ])('reads "%s"', async (text, expected) => {
+            expect((await type(text)).value).toEqual(expected)
+        })
+
+        it.each([
+            ['with dashes in the dates', { locale: 'sv-SE' }, '1990-01-01 - 1990-01-05'],
+            ['of months', { type: 'month' }, '1/1990 - 5/1990'],
+        ])('reads what it shows for a range %s', async (_, props, text) => {
+            const result = await type(text, props)
+            expect(result.value).toHaveLength(2)
+            expect(result.text).toBe(text)
+        })
+    })
+
     describe('typed text with multiple dates', () => {
         const june = (day: number) => new Date(2020, 5, day, 12)
         const mountPicker = (props: object = {}) =>

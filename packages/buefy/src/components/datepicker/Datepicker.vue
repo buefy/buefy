@@ -293,12 +293,39 @@ const parseLocaleDate = (date: string, vm: IDatepicker): Date | null => {
     return null
 }
 
+/**
+ * Reads two dates with the " - " that the default formatter puts between them. The spaces matter,
+ * because the dates of some languages contain dashes.
+ *
+ * @returns `null` if one of them can't be read, and `undefined` if the text isn't a range
+ */
+const parseRange = (text: string, vm: IDatepicker): Date[] | null | undefined => {
+    const parts = text.trim().split(/\s+-\s+/)
+    if (parts.length === 1) return undefined
+    const dates = parts.map((part) => parseDate(part, vm))
+    const isRange = dates.length === 2 && dates.every((date) => date && !isNaN(+date))
+    // like in the calendar, the order doesn't matter
+    return isRange ? (dates as Date[]).sort((a, b) => +a - +b) : null
+}
+
 const defaultDateParser = (date: string, vm: IDatepicker): Date | Date[] | null => {
+    if (vm.range) {
+        const range = parseRange(date, vm)
+        if (range !== undefined) return range
+    }
+    if (!vm.multiple) return parseDate(date, vm)
     // the default formatter puts commas between multiple dates
-    const dates = (vm.multiple ? date.split(',') : [date])
+    const dates = date
+        .split(',')
         .map((text) => parseLocaleDate(text, vm))
         .filter((date): date is Date => date !== null)
-    if (dates.length) return vm.multiple ? dates : dates[0]
+    return dates.length ? dates : parseDate(date, vm)
+}
+
+/** Reads one date, also if it isn't in the format of the locale. */
+function parseDate(date: string, vm: IDatepicker): Date | null {
+    const localeDate = parseLocaleDate(date, vm)
+    if (localeDate) return localeDate
     // Fallback if formatToParts is not supported or if we were not able to parse a valid date
     if (!vm.isTypeMonth) return new Date(Date.parse(date))
     if (date) {

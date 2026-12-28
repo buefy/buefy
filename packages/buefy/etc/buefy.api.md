@@ -14796,6 +14796,7 @@ export interface IconPack {
 // @public (undocumented)
 type IDatepicker = ComponentPublicInstance<{
     multiple?: boolean;
+    range?: boolean;
 }, // P(rops)
     {}, // B (raw bindings)
     {}, // D(ata)
