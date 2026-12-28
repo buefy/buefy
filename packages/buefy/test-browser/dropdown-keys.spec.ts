@@ -509,3 +509,70 @@ it('does not move the focus of the vertical tabs around it', async () => {
     await press('ArrowDown')
     expect(focused()).toBe('B')
 })
+
+it('a tree works when an app prevents its keys', async () => {
+    const { clicked } = mount(
+        `<b-tree :data="[{ id: 1, label: 'A' }, { id: 2, label: 'B' }]" selection-mode="checkbox"
+            @keydown.capture.prevent @node-click="clicked.push($event.id)" />`,
+        { clicked: [] as number[] },
+    )
+    const nodes = document.querySelectorAll<HTMLElement>('[role="treeitem"]')
+    nodes[0].focus()
+    await press('ArrowDown')
+    expect(document.activeElement).toBe(nodes[1])
+    await press('Enter')
+    expect(clicked).toEqual([2])
+    nodes[0].querySelector('input')!.focus()
+    await press('ArrowDown')
+    expect(document.activeElement).toBe(nodes[1])
+})
+
+it('a tree in a node of another tree moves by itself', async () => {
+    mount(
+        `<b-tree :data="[{ id: 1, label: 'A' }, { id: 2, label: 'B' }]">
+            <template #default="{ data }">{{ data.label }}
+                <b-tree v-if="data.id === 1" class="inner"
+                    :data="['C', 'D', 'E'].map((label) => ({ id: label, label }))" /></template>
+        </b-tree>`,
+    )
+    $('.inner [role="treeitem"]').focus()
+    await press('ArrowDown')
+    expect(focused()).toBe('D')
+})
+
+it('does not move the focus of the tree around it, or choose its node', async () => {
+    const { clicked } = mount(
+        `<b-tree :data="[{ id: 1, label: 'A' }, { id: 2, label: 'B' }]"
+            @node-click="clicked.push($event.id)">
+            <template #default="{ data }">{{ data.label }}<b-dropdown v-if="data.id === 1">
+                <template #trigger><button class="open">Open</button></template>${items(3)}
+            </b-dropdown></template>
+        </b-tree>`,
+        { clicked: [] as number[] },
+    )
+    $('.open').focus()
+    await press('ArrowDown')
+    await settle()
+    expect(isOpen()).toBe(true)
+    expect(focused()).toBe('Item 1')
+    for (const [key, text] of [
+        ['ArrowDown', 'Item 2'],
+        ['End', 'Item 3'],
+        ['ArrowDown', 'Item 3'],
+        ['Home', 'Item 1'],
+    ]) {
+        await press(key)
+        expect(focused()).toBe(text)
+    }
+    await press('Enter')
+    await expect.poll(isOpen).toBe(false)
+    expect(focused()).toBe('Open')
+    expect(clicked).toEqual([])
+
+    const nodes = document.querySelectorAll<HTMLElement>('[role="treeitem"]')
+    nodes[0].focus()
+    await press('ArrowDown')
+    expect(document.activeElement).toBe(nodes[1])
+    await press('Enter')
+    expect(clicked).toEqual([2])
+})

@@ -381,6 +381,13 @@ export default defineComponent({
 
         onKeydown(e: KeyboardEvent): void {
             const el = this.$el as HTMLElement
+            // Something in a node has used the key, for example a dropdown. An app can also
+            // prevent the keys of the nodes themselves, and they still work.
+            const target = e.target as Element
+            const isOwnPart =
+                target.matches('[role="treeitem"], .b-tree-node-checkbox input') &&
+                target.closest('.b-tree') === el
+            if (e.defaultPrevented && !isOwnPart) return
             const items = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'))
             if (!items.length) return
 
