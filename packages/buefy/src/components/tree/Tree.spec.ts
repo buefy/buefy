@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach, onTestFinished } from 'vitest'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
-import { createSSRApp, markRaw, nextTick, reactive } from 'vue'
+import { createSSRApp, markRaw, nextTick, reactive, version } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import type { VueWrapper } from '@vue/test-utils'
 import BTree from './Tree.vue'
@@ -1094,9 +1094,17 @@ describe('BTree with many nodes (#4760)', () => {
                 ],
             },
         })
-        await wrapper.findAll('.b-tree-node')[1].trigger('click')
-        // the node and its parent
-        expect(updated).toHaveBeenCalledTimes(2)
+        const nodes = wrapper.findAll('.b-tree-node')
+        const states = nodes.map(() => 'false')
+        await nodes[1].trigger('click')
+        states[0] = 'mixed'
+        states[1] = 'true'
+        expect(nodes.map((node) => node.attributes('aria-checked'))).toEqual(states)
+        // The node and its parent. Before 3.4, Vue also renders for a computed value that stays the
+        // same, so there it is every node, but only once.
+        const [major, minor] = version.split('.').map(Number)
+        const comparesComputed = major > 3 || minor >= 4
+        expect(updated).toHaveBeenCalledTimes(comparesComputed ? 2 : nodes.length)
     })
 
     it('uses the children that a node without reactivity has at the click', async () => {
