@@ -44,10 +44,12 @@
             <span
                 v-if="tree.selectionMode === 'checkbox'"
                 class="b-tree-node-checkbox"
+                aria-hidden="true"
                 @click.stop
                 @keydown.enter.stop
                 @keydown.space.stop>
                 <b-checkbox
+                    :ref="skipWithTab"
                     :model-value="checkState === 'checked'"
                     :indeterminate="checkState === 'indeterminate'"
                     :disabled="isDisabled"
@@ -88,7 +90,7 @@
 
 <script lang="ts">
 import { defineComponent, inject } from 'vue'
-import type { PropType, Component } from 'vue'
+import type { PropType, Component, ComponentPublicInstance } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import BCheckbox from '../checkbox/Checkbox.vue'
 import type { BTreeProvide } from './TreeTypes'
@@ -247,9 +249,21 @@ export default defineComponent({
             }
         },
 
+        /*
+         * The node itself has the state and the keys, so its checkbox is only for the mouse. The
+         * `tabindex` of a checkbox is on its label and not on its input.
+         */
+        skipWithTab(checkbox: unknown): void {
+            // null when the checkbox goes away; its own refs aren't set yet when it appears
+            const el = (checkbox as ComponentPublicInstance | null)?.$el as HTMLElement | undefined
+            el?.querySelector('input')?.setAttribute('tabindex', '-1')
+        },
+
         onCheckboxClick(): void {
             if (this.isDisabled) return
             this.tree.toggleCheck(this.myKey, this.data)
+            // the click has put the focus on the checkbox, which screen readers don't see
+            ;(this.$el as HTMLElement).focus({ preventScroll: true })
         },
 
         onFocus(): void {

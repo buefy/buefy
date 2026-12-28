@@ -324,6 +324,60 @@ describe('BTree checkbox and keyboard', () => {
         wrapper.unmount()
     })
 
+    it('checks a parent with Space without expanding or collapsing it', async () => {
+        const wrapper = mountTree({ selectionMode: 'checkbox' })
+        const node = wrapper.find('[data-node-key="1"]')
+        for (const [expanded, checked] of [
+            ['false', 'true'],
+            ['true', 'false'],
+        ]) {
+            if (expanded === 'true') await node.trigger('keydown', { key: 'ArrowRight' })
+            node.element.dispatchEvent(new FocusEvent('focus'))
+            await node.trigger('keydown', { key: ' ' })
+            expect(node.attributes('aria-checked')).toBe(checked)
+            expect(node.attributes('aria-expanded')).toBe(expanded)
+        }
+        expect(wrapper.emitted('node-click')).toBeUndefined()
+
+        // Enter does both, as a click on the name
+        await node.trigger('keydown', { key: 'Enter' })
+        expect(node.attributes('aria-checked')).toBe('true')
+        expect(node.attributes('aria-expanded')).toBe('false')
+        expect(wrapper.emitted('node-click')).toHaveLength(1)
+        wrapper.unmount()
+    })
+
+    it('does not check a disabled node with Space', async () => {
+        const wrapper = mountTree({
+            data: [{ id: 1, label: 'A', disabled: true }],
+            selectionMode: 'checkbox',
+        })
+        await wrapper.find('[role="treeitem"]').trigger('keydown', { key: ' ' })
+        expect(wrapper.emitted('update:checkedKeys')).toBeUndefined()
+        wrapper.unmount()
+    })
+
+    it('selects and expands with Space without checkboxes', async () => {
+        const wrapper = mountTree({ selectionMode: 'single' })
+        const node = wrapper.find('[data-node-key="1"]')
+        await node.trigger('keydown', { key: ' ' })
+        expect(node.attributes('aria-selected')).toBe('true')
+        expect(node.attributes('aria-expanded')).toBe('true')
+        expect(wrapper.emitted('node-click')).toHaveLength(1)
+        wrapper.unmount()
+    })
+
+    it('leaves the state to the node and hides its checkbox', async () => {
+        const wrapper = mountTree()
+        await wrapper.setProps({ selectionMode: 'checkbox', checkedKeys: [3] })
+        const node = wrapper.find('[data-node-key="3"]')
+        const input = node.find('input').element
+        expect(node.attributes('aria-checked')).toBe('true')
+        expect(input.closest('[aria-hidden="true"]')).not.toBeNull()
+        expect(input.tabIndex).toBe(-1)
+        wrapper.unmount()
+    })
+
     it('moves on from the node whose checkbox has the focus', async () => {
         const wrapper = mountTree({ selectionMode: 'checkbox' })
         const input = wrapper.find<HTMLElement>('[data-node-key="3"] input')

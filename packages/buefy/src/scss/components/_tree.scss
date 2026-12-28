@@ -71,8 +71,14 @@ $tree-node-radius: cv.getVar("radius") !default;
     display: flex;
     align-items: center;
 
-    .b-checkbox {
+    // Its own label is empty, but would still take space before the name of the node
+    .b-checkbox.checkbox:not(.button) {
         margin: 0;
+        margin-inline-end: 0.25em;
+
+        .control-label {
+            padding: 0;
+        }
     }
 }
 
@@ -90,6 +96,24 @@ $tree-node-radius: cv.getVar("radius") !default;
 
 .b-tree-node-error {
     flex-shrink: 0;
+}
+
+// Everything else follows the font size, but icons have a size of their own. The selectors are
+// just specific enough for Bulma and the icon font, so apps can still set another size.
+@each $name in "small", "medium", "large" {
+    .b-tree.is-#{$name} {
+        font-size: cv.getVar("size-#{$name}");
+    }
+    :where(.b-tree.is-#{$name})
+        :where(.b-tree-node-content, .b-tree-node-toggle, .b-tree-node-error)
+        > span.icon {
+        width: 1.5em;
+        height: 1.5em;
+
+        > .mdi.mdi-24px::before {
+            font-size: 1.5em;
+        }
+    }
 }
 
 .b-tree-loading-icon {

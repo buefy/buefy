@@ -387,10 +387,19 @@ export default defineComponent({
                     break
                 }
                 case 'Enter':
-                case ' ':
                     e.preventDefault()
                     items[currentIdx]?.click()
                     break
+                case ' ': {
+                    e.preventDefault()
+                    const cur = items[currentIdx]
+                    // a click on the node would expand it too, and Tab doesn't reach its checkbox
+                    const checkbox = cur?.querySelector<HTMLElement>(
+                        ':scope > .b-tree-node-content > .b-tree-node-checkbox input',
+                    )
+                    ;(checkbox ?? cur)?.click()
+                    break
+                }
             }
 
             if (nextIdx !== currentIdx) {
