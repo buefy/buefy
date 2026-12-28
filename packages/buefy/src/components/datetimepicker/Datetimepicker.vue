@@ -107,6 +107,7 @@ import BTimepicker from '../timepicker/Timepicker.vue'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDatepickerInstance = InstanceType<typeof BDatepicker>
+type BTimepickerInstance = InstanceType<typeof BTimepicker>
 
 export type DatetimeFormatter = (date: Date) => string
 export type DatetimeParser = (date: string) => Date | null
@@ -475,10 +476,13 @@ export default defineComponent({
             return picker?.getLabelTarget()
         },
         enableSeconds() {
-            return getTimeOptions(this).enableSeconds
+            // an app can have its own timepicker inside, with other defaults
+            const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
+            return timepicker?.enableSeconds ?? getTimeOptions(this).enableSeconds
         },
         isHourFormat24() {
-            return getTimeOptions(this).isHourFormat24
+            const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
+            return timepicker?.isHourFormat24 ?? getTimeOptions(this).isHourFormat24
         },
         adjustValue(value: Date | null | undefined, reverse: boolean = false) {
             if (!value) return value
@@ -539,9 +543,11 @@ export default defineComponent({
                         +(datetimeGroups.hour ?? 0) < 24 &&
                         +(datetimeGroups.minute ?? 0) <= 59
                     ) {
-                        const { amString, pmString } = getDayPeriods(this)
+                        const { amString, pmString } =
+                            (this.$refs.timepicker as BTimepickerInstance | undefined) ??
+                            getDayPeriods(this)
                         const dayPeriod = hasDayPeriod
-                            ? findDayPeriod(date, amString, pmString)
+                            ? findDayPeriod(date, amString ?? AM, pmString ?? PM)
                             : typed.dayPeriod
                         const d = new Date(
                             +datetimeGroups.year,

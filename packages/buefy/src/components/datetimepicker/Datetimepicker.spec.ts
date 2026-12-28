@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { createSSRApp, h } from 'vue'
+import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
@@ -388,6 +388,29 @@ describe('Datetimepicker', () => {
             expect(getText(picker).replace(/\s/g, ' ')).toBe(text)
             const input = picker.find('input')
             input.element.value = getText(picker).replace('3:04:05', '4:05:06')
+            await input.trigger('change')
+            expect(picker.emitted('update:modelValue')!.slice(-1)[0]).toEqual([
+                new Date(2026, 0, 2, 16, 5, 6),
+            ])
+        })
+
+        it('keeps the defaults of an own timepicker of the app', async () => {
+            const OwnTimepicker = defineComponent({
+                extends: Timepicker,
+                props: {
+                    enableSeconds: { type: Boolean, default: true },
+                    hourFormat: { type: String, default: '24' },
+                },
+            })
+            const OwnDatetimepicker = defineComponent({
+                components: { BTimepicker: OwnTimepicker },
+                extends: Datetimepicker,
+            })
+            const picker = mount(OwnDatetimepicker, { props: { locale: 'en-US' } })
+            await picker.setProps({ modelValue })
+            expect(getText(picker)).toBe('1/2/2026, 15:04:05')
+            const input = picker.find('input')
+            input.element.value = '1/2/2026, 16:05:06'
             await input.trigger('change')
             expect(picker.emitted('update:modelValue')!.slice(-1)[0]).toEqual([
                 new Date(2026, 0, 2, 16, 5, 6),
