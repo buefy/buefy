@@ -134,6 +134,40 @@ export function getFirstField(menu: Element, items: HTMLElement[]): HTMLElement 
     return isBefore(field, items[0]) || items[0].contains(field) ? field : undefined
 }
 
+/**
+ * Calls back when Tab leaves the menu. Call it for the `keydown`.
+ *
+ * @remarks
+ * Only the browser knows where Tab stops: at one radio button of a group, in web components, at boxes
+ * that scroll. For a menu in the body, it finds an empty element after the last stop, or before the
+ * first one, because the focus could otherwise go to the browser itself.
+ *
+ * @param onLeave - Gets what has the focus next. `undefined` if that is up to the caller.
+ */
+export function watchTab(
+    menu: HTMLElement,
+    { shiftKey }: KeyboardEvent,
+    isInBody: boolean,
+    onLeave: (next?: Node | null) => void,
+) {
+    const onFocusout = ({ relatedTarget }: FocusEvent) => {
+        if (!menu.contains(relatedTarget as Node | null)) onLeave(relatedTarget as Node | null)
+    }
+    const end = document.createElement('span')
+    if (isInBody) {
+        end.tabIndex = 0
+        // the page must not scroll to it
+        end.style.cssText = 'position: fixed; top: 0; outline: none'
+        end.addEventListener('focus', () => onLeave())
+        shiftKey ? menu.before(end) : menu.after(end)
+    } else menu.addEventListener('focusout', onFocusout)
+    // the browser moves the focus right after this event
+    setTimeout(() => {
+        end.remove()
+        menu.removeEventListener('focusout', onFocusout)
+    })
+}
+
 /** The first item that has the selected value. */
 export const getSelectedItem = (items: HTMLElement[]) =>
     items.find((item) => item.closest(ITEM)?.matches('.is-active'))

@@ -71,6 +71,7 @@ import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import {
     forgetContextOrigin,
     getContextOrigin,
+    getReturnTarget,
     returnFocus,
     setContextOrigin,
 } from '../../utils/returnFocus'
@@ -88,6 +89,7 @@ import {
     isSearchField,
     isTypedCharacter,
     isTypingName,
+    watchTab,
 } from '../../utils/menuKeys'
 import type { MenuEdge, TypedText } from '../../utils/menuKeys'
 import {
@@ -694,6 +696,10 @@ export default defineComponent({
             if (!this.hasMenuKeys || event.defaultPrevented || isComposing(event)) return
             // shortcuts of the browser
             if (event.ctrlKey || event.altKey || event.metaKey) return
+            if (event.key === 'Tab') {
+                this.closeWithTab(event)
+                return
+            }
             const menu = event.currentTarget as Element
             const items = getMenuItems(menu)
             const current = event.target as HTMLElement
@@ -728,6 +734,29 @@ export default defineComponent({
             // it would scroll the page, or start a search in it
             event.preventDefault()
             next.focus()
+        },
+        /**
+         * Closes the menu if Tab leaves it, unless `trap-focus` keeps Tab in there.
+         *
+         * @remarks
+         * Next to a menu in the body is the end of the page, so the focus goes back to the trigger
+         * instead. From there, Tab goes on as usual, also in a modal that keeps the focus.
+         */
+        closeWithTab(event: KeyboardEvent) {
+            if (this.trapsFocus || !this.isOpen) return
+            // the app closes the menu itself
+            if (this.cancelOptions.indexOf('outside') < 0) return
+            const trigger = this.$refs.trigger as Element
+            const opensWithFocus = this.triggers.indexOf('focus') >= 0
+            watchTab(this.$refs.dropdownMenu as HTMLElement, event, this.isInBody, (next) => {
+                // closes it already, and would open it again
+                if (next && opensWithFocus && trigger.contains(next)) return
+                // before closing, because the focus can open the menu
+                if (next === undefined) getReturnTarget(this)?.focus()
+                clearTimeout(this.timeOutID2)
+                this.isHoverable = false
+                this.isActive = false
+            })
         },
         /*
          * Moves the focus from a menu that closed back to the trigger. The keyboard would

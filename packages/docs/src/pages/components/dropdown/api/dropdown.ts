@@ -76,7 +76,7 @@ export default [
             },
             {
                 name: '<code>trap-focus</code>',
-                description: `Trap focus inside the dropdown. Has no effect with <code>inline</code>.`,
+                description: `Trap focus inside the dropdown. If it is off, the menu closes when <code>Tab</code> leaves it. Has no effect with <code>inline</code>.`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',

@@ -28,6 +28,22 @@ export function getContextOrigin(trigger: Element): HTMLElement | undefined {
     return origin && trigger.contains(origin) ? origin : undefined
 }
 
+const isContextMenu = (trigger: Element, triggers: string[]) =>
+    contextOrigins.has(trigger) || (triggers.length === 1 && triggers[0] === 'contextmenu')
+
+/**
+ * What gets the focus when the menu can't have it anymore.
+ *
+ * @remarks
+ * The trigger of a context menu can be a large part of the page. Its first link would scroll the
+ * page to the top, so only what had the focus before gets it back.
+ */
+export function getReturnTarget({ $refs, triggers }: DropdownWithFocus): HTMLElement | undefined {
+    const trigger = $refs.trigger as HTMLElement | undefined
+    if (!trigger) return undefined
+    return isContextMenu(trigger, triggers) ? getContextOrigin(trigger) : getFocusTarget(trigger)
+}
+
 /**
  * Moves the focus from a menu that Escape is about to close back to its trigger (#4709).
  *
@@ -45,10 +61,7 @@ export function getContextOrigin(trigger: Element): HTMLElement | undefined {
 export function returnFocus(dropdown: DropdownWithFocus, opensKeyboard = false): boolean {
     const { trigger, dropdownMenu } = dropdown.$refs as Record<string, HTMLElement | undefined>
     if (!trigger || !dropdownMenu || !losesFocus(dropdownMenu)) return false
-    const { triggers } = dropdown
-    const isContextMenu =
-        contextOrigins.has(trigger) || (triggers.length === 1 && triggers[0] === 'contextmenu')
-    if (isContextMenu) {
+    if (isContextMenu(trigger, dropdown.triggers)) {
         getContextOrigin(trigger)?.focus({ preventScroll: true })
     } else {
         const target = getFocusTarget(trigger)

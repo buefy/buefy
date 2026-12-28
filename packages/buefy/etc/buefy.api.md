@@ -4780,6 +4780,7 @@ focusOpenedMenu(edge: MenuEdge): void;
 focusItem(edge: MenuEdge): boolean;
 isTypedSpace(input: KeyboardEvent): boolean;
 onMenuKeydown(event: KeyboardEvent): void;
+closeWithTab(event: KeyboardEvent): void;
 focusTrigger(): void;
 onContextMenu(event?: MouseEvent): void;
 onHover(): void;

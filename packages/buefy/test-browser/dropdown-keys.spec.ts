@@ -691,3 +691,244 @@ describe.each(['', 'append-to-body'])('a context menu, "%s"', (attributes) => {
         expect(focused()).toBe('Open')
     })
 })
+
+describe('Tab without trap-focus', () => {
+    const mountBetween = (attributes: string, content = items(3), wrap = (html: string) => html) =>
+        mount(
+            wrap(`<button>Before</button>
+                <b-dropdown :trap-focus="false" ${attributes}>
+                    <template #trigger><button class="open">Open</button></template>${content}
+                </b-dropdown>
+                <button>After</button>`),
+            { open: true },
+        )
+    const openWithKey = async () => {
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(isOpen).toBe(true)
+        await settle()
+        expect(focused()).toBe('Item 1')
+    }
+    const expectClosed = async (text: string) => {
+        await expect.poll(isOpen).toBe(false)
+        await settle()
+        expect(isOpen()).toBe(false)
+        expect(focused()).toBe(text)
+    }
+
+    it.each([
+        ['', 'After'],
+        [`:triggers="['hover']"`, 'After'],
+        ['append-to-body', 'Open'],
+        ['append-to-body scrollable max-height="60"', 'Open'],
+    ])('closes the menu after the last item, "%s"', async (attributes, next) => {
+        mountBetween(attributes)
+        await openWithKey()
+        // from item to item, as before
+        await userEvent.tab()
+        expect(focused()).toBe('Item 2')
+        await settle()
+        expect(isOpen()).toBe(true)
+        await userEvent.tab()
+        await userEvent.tab()
+        await expectClosed(next)
+        if (next === 'Open') await userEvent.tab()
+        expect(focused()).toBe('After')
+    })
+
+    it.each(['', 'append-to-body', 'append-to-body scrollable max-height="60"'])(
+        'closes the menu before the first item, "%s"',
+        async (attributes) => {
+            mountBetween(attributes)
+            await openWithKey()
+            await userEvent.tab({ shift: true })
+            // a box that scrolls is a stop in Firefox
+            if (isOpen() && document.activeElement!.matches('.dropdown-content')) {
+                await userEvent.tab({ shift: true })
+            }
+            await expectClosed('Open')
+            expect(document.activeElement).toBe($('.open'))
+        },
+    )
+
+    it('counts what is inside of the items', async () => {
+        mountBetween(
+            'append-to-body',
+            `${items(1)}<b-dropdown-item custom :focusable="false">
+                <button>Last</button></b-dropdown-item>`,
+        )
+        await openWithKey()
+        await userEvent.tab()
+        expect(focused()).toBe('Last')
+        await userEvent.tab()
+        await expectClosed('Open')
+    })
+
+    describe('with other content at the end of a menu in the body', () => {
+        const mountContent = (content: string, attributes = '') =>
+            mountBetween(
+                `append-to-body ${attributes}`,
+                `${items(1)}<b-dropdown-item custom :focusable="false">${content}</b-dropdown-item>`,
+            )
+        const radios = (checked: number) =>
+            [1, 2, 3]
+                .map((i) => `<input type="radio" name="size" ${i === checked ? 'checked' : ''}>`)
+                .join('')
+        const focusedRadio = () =>
+            Array.from(document.querySelectorAll('input')).indexOf(
+                document.activeElement as HTMLInputElement,
+            ) + 1
+
+        it.each([0, 1, 2, 3])(
+            'knows that radio buttons are one stop, checked: %i',
+            async (checked) => {
+                mountContent(radios(checked))
+                await openWithKey()
+                await userEvent.tab()
+                expect(focusedRadio()).toBe(checked || 1)
+                await userEvent.tab()
+                await expectClosed('Open')
+                expect(document.activeElement).toBe($('.open'))
+            },
+        )
+
+        it('knows that radio buttons are one stop at the start', async () => {
+            mountBetween('append-to-body', `${radios(3)}${items(1)}`)
+            await openWithKey()
+            await userEvent.tab({ shift: true })
+            expect(focusedRadio()).toBe(3)
+            await userEvent.tab({ shift: true })
+            await expectClosed('Open')
+            expect(document.activeElement).toBe($('.open'))
+        })
+
+        it.each([':triggers="[\'click\']"', ':triggers="[\'focus\']"'])(
+            'goes through the buttons of a web component, %s',
+            async (attributes) => {
+                if (!customElements.get('test-buttons')) {
+                    customElements.define(
+                        'test-buttons',
+                        class extends HTMLElement {
+                            constructor() {
+                                super()
+                                this.attachShadow({ mode: 'open' }).innerHTML =
+                                    '<button>One</button><button>Two</button>'
+                            }
+                        },
+                    )
+                }
+                mountContent('<component is="test-buttons" />', attributes)
+                $('.open').focus()
+                if (attributes.includes('click')) await press('Enter')
+                await expect.poll(isOpen).toBe(true)
+                await settle()
+                $('.dropdown-item').focus()
+                const { shadowRoot } = document.querySelector('test-buttons')!
+                for (const name of ['One', 'Two']) {
+                    await userEvent.tab()
+                    expect(shadowRoot!.activeElement?.textContent).toBe(name)
+                    await settle()
+                    expect(isOpen()).toBe(true)
+                }
+                await userEvent.tab()
+                await expectClosed('Open')
+                expect(document.activeElement).toBe($('.open'))
+            },
+        )
+
+        it('stops at a box that scrolls', async () => {
+            mountContent(
+                '<div class="box-that-scrolls" style="height: 30px; overflow: auto"><p style="height: 200px">Text</p></div>',
+            )
+            await openWithKey()
+            await userEvent.tab()
+            expect(document.activeElement).toBe($('.box-that-scrolls'))
+            expect(isOpen()).toBe(true)
+            await userEvent.tab()
+            await expectClosed('Open')
+            expect(document.activeElement).toBe($('.open'))
+        })
+    })
+
+    it.each(['', 'append-to-body'])('stays in a modal around it, "%s"', async (attributes) => {
+        const state = mountBetween(
+            attributes,
+            items(1),
+            (html) => `<b-modal v-model="open" :can-cancel="['escape']"><div class="box">
+                ${html.replace('<button>After</button>', '')}</div></b-modal>`,
+        )
+        await settle()
+        await openWithKey()
+        await userEvent.tab()
+        await expect.poll(isOpen).toBe(false)
+        if (attributes) await userEvent.tab()
+        expect(focused()).toBe('Before')
+        expect(state.open).toBe(true)
+    })
+
+    it.each(['', 'append-to-body'])(
+        'returns to where a context menu began, "%s"',
+        async (attrs) => {
+            mount(
+                `<b-dropdown :trap-focus="false" :triggers="['contextmenu']" ${attrs}>
+                <template #trigger><button>First</button>
+                    <button class="open">Open</button></template>${items(1)}</b-dropdown>`,
+            )
+            $('.open').focus()
+            $('.open').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+            await expect.poll(isOpen).toBe(true)
+            $('.dropdown-item').focus()
+            await userEvent.tab({ shift: true })
+            await expectClosed('Open')
+        },
+    )
+
+    it.each(['', 'append-to-body'])(
+        'does not open it again with the focus, "%s"',
+        async (attrs) => {
+            mountBetween(`:triggers="['focus']" ${attrs}`)
+            $('.open').focus()
+            await expect.poll(isOpen).toBe(true)
+            await settle()
+            await press('ArrowDown')
+            expect(focused()).toBe('Item 1')
+            await userEvent.tab({ shift: true })
+            await expectClosed('Open')
+        },
+    )
+
+    it.each([
+        [':keyboard-navigation="false"'],
+        ['aria-role="dialog"'],
+        [':can-close="false"'],
+        [`:can-close="['escape']"`],
+    ])('leaves the menu open with %s', async (attributes) => {
+        mountBetween(attributes, items(1))
+        await openWithMouse()
+        $('.dropdown-item').focus()
+        await userEvent.tab()
+        expect(focused()).toBe('After')
+        await settle()
+        expect(isOpen()).toBe(true)
+    })
+
+    it('stays in the menu with trap-focus', async () => {
+        mount(`<b-dropdown><template #trigger><button class="open">Open</button></template>
+            ${items(3)}</b-dropdown><button>After</button>`)
+        await openWithKey()
+        await userEvent.tab({ shift: true })
+        expect(focused()).toBe('Item 3')
+        await userEvent.tab()
+        expect(focused()).toBe('Item 1')
+        await settle()
+        expect(isOpen()).toBe(true)
+    })
+
+    it('leaves an inline menu as it is', async () => {
+        mountBetween('inline', items(1))
+        $('.dropdown-item').focus()
+        await userEvent.tab()
+        expect(focused()).toBe('After')
+        expect(isOpen()).toBe(true)
+    })
+})
