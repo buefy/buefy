@@ -30,7 +30,8 @@
                         :validation-message="validationMessage"
                         :use-html5-validation="useHtml5Validation"
                         @click="onInputClick"
-                        @keyup.enter="toggle(true)"
+                        @keydown.enter="startEnter"
+                        @keyup.enter="endEnter($event) && toggle(true)"
                         @change="onChange($event.target.value)"
                         @focus="handleOnFocus" />
                 </slot>
@@ -137,6 +138,7 @@ import { defineComponent } from 'vue'
 import { getConfig } from '../../utils/appConfig'
 import { textsOf, timepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
+import { endEnter, startEnter } from '../../utils/enterKey'
 import TimepickerMixin from '../../utils/TimepickerMixin'
 import BDropdown from '../dropdown/Dropdown.vue'
 import BDropdownItem from '../dropdown/DropdownItem.vue'
@@ -184,6 +186,9 @@ export default defineComponent({
         },
     },
     methods: {
+        startEnter,
+        endEnter,
+
         // The focus already opened it, so the dropdown must not close it again
         onInputClick(event: MouseEvent) {
             const dropdown = this.$refs.dropdown as InstanceType<typeof BDropdown>

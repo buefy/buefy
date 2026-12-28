@@ -1542,6 +1542,9 @@ getFaceValueText(value: number): string;
 hasFaceFocus(): boolean;
 focusFace(): void;
 onTextChange(value: string): void;
+startEnter: typeof startEnter;
+endEnter: typeof endEnter;
+onEnterDown(event: KeyboardEvent): void;
 openWithKeyboard(): void;
 onTriggerPress(event: MouseEvent | KeyboardEvent): void;
 toggle(active: boolean): void;
@@ -3181,6 +3184,8 @@ setEnteredValue(value: Date | Date[]): void;
 updateInternalState(value: Date | Date[] | null | undefined): void;
 focusOnRange(range: Date[]): void;
 keepFocusInRange(): void;
+startEnter: typeof startEnter;
+endEnter: typeof endEnter;
 togglePicker(active: boolean): void;
 handleOnFocus(event?: Event): void;
 toggle(): void;
@@ -11560,6 +11565,8 @@ _isTimepicker: boolean;
 buefyTexts(): BuefyTexts["timepicker"];
 nativeStep(): "1" | undefined;
 }, {
+startEnter: typeof startEnter;
+endEnter: typeof endEnter;
 onInputClick(event: MouseEvent): void;
 }, DefineComponent<    {
 modelValue: PropType<Date | null>;
@@ -14614,6 +14621,9 @@ export const Dropdown: {
 };
 
 // @public
+function endEnter(input: KeyboardEvent): boolean;
+
+// @public
 export const englishTexts: BuefyTexts;
 
 // @public
@@ -15999,6 +16009,9 @@ const Sorted_2 = 1;
 type SrcsetFormatter = (src: string, size: number, vm: {
     formatSrcset: (src: string, size: number) => string;
 }) => string;
+
+// @public
+function startEnter(input: KeyboardEvent): void;
 
 // @public (undocumented)
 export const Steps: {

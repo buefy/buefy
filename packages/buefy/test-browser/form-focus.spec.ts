@@ -255,3 +255,31 @@ describe('Numberinput at its limit', () => {
         expect(buttons()[1].disabled).toBe(true)
     })
 })
+
+describe.each(['timepicker', 'clockpicker', 'datepicker'])('%s', (name) => {
+    const isOpen = () => !!$('.dropdown-menu')?.checkVisibility()
+
+    it('stays closed when Enter was pressed before it had the focus', async () => {
+        mount(
+            `<form @submit.prevent><b-${name} ref="picker" editable required />
+            <button class="next" type="button" @click="$refs.picker.focus()">Next</button></form>`,
+        )
+        $('.next').focus()
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(focused).toBe($('input'))
+        await settle()
+        expect(isOpen()).toBe(false)
+
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(isOpen).toBe(true)
+    })
+
+    it('stays closed when the browser finds it empty', async () => {
+        mount(`<form><b-${name} editable required /><button class="next">Next</button></form>`)
+        $('.next').focus()
+        await userEvent.keyboard('{Enter}')
+        await expect.poll(focused).toBe($('input'))
+        await settle()
+        expect(isOpen()).toBe(false)
+    })
+})

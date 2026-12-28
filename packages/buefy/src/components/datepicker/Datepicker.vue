@@ -36,7 +36,8 @@
                         :use-html5-validation="false"
                         @click="onInputClick"
                         @icon-right-click="$emit('icon-right-click', $event)"
-                        @keyup.enter="togglePicker(true)"
+                        @keydown.enter="startEnter"
+                        @keyup.enter="endEnter($event) && togglePicker(true)"
                         @change="onChange($event.target.value)"
                         @focus="handleOnFocus" />
                 </slot>
@@ -218,6 +219,7 @@ import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../..
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import { textsOf, datepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
+import { endEnter, startEnter } from '../../utils/enterKey'
 import { isEscapeTarget } from '../../utils/openOverlays'
 import { returnFocus } from '../../utils/returnFocus'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
@@ -950,6 +952,9 @@ export default defineComponent({
                 this.maxDate,
             )
         },
+
+        startEnter,
+        endEnter,
 
         /*
          * Toggle datepicker

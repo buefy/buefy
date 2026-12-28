@@ -36,8 +36,8 @@
                         :use-html5-validation="useHtml5Validation"
                         :validation-message="validationMessage"
                         @click="onInputClick"
-                        @keydown.enter="isTextApplied = $event.repeat && isTextApplied"
-                        @keyup.enter="openWithKeyboard"
+                        @keydown.enter="onEnterDown"
+                        @keyup.enter="endEnter($event) && openWithKeyboard()"
                         @change="onTextChange($event.target.value)"
                         @focus="handleOnFocus"
                         @blur="checkHtml5Validity()" />
@@ -192,7 +192,8 @@
             :use-html5-validation="useHtml5Validation"
             :validation-message="validationMessage"
             @click.stop="toggle(true)"
-            @keyup.enter="toggle(true)"
+            @keydown.enter="startEnter"
+            @keyup.enter="endEnter($event) && toggle(true)"
             @change="onChangeNativePicker"
             @focus="handleOnFocus"
             @blur="onBlur() && checkHtml5Validity()" />
@@ -205,6 +206,7 @@ import type { ComponentPublicInstance } from 'vue'
 
 import TimepickerMixin from '../../utils/TimepickerMixin'
 import { currentConfig } from '../../utils/appConfig'
+import { endEnter, startEnter } from '../../utils/enterKey'
 import { returnFocus } from '../../utils/returnFocus'
 import { clockpickerTexts, textsOf } from '../../utils/texts'
 
@@ -384,6 +386,14 @@ export default defineComponent({
             this.isTextApplied = true
             this.onChange(value)
         },
+        startEnter,
+        endEnter,
+
+        onEnterDown(event: KeyboardEvent) {
+            startEnter(event)
+            this.isTextApplied = event.repeat && this.isTextApplied
+        },
+
         /**
          * Only Enter moves the focus into the clock. A click and `open-on-focus` leave it in the
          * input, where the user may want to type. So does an Enter that applies what was typed, or
