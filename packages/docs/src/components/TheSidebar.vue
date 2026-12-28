@@ -1,60 +1,9 @@
 <template>
     <aside class="sidebar">
-        <div class="sidebar-menu">
+        <div v-if="!isEnd" class="sidebar-menu">
             <VersionMenu placement="sidebar" />
-            <sidebar-search />
-            <nav aria-label="Documentation pages">
-                <template v-for="items in data" :key="items.category">
-                    <p class="sidebar-label">
-                        <span
-                            v-if="items.categoryIcon"
-                            :class="[
-                                'sidebar-category-icon',
-                                items.categoryColor ? `is-${items.categoryColor}` : '',
-                            ]">
-                            <b-icon :icon="items.categoryIcon" size="is-small" />
-                        </span>
-                        {{ items.category }}
-                    </p>
-                    <ul>
-                        <li v-for="item in normalizedData(items.pages)" :key="item.title">
-                            <router-link v-if="item.title" :to="item.path!">
-                                <span class="sidebar-menu-text">{{ item.title }}</span>
-                                <b-tag v-if="item.isNew" type="is-success"> New! </b-tag>
-                                <b-tag v-if="item.isUpdated" type="is-info"> Updated </b-tag>
-                                <b-tag v-if="item.isRefactored" type="is-warning">
-                                    Refactored
-                                </b-tag>
-                            </router-link>
-
-                            <!-- submenu -->
-                            <template v-else>
-                                <p>{{ item.category }}</p>
-                                <ul>
-                                    <li
-                                        v-for="subItem in normalizedData(item.pages!)"
-                                        :key="subItem.title">
-                                        <router-link :to="subItem.path!">
-                                            <span class="sidebar-menu-text">{{
-                                                subItem.title
-                                            }}</span>
-                                            <b-tag v-if="subItem.isNew" type="is-success">
-                                                New!
-                                            </b-tag>
-                                            <b-tag v-if="subItem.isUpdated" type="is-info">
-                                                Updated
-                                            </b-tag>
-                                            <b-tag v-if="subItem.isRefactored" type="is-warning">
-                                                Refactored
-                                            </b-tag>
-                                        </router-link>
-                                    </li>
-                                </ul>
-                            </template>
-                        </li>
-                    </ul>
-                </template>
-            </nav>
+            <SidebarSearch />
+            <DocsMenu :menu="data" />
         </div>
         <sidebar-ads />
         <button type="button" class="sidebar-btt" @click="backToTop">
@@ -67,34 +16,28 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import { BIcon, BTag } from 'buefy'
+import { BIcon } from 'buefy'
 
 import type { PageTree } from '@/data/menu'
-import routes from '@/data/routes'
-import type { Route } from '@/data/routes'
+import DocsMenu from './DocsMenu.vue'
 import SidebarSearch from './SidebarSearch.vue'
 import SidebarAds from './SideBarAds.vue'
 import VersionMenu from './VersionMenu.vue'
 
-type PageRoute = Partial<PageTree & Route>
-
 export default defineComponent({
     components: {
         BIcon,
-        BTag,
+        DocsMenu,
         SidebarSearch,
         SidebarAds,
         VersionMenu,
     },
     props: {
-        data: Array<PageTree>,
+        data: { type: Array<PageTree>, required: true },
+        /** For small screens, where it comes after the page. The menu is in `DocsBar.vue` then. */
+        isEnd: Boolean,
     },
     methods: {
-        normalizedData(items: PageTree['pages']): PageRoute[] {
-            return items.map((item) => {
-                return typeof item === 'string' ? routes[item] : item
-            })
-        },
         backToTop() {
             window.scroll({
                 top: 0,

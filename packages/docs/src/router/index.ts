@@ -310,8 +310,11 @@ export function createDocsRouter(vueApp: App) {
         scrollBehavior(to) {
             // The hash of the Playground is code, not a place on the page
             if (to.hash && !to.hash.startsWith(CODE_HASH)) {
+                const { scrollPaddingTop } = getComputedStyle(document.documentElement)
                 return {
                     el: to.hash,
+                    // Below a bar at the top of the window, which the router doesn't know of
+                    top: parseFloat(scrollPaddingTop) || 0,
                 }
             }
         },

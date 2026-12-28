@@ -2,7 +2,7 @@
     <section>
         <SkipLink />
         <VersionBanner />
-        <SiteAnnouncement />
+        <SiteAnnouncement class="is-hidden-touch" />
         <TheNavbar />
 
         <main id="main-content" class="hero is-medium is-light" tabindex="-1">

@@ -2,7 +2,7 @@
     <div class="learn-page">
         <SkipLink />
         <VersionBanner />
-        <SiteAnnouncement />
+        <SiteAnnouncement class="is-hidden-touch" />
         <TheNavbar />
 
         <main id="main-content" tabindex="-1">
