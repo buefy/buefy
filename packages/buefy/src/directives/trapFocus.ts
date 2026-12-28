@@ -56,7 +56,8 @@ const bind = (el: HTMLElement) => {
     if (handlers.has(el)) return
 
     const onKeyDown = (event: KeyboardEvent) => {
-        if (event.key !== 'Tab') return
+        // a trap inside of this one, or the app, may have handled the key already
+        if (event.key !== 'Tab' || event.defaultPrevented) return
         const target = event.target as Element
         // Look up the focusable elements on every key event: they can change between
         // events (e.g. changing month in a datepicker) or appear after mount (#4397)
@@ -75,18 +76,15 @@ const bind = (el: HTMLElement) => {
         const lastFocusable = focusable[focusable.length - 1]
 
         // An element that Tab skips can have the focus too, such as the modal itself right after it
-        // opened (#4680). Only for those: before the first one can also be a custom element. A trap
-        // inside of this one may have handled the key already.
+        // opened (#4680). Only for those: before the first one can also be a custom element.
         const isBeforeFirst =
             (target === el || isProgrammatic) &&
-            !event.defaultPrevented &&
             (firstFocusable.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING) !==
                 0
         // Before the last one, the browser finds the next one itself. If Tab skips all of them, it
         // would leave.
         const isAfterLast =
             isProgrammatic &&
-            !event.defaultPrevented &&
             (inTabOrder.length === 0 ||
                 !(target.compareDocumentPosition(lastFocusable) & Node.DOCUMENT_POSITION_FOLLOWING))
 

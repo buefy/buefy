@@ -285,6 +285,24 @@ describe('v-trap-focus edge cases', () => {
         wrapper.unmount()
     })
 
+    it('keeps Tab in an inner trap at the end or the start of the outer one', () => {
+        const Page = {
+            directives: { trapFocus },
+            template: `<section><div v-trap-focus>
+                <div v-trap-focus><button id="a" /><button id="b" /></div>
+                <button />
+                <div v-trap-focus><button id="c" /><button id="d" /></div>
+            </div></section>`,
+        }
+        const wrapper = mount(Page, { attachTo: document.body })
+        const element = (id: string) => wrapper.find<HTMLElement>(`#${id}`).element
+        pressTab(element('d'))
+        expect(document.activeElement).toBe(element('c'))
+        pressTab(element('a'), true)
+        expect(document.activeElement).toBe(element('b'))
+        wrapper.unmount()
+    })
+
     it('leaves a key alone that something inside has handled', () => {
         const Page = {
             directives: { trapFocus },

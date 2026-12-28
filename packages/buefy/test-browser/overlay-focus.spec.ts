@@ -788,3 +788,26 @@ describe('the focus under a loading', () => {
         await expectFocusOnPage()
     })
 })
+
+it('keeps Tab in a menu with a trap that is the last thing in a modal with one', async () => {
+    mount(`<b-modal :model-value="true" trap-focus :can-cancel="false">
+        <button id="other">Other</button>
+        <b-dropdown trap-focus>
+            <template #trigger><button id="trigger">Menu</button></template>
+            <b-dropdown-item custom :focusable="false">
+                <button id="one">1</button><button id="two">2</button>
+            </b-dropdown-item>
+        </b-dropdown></b-modal>`)
+    await opened('#trigger')
+    await userEvent.click(find('#trigger')!)
+    await opened('#two')
+    find('#one')!.focus()
+    for (const [keys, id] of [
+        ['{Tab}', 'two'],
+        ['{Tab}', 'one'],
+        ['{Shift>}{Tab}{/Shift}', 'two'],
+    ]) {
+        await userEvent.keyboard(keys)
+        expect(document.activeElement?.id).toBe(id)
+    }
+})
