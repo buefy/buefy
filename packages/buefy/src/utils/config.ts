@@ -527,6 +527,12 @@ export interface BuefyConfig {
      */
     defaultDropdownAutomaticRoles: boolean
     /*
+     * Whether `Dropdown`, the pickers, `Autocomplete` and `Taginput` leave out the content of a
+     * closed menu until it opens for the first time. Default value of their `render-on-open` prop.
+     * `false` by default.
+     */
+    defaultRenderOnOpen: boolean
+    /*
      * Default label position of `Field`.
      * Default value of `label-position` prop of `Field`.
      * `null` by default.
@@ -787,6 +793,7 @@ let config: BuefyConfig = {
     defaultDropdownMobileModal: true,
     defaultDropdownKeyboardNavigation: true,
     defaultDropdownAutomaticRoles: true,
+    defaultRenderOnOpen: false,
     defaultFieldLabelPosition: null,
     defaultDatepickerYearsRange: [-100, 10],
     defaultDatepickerNearbyMonthDays: true,

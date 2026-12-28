@@ -96,6 +96,7 @@
             :disabled="disabled"
             :trap-focus="false"
             :trigger-tabindex="-1"
+            :render-on-open="false"
             @active-change="moveFocus"
             @focusout="closeOnLeave">
             <template #trigger="{ active }">

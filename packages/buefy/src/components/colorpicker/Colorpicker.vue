@@ -14,6 +14,7 @@
             :trap-focus="trapFocus"
             :aria-role="ariaRole"
             :append-to-body="appendToBody"
+            :render-on-open="renderOnOpen"
             append-to-body-copy-parent
             :keyboard-navigation="false"
             @active-change="onActiveChange"
@@ -295,6 +296,11 @@ export default defineComponent({
         /** @deprecated Has no effect. The colorpicker stays open while a color is picked. */
         closeOnClick: Boolean,
         appendToBody: Boolean,
+        /** Whether the colors are left out until the picker opens for the first time. */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */

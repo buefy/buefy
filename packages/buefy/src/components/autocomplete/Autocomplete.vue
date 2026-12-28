@@ -68,7 +68,11 @@
                             <slot name="header" />
                         </div>
                         <div
-                            v-for="(element, groupindex) in computedData"
+                            v-for="(element, groupindex) in renderOnOpen &&
+                            !isActive &&
+                            !$data._hasRenderedOptions
+                                ? []
+                                : computedData"
                             :key="groupindex"
                             :role="element.group ? 'group' : undefined"
                             :aria-labelledby="
@@ -354,6 +358,14 @@ export default defineComponent({
             },
         },
         appendToBody: Boolean,
+        /**
+         * Whether the options are left out until the list opens for the first time. The `header`,
+         * `footer` and `empty` slots are always there.
+         */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
         type: {
             type: String,
             default: 'text',
@@ -404,6 +416,7 @@ export default defineComponent({
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _listId: undefined as string | undefined, // Set when the list opens (#4648)
             _listLabel: {} as { 'aria-label'?: string; 'aria-labelledby'?: string },
+            _hasRenderedOptions: false, // With `render-on-open`: whether to keep the options
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
         }
     },
@@ -1132,6 +1145,16 @@ export default defineComponent({
     },
     created() {
         searchedTexts.set(this, this.newValue)
+        // Options that were there once stay: they are visible while the list fades. Not a computed
+        // value, which a component that extends this one could replace by accident. At once,
+        // because a list can also start open.
+        this.$watch(
+            () => !this.renderOnOpen || this.isActive,
+            (hasOptions) => {
+                if (hasOptions) this.$data._hasRenderedOptions = true
+            },
+            { immediate: true },
+        )
         trackOverlay(
             this,
             () => this.isActive,

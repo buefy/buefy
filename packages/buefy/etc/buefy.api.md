@@ -77,6 +77,10 @@ type: StringConstructor;
 default: () => string;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 type: {
 type: StringConstructor;
 default: string;
@@ -108,6 +112,7 @@ _listLabel: {
 "aria-label"?: string;
 "aria-labelledby"?: string;
 };
+_hasRenderedOptions: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 }, {
 computedData(): DataItem[];
@@ -565,6 +570,10 @@ type: StringConstructor;
 default: () => string;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 type: {
 type: StringConstructor;
 default: string;
@@ -605,6 +614,7 @@ keepOpen: boolean;
 selectOnClickOutside: boolean;
 clearable: boolean;
 ariaClearLabel: string;
+renderOnOpen: boolean;
 confirmKeys: unknown[];
 selectableHeader: boolean;
 selectableFooter: boolean;
@@ -1655,6 +1665,10 @@ type: NumberConstructor;
 default: number;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 resetOnMeridianChange: {
 type: BooleanConstructor;
 default: boolean;
@@ -2216,6 +2230,10 @@ type: NumberConstructor;
 default: number;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 resetOnMeridianChange: {
 type: BooleanConstructor;
 default: boolean;
@@ -2227,6 +2245,7 @@ disabled: boolean;
 inline: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
+renderOnOpen: boolean;
 mobileModal: boolean;
 focusable: boolean;
 editable: boolean;
@@ -2409,6 +2428,10 @@ const __VLS_Colorpicker: DefineComponent<{
     openOnFocus: BooleanConstructor;
     closeOnClick: BooleanConstructor;
     appendToBody: BooleanConstructor;
+    renderOnOpen: {
+        type: BooleanConstructor;
+        default: () => boolean;
+    };
 }, unknown, {
     color: any;
     isPointerFocus: boolean;
@@ -2870,6 +2893,10 @@ default: () => boolean;
 openOnFocus: BooleanConstructor;
 closeOnClick: BooleanConstructor;
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
     "onUpdate:modelValue"?: ((_value: Color) => any) | undefined;
     "onActive-change"?: ((_active: boolean) => any) | undefined;
@@ -2882,6 +2909,7 @@ appendToBody: BooleanConstructor;
     inline: boolean;
     appendToBody: boolean;
     openOnFocus: boolean;
+    renderOnOpen: boolean;
     mobileModal: boolean;
     closeOnClick: boolean;
     focusable: boolean;
@@ -3037,6 +3065,10 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 ariaNextLabel: StringConstructor;
 ariaPreviousLabel: StringConstructor;
 }, unknown, {
@@ -3730,6 +3762,10 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 ariaNextLabel: StringConstructor;
 ariaPreviousLabel: StringConstructor;
 }>> & {
@@ -3750,6 +3786,7 @@ range: boolean;
 iconRightClickable: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
+renderOnOpen: boolean;
 iconPrev: string;
 iconNext: string;
 indicators: string;
@@ -3834,6 +3871,10 @@ type: BooleanConstructor;
 default: boolean;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 newValue: any;
 typedTime: number | undefined;
@@ -4259,6 +4300,10 @@ type: BooleanConstructor;
 default: boolean;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 "onUpdate:modelValue"?: ((_value: Date | null | undefined) => any) | undefined;
 "onIcon-right-click"?: (() => any) | undefined;
@@ -4271,6 +4316,7 @@ inline: boolean;
 iconRightClickable: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
+renderOnOpen: boolean;
 focusable: boolean;
 editable: boolean;
 mobileNative: boolean;
@@ -4762,6 +4808,10 @@ keyboardNavigation: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 selected: any;
 style: {};
@@ -4770,6 +4820,7 @@ isHoverable: boolean;
 maybeTap: boolean;
 isTouchEnabled: boolean;
 opensUpward: boolean;
+_hasRenderedContent: boolean;
 _bodyEl: Element | undefined;
 _dialogLabel: MenuLabel;
 _isUnmounting: boolean;
@@ -4913,6 +4964,10 @@ keyboardNavigation: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onChange?: ((_selected: any) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
@@ -4928,6 +4983,7 @@ multiple: boolean;
 maxHeight: string | number;
 inline: boolean;
 appendToBody: boolean;
+renderOnOpen: boolean;
 triggers: ("click" | "contextmenu" | "focus" | "hover")[];
 scrollable: boolean;
 mobileModal: boolean;
@@ -11022,6 +11078,10 @@ type: PropType<(tag: U) => T>;
 default: (tag: U) => any;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 tags: any[];
 newTag: string;
@@ -11514,6 +11574,10 @@ type: PropType<(tag: U) => T>;
 default: (tag: U) => any;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 "onUpdate:modelValue"?: ((tags: any[]) => any) | undefined;
 "onInfinite-scroll"?: (() => any) | undefined;
@@ -11535,6 +11599,7 @@ keepFirst: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
 keepOpen: boolean;
+renderOnOpen: boolean;
 confirmKeys: string[];
 attached: boolean;
 removeOnKeys: string[];
@@ -11742,6 +11807,10 @@ type: NumberConstructor;
 default: number;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 resetOnMeridianChange: {
 type: BooleanConstructor;
 default: boolean;
@@ -12303,6 +12372,10 @@ type: NumberConstructor;
 default: number;
 };
 appendToBody: BooleanConstructor;
+renderOnOpen: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 resetOnMeridianChange: {
 type: BooleanConstructor;
 default: boolean;
@@ -12314,6 +12387,7 @@ disabled: boolean;
 inline: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
+renderOnOpen: boolean;
 mobileModal: boolean;
 focusable: boolean;
 editable: boolean;
@@ -13841,6 +13915,8 @@ export interface BuefyConfig {
     defaultPaginationAriaPreviousLabel?: string | null;
     // (undocumented)
     defaultProgrammaticPromise: boolean;
+    // (undocumented)
+    defaultRenderOnOpen: boolean;
     // (undocumented)
     defaultSidebarDelay?: number | null;
     // (undocumented)

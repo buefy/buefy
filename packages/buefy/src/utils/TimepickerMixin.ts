@@ -260,6 +260,11 @@ export default defineComponent({
             default: 0,
         },
         appendToBody: Boolean,
+        /** Whether the fields or the clock are left out until the picker opens for the first time. */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
         resetOnMeridianChange: {
             type: Boolean,
             default: false,

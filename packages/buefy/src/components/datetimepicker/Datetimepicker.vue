@@ -34,6 +34,7 @@
         :locale="locale"
         :focusable="focusable"
         :append-to-body="appendToBody"
+        :render-on-open="renderOnOpen"
         @focus="onFocus"
         @blur="onBlur"
         @active-change="onActiveChange"
@@ -277,6 +278,11 @@ export default defineComponent({
             default: true,
         },
         appendToBody: Boolean,
+        /** Whether the calendar and the time are left out until the picker opens for the first time. */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */

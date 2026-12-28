@@ -10,6 +10,7 @@
             :trap-focus="trapFocus"
             :aria-role="ariaRole"
             :append-to-body="appendToBody"
+            :render-on-open="renderOnOpen"
             append-to-body-copy-parent
             :keyboard-navigation="false"
             @active-change="onActiveChange"
@@ -536,6 +537,11 @@ export default defineComponent({
             default: () => currentConfig().defaultTrapFocus,
         },
         appendToBody: Boolean,
+        /** Whether the calendar is left out until the picker opens for the first time. */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
         ariaNextLabel: String,
         ariaPreviousLabel: String,
     },

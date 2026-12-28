@@ -47,7 +47,12 @@
                     :aria-multiselectable="isMultiselectable || undefined"
                     v-bind="menuLabel"
                     :style="contentStyle">
-                    <slot />
+                    <slot
+                        :name="
+                            renderOnOpen && !inline && !isOpen && !$data._hasRenderedContent
+                                ? ''
+                                : 'default'
+                        " />
                 </div>
             </div>
         </transition>
@@ -237,6 +242,16 @@ export default defineComponent({
                 return currentConfig().defaultDropdownKeyboardNavigation
             },
         },
+        /**
+         * Whether the content of the menu is left out until the menu opens for the first time. After
+         * that, it stays, as without this prop. An inline menu always has its content.
+         */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => {
+                return currentConfig().defaultRenderOnOpen
+            },
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -254,6 +269,7 @@ export default defineComponent({
             maybeTap: false,
             isTouchEnabled: false, // Opened by a tap or a key, so hovering does nothing
             opensUpward: false, // Side chosen by an automatic position
+            _hasRenderedContent: false, // With `render-on-open`: whether to keep the content
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _dialogLabel: {} as MenuLabel, // Name of a dialog or listbox, from its trigger
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
@@ -990,6 +1006,16 @@ export default defineComponent({
         if (this.isInBody) this.moveToBody()
     },
     created() {
+        // Content that was there once stays: it has state, and is visible while the menu fades.
+        // Not a computed value, which a component that extends this one could replace by accident.
+        // At once, because a menu can also start open.
+        this.$watch(
+            () => !this.renderOnOpen || this.inline || this.isOpen,
+            (hasContent) => {
+                if (hasContent) this.$data._hasRenderedContent = true
+            },
+            { immediate: true },
+        )
         // One that Escape can't close must not keep a modal around it from closing
         trackOverlay(
             this,

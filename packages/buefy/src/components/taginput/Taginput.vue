@@ -60,6 +60,7 @@
                 :validation-message="validationMessage"
                 :check-infinite-scroll="checkInfiniteScroll"
                 :append-to-body="appendToBody"
+                :render-on-open="renderOnOpen"
                 :confirm-keys="confirmKeys"
                 @typing="onTyping"
                 @focus="onFocus"
@@ -202,6 +203,11 @@ export default defineComponent({
             default: (tag: U) => tag,
         },
         appendToBody: Boolean,
+        /** Whether the options are left out until the list opens for the first time. */
+        renderOnOpen: {
+            type: Boolean,
+            default: () => currentConfig().defaultRenderOnOpen,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */

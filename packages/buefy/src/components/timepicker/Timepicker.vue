@@ -8,6 +8,7 @@
             :inline="inline"
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
+            :render-on-open="renderOnOpen"
             append-to-body-copy-parent
             :keyboard-navigation="false"
             @active-change="onActiveChange">
