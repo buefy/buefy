@@ -106,7 +106,8 @@ describe('texts', () => {
         ;(vm.$refs.carousel as { isPause: boolean }).isPause = true
         const { $buefy } = app.config.globalProperties
         $buefy.dialog.confirm({ message: 'A' })
-        $buefy.snackbar.open('A')
+        // a timer that closes it could run after the tests
+        $buefy.snackbar.open({ message: 'A', indefinite: true })
         await nextTick()
         await nextTick()
         return document.body.innerHTML.replace(/&amp;/g, '&')
