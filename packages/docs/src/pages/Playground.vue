@@ -290,8 +290,7 @@ onMounted(() => {
     else live.restart()
     if (handedOver) {
         void save()
-        const text = `This is your code from the lesson “${handedOver.lesson}”.`
-        note.value = { type: 'is-info', text }
+        note.value = { type: 'is-info', text: `This is ${handedOver.from}.` }
     }
     window.addEventListener('hashchange', openLink)
 })

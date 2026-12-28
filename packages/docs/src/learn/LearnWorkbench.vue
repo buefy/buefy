@@ -220,7 +220,11 @@ const places = [
         label: 'Playground',
         icon: 'flask-outline',
         run: () => {
-            handOver({ files: getFiles(), open: project.open.value, lesson: props.title })
+            handOver({
+                files: getFiles(),
+                open: project.open.value,
+                from: `your code from the lesson “${props.title}”`,
+            })
             void router.push({ name: 'playground' })
         },
     },

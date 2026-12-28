@@ -65,11 +65,17 @@ export function findCompiler(chunks: Record<string, Chunk>): string[] {
         )
 }
 
+/** The way into the Playground, which an example loads when somebody presses its button. */
+const isHandOver = ({ moduleIds }: Chunk) =>
+    moduleIds.some((id) => id.endsWith('/src/learn/handOver.ts')) &&
+    moduleIds.every((id) => id.includes('/src/learn/'))
+
 /** Returns the pages outside of Learn that load a part of it, as `page: module`. */
 export function findLeaks(chunks: Record<string, Chunk>): string[] {
     return Object.entries(chunks).flatMap(([name, chunk]) => {
         const page = pageOf(chunk) ?? name
         if (!(chunk.isEntry || chunk.isDynamicEntry) || isLearnPage(page)) return []
+        if (isHandOver(chunk)) return []
         return [...loadedWith(chunks, name)]
             .flatMap((file) => chunks[file].moduleIds.filter(isLearnCode))
             .map((id) => `${page}: ${id}`)

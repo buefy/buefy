@@ -4,6 +4,7 @@ import * as util from 'node:util'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+import { playgroundPlugin } from './src/examples/playgroundPlugin'
 import { learnBudgetPlugin } from './src/learn/budgetPlugin'
 import { learnRuntimePlugin } from './src/learn/runtimePlugin'
 import { pagesPlugin } from './src/router/pagesPlugin'
@@ -60,6 +61,7 @@ export default defineConfig(async ({ command }) => ({
     plugins: [
         vue(),
         copyFontsPlugin(),
+        playgroundPlugin(),
         supportersPlugin(),
         pagesPlugin(),
         searchIndexPlugin(path.resolve(__dirname, 'src')),

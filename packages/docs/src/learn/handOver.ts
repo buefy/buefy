@@ -1,16 +1,16 @@
-import { MAIN_FILE, readProject } from './project'
+import { MAIN_FILE, readProject, singleFile } from './project'
 import type { Project } from './project'
 import { tabStorage } from './storage'
 
 const KEY = 'buefy-playground'
 
-/** The reader's own code on its way from a lesson to the Playground. */
+/** Code on its way from a lesson or an example to the Playground. */
 export interface HandOver {
     files: Project
     /** The file that is open. */
     open: string
-    /** Title of the lesson. */
-    lesson: string
+    /** What it is, to go after "This is", such as `your code from the lesson “Props”`. */
+    from: string
 }
 
 /**
@@ -21,15 +21,19 @@ export function handOver(value: HandOver): void {
     tabStorage.set(KEY, JSON.stringify(value))
 }
 
+/** The same for the code of an example. */
+export const handOverExample = (code: string, from: string) =>
+    handOver({ files: singleFile(code), open: MAIN_FILE, from })
+
 /** Returns what {@link handOver} left, once. */
 export function takeOver(): HandOver | null {
     const text = tabStorage.get(KEY)
     tabStorage.set(KEY, null)
     try {
-        const { files, open, lesson } = JSON.parse(text ?? '')
+        const { files, open, from } = JSON.parse(text ?? '')
         const project = readProject(files)
-        if (!project || typeof lesson !== 'string') return null
-        return { files: project, open: Object.hasOwn(project, open) ? open : MAIN_FILE, lesson }
+        if (!project || typeof from !== 'string') return null
+        return { files: project, open: Object.hasOwn(project, open) ? open : MAIN_FILE, from }
     } catch {
         return null
     }

@@ -3,6 +3,7 @@ import Buefy, { BDropdown } from 'buefy'
 import { nextTick } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { handOverExample } from '@/learn/handOver'
 import type { LiveProject } from '@/learn/useProject'
 import type { LiveCode } from '@/learn/useSfcCompiler'
 import Playground from './Playground.vue'
@@ -123,4 +124,17 @@ it('offers nothing when no code is lost', async () => {
     openExample('Sign-up form')
     openExample('Hello')
     expect(offerUndo).not.toHaveBeenCalled()
+})
+
+it('runs an example at once and says where it is from', async () => {
+    handOverExample('mine', 'the example “Sizes” from the page “Button”')
+    const { wrapper, project, live } = open()
+    await flushPromises()
+    expect(project.files.value).toEqual({ 'App.vue': 'mine' })
+    expect(live.held.value).toBe(false)
+    expect(wrapper.get('[role=status]').text()).toBe(
+        'This is the example “Sizes” from the page “Button”.',
+    )
+    // Only once: a reload shows what is in the address
+    expect(open().project.files.value).not.toEqual({ 'App.vue': 'mine' })
 })
