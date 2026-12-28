@@ -342,38 +342,11 @@
             <h3 class="title is-5 mt-5">Labels for screen readers</h3>
             <div class="content">
                 <p>
-                    Some buttons that only show an icon had an English label by default. They no
-                    longer have one, so set it in the language of your app:
-                </p>
-            </div>
-            <div class="table-container">
-                <table class="table is-fullwidth">
-                    <thead>
-                        <tr>
-                            <th>Component</th>
-                            <th>Prop</th>
-                            <th>Old default</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in labels" :key="row.component + row.prop">
-                            <td>{{ row.component }}</td>
-                            <td>
-                                <code>{{ row.prop }}</code>
-                            </td>
-                            <td>{{ row.label }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="content">
-                <p>
-                    For Pagination, you can set the labels once for the whole app with
-                    <code>defaultPaginationAriaNextLabel</code> and
-                    <code>defaultPaginationAriaPreviousLabel</code>. See
-                    <router-link to="/documentation/constructor-options"
-                        >Constructor options</router-link
-                    >.
+                    Buttons that only show an icon have the same English names as in Buefy 0.9, and
+                    props such as <code>aria-close-label</code> still change them. To translate them
+                    for the whole app, use the <code>texts</code> option. It also has the names that
+                    you could set with the removed props of Table. See
+                    <router-link to="/documentation/languages">Languages</router-link>.
                 </p>
             </div>
             <hr class="is-medium" />
@@ -561,17 +534,6 @@ export default defineComponent({
                 { component: 'Table', prop: 'opened-detailed' },
                 { component: 'MenuItem', prop: 'expanded' },
                 { component: 'Loading', prop: 'is-full-page' },
-            ],
-            labels: [
-                { component: 'Message', prop: 'aria-close-label', label: 'Close' },
-                { component: 'Notification', prop: 'aria-close-label', label: 'Close' },
-                { component: 'Tag', prop: 'aria-close-label', label: 'Remove' },
-                { component: 'Numberinput', prop: 'aria-minus-label', label: 'Decrease' },
-                { component: 'Numberinput', prop: 'aria-plus-label', label: 'Increase' },
-                { component: 'Pagination', prop: 'aria-next-label', label: 'Next page' },
-                { component: 'Pagination', prop: 'aria-previous-label', label: 'Previous page' },
-                { component: 'Steps', prop: 'aria-next-label', label: 'Next step' },
-                { component: 'Steps', prop: 'aria-previous-label', label: 'Previous step' },
             ],
             removedSass: [
                 '$checkbox-background-color',
