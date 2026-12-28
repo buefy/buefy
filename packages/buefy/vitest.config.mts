@@ -22,6 +22,8 @@ export default defineConfig({
     test: {
         include: ['src/**/*.spec.ts'],
         exclude: [...configDefaults.exclude, 'src/types/*'],
+        // Files with `@vitest-environment node` don't wait for jsdom. They can't see what code does
+        // with a `window`, so remove that line when what they test starts to use the page.
         environment: 'jsdom',
         // used by `npm run coverage` (CI uploads lcov to Codecov)
         coverage: {
