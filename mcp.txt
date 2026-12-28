@@ -72,6 +72,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | max-height | String, Number | — | `200px` | Max height of dropdown content |
 | dropdown-position | String | `top`, `bottom`, `auto` | `auto` | Position of dropdown |
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the options when the list opens for the first time, not with the page. The `header`, `footer` and `empty` slots are always rendered. See `render-on-open` on the Dropdown page for what else changes |
 | select-on-click-outside | Boolean | — | `false` | Trigger the `@select` event for the first pre-selected option when clicking outside while the list is open, and `keep-first` is enabled |
 | selectable-header | Boolean | — | `false` | Allows the header in the autocomplete to be selectable |
 | selectable-footer | Boolean | — | `false` | Allows the footer in the autocomplete to be selectable |
@@ -444,6 +445,7 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | hours-label | String | — | `Hours` | Label of the hour button, and name of the hour slider for screen readers |
 | minutes-label | String | — | `Min` | Label of the minutes button, and name of the minute slider for screen readers |
 | append-to-body | Boolean | — | `false` | Append clockpicker calendar to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the clock when the picker opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
@@ -518,6 +520,7 @@ An Input that lets a user specify a color
 | trap-focus | Boolean | — | `true` | Trap focus inside the colorpicker. |
 | close-on-click | Boolean | — | `false` | Deprecated: has no effect. The colorpicker stays open while a color is picked and closes on a click outside or \<kbd\>Escape\</kbd\>. |
 | append-to-body | Boolean | — | `false` | Append colorpicker dropdown to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the colors when the picker opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | mobile-native | Boolean | — | `false` | Use native mobile color picker. It cannot change the transparency, which stays as it is. |
 | disabled | Boolean | — | `false` | Disable the colorpicker |
 | horizontal-color-picker | Boolean | — | `false` | Horizontal layout for the color picker |
@@ -615,6 +618,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | trap-focus | Boolean | — | `true` | Trap focus inside the datepicker. Has no effect with `inline`. |
 | close-on-click | Boolean | - | `true` | Choose whether the Datepicker should close after selecting a date |
 | append-to-body | Boolean | — | `false` | Append datepicker calendar to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the calendar when the picker opens for the first time, not with the page. A closed picker then loads much faster. See `render-on-open` on the Dropdown page for what else changes |
 | aria-next-label | String | — | `Next month`, or `Next year` if `type` is `month` | Accessibility label for the next month button. |
 | aria-previous-label | String | — | `Previous month`, or `Previous year` if `type` is `month` | Accessibility label for the previous month button. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
@@ -694,6 +698,7 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | focusable | Boolean | — | `true` | Datetimepicker container can be focused |
 | horizontal-time-picker | Boolean | — | `false` | Changes the time picker layout to a horizontal position |
 | append-to-body | Boolean | — | `false` | Append datetimepicker calendar to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the calendar and the time when the picker opens for the first time, not with the page. A closed picker then loads much faster. See `render-on-open` on the Dropdown page for what else changes |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | Any native attribute | — | — | — | — |
 
@@ -810,6 +815,7 @@ Dropdowns are very versatile, can used as a quick menu or even like a select for
 | max-height | String, Number | — | `200` | Max height of dropdown content |
 | trigger-tabindex | Number | - | `0` | Set the tabindex attribute on the dropdown trigger div (-1 to prevent selection via tab key) |
 | keyboard-navigation | Boolean | — | `true` | Move between the items with the arrow keys, `Home`, `End` and letters, and into the menu when a key opens it. Has no effect with `aria-role="dialog"` |
+| render-on-open | Boolean | — | `false` | Render the content of the menu when it opens for the first time, not with the page. After that it stays rendered. Until then, the items are not in the HTML, also not on a server. Has no effect with `inline` |
 
 #### Events
 | Event | Parameters | Description |
@@ -2171,6 +2177,7 @@ A simple tag input field that can have autocomplete functionality
 | readonly | Boolean | — | `false` | Disable input/typing |
 | check-infinite-scroll | Boolean | — | `false` | Makes the autocomplete component check if list reached scroll end and emit `infinite-scroll` event. |
 | append-to-body | Boolean | — | `false` | Append autocomplete content to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | With `autocomplete`, render the options when the list opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
 | Any other native attribute | — | — | — | — |
@@ -2274,6 +2281,7 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | focusable | Boolean | — | `true` | Timepicker container can be focused |
 | append-to-body | Boolean | — | `false` | Append timepicker calendar to body (prevents event bubbling) |
+| render-on-open | Boolean | — | `false` | Render the fields for the time when the picker opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | reset-on-meridian-change | Boolean | — | `false` | Reset timepicker values on meridian change |
 | tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |

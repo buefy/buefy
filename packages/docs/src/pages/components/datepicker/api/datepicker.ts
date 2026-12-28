@@ -317,6 +317,14 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>render-on-open</code>',
+                description:
+                    'Render the calendar when the picker opens for the first time, not with the page. A closed picker then loads much faster. See <code>render-on-open</code> on the Dropdown page for what else changes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>aria-next-label</code>',
                 description: 'Accessibility label for the next month button.',
                 type: 'String',

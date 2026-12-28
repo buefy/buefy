@@ -195,6 +195,14 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
+            {
+                name: '<code>render-on-open</code>',
+                description:
+                    'Render the calendar and the time when the picker opens for the first time, not with the page. A closed picker then loads much faster. See <code>render-on-open</code> on the Dropdown page for what else changes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
             formProps.locale,
             {
                 name: 'Any native attribute',

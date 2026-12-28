@@ -95,6 +95,14 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>render-on-open</code>',
+                description:
+                    'Render the colors when the picker opens for the first time, not with the page. See <code>render-on-open</code> on the Dropdown page for what else changes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>mobile-native</code>',
                 description:
                     'Use native mobile color picker. It cannot change the transparency, which stays as it is.',

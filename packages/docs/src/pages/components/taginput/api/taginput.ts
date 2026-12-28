@@ -237,6 +237,14 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>render-on-open</code>',
+                description:
+                    'With <code>autocomplete</code>, render the options when the list opens for the first time, not with the page. See <code>render-on-open</code> on the Dropdown page for what else changes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>compat-fallthrough</code>',
                 description:
                     'Whether the <code>class</code>, <code>style</code>, and <code>id</code> attributes are applied to the root &lt;div&gt; element or the underlying &lt;input&gt; element. If <code>true</code>, they are applied to the root &lt;div&gt; element, which is compatible with Buefy for Vue 2. An <code>id</code> that the <code>label-for</code> of the parent &lt;b-field&gt; points at goes to the native element instead when one is rendered, so the label is associated with it.',

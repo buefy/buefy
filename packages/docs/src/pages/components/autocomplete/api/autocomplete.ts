@@ -158,6 +158,14 @@ export default [
                 default: '<code>false</code>',
             },
             {
+                name: '<code>render-on-open</code>',
+                description:
+                    'Render the options when the list opens for the first time, not with the page. The <code>header</code>, <code>footer</code> and <code>empty</code> slots are always rendered. See <code>render-on-open</code> on the Dropdown page for what else changes',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>select-on-click-outside</code>',
                 description:
                     'Trigger the <code>@select</code> event for the first pre-selected option when clicking outside while the list is open, and <code>keep-first</code> is enabled',

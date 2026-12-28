@@ -157,6 +157,14 @@ export default [
                 values: '—',
                 default: '<code>true</code>',
             },
+            {
+                name: '<code>render-on-open</code>',
+                description:
+                    'Render the content of the menu when it opens for the first time, not with the page. After that it stays rendered. Until then, the items are not in the HTML, also not on a server. Has no effect with <code>inline</code>',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
         ],
         slots: [
             {

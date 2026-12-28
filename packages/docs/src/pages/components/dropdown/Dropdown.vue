@@ -259,6 +259,60 @@
             <hr class="is-medium" />
         </section>
 
+        <Example
+            :component="ExRenderOnOpen"
+            :code="ExRenderOnOpenCode"
+            title="Render the content when it opens">
+            <p>
+                A closed dropdown renders all its items with the page, and a closed Datepicker its
+                whole calendar. With <code>render-on-open</code>, the content is rendered when the
+                menu opens for the first time. After that it stays, so nothing changes from the
+                second opening on. Pages with many menus, pickers or long lists load faster.
+            </p>
+            <p>
+                The work moves to the first opening, which is slower than a later one. On a slow
+                phone, that can be a noticeable moment for a picker. With a processor slowed down 4
+                times, the first opening of a Datepicker took 155 ms, against 54 ms without
+                <code>render-on-open</code> and 64 ms for later openings. A page with 20 Datepickers
+                loaded in 453 ms, against 1007 ms.
+            </p>
+            <p>
+                To turn it on for the whole app, set <code>defaultRenderOnOpen</code> in the
+                <router-link to="/documentation/constructor-options"
+                    >constructor options</router-link
+                >, and use <code>:render-on-open="false"</code> where you don't want it. It works in
+                Dropdown, Datepicker, Timepicker, Clockpicker, Datetimepicker, Colorpicker, and for
+                the options of Autocomplete and Taginput. Inline menus and the native pickers of
+                phones always render at once.
+            </p>
+            <p>It is off by default, because a menu that was never open is different:</p>
+            <ul>
+                <li>
+                    Its content isn't in the HTML, also not in the HTML of a server. Search engines
+                    don't find links in such a dropdown. Leave it off for menus that are the
+                    navigation of your site.
+                </li>
+                <li>
+                    A <code>ref</code> of your app on something in the menu is empty, and
+                    <code>querySelector()</code> finds nothing there. In a listener of
+                    <code>active-change</code>, wait for <code>nextTick()</code> first.
+                </li>
+                <li>
+                    Components in the menu aren't created yet. Their <code>mounted</code> hook runs
+                    at the first opening, and a native form doesn't send fields that are in there.
+                </li>
+                <li>
+                    A horizontal Field whose only controls are in the menu aligns its label as if it
+                    had none.
+                </li>
+                <li>Tests that look into a closed menu have to open it first.</li>
+            </ul>
+            <p>
+                The value, <code>v-model</code>, validation and the methods of the dropdown and the
+                pickers work the same while the menu is closed.
+            </p>
+        </Example>
+
         <ApiView :data="api" />
         <VariablesView :data="variables" />
     </div>
@@ -299,6 +353,9 @@ import ExCustomizeMultipleCode from './examples/ExCustomizeMultiple.vue?raw'
 
 import ExCustomizeScrollable from './examples/ExCustomizeScrollable.vue'
 import ExCustomizeScrollableCode from './examples/ExCustomizeScrollable.vue?raw'
+
+import ExRenderOnOpen from './examples/ExRenderOnOpen.vue'
+import ExRenderOnOpenCode from './examples/ExRenderOnOpen.vue?raw'
 
 const keyRows = [
     { keys: ['Enter', 'Space'], trigger: 'Opens, to the first item', menu: 'Selects the item' },
@@ -350,6 +407,7 @@ export default defineComponent({
                 ExListbox,
                 ExCustomizeMultiple,
                 ExCustomizeScrollable,
+                ExRenderOnOpen,
             }),
             ExSimpleCode,
             ExContentPositionCode,
@@ -359,6 +417,7 @@ export default defineComponent({
             ExListboxCode,
             ExCustomizeMultipleCode,
             ExCustomizeScrollableCode,
+            ExRenderOnOpenCode,
         }
     },
 })

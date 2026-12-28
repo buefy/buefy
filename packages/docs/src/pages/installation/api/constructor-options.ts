@@ -359,6 +359,14 @@ export default [
                 default: '<code>true</code>',
             },
             {
+                name: '<code>defaultRenderOnOpen</code>',
+                description:
+                    'Default <code>render-on-open</code> attribute of Dropdown, Autocomplete, Taginput and the date, time and color pickers: render what is in a closed menu when it opens for the first time',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
                 name: '<code>defaultNoticeQueue</code>',
                 description: 'Default snackbar/toast/notification <code>queue</code> attribute',
                 type: 'Boolean',
