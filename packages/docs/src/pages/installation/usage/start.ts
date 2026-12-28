@@ -159,16 +159,32 @@ app.use(Buefy)
 app.mount('#app')
 `
 
+export const firstComponent = `
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const count = ref(0)
+</script>
+
+<template>
+    <section class="section">
+        <h1 class="title">Hello Buefy!</h1>
+        <b-button type="is-primary" icon-left="thumb-up" @click="count++">
+            Likes: {{ count }}
+        </b-button>
+    </section>
+</template>
+`
+
 export const nuxtCreateProject = `
-npx nuxi@latest init my-app
+npm create nuxt@latest my-app
 cd my-app
-npm install
 `
 
 export const nuxtInstallDeps = `npm install buefy @mdi/font @fortawesome/fontawesome-free`
 
 export const nuxtPluginTs = `
-// plugins/buefy.ts
+// app/plugins/buefy.ts
 import Buefy from 'buefy'
 import 'buefy/dist/css/buefy.css'
 
@@ -184,7 +200,7 @@ export default defineNuxtConfig({
         '@mdi/font/css/materialdesignicons.min.css',
         '@fortawesome/fontawesome-free/css/all.css'
     ],
-    compatibilityDate: '2025-01-01'
+    compatibilityDate: '2025-07-15'
 })
 `
 
