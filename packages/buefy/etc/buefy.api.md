@@ -9992,9 +9992,21 @@ newCurrentPage: number;
 defaultSlots: ITableColumn[];
 columnsUpdate: number;
 getRowsUpdate: (props?: object, slots?: object) => {};
+buefyRowNamesId: string | undefined;
 _selectedRow: null;
 }, {
 buefyTexts(): BuefyTexts["table"];
+buefyRowNames(): {
+id: string | undefined;
+idsBefore: string;
+idsAfter: string;
+label: string;
+texts: {
+id: string | undefined;
+text: string;
+}[];
+column: ITableColumn | undefined;
+};
 tableClasses(): {
 'is-bordered': boolean;
 'is-striped': boolean;
@@ -10092,7 +10104,7 @@ cellClass?: string | undefined;
 }, {
 _normalizedRowClass(row: TableRow, index: number): string;
 getBuefySearchLabel(input: ITableColumn): string;
-getBuefyCheckLabel(row: string | number): string;
+getBuefyCheckLabel(index: number): string;
 getBuefyRowNumber(index: number): number;
 isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;

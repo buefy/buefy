@@ -56,6 +56,8 @@ describe('on a server', () => {
         const html = await table('')
         expect(html).toContain('aria-label="Select row 1"')
         expect(html).not.toContain('4111')
+        // ids of a server would differ from those of the browser, so the names point to nothing
+        expect(html).not.toMatch(/aria-labelledby| id=/)
         const named = await table(`:aria-check-row-label="(row) => 'Own ' + row.card"`)
         expect(named).toContain('aria-label="Own 4111"')
     })

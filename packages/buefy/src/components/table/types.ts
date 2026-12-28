@@ -124,8 +124,14 @@ export interface TableRowHost {
     stickyLeftStyles: (Record<string, string> | undefined)[]
     selectRow(row: TableRow): void
     checkRow(row: TableRow, index: number, event: ModifierKeys): void
-    getBuefyCheckLabel(row: string | number): string
-    getBuefyRowNumber(index: number): number
+    buefyRowNames: {
+        id?: string
+        label: string
+        idsBefore: string
+        idsAfter: string
+        column?: ITableColumn
+    }
+    getBuefyCheckLabel(index: number): string
     toggleDetails(row: TableRow): void
     isActiveDetailRow(row: TableRow): boolean
     emitEventForRow(eventName: string, event: Event, row: TableRow): void

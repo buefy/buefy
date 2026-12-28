@@ -55,13 +55,27 @@
                 will mutate if user clicks on checkboxes.
             </p>
             <p>
-                Screen readers need a name for each checkbox. It has the first text that the row
-                shows, such as <em>Select row Jesse</em>, without what is hidden and without buttons
-                and fields. If there is no text, it has the number of the row, counted over all
-                pages. A server always uses the number, because it doesn't know what the cells show.
-                If another value tells more about a row, use <code>aria-check-row-label</code>:
+                Screen readers need a name for each checkbox. Buefy puts its own text before what
+                the first column shows in that row, such as <em>Select row Jesse</em>. The browser
+                reads the cell for it, so the name always tells what the cell shows at that moment,
+                and never what the cell hides from screen readers. Buttons and fields in the cell
+                are part of the name, and so is a long text. On small screens, the label of the
+                column is part of it too.
+            </p>
+            <p>
+                Use <code>aria-check-row-label</code> if the first column doesn't tell the rows
+                apart, for example because it only has an icon, or if it tells too much:
                 <code>:aria-check-row-label="(row) => `Select ${row.email}`"</code>. Screen readers
-                read that value aloud, so don't use one that the table hides.
+                read that value aloud, so don't use one that the table hides. Use it as well if you
+                hide the cells of the first column with a class or a style of your own, because the
+                browser reads a hidden cell for the name. A column with
+                <code>:visible="false"</code> has no cells, so the next column names the rows.
+            </p>
+            <p>
+                A server renders <em>Select row 1</em> with the number of the row, counted over all
+                pages, and the browser takes over from there. The names work through
+                <code>aria-labelledby</code>, so each first cell gets an <code>id</code>, unless
+                <code>td-attrs</code> gives it one.
             </p>
             <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable

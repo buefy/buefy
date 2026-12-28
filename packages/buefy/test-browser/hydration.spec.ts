@@ -102,7 +102,10 @@ it.each(Object.keys(cases))('%s takes over the icons of adapters', async (name) 
  * only appear after `mounted()`. tabs-hydration.spec.ts compares these.
  */
 const buttonsAfterMount = ['BStepItem', 'BSteps', 'BTabItem', 'BTabs']
-/** Its rows are named by what they show, which table-checkbox-names.spec.ts checks. */
+/**
+ * The checkboxes of its rows point to what names them by ids, which a server doesn't have.
+ * table-checkbox-names.spec.ts checks them.
+ */
 const namedAfterMount = ['BTable']
 const sameAtOnce = Object.keys(cases).filter(
     (name) => ![...buttonsAfterMount, ...namedAfterMount].includes(name),

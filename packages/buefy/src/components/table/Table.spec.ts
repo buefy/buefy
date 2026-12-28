@@ -10,6 +10,8 @@ import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
 import BTablePagination from '@components/table/TablePagination.vue'
 import type { ITableColumn, ModifierKeys } from '@components/table/types'
+import { BuefyOptions } from '@utils/BuefyOptions'
+import buefyConfig, { setOptions } from '@utils/config'
 
 const noModifiers: ModifierKeys = { shiftKey: false, altKey: false, ctrlKey: false }
 const shiftModifier: ModifierKeys = { shiftKey: true, altKey: false, ctrlKey: false }
@@ -1097,15 +1099,27 @@ describe('BTable', () => {
         describe('names of the checkboxes', () => {
             const mountTable = (props: BTableProps) =>
                 mount(BTable, { props: { checkable: true, ...props } })
+            const text = (element?: Element) => element?.textContent?.replace(/\s+/g, ' ').trim()
+            /**
+             * The names without what a browser leaves out of them, such as hidden text.
+             * test-browser/table-checkbox-names.spec.ts asks a browser.
+             */
             const names = (table: VueWrapper) =>
-                table
-                    .findAll('input[type="checkbox"]')
-                    .map((input) => input.attributes('aria-label'))
+                table.findAll('input[type="checkbox"]').map((input) => {
+                    const ids = input.attributes('aria-labelledby')?.split(' ')
+                    const texts = ids?.map((id) => text(table.find(`[id="${id}"]`).element))
+                    return texts?.filter(Boolean).join(' ') || input.attributes('aria-label')
+                })
+            const attributes = (table: VueWrapper) =>
+                table.findAll('tbody input[type="checkbox"]').map((input) => input.attributes())
 
             it.each(['left', 'right'])('tell the rows apart, %s', (checkboxPosition) => {
                 const table = mountTable({
                     data,
-                    columns: [{ label: 'Name', field: 'name' }],
+                    columns: [
+                        { label: 'Name', field: 'name' },
+                        { label: 'ID', field: 'id' },
+                    ],
                     checkboxPosition,
                 })
                 expect(names(table)).toEqual([
@@ -1116,6 +1130,38 @@ describe('BTable', () => {
                 ])
                 // it would name nothing there
                 expect(table.find('label[aria-label]').exists()).toBe(false)
+            })
+
+            it('point to the first cell of the row, and to the text of Buefy', () => {
+                const table = mountTable({ data: data.slice(0, 1), columns })
+                const [input] = table.findAll('tbody input')
+                const [before, cell] = input.attributes('aria-labelledby')!.split(' ')
+                expect(before).toMatch(/^b-table-\d+-before$/)
+                expect(cell).toMatch(/^b-table-\d+-1$/)
+                expect(table.find(`span[id="${before}"]`).attributes('hidden')).toBe('')
+                expect(table.find(`span[id="${before}"]`).text()).toBe('Select row')
+                expect(table.find('tbody td:not(.checkbox-cell)').attributes('id')).toBe(cell)
+                expect(table.findAll('tbody [id]')).toHaveLength(1)
+                // for a browser that finds none of them
+                expect(input.attributes('aria-label')).toBe('Select row')
+            })
+
+            it('use ids that no other table has', () => {
+                const tables = mount({
+                    components: { BTable },
+                    data: () => ({ data, columns }),
+                    template: `<div>
+                        <b-table v-for="i in 2" :key="i" :data="data" :columns="columns" checkable />
+                    </div>`,
+                })
+                const ids = tables.findAll('[id]').map((element) => element.attributes('id'))
+                expect(ids).toHaveLength(8)
+                expect(new Set(ids).size).toBe(8)
+            })
+
+            it('have no ids in a table without checkboxes', () => {
+                const table = mount(BTable, { props: { data, columns } })
+                expect(table.find('[id]').exists()).toBe(false)
             })
 
             const mountCells = (cell: string, rows: object[], attrs = '') =>
@@ -1132,81 +1178,63 @@ describe('BTable', () => {
                 ['masked', '•••• {{ row.secret.slice(-4) }}', '4111111111111111', '•••• 1111'],
                 ['mapped', '{{ labels[row.secret] }}', 'a', 'Active'],
                 ['an entity', '<span v-html="row.secret" />', 'Tom &amp; Jerry', 'Tom & Jerry'],
-                ['spread out', '  a \n\n b&nbsp; c ', '-', 'a b c'],
             ])('take what the cell shows: %s', (_name, cell, secret, expected) => {
                 const table = mountCells(cell, [{ secret }])
                 expect(names(table)[1]).toBe(`Select row ${expected}`)
                 expect(table.html()).not.toContain('4111111111111111')
             })
 
-            it.each([
-                ['nothing', ''],
-                ['only an icon', '<span class="icon">home</span>'],
-                ['only a button', '<button>Edit</button>'],
-                ['only a menu', '<select><option>One</option></select>'],
-                ['hidden by its style', '<i style="display: none">4111</i>'],
-                ['hidden inside of that', '<i style="display: none"><b>4111</b></i>'],
-                ['invisible', '<i style="visibility: hidden">4111</i>'],
-                ['hidden from screen readers', '<i aria-hidden="true">4111</i>'],
-                ['hidden', '<i hidden>4111</i>'],
-            ])('go on to the next cell if the first one has %s', (_name, cell) => {
-                const rows = [{ secret: '-', b: 'Next' }, { secret: '-' }]
-                expect(names(mountCells(cell, rows)).slice(1)).toEqual([
-                    'Select row Next',
-                    'Select row 2',
+            it('have the place of the row if the table has no column', () => {
+                const table = mountTable({ data, paginated: true, perPage: 2, currentPage: 2 })
+                expect(attributes(table)).toEqual([
+                    expect.objectContaining({ 'aria-label': 'Select row 3' }),
                 ])
-            })
-
-            it('leave out only the hidden part of a cell', () => {
-                const cell = '•• 11<i style="display: none">4111</i> <b class="is-sr-only">x</b>'
-                expect(names(mountCells(cell, [{}]))[1]).toBe('Select row •• 11 x')
-            })
-
-            it('are not too long', () => {
-                const name = names(
-                    mountCells('{{ row.secret }}', [{ secret: '😀'.repeat(500) }]),
-                )[1]
-                expect(name).toBe(`Select row ${'😀'.repeat(100)}…`)
-            })
-
-            it('count the rows of all pages', async () => {
-                const rows = [1, 2, 3, 4, 5].map((id) => ({ id }))
-                const table = mountCells('', rows, 'paginated :per-page="2" :current-page="2"')
-                expect(names(table).slice(1)).toEqual(['Select row 3', 'Select row 4'])
-                const all = mountCells('', rows, 'paginated :per-page="9" :current-page="2"')
-                expect(names(all)[1]).toBe('Select row 1')
-                const attrs =
-                    'paginated backend-pagination total="99" :per-page="5" :current-page="3"'
-                expect(names(mountCells('', rows, attrs))[1]).toBe('Select row 11')
+                expect(attributes(table)[0]).not.toHaveProperty('aria-labelledby')
             })
 
             it('follow a cell that changes without its row', async () => {
                 const table = mountCells('{{ labels[row.secret] }}', [{ secret: 'a' }])
+                const before = attributes(table)
                 await table.setData({ labels: { a: 'Blocked' } })
                 expect(names(table)[1]).toBe('Select row Blocked')
-                await table.setData({ labels: { a: '' } })
-                expect(names(table)[1]).toBe('Select row 1')
+                expect(attributes(table)).toEqual(before)
             })
 
-            it('render no checkbox again when the rows are sorted', async () => {
+            const countUpdates = () => {
                 const updated = vi.fn()
-                const table = mount(BTable, {
-                    props: { data, checkable: true, columns: [{ field: 'name' }] },
-                    global: {
-                        mixins: [
-                            {
-                                updated() {
-                                    updated(this.$options.name)
-                                },
-                            },
-                        ],
+                const mixin = {
+                    updated(this: { $options: { name?: string } }) {
+                        updated(this.$options.name)
                     },
-                })
-                await table.setProps({ data: [...data].reverse() })
-                expect(names(table)[1]).toBe('Select row Tina')
-                expect(updated).toHaveBeenCalledWith('BTableRow')
-                expect(updated).not.toHaveBeenCalledWith('BCheckbox')
-            })
+                }
+                return { updated, global: { mixins: [mixin] } }
+            }
+
+            it.each([
+                ['', {}],
+                [' with keys', { customRowKey: 'id' }],
+                [' with names of the app', { ariaCheckRowLabel: (row) => `Own ${row.name}` }],
+            ] as [string, BTableProps][])(
+                'render no checkbox again when the rows are sorted%s',
+                async (_, props) => {
+                    const { updated, global } = countUpdates()
+                    const table = mount(BTable, {
+                        props: { data, checkable: true, columns: [{ field: 'name' }], ...props },
+                        global,
+                    })
+                    const before = attributes(table)
+                    const start = props.ariaCheckRowLabel ? 'Own' : 'Select row'
+                    expect(names(table)[1]).toBe(`${start} Jesse`)
+                    await table.setProps({ data: [...data].reverse() })
+                    expect(names(table)[1]).toBe(`${start} Tina`)
+                    expect(updated).toHaveBeenCalledWith('BTableRow')
+                    expect(updated).not.toHaveBeenCalledWith('BCheckbox')
+                    // a row with a key moves with its checkbox
+                    expect(attributes(table)).toEqual(
+                        props.customRowKey ? [...before].reverse() : before,
+                    )
+                },
+            )
 
             it('follow a row that changes in place', async () => {
                 const rows = reactive([{ name: 'Jesse' }])
@@ -1216,16 +1244,64 @@ describe('BTable', () => {
                 expect(names(table)[1]).toBe('Select row Jess')
             })
 
-            it('follow the order of the rows, and a new place of the checkboxes', async () => {
-                const table = mountTable({ data, columns: [{ field: 'name' }] })
-                await table.setProps({ data: [...data].reverse() })
+            it('follow the columns, and a new place of the checkboxes', async () => {
+                const table = mountTable({ data, columns })
                 const reversed = ['Tina', 'John', 'Jesse'].map((name) => `Select row ${name}`)
+                await table.setProps({ data: [...data].reverse(), columns: [...columns].reverse() })
                 expect(names(table).slice(1)).toEqual(reversed)
                 await table.setProps({ checkboxPosition: 'right' })
                 expect(names(table).slice(1)).toEqual(reversed)
                 await table.setProps({ checkable: false })
+                expect(table.find('[id]').exists()).toBe(false)
                 await table.setProps({ checkable: true })
                 expect(names(table).slice(1)).toEqual(reversed)
+                await table.setProps({ columns: [{ ...columns[1], visible: false }, columns[0]] })
+                expect(names(table).slice(1)).toEqual([
+                    'Select row 3',
+                    'Select row 2',
+                    'Select row 1',
+                ])
+                expect(table.findAll('tbody [id]')).toHaveLength(3)
+            })
+
+            it.each([
+                ['Zeile {row} auswählen', 'Zeile Jesse auswählen', 'Zeile auswählen', 2],
+                ['{row} auswählen', 'Jesse auswählen', 'auswählen', 1],
+                ['Auswählen', 'Auswählen Jesse', 'Auswählen', 1],
+                // nothing to fall back on but the place
+                ['{row}', 'Jesse', '1', 0],
+            ])('put the text of the app around the cell: %s', (checkRow, name, label, texts) => {
+                // a table without options of its own gets the ones of all apps
+                const before = buefyConfig
+                onTestFinished(() => setOptions(before))
+                const table = mount(BTable, {
+                    props: { data, checkable: true, columns: [{ field: 'name' }] },
+                    global: { plugins: [[BuefyOptions, { texts: { table: { checkRow } } }]] },
+                })
+                expect(names(table)[1]).toBe(name)
+                expect(attributes(table)[0]['aria-label']).toBe(label)
+                expect(table.findAll('span[hidden]')).toHaveLength(texts)
+            })
+
+            it('keep an id that the app gives the cell', () => {
+                const table = mountTable({
+                    data,
+                    columns: [
+                        {
+                            field: 'name',
+                            tdAttrs: (row) => ({ id: row.id === 2 ? undefined : `own-${row.id}` }),
+                        },
+                    ],
+                })
+                const ids = table
+                    .findAll('tbody td:not(.checkbox-cell)')
+                    .map((cell) => cell.element.id)
+                expect(ids).toEqual(['own-1', expect.stringMatching(/^b-table-\d+-2$/), 'own-3'])
+                expect(names(table).slice(1)).toEqual([
+                    'Select row Jesse',
+                    'Select row John',
+                    'Select row Tina',
+                ])
             })
 
             it('can come from the app', async () => {
@@ -1236,8 +1312,67 @@ describe('BTable', () => {
                     ariaCheckRowLabel: (row, index) => `${index}: ${row.name}`,
                 })
                 expect(names(table)).toEqual(['All people', '0: Jesse', '1: John', '2: Tina'])
+                // the names of the app are the only ones
+                expect(attributes(table)[0]).not.toHaveProperty('aria-label')
+                expect(table.findAll('tbody td:not(.checkbox-cell)[id]')).toHaveLength(0)
                 await table.setProps({ ariaCheckRowLabel: (row) => row.name })
                 expect(names(table).slice(1)).toEqual(['Jesse', 'John', 'Tina'])
+                await table.setProps({ ariaCheckRowLabel: (row) => (row.id === 1 ? '' : row.name) })
+                expect(names(table).slice(1)).toEqual(['Select row 1', 'John', 'Tina'])
+            })
+
+            // the row used to look for its element after the update, where it had none (#4760)
+            it('leave the page working when rows change inside a waiting <Suspense>', async () => {
+                let finish = () => {}
+                const Waiting = {
+                    async setup() {
+                        await new Promise<void>((resolve) => (finish = resolve))
+                        return () => 'loaded'
+                    },
+                }
+                const page = mount(
+                    {
+                        components: { BTable, BTableColumn, Waiting },
+                        data: () => ({ rows: [{ name: 'Jesse' }], count: 0 }),
+                        template: `<Suspense>
+                            <div>
+                                <b-table :data="rows" checkable>
+                                    <b-table-column field="name" v-slot="{ row }">{{ row.name }}</b-table-column>
+                                </b-table>
+                                <Waiting />
+                            </div>
+                            <template #fallback>{{ count }}</template>
+                        </Suspense>`,
+                    },
+                    { attachTo: document.body },
+                )
+                onTestFinished(() => page.unmount())
+                await page.setData({ rows: [{ name: 'John' }] })
+                await page.setData({ count: 1 })
+                expect(page.text()).toBe('1')
+                finish()
+                await flushPromises()
+                expect(page.text()).toContain('loaded')
+                expect(names(page)[1]).toBe('Select row John')
+            })
+
+            it('are there again when <KeepAlive> shows the table again', async () => {
+                const Page = {
+                    components: { BTable },
+                    props: { rows: Array },
+                    template: `<b-table :data="rows" checkable :columns="[{ field: 'name' }]" />`,
+                }
+                const page = mount({
+                    components: { Page },
+                    data: () => ({ rows: [{ name: 'Jesse' }], isShown: true }),
+                    template: `<keep-alive><Page v-if="isShown" :rows="rows" /></keep-alive>`,
+                })
+                const before = attributes(page)
+                await page.setData({ isShown: false })
+                await page.setData({ rows: [{ name: 'John' }] })
+                await page.setData({ isShown: true })
+                expect(names(page)[1]).toBe('Select row John')
+                expect(attributes(page)).toEqual(before)
             })
         })
     })

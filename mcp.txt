@@ -1896,7 +1896,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | header-checkable | Boolean | — | `true` | Show check/uncheck all checkbox in table header when `checkable` |
 | checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
 | aria-check-all-label | String | — | `Select all rows` | Accessible name of the checkbox in the header when `checkable` |
-| aria-check-row-label | Function (row: Object, index: Number) | — | `Select row {row}` | Returns the accessible name of the checkbox of a row when `checkable`. By default, it has the first text that the row shows, or else the number of the row |
+| aria-check-row-label | Function (row: Object, index: Number) | — | `Select row {row}` | Returns the accessible name of the checkbox of a row when `checkable`. By default, or if it returns nothing, the name is the text of Buefy with what the first column shows in that row |
 | mobile-cards | Boolean | — | `true` | Rows appears as cards on mobile (collapse rows) |
 | backend-sorting | Boolean | — | `false` | Columns won't be sorted with Javascript, use with `sort` event to sort in your backend |
 | backend-pagination | Boolean | — | `false` | Rows won't be paginated with Javascript, use with `page-change` event to paginate in your backend |

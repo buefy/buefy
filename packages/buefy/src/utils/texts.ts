@@ -147,8 +147,9 @@ export interface BuefyTexts {
         /** Name of the checkbox in the header, which checks all rows on the page. */
         checkAll: string
         /**
-         * Name of the checkbox of a row: `{row}` is the first text that it shows, or its number if
-         * there is none.
+         * Name of the checkbox of a row. In place of `{row}`, screen readers read what the first
+         * cell of the row shows. It is the number of the row on a server, and in a table without
+         * columns.
          */
         checkRow: string
     }

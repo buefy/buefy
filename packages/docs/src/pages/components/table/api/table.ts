@@ -149,7 +149,7 @@ export default [
             {
                 name: '<code>aria-check-row-label</code>',
                 description:
-                    'Returns the accessible name of the checkbox of a row when <code>checkable</code>. By default, it has the first text that the row shows, or else the number of the row',
+                    'Returns the accessible name of the checkbox of a row when <code>checkable</code>. By default, or if it returns nothing, the name is the text of Buefy with what the first column shows in that row',
                 type: 'Function (row: Object, index: Number)',
                 values: '—',
                 default: '<code>Select row {row}</code>',

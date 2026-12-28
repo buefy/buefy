@@ -128,7 +128,8 @@ describe('texts', () => {
         expect(html).toContain('[pagination.items] 11 20 30')
         expect(html).toContain('[pagination.item] 2 30')
         expect(html).toContain('[table.search] Name')
-        expect(html).toContain('[table.checkRow] 1')
+        // the cell of the row comes after it
+        expect(html).toMatch(/<span id="b-table-\d+-before" hidden="">\[table\.checkRow\]<\/span>/)
         expect(html).toContain('[themeSwitcher.button] [themeSwitcher.label]')
     })
 

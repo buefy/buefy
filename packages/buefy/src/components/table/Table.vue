@@ -314,6 +314,10 @@
                 :class="touchDraggedCellClasses"
                 v-html="draggedCellContent" />
             <!-- eslint-enable vue/no-v-html -->
+
+            <span v-for="{ id, text } in buefyRowNames.texts" :key="id" :id="id" hidden>{{
+                text
+            }}</span>
         </b-table-content>
     </div>
 </template>
@@ -323,6 +327,8 @@ import { camelize, defineComponent, normalizeClass, toHandlerKey, toRaw } from '
 import type { PropType } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { createId } from '../../utils/createId'
+import { isHydrating } from '../../utils/ssr'
 import { fillText, textsOf, tableTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import type { VueClassAttribute } from '../../utils/config'
@@ -343,7 +349,6 @@ import BTableContent from './TableContent'
 import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
-import { nameCheckboxes } from './checkboxNames'
 import mockTableColumn, { findColumn } from './mockTableColumn'
 import { createRowsUpdate } from './tableRowsUpdate'
 import { computeStickyOffsets } from './tableStickyOffsets'
@@ -485,6 +490,11 @@ export default defineComponent({
             // counts the changes of columns that only their own component notices
             columnsUpdate: 0,
             getRowsUpdate: createRowsUpdate(),
+            /**
+             * Starts the ids of what names the checkboxes of the rows. A server has none, because
+             * its ids would differ from those of the browser.
+             */
+            buefyRowNamesId: undefined as string | undefined,
             // row tapped before a touch-drag may begin; see `TableDragMixin`
             _selectedRow: null,
         }
@@ -492,6 +502,40 @@ export default defineComponent({
     computed: {
         buefyTexts(): BuefyTexts['table'] {
             return textsOf(getConfig(this.$.appContext), 'table', tableTexts)
+        },
+        /**
+         * What the name of the checkbox of each row is made of, apart from its cell.
+         *
+         * @remarks
+         * The checkbox points to the texts around `{row}` and to the cell with `aria-labelledby`,
+         * so the browser reads the cell whenever it needs the name. A copy of its text would have
+         * to follow everything that can change or hide it.
+         */
+        buefyRowNames() {
+            const [before, ...rest] = this.buefyTexts.checkRow.split('{row}')
+            const after = rest.join(' ')
+            const id = this.checkable ? this.buefyRowNamesId : undefined
+            const beforeId = id && before.trim() ? `${id}-before` : undefined
+            const afterId = id && after.trim() ? `${id}-after` : undefined
+            return {
+                id,
+                /** With the id of a cell between them, they are the `aria-labelledby` of a row. */
+                idsBefore: beforeId ? `${beforeId} ` : '',
+                idsAfter: afterId ? ` ${afterId}` : '',
+                /** For a browser that finds none of the ids. */
+                label: `${before} ${after}`.replace(/\s+/g, ' ').trim(),
+                /**
+                 * Hidden elements in the table, which names can still point to. With `v-for`,
+                 * because `v-if` would leave a comment in every table that has none.
+                 */
+                texts: [
+                    { id: beforeId, text: before.trim() },
+                    { id: afterId, text: after.trim() },
+                ].filter(({ id }) => id),
+                /** The first column with cells. Its cell names the checkbox of each row. */
+                column: this.visibleColumns.find((column) => column.$slots.default) as
+                    ITableColumn | undefined,
+            }
         },
         tableClasses() {
             return {
@@ -705,9 +749,12 @@ export default defineComponent({
         getBuefySearchLabel({ label, field = '' }: ITableColumn) {
             return fillText(this.buefyTexts.search, { column: label || field })
         },
-        /** The name of the checkbox of a row, if the app doesn't give one. */
-        getBuefyCheckLabel(row: string | number) {
-            return fillText(this.buefyTexts.checkRow, { row })
+        /**
+         * The name of the checkbox of a row without a cell to name it, and on a server: with the
+         * place of the row.
+         */
+        getBuefyCheckLabel(index: number) {
+            return fillText(this.buefyTexts.checkRow, { row: this.getBuefyRowNumber(index) })
         },
         /** The place of a row, counted over all pages. */
         getBuefyRowNumber(index: number) {
@@ -866,6 +913,10 @@ export default defineComponent({
             this.columnsUpdate++
         },
     },
+    beforeMount() {
+        // before the first render, so that the rows don't render twice
+        if (!isHydrating(this)) this.buefyRowNamesId = createId('b-table')
+    },
     mounted() {
         this.checkPredefinedDetailedRows()
         // columns in an async component may not have been there before the first render
@@ -873,8 +924,8 @@ export default defineComponent({
             this.firstTimeSort = true
             this.checkSort()
         }
-        // Vue would do it a moment later, when an app or a test may have looked already
-        nameCheckboxes()
+        // the server had no ids, so its HTML has none: the rows render again with them
+        this.buefyRowNamesId ??= createId('b-table')
     },
 })
 </script>
