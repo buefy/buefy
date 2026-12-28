@@ -1,11 +1,8 @@
 // Forward Bulma with configuration - this makes it available with the custom primary color
+// Each color adds about 50 kB of shades and classes to the stylesheet of every page
 $buefy-custom-colors: (
-    "secondary": hsl(228deg, 32%, 41%),
-    "accent": hsl(259deg, 72%, 51%),
     "twitter": #000000,
     "discord": #7289da,
-    "bulma": #00d1b2,
-    "vuetelemetry": #0bdca0,
 );
 
 @forward "bulma/sass" with (

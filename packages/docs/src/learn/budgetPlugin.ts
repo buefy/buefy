@@ -4,7 +4,7 @@ import type { Plugin } from 'vite'
 import { RUNTIME_FILES, RUNTIME_FOLDER } from './runtimeFiles'
 
 /**
- * What the first visit of a page may load on top of the rest of the site, in kB. Without the font
+ * What the first visit of a page may load on top of the rest of the site, in kB. Without the fonts
  * of the icons, and without the text and the code of the lesson, which are 2 or 3 kB.
  *
  * Those with the editor have some room, because the preview loads all of Buefy, which grows with
@@ -137,7 +137,7 @@ export function learnBudgetPlugin(): Plugin {
                     return gzipSync(file.type === 'chunk' ? file.code : file.source).length / 1000
                 }
                 const runtime = Object.values(RUNTIME_FILES)
-                    .filter((file) => file !== RUNTIME_FILES.iconsFont)
+                    .filter((file) => !file.endsWith('.woff2'))
                     .map((file) => `${RUNTIME_FOLDER}/${file}`)
                 for (const { page, hasEditor, limit } of LIMITS) {
                     const files = filesOfPage(chunks, page, hasEditor)

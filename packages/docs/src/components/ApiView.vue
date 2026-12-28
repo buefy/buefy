@@ -7,7 +7,7 @@
                 <h3 v-if="component.title" class="subtitle">
                     {{ component.title }}
                 </h3>
-                <b-tabs :animated="false">
+                <b-tabs v-if="isReady" :animated="false">
                     <b-tab-item v-for="tab in component.tabs" :key="tab.label" :label="tab.label">
                         <b-table
                             :mobile-cards="false"
@@ -25,6 +25,7 @@
 import { defineComponent } from 'vue'
 import { BTable, BTabs, BTabItem } from 'buefy'
 
+import { useTurn } from '@/composables/useTurn'
 import { API_KINDS, apiRowId, apiRowName } from '@/utils/apiRows'
 import type { ApiKind } from '@/utils/apiRows'
 import SectionTitle from './SectionTitle.vue'
@@ -119,6 +120,9 @@ export default defineComponent({
     },
     props: {
         data: Array<ComponentInfo>,
+    },
+    setup() {
+        return { isReady: useTurn() }
     },
     data() {
         // Not computed, because the route changes before the page does

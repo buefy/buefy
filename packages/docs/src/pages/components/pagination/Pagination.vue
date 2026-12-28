@@ -42,9 +42,11 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
+import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
 
@@ -66,6 +68,8 @@ const labelsCode = `app.use(Buefy, {
 export default defineComponent({
     components: {
         ApiView,
+        BMessage,
+        CodeView,
         Example,
         VariablesView,
     },

@@ -22,6 +22,14 @@ beforeEach(() => {
             }
         },
     )
+    // The code is never near the window, so it keeps its own class and text
+    vi.stubGlobal(
+        'IntersectionObserver',
+        class {
+            observe = vi.fn()
+            unobserve = vi.fn()
+        },
+    )
 })
 
 afterEach(() => {
@@ -33,7 +41,6 @@ async function mountCode(width: number, props = {}) {
     textWidth = width
     const wrapper = mount(CodeView, {
         props: { code: 'npm install buefy', lang: 'bash', ...props },
-        global: { directives: { highlight: {} } },
     })
     resized()
     await wrapper.vm.$nextTick()
@@ -52,7 +59,7 @@ describe('CodeView', () => {
 
     it('is no Tab stop when all of the code is visible', async () => {
         const wrapper = await mountCode(300, { expanded: true })
-        expect(wrapper.get('code').attributes()).toEqual({ class: 'bash' })
+        expect(wrapper.get('code').attributes()).toEqual({ class: 'bash hljs' })
 
         textWidth = 500
         resized()

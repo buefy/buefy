@@ -132,6 +132,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
@@ -183,6 +184,7 @@ import ExMultipleInputCode from './examples/ExMultipleInput.vue?raw'
 export default defineComponent({
     components: {
         ApiView,
+        BMessage,
         Example,
         VariablesView,
     },

@@ -108,7 +108,7 @@ watch(
 
 #carbonads a:hover {
     color: var(--bulma-light);
-    background-color: var(--bulma-accent);
+    background-color: hsl(259deg 72% 51%);
 }
 
 #carbonads .carbon-wrap {
@@ -134,7 +134,7 @@ watch(
 
 #carbonads .carbon-poweredby {
     padding: 6px 8px;
-    background: var(--bulma-secondary);
+    background: hsl(228deg 32% 41%);
     color: var(--bulma-light);
     font-weight: 600;
     font-size: 0.6em;

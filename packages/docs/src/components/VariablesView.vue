@@ -3,7 +3,7 @@
         <SectionTitle id="variables-view" class="title is-4"> Variables </SectionTitle>
         <p>You can use these variables to customize this component.</p>
 
-        <b-table :mobile-cards="false" :data="data" :columns="variablesColumns" />
+        <b-table v-if="isReady" :mobile-cards="false" :data="data" :columns="variablesColumns" />
 
         <b-message type="is-info" v-if="link">
             <div class="content">
@@ -18,8 +18,9 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BTable } from 'buefy'
+import { BMessage, BTable } from 'buefy'
 
+import { useTurn } from '@/composables/useTurn'
 import SectionTitle from './SectionTitle.vue'
 
 interface VariableInfo {
@@ -31,10 +32,13 @@ interface VariableInfo {
 }
 
 export default defineComponent({
-    components: { BTable, SectionTitle },
+    components: { BMessage, BTable, SectionTitle },
     props: {
         data: Array<VariableInfo>,
         link: String,
+    },
+    setup() {
+        return { isReady: useTurn() }
     },
     computed: {
         variablesColumns() {

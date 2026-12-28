@@ -88,6 +88,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import { preformat, shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
@@ -119,6 +120,7 @@ import usageAliases from './usageAliases.js?raw'
 export default defineComponent({
     components: {
         ApiView,
+        BMessage,
         CodeView,
         Example,
         VariablesView,
