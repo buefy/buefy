@@ -295,6 +295,9 @@
                     <div class="media-content">
                         <h3 class="title is-5">Create a new Vite project</h3>
                         <InstallCommand :code="viteCreateProject" />
+                        <p class="content">
+                            If npm asks to install <code>create-vite</code>, press Enter.
+                        </p>
                     </div>
                 </div>
 
@@ -304,7 +307,7 @@
                     </div>
                     <div class="media-content">
                         <h3 class="title is-5">Install Buefy and icon packs</h3>
-                        <InstallCommand :code="viteInstallDeps" version-note />
+                        <InstallCommand :code="tutorialInstallDeps" version-note />
                     </div>
                 </div>
 
@@ -375,7 +378,6 @@
                         <InstallCommand :code="nuxtCreateProject" />
                         <p class="content">
                             Nuxt asks a few questions. Press Enter at each one to take the default.
-                            It installs the packages too.
                         </p>
                     </div>
                 </div>
@@ -386,7 +388,7 @@
                     </div>
                     <div class="media-content">
                         <h3 class="title is-5">Install Buefy and icon packs</h3>
-                        <InstallCommand :code="nuxtInstallDeps" version-note />
+                        <InstallCommand :code="tutorialInstallDeps" version-note />
                     </div>
                 </div>
 
@@ -569,12 +571,11 @@ import {
     materialIcons,
     nuxtConfigTs,
     nuxtCreateProject,
-    nuxtInstallDeps,
     nuxtPluginTs,
     stackblitzIndividualExample,
     stackblitzNpmExample,
     viteCreateProject,
-    viteInstallDeps,
+    tutorialInstallDeps,
     viteMainTs,
 } from './usage/start'
 
@@ -610,11 +611,10 @@ export default defineComponent({
             stackblitzNpmExample,
             stackblitzIndividualExample,
             viteCreateProject,
-            viteInstallDeps,
+            tutorialInstallDeps,
             viteMainTs,
             firstComponent,
             nuxtCreateProject,
-            nuxtInstallDeps,
             nuxtPluginTs,
             nuxtConfigTs,
         }

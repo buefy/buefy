@@ -137,13 +137,15 @@ export const fontAwesome6 =
 
 // ── Framework tutorial snippets ───────────────────────────────────────────────
 
-export const viteCreateProject = `
-npm create vite@latest my-app -- --template vue-ts
-cd my-app
-npm install
-`
+// These ask questions, and would take the next lines of a pasted text as the answers. So they
+// stand alone, and the step after them goes to the folder.
+export const viteCreateProject = `npm create vite@latest my-app -- --template vue-ts --no-interactive`
 
-export const viteInstallDeps = `npm install buefy @mdi/font @fortawesome/fontawesome-free`
+/** Installs the packages of the new project too. */
+export const tutorialInstallDeps = `
+cd my-app
+npm install buefy @mdi/font @fortawesome/fontawesome-free
+`
 
 export const viteMainTs = `
 import { createApp } from 'vue'
@@ -176,12 +178,7 @@ const count = ref(0)
 </template>
 `
 
-export const nuxtCreateProject = `
-npm create nuxt@latest my-app
-cd my-app
-`
-
-export const nuxtInstallDeps = `npm install buefy @mdi/font @fortawesome/fontawesome-free`
+export const nuxtCreateProject = `npm create nuxt@latest my-app`
 
 export const nuxtPluginTs = `
 // app/plugins/buefy.ts

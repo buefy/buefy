@@ -88,9 +88,9 @@ describe('translateCommand', () => {
         ['npm uninstall buefy bulma', 'pnpm remove buefy bulma', 'yarn remove buefy bulma'],
         ['npm run dev', 'pnpm dev', 'yarn dev'],
         [
-            'npm create vite@latest my-app -- --template vue-ts\ncd my-app\nnpm install',
-            'pnpm create vite@latest my-app --template vue-ts\ncd my-app\npnpm install',
-            'yarn create vite my-app --template vue-ts\ncd my-app\nyarn install',
+            'npm create vite@latest my-app -- --template vue-ts --no-interactive\ncd my-app\nnpm install',
+            'pnpm create vite@latest my-app --template vue-ts --no-interactive\ncd my-app\npnpm install',
+            'yarn create vite my-app --template vue-ts --no-interactive\ncd my-app\nyarn install',
         ],
         [
             'npm create nuxt@latest my-app',

@@ -42,6 +42,13 @@ describe('the tutorials', () => {
         expect(start[1]).toBe('npm run dev')
     })
 
+    it.each(['Vite + Vue 3', 'Nuxt'])('of %s ask questions in a block of their own', (tab) => {
+        // Otherwise the next line of a pasted text is the answer
+        const [[, create], [, install]] = stepsOf(tab)
+        expect(create).toMatch(/^npm create .+$/)
+        expect(install).toMatch(/^cd my-app\nnpm install buefy /)
+    })
+
     it('puts the plugin where Nuxt 4 looks for it', () => {
         const plugin = stepsOf('Nuxt').find(([, code]) => code.includes('defineNuxtPlugin'))!
         expect(plugin[0]).toContain('app/plugins/buefy.ts')
@@ -49,7 +56,7 @@ describe('the tutorials', () => {
 })
 
 it('gives the page one element with the id of the app', () => {
-    const [host] = /id="[^"]*"/.exec(fs.readFileSync('index.html', 'utf8').split('<body>')[1])!
-    expect(fs.readFileSync('src/App.vue', 'utf8')).not.toContain(host)
-    expect(fs.readFileSync('src/main.ts', 'utf8')).toContain(`mount('#${host.slice(4, -1)}')`)
+    // `index.html` has it, and the search and the menu look for it there
+    expect(fs.readFileSync('index.html', 'utf8')).toContain('<div id="app"></div>')
+    expect(fs.readFileSync('src/App.vue', 'utf8')).not.toContain('id="app"')
 })
