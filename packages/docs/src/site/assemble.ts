@@ -1,6 +1,8 @@
 // The decisions behind the site that `scripts/assemble-site.mjs` puts together. Everything
 // that touches the network or the disk is passed in, so that the tests can fake it.
 
+import { RUNTIME_FOLDER } from '../learn/runtimeFiles.ts'
+
 /** What `scripts/archive-docs.mjs` writes into each archive as `docs-version.json`. */
 export interface ArchiveInfo {
     version: string
@@ -206,7 +208,15 @@ export function redirectRules(folders: SiteFolder[]): string[] {
     ])
 }
 
-/** Lines for `_headers`: search engines list the root, which the folders repeat. */
+/**
+ * Lines for `_headers`. Search engines list the root, which the folders repeat. The preview of
+ * the Playground may load its files from the folder; `netlify.toml` says why.
+ */
 export function headerRules(folders: SiteFolder[]): string[] {
-    return folders.flatMap(({ folder }) => [`/${folder}/*`, '  X-Robots-Tag: noindex'])
+    return folders.flatMap(({ folder }) => [
+        `/${folder}/*`,
+        '  X-Robots-Tag: noindex',
+        `/${folder}/${RUNTIME_FOLDER}/*`,
+        '  Access-Control-Allow-Origin: *',
+    ])
 }

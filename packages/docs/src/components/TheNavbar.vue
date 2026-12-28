@@ -52,13 +52,28 @@
         </template>
 
         <template #end>
-            <b-navbar-item tag="router-link" to="/" exact> Home </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/" :active="$route.path === '/'">
+                Home
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/documentation"> Documentation </b-navbar-item>
+            <b-navbar-item
+                tag="router-link"
+                to="/documentation"
+                v-bind="currentIn('documentation')">
+                Documentation
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/extensions"> Extensions </b-navbar-item>
+            <b-navbar-item tag="router-link" :to="{ name: 'learn' }" v-bind="currentIn('learn')">
+                Learn
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/expo"> Expo </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/extensions" v-bind="currentIn('extensions')">
+                Extensions
+            </b-navbar-item>
+
+            <b-navbar-item tag="router-link" to="/expo" v-bind="currentIn('expo')">
+                Expo
+            </b-navbar-item>
 
             <!-- Phones only. On desktop the sidebar of the docs has it. -->
             <VersionMenu placement="navbar" />
@@ -93,6 +108,15 @@ export default defineComponent({
         }
     },
     methods: {
+        /** The page itself has `aria-current="page"` from its link. */
+        currentIn(section: string) {
+            const name = String(this.$route.name)
+            // The Playground has no entry of its own
+            const isIn =
+                name.startsWith(`${section}/`) || (section === 'learn' && name === 'playground')
+            if (!isIn) return { active: name === section }
+            return { active: true, 'aria-current': 'true' as const }
+        },
         closeMenu() {
             this.isMenuOpen = false
         },

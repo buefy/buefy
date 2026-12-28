@@ -1,7 +1,13 @@
 {
     "extends": "@vue/tsconfig/tsconfig.dom.json",
     "include": ["src/**/*", "src/**/*.vue"],
-    "exclude": ["node_modules", "src/assets/*", "src/templates/stackblitz/"],
+    "exclude": [
+        "node_modules",
+        "src/assets/*",
+        "src/templates/stackblitz/",
+        "src/learn/project/",
+        "src/pages/learn/lessons/*/*/solution/"
+    ],
     "compilerOptions": {
         "allowJs": true,
         "types": ["jsdom", "vite/client"],

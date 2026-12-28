@@ -1,0 +1,27 @@
+:root {
+    --bulma-primary-h: 262deg;
+    --bulma-primary-s: 60%;
+    --bulma-primary-l: 50%;
+    --bulma-primary-invert-l: 100%;
+
+    --bulma-link-h: 262deg;
+    --bulma-link-s: 60%;
+    --bulma-link-l: 50%;
+    --bulma-link-invert-l: 100%;
+}
+
+[data-theme='dark'] {
+    --bulma-primary-l: 75%;
+    --bulma-primary-invert-l: 10%;
+    --bulma-link-l: 75%;
+    --bulma-link-invert-l: 10%;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --bulma-primary-l: 75%;
+        --bulma-primary-invert-l: 10%;
+        --bulma-link-l: 75%;
+        --bulma-link-invert-l: 10%;
+    }
+}

@@ -14,6 +14,8 @@ export interface Route {
     isNew?: boolean
     isRefactored?: boolean
     hideSidebar?: boolean
+    /** Keeps the page out of search engines and the sitemap. */
+    noindex?: boolean
 }
 
 /** Whether a page documents a component, by the folder of its file. */

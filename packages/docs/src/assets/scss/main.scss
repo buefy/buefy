@@ -27,18 +27,22 @@
 @use "_templates";
 @use "_customizer";
 
-// Highlight.js
-@use "highlight.js/styles/base16/atelier-cave-light.css" as *;
-
 // MDI
 @use "@mdi/font/scss/materialdesignicons" as * with (
     $mdi-font-path: "@mdi/font/fonts"
 );
 
-// FontAwesome 5
+// FontAwesome 5. Each of these files has its own copy of the path. The default is relative to
+// the page in development, which breaks on addresses with three levels.
 @use "@fortawesome/fontawesome-free/scss/fontawesome" as * with (
     $fa-font-path: "/webfonts"
 );
-@use "@fortawesome/fontawesome-free/scss/regular" as *;
-@use "@fortawesome/fontawesome-free/scss/solid" as *;
-@use "@fortawesome/fontawesome-free/scss/brands" as *;
+@use "@fortawesome/fontawesome-free/scss/regular" as * with (
+    $fa-font-path: "/webfonts"
+);
+@use "@fortawesome/fontawesome-free/scss/solid" as * with (
+    $fa-font-path: "/webfonts"
+);
+@use "@fortawesome/fontawesome-free/scss/brands" as * with (
+    $fa-font-path: "/webfonts"
+);

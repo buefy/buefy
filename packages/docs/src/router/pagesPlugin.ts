@@ -37,7 +37,9 @@ export function renderPage(html: string, route: Route): string {
 }
 
 export function renderSitemap(pages: Route[]): string {
-    const urls = pages.map((page) => `    <url><loc>${escapeHtml(pageUrl(page))}</loc></url>`)
+    const urls = pages
+        .filter(({ noindex }) => !noindex)
+        .map((page) => `    <url><loc>${escapeHtml(pageUrl(page))}</loc></url>`)
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

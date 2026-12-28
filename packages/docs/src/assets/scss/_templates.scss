@@ -21,6 +21,23 @@
             border-bottom: 2px solid cv.getVar("scheme-main-ter");
         }
     }
+    @include mixins.touch {
+        .docs-template-horizontal {
+            flex-direction: column;
+        }
+        .docs-main-container {
+            padding: 1.5rem;
+        }
+    }
+    @include mixins.fullhd {
+        .docs-main-container {
+            margin-inline-end: -3rem;
+        }
+    }
+}
+
+/* A lesson ends like a page of the documentation */
+:is(.documentation, .lesson) {
     .docs-improve-this {
         text-align: center;
         margin-top: 5em;
@@ -70,19 +87,6 @@
         .docs-pager-title {
             font-weight: cv.getVar("weight-semibold");
             font-size: 0.95rem;
-        }
-    }
-    @include mixins.touch {
-        .docs-template-horizontal {
-            flex-direction: column;
-        }
-        .docs-main-container {
-            padding: 1.5rem;
-        }
-    }
-    @include mixins.fullhd {
-        .docs-main-container {
-            margin-inline-end: -3rem;
         }
     }
 }

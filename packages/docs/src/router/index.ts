@@ -4,6 +4,7 @@ import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router }
 import { afterEachGlobal, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
+import { CODE_HASH } from '@/learn/codeHash'
 
 declare module 'vue-router' {
     interface RouteMeta extends Route {}
@@ -33,6 +34,7 @@ export function createDocsRouter(vueApp: App) {
 
     // Templates
     const Documentation = () => import('@/templates/Documentation.vue')
+    const Learn = () => import('@/templates/Learn.vue')
     const NotFound = () => import('@/pages/404.vue')
 
     const router = createRouter({
@@ -272,6 +274,19 @@ export function createDocsRouter(vueApp: App) {
                     route('support', () => import('@/pages/Support.vue')),
                 ],
             },
+            {
+                path: '/',
+                component: Learn,
+                children: [
+                    route('learn', () => import('@/pages/learn/LearnHome.vue')),
+                    route('learn/certificate', () => import('@/pages/learn/LearnCertificate.vue')),
+                    // From the list of pages, because `learn.json` would load on every page
+                    ...Object.keys(routes)
+                        .filter((key) => /^learn\/.+\//.test(key))
+                        .map((key) => route(key, () => import('@/pages/learn/LessonPage.vue'))),
+                    route('playground', () => import('@/pages/Playground.vue')),
+                ],
+            },
             // The page's address before the component was renamed
             {
                 path: '/documentation/themeswitch',
@@ -293,7 +308,8 @@ export function createDocsRouter(vueApp: App) {
             },
         ],
         scrollBehavior(to) {
-            if (to.hash) {
+            // The hash of the Playground is code, not a place on the page
+            if (to.hash && !to.hash.startsWith(CODE_HASH)) {
                 return {
                     el: to.hash,
                 }

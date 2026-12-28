@@ -13,7 +13,8 @@
                     label="Hide"
                     @click="isExpanded = false" />
             </div>
-            <pre v-highlight><code :class="lang">{{ code }}</code></pre>
+            <pre
+                v-highlight><code ref="code" :class="lang" v-bind="scrollAttrs">{{ code }}</code></pre>
             <button
                 v-if="!isExpanded && !expanded"
                 class="codeview-showcode"
@@ -30,7 +31,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, markRaw } from 'vue'
 import { BButton, BIcon } from 'buefy'
 
 export default defineComponent({
@@ -51,6 +52,8 @@ export default defineComponent({
     data() {
         return {
             isExpanded: false,
+            isScrollable: false,
+            resizeObserver: undefined as ResizeObserver | undefined,
         }
     },
     computed: {
@@ -60,6 +63,37 @@ export default defineComponent({
                 'is-expanded': this.isExpanded || this.expanded,
             }
         },
+        /**
+         * Lets people scroll with the arrow keys. Only a block that scrolls gets a Tab stop, or the
+         * keyboard would have a long way through a page of short ones.
+         */
+        scrollAttrs() {
+            if (!this.isScrollable || !(this.isExpanded || this.expanded)) return {}
+            return { tabindex: 0, role: 'group', 'aria-label': this.title || `Code, ${this.lang}` }
+        },
+    },
+    methods: {
+        checkScroll() {
+            const code = this.$refs.code as HTMLElement | null
+            if (!code) return
+            this.isScrollable =
+                code.scrollWidth > code.clientWidth || code.scrollHeight > code.clientHeight
+        },
+    },
+    mounted() {
+        // Also runs when a tab with the block in it opens. jsdom has no `ResizeObserver`.
+        if ('ResizeObserver' in window) {
+            this.resizeObserver = markRaw(new ResizeObserver(this.checkScroll))
+            this.resizeObserver.observe(this.$refs.code as HTMLElement)
+        }
+        // The width of the text changes with the font, and the size of the block may not
+        document.fonts?.ready.then(this.checkScroll)
+    },
+    updated() {
+        this.checkScroll()
+    },
+    beforeUnmount() {
+        this.resizeObserver?.disconnect()
     },
 })
 </script>

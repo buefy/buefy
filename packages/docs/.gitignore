@@ -13,6 +13,7 @@ dist-next
 dist-ssr
 archive
 *.local
+.lessons-*
 
 # Editor directories and files
 .vscode/*

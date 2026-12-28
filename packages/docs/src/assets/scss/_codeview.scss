@@ -3,7 +3,7 @@
 .codeview {
     .codeview-title {
         // background: lighten($primary, 10%);
-        background: cv.getVar("grey");
+        background: cv.getVar("text");
         padding-left: 1rem;
         padding-right: 1rem;
         line-height: 2;
@@ -48,13 +48,19 @@
         }
         pre {
             padding: 0;
+            background: var(--code-bg);
             code {
+                display: block;
                 overflow: hidden;
                 max-height: 600px;
                 &.hljs {
                     background: inherit;
-                    color: inherit;
+                    color: var(--code-text);
                     padding: 1.25rem 1.5rem;
+                }
+                &:focus-visible {
+                    outline: 2px solid var(--color-link-text);
+                    outline-offset: -2px; // the block hides what is outside of it
                 }
             }
         }
@@ -74,7 +80,7 @@
                 0.8
             );
             border: none;
-            color: cv.getVar("grey");
+            color: cv.getVar("text");
             cursor: pointer;
             font-size: 0.75rem;
             justify-content: center;
@@ -110,4 +116,30 @@
     &:not(:last-child) {
         margin-bottom: 1.5rem;
     }
+}
+
+// The names come from highlight.js. What is not here has the color of the text.
+.hljs-keyword,
+.hljs-literal,
+.hljs-meta {
+    color: var(--code-keyword);
+}
+.hljs-tag,
+.hljs-name,
+.hljs-selector-tag {
+    color: var(--code-tag);
+}
+.hljs-string,
+.hljs-regexp {
+    color: var(--code-string);
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-number,
+.hljs-type,
+.hljs-variable {
+    color: var(--code-attr);
+}
+.hljs-comment {
+    color: var(--code-comment);
 }
