@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import { fileURLToPath, URL } from 'node:url'
 
 import { playwright } from '@vitest/browser-playwright'
@@ -47,6 +48,8 @@ export default defineConfig({
         include: ['test-browser/**/*.spec.ts'],
         // The first test of a run can take a second to open and close a modal, in WebKit on CI
         expect: { poll: { timeout: 3000 } },
+        // One process serves the modules of all pages, so with more pages each one waits longer
+        maxWorkers: Math.min(8, Math.max(1, availableParallelism() - 1)),
         browser: {
             enabled: true,
             commands: { ...commands, ...emulateCommands },
