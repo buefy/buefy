@@ -67,6 +67,12 @@
                 the appropriate semantics when replacing a native <code>select</code>. Selected
                 items are exposed via <code>aria-selected</code>.
             </p>
+            <p>
+                For items with several levels, see the
+                <router-link to="/documentation/tree#tree-in-a-dropdown">
+                    tree in a dropdown</router-link
+                >.
+            </p>
         </Example>
 
         <Example :component="ExCustomizeMultiple" :code="ExCustomizeMultipleCode" title="Multiple">
