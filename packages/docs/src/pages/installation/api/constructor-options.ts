@@ -451,6 +451,13 @@ export default [
                 default: '—',
             },
             {
+                name: '<code>icons</code>',
+                description: `Where the icons come from: one adapter or a list of them, asked in order. Without it, the icons come from the icon pack. See <a href="/documentation/icon-sources">Icon Sources</a>`,
+                type: 'Function, Array',
+                values: '<code>buefyIcons</code>, the result of <code>pathIcons()</code> or <code>componentIcons()</code>, your own function',
+                default: '—',
+            },
+            {
                 name: '<code>defaultClockpickerHoursLabel</code>',
                 description: `Default clockpicker <code>hours-label</code> attribute`,
                 type: 'String',

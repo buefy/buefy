@@ -10,6 +10,11 @@
             colors.
         </p>
 
+        <b-message type="is-info">
+            To show icons without an icon font, or to take them from another icon library, see
+            <router-link to="/documentation/icon-sources">Icon Sources</router-link>.
+        </b-message>
+
         <Example :component="ExMdi" :code="ExMdiCode" title="Material Design Icons" vertical />
 
         <b-message type="is-info">

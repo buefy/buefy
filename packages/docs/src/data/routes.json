@@ -55,6 +55,15 @@
         "breadcrumb": ["/", "documentation", "documentation/change-the-look"],
         "newIn": "3.4"
     },
+    "documentation/icon-sources": {
+        "title": "Icon Sources",
+        "subtitle": "Show icons without an icon font, or take them from any icon library, with one option",
+        "path": "/documentation/icon-sources",
+        "githubPath": "pages/installation/IconSources.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/icon-sources"],
+        "isNew": true
+    },
     "documentation/sass": {
         "title": "With Sass",
         "pageTitle": "Customize Buefy with Sass",

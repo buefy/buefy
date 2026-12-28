@@ -81,6 +81,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/installation/ThemeSwitching.vue'),
                     ),
                     route(
+                        'documentation/icon-sources',
+                        () => import('@/pages/installation/IconSources.vue'),
+                    ),
+                    route(
                         'documentation/typography',
                         () => import('@/pages/installation/Typography.vue'),
                     ),

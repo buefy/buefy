@@ -15,6 +15,7 @@
                         "documentation/sass",
                         "documentation/css-variables",
                         "documentation/theme-switching",
+                        "documentation/icon-sources",
                         "documentation/tailwind"
                     ]
                 },
