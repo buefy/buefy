@@ -340,7 +340,7 @@ import BTableContent from './TableContent'
 import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
-import mockTableColumn from './mockTableColumn'
+import mockTableColumn, { findColumn } from './mockTableColumn'
 import { createRowsUpdate } from './tableRowsUpdate'
 import { computeStickyOffsets } from './tableStickyOffsets'
 import type { ITableColumn, TableColumnProps, TableRow } from './types'
@@ -654,6 +654,14 @@ export default defineComponent({
             if (!this.backendPagination) {
                 this.newDataTotal = this.newData.length
             }
+        },
+
+        /*
+         * The header and the select above the cards compare the sorted column with the others.
+         */
+        newColumns(columns: ITableColumn[]) {
+            const column = findColumn(columns, this.currentSortColumn)
+            if (column) this.currentSortColumn = column
         },
 
         /*

@@ -187,20 +187,56 @@ describe('BTableMobileSort', () => {
                 expect(labels).toEqual(['NAME(2) ↑', 'AGE(1) ↓', 'CITY'])
             })
 
+            it('shows the first sorted column, without sorting again', async () => {
+                const wrapper = mountMultiple()
+                const select = wrapper.find('select').element
+                expect(select.value).toBe('1')
+
+                // the table is sorted by other columns, for example with a header
+                await wrapper.setProps({ sortMultipleData: [{ field: 'city', order: 'asc' }] })
+                expect(select.value).toBe('2')
+
+                await wrapper.setProps({ sortMultipleData: [] })
+                expect(select.selectedIndex).toBe(-1)
+                expect(sorted(wrapper)).toBeUndefined()
+            })
+
+            it('shows the sorted column when it is added later', async () => {
+                const wrapper = mountMultiple()
+                await wrapper.setProps({ columns: [city] })
+                expect(wrapper.find('select').element.selectedIndex).toBe(-1)
+
+                await wrapper.setProps({ columns: [city, name] })
+                expect(wrapper.find('select').element.value).toBe('1')
+                expect(sorted(wrapper)).toBeUndefined()
+            })
+
             it('sorts by the chosen column and again with the button', async () => {
                 const wrapper = mountMultiple()
-
-                await wrapper.find('select').setValue(1)
-                expect(sorted(wrapper)).toEqual(['age'])
                 expect(wrapper.find('button .icon').classes()).toContain('is-desc')
 
+                await wrapper.find('select').setValue(0)
+                expect(sorted(wrapper)).toEqual(['name'])
+                expect(wrapper.find('button .icon').classes()).not.toContain('is-desc')
+
                 await wrapper.find('button').trigger('click')
-                expect(sorted(wrapper)).toEqual(['age', 'age'])
+                expect(sorted(wrapper)).toEqual(['name', 'name'])
+            })
+
+            it('has nothing to turn around or remove while no column is chosen', async () => {
+                const wrapper = mountSort({
+                    sortMultiple: true,
+                    sortMultipleData: [{ field: 'hidden', order: 'asc' }],
+                })
+                const disabled = () => wrapper.findAll('button').map((b) => b.element.disabled)
+                expect(disabled()).toEqual([true, true])
+
+                await wrapper.find('select').setValue(1)
+                expect(disabled()).toEqual([false, false])
             })
 
             it('selects a remaining column after removing one, without sorting', async () => {
                 const wrapper = mountMultiple()
-                await wrapper.find('select').setValue(1)
 
                 await wrapper.findAll('button')[1].trigger('click')
 
@@ -208,29 +244,30 @@ describe('BTableMobileSort', () => {
                     'age',
                 )
                 expect(wrapper.find('select').element.value).toBe('0')
-                expect(sorted(wrapper)).toEqual(['age'])
+                expect(sorted(wrapper)).toBeUndefined()
             })
 
             it('sorts after a column is removed while the columns change', async () => {
                 const wrapper = mountMultiple()
-                const select = wrapper.find('select')
-                await select.setValue(1)
 
                 wrapper.findAll('button')[1].trigger('click')
                 await wrapper.setProps({ columns: [city, age, name] })
-                await select.setValue(2)
+                await wrapper.find('select').setValue(0)
 
-                expect(sorted(wrapper)).toEqual(['age', 'name'])
+                expect(sorted(wrapper)).toEqual(['city'])
             })
 
-            it('keeps the chosen column when the columns change', async () => {
+            it.each([
+                ['change', () => [city, name, age]],
+                ['are built again', () => ['city', 'name', 'age'].map(column)],
+            ])('keeps the chosen column when the columns %s', async (_title, newColumns) => {
                 const wrapper = mountMultiple()
-                await wrapper.find('select').setValue(1)
+                await wrapper.find('select').setValue(0)
 
-                await wrapper.setProps({ columns: [age, name, city] })
+                await wrapper.setProps({ columns: newColumns() })
 
-                expect(wrapper.find('select').element.value).toBe('0')
-                expect(sorted(wrapper)).toEqual(['age'])
+                expect(wrapper.find('select').element.value).toBe('1')
+                expect(sorted(wrapper)).toEqual(['name'])
             })
         })
     })

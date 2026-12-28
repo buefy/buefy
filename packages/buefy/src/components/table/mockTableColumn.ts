@@ -52,6 +52,20 @@ function toCellText(value: unknown): string {
     }
 }
 
+/**
+ * Finds a column in a new list of columns. An app that builds its `columns` again passes other
+ * objects, and then the field tells, unless several columns have the same one.
+ */
+export function findColumn<T extends ITableColumn>(
+    columns: T[],
+    column: ITableColumn | null | undefined,
+): T | undefined {
+    const same = columns.find((other) => isSameColumn(other, column))
+    if (same || !column?.field) return same
+    const withField = columns.filter((other) => other.field === column.field)
+    return withField.length === 1 ? withField[0] : undefined
+}
+
 export default function mockTableColumn(table: TableColumnHost, column: TableColumnProps) {
     const defaultProps = {
         label: undefined,

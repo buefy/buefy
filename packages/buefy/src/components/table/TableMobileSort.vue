@@ -32,6 +32,7 @@
                     <button
                         class="button is-primary"
                         :aria-label="buefyTexts.sortDirection"
+                        :disabled="!sortMultipleSelect"
                         @click="sort">
                         <b-icon
                             :class="{ 'is-desc': columnIsDesc(sortMultipleSelect) }"
@@ -43,6 +44,7 @@
                     <button
                         class="button is-primary"
                         :aria-label="buefyTexts.removeSort"
+                        :disabled="!sortMultipleSelect"
                         @click="removePriority">
                         <b-icon icon="delete" :size="sortIconSize" both />
                     </button>
@@ -73,7 +75,7 @@ import { textsOf, tableTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import BSelect from '../select/Select.vue'
 import BIcon from '../icon/Icon.vue'
-import { isSameColumn } from './mockTableColumn'
+import { findColumn, isSameColumn } from './mockTableColumn'
 import type { ITableColumn, ModifierKeys, TableColumnOrder } from './types'
 
 export default defineComponent({
@@ -111,7 +113,6 @@ export default defineComponent({
     data() {
         return {
             sortMultipleSelect: null as ITableColumn | null,
-            sortMultipleSelectIndex: -1,
             mobileSort: this.currentSortColumn,
             // index in `sortableColumns`, like the options
             mobileSortIndex: this.columns
@@ -124,7 +125,6 @@ export default defineComponent({
                 altKey: true,
                 ctrlKey: true,
             },
-            ignoreSort: false,
         }
     },
     computed: {
@@ -140,23 +140,23 @@ export default defineComponent({
         sortableColumns() {
             return this.columns && this.columns.filter((column) => column.sortable)
         },
+        sortMultipleSelectIndex: {
+            get(): number {
+                return this.sortableColumns && this.sortMultipleSelect
+                    ? this.sortableColumns.findIndex((column) =>
+                          isSameColumn(column, this.sortMultipleSelect),
+                      )
+                    : -1
+            },
+            set(index: number) {
+                // sorting again by the same column would turn the direction around
+                if (index === this.sortMultipleSelectIndex) return
+                this.sortMultipleSelect = this.sortableColumns![index]
+                this.$emit('sort', this.sortMultipleSelect, this.defaultEvent)
+            },
+        },
     },
     watch: {
-        sortMultipleSelect(column, old) {
-            if (this.ignoreSort) {
-                this.ignoreSort = false
-            } else if (!isSameColumn(column, old)) {
-                // otherwise only the list of columns has changed
-                this.$emit('sort', column, this.defaultEvent)
-            }
-        },
-        sortMultipleSelectIndex(index) {
-            if (index !== -1) {
-                this.sortMultipleSelect = this.sortableColumns![index]
-            } else {
-                this.sortMultipleSelect = null
-            }
-        },
         mobileSort(column) {
             if (isSameColumn(this.currentSortColumn, column)) return
 
@@ -176,11 +176,22 @@ export default defineComponent({
                 ? this.sortableColumns.findIndex((other) => isSameColumn(other, column))
                 : -1
         },
+        /*
+         * Shows a column that the table is sorted by, for example because of `default-sort`.
+         */
+        sortMultipleData: {
+            handler(data: TableColumnOrder[] | undefined) {
+                const chosen = this.sortMultipleSelect
+                if (!data || (chosen && this.getSortingObjectOfColumn(chosen))) return
+                this.showSorted(data)
+            },
+            deep: true,
+            immediate: true,
+        },
         sortableColumns(newColumns: ITableColumn[]) {
             if (this.sortMultiple) {
-                this.sortMultipleSelectIndex = newColumns.findIndex((column) =>
-                    isSameColumn(column, this.sortMultipleSelect),
-                )
+                this.sortMultipleSelect = findColumn(newColumns, this.sortMultipleSelect) ?? null
+                if (!this.sortMultipleSelect) this.showSorted(this.sortMultipleData ?? [])
             } else {
                 this.mobileSortIndex = newColumns.findIndex((column) =>
                     isSameColumn(column, this.mobileSort),
@@ -190,23 +201,16 @@ export default defineComponent({
     },
     methods: {
         isSameColumn,
+        showSorted(data: TableColumnOrder[]) {
+            this.sortMultipleSelect =
+                data
+                    .map(({ field }) => this.sortableColumns?.find((c) => c.field === field))
+                    .find(Boolean) ?? null
+        },
         removePriority() {
-            this.$emit('removePriority', this.sortMultipleSelect!)
-            // ignore the watcher to sort when we just change whats displayed in the select
-            // otherwise the direction will be flipped
-            // The sort event is already triggered by the emit
-            this.ignoreSort = true
-            // Select one of the other options when we reset one
-            const remainingFields = this.sortMultipleData!.filter(
-                (data) => data.field !== this.sortMultipleSelect!.field,
-            ).map((data) => data.field)
-            this.sortMultipleSelectIndex = this.sortableColumns!.findIndex((column) =>
-                remainingFields.includes(column.field!),
-            )
-            // the watcher doesn't run if the choice stays the same
-            this.$nextTick(() => {
-                this.ignoreSort = false
-            })
+            const removed = this.sortMultipleSelect!
+            this.$emit('removePriority', removed)
+            this.showSorted(this.sortMultipleData!.filter(({ field }) => field !== removed.field))
         },
         getSortingObjectOfColumn(column: ITableColumn) {
             return this.sortMultipleData!.filter((i) => i.field === column.field)[0]

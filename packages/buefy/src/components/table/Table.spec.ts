@@ -1567,6 +1567,41 @@ describe('BTable', () => {
     })
 })
 
+describe('BTable with columns that the app builds again', () => {
+    const mountSorted = async (fields: string[], props: Partial<BTableProps> = {}) => {
+        const columns = () =>
+            fields.map((field, i) => ({ field, label: `${field} ${i}`, sortable: true }))
+        const table = mount(BTable, {
+            props: { data: [{ a: 2, b: 1 }], columns: columns() as ITableColumn[], ...props },
+        })
+        await table.findAll('th')[0].trigger('click')
+        await table.setProps({ columns: columns() as ITableColumn[] })
+        return {
+            sorted: table.findAll('th').map((th) => th.attributes('aria-sort')),
+            chosen: table.find('select').element.selectedOptions[0]?.text,
+            events: table.emitted('sort')?.length,
+        }
+    }
+
+    it('still shows how it is sorted', async () => {
+        expect(await mountSorted(['a', 'b'])).toEqual({
+            sorted: ['ascending', 'none'],
+            chosen: 'a 0',
+            events: 1,
+        })
+    })
+
+    it('still shows it with several columns', async () => {
+        const { sorted, chosen } = await mountSorted(['a', 'b'], { sortMultiple: true })
+        expect(sorted).toEqual(['ascending', 'none'])
+        expect(chosen).toContain('a 0(1)')
+    })
+
+    it('does not guess between columns with the same field', async () => {
+        expect((await mountSorted(['a', 'a'])).sorted).toEqual(['none', 'none'])
+    })
+})
+
 describe('BTable touch listeners', () => {
     const columns = [
         { field: 'id', label: 'ID' },
