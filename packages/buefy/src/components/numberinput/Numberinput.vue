@@ -12,7 +12,8 @@
                 type="button"
                 class="button"
                 :class="buttonClasses"
-                :disabled="isDisabled(control) || undefined"
+                :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
+                :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
                     control === 'plus'
                         ? (ariaPlusLabel ?? buefyTexts.plus)
@@ -22,7 +23,8 @@
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
                 "
-                @click="!isDisabled(control) && onControlClick($event, control === 'plus')">
+                @click="!isDisabled(control) && onControlClick($event, control === 'plus')"
+                @blur="onControlBlur">
                 <b-icon both :icon="control" :pack="iconPack" :size="iconSize" />
             </button>
         </p>
@@ -63,7 +65,8 @@
                 type="button"
                 class="button"
                 :class="buttonClasses"
-                :disabled="isDisabled(control) || undefined"
+                :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
+                :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
                     control === 'plus'
                         ? (ariaPlusLabel ?? buefyTexts.plus)
@@ -73,7 +76,8 @@
                 @touchstart.prevent="
                     !isDisabled(control) && onStartLongPress($event, control === 'plus')
                 "
-                @click="!isDisabled(control) && onControlClick($event, control === 'plus')">
+                @click="!isDisabled(control) && onControlClick($event, control === 'plus')"
+                @blur="onControlBlur">
                 <b-icon both :icon="control" :pack="iconPack" :size="iconSize" />
             </button>
         </p>
@@ -187,6 +191,8 @@ export default defineComponent({
             newStep: this.step || 1,
             newMinStep: this.minStep,
             timesPressed: 1,
+            /** The button that the keyboard pressed last, while it has the focus. */
+            focusedControl: null as ControlOperation | null,
             _elementRef: 'input',
             _$intervalRef: undefined as ReturnType<typeof setTimeout> | undefined,
         }
@@ -317,6 +323,10 @@ export default defineComponent({
         isDisabled(control: ControlOperation) {
             return this.disabled || (control === 'plus' ? this.disabledMax : this.disabledMin)
         },
+        /** A disabled button loses the focus, so it is only marked as disabled until it is left. */
+        keepsFocus(control: ControlOperation) {
+            return !this.disabled && this.focusedControl === control && this.isDisabled(control)
+        },
         decrement() {
             if (this.computedValue === null || typeof this.computedValue === 'undefined') {
                 if (typeof this.maxNumber !== 'undefined') {
@@ -356,8 +366,17 @@ export default defineComponent({
         onControlClick(event: MouseEvent, inc: boolean) {
             // IE 11 -> filter click event
             if (event.detail !== 0 || event.type !== 'click') return
+            const button = event.currentTarget as HTMLElement
+            const { activeElement } = button.getRootNode() as Document | ShadowRoot
+            if (button === activeElement) this.focusedControl = inc ? 'plus' : 'minus'
             if (inc) this.increment()
             else this.decrement()
+        },
+        onControlBlur({ currentTarget }: FocusEvent) {
+            const button = currentTarget as HTMLElement
+            const { activeElement } = button.getRootNode() as Document | ShadowRoot
+            // it keeps the focus when only the window loses it
+            if (button !== activeElement) this.focusedControl = null
         },
         longPressTick(inc: boolean) {
             if (inc) this.increment()

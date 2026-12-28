@@ -205,3 +205,53 @@ describe('Upload', () => {
         expect(getComputedStyle($('.upload')).borderRadius).toBe(borderRadius)
     })
 })
+
+describe('Numberinput at its limit', () => {
+    const buttons = () => all('.b-numberinput button') as HTMLButtonElement[]
+
+    it.each([
+        ['maximum', 1, 0, 3],
+        ['minimum', 0, 1, 1],
+    ])('keeps the focus on the button at the %s', async (_, index, other, limit) => {
+        const state = mount(`<b-numberinput v-model="value" :min="1" :max="3" />`, { value: 2 })
+        const button = buttons()[index]
+        button.focus()
+        await userEvent.keyboard('{Shift}') // so that the focus is one of the keyboard
+        await new Promise((resolve) => setTimeout(resolve, 400)) // the transition
+        const { boxShadow, borderColor } = getComputedStyle(button)
+        expect(boxShadow).toContain('3px')
+        await userEvent.keyboard('{Enter}')
+        await settle()
+        expect(state.value).toBe(limit)
+        expect(focused()).toBe(button)
+        expect(button.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(button.firstElementChild!).opacity).toBe('0.5')
+
+        // the ring stays, and isn't faded
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(getComputedStyle(button)).toMatchObject({ boxShadow, borderColor, opacity: '1' })
+
+        // the window loses the focus, but the button is still the active element
+        button.dispatchEvent(new FocusEvent('blur'))
+        await settle()
+        expect(focused()).toBe(button)
+        expect(button.disabled).toBe(false)
+
+        await userEvent.keyboard('{Enter}[Space]')
+        await settle()
+        expect(state.value).toBe(limit)
+
+        buttons()[other].focus()
+        await settle()
+        expect(button.disabled).toBe(true)
+        expect(button.hasAttribute('aria-disabled')).toBe(false)
+    })
+
+    it('is disabled right after a click', async () => {
+        const state = mount(`<b-numberinput v-model="value" :max="3" />`, { value: 2 })
+        await userEvent.click(buttons()[1])
+        await settle()
+        expect(state.value).toBe(3)
+        expect(buttons()[1].disabled).toBe(true)
+    })
+})

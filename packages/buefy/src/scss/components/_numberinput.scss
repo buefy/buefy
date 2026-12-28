@@ -1,3 +1,5 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+
 .b-numberinput {
     &.field {
         margin-bottom: 0;
@@ -29,6 +31,17 @@
         &.is-rounded {
             padding-left: 1em;
             padding-right: 1em;
+        }
+        // At its limit, while it still has the focus. As Bulma's disabled buttons, but opacity on the
+        // button itself would also fade the ring of its focus
+        &[aria-disabled="true"] {
+            &:not(:focus-visible) {
+                box-shadow: cv.getVar("button-disabled-shadow");
+            }
+            > * {
+                opacity: cv.getVar("button-disabled-opacity");
+            }
+            cursor: not-allowed;
         }
     }
 }

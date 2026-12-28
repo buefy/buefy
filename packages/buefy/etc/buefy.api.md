@@ -6687,6 +6687,7 @@ newValue: number | string | null;
 newStep: string | number;
 newMinStep: string | number | undefined;
 timesPressed: number;
+focusedControl: ControlOperation | null;
 _elementRef: string;
 _$intervalRef: ReturnType<typeof setTimeout> | undefined;
 }, {
@@ -6723,6 +6724,7 @@ stepDecimals(): number;
 disabledOrUndefined(): true | undefined;
 }, {
 isDisabled(control: ControlOperation): boolean;
+keepsFocus(control: ControlOperation): boolean;
 decrement(): void;
 increment(): void;
 onControlClick(event: MouseEvent, inc: boolean): void;
