@@ -4728,6 +4728,7 @@ maybeTap: boolean;
 isTouchEnabled: boolean;
 opensUpward: boolean;
 _bodyEl: Element | undefined;
+_dialogLabel: MenuLabel;
 _isUnmounting: boolean;
 _menuObserver: ResizeObserver | undefined;
 _hasClippedTouch: boolean;
@@ -15102,6 +15103,14 @@ type MenuItemContainer = Omit<ComponentPublicInstance<{}, // P(rops)
     {}>, '$emit'> & {
     parent?: unknown;
 };
+
+// @public
+interface MenuLabel {
+    // (undocumented)
+    'aria-label'?: string;
+    // (undocumented)
+    'aria-labelledby'?: string;
+}
 
 // @public
 export const merge: <T>(target: { [K in keyof T]: T[K]; }, source: DeepPartial<T>, deep?: boolean) => { [K in keyof T]: T[K]; };

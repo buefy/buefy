@@ -41,6 +41,7 @@
                     class="dropdown-content"
                     :role="ariaRole"
                     :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
+                    v-bind="$data._dialogLabel"
                     :style="contentStyle">
                     <slot />
                 </div>
@@ -61,6 +62,8 @@ import {
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { getMenuLabel } from '../../utils/menuLabel'
+import type { MenuLabel } from '../../utils/menuLabel'
 import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { forgetContextOrigin, returnFocus, setContextOrigin } from '../../utils/returnFocus'
@@ -190,6 +193,7 @@ export default defineComponent({
             isTouchEnabled: false,
             opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
+            _dialogLabel: {} as MenuLabel, // Name of a menu with the role of a dialog
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
@@ -327,8 +331,15 @@ export default defineComponent({
 
         isOpen(value) {
             this.stopAutoPosition()
-            if (value) this.$nextTick(this.startAutoPosition)
-            else forgetContextOrigin(this.$refs.trigger as Element | undefined)
+            if (value) {
+                const trigger = this.$refs.trigger as HTMLElement | undefined
+                // the calendar of a Datepicker, for example, needs a name itself
+                this.$data._dialogLabel =
+                    trigger && this.ariaRole === 'dialog'
+                        ? getMenuLabel(getFocusTarget(trigger))
+                        : {}
+                this.$nextTick(this.startAutoPosition)
+            } else forgetContextOrigin(this.$refs.trigger as Element | undefined)
         },
     },
     methods: {

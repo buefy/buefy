@@ -150,6 +150,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
+import { getMenuLabel } from '../../utils/menuLabel'
 import {
     getValueByPath,
     removeElement,
@@ -221,24 +222,6 @@ const getTrigger = ({
 
 /** Only these inputs may have `role="combobox"`: not a password, a number or a textarea. */
 const COMBOBOX_TYPES = ['text', 'search', 'email', 'tel', 'url']
-
-/**
- * Names the list like its input: a list without a name is an error in accessibility checks.
- *
- * @remarks
- * Read when the list opens, because Vue doesn't know about a `<label>` elsewhere on the page.
- */
-const getListLabel = (input: HTMLInputElement | HTMLTextAreaElement | undefined) => {
-    const labelledby = input?.getAttribute('aria-labelledby')
-    if (labelledby) return { 'aria-labelledby': labelledby }
-    const labels = Array.from(input?.labels ?? [])
-        // a label around the whole component contains the list too
-        .filter((label) => !label.contains(input!))
-        .map((label) => label.textContent?.trim())
-    const label =
-        input?.getAttribute('aria-label') || labels.join(' ') || input?.title || input?.placeholder
-    return label ? { 'aria-label': label } : {}
-}
 
 /** The text that the items are for, per Autocomplete. Not in `data()`, which is public. */
 const searchedTexts = new WeakMap<object, unknown>()
@@ -616,7 +599,7 @@ export default defineComponent({
             stopFollowing(this.$refs.dropdown as Element | undefined)
             if (active) {
                 this.$data._listId ??= createId('b-list')
-                this.$data._listLabel = getListLabel(this.getElement())
+                this.$data._listLabel = getMenuLabel(this.getElement())
                 this.isListInViewportVertically = true
                 followInput(this)
                 this.calcDropdownInViewportVertical()

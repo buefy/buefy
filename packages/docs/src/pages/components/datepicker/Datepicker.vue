@@ -6,6 +6,10 @@
                 move between days, <kbd>Enter</kbd> or <kbd>Space</kbd> selects one and
                 <kbd>Escape</kbd> closes it.
             </p>
+            <p>
+                Give the input a label, for example with the <code>label</code> of a field. Screen
+                readers use it as the name of the calendar too.
+            </p>
         </div>
 
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />

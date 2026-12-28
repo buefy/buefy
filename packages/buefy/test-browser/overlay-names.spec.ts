@@ -80,3 +80,58 @@ describe('a snackbar with a button', () => {
         expect(await findNameProblems()).toEqual([])
     })
 })
+
+describe('the popup of a picker', () => {
+    const open = async () => {
+        await page.elementLocator(document.querySelector('.dropdown-trigger')!).click()
+        await expect.poll(() => document.querySelector('.dropdown.is-active')).not.toBeNull()
+    }
+
+    it.each([
+        ['b-datepicker', ''],
+        ['b-datepicker', 'append-to-body'],
+        ['b-datetimepicker', ''],
+    ])('%s %s is named by the label of the field', async (tag, attributes) => {
+        mount(`<b-field label="From"><${tag} ${attributes} placeholder="Pick" /></b-field>`)
+        expect(document.querySelector('[role="dialog"]')!.hasAttribute('aria-label')).toBe(false)
+        await open()
+        await expect.element(page.getByRole('dialog', { name: 'From', exact: true })).toBeVisible()
+        expect(await findNameProblems()).toEqual([])
+    })
+
+    // the label of a field names a group around the button, which shows the color
+    it.each([
+        ['', '#112233'],
+        ['aria-label="Background"', 'Background'],
+    ])('b-colorpicker %s is named like its button', async (attributes, name) => {
+        mount(`<b-field label="From"><b-colorpicker model-value="#112233" ${attributes} />
+            </b-field>`)
+        await open()
+        await expect.element(page.getByRole('dialog', { name, exact: true })).toBeVisible()
+        expect(await findNameProblems()).toEqual([])
+    })
+
+    it('is named by a trigger of the app', async () => {
+        mount(`<b-datepicker><template #trigger><button>Date</button></template></b-datepicker>`)
+        await open()
+        await expect.element(page.getByRole('dialog', { name: 'Date', exact: true })).toBeVisible()
+    })
+
+    it('is named in a dropdown that the app makes a dialog', async () => {
+        mount(`<b-dropdown aria-role="dialog">
+            <template #trigger><button>Filters</button></template>Text
+        </b-dropdown>`)
+        await open()
+        await expect
+            .element(page.getByRole('dialog', { name: 'Filters', exact: true }))
+            .toBeVisible()
+    })
+
+    // these have no role that needs a name
+    it.each(['b-timepicker', 'b-clockpicker'])('%s has no problem', async (tag) => {
+        mount(`<b-field label="From"><${tag} /></b-field>`)
+        await open()
+        expect(document.querySelector('.dropdown-content')!.hasAttribute('role')).toBe(false)
+        expect(await findNameProblems()).toEqual([])
+    })
+})

@@ -62,7 +62,7 @@ export default [
             {
                 name: '<code>aria-role</code>',
                 description:
-                    'Role attribute to be passed to list container for better accessibility. Use <code>menu</code> only in situations where your dropdown is related to navigation menus. Use <code>listbox</code> when the dropdown replaces a native select.',
+                    'Role attribute to be passed to list container for better accessibility. Use <code>menu</code> only in situations where your dropdown is related to navigation menus. Use <code>listbox</code> when the dropdown replaces a native select. The label or the text of the trigger names a <code>dialog</code>.',
                 type: 'String',
                 values: '<code>list</code>, <code>menu</code>, <code>dialog</code>, <code>listbox</code>',
                 default: '—',
