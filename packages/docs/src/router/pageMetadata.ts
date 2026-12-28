@@ -14,7 +14,7 @@ export interface HeadTag {
     value: string
 }
 
-type PageRoute = Pick<Route, 'path' | 'title' | 'pageTitle' | 'subtitle' | 'githubPath'>
+type PageRoute = Pick<Route, 'path' | 'title' | 'pageTitle' | 'subtitle' | 'githubPath' | 'noindex'>
 
 /** Title of the browser tab and in search results. Says what a page is about without the menu. */
 export function pageTitle({ path, title, pageTitle, githubPath }: PageRoute): string {
@@ -45,6 +45,7 @@ export function pageHeadTags(route: PageRoute): HeadTag[] {
         meta('name', 'twitter:title', title),
         meta('property', 'og:title', title),
         meta('name', 'description', description),
+        meta('name', 'robots', route.noindex ? 'noindex' : 'all'),
         meta('property', 'og:description', description),
         meta('name', 'twitter:description', description),
         meta('property', 'og:url', url),

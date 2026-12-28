@@ -15,6 +15,9 @@ export default defineConfig({
     test: {
         include: ['src/**/*.spec.ts'],
         environment: 'jsdom',
+        setupFiles: 'src/testSetup.ts',
+        // The Learn tests compile whole projects, which can take over 5 seconds on a busy machine
+        testTimeout: 30_000,
         // Vitest empties stylesheets, but the StackBlitz projects need their source
         css: { include: /\?raw$/ },
     },

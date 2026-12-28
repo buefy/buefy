@@ -1,0 +1,41 @@
+/**
+ * Buefy's own colors for what a reader builds, inside this purple site. They come from Bulma as
+ * it is without the settings of the site, so nothing here has to be changed with it.
+ */
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/derived-variables" as dv;
+@use "bulma/sass/themes/light";
+@use "bulma/sass/themes/dark";
+
+@mixin on-scheme($scheme-main) {
+    @include cv.generate-on-scheme-colors("primary", dv.$primary, $scheme-main);
+    @include cv.generate-on-scheme-colors("link", dv.$link, $scheme-main);
+}
+
+// Also for a part of a result that has a theme of its own
+.is-app,
+.is-app [data-theme] {
+    @include cv.generate-color-palette("primary", dv.$primary);
+    @include cv.generate-color-palette("link", dv.$link);
+    @include on-scheme(light.$scheme-main);
+    @include cv.register-vars(
+        (
+            "link-text": hsl(
+                    #{cv.getVar("link-h")},
+                    #{cv.getVar("link-s")},
+                    #{cv.getVar("link-on-scheme-l")}
+                ),
+        )
+    );
+}
+
+:is([data-theme="dark"], [data-theme="night"]) .is-app,
+.is-app [data-theme="dark"] {
+    @include on-scheme(dark.$scheme-main);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .is-app {
+        @include on-scheme(dark.$scheme-main);
+    }
+}

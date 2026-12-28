@@ -67,6 +67,20 @@ export default withVueTs(
         ...pluginVitest.configs.recommended,
     },
 
+    // the name on the certificate is whatever somebody types
+    {
+        files: ['packages/docs/src/learn/certificate*.ts'],
+        ignores: ['**/*.spec.ts'],
+        rules: {
+            'no-restricted-properties': [
+                'error',
+                ...['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'DOMParser'].map(
+                    (property) => ({ property, message: 'Use textContent.' }),
+                ),
+            ],
+        },
+    },
+
     // formatting is handled by Prettier as a separate task
     skipFormattingConfig,
 

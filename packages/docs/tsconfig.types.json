@@ -6,7 +6,9 @@
         "src/assets/*",
         "../buefy/src/**/*.spec.*",
         "../buefy/node_modules",
-        "src/templates/stackblitz/"
+        "src/templates/stackblitz/",
+        "src/learn/project/",
+        "src/pages/learn/lessons/*/*/solution/"
     ],
     "compilerOptions": {
         "rootDirs": ["./src", "../buefy/src"],

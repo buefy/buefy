@@ -4,6 +4,8 @@ import * as util from 'node:util'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
+import { learnBudgetPlugin } from './src/learn/budgetPlugin'
+import { learnRuntimePlugin } from './src/learn/runtimePlugin'
 import { pagesPlugin } from './src/router/pagesPlugin'
 import { chooseRange, fetchPublished } from './src/utils/buefyRange'
 import { supportersPlugin } from './src/supporters/vitePlugin'
@@ -42,6 +44,9 @@ const copyFontsPlugin = () => ({
     },
 })
 
+/** Like `netlify.toml`. */
+const headers = { 'Cross-Origin-Opener-Policy': 'same-origin-allow-popups' }
+
 // https://vitejs.dev/config/
 export default defineConfig(async ({ command }) => ({
     define: {
@@ -55,6 +60,8 @@ export default defineConfig(async ({ command }) => ({
         copyFontsPlugin(),
         supportersPlugin(),
         pagesPlugin(),
+        learnBudgetPlugin(),
+        learnRuntimePlugin(path.resolve(__dirname, '..')),
         {
             // replaces `buefy` with the path to the source code so that we do not
             // have to run `npm run build` every time we edit Buefy code during
@@ -71,12 +78,15 @@ export default defineConfig(async ({ command }) => ({
             },
         },
     ],
+    server: { headers },
+    preview: { headers },
     resolve: {
-        alias: {
-            // we need the Vue runtime including the template compiler
-            vue: 'vue/dist/vue.esm-bundler.js',
-            '@/': `${path.resolve(__dirname, 'src')}/`,
-        },
+        alias: [
+            // we need the Vue runtime including the template compiler. Only for `vue` itself,
+            // because the compiler of the Playground also imports `vue/compiler-sfc`.
+            { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
+            { find: '@/', replacement: `${path.resolve(__dirname, 'src')}/` },
+        ],
         extensions: ['.vue', '.js', '.ts', '.json'],
     },
     css: {
@@ -89,7 +99,21 @@ export default defineConfig(async ({ command }) => ({
     },
     assetsInclude: ['**/*.woff', '**/*.woff2', '**/*.eot', '**/*.ttf'],
     optimizeDeps: {
-        include: ['lodash'],
+        // Those of the Playground are found late otherwise, which reloads the page
+        include: [
+            'lodash',
+            '@codemirror/autocomplete',
+            '@codemirror/commands',
+            '@codemirror/lang-css',
+            '@codemirror/lang-html',
+            '@codemirror/lang-javascript',
+            '@codemirror/lang-vue',
+            '@codemirror/language',
+            '@codemirror/lint',
+            '@codemirror/state',
+            '@codemirror/view',
+            '@lezer/highlight',
+        ],
         esbuildOptions: {
             target: 'esnext',
         },

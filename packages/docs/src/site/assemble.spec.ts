@@ -203,12 +203,16 @@ describe('redirectRules and headerRules', () => {
         ])
     })
 
-    it('keeps search engines out of every folder', () => {
+    it('keeps search engines out of every folder, and lets the preview load its files', () => {
         expect(headerRules(folders)).toEqual([
             '/next/*',
             '  X-Robots-Tag: noindex',
+            '/next/learn-runtime/*',
+            '  Access-Control-Allow-Origin: *',
             '/v3.1/*',
             '  X-Robots-Tag: noindex',
+            '/v3.1/learn-runtime/*',
+            '  Access-Control-Allow-Origin: *',
         ])
     })
 })

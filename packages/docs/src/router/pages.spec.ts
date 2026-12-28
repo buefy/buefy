@@ -60,6 +60,16 @@ describe('pages', () => {
         expect(() => renderPage('<title>Buefy</title>', routes['/'])).toThrow('Expected one match')
     })
 
+    it('keeps the certificate out of search engines', () => {
+        const robotsOf = (key: string) =>
+            parse(renderPage(html, routes[key]))
+                .querySelector('meta[name="robots"]')!
+                .getAttribute('content')
+        expect(robotsOf('learn/certificate')).toBe('noindex')
+        expect(robotsOf('learn')).toBe('all')
+        expect(renderSitemap([routes['learn/certificate']])).not.toContain('<loc>')
+    })
+
     it('lists pages in the sitemap', () => {
         expect(renderSitemap([routes['documentation/table']])).toContain(
             '<url><loc>https://buefy.org/documentation/table</loc></url>',

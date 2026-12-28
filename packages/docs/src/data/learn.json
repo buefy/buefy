@@ -1,0 +1,714 @@
+{
+    "tracks": [
+        {
+            "id": "first-steps",
+            "title": "First steps",
+            "summary": "What a component is, and how you set it, listen to it and fill it. No Vue needed.",
+            "outcome": "You can read the page of a component and use its props, events and slots.",
+            "shows": "A feedback card with stars, a comment box and a thank-you message.",
+            "builds": "a feedback card with stars, a comment and a thank-you message",
+            "covers": ["props and events", "v-model", "slots", "Bulma classes for layout"],
+            "short": "a feedback card",
+            "area": "foundations",
+            "icon": "flag-outline",
+            "level": 1,
+            "ready": true,
+            "cut": {
+                "do": [
+                    {
+                        "click": ".rate-item:nth-child(4)"
+                    },
+                    {
+                        "click": ".switch input"
+                    }
+                ],
+                "pick": [".rate", ".switch"]
+            },
+            "lessons": [
+                {
+                    "id": "first-component",
+                    "folder": "01-first-component",
+                    "minutes": 4,
+                    "components": ["button"]
+                },
+                {
+                    "id": "props",
+                    "folder": "02-props",
+                    "minutes": 5,
+                    "components": ["button"]
+                },
+                {
+                    "id": "events",
+                    "folder": "03-events",
+                    "minutes": 6,
+                    "components": ["button", "tag"]
+                },
+                {
+                    "id": "v-model",
+                    "folder": "04-v-model",
+                    "minutes": 6,
+                    "components": ["rate", "switch", "input", "field"]
+                },
+                {
+                    "id": "slots",
+                    "folder": "05-slots",
+                    "minutes": 6,
+                    "components": ["message", "field", "tag"]
+                },
+                {
+                    "id": "bulma",
+                    "folder": "06-bulma",
+                    "minutes": 6,
+                    "components": ["button"]
+                }
+            ]
+        },
+        {
+            "id": "build-a-form",
+            "title": "Build a sign-up form",
+            "summary": "Fields, a check of the email, a button that shows it is busy, and a message at the end.",
+            "outcome": "You can build a form that people can also fill in with a keyboard and a screen reader.",
+            "shows": "A sign-up form that checks the email and shows when it’s busy.",
+            "builds": "a sign-up form that checks the email and shows when it is busy",
+            "covers": [
+                "fields and labels",
+                "validation messages",
+                "a busy submit button",
+                "toasts"
+            ],
+            "short": "a sign-up form",
+            "area": "forms",
+            "icon": "form-textbox",
+            "level": 2,
+            "needs": ["first-steps"],
+            "ready": true,
+            "cut": {
+                "do": [
+                    {
+                        "fill": "#email",
+                        "with": "kim@"
+                    }
+                ],
+                "pick": [".field:has(#email)"]
+            },
+            "lessons": [
+                {
+                    "id": "field-and-input",
+                    "folder": "01-field-and-input",
+                    "minutes": 5,
+                    "components": ["field", "input"]
+                },
+                {
+                    "id": "select-and-checkbox",
+                    "folder": "02-select-and-checkbox",
+                    "minutes": 5,
+                    "components": ["select", "checkbox"]
+                },
+                {
+                    "id": "validation",
+                    "folder": "03-validation",
+                    "minutes": 6,
+                    "components": ["field", "input"]
+                },
+                {
+                    "id": "submit-and-loading",
+                    "folder": "04-submit-and-loading",
+                    "minutes": 8,
+                    "components": ["button"]
+                },
+                {
+                    "id": "success-toast",
+                    "folder": "05-success-toast",
+                    "minutes": 5,
+                    "components": ["toast"]
+                }
+            ]
+        },
+        {
+            "id": "show-a-table",
+            "title": "Show data in a table",
+            "summary": "Records from a server, with sorting, pages, colored cells and rows that open.",
+            "outcome": "You can show records from a server in a table that people can sort, page through and open, also with a keyboard and a screen reader.",
+            "shows": "A table of 60 records loaded from a server, sorted and paged.",
+            "builds": "a table of 60 records from a server, with sorting and pages",
+            "covers": [
+                "loading and error states",
+                "sorting and pages",
+                "cells of your own",
+                "rows that open"
+            ],
+            "short": "a table from a server",
+            "area": "data",
+            "icon": "table",
+            "level": 2,
+            "needs": ["first-steps"],
+            "ready": true,
+            "cut": {
+                "pick": [".b-table"],
+                "drop": [
+                    "tbody tr:nth-child(n + 4)",
+                    ":is(th, td):nth-child(2)",
+                    "td .button",
+                    ".level"
+                ]
+            },
+            "lessons": [
+                {
+                    "id": "columns",
+                    "folder": "01-columns",
+                    "minutes": 5,
+                    "components": ["table"],
+                    "readonly": ["data.ts"]
+                },
+                {
+                    "id": "load-data",
+                    "folder": "02-load-data",
+                    "minutes": 8,
+                    "components": ["table", "notification", "button"],
+                    "readonly": ["data.ts"]
+                },
+                {
+                    "id": "sort",
+                    "folder": "03-sort",
+                    "minutes": 4,
+                    "components": ["table"]
+                },
+                {
+                    "id": "pages",
+                    "folder": "04-pages",
+                    "minutes": 7,
+                    "components": ["table", "pagination", "select"]
+                },
+                {
+                    "id": "cells",
+                    "folder": "05-cells",
+                    "minutes": 7,
+                    "components": ["table", "tag"]
+                },
+                {
+                    "id": "row-details",
+                    "folder": "06-row-details",
+                    "minutes": 6,
+                    "components": ["table", "button"]
+                }
+            ]
+        },
+        {
+            "id": "ask-before-you-delete",
+            "title": "Ask before you delete",
+            "summary": "A question before a row is gone, an undo after it, a form in a modal, and what to do when saving fails.",
+            "outcome": "You can ask, undo and edit without losing what people did or where they were, also with a keyboard and a screen reader.",
+            "shows": "Rows you can delete and get back with Undo, and edit in a modal.",
+            "builds": "a table where rows can be deleted, brought back and edited in a modal",
+            "covers": [
+                "dialogs from code",
+                "undo in a snackbar",
+                "forms in a modal",
+                "saving that can fail"
+            ],
+            "short": "a table with undo",
+            "area": "data",
+            "icon": "delete-outline",
+            "level": 2,
+            "needs": ["first-steps"],
+            "ready": true,
+            "cut": {
+                "do": [
+                    {
+                        "click": "tbody tr:nth-child(2) [aria-label^='Delete']"
+                    }
+                ],
+                "pick": [".notices:has(.snackbar)"]
+            },
+            "lessons": [
+                {
+                    "id": "confirm",
+                    "folder": "01-confirm",
+                    "minutes": 7,
+                    "components": ["dialog", "button"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "undo",
+                    "folder": "02-undo",
+                    "minutes": 7,
+                    "components": ["snackbar"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "edit-in-a-modal",
+                    "folder": "03-edit-in-a-modal",
+                    "minutes": 8,
+                    "components": ["modal", "field", "input", "numberinput"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "when-it-fails",
+                    "folder": "04-when-it-fails",
+                    "minutes": 8,
+                    "components": ["message", "button", "modal"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                }
+            ]
+        },
+        {
+            "id": "search-and-filter",
+            "title": "Search and filter",
+            "summary": "A search box, suggestions while typing, a range of dates, and a tag for each filter to remove it.",
+            "outcome": "You can build a filter bar that people can use with a keyboard and a screen reader, and that always says how much is left.",
+            "shows": "A filter bar with a search box, suggestions and a date range.",
+            "builds": "a filter bar with a search box, suggestions and a date range",
+            "covers": [
+                "filtering while typing",
+                "autocomplete",
+                "dates from and until",
+                "removable filter tags"
+            ],
+            "short": "a filter bar",
+            "area": "data",
+            "icon": "filter-variant",
+            "level": 2,
+            "needs": ["first-steps"],
+            "ready": true,
+            "cut": {
+                "do": [
+                    {
+                        "fill": "input[type='search']",
+                        "with": "web"
+                    },
+                    {
+                        "fill": ".column:nth-child(3) input",
+                        "with": "1/1/1995"
+                    }
+                ],
+                "pick": [".tags"],
+                "drop": [".button"]
+            },
+            "lessons": [
+                {
+                    "id": "search-box",
+                    "folder": "01-search-box",
+                    "minutes": 6,
+                    "components": ["input", "field"],
+                    "open": "components/FilterBar.vue",
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "suggestions",
+                    "folder": "02-suggestions",
+                    "minutes": 7,
+                    "components": ["autocomplete"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "date-range",
+                    "folder": "03-date-range",
+                    "minutes": 8,
+                    "components": ["datepicker"],
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "chosen-filters",
+                    "folder": "04-chosen-filters",
+                    "minutes": 8,
+                    "components": ["tag", "button"],
+                    "open": "components/FilterBar.vue",
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                }
+            ]
+        },
+        {
+            "id": "a-form-in-steps",
+            "title": "A form in steps",
+            "summary": "Radio buttons, a number, a date, tags and a photo, in three steps that are checked one by one.",
+            "outcome": "You can build a long form in steps that tells people about a mistake where they made it.",
+            "shows": "A booking form in three steps that checks each step before the next.",
+            "builds": "a booking form in three steps that checks each step",
+            "covers": [
+                "radios and switches",
+                "numbers and dates",
+                "tags and a file upload",
+                "steps that are checked"
+            ],
+            "short": "a form in steps",
+            "area": "forms",
+            "icon": "stairs",
+            "level": 2,
+            "needs": ["build-a-form"],
+            "ready": true,
+            "cut": {
+                "do": [
+                    {
+                        "fill": ".datepicker input",
+                        "with": "2/1/2027"
+                    },
+                    {
+                        "click": "button[type='submit']"
+                    }
+                ],
+                "pick": [".b-steps"],
+                "drop": [".step-content", ".buttons"]
+            },
+            "lessons": [
+                {
+                    "id": "choices",
+                    "folder": "01-choices",
+                    "minutes": 5,
+                    "components": ["radio", "switch", "field"]
+                },
+                {
+                    "id": "numbers-and-dates",
+                    "folder": "02-numbers-and-dates",
+                    "minutes": 7,
+                    "components": ["numberinput", "datepicker", "field"]
+                },
+                {
+                    "id": "tags-and-a-file",
+                    "folder": "03-tags-and-a-file",
+                    "minutes": 7,
+                    "components": ["taginput", "upload", "tag"]
+                },
+                {
+                    "id": "steps",
+                    "folder": "04-steps",
+                    "minutes": 6,
+                    "components": ["steps", "button"]
+                },
+                {
+                    "id": "check-each-step",
+                    "folder": "05-check-each-step",
+                    "minutes": 8,
+                    "components": ["input", "steps", "toast"]
+                }
+            ]
+        },
+        {
+            "id": "lay-out-an-app",
+            "title": "Lay out an app",
+            "summary": "The frame around a page: a navbar, a menu for the user, a side menu and tabs, on a wide screen and on a phone.",
+            "outcome": "You can build the frame of an app that fits a wide screen and a phone.",
+            "shows": "An app frame with a navbar, a side menu and tabs. It fits a phone.",
+            "builds": "an app frame with a navbar, a side menu and tabs that fits a phone",
+            "covers": ["navbar and user menu", "side menu and drawer", "tabs", "Bulma columns"],
+            "short": "an app frame",
+            "area": "layout",
+            "icon": "page-layout-sidebar-left",
+            "level": 2,
+            "needs": ["first-steps"],
+            "ready": true,
+            "cut": {
+                "pick": [".navbar", ".tabs"],
+                "drop": [".navbar-end"],
+                "frame": true
+            },
+            "lessons": [
+                {
+                    "id": "navbar",
+                    "folder": "01-navbar",
+                    "minutes": 6,
+                    "components": ["navbar", "button"],
+                    "open": "components/AppNavbar.vue",
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "user-menu",
+                    "folder": "02-user-menu",
+                    "minutes": 7,
+                    "components": ["dropdown", "navbar"],
+                    "open": "components/AppNavbar.vue",
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "side-menu",
+                    "folder": "03-side-menu",
+                    "minutes": 8,
+                    "components": ["menu", "sidebar"],
+                    "open": "components/AppMenu.vue",
+                    "readonly": [
+                        "components/AppNavbar.vue",
+                        "components/ThrowbackTable.vue",
+                        "data.ts"
+                    ]
+                },
+                {
+                    "id": "tabs",
+                    "folder": "04-tabs",
+                    "minutes": 5,
+                    "components": ["tabs", "checkbox"],
+                    "readonly": [
+                        "components/AppMenu.vue",
+                        "components/AppNavbar.vue",
+                        "components/ThrowbackTable.vue",
+                        "data.ts"
+                    ]
+                },
+                {
+                    "id": "fit-a-phone",
+                    "folder": "05-fit-a-phone",
+                    "minutes": 6,
+                    "components": ["table"],
+                    "readonly": ["components/AppMenu.vue", "components/AppNavbar.vue", "data.ts"]
+                }
+            ]
+        },
+        {
+            "id": "your-own-components",
+            "title": "Build your own components",
+            "summary": "A small kit for your app: a button, a text field, a panel, and a function that asks before deleting.",
+            "outcome": "You can build components of your own out of Buefy's, without losing what the originals can do.",
+            "shows": "A small kit of your own: a button, a text field, a panel and a confirm helper.",
+            "builds": "a small kit of a button, a text field, a panel and a confirm function",
+            "covers": [
+                "wrapping with defaults",
+                "passing on attributes",
+                "v-model on your own field",
+                "slots and composables"
+            ],
+            "short": "a kit of components",
+            "area": "own",
+            "icon": "puzzle-outline",
+            "level": 3,
+            "needs": ["build-a-form"],
+            "ready": true,
+            "cut": {
+                "pick": [".card-footer .buttons"]
+            },
+            "lessons": [
+                {
+                    "id": "app-button",
+                    "folder": "01-app-button",
+                    "minutes": 5,
+                    "components": ["button"],
+                    "open": "components/AppButton.vue"
+                },
+                {
+                    "id": "own-props",
+                    "folder": "02-own-props",
+                    "minutes": 5,
+                    "components": ["button"],
+                    "open": "components/AppButton.vue"
+                },
+                {
+                    "id": "text-field",
+                    "folder": "03-text-field",
+                    "minutes": 7,
+                    "components": ["field", "input"],
+                    "open": "components/TextField.vue",
+                    "readonly": ["components/AppButton.vue"]
+                },
+                {
+                    "id": "pass-on",
+                    "folder": "04-pass-on",
+                    "minutes": 5,
+                    "components": ["field", "input"],
+                    "open": "components/TextField.vue",
+                    "readonly": ["components/AppButton.vue"]
+                },
+                {
+                    "id": "error-and-help",
+                    "folder": "05-error-and-help",
+                    "minutes": 7,
+                    "components": ["field", "input"],
+                    "open": "components/TextField.vue",
+                    "readonly": ["components/AppButton.vue"]
+                },
+                {
+                    "id": "slots-of-your-own",
+                    "folder": "06-slots-of-your-own",
+                    "minutes": 6,
+                    "components": ["button", "field"],
+                    "open": "components/SettingsPanel.vue",
+                    "readonly": ["components/AppButton.vue", "components/TextField.vue"]
+                },
+                {
+                    "id": "use-confirm",
+                    "folder": "07-use-confirm",
+                    "minutes": 8,
+                    "components": ["dialog", "button"],
+                    "open": "composables/useConfirm.ts",
+                    "readonly": [
+                        "components/AppButton.vue",
+                        "components/SettingsPanel.vue",
+                        "components/TextField.vue"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "make-it-yours",
+            "title": "Make it look like yours",
+            "summary": "Your brand color, light and dark mode, sizes and shapes, and icons that everybody understands.",
+            "outcome": "You can give Buefy a look of your own, with text that stays readable.",
+            "shows": "Your own look: a brand color, dark mode and icons with names.",
+            "builds": "a page with a brand color, a dark mode and icons with names",
+            "covers": ["CSS variables", "dark mode", "sizes and shapes", "icons and tooltips"],
+            "short": "a look of your own",
+            "area": "layout",
+            "icon": "palette-outline",
+            "level": 3,
+            "needs": ["lay-out-an-app"],
+            "ready": true,
+            "cut": {
+                "pick": [".tab-item .buttons"],
+                "themes": "theme.css"
+            },
+            "lessons": [
+                {
+                    "id": "brand-color",
+                    "folder": "01-brand-color",
+                    "minutes": 6,
+                    "components": ["button", "checkbox", "tabs"],
+                    "open": "theme.css",
+                    "readonly": [
+                        "components/AppNavbar.vue",
+                        "components/ThrowbackTable.vue",
+                        "data.ts"
+                    ]
+                },
+                {
+                    "id": "dark-mode",
+                    "folder": "02-dark-mode",
+                    "minutes": 6,
+                    "components": ["themeswitcher"],
+                    "open": "components/AppNavbar.vue",
+                    "readonly": ["components/ThrowbackTable.vue", "data.ts"]
+                },
+                {
+                    "id": "sizes-and-shapes",
+                    "folder": "03-sizes-and-shapes",
+                    "minutes": 5,
+                    "components": ["button", "input", "select"],
+                    "readonly": [
+                        "components/AppNavbar.vue",
+                        "components/ThrowbackTable.vue",
+                        "data.ts",
+                        "theme.css"
+                    ]
+                },
+                {
+                    "id": "icons",
+                    "folder": "04-icons",
+                    "minutes": 6,
+                    "components": ["icon", "button", "tooltip"],
+                    "open": "components/ThrowbackTable.vue",
+                    "readonly": ["components/AppNavbar.vue", "data.ts", "theme.css"]
+                }
+            ]
+        },
+        {
+            "id": "put-it-together",
+            "title": "A team page",
+            "summary": "The last track: one page that joins what the others taught, from a brief and without steps.",
+            "outcome": "You have built a small app on your own, from a brief.",
+            "shows": "A team page with a list, a form in a modal, delete with undo, and search. You get a brief and a list of checks, and no steps.",
+            "builds": "a team page with a table, a form in a modal, undo and search",
+            "covers": [
+                "tables with dates and tags",
+                "a form in a modal",
+                "questions and undo",
+                "search, phone and dark mode"
+            ],
+            "short": "a team page",
+            "area": "own",
+            "icon": "account-group-outline",
+            "level": 4,
+            "needs": ["show-a-table", "ask-before-you-delete", "your-own-components"],
+            "ready": true,
+            "cut": {
+                "pick": [".b-table"],
+                "drop": [
+                    "tbody tr:nth-child(n + 3)",
+                    ":is(th, td):nth-child(n + 3)",
+                    ".table-mobile-sort"
+                ]
+            },
+            "lessons": [
+                {
+                    "id": "the-list",
+                    "folder": "01-the-list",
+                    "minutes": 8,
+                    "components": ["table", "tag"],
+                    "readonly": ["data.ts"]
+                },
+                {
+                    "id": "add-a-member",
+                    "folder": "02-add-a-member",
+                    "minutes": 10,
+                    "components": ["modal", "select", "toast"],
+                    "readonly": ["data.ts", "components/TextField.vue"]
+                },
+                {
+                    "id": "remove-with-undo",
+                    "folder": "03-remove-with-undo",
+                    "minutes": 9,
+                    "components": ["dialog", "snackbar"],
+                    "readonly": [
+                        "data.ts",
+                        "components/TextField.vue",
+                        "components/MemberForm.vue",
+                        "composables/useConfirm.ts"
+                    ]
+                },
+                {
+                    "id": "find-and-fit",
+                    "folder": "04-find-and-fit",
+                    "minutes": 8,
+                    "components": ["input", "themeswitcher"],
+                    "readonly": [
+                        "data.ts",
+                        "components/TextField.vue",
+                        "components/MemberForm.vue",
+                        "composables/useConfirm.ts"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "from-vue-2",
+            "title": "Move from Buefy for Vue 2",
+            "summary": "Four parts of an app on Buefy 0.9 that don’t work in Buefy 3, and what to write instead.",
+            "outcome": "You can move a component of an app on Buefy 0.9, and know what to search for in the rest.",
+            "shows": "Four pieces of a Buefy 0.9 app, made to work again on Vue 3.",
+            "builds": "old components that work again in Vue 3 and Buefy 3",
+            "covers": [
+                "v-model instead of .sync",
+                "toasts and dialogs from code",
+                "colors without Sass",
+                "slot syntax and modal events"
+            ],
+            "short": "an app from Vue 2",
+            "icon": "swap-horizontal",
+            "level": "side",
+            "ready": true,
+            "cut": {
+                "pick": [".field"]
+            },
+            "lessons": [
+                {
+                    "id": "v-model",
+                    "folder": "01-v-model",
+                    "minutes": 5,
+                    "components": ["modal", "input"]
+                },
+                {
+                    "id": "from-code",
+                    "folder": "02-from-code",
+                    "minutes": 5,
+                    "components": ["toast", "dialog"]
+                },
+                {
+                    "id": "colors",
+                    "folder": "03-colors",
+                    "minutes": 5,
+                    "components": ["button", "switch"]
+                },
+                {
+                    "id": "what-else",
+                    "folder": "04-what-else",
+                    "minutes": 5,
+                    "components": ["modal", "field"]
+                }
+            ]
+        }
+    ]
+}

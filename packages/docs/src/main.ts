@@ -77,6 +77,9 @@ function highlightCodeBlocks(el: HTMLElement, binding: { value?: string }) {
         // instead of the element content.
         if (binding.value) {
             target.innerHTML = binding.value
+        } else if (target.children.length) {
+            // Still colored: Vue changed something else, and new text would have no elements
+            continue
         }
         // hljs v11 refuses to re-highlight an element once it's marked
         // `data-highlighted`, so clear it before every pass. Vue has

@@ -116,6 +116,28 @@
                         <td>Until you clear it</td>
                     </tr>
                     <tr>
+                        <td><code>buefy-learn</code> (local storage)</td>
+                        <td>
+                            Remembers which lessons you did and on which day, your answer to “Where
+                            are you starting from?”, whether you have seen how the lesson page
+                            works, and whether you opened the list of files. If you make a
+                            certificate, your name stays in your browser; it is stored there only if
+                            you ask for it.
+                        </td>
+                        <td>Until you choose “Forget my progress” or clear it</td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <code>buefy-learn-code:…</code> and <code>buefy-playground</code>
+                            (session storage)
+                        </td>
+                        <td>
+                            Keeps the code you write in a lesson, and takes it to the Playground.
+                            Like the code in the address of the Playground, it is not sent to us.
+                        </td>
+                        <td>Until you close the tab</td>
+                    </tr>
+                    <tr>
                         <td><code>_bsap_daycap</code> (cookie, only with ads)</td>
                         <td>Limits how often Carbon Ads shows you the same ad</td>
                         <td>About 1 hour</td>
@@ -158,13 +180,14 @@
         <p>
             Some documentation examples load images, icons or styles from other sites, which then
             receive your IP address and browser details. These are picsum.photos, i.pravatar.cc,
-            unpkg.com and unicons.iconscout.com. If you open an example in
+            unpkg.com and unicons.iconscout.com. If you open an example, or your code from a lesson
+            or the Playground, in
             <a
                 href="https://stackblitz.com/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
                 >StackBlitz</a
-            >, its code is sent there and StackBlitz's own policy applies.
+            >, the code is sent there and StackBlitz's own policy applies.
         </p>
         <p>
             These companies, and the ones above, may process data outside your country, including in

@@ -123,5 +123,120 @@
             "category": "Composables",
             "pages": ["extensions/breakpoints"]
         }
+    ],
+    "learn": [
+        {
+            "category": "First steps",
+            "pages": [
+                "learn/first-steps/first-component",
+                "learn/first-steps/props",
+                "learn/first-steps/events",
+                "learn/first-steps/v-model",
+                "learn/first-steps/slots",
+                "learn/first-steps/bulma"
+            ]
+        },
+        {
+            "category": "Build a sign-up form",
+            "pages": [
+                "learn/build-a-form/field-and-input",
+                "learn/build-a-form/select-and-checkbox",
+                "learn/build-a-form/validation",
+                "learn/build-a-form/submit-and-loading",
+                "learn/build-a-form/success-toast"
+            ]
+        },
+        {
+            "category": "Show data in a table",
+            "pages": [
+                "learn/show-a-table/columns",
+                "learn/show-a-table/load-data",
+                "learn/show-a-table/sort",
+                "learn/show-a-table/pages",
+                "learn/show-a-table/cells",
+                "learn/show-a-table/row-details"
+            ]
+        },
+        {
+            "category": "Ask before you delete",
+            "pages": [
+                "learn/ask-before-you-delete/confirm",
+                "learn/ask-before-you-delete/undo",
+                "learn/ask-before-you-delete/edit-in-a-modal",
+                "learn/ask-before-you-delete/when-it-fails"
+            ]
+        },
+        {
+            "category": "Search and filter",
+            "pages": [
+                "learn/search-and-filter/search-box",
+                "learn/search-and-filter/suggestions",
+                "learn/search-and-filter/date-range",
+                "learn/search-and-filter/chosen-filters"
+            ]
+        },
+        {
+            "category": "A form in steps",
+            "pages": [
+                "learn/a-form-in-steps/choices",
+                "learn/a-form-in-steps/numbers-and-dates",
+                "learn/a-form-in-steps/tags-and-a-file",
+                "learn/a-form-in-steps/steps",
+                "learn/a-form-in-steps/check-each-step"
+            ]
+        },
+        {
+            "category": "Lay out an app",
+            "pages": [
+                "learn/lay-out-an-app/navbar",
+                "learn/lay-out-an-app/user-menu",
+                "learn/lay-out-an-app/side-menu",
+                "learn/lay-out-an-app/tabs",
+                "learn/lay-out-an-app/fit-a-phone"
+            ]
+        },
+        {
+            "category": "Build your own components",
+            "pages": [
+                "learn/your-own-components/app-button",
+                "learn/your-own-components/own-props",
+                "learn/your-own-components/text-field",
+                "learn/your-own-components/pass-on",
+                "learn/your-own-components/error-and-help",
+                "learn/your-own-components/slots-of-your-own",
+                "learn/your-own-components/use-confirm"
+            ]
+        },
+        {
+            "category": "Make it look like yours",
+            "pages": [
+                "learn/make-it-yours/brand-color",
+                "learn/make-it-yours/dark-mode",
+                "learn/make-it-yours/sizes-and-shapes",
+                "learn/make-it-yours/icons"
+            ]
+        },
+        {
+            "category": "A team page",
+            "pages": [
+                "learn/put-it-together/the-list",
+                "learn/put-it-together/add-a-member",
+                "learn/put-it-together/remove-with-undo",
+                "learn/put-it-together/find-and-fit"
+            ]
+        },
+        {
+            "category": "Move from Buefy for Vue 2",
+            "pages": [
+                "learn/from-vue-2/v-model",
+                "learn/from-vue-2/from-code",
+                "learn/from-vue-2/colors",
+                "learn/from-vue-2/what-else"
+            ]
+        },
+        {
+            "category": "Playground",
+            "pages": ["playground"]
+        }
     ]
 }

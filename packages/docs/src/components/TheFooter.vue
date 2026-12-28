@@ -48,6 +48,16 @@
                             </router-link>
                         </li>
                         <li>
+                            <router-link :to="{ name: 'learn' }" class="footer-link">
+                                Learn
+                            </router-link>
+                        </li>
+                        <li>
+                            <router-link :to="{ name: 'playground' }" class="footer-link">
+                                Playground
+                            </router-link>
+                        </li>
+                        <li>
                             <router-link to="/changelog" class="footer-link">
                                 Changelog
                             </router-link>
