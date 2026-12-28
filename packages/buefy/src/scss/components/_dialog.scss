@@ -26,6 +26,12 @@ $dialog-card-head-padding: 1.2rem !default;
             border-bottom: 1px solid cv.getVar("border");
             box-shadow: none;
         }
+        // Bulma keeps the title on one line, which is wider than the card if the title is long
+        .modal-card-title {
+            flex-shrink: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
         .modal-card-body {
             .field {
                 margin-top: 16px;
