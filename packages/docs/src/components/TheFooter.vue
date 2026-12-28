@@ -26,7 +26,8 @@
                         </a>
                     </div>
                     <div class="footer-install mt-3">
-                        <pre class="footer-npm"><code>npm install buefy</code></pre>
+                        <pre
+                            class="footer-npm"><InstallCommand code="npm install buefy" inline /></pre>
                         <p class="footer-compat is-size-7 mt-2">
                             <span class="has-text-warning">⚠</span>
                             Vue 2 — EOL, no longer receiving updates<br />
@@ -247,6 +248,7 @@
 
 <script setup lang="ts">
 import { BIcon } from 'buefy'
+import InstallCommand from '@/components/InstallCommand.vue'
 import { useAnnouncement } from '@/composables/useAnnouncement'
 import Package from '../../../../package.json'
 

@@ -2,55 +2,23 @@
     <section class="quick-install-section">
         <div class="container has-text-centered">
             <h2 class="section-title">Get started in seconds</h2>
-            <p class="section-sub">Install via your preferred package manager</p>
-            <div class="install-tabs">
-                <button
-                    v-for="tab in tabs"
-                    :key="tab.id"
-                    class="tab-pill"
-                    :class="{ 'is-active': activeTab === tab.id }"
-                    @click="activeTab = tab.id">
-                    {{ tab.label }}
-                </button>
-            </div>
+            <p class="section-sub">Choose your package manager for all commands on this site</p>
+            <PackageManagerPicker class="mb-4" />
             <div class="code-block">
-                <pre><code>{{ currentCmd }}</code></pre>
-                <button class="copy-btn" @click="copyCmd">
-                    <span v-if="copied">✓ Copied</span>
-                    <span v-else>Copy</span>
-                </button>
+                <pre><code>{{ command }}</code></pre>
+                <CopyButton :text="command" />
             </div>
         </div>
     </section>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
-import tabs from '@/data/homeInstall'
+<script setup lang="ts">
+import { computed } from 'vue'
 
-export default defineComponent({
-    name: 'HomeInstall',
-    data() {
-        return {
-            tabs,
-            activeTab: 'npm',
-            copied: false,
-        }
-    },
-    computed: {
-        currentCmd(): string {
-            return this.tabs.find((t) => t.id === this.activeTab)?.cmd ?? ''
-        },
-    },
-    methods: {
-        copyCmd() {
-            navigator.clipboard.writeText(this.currentCmd).then(() => {
-                this.copied = true
-                setTimeout(() => {
-                    this.copied = false
-                }, 2000)
-            })
-        },
-    },
-})
+import CopyButton from '@/components/CopyButton.vue'
+import PackageManagerPicker from '@/components/PackageManagerPicker.vue'
+import { usePackageManager } from '@/composables/usePackageManager'
+
+const { commandFor } = usePackageManager()
+const command = computed(() => commandFor('npm install buefy'))
 </script>

@@ -25,12 +25,10 @@
             </div>
 
             <div class="install-block home-hero">
-                <code>npm install buefy</code>
-                <button class="copy-btn" @click="copyInstall">
-                    <span v-if="copied">✓ Copied</span>
-                    <span v-else>Copy</span>
-                </button>
+                <code>{{ command }}</code>
+                <CopyButton :text="command" />
             </div>
+            <InstalledVersion />
 
             <div class="hero-gh-buttons home-hero">
                 <a
@@ -60,29 +58,21 @@
 import { defineComponent } from 'vue'
 import { BIcon } from 'buefy'
 
+import CopyButton from '@/components/CopyButton.vue'
+import InstalledVersion from '@/components/InstalledVersion.vue'
+import { usePackageManager } from '@/composables/usePackageManager'
+
 export default defineComponent({
     name: 'HomeHero',
-    components: { BIcon },
+    components: { BIcon, CopyButton, InstalledVersion },
     props: {
         version: {
             type: String,
             required: true,
         },
     },
-    data() {
-        return {
-            copied: false,
-        }
-    },
-    methods: {
-        copyInstall() {
-            navigator.clipboard.writeText('npm install buefy').then(() => {
-                this.copied = true
-                setTimeout(() => {
-                    this.copied = false
-                }, 2000)
-            })
-        },
+    computed: {
+        command: () => usePackageManager().commandFor('npm install buefy'),
     },
     mounted() {
         this.$nextTick(() => {

@@ -15,10 +15,15 @@
             <div class="media-content">
                 <h2 class="subtitle">Install Dependencies</h2>
                 <p class="content">Install Buefy and Dart Sass 1:</p>
-                <CodeView code="npm install buefy sass@1" lang="bash" expanded />
-                <p class="content mt-4">
+                <InstallCommand code="npm install buefy sass@1" />
+                <p class="content">
                     Keep the <code>@1</code> for now. Vite 8 does not accept Sass 2 yet, so npm can
                     stop with an <code>ERESOLVE</code> error.
+                </p>
+                <p class="content">
+                    With pnpm, also run <code>pnpm add bulma</code>. Otherwise Sass can't find
+                    <code>bulma/sass</code>, because pnpm hides the packages that only Buefy asks
+                    for.
                 </p>
                 <p class="content">
                     Buefy needs Sass 1.79.0 or later. These versions work in
@@ -102,8 +107,9 @@
                 <h3 class="title is-5 mt-5">Webpack Configuration</h3>
                 <p class="content">
                     Install the loaders with
-                    <code>npm install -D sass-loader@16 css-loader style-loader</code>, then add
-                    this rule:
+                    <InstallCommand
+                        code="npm install -D sass-loader@16 css-loader style-loader"
+                        inline />, then add this rule:
                 </p>
                 <CodeView :code="preformat(webpackConfig)" lang="javascript" expanded />
             </div>
@@ -177,6 +183,7 @@ import { defineComponent } from 'vue'
 import { BMessage } from 'buefy'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 import { preformat } from '@/utils'
 
 import {
@@ -192,6 +199,7 @@ export default defineComponent({
     components: {
         BMessage,
         CodeView,
+        InstallCommand,
     },
     data() {
         return {

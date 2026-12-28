@@ -106,6 +106,11 @@
                         <td>Until you reset or clear it</td>
                     </tr>
                     <tr>
+                        <td><code>buefy-package-manager</code> (local storage)</td>
+                        <td>Remembers whether you want commands for npm, pnpm or yarn</td>
+                        <td>Until you clear it</td>
+                    </tr>
+                    <tr>
                         <td><code>ad-consent</code> (local storage)</td>
                         <td>Remembers your ad choice</td>
                         <td>Until you clear it, or until we need to ask again</td>
