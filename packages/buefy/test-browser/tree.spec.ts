@@ -332,4 +332,58 @@ describe('a control in a node', () => {
         await userEvent.keyboard('[Enter]')
         await expect.poll(() => state.node).toBe(1)
     })
+
+    describe('that is disabled', () => {
+        const mountDisabled = (control: string) =>
+            mount(
+                `<b-tree :data="state.data" default-expand-all @node-click="state.node++">
+                    <template #default="{ data }"><b class="name">{{ data.label }}</b>
+                        ${control}</template>
+                </b-tree>`,
+                {
+                    own: [] as number[],
+                    node: 0,
+                    data: [
+                        {
+                            id: 1,
+                            label: 'Fruit',
+                            disabled: true,
+                            children: [{ id: 2, label: 'Apple' }],
+                        },
+                    ],
+                },
+            )
+
+        it('gives a button no key, but its children have theirs', async () => {
+            const state = mountDisabled(
+                '<button class="control" @click.stop="state.own.push(data.id)">Edit</button>',
+            )
+            const [inParent, inChild] = document.querySelectorAll<HTMLElement>('.control')
+            inParent.focus()
+            await userEvent.keyboard('[Enter][Space]')
+            expect(state.own).toEqual([])
+            inChild.focus()
+            await userEvent.keyboard('[Enter][Space]')
+            expect(state.own).toEqual([2, 2])
+            expect(state.node).toBe(0)
+        })
+
+        it('lets people type spaces', async () => {
+            const state = mountDisabled('<input class="control">')
+            $('.control').focus()
+            await userEvent.keyboard('a b[ArrowLeft]c[Enter]')
+            expect($('.control')).toHaveProperty('value', 'a cb')
+            expect(state.node).toBe(0)
+        })
+
+        it('leaves a key alone that a control has used', async () => {
+            const state = mountDisabled(
+                '<button class="control" @keydown.down.prevent>Edit</button>',
+            )
+            $('.control').focus()
+            await userEvent.keyboard('[ArrowDown]')
+            expect(document.activeElement).toBe($('.control'))
+            expect(state.node).toBe(0)
+        })
+    })
 })

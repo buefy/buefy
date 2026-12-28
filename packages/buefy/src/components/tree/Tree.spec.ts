@@ -899,6 +899,44 @@ describe('BTree keyboard', () => {
             expect(focused()).toBe('2')
         })
 
+        describe('that is disabled', () => {
+            const disabled = {
+                data: [
+                    {
+                        id: '1',
+                        label: 'A',
+                        disabled: true,
+                        children: [{ id: '1-1', label: 'B' }],
+                    },
+                    { id: '2', label: 'C' },
+                ],
+                expandedKeys: ['1'],
+            }
+
+            it.each([
+                '<button class="control">Edit</button>',
+                '<a class="control" href="#edit">Edit</a>',
+                '<input class="control" type="checkbox">',
+                '<select class="control"><option>A</option></select>',
+            ])('keeps Enter and Space from %s', async (control) => {
+                mountControl(control, disabled)
+                for (const key of ['Enter', ' ']) {
+                    expect((await press(key)).defaultPrevented).toBe(true)
+                }
+                expect(isUntouched()).toBe(true)
+                await press('ArrowDown')
+                expect(focused()).toBe('1-1')
+            })
+
+            it('leaves all keys to a text field', async () => {
+                mountControl('<input class="control">', disabled)
+                for (const key of ['Enter', ' ', 'ArrowDown']) {
+                    expect((await press(key)).defaultPrevented).toBe(false)
+                }
+                expect(isUntouched()).toBe(true)
+            })
+        })
+
         it('still chooses the node with a key from its text', async () => {
             // tests of apps send keys to any element
             mountControl('<button class="control">Edit</button>')

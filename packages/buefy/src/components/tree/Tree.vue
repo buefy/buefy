@@ -410,10 +410,16 @@ export default defineComponent({
         onKeydown(e: KeyboardEvent): void {
             const el = this.$el as HTMLElement
             const control = findControl(e, el)
+            // something in a node has used the key, for example a dropdown
+            if (control && e.defaultPrevented) return
             const isPress = e.key === 'Enter' || e.key === ' '
-            // The other keys still leave a button, a link or a checkbox, unless something like a
-            // dropdown has used them.
-            if (control && (isPress || e.defaultPrevented || control.matches(USES_ARROWS))) return
+            // The mouse can't click a control in a disabled node, so a key goes to the node, which
+            // ignores it. Tab still reaches a text field there, and it would only lack its spaces.
+            const node = (e.target as Element).closest('[role="treeitem"]')
+            const isDisabled =
+                node?.getAttribute('aria-disabled') === 'true' && !control?.matches(':read-write')
+            // the other keys still leave a button, a link or a checkbox
+            if (control && !isDisabled && (isPress || control.matches(USES_ARROWS))) return
             const items = Array.from(el.querySelectorAll<HTMLElement>('[role="treeitem"]'))
             if (!items.length) return
 

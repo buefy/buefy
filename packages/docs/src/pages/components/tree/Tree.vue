@@ -92,6 +92,7 @@
             <p>
                 A click on a control is also a click on its node, with the mouse and with a key. Use
                 <code>@click.stop</code> on a button that shouldn't select or expand the node.
+                Buttons and links in a disabled node do nothing.
             </p>
         </Example>
 
