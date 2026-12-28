@@ -286,13 +286,15 @@ describe('known differences', () => {
                 'October',
             ],
             [],
+            // newer Vue versions, such as 3.5.48, correct it
+            true,
         ],
-    ])('%s', async (template, server, selector, shown, right) => {
+    ])('%s', async (template, server, selector, shown, right, canBeRight = false) => {
         const { host, mounted } = await takeOver(template, server)
         const texts = (root: Element) =>
             Array.from(root.querySelectorAll(selector), (el) => el.textContent!.trim())
         expect(texts(mounted)).toEqual(right)
-        expect(texts(host)).toEqual(shown)
+        expect(canBeRight ? [shown, right] : [shown]).toContainEqual(texts(host))
     })
 
     it.each([
