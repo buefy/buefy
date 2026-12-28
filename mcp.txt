@@ -2333,7 +2333,7 @@ An extensible hierarchical tree component with lazy loading, checkbox tri-state,
 | lazy | Boolean | — | `false` | Enable lazy (async) child loading via the `load` prop |
 | load | Function | `(node: TreeNodeData) => Promise<TreeNodeData[]>` | — | Async function that receives the node data and returns a Promise resolving to an array of child nodes |
 | filter | String \| Function | `string` or `(node: TreeNodeData) => boolean` | — | Filter string (case-insensitive label substring) or predicate function. Non-matching nodes are hidden; ancestors of matches remain visible. Doesn't expand nodes. |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Size modifier applied to the root element |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Size of the text, icons, checkboxes and indentation, optional |
 | aria-label | String | — | — | Accessible label for the tree (`aria-label` on `role="tree"`) |
 
 #### Events
