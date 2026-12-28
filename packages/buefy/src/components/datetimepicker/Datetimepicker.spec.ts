@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import config from '@utils/config'
 import Field from '@components/field/Field.vue'
 import Datepicker from '@components/datepicker/Datepicker.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
+import Timepicker from '@components/timepicker/Timepicker.vue'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
 
@@ -314,6 +317,125 @@ describe('Datetimepicker', () => {
             '2020-06-07T21:30:00',
         ])('can have another unambiguous format, such as "%s"', async (text) => {
             expect(await type(text, { locale: 'en-GB' })).toEqual(new Date(2020, 5, 7, 21, 30))
+        })
+    })
+
+    describe('the format of the timepicker in the text field', () => {
+        const modelValue = new Date(2026, 0, 2, 15, 4, 5)
+        const getText = (picker: VueWrapper) => picker.find('input').element.value
+
+        it.each([
+            [{ enableSeconds: true }, 'en-US', '1/2/2026, 3:04:05 PM'],
+            [{ 'enable-seconds': '' }, 'en-US', '1/2/2026, 3:04:05 PM'],
+            [{ hourFormat: '24' }, 'en-US', '1/2/2026, 15:04'],
+            [{ 'hour-format': '24' }, 'en-US', '1/2/2026, 15:04'],
+            [{ hourFormat: '12' }, 'en-GB', '02/01/2026, 03:04 pm'],
+            [{ hourFormat: '12', enableSeconds: true }, 'de-DE', '2.1.2026, 03:04:05 PM'],
+            [{ enableSeconds: false }, 'en-US', '1/2/2026, 3:04 PM'],
+            [undefined, 'en-US', '1/2/2026, 3:04 PM'],
+            [undefined, 'en-GB', '02/01/2026, 15:04'],
+        ])('follows %j with a value from the start in %s', (timepicker, locale, text) => {
+            const picker = mount(Datetimepicker, { props: { modelValue, locale, timepicker } })
+            expect(getText(picker).replace(/\s/g, ' ')).toBe(text)
+        })
+
+        it('is the same with a value from the start and with a later one', async () => {
+            const props = { locale: 'en-US', timepicker: { enableSeconds: true, hourFormat: '24' } }
+            const early = mount(Datetimepicker, { props: { ...props, modelValue } })
+            const late = mount(Datetimepicker, { props })
+            await late.setProps({ modelValue })
+            expect(getText(early)).toBe('1/2/2026, 15:04:05')
+            expect(getText(late)).toBe('1/2/2026, 15:04:05')
+            await early.setProps({ modelValue: new Date(2026, 0, 3, 9, 8, 7) })
+            expect(getText(early)).toBe('1/3/2026, 09:08:07')
+        })
+
+        it('follows an option of the timepicker that changes', async () => {
+            const picker = mount(Datetimepicker, { props: { modelValue, locale: 'en-US' } })
+            await picker.setProps({ timepicker: { enableSeconds: true } })
+            expect(getText(picker).replace(/\s/g, ' ')).toBe('1/2/2026, 3:04:05 PM')
+            await picker.setProps({ timepicker: { hourFormat: '24' } })
+            expect(getText(picker)).toBe('1/2/2026, 15:04')
+            await picker.setProps({ timepicker: undefined, locale: 'en-GB' })
+            expect(getText(picker)).toBe('02/01/2026, 15:04')
+        })
+
+        it.each(['en-US', 'en-GB', 'ja-JP', 'ko-KR', 'de-DE', 'ar-EG', 'zh-TW'])(
+            'agrees with the timepicker inside in %s',
+            (locale) => {
+                for (const timepicker of [
+                    undefined,
+                    { hourFormat: '12' },
+                    { hourFormat: '24', enableSeconds: true },
+                ]) {
+                    const picker = mount(Datetimepicker, { props: { locale, timepicker } })
+                    const inside = picker.findComponent({ ref: 'timepicker' }).vm as InstanceType<
+                        typeof Timepicker
+                    >
+                    expect(picker.vm.isHourFormat24()).toBe(inside.isHourFormat24)
+                    expect(picker.vm.enableSeconds()).toBe(inside.enableSeconds)
+                }
+            },
+        )
+
+        it.each([
+            ['ja-JP', '2026/1/2 午後3:04:05'],
+            ['ko-KR', '2026. 1. 2. 오후 3:04:05'],
+            ['en-US', '1/2/2026, 3:04:05 PM'],
+        ])('reads its own text with a 12-hour clock in %s', async (locale, text) => {
+            const timepicker = { hourFormat: '12', enableSeconds: true }
+            const picker = mount(Datetimepicker, { props: { modelValue, locale, timepicker } })
+            expect(getText(picker).replace(/\s/g, ' ')).toBe(text)
+            const input = picker.find('input')
+            input.element.value = getText(picker).replace('3:04:05', '4:05:06')
+            await input.trigger('change')
+            expect(picker.emitted('update:modelValue')!.slice(-1)[0]).toEqual([
+                new Date(2026, 0, 2, 16, 5, 6),
+            ])
+        })
+
+        it('leaves the format to an own formatter and parser', async () => {
+            const picker = mount(Datetimepicker, {
+                props: {
+                    modelValue,
+                    locale: 'en-US',
+                    timepicker: { enableSeconds: true },
+                    datetimeFormatter: (date: Date) => `at ${date.getHours()}`,
+                    datetimeParser: (text: string) => new Date(2026, 0, 2, +text.slice(3)),
+                },
+            })
+            expect(getText(picker)).toBe('at 15')
+            const input = picker.find('input')
+            input.element.value = 'at 7'
+            await input.trigger('change')
+            expect(picker.emitted('update:modelValue')!.slice(-1)[0]).toEqual([
+                new Date(2026, 0, 2, 7),
+            ])
+        })
+
+        it('leaves the format to the formatter of the app', () => {
+            config.defaultDatetimeFormatter = (date: Date) => `${date.getSeconds()} s`
+            onTestFinished(() => {
+                config.defaultDatetimeFormatter = null
+            })
+            const picker = mount(Datetimepicker, {
+                props: { modelValue, locale: 'en-US', timepicker: { enableSeconds: true } },
+            })
+            expect(getText(picker)).toBe('5 s')
+        })
+
+        it('writes the same text on a server', async () => {
+            const html = await renderToString(
+                createSSRApp({
+                    render: () =>
+                        h(Datetimepicker, {
+                            modelValue,
+                            locale: 'en-US',
+                            timepicker: { enableSeconds: true, hourFormat: '24' },
+                        }),
+                }),
+            )
+            expect(html.match(/<input[^>]*>/)![0]).toContain('value="1/2/2026, 15:04:05"')
         })
     })
 

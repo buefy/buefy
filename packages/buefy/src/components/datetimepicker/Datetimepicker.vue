@@ -99,14 +99,13 @@ import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../
 import { isMobile, matchWithGroups } from '../../utils/helpers'
 import { dateTimeFormat } from '../../utils/intl'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
-import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
+import { endTakeover, isLikeServer, startTakeover, withBrowserSpaces } from '../../utils/ssr'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
 
 type BInputInstance = InstanceType<typeof BInput>
 type BDatepickerInstance = InstanceType<typeof BDatepicker>
-type BTimepickerInstance = InstanceType<typeof BTimepicker>
 
 export type DatetimeFormatter = (date: Date) => string
 export type DatetimeParser = (date: string) => Date | null
@@ -114,6 +113,42 @@ export type DatetimeCreator = (date: Date) => Date
 
 const AM = 'AM'
 const PM = 'PM'
+
+/**
+ * What the timepicker inside answers for the same props. The text field needs its format before
+ * that timepicker exists, and a `ref` doesn't tell a computed value when it changes.
+ */
+const getTimeOptions = (vm: {
+    timepicker?: Record<string, unknown>
+    locale?: string | string[]
+}) => {
+    const options = vm.timepicker ?? {}
+    const seconds = options.enableSeconds ?? options['enable-seconds']
+    // as Vue reads a boolean prop
+    const enableSeconds = seconds === '' || !!seconds
+    const hourFormat = options.hourFormat ?? options['hour-format']
+    const time: Intl.DateTimeFormatOptions = {
+        hour: 'numeric',
+        minute: 'numeric',
+        second: enableSeconds ? 'numeric' : undefined,
+    }
+    const isHourFormat24 = hourFormat
+        ? hourFormat === '24'
+        : !dateTimeFormat(vm.locale, time).resolvedOptions().hour12
+    return { enableSeconds, isHourFormat24, time }
+}
+
+/** The words for the two halves of the day in the timepicker inside. */
+const getDayPeriods = (vm: Parameters<typeof getTimeOptions>[0]) => {
+    const { isHourFormat24, time } = getTimeOptions(vm)
+    const format = dateTimeFormat(vm.locale, { ...time, hourCycle: isHourFormat24 ? 'h23' : 'h12' })
+    const getName = (hour: number, name: string) => {
+        const parts = format.formatToParts(new Date(2020, 0, 1, hour))
+        const dayPeriod = parts.find((part) => part.type === 'dayPeriod')
+        return dayPeriod ? withBrowserSpaces(dayPeriod.value) : name
+    }
+    return { amString: getName(10, AM), pmString: getName(20, PM) }
+}
 
 const toPattern = (parts: Intl.DateTimeFormatPart[]) =>
     parts
@@ -434,16 +469,10 @@ export default defineComponent({
             return picker?.getLabelTarget()
         },
         enableSeconds() {
-            if (this.$refs.timepicker) {
-                return (this.$refs.timepicker as BTimepickerInstance).enableSeconds
-            }
-            return false
+            return getTimeOptions(this).enableSeconds
         },
         isHourFormat24() {
-            if (this.$refs.timepicker) {
-                return (this.$refs.timepicker as BTimepickerInstance).isHourFormat24
-            }
-            return !this.localeOptions.hour12
+            return getTimeOptions(this).isHourFormat24
         },
         adjustValue(value: Date | null | undefined, reverse: boolean = false) {
             if (!value) return value
@@ -504,13 +533,9 @@ export default defineComponent({
                         +(datetimeGroups.hour ?? 0) < 24 &&
                         +(datetimeGroups.minute ?? 0) <= 59
                     ) {
-                        const timepicker = this.$refs.timepicker as BTimepickerInstance | undefined
+                        const { amString, pmString } = getDayPeriods(this)
                         const dayPeriod = hasDayPeriod
-                            ? findDayPeriod(
-                                  date,
-                                  timepicker?.amString ?? AM,
-                                  timepicker?.pmString ?? PM,
-                              )
+                            ? findDayPeriod(date, amString, pmString)
                             : typed.dayPeriod
                         const d = new Date(
                             +datetimeGroups.year,

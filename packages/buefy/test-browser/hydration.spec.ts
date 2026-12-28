@@ -11,6 +11,7 @@ const cases: Record<string, string> = {
     'BField with a message slot for a group': `<b-field label="Size" type="is-danger"><b-radio native-value="a">A</b-radio><b-radio native-value="b">B</b-radio><template #message>Required</template></b-field>`,
     'BTable with columns and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" :default-sort="['name', 'desc']" />`,
     'BTableColumn with default-sort': `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
+    'BDatetimepicker with a value and options for the time': `<b-datetimepicker :model-value="date" :timepicker="{ enableSeconds: true, hourFormat: '24' }" />`,
     'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,
 }
 
