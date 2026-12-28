@@ -80,7 +80,7 @@ export default [
             {
                 name: '<code>aria-labelledby</code>',
                 description:
-                    'Accessibility label to establish relationship between the checkbox and control label',
+                    'The <code>id</code> of what names the checkbox, or several ids with spaces between them. A checkbox with a text gives that text the <code>id</code>, unless there are several',
                 type: 'String',
                 values: '—',
                 default: '—',

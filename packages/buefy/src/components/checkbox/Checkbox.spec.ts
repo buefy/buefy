@@ -1,4 +1,4 @@
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BCheckbox from '@components/checkbox/Checkbox.vue'
@@ -124,5 +124,32 @@ describe('BCheckbox', () => {
         const w = shallowMount(BCheckbox, { props: props as object })
         const { checked } = w.get('input').element as HTMLInputElement
         expect(w.find('.check svg').exists()).toBe(checked)
+    })
+
+    describe('with aria-labelledby', () => {
+        const mountWith = (ids: string, text?: string) =>
+            mount(BCheckbox, {
+                props: { ariaLabelledby: ids },
+                slots: text ? { default: text } : undefined,
+            })
+
+        it('points to its own text', () => {
+            const w = mountWith('terms', 'I agree')
+            expect(w.get('input').attributes('aria-labelledby')).toBe('terms')
+            expect(w.get('.control-label').attributes('id')).toBe('terms')
+        })
+
+        // an empty element with that id would hide the one that the app means
+        it('leaves the id to another element if it has no text', () => {
+            const w = mountWith('terms')
+            expect(w.get('input').attributes('aria-labelledby')).toBe('terms')
+            expect(w.get('.control-label').attributes()).not.toHaveProperty('id')
+        })
+
+        it('has no id made of several ids', () => {
+            const w = mountWith('title terms', 'I agree')
+            expect(w.get('input').attributes('aria-labelledby')).toBe('title terms')
+            expect(w.get('.control-label').attributes()).not.toHaveProperty('id')
+        })
     })
 })

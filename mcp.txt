@@ -345,7 +345,7 @@ Select a single or grouped options
 | name | String | — | — | Same as native `name` |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
 | type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
-| aria-labelledby | String | — | — | Accessibility label to establish relationship between the checkbox and control label |
+| aria-labelledby | String | — | — | The `id` of what names the checkbox, or several ids with spaces between them. A checkbox with a text gives that text the `id`, unless there are several |
 | input-id | String | — | — | String to set the inner input id. With `id-on-input`, an `id` then stays on the root element. |
 | autocomplete | String | — | `on` | Native HTML5 autocomplete attribute |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |

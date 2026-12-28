@@ -36,7 +36,11 @@
                 <path fill="currentColor" :d="checkmarkAlias.path" />
             </svg>
         </span>
-        <span :id="ariaLabelledby" class="control-label"><slot /></span>
+        <span
+            :id="$slots.default && !/\s/.test(ariaLabelledby ?? '') ? ariaLabelledby : undefined"
+            class="control-label"
+            ><slot
+        /></span>
     </label>
 </template>
 
@@ -52,6 +56,14 @@ export default defineComponent({
     mixins: [CheckRadioMixin],
     props: {
         indeterminate: Boolean,
+        /**
+         * The ids of what names the checkbox. A single one is also the id of the text of the
+         * checkbox, if it has a text.
+         *
+         * @remarks
+         * Without a text, the empty element would take the id from the element that the app
+         * means, and leave the checkbox without a name. A list of ids can't be an id.
+         */
         ariaLabelledby: String,
         trueValue: {
             type: [String, Number, Boolean, Function, Object, Array],
