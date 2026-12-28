@@ -148,9 +148,10 @@ export default defineComponent({
                     if (index < 0) return
                     firstMoved = Math.min(firstMoved, index)
                     // Through the proxy, each row after it would move slowly. So only the end is
-                    // removed there, which tells Vue about the new length.
+                    // removed there, which tells Vue about the new length. Not with `pop()`, which
+                    // shows an empty last row to sync watchers before Vue 3.4.
                     raw.push(raw.splice(index, 1)[0])
-                    this.newCheckedRows.pop()
+                    this.newCheckedRows.length = raw.length - 1
                 }
                 const add = () => {
                     this.newCheckedRows.push(row)
