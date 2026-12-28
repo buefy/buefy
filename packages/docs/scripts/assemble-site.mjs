@@ -16,9 +16,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
+    addLearnLink,
     buildManifest,
     collectVersions,
     headerRules,
+    LEARN_LINK_PATH,
+    learnRedirects,
     parsePageRedirects,
     redirectRules,
 } from '../src/site/assemble.ts'
@@ -141,6 +144,20 @@ const folders = [
         redirects: redirects ?? [],
     })),
 ]
+// The docs at the root can be older than Learn. Then they link to the one in /next/, until a
+// release that has it is stable.
+const learn = routes.learn.path
+if (!root.pages.includes(learn)) {
+    const inFolder = new RegExp(`^(${folders.map(({ folder }) => folder).join('|')})[\\\\/]`)
+    for (const file of fs.readdirSync(outDir, { recursive: true })) {
+        if (!file.endsWith('.html') || inFolder.test(file)) continue
+        const page = path.join(outDir, file)
+        fs.writeFileSync(page, addLearnLink(fs.readFileSync(page, 'utf8'), learn))
+    }
+    fs.copyFileSync(path.join(docs, 'src/site/learnLink.js'), path.join(outDir, LEARN_LINK_PATH))
+    fs.appendFileSync(path.join(outDir, '_redirects'), `${learnRedirects(learn).join('\n')}\n`)
+    console.log(`Linked Learn in /next/ from the docs of ${root.version}`)
+}
 fs.appendFileSync(path.join(outDir, '_redirects'), `${redirectRules(folders).join('\n')}\n`)
 fs.appendFileSync(path.join(outDir, '_headers'), `${headerRules(folders).join('\n')}\n`)
 
