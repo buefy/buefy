@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import { createDocsRouter } from './router'
+import { applyStoredLook } from './composables/useCustomizer'
 import { TinyEmitter } from 'tiny-emitter' // https://github.com/scottcorgan/tiny-emitter/issues/47#issuecomment-1551817340
 
 import Buefy, { createNewEvent } from 'buefy'
@@ -14,6 +15,8 @@ import ApiView from './components/ApiView.vue'
 import CodeView from './components/CodeView.vue'
 import VariablesView from './components/VariablesView.vue'
 import Example from './components/Example.vue'
+
+applyStoredLook()
 
 // global Vue instance should be replaced with `vueApp`
 const vueApp = createApp({
@@ -96,5 +99,5 @@ vueApp.directive('highlight', {
 })
 
 document.addEventListener('DOMContentLoaded', function () {
-    vueApp.mount('#app')
+    vueApp.mount('#site')
 })
