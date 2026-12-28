@@ -3,8 +3,9 @@
         <div class="content">
             <p>
                 <kbd>Space</kbd> or <kbd>Enter</kbd> toggles the focused checkbox. Its text is its
-                name. A checkbox without text needs an <code>input-id</code> and a
-                <code>&lt;label for&gt;</code> that points at it.
+                name. A checkbox without text needs an <code>aria-label</code>, or an
+                <code>input-id</code> and a <code>&lt;label for&gt;</code> that points at it. With
+                an <code>aria-label</code>, screen readers don't read the text.
             </p>
         </div>
 

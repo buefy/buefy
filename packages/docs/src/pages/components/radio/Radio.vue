@@ -3,7 +3,7 @@
         <div class="content">
             <p>
                 Give the radios of one group the same <code>name</code>, so that the arrow keys move
-                between them.
+                between them. A radio without text needs an <code>aria-label</code>.
             </p>
         </div>
 

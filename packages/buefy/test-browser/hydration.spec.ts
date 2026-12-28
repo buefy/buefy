@@ -20,6 +20,7 @@ for (const name of ['checkbox', 'checkbox-button', 'radio', 'radio-button', 'swi
         cases[`b-${name} with an id and id-on-input ${idOnInput}`] =
             `<b-${name} id="a" class="mine" style="color: red" data-test="1" :id-on-input="${idOnInput}" />`
     }
+    cases[`b-${name} with an aria-label`] = `<b-${name} class="mine" aria-label="Name" />`
 }
 
 // Vue doesn't compare these

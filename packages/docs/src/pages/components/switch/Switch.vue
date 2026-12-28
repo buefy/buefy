@@ -1,5 +1,9 @@
 <template>
     <div>
+        <div class="content">
+            <p>A switch without text needs an <code>aria-label</code> for screen readers.</p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />

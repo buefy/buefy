@@ -11,6 +11,7 @@
             <input
                 v-model="computedValue"
                 :id="idForInput"
+                :aria-label="ariaLabelForInput"
                 type="radio"
                 ref="input"
                 @click.stop

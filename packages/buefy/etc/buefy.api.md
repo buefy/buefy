@@ -1382,6 +1382,7 @@ indeterminate: BooleanConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
 type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+ariaLabelForInput(): string | undefined;
 default: boolean;
 };
 falseValue: {
@@ -1475,6 +1476,7 @@ type: {
 type: StringConstructor;
 default: string;
 };
+ariaLabelForInput(): string | undefined;
 expanded: BooleanConstructor;
 }>>, {
 type: string;
@@ -8082,6 +8084,7 @@ disabled: boolean;
 // @public (undocumented)
 const __VLS_RadioButton: DefineComponent<    {
 type: {
+ariaLabelForInput(): string | undefined;
 type: StringConstructor;
 default: string;
 };
@@ -8155,6 +8158,7 @@ type: {
 type: StringConstructor;
 default: string;
 };
+ariaLabelForInput(): string | undefined;
 expanded: BooleanConstructor;
 }>>, {
 type: string;
@@ -9746,6 +9750,7 @@ default: boolean;
 };
 rounded: {
 type: BooleanConstructor;
+ariaLabelForInput(): string | undefined;
 default: () => boolean;
 };
 outlined: {

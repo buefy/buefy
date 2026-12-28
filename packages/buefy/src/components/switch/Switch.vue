@@ -14,6 +14,7 @@
         <input
             v-model="computedValue"
             :id="idForInput"
+            :aria-label="ariaLabelForInput"
             type="checkbox"
             ref="input"
             @click.stop
