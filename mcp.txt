@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.4.0-rc.2
+version: 3.4.0
 ---
 
 # Buefy 3
