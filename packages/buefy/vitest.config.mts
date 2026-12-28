@@ -3,6 +3,14 @@ import { fileURLToPath, URL } from 'node:url'
 import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+// Each test file runs in a process of its own, which loads jsdom, Vue and Vitest again. With this
+// cache, Node.js compiles them only once. Coverage is less precise with it.
+if (!process.argv.some((argument) => argument.startsWith('--coverage'))) {
+    process.env.NODE_COMPILE_CACHE ??= fileURLToPath(
+        new URL('../../node_modules/.cache/node-compile', import.meta.url),
+    )
+}
+
 export default defineConfig({
     plugins: [vue()],
     resolve: {

@@ -5,6 +5,12 @@ import vue from '@vitejs/plugin-vue'
 
 import { searchIndexPlugin } from './src/search/indexPlugin'
 
+// Each test file runs in a process of its own, which loads jsdom, Vue and Vitest again. With this
+// cache, Node.js compiles them only once.
+process.env.NODE_COMPILE_CACHE ??= fileURLToPath(
+    new URL('../../node_modules/.cache/node-compile', import.meta.url),
+)
+
 export default defineConfig({
     plugins: [
         // Pictures keep their address. As imports, `/static/…` paths fail on Windows
