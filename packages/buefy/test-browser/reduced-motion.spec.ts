@@ -217,8 +217,12 @@ describe('with reduced motion', () => {
                     },
                 }),
             )
-            await userEvent.click(page.getByRole('button', { name: 'Open' }))
-            await opened(`.notices .${kind}`)
+            // Starts to look before the click: on a busy computer, the notice can be gone again by
+            // the time the browser reports the click as done.
+            await Promise.all([
+                opened(`.notices .${kind}`),
+                userEvent.click(page.getByRole('button', { name: 'Open' })),
+            ])
             await expect.poll(() => find(`.notices .${kind}`)).toBeNull()
             expect(events).toEqual(['close'])
             expect([...motion]).toEqual([])
