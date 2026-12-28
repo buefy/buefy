@@ -39,6 +39,7 @@ import { defineComponent } from 'vue'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
+import { numberFormat } from '../../utils/intl'
 import BIcon from '../icon/Icon.vue'
 
 const Rate = defineComponent({
@@ -99,7 +100,7 @@ const Rate = defineComponent({
                 if (Number(result) === 0) {
                     result = ''
                 } else {
-                    result = new Intl.NumberFormat(this!.locale).format(this.modelValue)
+                    result = numberFormat(this!.locale).format(this.modelValue)
                 }
             } else if (this.showText && this.texts) {
                 result = this.texts[Math.ceil(this.newValue) - 1]

@@ -20,6 +20,7 @@
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
+import { numberFormat } from '../../utils/intl'
 
 export const PROGRESS_INJECTION_KEY = Symbol('bprogress')
 
@@ -138,14 +139,14 @@ const Progress = defineComponent({
             const minimumFractionDigits = this.keepTrailingZeroes ? this.precision : 0
             const maximumFractionDigits = this.precision
             if (this.format === 'percent') {
-                return new Intl.NumberFormat(this.locale, {
+                return numberFormat(this.locale, {
                     style: 'percent',
                     minimumFractionDigits,
                     maximumFractionDigits,
                 }).format(value / this.max)
             }
 
-            return new Intl.NumberFormat(this.locale, {
+            return numberFormat(this.locale, {
                 minimumFractionDigits,
                 maximumFractionDigits,
             }).format(value)

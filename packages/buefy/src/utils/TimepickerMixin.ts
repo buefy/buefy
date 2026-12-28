@@ -9,6 +9,7 @@ import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from './dayP
 import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import { currentConfig, withConfig } from './appConfig'
+import { dateTimeFormat } from './intl'
 import { isEscapeTarget } from './openOverlays'
 import { returnFocus } from './returnFocus'
 import { endTakeover, isLikeServer, startTakeover, withBrowserSpaces } from './ssr'
@@ -309,14 +310,14 @@ export default defineComponent({
             // FIXME: resolvedOptions does not return DateTimeFormatOptions but
             // ResolvedDateTimeFormatOptions. We have to verify if it is
             // actually DateTimeFormatOptions.
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 hour: 'numeric',
                 minute: 'numeric',
                 second: this.enableSeconds ? 'numeric' : undefined,
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 hour: this.localeOptions.hour || 'numeric',
                 minute: this.localeOptions.minute || 'numeric',
                 second: this.enableSeconds ? this.localeOptions.second || 'numeric' : undefined,

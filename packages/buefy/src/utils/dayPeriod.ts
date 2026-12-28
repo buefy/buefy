@@ -1,3 +1,5 @@
+import { dateTimeFormat } from './intl'
+
 export type DayPeriod = 'AM' | 'PM'
 
 // ignores the case, dots and spaces, e.g. "p. m." and "PM" are the same as "pm"
@@ -32,7 +34,7 @@ export function takeDayPeriod(
     text: string,
     locale: string | string[] | undefined,
 ): { dayPeriod: DayPeriod | null; rest: string } {
-    const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true })
+    const format = dateTimeFormat(locale, { hour: 'numeric', hour12: true })
     const getParts = (hour: number) => format.formatToParts(new Date(2020, 0, 1, hour))
     const getName = (hour: number, name: DayPeriod) =>
         getParts(hour).find(({ type }) => type === 'dayPeriod')?.value ?? name

@@ -97,6 +97,7 @@ import type { PropType } from 'vue'
 import FormElementMixin from '../../utils/FormElementMixin'
 import { findDayPeriod, literalToPattern, takeDayPeriod, toHour24 } from '../../utils/dayPeriod'
 import { isMobile, matchWithGroups } from '../../utils/helpers'
+import { dateTimeFormat } from '../../utils/intl'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import BInput from '../input/Input.vue'
@@ -305,7 +306,7 @@ export default defineComponent({
             },
         },
         localeOptions() {
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 year: 'numeric',
                 month: 'numeric',
                 day: 'numeric',
@@ -315,7 +316,7 @@ export default defineComponent({
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 year: this.localeOptions.year || 'numeric',
                 month: this.localeOptions.month || 'numeric',
                 day: this.localeOptions.day || 'numeric',
@@ -480,7 +481,7 @@ export default defineComponent({
                     if (!typed.dayPeriod) patterns.push(toDatePattern(parts))
                     // Date.parse knows these time zones
                     if (this.enableSeconds() && !/(?:\d\s*Z|GMT|UTC|[ECMP][SD]T)\b/i.test(date)) {
-                        const format = new Intl.DateTimeFormat(this.locale, {
+                        const format = dateTimeFormat(this.locale, {
                             ...this.dtf.resolvedOptions(),
                             second: undefined,
                         } as Intl.DateTimeFormatOptions)

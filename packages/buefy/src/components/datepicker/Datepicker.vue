@@ -224,6 +224,7 @@ import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import { textsOf, datepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
+import { dateTimeFormat } from '../../utils/intl'
 import { isEscapeTarget } from '../../utils/openOverlays'
 import { isEndOfPress, trackPresses } from '../../utils/overlayFocus'
 import { returnFocus } from '../../utils/returnFocus'
@@ -608,16 +609,16 @@ export default defineComponent({
             return this.formatValue(this.computedValue)
         },
         localeOptions() {
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 year: 'numeric',
                 month: 'numeric',
             }).resolvedOptions() as Intl.DateTimeFormatOptions
         },
         dtf() {
-            return new Intl.DateTimeFormat(this.locale)
+            return dateTimeFormat(this.locale)
         },
         dtfMonth() {
-            return new Intl.DateTimeFormat(this.locale, {
+            return dateTimeFormat(this.locale, {
                 year: this.localeOptions.year || 'numeric',
                 month: this.localeOptions.month || '2-digit',
             })

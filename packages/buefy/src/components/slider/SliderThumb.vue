@@ -37,6 +37,7 @@ import BTooltip from '../tooltip/Tooltip.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { isRightToLeft } from '../../utils/direction'
+import { numberFormat } from '../../utils/intl'
 
 import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat, ISlider } from './types'
@@ -135,12 +136,12 @@ export default defineComponent({
             }
 
             if (this.format === 'percent') {
-                return new Intl.NumberFormat(this.locale, {
+                return numberFormat(this.locale, {
                     style: 'percent',
                 }).format((this.modelValue - this.min) / (this.max - this.min))
             }
 
-            return new Intl.NumberFormat(this.locale).format(this.modelValue)
+            return numberFormat(this.locale).format(this.modelValue)
         },
     },
     methods: {

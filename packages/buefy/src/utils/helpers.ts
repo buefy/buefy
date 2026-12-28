@@ -1,6 +1,7 @@
 import { Comment, Fragment, Static, Text } from 'vue'
 import type { App, ComponentPublicInstance, VNode } from 'vue'
 
+import { dateTimeFormat } from './intl'
 import { separateIds } from './separateIds'
 import { setOrigin } from './getTargetInside'
 
@@ -436,7 +437,7 @@ export function getMonthNames(
     for (let i = 0; i < 12; i++) {
         dates.push(new Date(2000, i, 15))
     }
-    const dtf = new Intl.DateTimeFormat(locale, {
+    const dtf = dateTimeFormat(locale, {
         month: format,
     })
     return dates.map((d) => dtf.format(d))
@@ -460,7 +461,7 @@ export function getWeekdayNames(
         const dt = new Date(2000, 0, i + 1)
         dates[dt.getDay()] = dt
     }
-    const dtf = new Intl.DateTimeFormat(locale, { weekday: format })
+    const dtf = dateTimeFormat(locale, { weekday: format })
     return dates.map((d) => dtf.format(d))
 }
 
