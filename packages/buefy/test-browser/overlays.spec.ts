@@ -179,7 +179,8 @@ it('shows an inline dropdown in its place with append-to-body', async () => {
         { inline: true },
     )
     const item = page.getByText('Item')
-    const isInPlace = () => item.element().closest('#place') != null
+    const menu = () => item.element().closest('.dropdown-menu')!
+    const isInPlace = () => menu().closest('#place') != null
     for (let i = 0; i < 2; i++) {
         await expect.element(item).toBeVisible()
         expect(isInPlace()).toBe(true)
@@ -190,8 +191,57 @@ it('shows an inline dropdown in its place with append-to-body', async () => {
         await expect.element(item).toBeVisible()
         expect(isInPlace()).toBe(false)
         await page.getByText('Menu').click()
+        // it starts to close, and is still visible
+        await expect.poll(() => menu().getAttribute('aria-hidden')).toBe('true')
 
         state.inline = true
+    }
+})
+
+it.each(['', 'append-to-body'])(
+    'closes an open dropdown that becomes inline %s',
+    async (attributes) => {
+        const state = mount(
+            `<b-dropdown ${attributes} :inline="inline">
+                <template #trigger><button class="button">Menu</button></template>
+                <b-dropdown-item>Item</b-dropdown-item>
+            </b-dropdown>`,
+            { inline: false },
+        )
+        const item = page.getByText('Item')
+        await page.getByText('Menu').click()
+        await expect.element(item).toBeVisible()
+
+        state.inline = true
+        await expect.element(page.getByText('Menu')).not.toBeInTheDocument()
+        await expect.element(item).toBeVisible()
+        expect(document.documentElement.classList).not.toContain('is-clipped-touch')
+
+        state.inline = false
+        await expect.element(item).not.toBeVisible()
+    },
+)
+
+it('hides a dropdown that becomes inline and back while it closes', async () => {
+    const state = mount(
+        `<b-dropdown append-to-body :inline="inline">
+            <template #trigger><button class="button">Menu</button></template>
+            <b-dropdown-item>Item</b-dropdown-item>
+        </b-dropdown>`,
+        { inline: false },
+    )
+    const item = page.getByText('Item')
+    // before the transition starts, in it, and close to its end
+    for (const delay of [0, 50, 280]) {
+        await page.getByText('Menu').click()
+        await expect.element(item).toBeVisible()
+        document.querySelector<HTMLElement>('.dropdown-trigger')!.click()
+        await new Promise((resolve) => setTimeout(resolve, delay))
+        state.inline = true
+        await new Promise((resolve) => setTimeout(resolve, delay))
+        await expect.element(item).toBeVisible()
+        state.inline = false
+        await expect.element(item).not.toBeVisible()
     }
 })
 

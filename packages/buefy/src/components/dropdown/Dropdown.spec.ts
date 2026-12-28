@@ -202,8 +202,8 @@ describe('BDropdown', () => {
         wrapper.vm.clickedOutside(event2)
         expect(wrapper.vm.isActive).toBeTruthy()
 
-        await wrapper.setData({ isActive: true })
         await wrapper.setProps({ inline: true })
+        await wrapper.setData({ isActive: true })
         wrapper.vm.clickedOutside(event)
         expect(wrapper.vm.isActive).toBeTruthy()
 
@@ -249,6 +249,54 @@ describe('BDropdown', () => {
         await dropdown.setProps({ disabled: false })
         expect(dropdown.vm.isOpen).toBe(false)
         expect(dropdown.emitted('active-change')).toEqual([[true], [false]])
+        dropdown.unmount()
+    })
+
+    it('closes completely when it becomes inline', async () => {
+        const dropdown = mount(BDropdown, { props: { mobileModal: true } })
+        const isLocked = () => document.documentElement.classList.contains('is-clipped-touch')
+        dropdown.vm.isActive = true
+        await dropdown.vm.$nextTick()
+        expect(isLocked()).toBe(true)
+
+        await dropdown.setProps({ inline: true })
+        expect(isLocked()).toBe(false)
+        expect(dropdown.emitted('active-change')).toEqual([[true], [false]])
+
+        await dropdown.setProps({ inline: false })
+        expect(dropdown.vm.isOpen).toBe(false)
+        expect(isLocked()).toBe(false)
+        dropdown.unmount()
+    })
+
+    it('does not open after it became inline', async () => {
+        vi.useFakeTimers()
+        const dropdown = mount(BDropdown)
+        await dropdown.get('.dropdown-trigger').trigger('click') // opens later
+        await dropdown.setProps({ inline: true })
+        vi.runAllTimers()
+        expect(dropdown.vm.isActive).toBe(false)
+        dropdown.unmount()
+        vi.useRealTimers()
+    })
+
+    it('closes a menu that a hover opened when it becomes inline', async () => {
+        const dropdown = mount(BDropdown, { props: { triggers: ['hover'] } })
+        await dropdown.get('.dropdown-trigger').trigger('mouseenter')
+        await dropdown.setProps({ inline: true })
+        await dropdown.setProps({ inline: false })
+        expect(dropdown.vm.isOpen).toBe(false)
+        dropdown.unmount()
+    })
+
+    it('locks the page only while it is a modal on phones', async () => {
+        const dropdown = mount(BDropdown, { props: { mobileModal: false } })
+        const isLocked = () => document.documentElement.classList.contains('is-clipped-touch')
+        dropdown.vm.isActive = true
+        await dropdown.setProps({ mobileModal: true })
+        expect(isLocked()).toBe(true)
+        await dropdown.setProps({ mobileModal: false })
+        expect(isLocked()).toBe(false)
         dropdown.unmount()
     })
 

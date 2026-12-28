@@ -304,6 +304,19 @@ export default defineComponent({
             if (!this.inline) this.isActive = false
         },
 
+        // An inline menu is always visible, and nothing closes it. An open one would keep the scroll
+        // lock of a phone, and be open again when `inline` is turned off.
+        inline(value) {
+            if (!value) return
+            clearTimeout(this.timeOutID2)
+            this.isHoverable = false
+            this.isActive = false
+        },
+
+        isMobileModal() {
+            this.handleScroll()
+        },
+
         isInBody: {
             handler(value) {
                 value ? this.moveToBody() : this.moveFromBody()
