@@ -546,6 +546,8 @@ export default defineComponent({
          * Close dropdown if clicked outside.
          */
         clickedOutside(event: Event) {
+            // Each dropdown of the page gets every click, and looking for its target takes long
+            if (!this.isActive) return
             if (this.cancelOptions.indexOf('outside') < 0) return
             if (this.inline) return
 

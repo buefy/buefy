@@ -187,6 +187,16 @@ describe('BDropdown', () => {
         expect(wrapper.vm.isInWhiteList(el)).toBeFalsy()
     })
 
+    it('does not search the page for a click while it is closed', () => {
+        const isInWhiteList = vi.spyOn(wrapper.vm, 'isInWhiteList')
+        document.body.click()
+        expect(isInWhiteList).not.toHaveBeenCalled()
+        wrapper.vm.isActive = true
+        document.body.click()
+        expect(isInWhiteList).toHaveBeenCalledOnce()
+        expect(wrapper.vm.isActive).toBe(false)
+    })
+
     it('manage clicking outside accordingly', async () => {
         const el = document.createElement('div')
         const event = new Event('click')
