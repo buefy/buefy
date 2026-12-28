@@ -50,6 +50,11 @@ $link: #8c67ef;
 @import "buefy/src/scss/buefy";
 `
 
+export const ownBulma = `
+import 'bulma/css/bulma.css' // or the CSS that you compile from Bulma
+import 'buefy/dist/css/versions/buefy-only.css'
+`
+
 export const importing = `
 import { createApp } from 'vue'
 import Buefy from 'buefy'

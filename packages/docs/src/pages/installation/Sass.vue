@@ -138,6 +138,86 @@
         </div>
 
         <section>
+            <SectionTitle id="which-stylesheet" class="title is-4"
+                >Which stylesheet fits your app</SectionTitle
+            >
+            <div class="content">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Your app</th>
+                                <th>Load</th>
+                                <th>Size with gzip</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    Uses the look of Buefy, or changes it with
+                                    <router-link to="/documentation/css-variables"
+                                        >CSS variables</router-link
+                                    >
+                                </td>
+                                <td><code>buefy.min.css</code>, which has Bulma</td>
+                                <td>89 KB</td>
+                            </tr>
+                            <tr>
+                                <td>Loads all of Bulma already, and that should stay</td>
+                                <td>Your Bulma, then <code>buefy-only.min.css</code></td>
+                                <td>26 KB, and 64 KB for Bulma</td>
+                            </tr>
+                            <tr>
+                                <td>Sets Sass variables</td>
+                                <td>The Sass files of Bulma and Buefy, as in step 2</td>
+                                <td>89 KB</td>
+                            </tr>
+                            <tr>
+                                <td>Uses only some components, and has Sass</td>
+                                <td>
+                                    <router-link to="#load-less-css"
+                                        >The Sass files that you need</router-link
+                                    >
+                                </td>
+                                <td>From about 30 KB</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>
+                    <code>buefy-only.css</code> has every component, but no rules of Bulma. With it,
+                    an app that loads Bulma itself doesn't load it twice, and keeps its own values,
+                    such as <code>$navbar-height</code>:
+                </p>
+            </div>
+            <CodeView :code="preformat(ownBulma)" lang="javascript" expanded />
+            <div class="content mt-4">
+                <ul>
+                    <li>
+                        Load Bulma first, then <code>buefy-only.css</code>, then your own styles. In
+                        another order, some styles override the wrong ones.
+                    </li>
+                    <li>
+                        Load all of Bulma, with its themes and helpers. Components without the
+                        styles of Bulma look broken.
+                    </li>
+                    <li>
+                        Use Bulma 1.0.4 or later. With older versions, some inputs get a border in
+                        the wrong color, and Bulma 0.9 doesn't work at all.
+                    </li>
+                    <li>
+                        CSS variables and the main colors of your Bulma, such as
+                        <code>$primary</code>, work in Buefy's rules too. Other Sass variables don't
+                        reach them, because the file is already compiled. If you change the
+                        breakpoints, the prefixes or the variables of inputs and dropdown items, or
+                        add colors, use the Sass files as in step 2.
+                    </li>
+                </ul>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
             <SectionTitle id="load-less-css" class="title is-4"
                 >Load only the styles you need</SectionTitle
             >
@@ -151,9 +231,8 @@
             <CodeView :code="partsCode" lang="scss" expanded />
             <div class="content mt-4">
                 <p>
-                    With gzip, this example is about 29 KB. The complete stylesheet is 85 KB (Buefy
-                    3.4.0-rc.2 with Bulma 1.0.4). The themes of Bulma are the largest part that you
-                    can't leave out.
+                    With gzip, this example is about 30 KB. The complete stylesheet is 89 KB (with
+                    Bulma 1.0.4). The themes of Bulma are the largest part that you can't leave out.
                 </p>
                 <ul>
                     <li>
@@ -287,6 +366,7 @@ import { preformat } from '@/utils'
 
 import {
     importing,
+    ownBulma,
     sass,
     sassLegacy,
     packageJsonSetup,
@@ -310,6 +390,7 @@ export default defineComponent({
             sass,
             sassLegacy,
             importing,
+            ownBulma,
             packageJsonSetup,
             partsCode,
             sassParts,
