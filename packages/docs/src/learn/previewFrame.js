@@ -5,6 +5,8 @@
 const TIME_LIMIT = 2000
 const MAX_PROBLEMS = 20
 const MAX_LENGTH = 2000
+/** The result counts as not yet rendered for so long, so it has to be short. */
+const ELEMENT_TIME = 250
 
 // Taken before the reader's code can replace them. It must not get hold of the port to the docs:
 // another page could then answer for this one, and stay on screen under its name.
@@ -26,7 +28,8 @@ let send = () => {}
 /** The run that is on screen. Problems of an earlier one are of no interest. */
 let run = null
 let app = null
-let problemCount = 0
+/** The messages of this run. The page shows each one once, so repeats must not use up the limit. */
+const reported = new Set()
 
 /** The files of the run, by the address that each of them has here. */
 const files = new Map()
@@ -38,14 +41,17 @@ function fileOf(error) {
 }
 
 function report(kind, error, { file, place } = {}) {
-    if (!run || ++problemCount > MAX_PROBLEMS) return
+    if (!run) return
     let message
     try {
         message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
     } catch {
         message = 'Something was thrown that has no text'
     }
-    send({ type: 'problem', id: run.id, kind, message: message.slice(0, MAX_LENGTH), file, place })
+    message = message.slice(0, MAX_LENGTH)
+    if (reported.has(message) || reported.size >= MAX_PROBLEMS) return
+    reported.add(message)
+    send({ type: 'problem', id: run.id, kind, message, file, place })
 }
 
 class EndlessCodeError extends Error {
@@ -87,18 +93,39 @@ function countChanges(from, to) {
     return row.at(-1)
 }
 
-/** The component of Buefy that a name is likely meant for, spelled in the same way. */
-function findSimilar(name, components) {
+/**
+ * The component that a name is likely meant for, spelled in the same way.
+ *
+ * `<my-table>` is one of the reader that has no import, and not a `<b-table>`. So only a name
+ * with the prefix of Buefy, or with a letter next to it on the keyboard, can have typos. One like
+ * `<bbutton>` or `<breadcrum>` can have a single one, because `<tasks>` isn't meant for `<b-tabs>`.
+ */
+function findSimilar(name, buefyComponents, others) {
     const plain = (text) => text.replaceAll('-', '').toLowerCase()
-    const wanted = plain(name)
-    let best
     // More than two are another word, and so is one in three letters of a short name
-    let fewest = Math.min(2, Math.floor(wanted.length / 3)) + 1
-    for (const component of components) {
-        const count = countChanges(wanted, plain(component))
-        if (count >= fewest) continue
+    const limitOf = (text) => Math.min(2, Math.floor((text.length + 1) / 3))
+    let best
+    let fewest = Infinity
+    const compare = (component, count, limit) => {
+        if (count > limit || count >= fewest) return
         fewest = count
         best = component
+    }
+
+    const [, rest] = /^(?:[bvghn]-|bb-|B(?=[A-Z]))(.+)$/.exec(name) ?? []
+    const wanted = plain(rest ?? name)
+    const isPlain = /^[a-z]+$/.test(name)
+    const plainLimit = isPlain && name.length > 4 ? 1 : 0
+    for (const component of buefyComponents) {
+        const other = plain(component.slice(1))
+        // `<b-tab>` and `<b-step>` have a longer name
+        const count = other === `${wanted}item` ? 0 : countChanges(wanted, other)
+        compare(component, count, rest ? limitOf(wanted) : plainLimit)
+        if (isPlain) compare(component, countChanges(wanted, plain(component)), plainLimit)
+    }
+    const whole = plain(name)
+    for (const component of others) {
+        compare(component, countChanges(whole, plain(component)), limitOf(whole))
     }
     const isPascal = /^[A-Z][^-]*$/.test(name)
     return isPascal ? best : best?.replace(/\B[A-Z]/g, '-$&').toLowerCase()
@@ -112,9 +139,17 @@ function isElement(name) {
     return !(document.createElement(name) instanceof HTMLUnknownElement)
 }
 
-function reportMissing(name, components, file) {
+/** Code can define a custom element in `onMounted()`, or in a file that it loads later. */
+async function waitForElement(name, similar) {
+    await null
+    // With a similar component it is a typo, which needs no wait
+    if (similar || !name.includes('-') || isElement(name)) return
+    const isDefined = customElements.whenDefined(name).catch(() => {})
+    await Promise.race([isDefined, new Promise((resolve) => setTimeout(resolve, ELEMENT_TIME))])
+}
+
+function reportMissing(name, similar, file) {
     if (isElement(name)) return
-    const similar = findSimilar(name, components)
     const suggestion = similar ? ` Did you mean “${similar}”?` : ''
     report('missing', `There is no component “${name}”.${suggestion}`, { file, place: name })
 }
@@ -206,7 +241,7 @@ async function start({ id, modules, css }) {
     }
 
     const current = (run = { id })
-    problemCount = 0
+    reported.clear()
     style.textContent = css
     if (!hasStylesheets) {
         send({ type: 'unavailable' })
@@ -247,21 +282,28 @@ async function start({ id, modules, css }) {
         app.config.warnHandler = (message, instance, trace) => {
             console.warn(`[Vue warn]: ${message}${trace}`)
             // Vue also says this when `setup()` has thrown, which the reader knows by now
-            if (problemCount && message.startsWith('Component is missing template')) return
+            if (reported.size && message.startsWith('Component is missing template')) return
             const file = instance?.$options.__file
             const [, name] = /^Failed to resolve component: (\S{1,100})/.exec(message) ?? []
             if (!name) {
                 report('warning', message, { file })
                 return
             }
-            // The code may define a custom element in `onMounted()`
-            queueMicrotask(() => {
-                if (run === current) reportMissing(name, components, file)
-            })
+            const own = { ...app._context.components, ...instance?.$options.components }
+            const others = Object.keys(own).filter((other) => !components.includes(other))
+            const similar = findSimilar(name, components, others)
+            checks.push(
+                waitForElement(name, similar).then(() => {
+                    if (run === current) reportMissing(name, similar, file)
+                }),
+            )
         }
         app.use(Buefy)
         const components = Object.keys(app._context.components)
+        const checks = []
         app.mount(root)
+        // The page takes a run without problems for a good one as soon as it is rendered
+        await Promise.all(checks)
     } catch (error) {
         console.error(error)
         if (run === current) reportError(error)

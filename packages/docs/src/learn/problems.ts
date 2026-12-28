@@ -19,23 +19,6 @@ export function findLine(source: string, text: string): number | undefined {
     return source.slice(0, index).split('\n').length
 }
 
-/** Line of the first use of this tag in the template of a `.vue` file. */
-export function findTag(source: string, tag: string): number | undefined {
-    const start = Math.max(0, source.search(/^<template/m))
-    // Comments keep their length. One without an end goes on to the end of the file, which also
-    // keeps this quick for code with thousands of them.
-    const template = source
-        .slice(start)
-        .replace(/<!--[\s\S]*?(?:-->|$)/g, (comment) => comment.replace(/\S/g, ' '))
-    for (let at = -1; (at = template.indexOf(`<${tag}`, at + 1)) >= 0;) {
-        const next = template[at + tag.length + 1]
-        if (!next || /[\s/>]/.test(next)) {
-            return source.slice(0, start + at).split('\n').length
-        }
-    }
-    return undefined
-}
-
 /** Line of the first import of this module. */
 export function findImport(source: string, module: string): number | undefined {
     const quoted = [`'${module}'`, `"${module}"`]

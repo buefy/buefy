@@ -122,6 +122,13 @@ describe('a component that does not exist', () => {
         ['b-tabel', 'b-table'],
         ['b-date-picker', 'b-datepicker'],
         ['datepicker', 'b-datepicker'],
+        ['Button', 'BButton'],
+        ['bbutton', 'b-button'],
+        ['breadcrum', 'b-breadcrumb'],
+        ['buton', 'b-button'],
+        ['v-button', 'b-button'],
+        ['b-tab', 'b-tab-item'],
+        ['b-step', 'b-step-item'],
     ])('suggests one for %s', async (tag, similar) => {
         expect(await run([tag])).toEqual([
             {
@@ -135,9 +142,46 @@ describe('a component that does not exist', () => {
         ])
     })
 
-    it('suggests nothing that is not similar', async () => {
-        const [problem] = await run(['greet-person'])
-        expect(problem.message).toBe('There is no component “greet-person”.')
+    it.each([
+        'greet-person',
+        'my-table',
+        'MyButton',
+        'BigTable',
+        'x-table',
+        'tasks',
+        'total',
+        'board',
+    ])('suggests nothing for %s, which can be one of the reader without an import', async (tag) => {
+        const [problem] = await run([tag])
+        expect(problem.message).toBe(`There is no component “${tag}”.`)
+    })
+
+    it('suggests a component of the reader that is registered', async () => {
+        const [problem] = await run(['greet-buton'], {
+            components: { GreetButton: { render: () => null } },
+        })
+        expect(problem.message).toContain('Did you mean “greet-button”?')
+    })
+
+    it('waits a moment for a custom element', async () => {
+        const define = () => customElements.define('slow-element', class extends HTMLElement {})
+        expect(await run(['slow-element'], { mounted: () => setTimeout(define, 30) })).toEqual([])
+    })
+
+    it.each(['b-buton', 'no-element'])('reports %s before the result counts', async (tag) => {
+        await run([tag])
+        expect(post.mock.calls.map(([{ type }]) => type).slice(-2)).toEqual(['problem', 'rendered'])
+    })
+
+    it('sends a message once, so that repeats do not use up the limit', async () => {
+        const found = await run([], {
+            render: () => {
+                for (let i = 0; i < 30; i++) vue.resolveDirective('again')
+                vue.resolveDirective('later')
+                return null
+            },
+        })
+        expect(found.map(({ message }) => message.split(' ').at(-1))).toEqual(['again', 'later'])
     })
 
     it('accepts custom elements, other elements and the components of the reader', async () => {

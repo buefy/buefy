@@ -80,10 +80,15 @@ export function readResult(value: unknown, files: Project): CompileResult | null
     }
     const modules = code.modules.map(readModule)
     if (!modules.length || !modules.every((module) => module !== null)) return null
-    if (!isObject(code.places) || !Array.isArray(code.packageImports)) return null
+    if (!isObject(code.places) || !isObject(code.tags)) return null
+    if (!Array.isArray(code.packageImports)) return null
     // `id` of a guard is the path of its file and a number
     const isPlace = ([id, text]: [string, unknown]) =>
         typeof text === 'string' && Object.hasOwn(files, id.slice(0, id.lastIndexOf(':')))
+    const isTags = ([file, lines]: [string, unknown]) =>
+        Object.hasOwn(files, file) &&
+        isObject(lines) &&
+        Object.values(lines).every(Number.isInteger)
     const isImport = (item: unknown) =>
         isObject(item) &&
         typeof item.file === 'string' &&
@@ -97,6 +102,9 @@ export function readResult(value: unknown, files: Project): CompileResult | null
             places: Object.fromEntries(
                 Object.entries(code.places).filter(isPlace),
             ) as CompiledCode['places'],
+            tags: Object.fromEntries(
+                Object.entries(code.tags).filter(isTags),
+            ) as CompiledCode['tags'],
             packageImports: code.packageImports.filter(isImport),
         },
     }
