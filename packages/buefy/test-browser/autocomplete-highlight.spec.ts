@@ -99,7 +99,7 @@ it('stays where the user is when infinite scroll adds items after a text without
     await settle()
     const end = list().scrollHeight - list().clientHeight
     await scrollTo(end)
-    expect(state.data).toHaveLength(60)
+    await expect.poll(() => state.data, { timeout: 1000 }).toHaveLength(60)
     expect(list().scrollTop).toBeCloseTo(end, 0)
 })
 

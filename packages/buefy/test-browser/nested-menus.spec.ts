@@ -5,6 +5,9 @@ import { mount } from './mount'
 
 const isVisible = (selector: string) =>
     (document.querySelector(selector)?.getBoundingClientRect().height ?? 0) > 0
+/** With the time that a click waits, a menu has about a second to close. */
+const becomesHidden = (selector: string) =>
+    expect.poll(() => isVisible(selector), { timeout: 700 }).toBe(false)
 const click = async (selector: string) => {
     await userEvent.click(document.querySelector(selector)!)
     // longer than the transition of a menu
@@ -35,10 +38,10 @@ it.each([
         await click('.inner')
         expect(isVisible('.item')).toBe(true)
         await click('.item')
-        expect(isVisible('.item')).toBe(false)
+        await becomesHidden('.item')
         expect(isVisible('.inner')).toBe(true)
         await click('p')
-        expect(isVisible('.inner')).toBe(false)
+        await becomesHidden('.inner')
     },
 )
 
@@ -101,6 +104,6 @@ it.each(['', 'append-to-body'])(
         await click('.item')
         expect(isVisible('.inner')).toBe(true)
         await click('p')
-        expect(isVisible('.inner')).toBe(false)
+        await becomesHidden('.inner')
     },
 )

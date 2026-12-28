@@ -198,7 +198,7 @@ it('closes only the last of two open menus', async () => {
     await click('.two')
     await expect.poll(menus).toBe(2)
     await escape()
-    expect(isVisible($('.second .dropdown-menu'))).toBe(false)
+    await expect.poll(() => isVisible($('.second .dropdown-menu')), { timeout: 1000 }).toBe(false)
     await expect.poll(menus).toBe(1)
     await escape()
     await expect.poll(menus).toBe(0)

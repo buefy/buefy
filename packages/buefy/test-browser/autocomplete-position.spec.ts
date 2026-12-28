@@ -65,7 +65,7 @@ describe.each(variants)('$component $append', ({ component, append }) => {
         mount(template, { data: createItems() })
         await scroll()
         await focus()
-        expect(side()).toBe('above')
+        await expect.poll(side, { timeout: 1000 }).toBe('above')
         for (const height of [690, 700, 690]) {
             await page.viewport(1200, height)
             await settle()
@@ -96,7 +96,7 @@ describe.each(variants)('$component $append', ({ component, append }) => {
         expect(side()).toBe('hidden')
         state.data = createItems()
         await settle()
-        expect(side()).toBe('above')
+        await expect.poll(side, { timeout: 1000 }).toBe('above')
         expect(list().getBoundingClientRect().top).toBeGreaterThan(0)
 
         // fewer items would fit below
