@@ -2786,6 +2786,7 @@ ariaPreviousLabel: StringConstructor;
 }, unknown, {
 dateSelected: Date | Date[] | null | undefined;
 focusedDateData: FocusedDate;
+hadFocus: boolean | null;
 _elementRef: string;
 _isDatepicker: boolean;
 }, {
@@ -2935,6 +2936,7 @@ isTypeMonth(): boolean;
 ariaRole(): "dialog" | undefined;
 disabledOrUndefined(): true | undefined;
 }, {
+canFocusCells(): boolean;
 hasFallthroughInput(): boolean;
 onChange(value: string): void;
 formatValue(value: Date | Date[] | null | undefined): string | null;

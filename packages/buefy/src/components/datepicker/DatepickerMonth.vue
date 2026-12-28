@@ -62,6 +62,9 @@ const toArray = (value: Date | Date[] | null | undefined): Date[] => {
 
 export default defineComponent({
     name: 'BDatepickerMonth',
+    inject: {
+        $datepicker: { name: '$datepicker', default: false },
+    },
     props: {
         modelValue: {
             type: [Date, Array<Date>, null] as PropType<Date | Date[] | null>,
@@ -169,6 +172,9 @@ export default defineComponent({
         },
 
         focusedMonth(month) {
+            // asked now, because in `$nextTick` some Vue versions have already reset the answer
+            const picker = this.$datepicker as { canFocusCells: () => boolean } | false
+            const canFocus = !picker || picker.canFocusCells()
             const refName = `month-${month}`
             this.$nextTick(() => {
                 // Vue ≥ v3.0 < v3.2.25, refs in v-for are stored as a single object,
@@ -179,7 +185,7 @@ export default defineComponent({
                 } else {
                     cell = this.$refs[refName] as HTMLElement
                 }
-                if (cell) {
+                if (cell && canFocus) {
                     cell.focus()
                 }
             }) // $nextTick needed when year is changed
