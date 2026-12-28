@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import BIcon from '@components/icon/Icon.vue'
 import type { ComponentIconAlias } from '@utils/config'
 import config from '@utils/config'
+import { getIconAliases, resolveAlias } from '@utils/iconAliases'
 
 describe('BIcon', () => {
     it('render correctly', () => {
@@ -176,6 +177,16 @@ describe('BIcon', () => {
         })
 
         expect(wrapper.find('svg').attributes('viewBox')).toBe('0 0 24 24')
+    })
+
+    it('finds the same alias as in the list of all aliases', () => {
+        const original = config.iconAliases
+        const own = { type: 'svg', path: 'M0' } as const
+        config.iconAliases = { own, check: undefined } as unknown as typeof original
+        for (const name of ['own', 'check', 'chevronLeft', 'missing']) {
+            expect(resolveAlias(name)).toBe(getIconAliases()[name])
+        }
+        config.iconAliases = original
     })
 
     it('renders a component alias (ComponentIconAlias)', () => {

@@ -26,9 +26,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
-import { type SvgIconAlias, type ComponentIconAlias, type CssIconAlias } from '../../utils/config'
+import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
-import getIcons, { type InternalIconPack } from '../../utils/icons'
+import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 
 export default defineComponent({
@@ -74,8 +74,8 @@ export default defineComponent({
             return this.resolvedAlias?.type === 'css' ? this.resolvedAlias : null
         },
         iconConfig() {
-            const allIcons = getIcons(getConfig(this.$.appContext))
-            return allIcons[this.newPack]
+            // the type of an icon pack in the published types has no `undefined`
+            return getIconPack(getConfig(this.$.appContext), this.newPack) as IconPack
         },
         iconPrefix() {
             if (this.iconConfig && this.iconConfig.iconPrefix) {

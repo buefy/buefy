@@ -119,7 +119,10 @@ export function resolveAlias(
 ): IconAlias | undefined
 export function resolveAlias(name: string): IconAlias | undefined
 export function resolveAlias(name: string, app?: Pick<App, 'config'>): IconAlias | undefined {
-    return getIconAliases(app)[name]
+    // without `getIconAliases()`, which copies all of them: every icon and checkbox calls this
+    const { iconAliases } = getConfig(app)
+    const isOwn = iconAliases && Object.prototype.hasOwnProperty.call(iconAliases, name)
+    return (isOwn ? (iconAliases as IconAliases) : defaultIconAliases)[name]
 }
 
 export default defaultIconAliases

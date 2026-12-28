@@ -21,61 +21,77 @@ const mdiIcons: IconPack = {
     iconPrefix: 'mdi-',
 }
 
-const faIcons = (config: BuefyConfig): InternalIconPack => {
-    const faIconPrefix = config.defaultIconComponent ? '' : 'fa-'
-    return {
-        sizes: {
-            default: null,
-            'is-small': null,
-            'is-medium': faIconPrefix + 'lg',
-            'is-large': faIconPrefix + '2x',
-        },
-        iconPrefix: faIconPrefix,
-        internalIcons: {
-            information: 'info-circle',
-            alert: 'exclamation-triangle',
-            'alert-circle': 'exclamation-circle',
-            'chevron-right': 'angle-right',
-            'chevron-left': 'angle-left',
-            'chevron-down': 'angle-down',
-            'eye-off': 'eye-slash',
-            'menu-down': 'caret-down',
-            'menu-up': 'caret-up',
-            'close-circle': 'times-circle',
-            // Tree
-            'menu-right': 'caret-right',
-            'folder-outline': 'folder',
-            'folder-open-outline': 'folder-open',
-            'file-outline': 'file',
-            'alert-circle-outline': 'exclamation-circle',
-            loading: 'spinner',
-        },
-    }
+const faIcons = (prefix: string): InternalIconPack => ({
+    sizes: {
+        default: null,
+        'is-small': null,
+        'is-medium': prefix + 'lg',
+        'is-large': prefix + '2x',
+    },
+    iconPrefix: prefix,
+    internalIcons: {
+        information: 'info-circle',
+        alert: 'exclamation-triangle',
+        'alert-circle': 'exclamation-circle',
+        'chevron-right': 'angle-right',
+        'chevron-left': 'angle-left',
+        'chevron-down': 'angle-down',
+        'eye-off': 'eye-slash',
+        'menu-down': 'caret-down',
+        'menu-up': 'caret-up',
+        'close-circle': 'times-circle',
+        // Tree
+        'menu-right': 'caret-right',
+        'folder-outline': 'folder',
+        'folder-open-outline': 'folder-open',
+        'file-outline': 'file',
+        'alert-circle-outline': 'exclamation-circle',
+        loading: 'spinner',
+    },
+})
+
+const faCssIcons = /* #__PURE__ */ faIcons('fa-')
+
+/** An icon component, such as the one of Font Awesome, adds the prefix itself. */
+const faComponentIcons = /* #__PURE__ */ faIcons('')
+
+const FA_PACKS = [
+    'fa',
+    'fas',
+    'far',
+    'fad',
+    'fab',
+    'fal',
+    'fa-solid',
+    'fa-regular',
+    'fa-light',
+    'fa-thin',
+    'fa-duotone',
+    'fa-brands',
+]
+
+/**
+ * One icon pack of an app: a built-in one, with what `customIconPacks` changes, or one that only
+ * the app has.
+ *
+ * @remarks
+ * Every icon calls this, so it only makes a new object for a pack that the app changes. The others
+ * are shared: don't change the result.
+ */
+export const getIconPack = (config: BuefyConfig, name: string): IconPack | undefined => {
+    const builtIn =
+        name === 'mdi'
+            ? mdiIcons
+            : FA_PACKS.includes(name)
+              ? config.defaultIconComponent
+                  ? faComponentIcons
+                  : faCssIcons
+              : undefined
+    const custom = config.customIconPacks
+    if (!custom || !Object.prototype.hasOwnProperty.call(custom, name)) return builtIn
+    return merge<Record<string, IconPack>>(
+        builtIn ? { [name]: builtIn } : {},
+        { [name]: custom[name] },
+        true,
+    )[name]
 }
-
-/** The icon packs of an app: the built-in ones and its `customIconPacks`. */
-const getIcons = (config: BuefyConfig): Record<string, IconPack> => {
-    let icons: Record<string, IconPack> = {
-        mdi: mdiIcons,
-        fa: faIcons(config),
-        fas: faIcons(config),
-        far: faIcons(config),
-        fad: faIcons(config),
-        fab: faIcons(config),
-        fal: faIcons(config),
-        'fa-solid': faIcons(config),
-        'fa-regular': faIcons(config),
-        'fa-light': faIcons(config),
-        'fa-thin': faIcons(config),
-        'fa-duotone': faIcons(config),
-        'fa-brands': faIcons(config),
-    }
-
-    if (config.customIconPacks) {
-        icons = merge<Record<string, IconPack>>(icons, config.customIconPacks, true)
-    }
-
-    return icons
-}
-
-export default getIcons
