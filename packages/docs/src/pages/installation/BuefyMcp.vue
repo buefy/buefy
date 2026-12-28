@@ -17,7 +17,7 @@
             time.
         </p>
 
-        <h2>Available tools</h2>
+        <h2 id="available-tools">Available tools</h2>
         <table>
             <thead>
                 <tr>
@@ -47,9 +47,9 @@
 
         <hr />
 
-        <h2>Setup</h2>
+        <h2 id="setup">Setup</h2>
 
-        <h3>1. Clone and install</h3>
+        <h3 id="1-clone-and-install">1. Clone and install</h3>
         <CodeView
             code="git clone https://github.com/buefy/buefy-mcp.git
 cd buefy-mcp
@@ -57,7 +57,7 @@ npm install"
             lang="bash"
             expanded />
 
-        <h3>2. Configure your MCP client</h3>
+        <h3 id="2-configure-your-mcp-client">2. Configure your MCP client</h3>
         <p>
             Add the server to your client's MCP configuration. Replace
             <code>/absolute/path/to/buefy-mcp</code> with the actual path on your machine.
@@ -82,7 +82,7 @@ npm install"
 
         <hr />
 
-        <h2>Keeping docs up to date</h2>
+        <h2 id="keeping-docs-up-to-date">Keeping docs up to date</h2>
         <p>
             The server ships with a bundled snapshot of the Buefy docs. To re-download the latest
             from the <code>dev</code> branch:
@@ -91,7 +91,7 @@ npm install"
 
         <hr />
 
-        <h2>Testing</h2>
+        <h2 id="testing">Testing</h2>
         <p>You can verify the server works before connecting a client:</p>
         <CodeView :code="testingCommands" lang="bash" expanded />
         <p>Or launch the interactive MCP inspector:</p>
@@ -99,7 +99,7 @@ npm install"
 
         <hr />
 
-        <h2>Related</h2>
+        <h2 id="related">Related</h2>
         <ul>
             <li>
                 <router-link to="/documentation/ai-skill">AI &amp; Skills</router-link>
