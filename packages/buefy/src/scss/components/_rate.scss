@@ -69,7 +69,8 @@ $rate-text-spaced: 0.35rem !default;
         pointer-events: none;
         width: inherit;
     }
-    .is-half > i {
+    // any element: an adapter of the `icons` option draws an SVG or a component here
+    .is-half > * {
         position: absolute;
         inset-inline-start: 0;
     }

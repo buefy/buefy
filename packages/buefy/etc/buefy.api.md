@@ -6,6 +6,7 @@
 
 import { AllowedComponentProps } from 'vue';
 import type { App } from 'vue';
+import type { Component } from 'vue';
 import { ComponentCustomProps } from 'vue';
 import { ComponentOptionsMixin } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
@@ -489,8 +490,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -576,9 +577,9 @@ selectableHeader: BooleanConstructor;
 selectableFooter: BooleanConstructor;
 autocomplete: StringConstructor;
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
-onBlur?: ((event: Event) => any) | undefined;
 onSelect?: ((selected: any, event?: Event | undefined) => any) | undefined;
+onBlur?: ((event: Event) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 "onUpdate:modelValue"?: ((value: string | number) => any) | undefined;
 "onIcon-click"?: ((event: MouseEvent) => any) | undefined;
 "onIcon-right-click"?: ((event: MouseEvent) => any) | undefined;
@@ -2101,8 +2102,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -2759,8 +2760,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-    onFocus?: ((event?: Event | undefined) => any) | undefined;
     onBlur?: ((event?: Event | undefined) => any) | undefined;
+    onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
     loading: boolean;
     rounded: boolean;
@@ -3536,8 +3537,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -4153,8 +4154,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -5113,11 +5114,14 @@ required: false;
 default: undefined;
 };
 alias: StringConstructor;
+meaning: PropType<IconMeaning>;
 size: StringConstructor;
 customSize: StringConstructor;
 customClass: StringConstructor;
 both: BooleanConstructor;
 }, unknown, unknown, {
+iconDrawn(): DrawnIcon | undefined;
+iconMeaningName(): string;
 resolvedAlias(): IconAlias | null;
 isSvgAlias(): boolean;
 isComponentAlias(): boolean;
@@ -5144,6 +5148,7 @@ required: false;
 default: undefined;
 };
 alias: StringConstructor;
+meaning: PropType<IconMeaning>;
 size: StringConstructor;
 customSize: StringConstructor;
 customClass: StringConstructor;
@@ -5270,8 +5275,8 @@ default: boolean;
 };
 customClass: StringConstructor;
 }>> & {
-onLoad?: ((event: Event, src?: string | undefined) => any) | undefined;
 onError?: ((event: Event, src?: string | undefined) => any) | undefined;
+onLoad?: ((event: Event, src?: string | undefined) => any) | undefined;
 }, {
 rounded: boolean;
 lazy: boolean;
@@ -5719,8 +5724,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -6531,8 +6536,8 @@ default: string;
 "onActive-change"?: ((_active: boolean) => any) | undefined;
 }, {
 tag: string | Record<string, any>;
-active: boolean;
 right: boolean;
+active: boolean;
 closeOnClick: boolean;
 hoverable: boolean;
 arrowless: boolean;
@@ -7130,8 +7135,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -7203,8 +7208,8 @@ default: boolean;
 };
 autocomplete: StringConstructor;
 }>> & {
-onFocus?: ((_event: Event) => any) | undefined;
 onBlur?: ((_event: Event) => any) | undefined;
+onFocus?: ((_event: Event) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: number | null | undefined) => any) | undefined;
 }, {
 type: string;
@@ -8688,8 +8693,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -8733,8 +8738,8 @@ placeholder: StringConstructor;
 multiple: BooleanConstructor;
 nativeSize: (NumberConstructor | StringConstructor)[];
 }>> & {
-onFocus?: ((_event: FocusEvent) => any) | undefined;
 onBlur?: ((_event: FocusEvent) => any) | undefined;
+onFocus?: ((_event: FocusEvent) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
 }, {
 modelValue: any;
@@ -8880,12 +8885,12 @@ onClose?: (() => any) | undefined;
 }, {
 scroll: ModalScrollOption;
 reduce: boolean;
+right: boolean;
 onCancel: CancelHandler;
 modelValue: boolean;
 canCancel: boolean | string[];
 position: "fixed" | "absolute" | "static";
 overlay: boolean;
-right: boolean;
 delay: number | null;
 fullheight: boolean;
 fullwidth: boolean;
@@ -9163,9 +9168,9 @@ type: BooleanConstructor;
 default: boolean;
 };
 }>> & {
+onChange?: ((_value: number | [number, number]) => any) | undefined;
 onDragend?: (() => any) | undefined;
 onDragstart?: (() => any) | undefined;
-onChange?: ((_value: number | [number, number]) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: number | [number, number]) => any) | undefined;
 onDragging?: ((_value: number | [number, number]) => any) | undefined;
 }, {
@@ -9313,8 +9318,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClick?: (() => any) | undefined;
 onClose?: (() => any) | undefined;
+onClick?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -9576,7 +9581,7 @@ ariaNextLabel: StringConstructor;
 ariaPreviousLabel: StringConstructor;
 }>>, {
 rounded: boolean;
-labelPosition: "bottom" | "left" | "right";
+labelPosition: "left" | "right" | "bottom";
 iconPrev: string;
 iconNext: string;
 hasNavigation: boolean;
@@ -10584,10 +10589,10 @@ paginationOrder: StringConstructor;
 pageInputPosition: StringConstructor;
 debouncePageInput: (NumberConstructor | StringConstructor)[];
 }>> & {
+onSelect?: ((_new: any, _old: any) => any) | undefined;
 onClick?: ((_row: any) => any) | undefined;
 onContextmenu?: ((_row: any, _event: MouseEvent) => any) | undefined;
 onDblclick?: ((_row: any) => any) | undefined;
-onSelect?: ((_new: any, _old: any) => any) | undefined;
 "onPage-change"?: ((_page: string | number) => any) | undefined;
 "onUpdate:currentPage"?: ((_page: string | number) => any) | undefined;
 onCellclick?: ((_row: any, _column: ITableColumn, _rowIndex: number, _colIndex: number) => any) | undefined;
@@ -10875,8 +10880,8 @@ closeIcon: StringConstructor;
 closeIconPack: StringConstructor;
 closeIconType: StringConstructor;
 }>> & {
-onClick?: ((_: Event) => any) | undefined;
 onClose?: ((_: Event) => any) | undefined;
+onClick?: ((_: Event) => any) | undefined;
 }, {
 disabled: boolean;
 rounded: boolean;
@@ -11363,8 +11368,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -11603,7 +11608,7 @@ onChange?: ((value: string) => any) | undefined;
 label: string;
 disabled: boolean;
 themes: (string | ThemeSwitcherTheme)[];
-variant: "toggle" | "buttons" | "radio" | "dropdown" | "icons" | "swap";
+variant: "toggle" | "icons" | "dropdown" | "buttons" | "radio" | "swap";
 storageKey: string;
 }, {}>;
 
@@ -12172,8 +12177,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -12376,8 +12381,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClick?: (() => any) | undefined;
 onClose?: (() => any) | undefined;
+onClick?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -12655,7 +12660,7 @@ isExpandable(nodeData: TreeNodeData): boolean;
 handleNodeClick(key: unknown, nodeData: TreeNodeData): void;
 setFocused(key: unknown): void;
 onKeydown(e: KeyboardEvent): void;
-}, ComponentOptionsMixin, ComponentOptionsMixin, ("select" | "check" | "collapse" | "update:selected" | "update:expandedKeys" | "update:checkedKeys" | "expand" | "node-click" | "load-start" | "load-error")[], "select" | "check" | "collapse" | "update:selected" | "update:expandedKeys" | "update:checkedKeys" | "expand" | "node-click" | "load-start" | "load-error", PublicProps, Readonly<ExtractPropTypes<    {
+}, ComponentOptionsMixin, ComponentOptionsMixin, ("select" | "expand" | "collapse" | "check" | "update:selected" | "update:expandedKeys" | "update:checkedKeys" | "node-click" | "load-start" | "load-error")[], "select" | "expand" | "collapse" | "check" | "update:selected" | "update:expandedKeys" | "update:checkedKeys" | "node-click" | "load-start" | "load-error", PublicProps, Readonly<ExtractPropTypes<    {
 data: {
 type: PropType<TreeNodeData[]>;
 required: true;
@@ -12712,10 +12717,10 @@ default: undefined;
 onSelect?: ((...args: any[]) => any) | undefined;
 onCheck?: ((...args: any[]) => any) | undefined;
 "onUpdate:selected"?: ((...args: any[]) => any) | undefined;
+onExpand?: ((...args: any[]) => any) | undefined;
 onCollapse?: ((...args: any[]) => any) | undefined;
 "onUpdate:expandedKeys"?: ((...args: any[]) => any) | undefined;
 "onUpdate:checkedKeys"?: ((...args: any[]) => any) | undefined;
-onExpand?: ((...args: any[]) => any) | undefined;
 "onNode-click"?: ((...args: any[]) => any) | undefined;
 "onLoad-start"?: ((...args: any[]) => any) | undefined;
 "onLoad-error"?: ((...args: any[]) => any) | undefined;
@@ -13135,8 +13140,8 @@ type: BooleanConstructor;
 default: () => boolean;
 };
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
 loading: boolean;
 rounded: boolean;
@@ -13339,7 +13344,7 @@ export const BField: typeof __VLS_Field;
 // @public (undocumented)
 export type BFieldProps = ComponentProps<typeof BField>;
 
-// @public (undocumented)
+// @public
 export const BIcon: typeof __VLS_Icon;
 
 // @public (undocumented)
@@ -13850,11 +13855,15 @@ export interface BuefyConfig {
     defaultUseHtml5Validation: boolean;
     // (undocumented)
     iconAliases?: Partial<IconAliases> | null;
+    icons?: IconAdapter | IconAdapter[] | null;
     texts?: BuefyTextOptions | null;
 }
 
 // @public (undocumented)
 export type BuefyConfigOptions = Partial<BuefyConfig>;
+
+// @public
+export const buefyIcons: IconAdapter;
 
 // @public
 export const BuefyOptions: {
@@ -14126,6 +14135,12 @@ export type ComponentIconAlias = {
     component: string | object;
     icon: any;
 };
+
+// @public
+export const componentIcons: (icons: Partial<Record<IconMeaning, Component>> & Record<string, Component>, options?: {
+    props?: Record<string, unknown>;
+    stroke?: boolean;
+}) => IconAdapter;
 
 // @public
 export type ComponentProps<T extends abstract new (...args: never) => {
@@ -14676,6 +14691,12 @@ const DISPLAY_FORMATS: readonly ["raw", "percent"];
 // @public (undocumented)
 type DisplayFormat = (typeof DISPLAY_FORMATS)[number];
 
+// @public
+interface DrawnIcon {
+    boxClasses: unknown[];
+    render: () => VNode;
+}
+
 // @public (undocumented)
 export const Dropdown: {
     install(Vue: App): void;
@@ -14789,6 +14810,9 @@ export const Icon: {
     install(Vue: App): void;
 };
 
+// @public
+export type IconAdapter = (request: IconRequest) => IconRendering | null | undefined;
+
 // @public (undocumented)
 export type IconAlias = SvgIconAlias | ComponentIconAlias | CssIconAlias;
 
@@ -14838,12 +14862,41 @@ export interface IconAliases {
     themeSystem: IconAlias;
 }
 
+// @public
+export type IconMeaning = 'previous' | 'next' | 'sortAscending' | 'success' | 'danger' | 'warning' | 'info' | 'passwordShow' | 'passwordHide' | 'plus' | 'minus' | 'close' | 'clear' | 'delete' | 'expand' | 'collapse' | 'loading' | 'folder' | 'folderOpen' | 'file' | 'star' | 'dropdown' | 'themeLight' | 'themeDark' | 'themeSystem' | 'themeCustom';
+
 // @public (undocumented)
 export interface IconPack {
     // (undocumented)
     iconPrefix?: string;
     // (undocumented)
     sizes: Record<string, string | null>;
+}
+
+// @public
+export type IconRendering = {
+    path: string;
+    viewBox?: string;
+} | {
+    component: Component | string;
+    props?: Record<string, unknown>;
+    stroke?: boolean;
+} | {
+    use: string;
+    viewBox?: string;
+    stroke?: boolean;
+} | {
+    class: string | string[];
+    text?: string;
+};
+
+// @public
+export interface IconRequest {
+    alias?: string;
+    meaning?: IconMeaning;
+    name: string;
+    pack?: string;
+    size?: string;
 }
 
 // @public (undocumented)
@@ -15696,8 +15749,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClick?: (() => any) | undefined;
 onClose?: (() => any) | undefined;
+onClick?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -15783,6 +15836,9 @@ interface PaginationPageOptions {
     // (undocumented)
     disabled?: boolean;
 }
+
+// @public
+export const pathIcons: (icons: Partial<Record<IconMeaning, string>> & Record<string, string>, viewBox?: string) => IconAdapter;
 
 // @public (undocumented)
 export const Progress: {
@@ -16031,8 +16087,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClick?: (() => any) | undefined;
 onClose?: (() => any) | undefined;
+onClick?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -16397,8 +16453,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClick?: (() => any) | undefined;
 onClose?: (() => any) | undefined;
+onClick?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";

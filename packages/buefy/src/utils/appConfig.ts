@@ -4,6 +4,7 @@ import type { App, ComponentPublicInstance } from 'vue'
 import config, { setOptions } from './config'
 import type { BuefyConfig, BuefyConfigOptions } from './config'
 import { merge } from './helpers'
+import { enableIconDrawing } from './iconDrawing'
 import { isSSR } from './ssr'
 
 /** An app, or the `appContext` of a component, which has the same `config`. */
@@ -118,6 +119,7 @@ export const withConfig = <Args extends unknown[], Result>(
  * In a browser, also merges them into `config`, for code without an app. See {@link getConfig}.
  */
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
+    enableIconDrawing()
     const properties = app.config.globalProperties as GlobalProperties
     const own = properties[stateKey]
     const isOwn = own?.owner.properties === properties || own?.owner.config === app.config
@@ -144,6 +146,7 @@ export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
 
 /** Changes the options of every app, now and later: `ConfigProgrammatic.setOptions()`. */
 export const setSharedOptions = (options: BuefyConfigOptions) => {
+    enableIconDrawing()
     const before = config
     const after = merge<BuefyConfig>(before, options, true)
     if (shared) shared = merge<BuefyConfig>(shared, options, true)

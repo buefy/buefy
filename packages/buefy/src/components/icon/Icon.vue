@@ -1,7 +1,8 @@
 <template>
-    <span class="icon" :class="[newType, size]">
+    <span class="icon" :class="[newType, size, iconDrawn?.boxClasses]">
+        <component v-if="iconDrawn" :is="iconDrawn.render()" />
         <svg
-            v-if="isSvgAlias"
+            v-else-if="isSvgAlias"
             :viewBox="resolvedAliasSvg.viewBox || '0 0 24 24'"
             xmlns="http://www.w3.org/2000/svg"
             :class="customClass"
@@ -24,12 +25,26 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, warn } from 'vue'
+import type { PropType } from 'vue'
 
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
+import { iconHook } from '../../utils/iconHook'
+import type { DrawnIcon } from '../../utils/iconHook'
+import type { IconMeaning } from '../../utils/iconAdapters'
+
+/**
+ * Shows one icon in Bulma's `icon` box, with its size and color.
+ *
+ * @remarks
+ * First the adapters of the `icons` option are asked. The code that draws what they answer is
+ * not imported here, see `iconHook.ts`.
+ * Where they have no answer, the aliases, `component` and the icon packs draw it.
+ * The icon is decoration: an app that needs a name for it sets `role="img"` and `aria-label`.
+ */
 
 export default defineComponent({
     name: 'BIcon',
@@ -44,15 +59,46 @@ export default defineComponent({
         },
         /** Key into IconAliases (e.g. "chevronLeft"). Takes precedence over icon/pack. */
         alias: String,
+        /**
+         * One of Buefy's own icons by what it means, such as `close`. Needs no `icon`. With an
+         * `icon`, it only counts while that is the Material Design name of the meaning: another
+         * name is the choice of the app.
+         */
+        meaning: String as PropType<IconMeaning>,
         size: String,
         customSize: String,
         customClass: String,
         both: Boolean, // This is used internally to show both MDI and FA icon
     },
     computed: {
+        /** What an adapter answered. Its name starts with `icon`, not to meet one of an app. */
+        iconDrawn(): DrawnIcon | undefined {
+            const { icons } = getConfig(this.$.appContext)
+            return icons ? iconHook.draw?.(icons, this) : undefined
+        },
+        /**
+         * The Material Design name for `meaning` alone, which the icon packs know.
+         *
+         * @remarks
+         * The list of meanings comes with the code for options (`iconHook.ts`). An app that uses
+         * single components and never sets options doesn't have it, and would get an empty icon
+         * without a word. Vue only prints the warning in development.
+         */
+        iconMeaningName(): string {
+            if (this.icon || !this.meaning) return ''
+            if (!iconHook.nameOf) {
+                warn(
+                    'The `meaning` prop of BIcon needs the options of Buefy: add `app.use(BuefyOptions)`.',
+                )
+            }
+            return iconHook.nameOf?.(this.meaning) || ''
+        },
         resolvedAlias() {
-            if (!this.alias) return null
-            return resolveAlias(this.alias, this.$.appContext) ?? null
+            const alias =
+                this.alias ??
+                (!this.icon && this.meaning ? iconHook.aliasOf?.(this.meaning) : undefined)
+            if (!alias) return null
+            return resolveAlias(alias, this.$.appContext) ?? null
         },
         isSvgAlias(): boolean {
             return this.resolvedAlias?.type === 'svg'
@@ -90,7 +136,7 @@ export default defineComponent({
          */
         newIcon() {
             if (this.cssAlias) return `${this.iconPrefix}${this.cssAlias.icon}`
-            return `${this.iconPrefix}${this.getEquivalentIconOf(this.icon ?? '')}`
+            return `${this.iconPrefix}${this.getEquivalentIconOf(this.icon ?? this.iconMeaningName)}`
         },
         newPack() {
             return this.cssAlias?.pack || this.pack || getConfig(this.$.appContext).defaultIconPack
@@ -136,8 +182,8 @@ export default defineComponent({
          * Equivalent icon name of the MDI.
          */
         getEquivalentIconOf(value: string) {
-            // Only transform the class if the both prop is set to true
-            if (!this.both) {
+            // Only one of Buefy's own icons is translated: with `both`, or `meaning` alone
+            if (!this.both && !this.iconMeaningName) {
                 return value
             }
 

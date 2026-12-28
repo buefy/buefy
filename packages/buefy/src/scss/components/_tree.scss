@@ -123,10 +123,16 @@ $tree-node-radius: cv.getVar("radius") !default;
         > .mdi.mdi-24px::before {
             font-size: 1.5em;
         }
+        // what an adapter of the `icons` option answered, see `_icon.scss`
+        &.has-adapter-icon {
+            --b-icon-size: 1.5em;
+        }
     }
 }
 
-.b-tree-loading-icon {
+// Not the icon of an adapter: `_icon.scss` turns that one inside its box, and it would turn twice.
+// `:where` keeps the weight of the selector as it was.
+.b-tree-loading-icon:not(:where(.has-spinning-icon)) {
     animation: spinAround 0.5s infinite linear;
 }
 

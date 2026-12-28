@@ -2,6 +2,7 @@ import type { App } from 'vue'
 
 import Color from './color'
 import type { BuefyTextOptions } from './texts'
+import type { IconAdapter } from './iconAdapters'
 
 /*
  * Type that can be bound to `class` attribute in Vue.
@@ -707,6 +708,15 @@ export interface BuefyConfig {
      */
     iconAliases?: Partial<IconAliases> | null
     /**
+     * The adapters that connect icon sources to Buefy: one, or a list that is asked in order.
+     *
+     * @remarks
+     * An adapter answers for the icons that it has. For the others, the next one is asked, and at
+     * the end the icon packs and aliases above, so nothing changes without this option. Use
+     * `buefyIcons` to show Buefy's own icons without an icon font.
+     */
+    icons?: IconAdapter | IconAdapter[] | null
+    /**
      * The texts of Buefy in the language of the app, or only the ones to change.
      *
      * @remarks
@@ -816,6 +826,7 @@ let config: BuefyConfig = {
     defaultBreadcrumbSize: 'is-medium',
     customIconPacks: null,
     iconAliases: null,
+    icons: null,
     texts: null,
 }
 

@@ -28,11 +28,51 @@ $icon-svg-height: $icon-svg-width !default;
     cursor: inherit;
     svg {
         background-color: transparent;
-        fill: currentColor;
-        stroke-width: 0;
-        stroke: currentColor;
         pointer-events: none;
         width: cv.getVar("icon-svg-width");
         height: cv.getVarWithBackup("icon-svg-height", "icon-svg-width");
+    }
+    // Not for an icon that an adapter marked as drawn with lines, such as one of Lucide: its
+    // library sets the fill, the color and the width of the lines. `:where` keeps the weight of
+    // the selector as it was.
+    &:not(:where(.has-stroke-icon)) svg {
+        fill: currentColor;
+        stroke-width: 0;
+        stroke: currentColor;
+    }
+}
+
+// What an adapter of the `icons` option answered. The rule above makes an SVG as large as its box,
+// but Bulma makes the box as high as the input or the button around it. So these get the size
+// that the icon font has there: the text size if small, and Bulma's icon sizes otherwise.
+.#{iv.$class-prefix}icon.has-adapter-icon {
+    --b-icon-size: var(#{cv.buildVarName("icon-adapter-size")}, 1.5rem);
+    // Gives the box the baseline of an icon font, an eighth of the size above the bottom of the
+    // icon. An SVG has none, so the box would stand on the line with its lower edge. A table row
+    // with such an icon would be 3px higher than with the font, and a tag would sit lower. It is
+    // empty and has no width, and its lower edge is where the baseline has to be.
+    &::before {
+        content: "";
+        width: 0;
+        height: calc(var(--b-icon-size) * 0.75);
+    }
+    &.is-small {
+        --b-icon-size: var(#{cv.buildVarName("icon-adapter-size-small")}, 1em);
+    }
+    &.is-medium {
+        --b-icon-size: var(#{cv.buildVarName("icon-adapter-size-medium")}, 2rem);
+    }
+    &.is-large {
+        --b-icon-size: var(#{cv.buildVarName("icon-adapter-size-large")}, 3rem);
+    }
+    svg {
+        flex-shrink: 0;
+        width: var(--b-icon-size);
+        height: var(--b-icon-size);
+    }
+    // The icon of the `loading` meaning. The icon itself turns, so that the box keeps its place
+    // and the styles of a component can still move it.
+    &.has-spinning-icon > * {
+        animation: spinAround 0.5s infinite linear;
     }
 }
