@@ -26,3 +26,24 @@ it.each(['light', 'dark'])('has readable text in the %s theme', async (theme) =>
     expect(low).toEqual([])
     expect(passes[0].nodes).toHaveLength(types.length * 2)
 })
+
+// The text and the border had the color of the page
+it.each(['light', 'dark'])('shows an outlined button without a type in the %s theme', (theme) => {
+    document.documentElement.dataset.theme = theme
+    onTestFinished(() => {
+        delete document.documentElement.dataset.theme
+    })
+    mount(`<main>
+        <b-button>Text</b-button>
+        <b-button outlined>Text</b-button>
+        <b-button type="is-primary" outlined>Text</b-button>
+    </main>`)
+    const [plain, outlined, primary] = Array.from(
+        document.querySelectorAll('main button'),
+        (button) => getComputedStyle(button),
+    )
+    expect(outlined.color).toBe(plain.color)
+    expect(outlined.borderColor).toBe(plain.color)
+    // a type keeps its own color
+    expect(primary.color).toBe('rgb(0, 209, 178)')
+})
