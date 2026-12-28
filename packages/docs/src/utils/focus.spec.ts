@@ -1,0 +1,66 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { findPlace, focusPageTitle } from './focus'
+
+const hidden = (element: Element) => !!element.closest('[hidden]')
+
+// jsdom has no layout
+beforeEach(() => {
+    vi.spyOn(Element.prototype, 'getClientRects').mockImplementation(function (this: Element) {
+        return (hidden(this) ? [] : [{}]) as unknown as DOMRectList
+    })
+    document.body.innerHTML = `
+        <main id="main-content" tabindex="-1"><h1>Title</h1><h2 id="here">Here</h2></main>`
+})
+const add = (html: string) => document.querySelector('main')!.insertAdjacentHTML('beforeend', html)
+
+describe('findPlace', () => {
+    it('finds what is there at once', async () => {
+        expect((await findPlace('#here'))?.textContent).toBe('Here')
+        expect(await findPlace('')).toBeNull()
+        expect(await findPlace('#code=abc')).toBeNull()
+    })
+
+    it('waits for a part of the page that comes later', async () => {
+        setTimeout(() => add('<h2 id="late">Late</h2>'), 100)
+        expect((await findPlace('#late'))?.textContent).toBe('Late')
+    })
+
+    it('opens the tab that hides it', async () => {
+        add(`<a id="tab">Tab</a>
+            <div>
+                <div id="last">Last</div>
+                <div role="tabpanel" aria-labelledby="tab" hidden><p id="row">Row</p></div>
+            </div>`)
+        document.getElementById('tab')!.addEventListener('click', () => {
+            document.querySelector('[role=tabpanel]')!.removeAttribute('hidden')
+            // As with an animation, during which both take up room
+            setTimeout(() => (document.getElementById('last')!.hidden = true), 100)
+        })
+        expect((await findPlace('#row'))?.textContent).toBe('Row')
+        expect(document.getElementById('last')!.hidden).toBe(true)
+    })
+
+    it('gives up when another page opens', async () => {
+        setTimeout(() => history.pushState(null, '', '#other'), 50)
+        const start = performance.now()
+        expect(await findPlace('#gone')).toBeNull()
+        expect(performance.now() - start).toBeLessThan(1000)
+    })
+})
+
+it('puts the focus on the place, or else on the title', async () => {
+    await focusPageTitle('#here')
+    expect(document.activeElement?.textContent).toBe('Here')
+    await focusPageTitle('')
+    expect(document.activeElement?.textContent).toBe('Title')
+})
+
+it('keeps the focus on the title until the place is there', async () => {
+    const focused = () => document.activeElement?.textContent
+    const done = focusPageTitle('#late')
+    await vi.waitFor(() => expect(focused()).toBe('Title'))
+    add('<h2 id="late">Late</h2>')
+    await done
+    expect(focused()).toBe('Late')
+})

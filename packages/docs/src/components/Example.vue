@@ -25,6 +25,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { slugify } from '@/utils/slug'
 import StackBlitzEdit from './StackBlitzEdit.vue'
 // import CodepenEdit from './CodepenEdit.vue'
 import CodeView from './CodeView.vue'
@@ -49,14 +50,7 @@ export default defineComponent({
     },
     computed: {
         slugifiedTitle() {
-            if (!this.title) return ''
-            return this.title
-                .toLowerCase()
-                .replace(/\s+/g, '-') // Replace spaces with -
-                .replace(/[^\w-]+/g, '') // Remove all non-word chars
-                .replace(/--+/g, '-') // Replace multiple - with single -
-                .replace(/^-+/, '') // Trim - from start of text
-                .replace(/-+$/, '') // Trim - from end of text
+            return slugify(this.title ?? '')
         },
     },
 })

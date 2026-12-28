@@ -6,4 +6,24 @@
         font-size: 0.9rem;
         min-width: 800px;
     }
+    td[id] {
+        // Shows the row above too, so that it's clear that this is a place in a table
+        scroll-margin-top: 4rem;
+        &:focus-visible {
+            outline: 2px solid var(--color-link-text);
+            outline-offset: -2px;
+        }
+    }
+    .is-linked > td {
+        background: var(--color-bg-subtle);
+    }
+    .api-row-link {
+        // Large enough for a finger. The margin keeps the row as high as before.
+        display: inline-block;
+        min-width: 1.5rem;
+        margin-block: -0.25rem;
+        padding-block: 0.25rem;
+        color: var(--color-link-text);
+        text-align: center;
+    }
 }

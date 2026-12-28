@@ -4,7 +4,7 @@ import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router }
 import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
-import { CODE_HASH } from '@/learn/codeHash'
+import { afterPaint, findPlace } from '@/utils/focus'
 
 declare module 'vue-router' {
     interface RouteMeta extends Route {
@@ -40,7 +40,7 @@ export function createDocsRouter(vueApp: App) {
     const Learn = () => import('@/templates/Learn.vue')
     const NotFound = () => import('@/pages/404.vue')
 
-    const router = createRouter({
+    const router: Router = createRouter({
         history: createWebHistory(import.meta.env.BASE_URL),
         linkActiveClass: 'is-active',
         routes: [
@@ -313,15 +313,18 @@ export function createDocsRouter(vueApp: App) {
                 component: NotFound,
             },
         ],
-        scrollBehavior(to) {
-            // The hash of the Playground is code, not a place on the page
-            if (to.hash && !to.hash.startsWith(CODE_HASH)) {
-                const { scrollPaddingTop } = getComputedStyle(document.documentElement)
-                return {
-                    el: to.hash,
-                    // Below a bar at the top of the window, which the router doesn't know of
-                    top: parseFloat(scrollPaddingTop) || 0,
-                }
+        async scrollBehavior(to, from) {
+            if (to.hash && to.path !== from.path) await afterPaint()
+            // Another link was faster
+            if (router.currentRoute.value.fullPath !== to.fullPath) return
+            const el = await findPlace(to.hash)
+            if (!el) return
+            // Below a bar at the top of the window. The router doesn't know of these two.
+            const { scrollPaddingTop } = getComputedStyle(document.documentElement)
+            const { scrollMarginTop } = getComputedStyle(el)
+            return {
+                el,
+                top: (parseFloat(scrollPaddingTop) || 0) + (parseFloat(scrollMarginTop) || 0),
             }
         },
     })
