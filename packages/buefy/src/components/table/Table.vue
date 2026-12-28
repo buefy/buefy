@@ -74,6 +74,7 @@
                                             :model-value="isAllChecked"
                                             :type="checkboxType"
                                             :disabled="isAllUncheckable"
+                                            :aria-label="ariaCheckAllLabel ?? buefyTexts.checkAll"
                                             @change="checkAll" />
                                     </slot>
                                 </template>
@@ -166,6 +167,7 @@
                                             :model-value="isAllChecked"
                                             :type="checkboxType"
                                             :disabled="isAllUncheckable"
+                                            :aria-label="ariaCheckAllLabel ?? buefyTexts.checkAll"
                                             @change="checkAll" />
                                     </slot>
                                 </template>
@@ -242,6 +244,7 @@
                             :is-selected="isRowSelected(row, selected)"
                             :is-checked="isRowChecked(row)"
                             :is-checkable="checkable && isRowCheckable(row)"
+                            :check-label="checkable ? ariaCheckRowLabel?.(row, index) : undefined"
                             :has-details="showDetailRowIcon && hasDetailedVisible(row)"
                             :is-open="detailed && isVisibleDetailRow(row)"
                             :update="update"
@@ -340,6 +343,7 @@ import BTableContent from './TableContent'
 import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
+import { nameCheckboxes } from './checkboxNames'
 import mockTableColumn, { findColumn } from './mockTableColumn'
 import { createRowsUpdate } from './tableRowsUpdate'
 import { computeStickyOffsets } from './tableStickyOffsets'
@@ -701,6 +705,17 @@ export default defineComponent({
         getBuefySearchLabel({ label, field = '' }: ITableColumn) {
             return fillText(this.buefyTexts.search, { column: label || field })
         },
+        /** The name of the checkbox of a row, if the app doesn't give one. */
+        getBuefyCheckLabel(row: string | number) {
+            return fillText(this.buefyTexts.checkRow, { row })
+        },
+        /** The place of a row, counted over all pages. */
+        getBuefyRowNumber(index: number) {
+            // like `visibleData`, which shows all rows on any page if they fit on one
+            const hasPages =
+                this.paginated && (this.backendPagination || this.newData.length > +this.perPage)
+            return (hasPages ? (this.newCurrentPage - 1) * +this.perPage : 0) + index + 1
+        },
         isRowSelected(row: TableRow, selected: TableRow | undefined) {
             if (!selected) {
                 return false
@@ -858,6 +873,8 @@ export default defineComponent({
             this.firstTimeSort = true
             this.checkSort()
         }
+        // Vue would do it a moment later, when an app or a test may have looked already
+        nameCheckboxes()
     },
 })
 </script>

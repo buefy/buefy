@@ -915,8 +915,14 @@ type: StringConstructor;
 default: string;
 };
 withCarouselList: BooleanConstructor;
-ariaNextLabel: StringConstructor;
-ariaPreviousLabel: StringConstructor;
+ariaNextLabel: {
+type: StringConstructor;
+default: () => string;
+};
+ariaPreviousLabel: {
+type: StringConstructor;
+default: () => string;
+};
 }, unknown, {
 transition: string;
 activeChild: number;
@@ -1040,8 +1046,14 @@ type: StringConstructor;
 default: string;
 };
 withCarouselList: BooleanConstructor;
-ariaNextLabel: StringConstructor;
-ariaPreviousLabel: StringConstructor;
+ariaNextLabel: {
+type: StringConstructor;
+default: () => string;
+};
+ariaPreviousLabel: {
+type: StringConstructor;
+default: () => string;
+};
 }>> & {
 onChange?: ((_index: number) => any) | undefined;
 onClick?: (() => any) | undefined;
@@ -1072,6 +1084,8 @@ indicatorPosition: string;
 indicatorStyle: string;
 progressType: string;
 withCarouselList: boolean;
+ariaNextLabel: string;
+ariaPreviousLabel: string;
 }, {}>;
 
 // @public (undocumented)
@@ -1147,8 +1161,14 @@ breakpoints: {
 type: PropType<Record<number, BreakpointOptions>>;
 default: () => {};
 };
-ariaNextLabel: StringConstructor;
-ariaPreviousLabel: StringConstructor;
+ariaNextLabel: {
+type: StringConstructor;
+default: () => string;
+};
+ariaPreviousLabel: {
+type: StringConstructor;
+default: () => string;
+};
 }, unknown, {
 activeItem: number;
 scrollIndex: number;
@@ -1275,8 +1295,14 @@ breakpoints: {
 type: PropType<Record<number, BreakpointOptions>>;
 default: () => {};
 };
-ariaNextLabel: StringConstructor;
-ariaPreviousLabel: StringConstructor;
+ariaNextLabel: {
+type: StringConstructor;
+default: () => string;
+};
+ariaPreviousLabel: {
+type: StringConstructor;
+default: () => string;
+};
 }>> & {
 "onUpdate:modelValue"?: ((_value: number) => any) | undefined;
 onSwitch?: ((_value: number) => any) | undefined;
@@ -1290,6 +1316,8 @@ arrow: boolean;
 arrowHover: boolean;
 iconPrev: string;
 iconNext: string;
+ariaNextLabel: string;
+ariaPreviousLabel: string;
 scrollValue: number;
 hasGrayscale: boolean;
 hasOpacity: boolean;
@@ -1354,6 +1382,7 @@ default: () => boolean;
 };
 }, unknown, unknown, {
 idForInput(): string | undefined;
+ariaLabelForInput(): string | undefined;
 rootAttrs(): Record<string, unknown> | undefined;
 }, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 idOnInput: {
@@ -1382,7 +1411,6 @@ indeterminate: BooleanConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
 type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
-ariaLabelForInput(): string | undefined;
 default: boolean;
 };
 falseValue: {
@@ -1448,6 +1476,7 @@ default: () => boolean;
 };
 }, unknown, unknown, {
 idForInput(): string | undefined;
+ariaLabelForInput(): string | undefined;
 rootAttrs(): Record<string, unknown> | undefined;
 }, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 idOnInput: {
@@ -1476,7 +1505,6 @@ type: {
 type: StringConstructor;
 default: string;
 };
-ariaLabelForInput(): string | undefined;
 expanded: BooleanConstructor;
 }>>, {
 type: string;
@@ -7908,6 +7936,9 @@ isIndeterminate(): boolean;
 newType(): (string | Record<string, any> | undefined)[];
 newValue(): string | undefined;
 isNative(): boolean;
+movedAttrs(): string[];
+progressAttrs(): Record<string, unknown>;
+rootAttrs(): Record<string, unknown> | undefined;
 wrapperClasses(): {
 [x: string]: boolean;
 'is-not-native': boolean;
@@ -7938,9 +7969,6 @@ showValue: {
 type: BooleanConstructor;
 default: boolean;
 };
-movedAttrs(): string[];
-progressAttrs(): Record<string, unknown>;
-rootAttrs(): Record<string, unknown> | undefined;
 format: {
 type: StringConstructor;
 default: string;
@@ -8056,6 +8084,7 @@ default: () => boolean;
 };
 }, unknown, unknown, {
 idForInput(): string | undefined;
+ariaLabelForInput(): string | undefined;
 rootAttrs(): Record<string, unknown> | undefined;
 }, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 idOnInput: {
@@ -8084,7 +8113,6 @@ disabled: boolean;
 // @public (undocumented)
 const __VLS_RadioButton: DefineComponent<    {
 type: {
-ariaLabelForInput(): string | undefined;
 type: StringConstructor;
 default: string;
 };
@@ -8130,6 +8158,7 @@ default: () => boolean;
 };
 }, unknown, unknown, {
 idForInput(): string | undefined;
+ariaLabelForInput(): string | undefined;
 rootAttrs(): Record<string, unknown> | undefined;
 }, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 idOnInput: {
@@ -8158,7 +8187,6 @@ type: {
 type: StringConstructor;
 default: string;
 };
-ariaLabelForInput(): string | undefined;
 expanded: BooleanConstructor;
 }>>, {
 type: string;
@@ -9722,6 +9750,7 @@ default: () => boolean;
 };
 }, unknown, unknown, {
 idForInput(): string | undefined;
+ariaLabelForInput(): string | undefined;
 rootAttrs(): Record<string, unknown> | undefined;
 }, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 idOnInput: {
@@ -9750,7 +9779,6 @@ default: boolean;
 };
 rounded: {
 type: BooleanConstructor;
-ariaLabelForInput(): string | undefined;
 default: () => boolean;
 };
 outlined: {
@@ -10008,6 +10036,8 @@ cellClass?: string | undefined;
 }, {
 _normalizedRowClass(row: TableRow, index: number): string;
 getBuefySearchLabel(input: ITableColumn): string;
+getBuefyCheckLabel(row: string | number): string;
+getBuefyRowNumber(index: number): number;
 isRowSelected(row: TableRow, selected: TableRow | undefined): boolean;
 selectRow(row: TableRow): void;
 hasCustomFooterSlot(): boolean;
@@ -10071,6 +10101,8 @@ isRowCheckable: {
 type: PropType<(row: TableRow) => boolean>;
 default: () => true;
 };
+ariaCheckAllLabel: StringConstructor;
+ariaCheckRowLabel: PropType<(row: TableRow, index: number) => string>;
 checkedRows: {
 type: {
 (arrayLength: number): any[];
@@ -10131,6 +10163,8 @@ isRowCheckable: {
 type: PropType<(row: TableRow) => boolean>;
 default: () => true;
 };
+ariaCheckAllLabel: StringConstructor;
+ariaCheckRowLabel: PropType<(row: TableRow, index: number) => string>;
 checkedRows: {
 type: {
 (arrayLength: number): any[];
@@ -13892,6 +13926,8 @@ export interface BuefyTexts {
     // (undocumented)
     carousel: {
         pause: string;
+        previous: string;
+        next: string;
     };
     // (undocumented)
     clockpicker: {
@@ -13979,6 +14015,8 @@ export interface BuefyTexts {
         sortBy: string;
         sortDirection: string;
         removeSort: string;
+        checkAll: string;
+        checkRow: string;
     };
     // (undocumented)
     tag: {

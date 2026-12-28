@@ -131,7 +131,8 @@ describe('rows of BTable (#4760)', () => {
                 :is-row-checkable="(row) => row.id !== 3"
                 :is-row-selectable="(row) => row.id !== 3"
                 :custom-is-checked="(a, b) => a.id === b.id"
-                :has-detailed-visible="(row) => row.id !== 3"`)
+                :has-detailed-visible="(row) => row.id !== 3"
+                :aria-check-row-label="(row) => row.name"`)
             rendered = []
             await rowAt(wrapper, 0).trigger('click')
             expect(rendered).toEqual([1])

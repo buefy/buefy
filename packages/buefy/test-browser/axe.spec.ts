@@ -10,10 +10,7 @@ import { templateData, templates } from './templates'
  * of elements. Update this list with a fix. Don't add a new problem: fix the component, or the
  * template if an app has to give it a label.
  */
-const known: Record<string, Record<string, number>> = {
-    // the checkboxes have no name
-    BTable: { label: 3 },
-}
+const known: Record<string, Record<string, number>> = {}
 
 it.each(Object.keys(templates))('%s has only known accessibility problems', async (name) => {
     mount(`<main>${templates[name]}</main>`, templateData())

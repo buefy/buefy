@@ -19,8 +19,10 @@
         <!-- Readers can type the name of any icon -->
         <Example title="Arrow" :component="ExArrow" :code="ExArrowCode" @focusin="loadAllIcons">
             With the keyboard, <kbd>Tab</kbd> reaches the arrows and the indicators, and
-            <kbd>Enter</kbd> or <kbd>Space</kbd> activates them. Name the arrows for screen readers
-            with <code>aria-previous-label</code> and <code>aria-next-label</code>.
+            <kbd>Enter</kbd> or <kbd>Space</kbd> activates them. Screen readers call the arrows
+            <em>Previous slide</em> and <em>Next slide</em>, unless you set
+            <code>aria-previous-label</code> and <code>aria-next-label</code>. See
+            <router-link to="/documentation/languages">Languages</router-link> to translate them.
         </Example>
 
         <Example title="Progress" :component="ExProgress" :code="ExProgressCode" />

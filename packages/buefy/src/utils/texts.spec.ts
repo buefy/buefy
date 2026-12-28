@@ -57,7 +57,7 @@ const templates = [
     `<b-pagination simple :total="30" :per-page="1" :model-value="2" />`,
     `<b-sidebar model-value fullwidth />`,
     `<b-steps><b-step-item label="A">A</b-step-item></b-steps>`,
-    `<b-table :data="[{ a: 1 }]" :columns="columns" detailed detail-key="a" sort-multiple :sort-multiple-data="[{ field: 'a', order: 'asc' }]" />`,
+    `<b-table :data="[{ a: 1 }]" :columns="columns" checkable detailed detail-key="a" sort-multiple :sort-multiple-data="[{ field: 'a', order: 'asc' }]" />`,
     `<b-tag closable>A</b-tag>`,
     `<b-tag closable attached>A</b-tag>`,
     `<b-theme-switcher />`,
@@ -128,6 +128,7 @@ describe('texts', () => {
         expect(html).toContain('[pagination.items] 11 20 30')
         expect(html).toContain('[pagination.item] 2 30')
         expect(html).toContain('[table.search] Name')
+        expect(html).toContain('[table.checkRow] 1')
         expect(html).toContain('[themeSwitcher.button] [themeSwitcher.label]')
     })
 
@@ -227,6 +228,11 @@ describe('texts', () => {
     })
 
     it.each([
+        ['b-carousel', 'aria-next-label'],
+        ['b-carousel', 'aria-previous-label'],
+        ['b-carousel-list', 'aria-next-label'],
+        ['b-carousel-list', 'aria-previous-label'],
+        [`b-table checkable :columns="[{ field: 'a' }]"`, 'aria-check-all-label'],
         ['b-tag closable', 'aria-close-label'],
         ['b-message title="A"', 'aria-close-label'],
         ['b-notification', 'aria-close-label'],

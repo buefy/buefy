@@ -39,6 +39,10 @@ export default defineComponent({
             type: Function as PropType<(row: TableRow) => boolean>,
             default: () => true,
         },
+        /** Name of the checkbox in the header. */
+        ariaCheckAllLabel: String,
+        /** Name of the checkbox of a row, instead of one with the first text in it. */
+        ariaCheckRowLabel: Function as PropType<(row: TableRow, index: number) => string>,
         checkedRows: {
             type: Array<TableRow>,
             default: () => [],

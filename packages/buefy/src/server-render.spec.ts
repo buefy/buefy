@@ -48,6 +48,18 @@ describe('on a server', () => {
         expect(logged.mock.calls).toEqual([])
     })
 
+    it('names the checkboxes of a table without the values of its rows', async () => {
+        const table = (attrs: string) =>
+            render(`<b-table :data="[{ card: '4111' }]" checkable ${attrs}>
+                <b-table-column field="card" label="Card">••</b-table-column>
+            </b-table>`)
+        const html = await table('')
+        expect(html).toContain('aria-label="Select row 1"')
+        expect(html).not.toContain('4111')
+        const named = await table(`:aria-check-row-label="(row) => 'Own ' + row.card"`)
+        expect(named).toContain('aria-label="Own 4111"')
+    })
+
     // #4659
     it.each([
         'b-input',

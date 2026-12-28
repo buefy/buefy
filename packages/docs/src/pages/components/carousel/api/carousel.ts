@@ -215,14 +215,14 @@ export default [
                 description: 'Accessibility label for the next arrow',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Next slide</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
                 description: 'Accessibility label for the previous arrow',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Previous slide</code>',
             },
         ],
         slots: [
@@ -446,14 +446,14 @@ export default [
                 description: 'Accessibility label for the next arrow',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Next slide</code>',
             },
             {
                 name: '<code>aria-previous-label</code>',
                 description: 'Accessibility label for the previous arrow',
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>Previous slide</code>',
             },
         ],
         slots: [

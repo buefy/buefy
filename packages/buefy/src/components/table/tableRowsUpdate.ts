@@ -11,6 +11,7 @@ const FUNCTIONS_FOR_SINGLE_ROWS = [
     'rowClass',
     'isRowSelectable',
     'isRowCheckable',
+    'ariaCheckRowLabel',
     'customIsChecked',
     'hasDetailedVisible',
 ]

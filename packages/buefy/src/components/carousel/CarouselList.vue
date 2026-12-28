@@ -73,6 +73,7 @@ import { sign, mod, bound } from '../../utils/helpers'
 import { isRightToLeft } from '../../utils/direction'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { currentConfig } from '../../utils/appConfig'
+import { carouselTexts, textsOf } from '../../utils/texts'
 
 import { keepArrowFocus } from './arrowFocus'
 
@@ -186,8 +187,14 @@ export default defineComponent({
             type: Object as PropType<Record<number, BreakpointOptions>>,
             default: () => ({}),
         },
-        ariaNextLabel: String,
-        ariaPreviousLabel: String,
+        ariaNextLabel: {
+            type: String,
+            default: () => textsOf(currentConfig(), 'carousel', carouselTexts).next,
+        },
+        ariaPreviousLabel: {
+            type: String,
+            default: () => textsOf(currentConfig(), 'carousel', carouselTexts).previous,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */

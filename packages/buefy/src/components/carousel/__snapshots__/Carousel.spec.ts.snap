@@ -7,8 +7,8 @@ exports[`BCarousel > render correctly 1`] = `
     <div></div>
     <div></div>
     <div class="carousel-arrow is-hovered">
-      <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" role="button" tabindex="0" style="display: none;"></b-icon-stub>
-      <b-icon-stub icon="chevron-right" both="true" class="has-icons-right" role="button" tabindex="0" style=""></b-icon-stub>
+      <b-icon-stub icon="chevron-left" both="true" class="has-icons-left" role="button" tabindex="0" aria-label="Previous slide" style="display: none;"></b-icon-stub>
+      <b-icon-stub icon="chevron-right" both="true" class="has-icons-right" role="button" tabindex="0" aria-label="Next slide" style=""></b-icon-stub>
     </div>
   </div>
   <!--v-if-->

@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { mount } from './mount'
 
@@ -189,7 +189,10 @@ describe.each(['light', 'dark'])('in a table in the %s theme', (theme) => {
         await mountTable('checkable')
         expect(low('.checkbox-cell .check')).toEqual([])
 
-        await userEvent.click(find('thead .checkbox'))
+        // `force`, because the drawn box lies over the input
+        const checkbox = page.getByRole('checkbox', { name: 'Select all rows' })
+        await userEvent.click(checkbox, { force: true })
+        await expect.element(checkbox).toBeChecked()
         expect(outline('thead .check')).toBe('none')
     })
 

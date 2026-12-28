@@ -42,6 +42,14 @@ describe('BCarousel', () => {
         vi.useRealTimers()
     })
 
+    it('names its arrows', () => {
+        const arrows = mount(BCarousel).findAll('.carousel-arrow > [role="button"]')
+        expect(arrows.map((arrow) => arrow.attributes('aria-label'))).toEqual([
+            'Previous slide',
+            'Next slide',
+        ])
+    })
+
     it('is called', () => {
         expect(wrapper.vm).toBeTruthy()
         expect(wrapper.vm.$options.name).toBe('BCarousel')

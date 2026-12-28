@@ -55,6 +55,15 @@
                 will mutate if user clicks on checkboxes.
             </p>
             <p>
+                Screen readers need a name for each checkbox. It has the first text that the row
+                shows, such as <em>Select row Jesse</em>, without what is hidden and without buttons
+                and fields. If there is no text, it has the number of the row, counted over all
+                pages. A server always uses the number, because it doesn't know what the cells show.
+                If another value tells more about a row, use <code>aria-check-row-label</code>:
+                <code>:aria-check-row-label="(row) => `Select ${row.email}`"</code>. Screen readers
+                read that value aloud, so don't use one that the table hides.
+            </p>
+            <p>
                 A slot called <code>bottom-left</code> is available whenever the table is checkable
                 or paginated, you can add anything in there.
             </p>

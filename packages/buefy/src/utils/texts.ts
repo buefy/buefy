@@ -26,6 +26,10 @@ export interface BuefyTexts {
     carousel: {
         /** Shown while the pointer keeps the slides from moving. */
         pause: string
+        /** Name of the arrow to the slide before. */
+        previous: string
+        /** Name of the arrow to the slide after. */
+        next: string
     }
     clockpicker: {
         /** Switches to the hours. */
@@ -140,6 +144,13 @@ export interface BuefyTexts {
         sortDirection: string
         /** Name of the button that stops sorting by a column, if there are several. */
         removeSort: string
+        /** Name of the checkbox in the header, which checks all rows on the page. */
+        checkAll: string
+        /**
+         * Name of the checkbox of a row: `{row}` is the first text that it shows, or its number if
+         * there is none.
+         */
+        checkRow: string
     }
     tag: {
         /** Name of the button that removes the tag. */
@@ -186,7 +197,11 @@ export type BuefyTextOptions = {
 
 export const autocompleteTexts: BuefyTexts['autocomplete'] = { clear: 'Clear' }
 
-export const carouselTexts: BuefyTexts['carousel'] = { pause: 'Pause' }
+export const carouselTexts: BuefyTexts['carousel'] = {
+    pause: 'Pause',
+    previous: 'Previous slide',
+    next: 'Next slide',
+}
 
 export const clockpickerTexts: BuefyTexts['clockpicker'] = { hours: 'Hours', minutes: 'Min' }
 
@@ -246,6 +261,8 @@ export const tableTexts: BuefyTexts['table'] = {
     sortBy: 'Sort by',
     sortDirection: 'Change sort direction',
     removeSort: 'Remove sorting',
+    checkAll: 'Select all rows',
+    checkRow: 'Select row {row}',
 }
 
 export const tagTexts: BuefyTexts['tag'] = { remove: 'Remove' }

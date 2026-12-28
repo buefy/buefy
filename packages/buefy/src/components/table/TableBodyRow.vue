@@ -1,5 +1,6 @@
 <template>
     <tr
+        ref="row"
         v-bind="table.rowTouchListeners(row)"
         :class="[rowClass, { 'is-selected': isSelected, 'is-checked': isChecked }]"
         @click="table.selectRow(row)"
@@ -39,6 +40,7 @@
                 :model-value="isChecked"
                 :type="table.checkboxType"
                 :disabled="!isCheckable"
+                :aria-label="firstCheckLabel"
                 @click.prevent.stop="table.checkRow(row, index, $event)" />
         </td>
 
@@ -63,6 +65,7 @@
                         toggleDetails: table.toggleDetails,
                         isActiveDetailRow: table.isActiveDetailRow,
                     }"
+                    @vue:before-update="queueName"
                     @click="table.$emit('cellclick', row, column, index, colindex)" />
             </template>
         </template>
@@ -75,6 +78,7 @@
                 :model-value="isChecked"
                 :type="table.checkboxType"
                 :disabled="!isCheckable"
+                :aria-label="firstCheckLabel"
                 @click.prevent.stop="table.checkRow(row, index, $event)" />
         </td>
     </tr>
@@ -101,13 +105,16 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, inject } from 'vue'
+import { defineComponent, getCurrentInstance, inject } from 'vue'
 import type { PropType } from 'vue'
 
 import BCheckbox from '../checkbox/Checkbox.vue'
 import BIcon from '../icon/Icon.vue'
 import BSlotComponent from '../../utils/SlotComponent'
 import BTableDetail from './TableDetail'
+import { getCellText } from './cellText'
+import { forgetCheckboxName, queueCheckboxName } from './checkboxNames'
+import type { NamedRow } from './checkboxNames'
 import type { TableRow, TableRowHost } from './types'
 
 /**
@@ -138,6 +145,8 @@ export default defineComponent({
         isSelected: Boolean,
         isChecked: Boolean,
         isCheckable: Boolean,
+        /** The name of the checkbox, if the app gives one. */
+        checkLabel: String,
         /** Whether it has a button for its details. */
         hasDetails: Boolean,
         isOpen: Boolean,
@@ -146,8 +155,70 @@ export default defineComponent({
         /** Like `update`. A new array may hold the same rows with other values. */
         rows: Array as PropType<TableRow[]>,
     },
-    setup() {
-        return { table: inject('$table') as TableRowHost }
+    setup(props) {
+        const table = inject('$table') as TableRowHost
+        const instance = getCurrentInstance()!
+        return {
+            table,
+            /**
+             * What a server renders. It never changes, because a new prop would render the checkbox
+             * again, and sorting changes the names of all rows. `queueName()` does the rest.
+             */
+            firstCheckLabel: table.checkable
+                ? (props.checkLabel ??
+                  table.getBuefyCheckLabel(table.getBuefyRowNumber(props.index)))
+                : undefined,
+            /**
+             * Also for a cell, which can change without its row. It reads nothing reactive, because
+             * Vue would remember that for every cell.
+             */
+            queueName: () => queueCheckboxName(instance.proxy as unknown as NamedRow),
+        }
+    },
+    methods: {
+        /**
+         * The checkbox, if it needs another name: the first text that the row shows, or else its
+         * place.
+         *
+         * @remarks
+         * Not the value of a field: a slot may mask or translate it, and then the name would tell
+         * what the cell hides.
+         */
+        readCheckboxName() {
+            if (!this.table.checkable) return
+            const row = this.$refs.row as HTMLElement
+            const isLeft = this.table.checkboxPosition === 'left'
+            const cell = isLeft ? row.querySelector('.checkbox-cell') : row.lastElementChild
+            const input = cell?.querySelector('input')
+            if (!input) return
+            const name = this.checkLabel ?? this.table.getBuefyCheckLabel(this.getShownName(row))
+            return name === input.getAttribute('aria-label') ? undefined : { input, name }
+        },
+        getShownName(row: HTMLElement): string | number {
+            for (let cell = row.firstElementChild; cell; cell = cell.nextElementSibling) {
+                const { classList } = cell
+                if (classList.contains('checkbox-cell') || classList.contains('chevron-cell')) {
+                    continue
+                }
+                const text = getCellText(cell)
+                if (text) return text
+            }
+            return this.table.getBuefyRowNumber(this.index)
+        },
+    },
+    mounted() {
+        this.queueName()
+    },
+    // <KeepAlive> takes rows off the page, where they have no styles to tell what is hidden
+    activated() {
+        this.queueName()
+    },
+    // earlier than `updated()`, which Vue would have to put in order for each row and cell
+    beforeUpdate() {
+        this.queueName()
+    },
+    beforeUnmount() {
+        forgetCheckboxName(this)
     },
 })
 </script>

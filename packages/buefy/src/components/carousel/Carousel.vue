@@ -204,8 +204,14 @@ export default defineComponent({
             default: 'is-primary',
         },
         withCarouselList: Boolean,
-        ariaNextLabel: String,
-        ariaPreviousLabel: String,
+        ariaNextLabel: {
+            type: String,
+            default: () => textsOf(currentConfig(), 'carousel', carouselTexts).next,
+        },
+        ariaPreviousLabel: {
+            type: String,
+            default: () => textsOf(currentConfig(), 'carousel', carouselTexts).previous,
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */

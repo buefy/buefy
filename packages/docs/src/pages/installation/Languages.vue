@@ -143,7 +143,6 @@
                     </li>
                     <li>
                         Names that are empty unless you set the prop, such as
-                        <code>aria-previous-label</code> of a Carousel and
                         <code>aria-page-label</code> of a Pagination.
                     </li>
                     <li>

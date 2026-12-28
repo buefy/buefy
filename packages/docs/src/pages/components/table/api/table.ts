@@ -139,6 +139,22 @@ export default [
                 default: 'is-primary',
             },
             {
+                name: '<code>aria-check-all-label</code>',
+                description:
+                    'Accessible name of the checkbox in the header when <code>checkable</code>',
+                type: 'String',
+                values: '—',
+                default: '<code>Select all rows</code>',
+            },
+            {
+                name: '<code>aria-check-row-label</code>',
+                description:
+                    'Returns the accessible name of the checkbox of a row when <code>checkable</code>. By default, it has the first text that the row shows, or else the number of the row',
+                type: 'Function (row: Object, index: Number)',
+                values: '—',
+                default: '<code>Select row {row}</code>',
+            },
+            {
                 name: '<code>mobile-cards</code>',
                 description: 'Rows appears as cards on mobile (collapse rows)',
                 type: 'Boolean',

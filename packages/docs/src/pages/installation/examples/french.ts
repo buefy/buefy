@@ -2,7 +2,7 @@ import type { BuefyTexts } from 'buefy'
 
 export const french: BuefyTexts = {
     autocomplete: { clear: 'Effacer' },
-    carousel: { pause: 'Pause' },
+    carousel: { pause: 'Pause', previous: 'Diapositive précédente', next: 'Diapositive suivante' },
     clockpicker: { hours: 'Heures', minutes: 'Min' },
     colorpicker: {
         red: 'Rouge',
@@ -47,6 +47,8 @@ export const french: BuefyTexts = {
         sortBy: 'Trier par',
         sortDirection: 'Changer l’ordre de tri',
         removeSort: 'Ne plus trier',
+        checkAll: 'Sélectionner toutes les lignes',
+        checkRow: 'Sélectionner la ligne {row}',
     },
     tag: { remove: 'Supprimer' },
     themeSwitcher: {
