@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { findPlace, focusPageTitle, untilSteady } from './focus'
+import { findPlace, focusPageTitle, keepPlace, untilSteady } from './focus'
 
 const hidden = (element: Element) => !!element.closest('[hidden]')
 
@@ -101,4 +101,27 @@ it('keeps the focus on the title until the place is there', async () => {
     add('<h2 id="late">Late</h2>')
     await done
     expect(focused()).toBe('Late')
+})
+
+describe('keepPlace', () => {
+    it.each([
+        ['scrolls again when the fonts have loaded', 500, 1],
+        ['leaves a reader alone who has scrolled meanwhile', 900, 0],
+    ])('%s', async (_, scrollY, times) => {
+        const place = document.getElementById('here')!
+        place.scrollIntoView = vi.fn()
+        let load = () => {}
+        const ready = new Promise<void>((resolve) => (load = resolve))
+        Object.assign(document, { fonts: { ready } })
+        vi.stubGlobal('scrollY', 500)
+        const done = keepPlace(place)
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        expect(place.scrollIntoView).not.toHaveBeenCalled()
+        vi.stubGlobal('scrollY', scrollY)
+        load()
+        await done
+        expect(place.scrollIntoView).toHaveBeenCalledTimes(times)
+        Reflect.deleteProperty(document, 'fonts')
+        vi.unstubAllGlobals()
+    })
 })

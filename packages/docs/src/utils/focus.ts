@@ -70,6 +70,22 @@ export async function findPlace(hash: string) {
     return null
 }
 
+/**
+ * Scrolls to a place again when the fonts of the site have loaded. Until then the text above it
+ * has another height. Does nothing when the reader, or the browser itself, has scrolled meanwhile.
+ *
+ * @param place - What the page is being scrolled to right now.
+ */
+export async function keepPlace(place: Element) {
+    // The router scrolls right after this call
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    const { scrollY } = window
+    await document.fonts?.ready
+    await untilSteady(place)
+    if (place.isConnected && window.scrollY === scrollY) place.scrollIntoView()
+}
+
 function focus(target: HTMLElement) {
     if (target.tabIndex < 0) target.tabIndex = -1
     target.focus({ preventScroll: true })

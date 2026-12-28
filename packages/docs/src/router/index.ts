@@ -4,7 +4,7 @@ import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router }
 import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
-import { findPlace, untilSteady } from '@/utils/focus'
+import { findPlace, keepPlace, untilSteady } from '@/utils/focus'
 
 declare module 'vue-router' {
     interface RouteMeta extends Route {
@@ -320,6 +320,7 @@ export function createDocsRouter(vueApp: App) {
             if (to.path !== from.path) await untilSteady(el)
             // Another link was faster
             if (router.currentRoute.value.fullPath !== to.fullPath) return
+            if (to.path !== from.path) void keepPlace(el)
             // Below a bar at the top of the window. The router doesn't know of these two.
             const { scrollPaddingTop } = getComputedStyle(document.documentElement)
             const { scrollMarginTop } = getComputedStyle(el)
