@@ -1,7 +1,8 @@
-import { expect, it } from 'vitest'
+import { randomBytes } from 'node:crypto'
+import { expect, it, vi } from 'vitest'
 
 import type { Chunk } from '../learn/budgetPlugin'
-import { filesOfSearch } from './budgetPlugin'
+import { filesOfSearch, searchBudgetPlugin } from './budgetPlugin'
 
 const chunk = (moduleIds: string[], imports: string[] = [], isEntry = false): Chunk => ({
     facadeModuleId: null,
@@ -33,4 +34,23 @@ it('finds a part of the search that loads with every page', () => {
     expect(filesOfSearch({ ...chunks, 'index.js': index }).early).toEqual([
         '\0virtual:search-index',
     ])
+})
+
+it('fails when the search is too large, and only warns when Buefy made every page larger', () => {
+    // Text that gzip can't make smaller
+    const large = randomBytes(400_000).toString('base64')
+    const check = (name: string) => {
+        const log = { error: vi.fn(), warn: vi.fn(), info: vi.fn() }
+        const files = Object.entries(chunks).map(([key, file]) => [
+            key,
+            { ...file, type: 'chunk', code: key === name ? large : '' },
+        ])
+        const { handler } = searchBudgetPlugin().generateBundle as unknown as {
+            handler: (options: null, bundle: object) => void
+        }
+        handler.call(log, null, Object.fromEntries(files))
+        return [log.error.mock.calls.length, log.warn.mock.calls.length]
+    }
+    expect(check('dialog.js')).toEqual([1, 0])
+    expect(check('shared.js')).toEqual([0, 1])
 })

@@ -4,11 +4,14 @@ import type { Plugin } from 'vite'
 import { loadedWith } from '../learn/budgetPlugin'
 import type { Chunk } from '../learn/budgetPlugin'
 
-/** In kB with gzip, with some room for new pages and for Buefy itself, which every page loads. */
+/** In kB with gzip, with some room for new pages. */
 const LIMITS = {
     /** The search with its index, which load when somebody opens it. */
     search: 25,
-    /** The JavaScript that every page loads before its own. */
+    /**
+     * The JavaScript that every page loads before its own. Only a warning, because most of it is
+     * Buefy, which may grow without a change of the docs.
+     */
     everyPage: 230,
 }
 
@@ -31,7 +34,7 @@ export function filesOfSearch(chunks: Record<string, Chunk>) {
     }
 }
 
-/** Fails the build when the search or the start of the site has grown too large. */
+/** Fails the build when the search has grown too large or loads too early. */
 export function searchBudgetPlugin(): Plugin {
     return {
         name: 'search-budget',
@@ -56,8 +59,10 @@ export function searchBudgetPlugin(): Plugin {
                     const total = sizes.reduce((sum, [, size]) => sum + size, 0)
                     const text = `${key} loads ${total.toFixed(1)} kB (gzip), of at most ${LIMITS[key]}`
                     const list = sizes.map(([name, size]) => `${name} ${size.toFixed(1)}`)
-                    if (total > LIMITS[key]) this.error(`${text}:\n${list.join('\n')}`)
-                    this.info(text)
+                    const details = `${text}:\n${list.join('\n')}`
+                    if (total <= LIMITS[key]) this.info(text)
+                    else if (key === 'search') this.error(details)
+                    else this.warn(details)
                 }
             },
         },
