@@ -576,3 +576,82 @@ it('does not move the focus of the tree around it, or choose its node', async ()
     await press('Enter')
     expect(clicked).toEqual([2])
 })
+
+describe.each(['', 'append-to-body', 'append-to-body aria-role="listbox"'])(
+    'a menu with a search field, "%s"',
+    (attributes) => {
+        const mountSearch = () =>
+            mount(
+                `<b-dropdown v-model="value" ${attributes}>
+                    <template #trigger><button class="open">Open</button></template>
+                    <b-dropdown-item custom :focusable="false">
+                        <b-input v-model="text" placeholder="Search" />
+                    </b-dropdown-item>
+                    <b-dropdown-item v-for="name in ['Apple', 'Apricot', 'Berry'].filter((name) =>
+                        name.toLowerCase().includes(text))" :key="name" :value="name">
+                        {{ name }}</b-dropdown-item>
+                </b-dropdown>`,
+                { value: null as string | null, text: '' },
+            )
+        const isInField = () => document.activeElement === $('input')
+
+        it.each(['Enter', 'Space', 'ArrowDown'])('opened with %s, finds an item', async (key) => {
+            const state = mountSearch()
+            makePageScroll()
+            $('.open').focus()
+            await press(key)
+            await expect.poll(isInField).toBe(true)
+            await settle()
+            await userEvent.keyboard('ap')
+            expect(state.text).toBe('ap')
+            await press('ArrowDown')
+            expect(focused()).toBe('Apple')
+            await press('ArrowDown')
+            expect(focused()).toBe('Apricot')
+            await press('ArrowUp')
+            await press('ArrowUp')
+            expect(isInField()).toBe(true)
+            // the cursor is where it was
+            await userEvent.keyboard('r')
+            expect(state.text).toBe('apr')
+            await press('ArrowDown')
+            await press('Enter')
+            await expect.poll(isOpen).toBe(false)
+            expect(state.value).toBe('Apricot')
+            expect(focused()).toBe('Open')
+            expect(window.scrollY).toBe(0)
+        })
+
+        it('gets the focus before there are results', async () => {
+            const state = mountSearch()
+            state.text = 'xyz'
+            $('.open').focus()
+            await press('Enter')
+            await expect.poll(isInField).toBe(true)
+            state.text = 'berry'
+            await expect.poll(() => document.querySelectorAll('a.dropdown-item').length).toBe(1)
+            await press('ArrowDown')
+            expect(focused()).toBe('Berry')
+        })
+
+        it('types nothing while the key that opened it is still down', async () => {
+            const state = mountSearch()
+            // the trigger itself, which opens the menu at once
+            $('.dropdown-trigger').focus()
+            await userEvent.keyboard('[Space>20/]')
+            await expect.poll(isInField).toBe(true)
+            await settle()
+            expect(state.text).toBe('')
+            expect(isOpen()).toBe(true)
+        })
+
+        it('leaves the focus alone when the mouse opens it', async () => {
+            mountSearch()
+            await openWithMouse()
+            expect(isInField()).toBe(false)
+            await userEvent.click($('input'))
+            await press('ArrowDown')
+            expect(focused()).toBe('Apple')
+        })
+    },
+)

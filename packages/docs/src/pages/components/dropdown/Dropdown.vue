@@ -26,9 +26,9 @@
             <p>
                 Add the <code>:focusable="false"</code> prop to the <code>dropdown-item</code> if
                 you don't want it to be focusable. The item around the search field has it, so the
-                arrow keys go from item to item without stopping there. When a key opens the menu,
-                the focus is on the first item after the field, and <kbd>Shift</kbd> +
-                <kbd>Tab</kbd> goes to the field.
+                arrow keys go straight to the field. When a key opens the menu, the focus is in the
+                field, and people can type at once. <kbd>↓</kbd> goes from there to the first item,
+                and <kbd>↑</kbd> goes back.
             </p>
         </Example>
 
@@ -104,6 +104,19 @@
                     it. In the menu, they work while an item has the focus. A text field or a button
                     inside an item keeps its own keys, and a text field in the trigger keeps its
                     arrow keys.
+                </p>
+                <p>
+                    If the menu starts with a text field, such as a search, <kbd>Enter</kbd>,
+                    <kbd>Space</kbd> and <kbd>↓</kbd> open it with the focus in the field. The field
+                    keeps its keys, but <kbd>↓</kbd> goes to the first item after it, and
+                    <kbd>↑</kbd> on the first item goes back. The field can be outside of the items
+                    or in a <code>custom</code> one. Fields that need these keys themselves, such as
+                    numbers, dates and autocompletes, keep them.
+                </p>
+                <p>
+                    A search without results yet gets the focus too, if the menu has no other field
+                    or button. With one, the menu could also be a form, and the focus stays on the
+                    trigger.
                 </p>
                 <div class="table-container">
                     <table class="table is-fullwidth">

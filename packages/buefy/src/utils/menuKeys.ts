@@ -11,6 +11,8 @@ export interface TypedText {
 /** A longer pause starts a new word. */
 const TYPING_PAUSE = 500
 
+const SEARCH_TYPES = ['text', 'search', 'email', 'url', 'tel', 'password']
+
 const ITEM = '.dropdown-item, .has-link'
 
 /** The app can hide an item with `v-show`. jsdom and older browsers can't tell. */
@@ -63,6 +65,73 @@ export function getItemForKey(
         default:
             return undefined
     }
+}
+
+/**
+ * Whether it is a field to type in, such as the search of a menu, that has no use for the up and
+ * down arrow. A number, a date or an autocomplete has, and so has a field that opens a menu itself.
+ *
+ * @remarks
+ * A field in an item to choose belongs to that item, unlike one in a custom item, which is a `div`.
+ */
+export function isSearchField(element: Element, menu: Element): boolean {
+    if (!element.matches('input:read-write') || element.matches('[tabindex="-1"]')) return false
+    if (!SEARCH_TYPES.includes((element as HTMLInputElement).type)) return false
+    if (element.matches('[list], [aria-autocomplete], [role]:not([role="searchbox"])')) return false
+    if (element.closest('.dropdown-menu') !== menu) return false
+    const trigger = element.closest('.dropdown-trigger')
+    if (trigger && menu.contains(trigger)) return false
+    return !element.closest('a.dropdown-item, .has-link') && isVisible(element)
+}
+
+const isBefore = (element: Element, other: Element) =>
+    !!(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+/** The first item after a search field. */
+export const getItemAfterField = (items: HTMLElement[], field: Element) =>
+    items.find((item) => isBefore(field, item))
+
+/**
+ * The search field above the first item. A custom item around the field doesn't count as the first.
+ *
+ * @param current - One of the items.
+ */
+export function getFieldBeforeItem(
+    menu: Element,
+    items: HTMLElement[],
+    current: HTMLElement,
+): HTMLElement | undefined {
+    const above = items.slice(0, items.indexOf(current))
+    return Array.from(menu.querySelectorAll<HTMLElement>('input'))
+        .filter((field) => isBefore(field, current) && above.every((item) => item.contains(field)))
+        .filter((field) => isSearchField(field, menu))
+        .pop()
+}
+
+/** What a form has more of. Also if it is disabled, as a button often is until a form is filled in. */
+const CONTROL = 'a, button, input, select, textarea, [contenteditable], [tabindex]'
+
+/**
+ * The search field that a menu starts with.
+ *
+ * @remarks
+ * Without an item to choose, it can be a search that has no results yet, or a form. So it only counts
+ * if the menu has nothing else to use, except for a button in the field itself that clears it.
+ */
+export function getFirstField(menu: Element, items: HTMLElement[]): HTMLElement | undefined {
+    const field = Array.from(menu.querySelectorAll<HTMLElement>('input')).find((input) =>
+        isSearchField(input, menu),
+    )
+    if (!field) return undefined
+    if (items.every((item) => item.contains(field))) {
+        const controls = Array.from(menu.querySelectorAll(CONTROL)).filter(isVisible)
+        const box = field.closest('.control')
+        // the whole menu can be in the box of another field
+        const ownBox = box && menu.contains(box) ? box : field
+        const isOther = (control: Element) => !control.contains(field) && !ownBox.contains(control)
+        return controls.some(isOther) ? undefined : field
+    }
+    return isBefore(field, items[0]) || items[0].contains(field) ? field : undefined
 }
 
 /** The first item that has the selected value. */

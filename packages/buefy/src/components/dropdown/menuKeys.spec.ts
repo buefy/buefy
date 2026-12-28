@@ -125,10 +125,160 @@ describe('The menu keys of BDropdown', () => {
             await open()
             const input = wrapper.find('input').element
             input.focus()
-            for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End', 'c']) {
+            for (const key of ['ArrowUp', 'Home', 'End', 'c']) {
                 expect(press(key)).toBe(true)
                 expect(document.activeElement).toBe(input)
             }
+        })
+
+        describe('with a search field', () => {
+            const names = ['Apple', 'Cherry']
+                .map((name) => `<b-dropdown-item>${name}</b-dropdown-item>`)
+                .join('')
+            const isInField = () => document.activeElement === wrapper.find('.field').element
+            const input = '<input class="field">'
+
+            it.each([
+                ['outside of an item', `<div>${input}</div>`],
+                ['in a custom item', `<b-dropdown-item custom>${input}</b-dropdown-item>`],
+                [
+                    'in a custom item without a tab stop',
+                    `<b-dropdown-item custom :focusable="false">${input}</b-dropdown-item>`,
+                ],
+                ['of the type search', '<input class="field" type="search">'],
+            ])('go from it to the items and back, %s', async (_, field) => {
+                mountMenu('', { items: field + names })
+                await open()
+                wrapper.find<HTMLElement>('.field').element.focus()
+                expect(press('ArrowDown')).toBe(false)
+                expect(focused()).toBe('Apple')
+                expect(press('ArrowDown')).toBe(false)
+                expect(focused()).toBe('Cherry')
+                expect(press('ArrowUp')).toBe(false)
+                expect(focused()).toBe('Apple')
+                expect(press('ArrowUp')).toBe(false)
+                expect(isInField()).toBe(true)
+                expect(press('ArrowUp')).toBe(true)
+                expect(isInField()).toBe(true)
+            })
+
+            it('leave its other keys alone', async () => {
+                mountMenu('', { items: input + names })
+                await open()
+                wrapper.find<HTMLElement>('.field').element.focus()
+                for (const key of ['c', ' ', 'Enter', 'Home', 'End', 'ArrowLeft']) {
+                    expect(press(key)).toBe(true)
+                    expect(isInField()).toBe(true)
+                }
+                expect(press('ArrowDown', { shiftKey: true })).toBe(true)
+                expect(press('ArrowDown', { isComposing: true })).toBe(true)
+                expect(isInField()).toBe(true)
+            })
+
+            it.each([
+                '<input class="field" type="number">',
+                '<input class="field" type="date">',
+                '<input class="field" type="range">',
+                '<input class="field" type="radio">',
+                '<input class="field" type="checkbox">',
+                '<input class="field" list="names">',
+                '<input class="field" role="combobox">',
+                '<input class="field" readonly>',
+                '<textarea class="field"></textarea>',
+                '<select class="field"><option>A</option></select>',
+                '<b-autocomplete class="field" :data="[]" />',
+                '<b-dropdown><template #trigger><input class="field"></template></b-dropdown>',
+                '<b-dropdown-item>Name <input class="field"></b-dropdown-item>',
+            ])('leave Up and Down to %s', async (field) => {
+                mountMenu('', { items: field + names })
+                await open()
+                const control = wrapper.find<HTMLElement>('input, textarea, select').element
+                control.focus()
+                press('ArrowDown')
+                expect(document.activeElement).toBe(control)
+                focus('Apple')
+                press('ArrowUp')
+                expect(document.activeElement).not.toBe(control)
+            })
+
+            it('open the menu with the focus in it', async () => {
+                mountMenu('aria-role="listbox"', { items: input + names })
+                for (const key of ['Enter', 'ArrowDown']) {
+                    wrapper.find('button').element.focus()
+                    press(key)
+                    if (key === 'Enter') wrapper.find('button').element.click()
+                    await settle()
+                    expect(isInField()).toBe(true)
+                    // the key is still down
+                    expect(press('Enter', { repeat: true })).toBe(false)
+                    expect(press(' ', { repeat: true })).toBe(false)
+                    dropdown().toggle()
+                    await settle()
+                }
+                wrapper.find('button').element.focus()
+                press('ArrowUp')
+                await settle()
+                expect(focused()).toBe('Cherry')
+            })
+
+            it.each([
+                [
+                    'is a form',
+                    `<b-dropdown-item custom>${input}<button disabled>Send</button></b-dropdown-item>`,
+                    'Open',
+                ],
+                ['is a form with a button', `${input}<button>Send</button>`, 'Open'],
+                [
+                    'is a form with two fields',
+                    `<b-dropdown-item custom>${input}<input></b-dropdown-item>`,
+                    'Open',
+                ],
+                ['has it at the end', names + input, 'Apple'],
+            ])('open a menu as before if it %s', async (_, items, text) => {
+                // also inside of a field
+                mountMenu('class="control"', {
+                    items: items.replace('custom', 'custom :focusable="false"'),
+                })
+                wrapper.find('button').element.focus()
+                press('ArrowDown')
+                await settle()
+                expect(focused()).toBe(text)
+            })
+
+            it.each([
+                ['outside of an item', input],
+                ['in a custom item', `<b-dropdown-item custom>${input}</b-dropdown-item>`],
+                [
+                    'with a button that clears it',
+                    '<b-input custom-class="field" icon-right="close" icon-right-clickable />',
+                ],
+                [
+                    'with a text',
+                    `${input}<b-dropdown-item custom :focusable="false">None</b-dropdown-item>`,
+                ],
+            ])('open it with the focus in it while it has no results, %s', async (_, items) => {
+                mountMenu('', { items })
+                wrapper.find('button').element.focus()
+                press('ArrowDown')
+                await settle()
+                expect(isInField()).toBe(true)
+                // the key is still down
+                expect(press('Enter', { repeat: true })).toBe(false)
+                expect(press(' ', { repeat: true })).toBe(false)
+                expect(press('ArrowDown')).toBe(true)
+                expect(isInField()).toBe(true)
+            })
+
+            it('do nothing with it if they are off', async () => {
+                mountMenu(':keyboard-navigation="false"', { items: input + names })
+                await open()
+                wrapper.find<HTMLElement>('.field').element.focus()
+                expect(press('ArrowDown')).toBe(true)
+                expect(isInField()).toBe(true)
+                focus('Apple')
+                expect(press('ArrowUp')).toBe(true)
+                expect(focused()).toBe('Apple')
+            })
         })
 
         it('leave a key to the app if it calls preventDefault()', async () => {

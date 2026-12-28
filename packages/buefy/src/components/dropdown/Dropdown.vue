@@ -73,9 +73,13 @@ import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverl
 import {
     addTypedCharacter,
     findTypedItem,
+    getFieldBeforeItem,
+    getFirstField,
+    getItemAfterField,
     getItemForKey,
     getMenuItems,
     getSelectedItem,
+    isSearchField,
     isTypedCharacter,
     isTypingName,
 } from '../../utils/menuKeys'
@@ -650,12 +654,19 @@ export default defineComponent({
             this.focusItem(edge)
         },
         /**
-         * In a listbox, the selected item is the first one.
+         * A menu can start with a search field, where people can type at once. Otherwise, in a
+         * listbox, the selected item is the first one.
          *
          * @returns Whether the menu has an item.
          */
         focusItem(edge: MenuEdge): boolean {
-            const items = getMenuItems(this.$refs.dropdownMenu as Element)
+            const menu = this.$refs.dropdownMenu as Element
+            const items = getMenuItems(menu)
+            const field = edge === 'first' ? getFirstField(menu, items) : undefined
+            if (field) {
+                field.focus()
+                return true
+            }
             const selected = this.ariaRole === 'listbox' ? getSelectedItem(items) : undefined
             const item = edge === 'last' ? items[items.length - 1] : (selected ?? items[0])
             item?.focus()
@@ -666,23 +677,37 @@ export default defineComponent({
             return key === ' ' && this.hasMenuKeys && isTypingName(this.$data._typed)
         },
         /**
-         * Moves the focus between the items. A key that is pressed in something inside of an item,
-         * such as a text field, belongs to that.
+         * Moves the focus between the items, and between them and a search field above. Any other key
+         * that is pressed in something inside of an item, such as a text field, belongs to that.
          */
         onMenuKeydown(event: KeyboardEvent) {
             if (!this.hasMenuKeys || event.defaultPrevented || isComposing(event)) return
             // shortcuts of the browser
             if (event.ctrlKey || event.altKey || event.metaKey) return
-            const items = getMenuItems(event.currentTarget as Element)
+            const menu = event.currentTarget as Element
+            const items = getMenuItems(menu)
             const current = event.target as HTMLElement
-            if (items.indexOf(current) < 0) return
-            // Enter is still down since it opened the menu, and must not follow a link too
-            if (event.repeat && event.key === 'Enter' && this.$data._press) event.preventDefault()
+            const isInField = isSearchField(current, menu)
+            if (items.indexOf(current) < 0 && !isInField) return
+            // It is still down since it opened the menu. It must not follow a link or send a form
+            // too, or type spaces.
+            const isPress = event.key === 'Enter' || event.key === ' '
+            if (event.repeat && isPress && this.$data._press) event.preventDefault()
+            if (isInField) {
+                // Shift selects text
+                if (event.key !== 'ArrowDown' || event.shiftKey) return
+                const item = getItemAfterField(items, current)
+                if (item) event.preventDefault()
+                item?.focus()
+                return
+            }
             const isSpace = this.isTypedSpace(event)
             if (isSpace) event.preventDefault()
             // a key that is held down doesn't add more spaces
             if (isSpace && event.repeat) return
-            let next = getItemForKey(items, current, event.key)
+            const field =
+                event.key === 'ArrowUp' ? getFieldBeforeItem(menu, items, current) : undefined
+            let next = field ?? getItemForKey(items, current, event.key)
             // the word ends when the user goes somewhere else
             if (next) this.$data._typed = undefined
             if (isSpace || isTypedCharacter(event.key)) {
