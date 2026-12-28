@@ -219,6 +219,23 @@ describe('BDatepicker', () => {
             expect(picker.vm.focusedDateData).toEqual({ year: 2028, month: 2, day: 5 })
         })
 
+        it.each([
+            ['focused-date', {}, { year: 1990, month: 0, day: 1 }],
+            [
+                'min-date when focused-date is earlier',
+                { minDate: new Date(2028, 2, 5) },
+                { year: 2028, month: 2, day: 5 },
+            ],
+        ])('returns to %s after clearing the value', async (_, props, expected) => {
+            const picker = mountPicker({
+                modelValue: new Date(2029, 0, 1),
+                focusedDate: new Date(1990, 0, 1),
+                ...props,
+            })
+            await picker.setProps({ modelValue: null })
+            expect(picker.vm.focusedDateData).toEqual(expected)
+        })
+
         it('does not change the dates it is given', () => {
             const focusedDate = new Date(2026, 11, 24)
             mountPicker({ focusedDate, maxDate: new Date(2025, 5, 10) })

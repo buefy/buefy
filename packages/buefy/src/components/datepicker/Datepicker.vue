@@ -906,13 +906,10 @@ export default defineComponent({
         updateInternalState(value: Date | Date[] | null | undefined) {
             if (this.dateSelected === value) return
             const isArray = Array.isArray(value)
-            const currentDate = isArray
-                ? !value.length
-                    ? this.dateCreator()
-                    : value[value.length - 1]
-                : !value
-                  ? this.dateCreator()
-                  : value
+            const currentDate =
+                (isArray ? value[value.length - 1] : value) ||
+                this.focusedDate ||
+                this.dateCreator()
             if (
                 !isArray ||
                 (!this.range &&
