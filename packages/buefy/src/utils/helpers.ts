@@ -323,19 +323,25 @@ export interface MultiColumnSortPriority<T> {
 }
 
 /**
- * The order that BTable uses for one column and for several, so that both sort alike (#4575).
- * Missing values come last in ascending order, and the case of texts doesn't matter.
- *
- * @internal
+ * The value that a row is sorted by, ready for {@link compareSortValues}. The case of texts doesn't
+ * matter, and `NaN` counts as missing: it is neither less nor greater than a number, which would
+ * mix up the others.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function compareValues(a: any, b: any, isAsc: boolean): number {
+function getSortValue(row: any, field: string): any {
+    const value = getValueByPath(row, field)
+    if (typeof value === 'string') return value.toUpperCase()
+    return Number.isNaN(value) ? null : value
+}
+
+/**
+ * The order that BTable uses for one column and for several, so that both sort alike (#4575).
+ * Missing values come last in ascending order.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function compareSortValues(a: any, b: any, isAsc: boolean): number {
     const direction = isAsc ? 1 : -1
-    // `NaN` is neither less nor greater than a number, which would mix up the others
-    const isMissing = (value: unknown) => isNil(value) || Number.isNaN(value)
-    if (isMissing(a) || isMissing(b)) return direction * (+isMissing(a) - +isMissing(b))
-    if (typeof a === 'string') a = a.toUpperCase()
-    if (typeof b === 'string') b = b.toUpperCase()
+    if (isNil(a) || isNil(b)) return direction * (+isNil(a) - +isNil(b))
     return a > b ? direction : a < b ? -direction : 0
 }
 
@@ -348,27 +354,30 @@ export function multiColumnSort<T>(
     inputArray: Record<string, T>[],
     sortingPriority: MultiColumnSortPriority<T>[],
 ): Record<string, T>[] {
-    // copy the array to prevent any watchers from triggering every sorting iteration,
-    // but keep the rows, which the selection and events refer to (#4575)
-    const array = [...inputArray]
-    const fieldSorter =
-        (fields: MultiColumnSortPriority<T>[]) => (a: Record<string, T>, b: Record<string, T>) =>
-            fields
-                .map((o) => {
-                    const { field, order, customSort } = o
-                    if (typeof customSort === 'function') {
-                        return customSort(a, b, order !== 'desc')
-                    } else {
-                        return compareValues(
-                            getValueByPath(a, field!),
-                            getValueByPath(b, field!),
-                            order !== 'desc',
-                        )
-                    }
-                })
-                .reduce((p, n) => p || n, 0)
+    // `Array.sort` puts `undefined` last in both directions and doesn't pass it to `customSort`
+    const rows = inputArray.filter((row) => row !== undefined)
+    const missingRows = new Array(inputArray.length - rows.length).fill(undefined)
+    if (rows.length < 2) return [...rows, ...missingRows]
 
-    return array.sort(fieldSorter(sortingPriority))
+    // Reads each value once and not for every comparison, because rows are often reactive. Keeps
+    // the row objects, which the selection and events refer to (#4575).
+    const entries = rows.map((row) => ({
+        row,
+        values: sortingPriority.map(({ field, customSort }) =>
+            typeof customSort === 'function' ? null : getSortValue(row, field!),
+        ),
+    }))
+    entries.sort((a, b) =>
+        sortingPriority.reduce((result, { order, customSort }, i) => {
+            const isAsc = order !== 'desc'
+            const next =
+                typeof customSort === 'function'
+                    ? customSort(a.row, b.row, isAsc)
+                    : compareSortValues(a.values[i], b.values[i], isAsc)
+            return result || next
+        }, 0),
+    )
+    return [...entries.map(({ row }) => row), ...missingRows]
 }
 
 /**

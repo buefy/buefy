@@ -1,7 +1,7 @@
 import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 
-import { compareValues, getValueByPath, multiColumnSort } from '../../../utils/helpers'
+import { multiColumnSort } from '../../../utils/helpers'
 import { isSameColumn } from '../mockTableColumn'
 import type {
     CustomSortFunction,
@@ -154,18 +154,10 @@ export default defineComponent({
             fn: CustomSortFunction | undefined,
             isAsc: boolean,
         ) {
-            let sorted: typeof array
-            // Sorting without mutating original data
             if (fn && typeof fn === 'function') {
-                sorted = [...array].sort((a, b) => fn(a, b, isAsc))
-            } else {
-                sorted = [...array].sort((a, b) =>
-                    // Get nested values from objects
-                    compareValues(getValueByPath(a, key!), getValueByPath(b, key!), isAsc),
-                )
+                return [...array].sort((a, b) => fn(a, b, isAsc))
             }
-
-            return sorted
+            return multiColumnSort(array, [{ field: key, order: isAsc ? 'asc' : 'desc' }])
         },
 
         sortMultiColumn(column: ITableColumn | TableColumnOrder) {

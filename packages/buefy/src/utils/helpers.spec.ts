@@ -5,6 +5,7 @@ import {
     indexOf,
     matchWithGroups,
     merge,
+    multiColumnSort,
     removeElement,
     findStatusColor,
     toCssWidth,
@@ -12,6 +13,97 @@ import {
 } from './helpers'
 
 describe('helpers', () => {
+    describe('multiColumnSort', () => {
+        const day = (n: number) => new Date(2024, 0, n)
+        type Order = 'asc' | 'desc'
+
+        it.each([
+            ['texts', ['b', 'A', 'a', 'C', 'B'], ['A', 'a', 'b', 'B', 'C']],
+            ['numbers', [3, NaN, -1, 20, 3], [-1, 3, 3, 20, NaN]],
+            ['dates', [day(3), day(1), day(2)], [day(1), day(2), day(3)]],
+            [
+                'missing values',
+                [null, 'b', undefined, '', NaN, 'a'],
+                ['', 'a', 'b', null, undefined, NaN],
+            ],
+        ])('sorts %s and keeps the order of equal ones', (_title, values, sorted) => {
+            const rows = values.map((value) => ({ nested: { value } }))
+            const sort = (order: Order) =>
+                multiColumnSort<{ value: unknown }>(rows, [{ field: 'nested.value', order }])
+            expect(sort('asc').map((row) => row.nested.value)).toEqual(sorted)
+            const isMissing = (value: unknown) => value == null || Number.isNaN(value)
+            const missing = values.filter(isMissing)
+            const first = sort('desc').slice(0, missing.length)
+            expect(first.map((row) => row.nested.value)).toEqual(missing)
+        })
+
+        it('reads each value once', () => {
+            let reads = 0
+            const rows = [5, 3, 8, 1, 9, 2, 7].map((n) => ({
+                get n() {
+                    reads++
+                    return n
+                },
+            }))
+            const sorted = multiColumnSort(rows, [{ field: 'n', order: 'desc' }])
+            expect(reads).toBe(rows.length)
+            expect(sorted.map(({ n }) => n)).toEqual([9, 8, 7, 5, 3, 2, 1])
+        })
+
+        describe('with rows that are undefined', () => {
+            const [one, two] = [{ v: 1 }, { v: 2 }]
+            const rows = [two, undefined, null, one, undefined] as Record<string, number>[]
+
+            it.each<[Order, unknown[]]>([
+                ['asc', [one, two, null, undefined, undefined]],
+                ['desc', [null, two, one, undefined, undefined]],
+            ])('puts them last, but not null: %s', (order, sorted) => {
+                expect(multiColumnSort(rows, [{ field: 'v', order }])).toEqual(sorted)
+                const several = [
+                    { field: 'other', order },
+                    { field: 'v', order },
+                ]
+                expect(multiColumnSort(rows, several)).toEqual(sorted)
+            })
+
+            it('does not pass them to customSort', () => {
+                const customSort = (a: Record<string, number>, b: Record<string, number>) =>
+                    b.v - a.v
+                const withoutNull = rows.filter((row) => row !== null)
+                expect(multiColumnSort(withoutNull, [{ order: 'asc', customSort }])).toEqual([
+                    two,
+                    one,
+                    undefined,
+                    undefined,
+                ])
+            })
+
+            it('sorts nothing with only one other row', () => {
+                expect(
+                    multiColumnSort([undefined as never, one], [{ field: 'v', order: 'desc' }]),
+                ).toEqual([one, undefined])
+            })
+        })
+
+        it('passes the rows themselves to customSort', () => {
+            const rows = [
+                { a: 1, b: 1 },
+                { a: 1, b: 2 },
+                { a: 0, b: 3 },
+            ]
+            const customSort = vi.fn((a: Record<string, number>, b: Record<string, number>) =>
+                Math.sign(b.b - a.b),
+            )
+            const sorted = multiColumnSort(rows, [
+                { field: 'a', order: 'asc' },
+                { order: 'desc', customSort },
+            ])
+            expect(sorted).toEqual([rows[2], rows[1], rows[0]])
+            expect(rows).toContain(customSort.mock.calls[0][0])
+            expect(customSort.mock.calls[0]).toHaveLength(3)
+        })
+    })
+
     describe('getValueByPath', () => {
         it('get value of an object property/path even if it is nested', () => {
             const obj = {
