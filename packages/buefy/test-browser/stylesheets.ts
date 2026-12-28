@@ -27,11 +27,16 @@ const compileBuefy: BrowserCommand<[]> = () => {
 const compileBulma: BrowserCommand<[settings?: string]> = (_context, settings = '') =>
     compile(`${settings} @use "bulma/bulma";`)
 
-export const stylesheetCommands = { compileBuefy, compileBulma }
+/** A stylesheet of `src/scss/versions`, by the name of its file. */
+const compileVersion: BrowserCommand<[name: string]> = (_context, name) =>
+    compile(`@use "versions/${name}";`)
+
+export const stylesheetCommands = { compileBuefy, compileBulma, compileVersion }
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
         compileBuefy: () => Promise<{ standalone: string; only: string }>
         compileBulma: (settings?: string) => Promise<string>
+        compileVersion: (name: string) => Promise<string>
     }
 }

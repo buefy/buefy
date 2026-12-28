@@ -1,12 +1,9 @@
-import { createApp } from 'vue'
-import { beforeAll, expect, it, onTestFinished } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { commands } from 'vitest/browser'
 
 import './no-animations.css'
-import { createTestApp } from './app'
+import { load, look, show } from './looks'
 import { templates } from './templates'
-
-// This page must not load the stylesheet with all of Bulma, as `mount.ts` does
 
 let standalone: string
 let only: string
@@ -20,45 +17,6 @@ beforeAll(async () => {
         '@use "bulma/sass/components/navbar" with ($navbar-height: 5rem);',
     )
 }, 120_000)
-
-/** Puts stylesheets on the page, in this order. */
-const load = (...sheets: string[]) => {
-    const elements = sheets.map((css) => {
-        const element = document.createElement('style')
-        element.textContent = css
-        document.head.append(element)
-        return element
-    })
-    const unload = () => elements.forEach((element) => element.remove())
-    onTestFinished(unload)
-    return unload
-}
-
-const show = (template: string) => {
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createTestApp(template, createApp)
-    app.mount(host)
-    onTestFinished(() => {
-        app.unmount()
-        host.remove()
-    })
-}
-
-/** What the browser makes of the styles, for every element on the page. */
-const look = () =>
-    Array.from(document.body.querySelectorAll('*')).flatMap((element) =>
-        ['', '::before', '::after'].flatMap((pseudo) => {
-            const style = getComputedStyle(element, pseudo)
-            // it is not on the page, and most elements have none
-            if (pseudo && style.content === 'none') return []
-            // Firefox lists variables as well, but leaves out some of them, and not always the same
-            const names = Array.from(style).filter((name) => !name.startsWith('--'))
-            const values = names.map((name) => `${name}: ${style.getPropertyValue(name)}`)
-            // one text, because comparing long lists is slow
-            return `${element.tagName}.${element.getAttribute('class')}${pseudo}\n${values.join('\n')}`
-        }),
-    )
 
 it('keeps the height that an app sets for the navbar of Bulma', () => {
     show(templates.BNavbar)
