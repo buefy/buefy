@@ -73,6 +73,56 @@ describe('BDialog', () => {
         expect(wrapper.vm.iconByType).toBeNull()
     })
 
+    describe('accessible name', () => {
+        const ariaRole = 'dialog'
+        const getName = () => {
+            const id = wrapper.get('.dialog').attributes('aria-labelledby')
+            return id && document.getElementById(id)?.textContent?.trim()
+        }
+
+        it('is the title', async () => {
+            await wrapper.setProps({ ariaRole, title: 'Delete file', message: 'It is gone then.' })
+            expect(getName()).toBe('Delete file')
+            expect(wrapper.findAll('[id]')).toHaveLength(1)
+        })
+
+        it('is the message without a title', async () => {
+            await wrapper.setProps({ ariaRole, message: 'Delete the <b>file</b>?' })
+            expect(getName()).toBe('Delete the file?')
+        })
+
+        it('is the content of the slot without a title', async () => {
+            wrapper = shallowMount(BDialog, {
+                attachTo: document.body,
+                props: { ariaRole },
+                slots: { default: 'Delete it?' },
+            })
+            await nextTick()
+            expect(getName()).toBe('Delete it?')
+        })
+
+        it('is left to an aria-label', async () => {
+            await wrapper.setProps({ ariaRole, title: 'Delete file', ariaLabel: 'Delete' })
+            expect(wrapper.get('.dialog').attributes('aria-labelledby')).toBeUndefined()
+        })
+
+        it('is not there without a role', async () => {
+            await wrapper.setProps({ title: 'Delete file' })
+            expect(wrapper.get('.dialog').attributes('aria-labelledby')).toBeUndefined()
+            expect(wrapper.find('[id]').exists()).toBe(false)
+        })
+
+        it('is another one for each dialog', async () => {
+            const other = shallowMount(BDialog, {
+                attachTo: document.body,
+                props: { ariaRole, title: 'B' },
+            })
+            await wrapper.setProps({ ariaRole, title: 'A' })
+            expect(getName()).toBe('A')
+            other.unmount()
+        })
+    })
+
     it('close on confirm', async () => {
         await wrapper.setProps({ confirmCallback: vi.fn() })
         wrapper.vm.confirm()

@@ -8,6 +8,7 @@
             v-if="isActive"
             class="dialog modal is-active"
             :class="[dialogClass, customClass]"
+            :aria-labelledby="nameId"
             v-trap-focus="trapFocus"
             :tabindex="trapFocus ? -1 : undefined"
             :role="ariaRole"
@@ -16,7 +17,7 @@
             <div class="modal-background" @click="cancel('outside')" />
             <div class="modal-card animation-content" :class="customContentClass">
                 <header class="modal-card-head" v-if="title">
-                    <p class="modal-card-title">
+                    <p class="modal-card-title" :id="nameId">
                         {{ title }}
                     </p>
                 </header>
@@ -34,7 +35,7 @@
                                 size="is-large" />
                         </div>
                         <div class="media-content">
-                            <p>
+                            <p :id="title ? undefined : nameId">
                                 <template v-if="$slots.default">
                                     <slot />
                                 </template>
@@ -97,6 +98,7 @@ import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import { currentConfig } from '../../utils/appConfig'
 import { dialogTexts, textsOf } from '../../utils/texts'
+import { createId } from '../../utils/createId'
 import { findStatusColor, removeElement } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { getInitialFocus, setInitialFocus } from '../../utils/overlayFocus'
@@ -253,9 +255,18 @@ const Dialog = defineComponent({
             validationMessage: '',
             isCompositing: false,
             isLoading: false,
+            _nameId: undefined as string | undefined,
         }
     },
     computed: {
+        /**
+         * Id of the title, or else of the message, which name the dialog for screen readers. An
+         * `aria-label` of the app would lose against it, and an element without a role must not
+         * have a name.
+         */
+        nameId(): string | undefined {
+            return this.ariaRole && !this.ariaLabel ? this.$data._nameId : undefined
+        },
         // `safeInputAttrs` is a shallow copy of `inputAttrs` except for `value`
         // `value` should not be specified to `v-bind` of the input element
         // because it inhibits `v-model` of the input on Vue 3
@@ -367,6 +378,8 @@ const Dialog = defineComponent({
         }
     },
     mounted() {
+        // a dialog is never a part of the HTML of a server, so it has the id from the start
+        this.$data._nameId = createId('b-dialog')
         const focus = () => {
             // already closed (e.g. close() right after open()): the buttons are gone (#4416)
             if (!this.isActive || isUnmounting(this)) return
