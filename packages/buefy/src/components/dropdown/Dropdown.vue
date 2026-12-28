@@ -12,7 +12,6 @@
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
             @keydown="onTriggerArrow"
-            @pointerdown.capture="$data._hasMenuKey = false"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -77,6 +76,8 @@ import {
     setContextOrigin,
 } from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
+import { isMenuKey, watchKeyPress } from '../../utils/keyPress'
+import type { KeyPress } from '../../utils/keyPress'
 import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import {
     addTypedCharacter,
@@ -124,17 +125,6 @@ export type ItemValueType = any
  */
 const USES_ARROWS =
     ':read-write, select, textarea, [role="combobox"], input[type="range"], input[type="radio"]'
-
-/** A press of a key on the trigger, until it is released. */
-interface KeyPress {
-    /** Where the focus goes if the menu opens during the press, whoever opens it. */
-    focusOnOpen?: MenuEdge
-    /** For a hover menu: it would toggle a menu with the click trigger. */
-    isClick: boolean
-    /** The app has called `toggle()` meanwhile, which opens the menu only a moment later. */
-    isHandled: boolean
-    cancel: () => void
-}
 
 export default defineComponent({
     name: 'BDropdown',
@@ -253,8 +243,6 @@ export default defineComponent({
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
             _press: undefined as KeyPress | undefined,
-            _hasMenuKey: false, // Whether the last key on the trigger asks for a context menu
-            _opensWithMenuKey: false, // Until the menu that it asked for has opened
             _typed: undefined as TypedText | undefined, // To find an item by its first letters
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -404,7 +392,7 @@ export default defineComponent({
                     trigger && this.ariaRole === 'dialog'
                         ? getMenuLabel(getFocusTarget(trigger))
                         : {}
-                const edge = this.$data._opensWithMenuKey ? 'first' : this.$data._press?.focusOnOpen
+                const edge = this.$data._press?.focusOnOpen
                 this.$nextTick(() => {
                     this.startAutoPosition()
                     // once the menu is in its place, or the page would scroll to the old one
@@ -562,8 +550,8 @@ export default defineComponent({
          * It captures, to know of a press before the app handles it.
          */
         onTriggerKeydown(event: KeyboardEvent) {
-            this.$data._hasMenuKey =
-                event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+            const canOpenContextMenu = this.triggers.indexOf('contextmenu') >= 0
+            if (isMenuKey(event) && canOpenContextMenu && this.hasMenuKeys) this.startPress(event)
             if (event.key !== 'Enter' && event.key !== ' ') return
             const canOpen = this.hoverable || this.triggers.indexOf('click') >= 0
             const needsPress = this.hoverable || (canOpen && this.hasMenuKeys)
@@ -598,51 +586,17 @@ export default defineComponent({
             // it would scroll the page
             event.preventDefault()
         },
-        /**
-         * Remembers the key until it is released, because a button in the trigger or the app can open
-         * the menu at any time until then.
-         *
-         * Toggles a hover menu at the end, unless it changed meanwhile. Before 3.11 only the app
-         * could, with a listener for the click, the `keydown` or the `keyup`.
-         */
-        startPress({ key }: KeyboardEvent, focusOnOpen?: MenuEdge) {
+        /** Remembers the key, because the menu can open at any time until it is released. */
+        startPress(event: KeyboardEvent, focusOnOpen?: MenuEdge) {
             this.$data._press?.cancel()
-            const wasOpen = this.isOpen
-            let timer: ReturnType<typeof setTimeout> | undefined
-            const onNextPress = (event: KeyboardEvent) => {
-                // The `keyup` never arrived, as on a Mac with Cmd
-                if (event.key === key && !event.repeat) press.cancel()
-            }
-            const onEnd = (event: Event) => {
-                // the key before this one can be released later
-                if (event.type === 'keyup' && (event as KeyboardEvent).key !== key) return
-                clearTimeout(timer)
-                // after the listeners of the app, and after the click, which follows the `keyup` of
-                // Space
-                timer = setTimeout(() => {
-                    const isUnchanged = !press.isHandled && this.isOpen === wasOpen
-                    if (press.isClick && isUnchanged) this.toggleWithKeyboard()
-                    press.isClick = false
-                    // `toggle()` opens the menu in a timeout, which comes before this one
-                    timer = setTimeout(press.cancel)
-                })
-            }
-            const press: KeyPress = {
+            const press = watchKeyPress(event, {
                 focusOnOpen,
-                isClick: false,
-                isHandled: false,
-                cancel: () => {
-                    clearTimeout(timer)
-                    document.removeEventListener('keydown', onNextPress, true)
-                    document.removeEventListener('keyup', onEnd, true)
-                    window.removeEventListener('blur', onEnd)
-                    this.$data._press = undefined
+                isOpen: () => this.isOpen,
+                toggle: () => this.toggleWithKeyboard(),
+                onEnd: () => {
+                    if (this.$data._press === press) this.$data._press = undefined
                 },
-            }
-            document.addEventListener('keydown', onNextPress, true)
-            document.addEventListener('keyup', onEnd, true)
-            // the window doesn't get the `keyup` anymore
-            window.addEventListener('blur', onEnd)
+            })
             this.$data._press = markRaw(press)
         },
         /**
@@ -808,17 +762,13 @@ export default defineComponent({
          * the one of Ctrl and a click on a Mac.
          */
         onContextMenu(event?: MouseEvent) {
-            const isRightClick = event?.button === 2
-            const isKey = this.$data._hasMenuKey && !isRightClick
-            this.$data._hasMenuKey = false
+            const press = this.$data._press?.asksForMenu ? this.$data._press : undefined
+            if (press && event?.button !== 2) press.focusOnOpen = 'first'
             if (this.triggers.indexOf('contextmenu') < 0) return
             if (!this.isActive && !this.disabled) setContextOrigin(this.$refs.trigger as Element)
-            this.$data._opensWithMenuKey = isKey
             this.toggle()
             // `toggle()` opens the menu in a timeout, which comes before this one
-            setTimeout(() => {
-                this.$data._opensWithMenuKey = false
-            })
+            if (press) setTimeout(press.cancel)
         },
         onHover() {
             if (this.triggers.indexOf('hover') < 0) return

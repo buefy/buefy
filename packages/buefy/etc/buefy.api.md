@@ -4739,8 +4739,6 @@ _dialogLabel: MenuLabel;
 _isUnmounting: boolean;
 _menuObserver: ResizeObserver | undefined;
 _press: KeyPress | undefined;
-_hasMenuKey: boolean;
-_opensWithMenuKey: boolean;
 _typed: TypedText | undefined;
 _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
@@ -4774,7 +4772,7 @@ key?: KeyboardEvent["key"];
 onClick(event?: MouseEvent): void;
 onTriggerKeydown(event: KeyboardEvent): void;
 onTriggerArrow(event: KeyboardEvent): void;
-startPress(input: KeyboardEvent, focusOnOpen?: MenuEdge): void;
+startPress(event: KeyboardEvent, focusOnOpen?: MenuEdge): void;
 toggleWithKeyboard(): void;
 focusOpenedMenu(edge: MenuEdge): void;
 focusItem(edge: MenuEdge): boolean;
@@ -15020,6 +15018,7 @@ interface ITimepickerMixin {
 
 // @public
 interface KeyPress {
+    asksForMenu: boolean;
     // (undocumented)
     cancel: () => void;
     focusOnOpen?: MenuEdge;
