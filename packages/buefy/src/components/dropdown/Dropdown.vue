@@ -35,7 +35,8 @@
                 class="dropdown-menu"
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
-                v-trap-focus="trapsFocus">
+                v-trap-focus="trapsFocus"
+                @keydown="onMenuKeydown">
                 <div
                     class="dropdown-content"
                     :role="ariaRole"
@@ -67,7 +68,8 @@ import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import { forgetContextOrigin, returnFocus, setContextOrigin } from '../../utils/returnFocus'
 import { getTargetInside } from '../../utils/getTargetInside'
-import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { getItemForKey, getMenuItems } from '../../utils/menuKeys'
 import {
     followTrigger,
     getBodyPosition,
@@ -183,6 +185,16 @@ export default defineComponent({
             type: Number,
             default: 0,
         },
+        /**
+         * Whether the arrow keys, Home and End move between the items. Turn it off if the app
+         * handles these keys itself. Has no effect with the role `dialog`.
+         */
+        keyboardNavigation: {
+            type: Boolean,
+            default: () => {
+                return currentConfig().defaultDropdownKeyboardNavigation
+            },
+        },
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -219,6 +231,10 @@ export default defineComponent({
         /** Tab has to be able to leave an inline menu, which nothing closes. */
         trapsFocus() {
             return this.trapFocus && !this.inline
+        },
+        /** The content of a dialog, such as a form, has its own keys. */
+        hasMenuKeys() {
+            return this.keyboardNavigation && !this.disabled && this.ariaRole !== 'dialog'
         },
         rootClasses() {
             return [
@@ -566,6 +582,23 @@ export default defineComponent({
                 this.isTouchEnabled = true
                 this.toggle()
             }
+        },
+        /**
+         * Moves the focus between the items. A key that is pressed in something inside of an item,
+         * such as a text field, belongs to that.
+         */
+        onMenuKeydown(event: KeyboardEvent) {
+            if (!this.hasMenuKeys || event.defaultPrevented || isComposing(event)) return
+            // shortcuts of the browser
+            if (event.ctrlKey || event.altKey || event.metaKey) return
+            const items = getMenuItems(event.currentTarget as Element)
+            const current = event.target as HTMLElement
+            if (items.indexOf(current) < 0) return
+            const next = getItemForKey(items, current, event.key)
+            if (!next) return
+            // it would scroll the page
+            event.preventDefault()
+            next.focus()
         },
         /*
          * Moves the focus from a menu that closed back to the trigger. The keyboard would

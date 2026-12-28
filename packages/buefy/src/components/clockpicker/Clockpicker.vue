@@ -14,6 +14,7 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
+            :keyboard-navigation="false"
             :trigger-tabindex="$slots.trigger ? 0 : -1"
             @active-change="onActiveChange">
             <template #trigger v-if="!inline">

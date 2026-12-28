@@ -54,7 +54,7 @@ function getState(): OpenOverlaysState {
 const isEscape = ({ key }: KeyboardEvent) => key === 'Escape' || key === 'Esc'
 
 /** Whether a key belongs to an input method, for example Escape to discard Japanese text. */
-const isComposing = (event: KeyboardEvent) =>
+export const isComposing = (event: KeyboardEvent) =>
     // Safari ends the composition before this event, and only leaves the old code 229
     event.isComposing || event.keyCode === 229
 

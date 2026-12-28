@@ -15,6 +15,7 @@
             :aria-role="ariaRole"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
+            :keyboard-navigation="false"
             @active-change="onActiveChange"
             @mousedown.capture="onTriggerMousedown"
             @click.capture="cancelOpenOnFocus"

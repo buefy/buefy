@@ -9,6 +9,7 @@
             :mobile-modal="mobileModal"
             :append-to-body="appendToBody"
             append-to-body-copy-parent
+            :keyboard-navigation="false"
             @active-change="onActiveChange">
             <template #trigger v-if="!inline">
                 <slot name="trigger">

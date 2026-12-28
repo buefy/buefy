@@ -514,6 +514,12 @@ export interface BuefyConfig {
      */
     defaultDropdownMobileModal: boolean
     /*
+     * Whether the arrow keys move between the items of `Dropdown`.
+     * Default value of `keyboard-navigation` prop of `Dropdown`.
+     * `true` by default.
+     */
+    defaultDropdownKeyboardNavigation: boolean
+    /*
      * Default label position of `Field`.
      * Default value of `label-position` prop of `Field`.
      * `null` by default.
@@ -763,6 +769,7 @@ let config: BuefyConfig = {
     defaultTaginputHasCounter: true,
     defaultUseHtml5Validation: true,
     defaultDropdownMobileModal: true,
+    defaultDropdownKeyboardNavigation: true,
     defaultFieldLabelPosition: null,
     defaultDatepickerYearsRange: [-100, 10],
     defaultDatepickerNearbyMonthDays: true,

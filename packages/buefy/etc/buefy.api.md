@@ -4722,6 +4722,10 @@ triggerTabindex: {
 type: NumberConstructor;
 default: number;
 };
+keyboardNavigation: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 selected: any;
 style: {};
@@ -4741,6 +4745,7 @@ timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
 isInBody(): boolean;
 trapsFocus(): boolean;
+hasMenuKeys(): boolean;
 rootClasses(): (string | Record<string, boolean | undefined> | undefined)[];
 isAutoPosition(): boolean;
 actualPosition(): string | undefined;
@@ -4767,6 +4772,7 @@ onClick(event?: MouseEvent): void;
 onTriggerKeydown(event: KeyboardEvent): void;
 startPress(input: KeyboardEvent): void;
 toggleWithKeyboard(): void;
+onMenuKeydown(event: KeyboardEvent): void;
 focusTrigger(): void;
 onContextMenu(): void;
 onHover(): void;
@@ -4850,6 +4856,10 @@ triggerTabindex: {
 type: NumberConstructor;
 default: number;
 };
+keyboardNavigation: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 onChange?: ((_selected: any) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
@@ -4872,6 +4882,7 @@ closeOnClick: boolean;
 canClose: boolean | unknown[];
 appendToBodyCopyParent: boolean;
 triggerTabindex: number;
+keyboardNavigation: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -13696,6 +13707,8 @@ export interface BuefyConfig {
     defaultDialogCancelText?: string | null;
     // (undocumented)
     defaultDialogConfirmText?: string | null;
+    // (undocumented)
+    defaultDropdownKeyboardNavigation: boolean;
     // (undocumented)
     defaultDropdownMobileModal: boolean;
     // (undocumented)
