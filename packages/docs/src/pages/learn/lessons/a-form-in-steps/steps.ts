@@ -106,7 +106,7 @@ export const steps: Steps = {
                 shown(0),
             ),
         (code, { shown }) => {
-            const [start, toDetails, toExtras, end] = shown(0).split(/<!-- .* -->/)
+            const [start, toDetails, toExtras, end] = shown(0).split(/<!-- [\s\S]*? -->/)
             const places: [RegExp, string][] = [
                 [/<b-field label="Ticket"/, start],
                 [/<b-field label="Name/, toDetails],
