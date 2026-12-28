@@ -9,7 +9,7 @@ const LIMITS = {
     /** The search with its index, which load when somebody opens it. */
     search: 25,
     /**
-     * The JavaScript that every page loads before its own. Only a warning, because most of it is
+     * The JavaScript that every page loads before its own. Only a warning, because half of it is
      * Buefy, which may grow without a change of the docs.
      */
     everyPage: 230,
