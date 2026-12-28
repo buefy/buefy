@@ -389,6 +389,10 @@
                     <div class="media-content">
                         <h3 class="title is-5">Install Buefy and icon packs</h3>
                         <InstallCommand :code="tutorialInstallDeps" version-note />
+                        <p class="content">
+                            With pnpm, this can end with <code>ERR_PNPM_IGNORED_BUILDS</code>. The
+                            packages are installed, so you can go on.
+                        </p>
                     </div>
                 </div>
 
