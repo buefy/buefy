@@ -168,6 +168,71 @@ export function watchTab(
     })
 }
 
+/** Ends the watch of the item that had the focus before, for each menu. */
+const watches = new WeakMap<Element, () => void>()
+
+/** Call it when the menu goes away itself. */
+export const unwatchFocusedItem = (menu: Element | undefined) => menu && watches.get(menu)?.()
+
+/**
+ * Whether the user has moved the focus here with a key, and not with a click or a tap. Browsers that
+ * don't know `:focus-visible` throw.
+ */
+export function isFocusFromKey(element: Element): boolean {
+    try {
+        return element.matches(':focus-visible')
+    } catch {
+        return false
+    }
+}
+
+/**
+ * Calls back if the item with the focus is removed or hidden, for example by a search. The browser
+ * gives the focus to the page then, where no key of the menu works.
+ *
+ * It doesn't if something else has the focus since, or if the app took it away.
+ *
+ * @param onLost - Gets the item that was next to it.
+ */
+export function watchFocusedItem(
+    menu: Element,
+    items: HTMLElement[],
+    item: HTMLElement,
+    onLost: (neighbor?: HTMLElement) => void,
+) {
+    watches.get(menu)?.()
+    const root = item.getRootNode() as Document | ShadowRoot
+    const isThere = (element: Element) => element.isConnected && isVisible(element)
+    const getActive = () => root.activeElement ?? document.activeElement
+    const stop = () => {
+        observer.disconnect()
+        item.removeEventListener('focusout', onFocusout)
+        watches.delete(menu)
+    }
+    const observer = new MutationObserver(() => {
+        if (isThere(item)) return
+        stop()
+        const active = getActive()
+        if (active && active !== document.body && active !== item) return
+        const index = items.indexOf(item)
+        onLost(items.slice(index).find(isThere) ?? items.slice(0, index).filter(isThere).pop())
+    })
+    const onFocusout = () => {
+        // Chrome also fires it for an item that is about to be removed, and all browsers do when
+        // the window loses the focus
+        queueMicrotask(() => {
+            if (isThere(item) && getActive() !== item) stop()
+        })
+    }
+    observer.observe(menu, {
+        attributeFilter: ['class', 'hidden', 'style'],
+        childList: true,
+        subtree: true,
+    })
+    item.addEventListener('focusout', onFocusout)
+    watches.set(menu, stop)
+}
+
 /** The first item that has the selected value. */
 export const getSelectedItem = (items: HTMLElement[]) =>
     items.find((item) => item.closest(ITEM)?.matches('.is-active'))

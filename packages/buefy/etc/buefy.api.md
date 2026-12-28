@@ -4778,6 +4778,7 @@ startPress(input: KeyboardEvent, focusOnOpen?: MenuEdge): void;
 toggleWithKeyboard(): void;
 focusOpenedMenu(edge: MenuEdge): void;
 focusItem(edge: MenuEdge): boolean;
+onMenuFocusin(event: FocusEvent): void;
 isTypedSpace(input: KeyboardEvent): boolean;
 onMenuKeydown(event: KeyboardEvent): void;
 closeWithTab(event: KeyboardEvent): void;

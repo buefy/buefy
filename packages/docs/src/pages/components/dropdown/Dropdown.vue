@@ -153,6 +153,11 @@
                     focus, such as a button. It gets the focus back when the menu closes.
                 </p>
                 <p>
+                    If the item with the focus goes away while the menu is open, for example in a
+                    search, the search field gets the focus. In a menu without one, or after a click
+                    or a tap, it is the next item.
+                </p>
+                <p>
                     With <code>:trap-focus="false"</code>, <kbd>Tab</kbd> after the last item and
                     <kbd>Shift</kbd> + <kbd>Tab</kbd> before the first one close the menu. The focus
                     goes on from there, or back to the trigger with <code>append-to-body</code>. A

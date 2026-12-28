@@ -308,6 +308,83 @@ it.each([
     }
 })
 
+describe('when the item with the focus goes away', () => {
+    const mountWith = (directive: string, attributes: string, before = '') =>
+        mount(
+            `<b-dropdown ${attributes}><template #trigger><button class="open">Open</button></template>
+                ${before}
+                <template v-for="name in ['Apple', 'Berry', 'Cherry']" :key="name">
+                    <b-dropdown-item ${directive}="!hidden.includes(name)">{{ name }}</b-dropdown-item>
+                </template>
+            </b-dropdown>`,
+            { hidden: [] as string[] },
+        )
+    const variants = ['v-if', 'v-show'].flatMap((directive) =>
+        ['', 'append-to-body'].map((attributes) => [directive, attributes]),
+    )
+
+    it.each(variants)('%s, "%s", the keys go on', async (directive, attributes) => {
+        const state = mountWith(directive, attributes)
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(focused).toBe('Apple')
+        await press('ArrowDown')
+        state.hidden = ['Berry']
+        await expect.poll(focused).toBe('Cherry')
+        await press('ArrowUp')
+        expect(focused()).toBe('Apple')
+        expect(isOpen()).toBe(true)
+    })
+
+    it.each(variants)('%s, "%s", a search gets the focus', async (directive, attributes) => {
+        const state = mountWith(directive, attributes, '<input class="field">')
+        $('.open').focus()
+        await press('Enter')
+        await expect.poll(() => document.activeElement).toBe($('.field'))
+        await press('ArrowDown')
+        expect(focused()).toBe('Apple')
+        state.hidden = ['Apple', 'Berry', 'Cherry']
+        await expect.poll(() => document.activeElement).toBe($('.field'))
+        state.hidden = ['Apple']
+        await settle()
+        await press('ArrowDown')
+        expect(focused()).toBe('Berry')
+    })
+
+    it.each(variants)(
+        '%s, "%s", a click does not go to a search',
+        async (directive, attributes) => {
+            const state = mountWith(
+                directive,
+                `:close-on-click="false" ${attributes}`,
+                '<input class="field">',
+            )
+            await openWithMouse()
+            await userEvent.click($('.dropdown-item'))
+            expect(focused()).toBe('Apple')
+            state.hidden = ['Apple']
+            await expect.poll(focused).toBe('Berry')
+            // from here on with the keyboard
+            await press('ArrowDown')
+            expect(focused()).toBe('Cherry')
+            state.hidden = ['Apple', 'Cherry']
+            await expect.poll(() => document.activeElement).toBe($('.field'))
+        },
+    )
+
+    it.each(variants)('%s, "%s", the focus stays outside', async (directive, attributes) => {
+        const state = mountWith(directive, `:can-close="false" ${attributes}`)
+        await openWithMouse()
+        $('.dropdown-item').focus()
+        await userEvent.click(document.body, { position: { x: 600, y: 500 } })
+        expect(document.activeElement).toBe(document.body)
+        state.hidden = ['Apple']
+        await settle()
+        expect(document.activeElement).toBe(document.body)
+        expect(isOpen()).toBe(true)
+    })
+})
+
 /* Content with keys of its own. */
 describe('leaves the keys to', () => {
     it('the days of a datepicker', async () => {

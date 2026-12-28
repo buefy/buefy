@@ -38,6 +38,7 @@
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapsFocus"
+                @focusin="onMenuFocusin"
                 @keydown="onMenuKeydown">
                 <div
                     class="dropdown-content"
@@ -86,9 +87,12 @@ import {
     getItemForKey,
     getMenuItems,
     getSelectedItem,
+    isFocusFromKey,
     isSearchField,
     isTypedCharacter,
     isTypingName,
+    unwatchFocusedItem,
+    watchFocusedItem,
     watchTab,
 } from '../../utils/menuKeys'
 import type { MenuEdge, TypedText } from '../../utils/menuKeys'
@@ -684,6 +688,27 @@ export default defineComponent({
             item?.focus()
             return !!item
         },
+        /** Keeps the focus in the menu if the item that has it goes away, for example in a search. */
+        onMenuFocusin(event: FocusEvent) {
+            if (!this.hasMenuKeys) return
+            const menu = event.currentTarget as Element
+            const item = event.target as HTMLElement
+            const items = getMenuItems(menu)
+            if (items.indexOf(item) < 0) return
+            const usesKeys = isFocusFromKey(item)
+            watchFocusedItem(menu, items, item, (neighbor) => {
+                if (!this.hasMenuKeys) return
+                if (!this.isOpen && !this.inline) return
+                const left = getMenuItems(menu)
+                const field = usesKeys ? getFirstField(menu, left) : undefined
+                const next = field ?? neighbor ?? left[0]
+                // the focus would close the menu
+                const isToggle = this.triggers.indexOf('focus') >= 0
+                const target = next ?? (isToggle ? undefined : getReturnTarget(this))
+                // a text field opens the keyboard of a phone, which nobody asked for with a tap
+                if (usesKeys || !target?.matches(':read-write')) target?.focus()
+            })
+        },
         /** Whether Space belongs to a name that is being typed, so that it must not choose an item. */
         isTypedSpace({ key }: KeyboardEvent) {
             return key === ' ' && this.hasMenuKeys && isTypingName(this.$data._typed)
@@ -993,6 +1018,7 @@ export default defineComponent({
         // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
         clearTimeout(this.timeOutID2)
         this.$data._press?.cancel()
+        unwatchFocusedItem(this.$refs.dropdownMenu as Element)
         if (!this.isActive) this.isTouchEnabled = false
         // the pointer doesn't leave a trigger that is removed
         this.isHoverable = false
@@ -1000,6 +1026,7 @@ export default defineComponent({
     },
     beforeUnmount() {
         this.$data._isUnmounting = true
+        unwatchFocusedItem(this.$refs.dropdownMenu as Element | undefined)
         this.$data._press?.cancel()
         this.stopAutoPosition()
         if (typeof window !== 'undefined') {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Buefy from '../../index'
@@ -655,6 +655,149 @@ describe('The menu keys of BDropdown', () => {
             expect(dropdown().isOpen).toBe(true)
             expect(document.activeElement!.className).toBe('dropdown-trigger')
             expect(press('ArrowDown')).toBe(true)
+        })
+    })
+
+    describe('when the item with the focus goes away', () => {
+        const mountList = (attributes = '', before = '') => {
+            wrapper = mount(
+                {
+                    template: `<div><b-dropdown ${attributes}>
+                        <template #trigger><button class="open">Open</button></template>${before}
+                        <b-dropdown-item v-for="name in names" :key="name">
+                            {{ name }}</b-dropdown-item></b-dropdown><input class="outside"></div>`,
+                    data: () => ({ names: ['Apple', 'Berry', 'Cherry'] }),
+                },
+                { attachTo: document.body, global: { plugins: [Buefy] } },
+            )
+            vi.advanceTimersByTime(1)
+        }
+        const setNames = (...names: string[]) => wrapper.setData({ names })
+        const field = '<input class="field">'
+
+        it('go to the next item, or to the one before', async () => {
+            mountList()
+            await open()
+            focus('Berry')
+            await setNames('Apple', 'Cherry')
+            expect(focused()).toBe('Cherry')
+            await setNames('Apple')
+            expect(focused()).toBe('Apple')
+            await setNames()
+            expect(focused()).toBe('Open')
+            expect(dropdown().isOpen).toBe(true)
+        })
+
+        it('go to the search field', async () => {
+            mountList('', field)
+            await open()
+            focus('Berry')
+            await setNames('Apple')
+            expect(document.activeElement!.className).toBe('field')
+            focus('Apple')
+            await setNames()
+            expect(document.activeElement!.className).toBe('field')
+        })
+
+        it('work in an inline menu', async () => {
+            mountList('inline')
+            focus('Berry')
+            await setNames('Apple', 'Cherry')
+            expect(focused()).toBe('Cherry')
+            await setNames()
+            expect(document.activeElement).toBe(document.body)
+        })
+
+        it('leave the focus where the user or the app has put it', async () => {
+            mountList()
+            await open()
+            focus('Berry')
+            const outside = wrapper.find<HTMLElement>('.outside').element
+            outside.focus()
+            await setNames('Apple', 'Cherry')
+            expect(document.activeElement).toBe(outside)
+            focus('Cherry')
+            ;(document.activeElement as HTMLElement).blur()
+            await vi.advanceTimersByTimeAsync(0)
+            await setNames('Apple')
+            expect(document.activeElement).toBe(document.body)
+        })
+
+        it.each([':keyboard-navigation="false"', 'aria-role="dialog"'])(
+            'leave the focus alone with %s',
+            async (attributes) => {
+                mountList(attributes)
+                await open()
+                focus('Berry')
+                await setNames('Apple', 'Cherry')
+                expect(document.activeElement).toBe(document.body)
+            },
+        )
+
+        it('take the focus as a click where :focus-visible is unknown', async () => {
+            const { matches } = Element.prototype
+            vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+                this: Element,
+                selector: string,
+            ) {
+                if (selector.includes(':focus-visible')) throw new SyntaxError(selector)
+                return matches.call(this, selector)
+            })
+            onTestFinished(() => {
+                vi.restoreAllMocks()
+            })
+            mountList('', field)
+            await open()
+            focus('Berry')
+            await setNames('Apple', 'Cherry')
+            expect(focused()).toBe('Cherry')
+        })
+
+        it('leave the focus alone after the page was away in keep-alive', async () => {
+            wrapper = mount(
+                {
+                    template: `<keep-alive><list v-if="isShown" :names="names" /></keep-alive>`,
+                    components: {
+                        List: {
+                            props: ['names'],
+                            template: `<b-dropdown inline><b-dropdown-item v-for="name in names"
+                                :key="name">{{ name }}</b-dropdown-item></b-dropdown>`,
+                        },
+                    },
+                    data: () => ({ isShown: true, names: ['Apple', 'Berry', 'Cherry'] }),
+                },
+                { attachTo: document.body, global: { plugins: [Buefy] } },
+            )
+            focus('Berry')
+            await wrapper.setData({ isShown: false })
+            await wrapper.setData({ isShown: true })
+            expect(document.activeElement).toBe(document.body)
+            await wrapper.setData({ names: ['Apple', 'Cherry'] })
+            expect(focused()).not.toBe('Cherry')
+            expect(document.activeElement).toBe(document.body)
+        })
+
+        it('end with the component', async () => {
+            const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
+            onTestFinished(() => disconnect.mockRestore())
+            mountList()
+            await open()
+            focus('Berry')
+            disconnect.mockClear()
+            wrapper.unmount()
+            expect(disconnect).toHaveBeenCalledOnce()
+            await settle()
+            expect(document.activeElement).toBe(document.body)
+        })
+
+        it('leave the focus alone if the menu closes too', async () => {
+            mountList()
+            await open()
+            focus('Berry')
+            dropdown().toggle()
+            await setNames('Apple', 'Cherry')
+            await settle()
+            expect(document.activeElement).toBe(document.body)
         })
     })
 
