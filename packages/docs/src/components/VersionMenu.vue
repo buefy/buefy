@@ -77,15 +77,9 @@ import { BIcon } from 'buefy'
 import bulmaPackage from 'bulma/package.json'
 
 import VersionMenuItem from '@/components/VersionMenuItem.vue'
-import {
-    BASE,
-    BUILD_VERSION,
-    isPrerelease,
-    pageIn,
-    splitVersions,
-    useVersions,
-} from '@/composables/useVersions'
+import { BASE, BUILD_VERSION, pageIn, splitVersions, useVersions } from '@/composables/useVersions'
 import type { DocsVersion } from '@/composables/useVersions'
+import { nextVersion } from '@/site/nextVersion'
 
 /**
  * The sidebar has it on desktop. Phones have no sidebar at the top of the page, so the
@@ -104,15 +98,11 @@ const bulmaVersion = bulmaPackage.version
 
 // Known without the list of versions, so the button doesn't change when the list arrives
 const isNext = BASE === '/next/'
+const version = isNext ? nextVersion(BUILD_VERSION) : BUILD_VERSION
 // The row in the navbar says "Version:" in front, the button in the sidebar only to screen readers
-const name =
-    isNext && !isPrerelease(BUILD_VERSION)
-        ? 'Next'
-        : props.placement === 'navbar'
-          ? BUILD_VERSION
-          : `Buefy ${BUILD_VERSION}`
+const name = props.placement === 'navbar' ? version : `Buefy ${version}`
 const status = computed(() => {
-    if (isNext) return isPrerelease(BUILD_VERSION) ? 'next' : 'unreleased'
+    if (isNext) return 'next'
     // the docs at the root are the stable ones, also when the release is the latest too
     const tags = current.value?.tags ?? []
     return tags.includes('stable') ? 'stable' : (tags[0] ?? '')
@@ -120,19 +110,14 @@ const status = computed(() => {
 
 const toItem = (version: DocsVersion) => {
     const isCurrent = version === current.value
-    const isMainBranch = version.id === 'next'
-    const isCandidate = isMainBranch && isPrerelease(version.version)
     const hasPage = version.pages.includes(route.path)
-    let note = ''
-    if (isMainBranch && !isCandidate) note = 'unreleased'
-    else if (!isCurrent && !hasPage) note = 'no such page'
     return {
         id: version.id,
-        name: isMainBranch && !isCandidate ? 'Next' : version.version,
-        tags: isCandidate ? ['next'] : version.tags,
+        name: version.version,
+        tags: version.id === 'next' ? ['next'] : version.tags,
         isCurrent,
         href: pageIn(version, route.path, route.hash),
-        note,
+        note: isCurrent || hasPage ? '' : 'no such page',
     }
 }
 const items = computed(() => {

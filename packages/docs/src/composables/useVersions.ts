@@ -72,22 +72,16 @@ export function pageIn(version: DocsVersion, path: string, hash = ''): string {
     return version.path.replace(/\/$/, '') + path + hash
 }
 
-/** Whether a version is a release candidate or another prerelease. */
-export const isPrerelease = (version: string) => version.includes('-')
-
 /**
- * Keeps the menu short, however many minors there will be: the release candidate if there
- * is one, the latest and the stable release, and the version being read. The rest is one
- * click away. Between two release candidates the docs of `main` are not in the menu.
+ * Keeps the menu short, however many minors there will be: the docs of `main`, the latest and
+ * the stable release, and the version being read. The rest is one click away.
  */
 export function splitVersions(
     manifest: VersionManifest | null,
     current?: DocsVersion,
 ): { main: DocsVersion[]; others: DocsVersion[] } {
     if (!manifest) return { main: [], others: [] }
-    const versions = manifest.versions.filter(
-        (version) => version.id !== 'next' || version === current || isPrerelease(version.version),
-    )
+    const { versions } = manifest
     const isMain = (version: DocsVersion) =>
         version === current || ['next', manifest.latest, manifest.root].includes(version.id)
     const others = versions.filter((version) => !isMain(version))

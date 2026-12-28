@@ -25,6 +25,7 @@ import {
     parsePageRedirects,
     redirectRules,
 } from '../src/site/assemble.ts'
+import { nextVersion } from '../src/site/nextVersion.ts'
 
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const [nextDir, outDir] = process.argv.slice(2).map((dir) => path.resolve(dir))
@@ -116,7 +117,7 @@ for (const file of SHARED_FILES) {
 
 const routes = readJson(path.join(docs, 'src/data/routes.json'))
 const next = {
-    version: readJson(path.join(docs, '../../package.json')).version,
+    version: nextVersion(readJson(path.join(docs, '../../package.json')).version),
     pages: Object.entries(routes)
         .filter(([key]) => key !== 'notfound')
         .map(([, route]) => route.path),

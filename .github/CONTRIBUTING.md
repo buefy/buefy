@@ -305,7 +305,7 @@ Things to know:
 
 - **Docs fixes** merged into `main` show under `/next/` at once, and at `/` when a release that has them becomes stable. To publish a fix for a release without releasing, put it on a branch whose `package.json` still has that version, and repack: `gh workflow run docs_archive.yml --repo buefy/buefy -f tag=v3.4.0 -f ref=my-branch`. Without `ref` it packs the tag again.
 - **A patch of an older minor**, such as 3.3.4 after 3.4.0, replaces the docs of 3.3 only: under `/v3.3/`, and at the root while 3.3 is stable.
-- **A release candidate** is in the menu with the label `next`, and opens `/next/`. When the version on `main` is a full release, `/next/` still works but the menu leaves it out.
+- **The docs of `main`** are always in the menu with the label `next`, and open `/next/`. A release candidate shows its own version. Otherwise they go by the next minor, such as `3.5.0-dev`. That is only a name in the menu, and nothing is published under it.
 - **If the workflow fails**, the site keeps the previous docs of that minor. Run it again for the tag. While a release has only one of its two files the site's build fails on purpose, and Netlify keeps the last good deploy online.
 - **The files are replaced in place.** Do not turn on GitHub's immutable releases for this repository: the files are attached after the release is published, and repacking replaces them.
 - **Supporters** are not frozen. Every build of the site publishes the current list at the root, and the pages of every version read it there.
