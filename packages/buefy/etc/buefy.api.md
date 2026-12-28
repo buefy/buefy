@@ -4734,6 +4734,7 @@ _bodyEl: Element | undefined;
 _dialogLabel: MenuLabel;
 _isUnmounting: boolean;
 _menuObserver: ResizeObserver | undefined;
+_press: KeyPress | undefined;
 _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
@@ -4762,8 +4763,10 @@ clickedOutside(event: Event): void;
 keyPress(event: {
 key?: KeyboardEvent["key"];
 }): void;
-onClick(): void;
+onClick(event?: MouseEvent): void;
 onTriggerKeydown(event: KeyboardEvent): void;
+startPress(input: KeyboardEvent): void;
+toggleWithKeyboard(): void;
 focusTrigger(): void;
 onContextMenu(): void;
 onHover(): void;
@@ -14989,6 +14992,14 @@ interface ITimepickerMixin {
     pmString: string;
     // (undocumented)
     timeCreator: TimeCreator;
+}
+
+// @public
+interface KeyPress {
+    // (undocumented)
+    cancel: () => void;
+    isClick: boolean;
+    isHandled: boolean;
 }
 
 // @public (undocumented)

@@ -10,8 +10,7 @@
             ref="trigger"
             class="dropdown-trigger"
             @click="onClick"
-            @keydown.enter.self="onTriggerKeydown"
-            @keydown.space.self="onTriggerKeydown"
+            @keydown.capture="onTriggerKeydown"
             @contextmenu.prevent="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
@@ -51,7 +50,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, markRaw } from 'vue'
 import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
@@ -90,6 +89,15 @@ export const DROPDOWN_INJECTION_KEY = Symbol('bdropdown')
 // but I do not know how to do it with the Options API.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ItemValueType = any
+
+/** A press of Enter or Space on the trigger of a hover menu. */
+interface KeyPress {
+    /** It would toggle a menu with the click trigger. */
+    isClick: boolean
+    /** The app has called `toggle()` meanwhile, which opens the menu only a moment later. */
+    isHandled: boolean
+    cancel: () => void
+}
 
 export default defineComponent({
     name: 'BDropdown',
@@ -190,13 +198,14 @@ export default defineComponent({
             isActive: false,
             isHoverable: false,
             maybeTap: false,
-            isTouchEnabled: false,
+            isTouchEnabled: false, // Opened by a tap or a key, so hovering does nothing
             opensUpward: false, // Side chosen by an automatic position
             _bodyEl: undefined as Element | undefined, // Used to append to body
             _dialogLabel: {} as MenuLabel, // Name of a menu with the role of a dialog
             _isUnmounting: false, // Set in beforeUnmount, which can run before mounted
             // Unused since #4708, but 3.x can't remove it from the published types
             _menuObserver: undefined as ResizeObserver | undefined,
+            _press: undefined as KeyPress | undefined,
             _hasClippedTouch: false, // Whether this instance added is-clipped-touch (#4403)
             timeOutID: undefined as ReturnType<typeof setTimeout> | undefined,
             timeOutID2: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -305,6 +314,8 @@ export default defineComponent({
             if (!value) return
             clearTimeout(this.timeOutID2)
             this.isHoverable = false
+            // the menu that a tap or a key was about to open
+            if (!this.isActive) this.isTouchEnabled = false
             if (!this.inline) this.isActive = false
         },
 
@@ -473,20 +484,88 @@ export default defineComponent({
             this.isActive = false
         },
 
-        onClick() {
-            // hover precedes
-            if (this.triggers.indexOf('hover') !== -1) return
+        onClick(event?: MouseEvent) {
+            // Hover precedes, but the keyboard can't hover. `detail` counts the clicks of a pointer,
+            // so it is 0 for a click that comes from a key.
+            if (this.hoverable) {
+                if (event?.detail !== 0) return
+                if (this.$data._press) this.$data._press.isClick = true
+                else this.toggleWithKeyboard()
+                return
+            }
             if (this.triggers.indexOf('click') < 0) return
             this.toggle()
         },
         /*
          * Enter or Space on the trigger itself; a button inside it clicks on its own.
+         *
+         * It captures, to know of a press before the app handles it.
          */
         onTriggerKeydown(event: KeyboardEvent) {
-            if (this.triggers.indexOf('click') < 0) return
+            if (event.key !== 'Enter' && event.key !== ' ') return
+            if (this.hoverable && !event.repeat) this.startPress(event)
+            if (event.target !== event.currentTarget) return
+            if (this.triggers.indexOf('click') < 0 && !this.hoverable) return
             // Space would scroll the page
             event.preventDefault()
-            if (!event.repeat) this.onClick()
+            if (event.repeat) return
+            if (this.$data._press) this.$data._press.isClick = true
+            else this.onClick()
+        },
+        /**
+         * Toggles a hover menu at the end of a key press, unless it changed meanwhile. Before 3.11 only
+         * the app could, with a listener for the click, the `keydown` or the `keyup`.
+         */
+        startPress({ key }: KeyboardEvent) {
+            this.$data._press?.cancel()
+            const wasOpen = this.isOpen
+            let timer: ReturnType<typeof setTimeout> | undefined
+            const onNextPress = (event: KeyboardEvent) => {
+                // The `keyup` never arrived, as on a Mac with Cmd
+                if (event.key === key && !event.repeat) press.cancel()
+            }
+            const onEnd = (event: Event) => {
+                // the key before this one can be released later
+                if (event.type === 'keyup' && (event as KeyboardEvent).key !== key) return
+                clearTimeout(timer)
+                // after the listeners of the app, and after the click, which follows the `keyup` of
+                // Space
+                timer = setTimeout(() => {
+                    press.cancel()
+                    const isUnchanged = !press.isHandled && this.isOpen === wasOpen
+                    if (press.isClick && isUnchanged) this.toggleWithKeyboard()
+                })
+            }
+            const press: KeyPress = {
+                isClick: false,
+                isHandled: false,
+                cancel: () => {
+                    clearTimeout(timer)
+                    document.removeEventListener('keydown', onNextPress, true)
+                    document.removeEventListener('keyup', onEnd, true)
+                    window.removeEventListener('blur', onEnd)
+                    this.$data._press = undefined
+                },
+            }
+            document.addEventListener('keydown', onNextPress, true)
+            document.addEventListener('keyup', onEnd, true)
+            // the window doesn't get the `keyup` anymore
+            window.addEventListener('blur', onEnd)
+            this.$data._press = markRaw(press)
+        },
+        /**
+         * For a menu with the hover trigger. As after a tap, a pointer that passes by doesn't close
+         * the menu.
+         */
+        toggleWithKeyboard() {
+            if (this.disabled) return
+            if (this.isOpen) {
+                this.isHoverable = false
+                this.isActive = false
+            } else {
+                this.isTouchEnabled = true
+                this.toggle()
+            }
         },
         /*
          * Moves the focus from a menu that closed back to the trigger. The keyboard would
@@ -543,6 +622,7 @@ export default defineComponent({
          * Toggle dropdown if it's not disabled.
          */
         toggle() {
+            if (this.$data._press) this.$data._press.isHandled = true
             if (this.disabled) return
 
             if (!this.isActive) {
@@ -704,12 +784,15 @@ export default defineComponent({
     deactivated() {
         // the page is hidden by <keep-alive>, but not a menu in the body or the scroll lock
         clearTimeout(this.timeOutID2)
+        this.$data._press?.cancel()
+        if (!this.isActive) this.isTouchEnabled = false
         // the pointer doesn't leave a trigger that is removed
         this.isHoverable = false
         if (!this.inline) this.isActive = false
     },
     beforeUnmount() {
         this.$data._isUnmounting = true
+        this.$data._press?.cancel()
         this.stopAutoPosition()
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
