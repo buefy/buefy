@@ -4,13 +4,18 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useSearch } from '@/composables/useSearch'
 import { focusTitle } from '@/router/guards'
+import SearchDialog from './SearchDialog.vue'
 import SiteSearch from './SiteSearch.vue'
 
 enableAutoUnmount(afterEach)
 
 // They load on the first use, which can take longer than a test waits on a busy machine
 beforeAll(async () => {
-    await Promise.all([import('./SearchDialog.vue'), import('./searchPages')])
+    await Promise.all([
+        import('./SearchDialog.vue'),
+        import('./searchPages'),
+        import('virtual:search-index'),
+    ])
 }, 60_000)
 
 // jsdom has no layout, so nothing would count as shown
@@ -216,4 +221,22 @@ it('opens a result and puts the focus on the title of its page', async () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(find('h1')))
     expect(router.currentRoute.value.path).toBe('/documentation/table')
     expect(useSearch().isOpen.value).toBe(false)
+})
+
+it('shows what it finds as text', async () => {
+    const text = '<img src=x> & "more"'
+    const dialog = mount(SearchDialog, {
+        props: {
+            isOpen: true,
+            isComplete: false,
+            search: () => [{ title: text, subtitle: text, path: '/a' }],
+        },
+        global: { plugins: [createRouter({ history: createMemoryHistory(), routes: [] })] },
+        attachTo: document.body,
+    })
+    await dialog.get('input').setValue('img')
+    expect(dialog.get('.search-result-title').text()).toBe(text)
+    expect(dialog.get('.search-result-text').text()).toBe(text)
+    expect(dialog.find('.search-result img').exists()).toBe(false)
+    expect(dialog.get('.search-note').text()).toContain('Only the titles')
 })

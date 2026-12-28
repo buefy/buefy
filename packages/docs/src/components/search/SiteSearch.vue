@@ -6,6 +6,7 @@
         :key="shown"
         :is-open="isOpen"
         :search="searchPages"
+        :is-complete="isComplete"
         @close="close"
         @choose="goTo" />
 </template>
@@ -28,6 +29,8 @@ const router = useRouter()
 const { isOpen, open, close } = useSearch()
 const dialog = shallowRef<typeof SearchDialog>()
 const searchPages = shallowRef<Search>(() => [])
+/** Whether the search knows more than the titles of the pages. */
+const isComplete = ref(false)
 /** A key, so that the dialog is new each time: empty, and with the focus in the field. */
 const shown = ref(0)
 /** The dialog takes a while to load. */
@@ -39,12 +42,16 @@ let isLeaving = false
 
 let loading: Promise<void> | undefined
 function load() {
-    loading ??= Promise.all([import('./SearchDialog.vue'), import('./searchPages')]).then(
-        ([component, source]) => {
-            searchPages.value = source.searchPages
-            dialog.value = component.default
-        },
-    )
+    loading ??= Promise.all([
+        import('./SearchDialog.vue'),
+        import('./searchPages'),
+        // The titles are here already, so the search still works without it
+        import('virtual:search-index').catch((error) => console.error(error)),
+    ]).then(([component, { createSearch }, index]) => {
+        searchPages.value = createSearch(index?.default)
+        isComplete.value = !!index
+        dialog.value = component.default
+    })
     // The next try starts afresh
     loading.catch(() => (loading = undefined))
     return loading
