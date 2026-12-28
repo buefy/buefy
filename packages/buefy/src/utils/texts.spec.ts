@@ -128,7 +128,8 @@ describe('texts', () => {
         expect(html).toContain('[pagination.item] 2 30')
         expect(html).toContain('[table.search] Name')
         expect(html).toContain('[themeSwitcher.button] [themeSwitcher.label]')
-    })
+        // the first test compiles all templates, which can take long on a busy computer
+    }, 30_000)
 
     it('stay English for each one that is missing', async () => {
         const texts = { dialog: { confirm: 'Ja' }, carousel: { pause: undefined } }
