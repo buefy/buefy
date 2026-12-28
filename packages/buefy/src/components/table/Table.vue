@@ -282,7 +282,7 @@
 
                                 <template
                                     v-for="(column, colindex) in visibleColumns"
-                                    :key="column.newKey + ':' + index + ':' + colindex">
+                                    :key="column.newKey + ':' + colindex">
                                     <template v-if="column.$slots.default">
                                         <b-slot-component
                                             :component="column"

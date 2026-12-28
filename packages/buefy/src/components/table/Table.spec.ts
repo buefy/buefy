@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { defineAsyncComponent, reactive, shallowRef, toRaw } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { config, flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
@@ -1761,6 +1761,42 @@ describe('BTable with data that changes in place', () => {
         data.value.push(row('a'))
         await flushPromises()
         expect(names(table)).toEqual(['b', 'c'])
+    })
+
+    describe('and inputs', () => {
+        const mountInputs = async (customRowKey?: string) => {
+            const data = reactive(['b', 'd', 'f'].map((name, id) => ({ id, name })))
+            const table = mount(
+                {
+                    components: { BTable, BTableColumn },
+                    setup: () => ({ data, customRowKey }),
+                    template: `<BTable :data="data" default-sort="name" :custom-row-key="customRowKey">
+                        <BTableColumn field="name" label="Name" sortable v-slot="{ row, index }">
+                            <input v-model="row.name" :data-index="index" />
+                        </BTableColumn>
+                    </BTable>`,
+                },
+                { attachTo: document.body },
+            )
+            onTestFinished(() => table.unmount())
+            await flushPromises()
+            const inputs = () => table.findAll('input').map((input) => input.element)
+            const before = inputs()
+            data.push({ id: 3, name: 'a' })
+            await flushPromises()
+            const after = inputs()
+            expect(after.map((input) => input.value)).toEqual(['a', 'b', 'd', 'f'])
+            expect(after.map((input) => input.dataset.index)).toEqual(['0', '1', '2', '3'])
+            return after.map((input) => before.indexOf(input))
+        }
+
+        it('keeps the inputs of a row that moves with custom-row-key', async () => {
+            expect(await mountInputs('id')).toEqual([-1, 0, 1, 2])
+        })
+
+        it('uses the inputs for the rows at the same place without it', async () => {
+            expect(await mountInputs()).toEqual([0, 1, 2, -1])
+        })
     })
 
     it('leaves the total and the order to the server', async () => {
