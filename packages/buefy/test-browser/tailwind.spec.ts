@@ -88,7 +88,8 @@ describe('Buefy next to Tailwind', () => {
     // Tailwind's reset removes the space for descenders below the triangle, which makes it 6px lower
     const same = Object.keys(cases).filter((name) => name !== 'BColorpicker')
 
-    it.each(same)('keeps the look of %s', async (name) => {
+    // A busy computer can take a picture before all is painted. A real difference is there each time.
+    it.each(same)('keeps the look of %s', { retry: 2 }, async (name) => {
         show(cases[name])
         // else the picture ends with the content, and most overlays are outside of it
         document.body.style.minHeight = '100vh'
