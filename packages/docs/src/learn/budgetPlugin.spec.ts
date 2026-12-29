@@ -36,6 +36,17 @@ describe('budgetPlugin', () => {
         expect(findLeaks({ ...chunks, 'index.js': index })).not.toEqual([])
     })
 
+    it('lets the button of an example load the way into the Playground, and no page', () => {
+        const handOver = '/docs/src/learn/handOver.ts'
+        const button = { ...chunk(null, [handOver, '/docs/src/learn/project.ts']) }
+        const part = { ...button, isDynamicEntry: true }
+        expect(findLeaks({ ...chunks, 'handOver.js': part })).toEqual([])
+        const table = chunk('/docs/src/pages/Table.vue', [], ['handOver.js'])
+        expect(findLeaks({ ...chunks, 'handOver.js': part, 'Table.js': table })).toHaveLength(2)
+        const merged = chunk('/docs/src/pages/Table.vue', ['/docs/src/pages/Table.vue', handOver])
+        expect(findLeaks({ ...chunks, 'Table.js': merged })).toHaveLength(1)
+    })
+
     it('finds the compiler in a page, where it must not run', () => {
         expect(findCompiler(chunks)).toEqual([])
         const id = '/docs/src/learn/compileSfc.ts'

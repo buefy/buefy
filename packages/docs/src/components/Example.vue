@@ -11,6 +11,7 @@
 
         <div v-if="code && component" class="example" :class="{ 'is-vertical': vertical }">
             <div class="button-container">
+                <PlaygroundButton v-if="runsInPlayground" :code="code" :title="title" />
                 <StackBlitzEdit :code="code" :title="title" />
             </div>
             <div class="example-component" :class="{ 'is-paddingless': paddingless }">
@@ -25,7 +26,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import type { MarkedExample } from '@/examples/playgroundPlugin'
 import { slugify } from '@/utils/slug'
+import PlaygroundButton from './PlaygroundButton.vue'
 import StackBlitzEdit from './StackBlitzEdit.vue'
 // import CodepenEdit from './CodepenEdit.vue'
 import CodeView from './CodeView.vue'
@@ -36,6 +39,7 @@ export default defineComponent({
     name: 'Example',
     components: {
         CodeView,
+        PlaygroundButton,
         SectionTitle,
         StackBlitzEdit,
     },
@@ -49,6 +53,10 @@ export default defineComponent({
         vertical: Boolean,
     },
     computed: {
+        /** The build has read the code, see `playgroundPlugin.ts`. */
+        runsInPlayground() {
+            return !!(this.component as MarkedExample | undefined)?.runsInPlayground
+        },
         slugifiedTitle() {
             return slugify(this.title ?? '')
         },

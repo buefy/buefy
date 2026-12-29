@@ -47,10 +47,19 @@
         }
     }
 
-    // All of them just fit in the narrowest desktop navbar, next to a scrollbar
-    @media (min-width: 1024px) and (max-width: 1140px) {
+    // All of them just fit, next to a scrollbar
+    @media (min-width: 1024px) and (max-width: 1240px) {
         .navbar-end > .navbar-item {
             padding-inline: 0.5rem;
+        }
+    }
+    // The logo leads there too
+    @media (min-width: 1024px) and (max-width: 1200px) {
+        .navbar-end > .is-home {
+            display: none;
+        }
+        .navbar-end > .navbar-item {
+            padding-inline: 0.375rem;
         }
     }
 

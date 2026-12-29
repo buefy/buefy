@@ -137,8 +137,9 @@
                             (session storage)
                         </td>
                         <td>
-                            Keeps the code you write in a lesson, and takes it to the Playground.
-                            Like the code in the address of the Playground, it is not sent to us.
+                            Keeps the code you write in a lesson, and takes it or an example to the
+                            Playground. Like the code in the address of the Playground, it is not
+                            sent to us.
                         </td>
                         <td>Until you close the tab</td>
                     </tr>

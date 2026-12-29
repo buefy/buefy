@@ -1,6 +1,6 @@
 <template>
     <div class="content">
-        <h2 class="subtitle">Layout</h2>
+        <h2 id="layout" class="subtitle">Layout</h2>
         <ul>
             <li>
                 <a href="https://bulma.io/documentation/layout/container/" target="_blank"
@@ -24,7 +24,7 @@
             </li>
         </ul>
 
-        <h2 class="subtitle">Grid</h2>
+        <h2 id="grid" class="subtitle">Grid</h2>
         <ul>
             <li><a href="https://bulma.io/documentation/grid/" target="_blank">Grid system</a></li>
             <li>
@@ -32,7 +32,7 @@
             </li>
         </ul>
 
-        <h2 class="subtitle">Elements</h2>
+        <h2 id="elements" class="subtitle">Elements</h2>
         <ul>
             <li><a href="https://bulma.io/documentation/elements/box/" target="_blank">Box</a></li>
             <li>
@@ -59,7 +59,7 @@
             <a href="https://bulma.io/documentation/" target="_blank">documentation</a>.
         </p>
 
-        <h2 class="subtitle">Putting it all together</h2>
+        <h2 id="putting-it-all-together" class="subtitle">Putting it all together</h2>
         <p>
             A single page combining every layout element above — Container, Hero, Section, Footer,
             Level, Media, the Grid/Column system, Box, Content, Card, Image, Panel and Title. Open

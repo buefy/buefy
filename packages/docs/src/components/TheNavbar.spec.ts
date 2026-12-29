@@ -10,7 +10,7 @@ it.each([
     ['documentation/button', 'Documentation'],
     ['learn', 'Learn'],
     ['learn/show-a-table/columns', 'Learn'],
-    ['playground', 'Learn'],
+    ['playground', 'Playground'],
     ['extensions/sortablejs', 'Extensions'],
     ['expo', 'Expo'],
 ])('marks the section of %s', (name, section) => {

@@ -11,6 +11,7 @@
             <b-icon icon="menu" aria-hidden="true" />
             Docs menu
         </button>
+        <slot />
 
         <b-sidebar
             :model-value="isOpen"
@@ -57,7 +58,7 @@ import { focusPageTitle } from '@/utils/focus'
 
 /**
  * Takes the place of the sidebar on phones and tablets: a bar that stays at the top of the
- * window, whose button opens the same menu from the side.
+ * window, whose button opens the same menu from the side. The slot is for more at the other end.
  */
 defineProps<{ menu: PageTree[] }>()
 

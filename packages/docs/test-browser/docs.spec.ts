@@ -10,6 +10,10 @@ import { entriesOf } from '@/components/search/searchPages'
 const themes = ['light', 'dark', 'ocean', 'night']
 const PHONE = { width: 390, height: 844 }
 const TABLET = { width: 820, height: 1180 }
+/** A small desktop, with the sidebar and no room for a third column. */
+const LAPTOP = { width: 1024, height: 768 }
+/** The narrowest one with the list of the page next to the text. */
+const SMALL_DESKTOP = { width: 1280, height: 768 }
 const DESKTOP = { width: 1366, height: 768 }
 
 /** One page of each kind. None of them needs data from another site, which `open` blocks. */
@@ -43,7 +47,10 @@ afterEach(async () => {
     if (errors.length) throw new Error(`The page had errors:\n${errors.join('\n')}`)
 })
 
-async function open(path: string, viewport = DESKTOP) {
+/** Long enough for the page to scroll first, as it does with a slow connection. */
+const FONT_DELAY = 1000
+
+async function open(path: string, viewport = DESKTOP, { slowFonts = false } = {}) {
     const url = new URL(path.slice(1), inject('url'))
     // Without animations, so that axe sees the final colors
     const context = await browser.newContext({ viewport, reducedMotion: 'reduce' })
@@ -52,10 +59,17 @@ async function open(path: string, viewport = DESKTOP) {
         ({ origin }) => origin !== url.origin,
         (route) => route.abort(),
     )
+    if (slowFonts)
+        await context.route(/\.woff2?$/, async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, FONT_DELAY))
+            // The page may be closed by now
+            await route.continue().catch(() => {})
+        })
     page = await context.newPage()
     errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    await page.goto(url.href)
+    // The page counts as loaded when its fonts are there
+    await page.goto(url.href, { waitUntil: slowFonts ? 'commit' : 'load' })
     await page.locator('main h1').first().waitFor()
 }
 
@@ -141,8 +155,8 @@ it.each(['/', '/documentation/button', '/learn/first-steps/props'])(
     async (path) => {
         await open(path)
         const tooWide: number[] = []
-        // The links in the navbar change their size between 1024 and 1200 px
-        for (const width of [320, 390, 820, 1024, 1032, 1099, 1100, 1120, 1140, 1141, 1160, 1366]) {
+        // The links in the navbar change their size between 1024 and 1240 px
+        for (const width of [320, 390, 820, 1024, 1032, 1100, 1200, 1201, 1240, 1241, 1366]) {
             await page.setViewportSize({ width, height: 700 })
             await nextFrame()
             const isTooWide = await page.evaluate(() => {
@@ -201,6 +215,20 @@ async function topOf(selector: string) {
         .toBe(true)
     return top
 }
+/** How far a heading is from where a link to it ends, once the fonts are there and nothing moves. */
+async function missedBy(id: string) {
+    await page.evaluate(() => document.fonts.ready)
+    // As long as the site may take to correct the place
+    await page.waitForTimeout(700)
+    return page.locator(`#${id}`).evaluate((heading) => {
+        const px = (value: string) => parseFloat(value) || 0
+        const { scrollPaddingTop } = getComputedStyle(document.documentElement)
+        const { scrollMarginTop } = getComputedStyle(heading)
+        const place = px(scrollPaddingTop) + px(scrollMarginTop)
+        return Math.abs(heading.getBoundingClientRect().top - place)
+    })
+}
+
 /** Whether a place is near the top of the window. Fails if it doesn't get the focus. */
 async function isAtPlace(id: string) {
     await waitForFocus(`#${id}`)
@@ -314,7 +342,10 @@ describe('a link to a row of the API', () => {
         await page.keyboard.press('Enter')
         await page.waitForURL('**/dropdown#api-dropdown-prop-position')
         expect(await isAtPlace('api-dropdown-prop-position')).toBe(true)
-        await page.locator('.sidebar nav a[href$="/tabs"]').click()
+        // Playwright would scroll to the link, and the way back ends where the page was then
+        await page
+            .locator('.sidebar nav a[href$="/tabs"]')
+            .evaluate((element: HTMLElement) => element.click())
         await page.waitForURL('**/tabs')
         await waitForFocus('h1')
         await page.goBack()
@@ -327,6 +358,245 @@ describe('a link to a row of the API', () => {
         await open('/documentation/dropdown#api-dropdown-prop-position')
         expect(await isAtPlace('api-dropdown-prop-position')).toBe(true)
         expect(await findFaults('.api-view .b-tabs')).toEqual([])
+    })
+})
+
+describe('the button that opens an example in the Playground', () => {
+    const result = () => page.frameLocator('iframe[title]').first().locator('body')
+
+    it.each([DESKTOP, PHONE])('shows the code and the result at $width px', async (viewport) => {
+        await open('/documentation/button', viewport)
+        const button = page.getByRole('button', { name: 'Open “Sizes” in the Playground' })
+        await button.focus()
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/playground')
+        await waitForFocus('h1')
+        const note = page.locator('.playground-note')
+        expect(await note.innerText()).toBe('This is the example “Sizes” from the page “Button”.')
+        await page.locator('.cm-content', { hasText: 'is-medium' }).waitFor()
+        const tab = page.getByRole('tab', { name: 'Result' })
+        if (viewport === PHONE) await tab.click()
+        await result().getByRole('button', { name: 'Medium' }).waitFor()
+    })
+
+    it('is missing where the Playground lacks something', async () => {
+        await open('/documentation/button')
+        // One of the six examples needs a router
+        expect(await page.locator('.example').count()).toBe(6)
+        expect(await page.getByRole('button', { name: /in the Playground/ }).count()).toBe(5)
+    })
+
+    it('has no faults in any theme', async () => {
+        await open('/documentation/button')
+        await page
+            .getByRole('button', { name: /in the Playground/ })
+            .first()
+            .focus()
+        expect(await findFaults('.example > .button-container')).toEqual([])
+    })
+})
+
+describe('the list of what is on a page', () => {
+    const list = () => page.getByRole('navigation', { name: 'On this page' })
+    const mark = () => page.locator('.on-this-page [aria-current=location]').textContent()
+
+    it('is next to the text on a wide window, and follows the page', async () => {
+        await open('/documentation/table')
+        const text = (await page.locator('.docs-main .api-view').boundingBox())!
+        expect(text.width).toBeGreaterThanOrEqual(720)
+        await list().getByRole('link', { name: 'Checkable' }).click()
+        expect(await isAtPlace('checkable')).toBe(true)
+        await expect.poll(mark).toBe('Checkable')
+        await page.locator('#footer').evaluate((heading) => heading.scrollIntoView())
+        await expect.poll(mark).toBe('Footer')
+        // It came along
+        expect(await topOf('.on-this-page nav')).toBeLessThan(1)
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await expect.poll(() => page.locator('.on-this-page [aria-current]').count()).toBe(0)
+        ignoreFetchErrors()
+    })
+
+    it.each([LAPTOP, SMALL_DESKTOP, DESKTOP])(
+        'leaves every column of the API tables in reach at $width px',
+        async (viewport) => {
+            // The ones with the widest tables
+            for (const name of ['taginput', 'autocomplete']) {
+                if (name !== 'taginput') await page.context().close()
+                await open(`/documentation/${name}`, viewport)
+                await page.locator('.api-view table').first().waitFor()
+                const cut = await page.locator('.api-view table').evaluateAll((tables) =>
+                    tables
+                        .filter((table) => table.getClientRects().length)
+                        .map((table) => {
+                            // As far as a reader can scroll, which a hidden overflow doesn't allow
+                            for (let box = table.parentElement; box; box = box.parentElement)
+                                if (/auto|scroll/.test(getComputedStyle(box).overflowX))
+                                    box.scrollLeft = box.scrollWidth
+                            const main = table.closest('.docs-main')!.getBoundingClientRect()
+                            return table.getBoundingClientRect().right - main.right
+                        }),
+                )
+                expect(cut.length).toBeGreaterThan(0)
+                expect(Math.max(...cut)).toBeLessThan(1)
+            }
+        },
+    )
+
+    it.each([PHONE, TABLET, LAPTOP])('opens with a button at $width px', async (viewport) => {
+        await open('/documentation/table', viewport)
+        const button = page.getByRole('button', { name: 'On this page' })
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        expect(await list().isVisible()).toBe(false)
+        await button.focus()
+        await page.keyboard.press('Enter')
+        await list().waitFor()
+        await page.keyboard.press('Tab')
+        await waitForFocus('.on-this-page li:first-child a')
+        await page.keyboard.press('Escape')
+        await waitForFocus('.on-this-page-button')
+        await expect.poll(() => list().isVisible()).toBe(false)
+
+        await button.click()
+        await list().getByRole('link', { name: 'Toggle columns' }).click()
+        expect(await isAtPlace('toggle-columns')).toBe(true)
+        expect(await list().isVisible()).toBe(false)
+        ignoreFetchErrors()
+    })
+
+    it('opens the tab of a section', async () => {
+        await open('/documentation/start')
+        await list().getByRole('link', { name: 'CDN links' }).click()
+        expect(await isAtPlace('cdn-links')).toBe(true)
+    })
+
+    it('follows to another page, and is gone where there is little to list', async () => {
+        await open('/documentation/button')
+        const texts = () => list().getByRole('link').allTextContents()
+        expect(await texts()).toContain('Types and states')
+        await page.locator('.sidebar nav a[href$="/tabs"]').click()
+        await page.waitForURL('**/tabs')
+        await waitForFocus('h1')
+        expect(await texts()).not.toContain('Types and states')
+        await page.locator('.sidebar nav a[href$="/navbar"]').click()
+        await page.waitForURL('**/navbar')
+        await waitForFocus('h1')
+        expect(await list().count()).toBe(0)
+    })
+
+    it.each([PHONE, LAPTOP, DESKTOP])('moves nothing at $width px', async (viewport) => {
+        await open('/documentation/button', viewport)
+        await page.waitForTimeout(500)
+        const shift = await page.evaluate(
+            () =>
+                new Promise<number>((resolve) => {
+                    // Firefox can't tell
+                    if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) {
+                        return resolve(0)
+                    }
+                    let sum = 0
+                    new PerformanceObserver((entries) => {
+                        for (const entry of entries.getEntries()) {
+                            sum += (entry as unknown as { value: number }).value
+                        }
+                    }).observe({ type: 'layout-shift', buffered: true })
+                    setTimeout(() => resolve(sum), 200)
+                }),
+        )
+        // The fonts still move a word by a pixel or two
+        expect(shift).toBeLessThan(0.01)
+    })
+
+    it.each([PHONE, LAPTOP, DESKTOP])('has no faults at $width px', async (viewport) => {
+        await open('/documentation/button#icons', viewport)
+        if (viewport !== DESKTOP) await page.locator('.on-this-page-button').click()
+        // On a laptop the button is at the top of the page, above all sections
+        if (viewport !== LAPTOP) await page.locator('.on-this-page [aria-current]').waitFor()
+        expect(await findFaults('.on-this-page')).toEqual([])
+        // Not the heading: the sign of its link is as it is on every heading of the site
+        expect(await findFaults('.related-lessons ul')).toEqual([])
+    })
+})
+
+describe('a link to a section of another page', () => {
+    // The fonts load after the first scroll, and change the height of the text above
+    it.each([PHONE, LAPTOP, DESKTOP])('ends at its heading at $width px', async (viewport) => {
+        await open('/documentation/table#footer', viewport, { slowFonts: true })
+        expect(await missedBy('footer')).toBeLessThan(4)
+        ignoreFetchErrors()
+    })
+
+    it('does so for a link in the list of the page too', async () => {
+        await open('/documentation/table', DESKTOP, { slowFonts: true })
+        await page
+            .getByRole('navigation', { name: 'On this page' })
+            .getByRole('link', { name: 'Footer' })
+            .click()
+        expect(await missedBy('footer')).toBeLessThan(4)
+        ignoreFetchErrors()
+    })
+})
+
+describe('code on its way to the Playground', () => {
+    it('stays in a lesson when the browser stores nothing', async () => {
+        await open('/learn/first-steps/props')
+        await page.evaluate(() => {
+            Storage.prototype.setItem = () => {
+                throw new DOMException('full', 'QuotaExceededError')
+            }
+        })
+        await page.getByRole('button', { name: 'Open in…' }).click()
+        await page.getByRole('menuitem', { name: 'Playground' }).click()
+        await page.getByText('the storage of this browser is blocked or full').waitFor()
+        expect(page.url()).toContain('/learn/first-steps/props')
+    })
+
+    it('stays in the address after a click on Playground in the menu', async () => {
+        await open('/documentation/button')
+        await page.getByRole('button', { name: 'Open “Sizes” in the Playground' }).click()
+        await page.waitForURL('**/playground#code=*')
+        // The router only knows the code of an address that the page was opened with
+        await page.reload()
+        const code = page.locator('.cm-content', { hasText: 'is-medium' })
+        await code.waitFor()
+        const { href } = new URL(page.url())
+        await page.locator('.navbar').getByRole('link', { name: 'Playground' }).click()
+        await expect.poll(() => page.url()).toBe(href)
+        await page.reload()
+        await code.waitFor()
+    })
+})
+
+describe('the way back to a page', () => {
+    // the site waits for the place, in case it is built late
+    it('leaves a reader alone who scrolls while an old address looks for its place', async () => {
+        await open('/documentation/field#no-such-place')
+        await page.waitForTimeout(2500)
+        await page.evaluate(() => window.scrollTo(0, 3000))
+        await page.evaluate(() =>
+            document.querySelector<HTMLElement>('a[href$="/documentation/tag"]')!.click(),
+        )
+        await waitForFocus('h1')
+        await page.goBack()
+        await page.getByRole('heading', { level: 1, name: 'Field' }).waitFor()
+        await page.waitForTimeout(300)
+        await page.evaluate(() => window.scrollTo(0, 250))
+        await page.waitForTimeout(2500)
+        expect(await page.evaluate(() => window.scrollY)).toBe(250)
+    })
+
+    it.each([PHONE, DESKTOP])('ends where the reader was at $width px', async (viewport) => {
+        await open('/documentation/button', viewport)
+        const button = page.getByRole('button', { name: /in the Playground/ }).last()
+        await button.scrollIntoViewIfNeeded()
+        const before = await page.evaluate(() => window.scrollY)
+        expect(before).toBeGreaterThan(500)
+        await button.click()
+        await page.waitForURL('**/playground')
+        await page.locator('.playground-note').waitFor()
+        await page.goBack()
+        await expect
+            .poll(() => page.evaluate((y) => Math.abs(window.scrollY - y), before))
+            .toBeLessThan(5)
     })
 })
 

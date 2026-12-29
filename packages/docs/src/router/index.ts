@@ -4,7 +4,7 @@ import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router }
 import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
-import { findPlace, untilSteady } from '@/utils/focus'
+import { findPlace, keepPlace, untilLongEnough, untilSteady } from '@/utils/focus'
 
 declare module 'vue-router' {
     interface RouteMeta extends Route {
@@ -313,13 +313,20 @@ export function createDocsRouter(vueApp: App) {
                 component: NotFound,
             },
         ],
-        async scrollBehavior(to, from) {
+        async scrollBehavior(to, from, saved) {
+            // Before all waiting, so that a reader who scrolls meanwhile is left alone
+            const { scrollY } = window
             const el = await findPlace(to.hash)
-            if (!el) return
+            if (!el && !saved) return
             // Not on the same page, which would show its top for a moment
-            if (to.path !== from.path) await untilSteady(el)
+            if (el && to.path !== from.path) await untilSteady(el)
+            // Back or Forward. Only now, because a link to a row also opens its tab.
+            const isFree = !saved || (await untilLongEnough(saved.top, scrollY))
             // Another link was faster
             if (router.currentRoute.value.fullPath !== to.fullPath) return
+            if (saved) return isFree && saved
+            if (!el) return
+            void keepPlace(el)
             // Below a bar at the top of the window. The router doesn't know of these two.
             const { scrollPaddingTop } = getComputedStyle(document.documentElement)
             const { scrollMarginTop } = getComputedStyle(el)

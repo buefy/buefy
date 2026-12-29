@@ -88,6 +88,7 @@ import {
     version as vueVersion,
     watch,
 } from 'vue'
+import { useRoute } from 'vue-router'
 import { BButton, BDropdown, BDropdownItem, BMessage, useSnackbar } from 'buefy'
 
 import { BUILD_VERSION } from '@/learn/docs'
@@ -285,13 +286,22 @@ async function copyLink() {
     snackbar.open(`Link copied. It holds your code, so anyone with the link can read it.${warning}`)
 }
 
+// A link to this page while it is open keeps the page and its code, but takes the code out of
+// the address. A reload would then lose it.
+const route = useRoute()
+watch(
+    () => route.fullPath,
+    () => {
+        if (route.name === 'playground' && !route.hash) void save()
+    },
+)
+
 onMounted(() => {
     if (hasLink) void openLink()
     else live.restart()
     if (handedOver) {
         void save()
-        const text = `This is your code from the lesson “${handedOver.lesson}”.`
-        note.value = { type: 'is-info', text }
+        note.value = { type: 'is-info', text: `This is ${handedOver.from}.` }
     }
     window.addEventListener('hashchange', openLink)
 })

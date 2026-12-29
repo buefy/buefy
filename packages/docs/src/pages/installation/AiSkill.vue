@@ -1,6 +1,6 @@
 <template>
     <div class="content">
-        <h2>What is a Buefy Skill?</h2>
+        <h2 id="what-is-a-buefy-skill">What is a Buefy Skill?</h2>
         <p>
             A <strong>Skill</strong> is a structured Markdown reference file that AI coding agents
             load to understand a library's component API without guessing. When an agent has the
@@ -27,9 +27,9 @@
 
         <hr />
 
-        <h2>Installing the Skill</h2>
+        <h2 id="installing-the-skill">Installing the Skill</h2>
 
-        <h3>Option A — Using the <code>skills</code> CLI</h3>
+        <h3 id="option-a-using-the-skills-cli">Option A — Using the <code>skills</code> CLI</h3>
         <p>
             If your agent supports the
             <a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer"
@@ -38,7 +38,7 @@
         </p>
         <CodeView code="npx skills add buefy/buefy" lang="bash" expanded />
 
-        <h3>Option B — Manual copy</h3>
+        <h3 id="option-b-manual-copy">Option B — Manual copy</h3>
         <p>
             Download <code>SKILL.md</code> from the
             <a
@@ -52,7 +52,7 @@
             your agent's documentation for the exact path.
         </p>
 
-        <h3>Option C — Per-agent setup</h3>
+        <h3 id="option-c-per-agent-setup">Option C — Per-agent setup</h3>
         <p>Each agent has its own way to load a context file. Common approaches:</p>
         <ul>
             <li>
@@ -77,7 +77,7 @@
 
         <hr />
 
-        <h2>Usage</h2>
+        <h2 id="usage">Usage</h2>
         <p>
             Once the skill is loaded you can write natural language prompts and the agent will
             generate correct Buefy code. Some example prompts:
@@ -92,7 +92,7 @@
 
         <hr />
 
-        <h2>SKILL.md reference</h2>
+        <h2 id="skillmd-reference">SKILL.md reference</h2>
         <p>
             The full skill file is available at
             <a

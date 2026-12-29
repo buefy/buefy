@@ -70,6 +70,41 @@ export async function findPlace(hash: string) {
     return null
 }
 
+/**
+ * Waits until the page can scroll down to `top`, because some parts are built after the rest.
+ *
+ * @param start - Where the page was when the waiting for it began.
+ * @returns `false` when the reader has scrolled since then.
+ */
+export async function untilLongEnough(top: number, start = window.scrollY) {
+    const end = performance.now() + LONGEST_WAIT
+    const { documentElement } = document
+    while (
+        documentElement.scrollHeight - window.innerHeight < top &&
+        performance.now() < end &&
+        window.scrollY === start
+    ) {
+        await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    return window.scrollY === start
+}
+
+/**
+ * Scrolls to a place again when the fonts of the site have loaded. Until then the text above it
+ * has another height. Does nothing when the reader, or the browser itself, has scrolled meanwhile.
+ *
+ * @param place - What the page is being scrolled to right now.
+ */
+export async function keepPlace(place: Element) {
+    // The router scrolls right after this call
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    const { scrollY } = window
+    await document.fonts?.ready
+    await untilSteady(place)
+    if (place.isConnected && window.scrollY === scrollY) place.scrollIntoView()
+}
+
 function focus(target: HTMLElement) {
     if (target.tabIndex < 0) target.tabIndex = -1
     target.focus({ preventScroll: true })

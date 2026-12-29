@@ -1,8 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import Buefy, { BDropdown } from 'buefy'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { handOverExample } from '@/learn/handOver'
 import type { LiveProject } from '@/learn/useProject'
 import type { LiveCode } from '@/learn/useSfcCompiler'
 import Playground from './Playground.vue'
@@ -31,6 +32,9 @@ const CodeWork = {
     methods: { offerUndo },
     template: '<div />',
 }
+
+const route = reactive({ name: 'playground', fullPath: '/playground', hash: '' })
+vi.mock('vue-router', () => ({ useRoute: () => route }))
 
 beforeEach(() => {
     offerUndo.mockClear()
@@ -123,4 +127,31 @@ it('offers nothing when no code is lost', async () => {
     openExample('Sign-up form')
     openExample('Hello')
     expect(offerUndo).not.toHaveBeenCalled()
+})
+
+it('runs an example at once and says where it is from', async () => {
+    handOverExample('mine', 'the example “Sizes” from the page “Button”')
+    const { wrapper, project, live } = open()
+    await flushPromises()
+    expect(project.files.value).toEqual({ 'App.vue': 'mine' })
+    expect(live.held.value).toBe(false)
+    expect(wrapper.get('[role=status]').text()).toBe(
+        'This is the example “Sizes” from the page “Button”.',
+    )
+    // Only once: a reload shows what is in the address
+    expect(open().project.files.value).not.toEqual({ 'App.vue': 'mine' })
+})
+
+it('keeps the code in the address after a link to this page', async () => {
+    Object.assign(route, { fullPath: '/playground#code=theirs', hash: '#code=theirs' })
+    window.history.replaceState(null, '', '#code=theirs')
+    const { project, live } = open()
+    await flushPromises()
+    window.history.replaceState(null, '', '/playground')
+    Object.assign(route, { fullPath: '/playground', hash: '' })
+    await flushPromises()
+    expect(window.location.hash).toBe('#code=theirs')
+    expect(project.files.value).toEqual({ 'App.vue': 'theirs' })
+    // Still waits for the reader
+    expect(live.held.value).toBe(true)
 })

@@ -61,7 +61,7 @@
         </template>
 
         <template #end>
-            <b-navbar-item tag="router-link" to="/" :active="$route.path === '/'">
+            <b-navbar-item tag="router-link" to="/" class="is-home" :active="$route.path === '/'">
                 Home
             </b-navbar-item>
 
@@ -74,6 +74,13 @@
 
             <b-navbar-item tag="router-link" :to="{ name: 'learn' }" v-bind="currentIn('learn')">
                 Learn
+            </b-navbar-item>
+
+            <b-navbar-item
+                tag="router-link"
+                :to="{ name: 'playground' }"
+                v-bind="currentIn('playground')">
+                Playground
             </b-navbar-item>
 
             <b-navbar-item tag="router-link" to="/extensions" v-bind="currentIn('extensions')">
@@ -136,10 +143,7 @@ export default defineComponent({
         /** The page itself has `aria-current="page"` from its link. */
         currentIn(section: string) {
             const name = String(this.$route.name)
-            // The Playground has no entry of its own
-            const isIn =
-                name.startsWith(`${section}/`) || (section === 'learn' && name === 'playground')
-            if (!isIn) return { active: name === section }
+            if (!name.startsWith(`${section}/`)) return { active: name === section }
             return { active: true, 'aria-current': 'true' as const }
         },
         closeMenu() {

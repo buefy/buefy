@@ -120,3 +120,16 @@ export const lessons: Lesson[] = tracks.flatMap((track) =>
 )
 
 export const lessonsOf = (track: LearnTrack) => lessons.filter((lesson) => lesson.track === track)
+
+/**
+ * The lessons that use a component, for the end of its page. Those that are most about it, by the
+ * order in `learn.json`, come first.
+ *
+ * @param page - Name of the page's route, such as `documentation/table`.
+ */
+export function lessonsWith(page: string): Lesson[] {
+    const place = ({ components }: Lesson) => components.indexOf(routes[page])
+    return lessons
+        .filter((lesson) => place(lesson) >= 0)
+        .sort((a, b) => Math.min(place(a), 1) - Math.min(place(b), 1))
+}

@@ -34,6 +34,11 @@
             margin-inline-end: -3rem;
         }
     }
+    // The list next to it has a space of its own
+    .docs-main-container.has-list {
+        margin-inline-end: 0;
+        padding-inline-end: 1.5rem;
+    }
 }
 
 /* A lesson ends like a page of the documentation */
