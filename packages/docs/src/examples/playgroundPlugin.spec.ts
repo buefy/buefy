@@ -1,5 +1,8 @@
 // @vitest-environment node
 
+import { fileURLToPath } from 'node:url'
+
+import { normalizePath } from 'vite'
 import { describe, expect, it } from 'vitest'
 
 import { createCompiler } from '@/learn/compileSfc'
@@ -64,7 +67,10 @@ it('marks the component of an example, and no other', () => {
     const { transform } = playgroundPlugin() as unknown as {
         transform: (code: string, id: string) => { code: string } | undefined
     }
-    const folder = new URL('../pages/components/button/', import.meta.url).pathname
+    // As Vite does: a path of the system, but with `/` on Windows too
+    const folder = normalizePath(
+        fileURLToPath(new URL('../pages/components/button/', import.meta.url)),
+    )
     const mark = (file: string) => transform('const _sfc_main = {}', folder + file)?.code
     expect(mark('examples/ExSizes.vue')).toContain('_sfc_main.runsInPlayground = true')
     expect(mark('examples/ExRouter.vue')).toBeUndefined()
