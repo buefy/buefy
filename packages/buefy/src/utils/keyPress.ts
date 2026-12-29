@@ -32,7 +32,7 @@ export const isMenuKey = ({ key, shiftKey }: KeyboardEvent) =>
  * Watches a key until it is released, because a button in the trigger or the app can open the menu at
  * any time until then.
  *
- * Toggles a hover menu at the end, unless it changed meanwhile. Before 3.11 only the app could, with
+ * Toggles a hover menu at the end, unless it changed meanwhile. Before 3.6 only the app could, with
  * a listener for the click, the `keydown` or the `keyup`.
  */
 export function watchKeyPress(

@@ -156,7 +156,7 @@
                     Inputs, selects and radios have a stronger border than other parts, with a
                     contrast of 3:1 in light and in dark mode, so that everyone can see where to
                     type. Pickers, autocompletes, tag inputs and number inputs have the same border.
-                    Before Buefy 3.10, it was as light as the other borders. To get that look back,
+                    Before Buefy 3.6, it was as light as the other borders. To get that look back,
                     set one variable:
                 </p>
             </div>

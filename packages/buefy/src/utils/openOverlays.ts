@@ -21,7 +21,7 @@ interface OpenOverlay {
     closesOnKeydown?: boolean
     /** Not there if a version before 3.6 added the overlay. */
     isPartOfPage?: () => boolean
-    /** Only for what is below the others, however late it opened. Not there before 3.11. */
+    /** Only for what is below the others, however late it opened. Not there before 3.6. */
     yieldsTo?: (other: OverlayInstance) => boolean
 }
 

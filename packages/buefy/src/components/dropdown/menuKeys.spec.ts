@@ -872,7 +872,7 @@ describe('The menu keys of BDropdown', () => {
             expect(document.activeElement).toBe(row())
             focus('Apple')
             press('Enter')
-            // as before 3.12
+            // as before 3.6
             expect(document.activeElement!.textContent).toBe('First')
         })
     })

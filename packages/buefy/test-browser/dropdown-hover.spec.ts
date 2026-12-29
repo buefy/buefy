@@ -98,7 +98,7 @@ it.each([[['hover']], [['hover', 'click']]])(
     },
 )
 
-/* Before 3.11, an app had to do this itself. */
+/* Before 3.6, an app had to do this itself. */
 describe.each([
     ['nothing', ''],
     ['a click', '@click="$refs.menu.toggle()"'],
