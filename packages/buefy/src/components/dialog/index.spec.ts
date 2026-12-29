@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { DialogProgrammatic } from '@components/dialog'
 
 interface OpenedDialog {
@@ -51,6 +51,19 @@ describe('DialogProgrammatic', () => {
     })
 
     // #4246: the props were documented but ignored at one point
+    it('opens and closes with a modelValue in the parameters too', async () => {
+        const params = reactive({ message: 'Hi', modelValue: false })
+        dialogs.confirm(params)
+        await settle()
+        expect(footerButtons()).toHaveLength(2)
+        params.modelValue = true
+        await settle()
+        expect(footerButtons()).toHaveLength(2)
+        lastButton().click()
+        await settle()
+        expect(footerButtons()).toHaveLength(0)
+    })
+
     it('applies customClass and customContentClass', async () => {
         const dialog = dialogs.confirm({
             message: 'Sure?',

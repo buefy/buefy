@@ -753,7 +753,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | trap-focus | Boolean | — | `true` | Keep the focus inside the dialog when the user presses Tab or Shift+Tab, or clicks on its text or background. |
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
-| v-model | Boolean | — | `false` | Whether the dialog is open, for a dialog in a template. It always opens as soon as it is rendered, also if this is `false`, so use `v-if` to keep it closed at first. Later changes close it and open it again. |
+| v-model | Boolean | — | `false` | Whether the dialog is open, for a dialog in a template. Without it, the dialog opens as soon as it is rendered, so you can also show it with `v-if`. |
 | width | String, Number | — | `960` | Deprecated: has no effect. Put a class in `custom-content-class`, and set the width in CSS: `.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }` |
 | full-screen | Boolean | — | `false` | Deprecated: has no effect. Use Modal for a full screen. |
 | auto-focus | Boolean | — | `true` | Deprecated: has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |

@@ -20,6 +20,31 @@ const removed = async () => {
 }
 const isClipped = () => getComputedStyle(document.documentElement).overflowY === 'hidden'
 
+it.each(['v-model="open"', ':model-value="open" @close="open = false"'])(
+    'keeps a dialog closed at first with %s, and opens it later',
+    async (attrs) => {
+        const state = mount(
+            `<button @click="open = true">Open</button><b-dialog ${attrs} message="Sure?" />`,
+            { open: false },
+        )
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        expect(find('.dialog')).toBeNull()
+        expect(isClipped()).toBe(false)
+        for (let i = 0; i < 2; i++) {
+            await button('Open').click()
+            await opened('.dialog')
+            expect(find('.dialog')!.parentElement).toBe(document.body)
+            expect(isClipped()).toBe(true)
+            await expect.element(button('OK')).toHaveFocus()
+            await press('Escape')
+            await removed()
+            expect(state.open).toBe(false)
+            expect(isClipped()).toBe(false)
+            await expect.element(button('Open')).toHaveFocus()
+        }
+    },
+)
+
 describe('a dialog with v-model opens again', () => {
     /** Mounts a page with a dialog, which is open at first, and closes it. */
     const mountClosed = async (attrs = '', rest = '') => {
