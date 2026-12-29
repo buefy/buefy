@@ -354,6 +354,17 @@ import { createRowsUpdate } from './tableRowsUpdate'
 import { computeStickyOffsets } from './tableStickyOffsets'
 import type { ITableColumn, TableColumnProps, TableRow } from './types'
 
+/** The classes of Bulma that hide an element, on some screens or on all. */
+const isHiddenByClass = (classes = '') => /(^|\s)is-(hidden|invisible)/.test(classes)
+
+/** The start of the ids of one table. The ids themselves have an end, which `createId` can't see. */
+const createRowNamesId = () => {
+    let id: string
+    do id = createId('b-table')
+    while (['before', 'after', '1'].some((end) => document.getElementById(`${id}-${end}`)))
+    return id
+}
+
 export default defineComponent({
     name: 'BTable',
     // In vue/compat mode, INSTANCE_LISTENERS defaults to true and strips
@@ -517,6 +528,7 @@ export default defineComponent({
             const id = this.checkable ? this.buefyRowNamesId : undefined
             const beforeId = id && before.trim() ? `${id}-before` : undefined
             const afterId = id && after.trim() ? `${id}-after` : undefined
+            const columns = this.visibleColumns.filter((column) => column.$slots.default)
             return {
                 id,
                 /** With the id of a cell between them, they are the `aria-labelledby` of a row. */
@@ -532,9 +544,13 @@ export default defineComponent({
                     { id: beforeId, text: before.trim() },
                     { id: afterId, text: after.trim() },
                 ].filter(({ id }) => id),
-                /** The first column with cells. Its cell names the checkbox of each row. */
-                column: this.visibleColumns.find((column) => column.$slots.default) as
-                    ITableColumn | undefined,
+                /**
+                 * The first column with cells names the checkbox of each row. Not one that a class
+                 * can hide, if there is another: of a hidden cell, the browser also reads what is
+                 * hidden in it, such as a masked number.
+                 */
+                column: (columns.find(({ cellClass }) => !isHiddenByClass(cellClass)) ??
+                    columns[0]) as ITableColumn | undefined,
             }
         },
         tableClasses() {
@@ -915,7 +931,7 @@ export default defineComponent({
     },
     beforeMount() {
         // before the first render, so that the rows don't render twice
-        if (!isHydrating(this)) this.buefyRowNamesId = createId('b-table')
+        if (!isHydrating(this)) this.buefyRowNamesId = createRowNamesId()
     },
     mounted() {
         this.checkPredefinedDetailedRows()
@@ -925,7 +941,7 @@ export default defineComponent({
             this.checkSort()
         }
         // the server had no ids, so its HTML has none: the rows render again with them
-        this.buefyRowNamesId ??= createId('b-table')
+        this.buefyRowNamesId ??= createRowNamesId()
     },
 })
 </script>

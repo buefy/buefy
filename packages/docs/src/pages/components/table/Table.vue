@@ -58,18 +58,19 @@
                 Screen readers need a name for each checkbox. Buefy puts its own text before what
                 the first column shows in that row, such as <em>Select row Jesse</em>. The browser
                 reads the cell for it, so the name always tells what the cell shows at that moment,
-                and never what the cell hides from screen readers. Buttons and fields in the cell
-                are part of the name, and so is a long text. On small screens, the label of the
-                column is part of it too.
+                and leaves out what is hidden in the cell. Buttons and fields in the cell are part
+                of the name, and so is a long text. On small screens, the label of the column is
+                part of it too.
             </p>
             <p>
                 Use <code>aria-check-row-label</code> if the first column doesn't tell the rows
                 apart, for example because it only has an icon, or if it tells too much:
                 <code>:aria-check-row-label="(row) => `Select ${row.email}`"</code>. Screen readers
                 read that value aloud, so don't use one that the table hides. Use it as well if you
-                hide the cells of the first column with a class or a style of your own, because the
-                browser reads a hidden cell for the name. A column with
-                <code>:visible="false"</code> has no cells, so the next column names the rows.
+                hide the cells of the first column with a class or a style of your own: the browser
+                reads a hidden cell for the name, with everything that is hidden in it. The next
+                column names the rows if the first one has <code>:visible="false"</code>, or a
+                <code>cell-class</code> such as <code>is-hidden-mobile</code>.
             </p>
             <p>
                 A server renders <em>Select row 1</em> with the number of the row, counted over all

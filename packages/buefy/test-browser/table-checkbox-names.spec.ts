@@ -90,6 +90,34 @@ describe('the checkbox of a row is named by what its first cell shows', () => {
         await expectNames(['Select row Ada'])
     })
 
+    // in a hidden cell, the browser would also read what is hidden in it
+    it('with the next column if a class can hide the first one', async () => {
+        onTestFinished(() => page.viewport(1200, 800))
+        await page.viewport(400, 800)
+        mount(
+            `<b-table :data="rows" checkable>
+                <b-table-column field="card" cell-class="is-hidden-mobile" v-slot="{ row }">
+                    •• 11<b class="is-hidden">{{ row.card }}</b>
+                </b-table-column>
+                <b-table-column field="name" v-slot="{ row }">{{ row.name }}</b-table-column>
+            </b-table>`,
+            { rows: rows() },
+        )
+        await expectNames(['Select row Ada'])
+    })
+
+    it('with ids that a second copy of Buefy does not use', () => {
+        mount(table('{{ row.card }}'), { rows: rows() })
+        const getId = (i: number) => checkboxes()[i].getAttribute('aria-labelledby')!
+        const count = +/^b-table-(\d+)-/.exec(getId(0))![1]
+        const other = document.createElement('p')
+        other.id = `b-table-${count + 1}-before`
+        document.body.append(other)
+        onTestFinished(() => other.remove())
+        mount(table('{{ row.card }}'), { rows: rows() })
+        expect(getId(1)).toMatch(new RegExp(`^b-table-${count + 2}-`))
+    })
+
     // what `aria-labelledby` means: an element that it points to is read, hidden or not
     it('with a first cell that the app hides as a whole', async () => {
         mount(`<b-table :data="rows" checkable :columns="columns" />`, {
