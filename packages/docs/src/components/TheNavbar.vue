@@ -49,6 +49,15 @@
                 aria-label="Buefy on X">
                 <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
             </b-navbar-item>
+
+            <!-- One in the bar on small screens, where the rest is behind the burger -->
+            <button
+                type="button"
+                class="navbar-item docs-search-button is-hidden-desktop"
+                v-bind="searchButton"
+                @click="openSearch">
+                <b-icon icon="magnify" aria-hidden="true" />
+            </button>
         </template>
 
         <template #end>
@@ -78,6 +87,14 @@
             <!-- Phones only. On desktop the sidebar of the docs has it. -->
             <VersionMenu placement="navbar" />
 
+            <button
+                type="button"
+                class="navbar-item docs-search-button is-hidden-touch"
+                v-bind="searchButton"
+                @click="openSearch">
+                <b-icon icon="magnify" aria-hidden="true" />
+            </button>
+
             <b-navbar-item tag="div">
                 <router-link to="/documentation/start" class="navbar-cta">
                     Get Started
@@ -97,6 +114,7 @@ import { BNavbar, BNavbarItem, BIcon } from 'buefy'
 
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import VersionMenu from '@/components/VersionMenu.vue'
+import { isMacOS, useSearch } from '@/composables/useSearch'
 import { useTheme } from '@/composables/useTheme'
 
 export default defineComponent({
@@ -105,6 +123,13 @@ export default defineComponent({
         return {
             isMenuOpen: false,
             isLight: useTheme().isLight,
+            openSearch: useSearch().open,
+            searchButton: {
+                'aria-label': 'Search the docs',
+                'aria-haspopup': 'dialog' as const,
+                'aria-keyshortcuts': isMacOS ? 'Meta+K /' : 'Control+K /',
+                title: `Search (${isMacOS ? '⌘' : 'Ctrl+'}K)`,
+            },
         }
     },
     methods: {

@@ -5,6 +5,7 @@
         -->
 
         <router-view />
+        <SiteSearch />
     </div>
 </template>
 
@@ -12,9 +13,12 @@
 import { defineComponent } from 'vue'
 import Clipboard from 'clipboard'
 
+import SiteSearch from './components/search/SiteSearch.vue'
+
 export default defineComponent({
     // eslint-disable-next-line vue/multi-word-component-names
     name: 'Buefy',
+    components: { SiteSearch },
     data() {
         return {
             clipboard: null as Clipboard | null,
