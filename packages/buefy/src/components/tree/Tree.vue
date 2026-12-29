@@ -160,8 +160,8 @@ export default defineComponent({
         return {
             internalExpandedKeys: this.defaultExpandAll
                 ? []
-                : ([...this.expandedKeys] as unknown[]),
-            internalCheckedKeys: [...this.checkedKeys] as unknown[],
+                : ([...(this.expandedKeys ?? [])] as unknown[]),
+            internalCheckedKeys: [...(this.checkedKeys ?? [])] as unknown[],
             internalSelected: (this.selectionMode === 'multiple'
                 ? Array.isArray(this.selected)
                     ? [...this.selected]
@@ -207,11 +207,12 @@ export default defineComponent({
     },
 
     watch: {
-        expandedKeys(val: unknown[]) {
-            this.internalExpandedKeys = [...val]
+        // apps can pass null, which Vue accepts for every prop
+        expandedKeys(val: unknown[] | null) {
+            this.internalExpandedKeys = [...(val ?? [])]
         },
-        checkedKeys(val: unknown[]) {
-            this.internalCheckedKeys = [...val]
+        checkedKeys(val: unknown[] | null) {
+            this.internalCheckedKeys = [...(val ?? [])]
         },
         selected(val: unknown) {
             if (this.selectionMode === 'multiple') {

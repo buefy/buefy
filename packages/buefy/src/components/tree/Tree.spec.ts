@@ -1291,3 +1291,30 @@ describe('BTree with many nodes (#4760)', () => {
         expect(stateOf('last')).toBe('false')
     })
 })
+
+describe('BTree with null for its keys', () => {
+    // as Vue passes them, which TypeScript doesn't allow
+    const none = null as unknown as undefined
+    const mountTree = (props: object) => {
+        const errorHandler = vi.fn()
+        const wrapper = mount(BTree, {
+            props: { data: simpleData, selectionMode: 'checkbox', ...props },
+            global: { config: { errorHandler } },
+        })
+        return { wrapper, errorHandler }
+    }
+
+    it.each(['expandedKeys', 'checkedKeys'])('takes %s as empty', async (name) => {
+        const { wrapper, errorHandler } = mountTree({ [name]: none })
+        const look = () => [
+            wrapper.html(),
+            ...wrapper.findAll('input').map(({ element }) => element.checked),
+        ]
+        const empty = look()
+        await wrapper.setProps({ [name]: ['1', '2-1'] })
+        expect(look()).not.toEqual(empty)
+        await wrapper.setProps({ [name]: none })
+        expect(look()).toEqual(empty)
+        expect(errorHandler).not.toHaveBeenCalled()
+    })
+})
