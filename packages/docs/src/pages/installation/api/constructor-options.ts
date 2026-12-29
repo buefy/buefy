@@ -55,7 +55,7 @@ export default [
                 name: '<code>texts</code>',
                 description:
                     'The texts of Buefy in another language, or only the ones to change. Props and the options for a single text win. See <a href="/documentation/languages">Languages</a>.',
-                type: '<code>BuefyTextOptions</code>',
+                type: 'BuefyTextOptions',
                 values: '—',
                 default: '<code>englishTexts</code>',
             },
