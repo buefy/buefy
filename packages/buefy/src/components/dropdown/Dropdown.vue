@@ -88,6 +88,7 @@ import { getTargetInside } from '../../utils/getTargetInside'
 import { isMenuKey, watchKeyPress } from '../../utils/keyPress'
 import type { KeyPress } from '../../utils/keyPress'
 import { isComposing, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { isFocusReturning, openWithFocus } from '../../utils/overlayFocus'
 import {
     addTypedCharacter,
     findTypedItem,
@@ -858,7 +859,9 @@ export default defineComponent({
         },
         onFocus() {
             if (this.triggers.indexOf('focus') < 0) return
-            this.toggle()
+            // a click that toggles the menu anyway must not do it twice
+            if (this.triggers.indexOf('click') < 0) openWithFocus(() => this.toggle())
+            else if (!isFocusReturning()) this.toggle()
         },
 
         /*

@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
+import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BLoading from '@components/loading/Loading.vue'
 import BModal from '@components/modal/Modal.vue'
 import BSidebar from '@components/sidebar/Sidebar.vue'
@@ -30,5 +31,40 @@ describe('overlayFocus', () => {
         await wrapper.setProps({ modelValue: false }).catch((error) => errors.push(error))
         await nextTick()
         expect(errors).toEqual([])
+    })
+
+    // the browser sends the `focus` event only when the user returns to the window
+    it('keeps a list closed if the window gets the focus later', async () => {
+        const wrapper = mount(
+            {
+                components: { BAutocomplete, BModal },
+                props: { open: Boolean },
+                template: `<b-autocomplete :data="['a']" open-on-focus /><b-modal :model-value="open" />`,
+            },
+            { attachTo: document.body, global: { stubs: { transition: false } } },
+        )
+        const input = wrapper.get('input').element
+        const list = wrapper.getComponent(BAutocomplete).vm
+        input.focus()
+        expect(list.isActive).toBe(true)
+        list.isActive = false
+        await wrapper.setProps({ open: true })
+        input.blur()
+
+        const focus = vi.spyOn(input, 'focus').mockImplementation(() => {
+            vi.spyOn(document, 'activeElement', 'get').mockReturnValue(input)
+        })
+        vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+        await wrapper.setProps({ open: false })
+        expect(focus).toHaveBeenCalled()
+        vi.restoreAllMocks()
+        input.focus()
+        expect(list.isActive).toBe(false)
+
+        await new Promise((resolve) => setTimeout(resolve))
+        input.blur()
+        input.focus()
+        expect(list.isActive).toBe(true)
+        wrapper.unmount()
     })
 })

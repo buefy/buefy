@@ -36,6 +36,7 @@ import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
+import { openWithFocus } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 export const TOOLTIP_POSITIONS = ['is-auto', 'is-top', 'is-bottom', 'is-left', 'is-right'] as const
@@ -379,7 +380,7 @@ export default defineComponent({
                 this.cancelClose()
                 return
             }
-            this.open()
+            openWithFocus(() => this.open())
         },
         /*
          * Keep an open tooltip open during its close delay

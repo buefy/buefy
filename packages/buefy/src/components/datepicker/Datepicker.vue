@@ -227,7 +227,7 @@ import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
 import { dateTimeFormat } from '../../utils/intl'
 import { isEscapeTarget } from '../../utils/openOverlays'
-import { isEndOfPress, trackPresses } from '../../utils/overlayFocus'
+import { isEndOfPress, isFocusReturning, trackPresses } from '../../utils/overlayFocus'
 import { returnFocus } from '../../utils/returnFocus'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 
@@ -1048,7 +1048,7 @@ export default defineComponent({
          */
         handleOnFocus(event?: Event) {
             this.onFocus(event)
-            if (this.openOnFocus) {
+            if (this.openOnFocus && !isFocusReturning()) {
                 this.togglePicker(true)
             }
         },

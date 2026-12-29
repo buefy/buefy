@@ -2,6 +2,7 @@ import { page, server, userEvent } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
 import { markRaw, nextTick, ref, type ComponentCustomProperties } from 'vue'
 
+import { DialogProgrammatic } from '../src'
 import { mount } from './mount'
 import './short-animations.css'
 
@@ -826,6 +827,102 @@ describe('the focus under a loading', () => {
         await press('Escape')
         await closed('.modal')
         await expectFocusOnPage()
+    })
+})
+
+describe('what opens with the focus stays closed when a dialog returns it', () => {
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
+    const field = 'v-model="value" open-on-focus @focus="focused++"'
+    const button = '<button @click="ask">Trigger</button>'
+    const menu = '.dropdown-menu'
+    const dropdown = (triggers: string, trigger: string) =>
+        `<b-dropdown :triggers="${triggers}"><template #trigger>${trigger}</template>
+            <b-dropdown-item>Item</b-dropdown-item></b-dropdown>`
+
+    const cases = [
+        ['autocomplete', `<b-autocomplete ${field} :data="['a', 'b']" />`, 'input', menu],
+        [
+            'taginput',
+            `<b-taginput open-on-focus autocomplete :data="['a', 'b']" @focus="focused++" />`,
+            'input',
+            menu,
+        ],
+        ['datepicker', `<b-datepicker ${field} />`, 'input', menu],
+        ['timepicker', `<b-timepicker ${field} />`, 'input', menu],
+        ['clockpicker', `<b-clockpicker ${field} />`, 'input', menu],
+        ['datetimepicker', `<b-datetimepicker ${field} />`, 'input', menu],
+        ['colorpicker', '<b-colorpicker open-on-focus />', '.colorpicker button', menu],
+        ['dropdown', dropdown(`['focus']`, button), 'button', menu],
+        ['dropdown that a click opens too', dropdown(`['focus', 'click']`, button), 'button', menu],
+        [
+            'dropdown without a button',
+            dropdown(`['focus', 'click']`, 'Trigger'),
+            '.dropdown-trigger',
+            menu,
+        ],
+        [
+            'tooltip',
+            `<b-tooltip label="Text" :triggers="['focus']">${button}</b-tooltip>`,
+            'button',
+            '.tooltip-content',
+        ],
+    ] as const
+
+    it.each(cases)('%s', async (name, template, target, content) => {
+        const state = mount(`${template}<input id="other" />`, {
+            value: undefined as unknown,
+            focused: 0,
+            ask: () => {},
+        })
+        const isOpen = () => find(content)!.checkVisibility()
+        const element = find(target)!
+        element.focus()
+        await expect.poll(isOpen).toBe(true)
+        if (name === 'tooltip') element.blur()
+        else await press('Escape')
+        await expect.poll(isOpen).toBe(false)
+        element.focus()
+        await wait()
+        await press('Escape')
+
+        new DialogProgrammatic().confirm({ message: 'Sure?' })
+        await opened('.dialog')
+        const before = state.focused
+        await press('Escape')
+        await closed('.dialog')
+        expect(document.activeElement).toBe(element)
+        await wait()
+        expect(isOpen()).toBe(false)
+        const hasFocusEvent = template.includes('focused++')
+        expect(state.focused - before).toBe(hasFocusEvent ? 1 : 0)
+
+        // it has the focus already
+        await userEvent.click(element)
+        await wait()
+        expect(isOpen()).toBe(true)
+
+        // the next focus is a real one
+        await press('Escape')
+        find('#other')!.focus()
+        await expect.poll(isOpen).toBe(false)
+        element.focus()
+        await expect.poll(isOpen).toBe(true)
+    })
+
+    it('after an item of the list opened it', async () => {
+        mount(
+            `<b-autocomplete :data="['alpha', 'beta']" open-on-focus
+                @select="$event && $buefy.dialog.confirm({ message: 'Sure?' })" />`,
+        )
+        await userEvent.click(find('input')!)
+        await opened(menu)
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+        await opened('.dialog')
+        await press('Escape')
+        await closed('.dialog')
+        await expect.poll(() => document.activeElement).toBe(find('input'))
+        await wait()
+        expect(find(menu)!.checkVisibility()).toBe(false)
     })
 })
 

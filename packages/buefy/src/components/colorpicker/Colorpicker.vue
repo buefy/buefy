@@ -138,6 +138,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin, { localeProp } from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { isFocusReturning } from '../../utils/overlayFocus'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
@@ -489,7 +490,7 @@ export default defineComponent({
          */
         onTriggerFocus(event: Event) {
             if (!this.openOnFocus || this.disabled || this.isPointerFocus) return
-            if (!this.isTriggerEvent(event)) return
+            if (!this.isTriggerEvent(event) || isFocusReturning()) return
             // Escape returns the focus right before it closes the picker (#4709)
             if ((this.$refs.dropdown as BDropdownInstance).isActive) return
             this.cancelOpenOnFocus()

@@ -11,6 +11,7 @@ import { isMobile, matchWithGroups } from './helpers'
 import { currentConfig, withConfig } from './appConfig'
 import { dateTimeFormat } from './intl'
 import { isEscapeTarget } from './openOverlays'
+import { isFocusReturning } from './overlayFocus'
 import { returnFocus } from './returnFocus'
 import { endTakeover, isLikeServer, startTakeover, withBrowserSpaces } from './ssr'
 
@@ -798,7 +799,7 @@ export default defineComponent({
          */
         handleOnFocus() {
             this.onFocus()
-            if (this.openOnFocus) {
+            if (this.openOnFocus && !isFocusReturning()) {
                 this.toggle(true)
             }
         },

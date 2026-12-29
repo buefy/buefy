@@ -170,6 +170,7 @@ import {
     stopFollowing,
 } from '../../utils/menuPosition'
 import { isEscapeTarget, losesFocus, trackOverlay } from '../../utils/openOverlays'
+import { openWithFocus } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
@@ -1062,7 +1063,7 @@ export default defineComponent({
                 this.$el.querySelector('input, textarea').select()
             }
             if (this.openOnFocus) {
-                this.openList()
+                openWithFocus(() => this.openList())
             }
             this.hasFocus = true
             this.$emit('focus', event)

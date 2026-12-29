@@ -41,6 +41,8 @@ interface OverlayFocusState {
     waiting?: ClosedOverlay
     /** What got the focus back, until the user presses something. */
     returned?: { element: HTMLElement; vm: OverlayInstance; isRepeated: boolean }
+    /** What gets the focus from an overlay right now, until its `focus` event is over. */
+    receiver?: HTMLElement
 }
 
 // On the document, because each component's UMD bundle has its own copy of this module, like the
@@ -63,11 +65,66 @@ function getFocused(): HTMLElement | null {
     return focused as HTMLElement | null
 }
 
+/**
+ * Whether a `focus` event comes from an overlay that gives the focus back, and not from the user.
+ *
+ * @remarks
+ * For what opens with the focus, such as a field with `open-on-focus`: it would open again after
+ * each dialog that it opened. Ask during the event. A later focus opens it as usual.
+ */
+export function isFocusReturning(): boolean {
+    const { receiver } = getState()
+    return !!receiver && receiver === getFocused()
+}
+
+/**
+ * Opens something because it got the focus, unless an overlay only gives that back. It then opens
+ * with the next click, because an element that has the focus gets no other event for that.
+ *
+ * @remarks
+ * Call it during the `focus` event. For what no click opens; the pickers open with one anyway.
+ */
+export function openWithFocus(open: () => void) {
+    const element = isFocusReturning() ? getState().receiver : undefined
+    if (!element) {
+        open()
+        return
+    }
+    const stop = () => {
+        element.removeEventListener('click', onClick)
+        element.removeEventListener('blur', stop)
+    }
+    const onClick = () => {
+        stop()
+        // once the click has closed what a click outside of it closes
+        setTimeout(open)
+    }
+    element.addEventListener('click', onClick)
+    element.addEventListener('blur', stop)
+}
+
+/** Focuses an element, and lets `isFocusReturning()` know until the `focus` event is over. */
+function returnFocusTo(element: HTMLElement) {
+    const state = getState()
+    const stop = () => {
+        window.removeEventListener('focus', onFocus, true)
+        if (state.receiver === element) state.receiver = undefined
+    }
+    // the window gets an event of its own. Later, so that the element gets this one first
+    const onFocus = ({ target }: Event) => target !== window && setTimeout(stop)
+
+    state.receiver = element
+    // the user may have scrolled, or the app
+    element.focus({ preventScroll: true })
+    // While another window has the focus, the event only comes when the user returns to this one
+    if (document.hasFocus()) stop()
+    else window.addEventListener('focus', onFocus, true)
+}
+
 /** @returns `false` if the element can't take the focus: removed, hidden, disabled or inert. */
 function tryFocus(element: HTMLElement | null | undefined): boolean {
     if (!element?.isConnected || typeof element.focus !== 'function') return false
-    // the user may have scrolled, or the app
-    element.focus({ preventScroll: true })
+    returnFocusTo(element)
     return isInside(element, getFocused())
 }
 
