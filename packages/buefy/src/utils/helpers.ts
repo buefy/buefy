@@ -259,6 +259,10 @@ export function createAbsoluteElement(el: Element): HTMLElement {
     root.style.height = '0px'
     if (el.parentNode) setOrigin(root, el.parentNode)
     const wrapper = document.createElement('div')
+    // the content is placed from its corner, which would be on the right in a right-to-left page
+    wrapper.style.position = 'absolute'
+    wrapper.style.left = '0px'
+    wrapper.style.top = '0px'
     root.appendChild(wrapper)
     wrapper.appendChild(el)
     document.body.appendChild(root)
