@@ -29,8 +29,11 @@ async function open() {
     const page = stripHtmlTags(route.meta.title)
     try {
         // Only now, because most visits need none of it
-        const { handOverExample } = await import('@/learn/handOver')
-        handOverExample(props.code, `${example} from the page “${page}”`)
+        const { handOverExample, NOT_STORED } = await import('@/learn/handOver')
+        if (!handOverExample(props.code, `${example} from the page “${page}”`)) {
+            toast.open({ message: NOT_STORED, type: 'is-danger' })
+            return
+        }
     } catch {
         toast.open({
             message: 'The Playground could not be loaded. Reload this page and try again.',

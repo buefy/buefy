@@ -66,11 +66,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BButton } from 'buefy'
+import { BButton, useToast } from 'buefy'
 
 import ActionMenu from './ActionMenu.vue'
 import CodeWork from './CodeWork.vue'
-import { handOver } from './handOver'
+import { handOver, NOT_STORED } from './handOver'
 import { prepareStackBlitz } from './openInStackBlitz'
 import { changedFiles, readFiles } from './project'
 import type { Project } from './project'
@@ -215,16 +215,21 @@ function getFiles() {
 }
 
 const openStackBlitz = useStackBlitz()
+const toast = useToast()
 const places = [
     {
         label: 'Playground',
         icon: 'flask-outline',
         run: () => {
-            handOver({
+            const isStored = handOver({
                 files: getFiles(),
                 open: project.open.value,
                 from: `your code from the lesson “${props.title}”`,
             })
+            if (!isStored) {
+                toast.open({ message: NOT_STORED, type: 'is-danger' })
+                return
+            }
             void router.push({ name: 'playground' })
         },
     },

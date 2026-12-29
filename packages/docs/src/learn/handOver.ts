@@ -4,6 +4,10 @@ import { tabStorage } from './storage'
 
 const KEY = 'buefy-playground'
 
+/** For the reader, when {@link handOver} fails. */
+export const NOT_STORED =
+    'The Playground could not get the code, because the storage of this browser is blocked or full.'
+
 /** Code on its way from a lesson or an example to the Playground. */
 export interface HandOver {
     files: Project
@@ -16,9 +20,11 @@ export interface HandOver {
 /**
  * Leaves the code for the Playground, which runs it at once. Code in a link has to wait, because
  * anybody can write a link, but only this site can write into its storage.
+ *
+ * @returns Whether it worked. The browser can block the storage, or it can be full.
  */
-export function handOver(value: HandOver): void {
-    tabStorage.set(KEY, JSON.stringify(value))
+export function handOver(value: HandOver): boolean {
+    return tabStorage.set(KEY, JSON.stringify(value))
 }
 
 /** The same for the code of an example. */
