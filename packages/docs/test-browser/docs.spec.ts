@@ -215,7 +215,6 @@ async function topOf(selector: string) {
         .toBe(true)
     return top
 }
-/** Whether a place is near the top of the window. Fails if it doesn't get the focus. */
 /** How far a heading is from where a link to it ends, once the fonts are there and nothing moves. */
 async function missedBy(id: string) {
     await page.evaluate(() => document.fonts.ready)
@@ -230,6 +229,7 @@ async function missedBy(id: string) {
     })
 }
 
+/** Whether a place is near the top of the window. Fails if it doesn't get the focus. */
 async function isAtPlace(id: string) {
     await waitForFocus(`#${id}`)
     const top = await topOf(`#${id}`)
@@ -567,6 +567,23 @@ describe('code on its way to the Playground', () => {
 })
 
 describe('the way back to a page', () => {
+    // the site waits for the place, in case it is built late
+    it('leaves a reader alone who scrolls while an old address looks for its place', async () => {
+        await open('/documentation/field#no-such-place')
+        await page.waitForTimeout(2500)
+        await page.evaluate(() => window.scrollTo(0, 3000))
+        await page.evaluate(() =>
+            document.querySelector<HTMLElement>('a[href$="/documentation/tag"]')!.click(),
+        )
+        await waitForFocus('h1')
+        await page.goBack()
+        await page.getByRole('heading', { level: 1, name: 'Field' }).waitFor()
+        await page.waitForTimeout(300)
+        await page.evaluate(() => window.scrollTo(0, 250))
+        await page.waitForTimeout(2500)
+        expect(await page.evaluate(() => window.scrollY)).toBe(250)
+    })
+
     it.each([PHONE, DESKTOP])('ends where the reader was at $width px', async (viewport) => {
         await open('/documentation/button', viewport)
         const button = page.getByRole('button', { name: /in the Playground/ }).last()

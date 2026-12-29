@@ -314,12 +314,14 @@ export function createDocsRouter(vueApp: App) {
             },
         ],
         async scrollBehavior(to, from, saved) {
+            // Before all waiting, so that a reader who scrolls meanwhile is left alone
+            const { scrollY } = window
             const el = await findPlace(to.hash)
             if (!el && !saved) return
             // Not on the same page, which would show its top for a moment
             if (el && to.path !== from.path) await untilSteady(el)
             // Back or Forward. Only now, because a link to a row also opens its tab.
-            const isFree = !saved || (await untilLongEnough(saved.top))
+            const isFree = !saved || (await untilLongEnough(saved.top, scrollY))
             // Another link was faster
             if (router.currentRoute.value.fullPath !== to.fullPath) return
             if (saved) return isFree && saved

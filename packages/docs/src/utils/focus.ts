@@ -73,10 +73,10 @@ export async function findPlace(hash: string) {
 /**
  * Waits until the page can scroll down to `top`, because some parts are built after the rest.
  *
- * @returns `false` when the reader has scrolled meanwhile.
+ * @param start - Where the page was when the waiting for it began.
+ * @returns `false` when the reader has scrolled since then.
  */
-export async function untilLongEnough(top: number) {
-    const start = window.scrollY
+export async function untilLongEnough(top: number, start = window.scrollY) {
     const end = performance.now() + LONGEST_WAIT
     const { documentElement } = document
     while (
