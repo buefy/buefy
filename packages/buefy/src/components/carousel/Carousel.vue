@@ -378,9 +378,16 @@ export default defineComponent({
                 } else {
                     this.prev()
                 }
-            } else {
+            } else if (touches) {
+                // Suppress the browser's compatibility click, then send
+                // exactly one click, which bubbles to the item (#4671)
+                event.preventDefault()
                 ;(event.target as HTMLElement).click()
-                this.sortedItems[this.activeChild].$emit('click')
+                this.$emit('click')
+            } else {
+                // The browser sends its own click after mouseup, which
+                // bubbles to the item with the native event; only the
+                // carousel's own click needs emitting here (#4671)
                 this.$emit('click')
             }
             if (touches) {
