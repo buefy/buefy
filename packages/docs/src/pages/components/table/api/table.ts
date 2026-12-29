@@ -12,8 +12,9 @@ export default [
             },
             {
                 name: '<code>columns</code>',
-                description: 'Table columns',
-                type: 'Array<Object> (same as TableColumns props)',
+                description:
+                    'Table columns. The values of <code>field</code> are shown as text. Add <code>renderHtml: true</code> to a column object to render its values as HTML. <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
+                type: 'Array<Object> (same as TableColumns props, and renderHtml)',
                 values: '—',
                 default: '<code>[]</code>',
             },
@@ -920,7 +921,7 @@ export default [
                 name: '<code>td-attrs</code>',
                 description:
                     'Adds native attributes to td. <div class="notification is-warning">Do not specify an inline arrow function to this prop. Otherwise, you will face infinite updates.</div>',
-                type: 'Function: <code>(row, column) => Record&lt;string, any&gt;</code>',
+                type: 'Function: (row, column) => Record<string, any>',
                 values: '—',
                 default: '-',
             },

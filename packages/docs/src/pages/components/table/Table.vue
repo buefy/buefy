@@ -13,6 +13,13 @@
                 To show a data table is very simple, you just need a
                 <code>data</code> and a <code>columns</code> prop.
             </p>
+            <p>
+                The values are shown as text. For HTML that your app trusts, add
+                <code>renderHtml: true</code> to the column. Never do that with text from your
+                users. For other content, such as links, use a
+                <code>&lt;b-table-column&gt;</code> with a slot, where
+                <code v-pre>{{ row.name }}</code> always shows text.
+            </p>
         </Example>
 
         <Example :component="ExSandbox" :code="ExSandboxCode" title="Sandbox with custom template">

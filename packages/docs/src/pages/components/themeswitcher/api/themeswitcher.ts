@@ -26,7 +26,7 @@ export default [
             {
                 name: '<code>themes</code>',
                 description: `Themes to choose from, at least two. An item is a name, or an object with a <code>value</code> and optionally a <code>label</code>, <code>icon</code> and <code>iconPack</code>. The name is the value of <code>data-theme</code>, except for <code>system</code>, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set <code>defaultThemeSwitcherThemes</code> in the constructor options to change the default for your whole app.`,
-                type: 'Array&lt;String | Object&gt;',
+                type: 'Array<String | Object>',
                 values: `—`,
                 default: `<code>['light', 'dark', 'system']</code>`,
             },

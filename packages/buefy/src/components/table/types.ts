@@ -40,6 +40,15 @@ export interface TableColumnProps {
     searchable?: boolean
     sortable?: boolean
     visible?: boolean
+    /**
+     * Renders the values of `field` as HTML instead of text.
+     *
+     * @remarks
+     * Only for a column in the `columns` prop of the table. `<b-table-column>` renders its
+     * slot. HTML from a user of the app can run scripts, so set it only for values that the
+     * app trusts.
+     */
+    renderHtml?: boolean
     subheading?: string | number
     customSort?: CustomSortFunction
     customSearch?: CustomSearchFunction
