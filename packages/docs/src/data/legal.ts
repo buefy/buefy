@@ -18,7 +18,7 @@ const legal: LegalInfo = {
     privacyEmail: 'wes+buefy@wesdevpro.com',
     effectiveDate: '',
     reviewed: false,
-    lastUpdated: 'December 24, 2026',
+    lastUpdated: 'December 28, 2026',
 }
 
 export default legal
