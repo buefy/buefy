@@ -4,7 +4,8 @@ import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-    plugins: [vue()],
+    // Pictures keep their address. As imports, `/static/…` paths fail on Windows
+    plugins: [vue({ template: { transformAssetUrls: false } })],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
