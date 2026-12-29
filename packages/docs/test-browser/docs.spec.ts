@@ -184,7 +184,7 @@ describe('the search', () => {
         await page.keyboard.press('Control+k')
         await waitForFocus('.search-dialog input')
         await page.keyboard.type('tree')
-        await page.locator('[role=option]').first().waitFor()
+        await page.locator('.search-dialog [role=option]').first().waitFor()
         await page.keyboard.press('Enter')
         await page.waitForURL('**/documentation/tree')
         await waitForFocus('h1')
@@ -196,7 +196,7 @@ async function searchFor(term: string) {
     await page.keyboard.press('Control+k')
     await waitForFocus('.search-dialog input')
     await page.keyboard.type(term)
-    await page.locator('[role=option]').first().waitFor()
+    await page.locator('.search-dialog [role=option]').first().waitFor()
 }
 /** The distance from the top of the window, once it no longer changes. */
 async function topOf(selector: string) {
