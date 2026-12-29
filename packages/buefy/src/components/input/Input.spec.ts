@@ -505,12 +505,12 @@ describe('BInput icons with the keyboard', () => {
         expect(icon.attributes('tabindex')).toBeUndefined()
     })
 
-    it('takes the name of the password button from the options', () => {
+    it('takes the name of the password button from the texts', () => {
         const wrapper = mount(BInput, {
             props: { passwordReveal: true },
             global: {
                 plugins: [
-                    [BuefyOptions, { defaultInputAriaPasswordRevealLabel: 'Passwort anzeigen' }],
+                    [BuefyOptions, { texts: { input: { showPassword: 'Passwort anzeigen' } } }],
                 ],
             },
         })

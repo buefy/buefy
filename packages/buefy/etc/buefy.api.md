@@ -13811,8 +13811,6 @@ export interface BuefyConfig {
     // (undocumented)
     customIconPacks?: Record<string, IconPack> | null;
     // (undocumented)
-    defaultAutocompleteAriaClearLabel?: string | null;
-    // (undocumented)
     defaultAutoFocus: boolean;
     // (undocumented)
     defaultBreadcrumbAlign: string;
@@ -13899,8 +13897,6 @@ export interface BuefyConfig {
     defaultImageSrcsetFormatter?: ((src: string, size: number) => string) | null;
     // (undocumented)
     defaultImageWebpFallback?: string | null;
-    // (undocumented)
-    defaultInputAriaPasswordRevealLabel?: string | null;
     // (undocumented)
     defaultInputAutocomplete: string;
     // (undocumented)

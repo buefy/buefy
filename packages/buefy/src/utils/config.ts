@@ -299,16 +299,6 @@ export interface BuefyConfig {
      */
     defaultInputAutocomplete: string
     /*
-     * Default accessible name of the button on `Input` that reveals the password.
-     * "Show password" by default.
-     */
-    defaultInputAriaPasswordRevealLabel?: string | null
-    /*
-     * Default accessible name of the button that clears an `Autocomplete`.
-     * "Clear" by default.
-     */
-    defaultAutocompleteAriaClearLabel?: string | null
-    /*
      * Default date formatter.
      * Default function that `dateFormatter` prop of `Datepicker` uses.
      * Buefy provides a default implementation if omitted.
@@ -752,8 +742,6 @@ let config: BuefyConfig = {
     defaultTooltipCloseDelay: null,
     defaultSidebarDelay: null,
     defaultInputAutocomplete: 'on',
-    defaultInputAriaPasswordRevealLabel: null,
-    defaultAutocompleteAriaClearLabel: null,
     defaultDateFormatter: null,
     defaultDateParser: null,
     defaultDateCreator: null,

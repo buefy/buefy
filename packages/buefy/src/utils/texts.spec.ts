@@ -70,8 +70,6 @@ const templates = [
 const options: Record<string, string> = {
     defaultDialogConfirmText: 'dialog.confirm',
     defaultDialogCancelText: 'dialog.cancel',
-    defaultAutocompleteAriaClearLabel: 'autocomplete.clear',
-    defaultInputAriaPasswordRevealLabel: 'input.showPassword',
     defaultClockpickerHoursLabel: 'clockpicker.hours',
     defaultClockpickerMinutesLabel: 'clockpicker.minutes',
     defaultPaginationAriaLabel: 'pagination.label',

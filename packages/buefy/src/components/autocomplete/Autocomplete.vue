@@ -350,13 +350,7 @@ export default defineComponent({
         /** Name of the `clearable` icon for screen readers. */
         ariaClearLabel: {
             type: String,
-            default: () => {
-                const config = currentConfig()
-                return (
-                    config.defaultAutocompleteAriaClearLabel ||
-                    textsOf(config, 'autocomplete', autocompleteTexts).clear
-                )
-            },
+            default: () => textsOf(currentConfig(), 'autocomplete', autocompleteTexts).clear,
         },
         appendToBody: Boolean,
         /**

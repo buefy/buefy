@@ -118,7 +118,7 @@ export default [
                 description: `Accessible name of the <code>clearable</code> icon`,
                 type: 'String',
                 values: '—',
-                default: `<code>Clear</code>. Can be changed via <code>defaultAutocompleteAriaClearLabel</code> config option.`,
+                default: `<code>Clear</code>. Can be changed via the <code>texts</code> config option.`,
             },
             formProps.maxlength,
             {

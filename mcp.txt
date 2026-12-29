@@ -65,7 +65,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | icon-right | String | — | — | Icon name to be added on the right side |
 | icon-right-clickable | Boolean | — | `false` | Makes the right icon clickable |
 | aria-icon-right-label | String | — | — | Accessible name of the right icon when it is clickable. The name of the icon if you leave it out. |
-| aria-clear-label | String | — | `Clear`. Can be changed via `defaultAutocompleteAriaClearLabel` config option. | Accessible name of the `clearable` icon |
+| aria-clear-label | String | — | `Clear`. Can be changed via the `texts` config option. | Accessible name of the `clearable` icon |
 | maxlength | Number, String | — | — | Same as native `maxlength`, plus character counter |
 | check-infinite-scroll | Boolean | — | `false` | Makes the component check if list reached scroll end and emit `infinite-scroll` event. |
 | keep-open | Boolean | — | `false` | Keeps the dropdown open after selection |
@@ -954,7 +954,7 @@ Get user Input. Use with **Field** to access all functionalities
 | icon-right-clickable | Boolean | — | `false` | Make the icon right clickable |
 | aria-icon-label | String | — | — | Accessible name of the left icon when it is clickable. The name of the icon if you leave it out. |
 | aria-icon-right-label | String | — | — | Accessible name of the right icon when it is clickable. The name of the icon if you leave it out. |
-| aria-password-reveal-label | String | — | `Show password`. Can be changed via `defaultInputAriaPasswordRevealLabel` config option. | Accessible name of the button that reveals the password. It has to fit both states, because screen readers add whether the button is pressed. |
+| aria-password-reveal-label | String | — | `Show password`. Can be changed via the `texts` config option. | Accessible name of the button that reveals the password. It has to fit both states, because screen readers add whether the button is pressed. |
 | icon-right-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger` | — | Type (color) for the right icon |
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | autocomplete | String | Any valid HTML5 autocomplete value | Uses global config `defaultInputAutocomplete` | Native HTML5 autocomplete attribute |

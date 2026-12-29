@@ -148,13 +148,7 @@ export default defineComponent({
         /** Has to fit both states: screen readers add whether the button is pressed. */
         ariaPasswordRevealLabel: {
             type: String,
-            default: () => {
-                const config = currentConfig()
-                return (
-                    config.defaultInputAriaPasswordRevealLabel ||
-                    textsOf(config, 'input', inputTexts).showPassword
-                )
-            },
+            default: () => textsOf(currentConfig(), 'input', inputTexts).showPassword,
         },
         // Native options to use in HTML5 validation
         autocomplete: String,

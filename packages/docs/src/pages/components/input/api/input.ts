@@ -76,7 +76,7 @@ export default [
                 description: `Accessible name of the button that reveals the password. It has to fit both states, because screen readers add whether the button is pressed.`,
                 type: 'String',
                 values: '—',
-                default: `<code>Show password</code>. Can be changed via <code>defaultInputAriaPasswordRevealLabel</code> config option.`,
+                default: `<code>Show password</code>. Can be changed via the <code>texts</code> config option.`,
             },
             {
                 name: '<code>icon-right-type</code>',
