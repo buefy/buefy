@@ -43,7 +43,8 @@ let fontsReady: Promise<unknown> | undefined
  */
 function whenFontsReady(callback: () => void) {
     fontsReady ??= new Promise((resolve) => {
-        requestAnimationFrame(() => setTimeout(() => resolve(document.fonts?.ready)))
+        // A unit test may be over by then, and its document gone
+        requestAnimationFrame(() => setTimeout(() => resolve(globalThis.document?.fonts?.ready)))
     })
     void fontsReady.then(callback)
 }
