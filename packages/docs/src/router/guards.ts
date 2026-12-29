@@ -2,6 +2,7 @@ import type { App } from 'vue'
 import { nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 import type { NavigationHookAfter, RouteLocationNormalized } from 'vue-router'
+import { focusPageTitle } from '@/utils/focus'
 import { pageHeadTags, pageTitle } from './pageMetadata'
 
 export const afterEachGlobal = (vueApp: App, to: Parameters<NavigationHookAfter>[0]) => {
@@ -36,10 +37,7 @@ export const focusTitle: NavigationHookAfter = async (to, from, failure) => {
     const focused = document.activeElement
     // The page has put the focus somewhere itself. The link can also be in here, and still there.
     if (!main || (focused !== link && main.contains(focused))) return
-    const heading = document.getElementById(to.hash.slice(1))
-    const target = heading ?? main.querySelector<HTMLElement>('h1') ?? main
-    if (target.tabIndex < 0) target.tabIndex = -1
-    target.focus({ preventScroll: true })
+    focusPageTitle(to.hash)
 }
 
 /**

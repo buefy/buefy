@@ -2,7 +2,7 @@
     <button
         v-show="!isFooterVisible || isOpen || hasFocus"
         type="button"
-        class="customizer-wrapper customizer-toggle"
+        class="customizer-toggle"
         title="Customize theme"
         aria-haspopup="dialog"
         :aria-expanded="isOpen"

@@ -121,11 +121,12 @@ function onClick(event: MouseEvent) {
     focusPageTitle()
 }
 // The other links and the back button. The menu stays open until the page has loaded.
-const stop = router.afterEach(async () => {
+const stop = router.afterEach(async (to, from) => {
     if (!isOpen.value) return
     hide()
+    if (to.path !== from.path) return
     await nextTick()
-    focusPageTitle()
+    focusPageTitle(to.hash)
 })
 onBeforeUnmount(stop)
 </script>

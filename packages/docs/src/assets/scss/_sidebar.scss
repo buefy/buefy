@@ -215,7 +215,7 @@ html:has(.docs-bar) {
 }
 
 // It floats above everything, also above the drawer
-body:has(> #app[inert]) :is(.customizer-wrapper, .customizer-backdrop, .customizer-panel) {
+body:has(> #app[inert]) .customizer-toggle {
     visibility: hidden;
 }
 

@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useSearch } from '@/composables/useSearch'
 import menu from '@/data/menu'
+import { focusTitle } from '@/router/guards'
 import DocsBar from './DocsBar.vue'
 
 enableAutoUnmount(afterEach)
@@ -21,6 +22,7 @@ beforeEach(async () => {
         history: createMemoryHistory(),
         routes: [{ path: '/:page(.*)*', component: { template: '<i />' } }],
     })
+    router.afterEach(focusTitle)
     await router.push('/documentation/table')
     mount(DocsBar, {
         attachTo: '#bar',
