@@ -105,9 +105,6 @@ const TABS: Record<ApiKind, { label: string; columns: object[] }> = {
     },
 }
 
-/** The cells hold HTML, where `Array<Object>` would be an element. It takes up room at first. */
-const asText = (type: string) => type.replace(/<(?=[A-Z])/g, '&lt;')
-
 /**
  * The tables of a component. Every row has an address, such as `#api-table-prop-sticky-header`,
  * and the router opens the tab that it is in. Without an animation, because the page would be too
@@ -140,8 +137,7 @@ export default defineComponent({
                             const id = apiRowId(this.page, component.title, kind, name)
                             const label = `Link to ${API_KINDS[kind]} ${name}`
                             const link = `<a class="api-row-link" href="#${id}" aria-label="${label}">#</a>`
-                            const type = 'type' in row ? asText(row.type) : undefined
-                            return { ...row, id, type, name: `${row.name} ${link}` }
+                            return { ...row, id, name: `${row.name} ${link}` }
                         }),
                     })),
             }))
