@@ -191,6 +191,15 @@ function isOnScreen({ vm, getElement }: OpenOverlay): boolean {
     return element?.checkVisibility?.() !== false
 }
 
+/** An overlay that an app has extended can throw, which must not keep the others from closing. */
+function wantsEscape(overlay: OpenOverlay, isKeydown: boolean): boolean {
+    try {
+        return overlay.handlesEscape(isKeydown)
+    } catch {
+        return false
+    }
+}
+
 /**
  * The overlay that was opened last, of those that want Escape. One that yields comes after the
  * others, but before the one that it is in.
@@ -198,7 +207,7 @@ function isOnScreen({ vm, getElement }: OpenOverlay): boolean {
 function findTarget(isKeydown: boolean): OpenOverlay | undefined {
     const items = [...getState().overlays]
         .reverse()
-        .filter((item) => !item.isHidden && item.handlesEscape(isKeydown) && isOnScreen(item))
+        .filter((item) => !item.isHidden && wantsEscape(item, isKeydown) && isOnScreen(item))
     const top = items.find((item) => !item.yieldsTo)
     if (!top) return items[0]
     return items.find((item) => item.yieldsTo?.(top.vm) === false) ?? top

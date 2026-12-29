@@ -351,7 +351,7 @@ export default defineComponent({
                 ? this.canClose
                     ? DEFAULT_CLOSE_OPTIONS
                     : []
-                : this.canClose
+                : (this.canClose ?? []) // apps can pass null, which Vue accepts for every prop
         },
         contentStyle() {
             return {

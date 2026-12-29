@@ -6,6 +6,7 @@ import { markRaw, nextTick, reactive, toRefs } from 'vue'
 import BDatepicker from '@components/datepicker/Datepicker.vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import { DialogProgrammatic } from '@components/dialog'
+import BDropdown from '@components/dropdown/Dropdown.vue'
 import BLoading from '@components/loading/Loading.vue'
 import { LoadingProgrammatic } from '@components/loading'
 import BModal from '@components/modal/Modal.vue'
@@ -76,6 +77,38 @@ describe('Escape with more than one overlay', () => {
             await pressEscape()
             expect(state).toEqual({ first: false, second: false })
         }
+    })
+
+    it.each([
+        ['has no way to close', BDropdown, ':can-close="null"'],
+        [
+            'throws',
+            {
+                extends: BDropdown,
+                computed: {
+                    cancelOptions() {
+                        throw new Error('extended by an app')
+                    },
+                },
+            },
+            '',
+        ],
+    ])('closes the modal below an open dropdown that %s', async (_name, component, attributes) => {
+        const state = mountPage(
+            `<b-modal v-model="open"><b-dropdown ref="menu" ${attributes} /></b-modal>`,
+            { open: true, menu: null as { isActive: boolean } | null },
+            { BDropdown: component },
+        )
+        // of the dropdown that throws
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const ignore = (event: ErrorEvent) => event.preventDefault()
+        window.addEventListener('error', ignore)
+        state.menu!.isActive = true
+        await nextTick()
+        await pressEscape()
+        window.removeEventListener('error', ignore)
+        log.mockRestore()
+        expect(state.open).toBe(false)
     })
 
     it.each([
