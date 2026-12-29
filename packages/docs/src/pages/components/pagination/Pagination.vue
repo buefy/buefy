@@ -20,7 +20,7 @@
         </Example>
 
         <section class="content">
-            <h2>Accessibility</h2>
+            <h2 id="accessibility">Accessibility</h2>
             <p>
                 The pagination, and the buttons that only show an icon, need a name for screen
                 readers. Buefy sets none by default, because the text depends on your language. Set

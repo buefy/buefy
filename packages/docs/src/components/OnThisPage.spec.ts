@@ -1,3 +1,5 @@
+import { globSync, readFileSync } from 'node:fs'
+
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -138,4 +140,16 @@ it('closes with a press next to it', async () => {
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await nextTick()
     expect(button.attributes('aria-expanded')).toBe('false')
+})
+
+it('finds every section of the guides and the component pages', () => {
+    // A heading without an id is missing in the list, and the one before it stays marked
+    const missing = globSync('src/pages/{components,installation,extensions,layout}/**/*.vue')
+        .filter((file) => !file.includes('/examples/'))
+        .flatMap((file) =>
+            (readFileSync(file, 'utf-8').match(/<h2\b[^>]*>/g) ?? [])
+                .filter((tag) => !/\s:?id="/.test(tag))
+                .map((tag) => `${file}: ${tag}`),
+        )
+    expect(missing).toEqual([])
 })

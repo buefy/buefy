@@ -15,7 +15,7 @@
                 <p class="subtitle">1</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Title &amp; Subtitle Classes</h2>
+                <h2 id="title-subtitle-classes" class="subtitle">Title &amp; Subtitle Classes</h2>
                 <p class="content">
                     Bulma's <code>.title</code> and <code>.subtitle</code> classes create a clear,
                     semantic heading hierarchy. Pair them with <code>.is-1</code>–<code>.is-6</code>
@@ -53,7 +53,7 @@
                 <p class="subtitle">2</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Font Size Helpers</h2>
+                <h2 id="font-size-helpers" class="subtitle">Font Size Helpers</h2>
                 <p class="content">
                     <code>.is-size-1</code> through <code>.is-size-7</code> apply Bulma's seven-step
                     type scale to <em>any</em> element — not just headings. They also have
@@ -78,7 +78,7 @@
                 <p class="subtitle">3</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Font Weights</h2>
+                <h2 id="font-weights" class="subtitle">Font Weights</h2>
                 <p class="content">
                     Bulma has helper classes for the font weight. Their values are fixed: the
                     <code>--bulma-weight-*</code> variables in the reference below change the
@@ -89,7 +89,7 @@
                     :level="3"
                     :component="ExWeights"
                     :code="ExWeightsCode"
-                    title="Font Weights"
+                    title="Weight Helpers"
                     vertical />
 
                 <CodeView :code="preformat(weightExample)" lang="html" expanded />
@@ -113,7 +113,9 @@
                 <p class="subtitle">4</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Alignment &amp; Transformation</h2>
+                <h2 id="alignment-transformation" class="subtitle">
+                    Alignment &amp; Transformation
+                </h2>
                 <p class="content">
                     Combine alignment helpers (<code>.has-text-left</code>,
                     <code>.has-text-centered</code>, <code>.has-text-right</code>,
@@ -126,7 +128,7 @@
                     :level="3"
                     :component="ExAlignment"
                     :code="ExAlignmentCode"
-                    title="Alignment &amp; Transformation"
+                    title="Alignment Helpers"
                     vertical />
 
                 <CodeView :code="preformat(alignmentExample)" lang="html" expanded />
@@ -139,7 +141,7 @@
                 <p class="subtitle">5</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Text Colors</h2>
+                <h2 id="text-colors" class="subtitle">Text Colors</h2>
                 <p class="content">
                     <code>.has-text-*</code> classes apply semantic and neutral text colors. They
                     respect Bulma's CSS variable system so a theme change at <code>:root</code>
@@ -150,7 +152,7 @@
                     :level="3"
                     :component="ExTextColors"
                     :code="ExTextColorsCode"
-                    title="Text Colors"
+                    title="Color Helpers"
                     vertical />
             </div>
         </div>
@@ -161,7 +163,7 @@
                 <p class="subtitle">6</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Custom Fonts in Vue 3</h2>
+                <h2 id="custom-fonts-in-vue-3" class="subtitle">Custom Fonts in Vue 3</h2>
                 <p class="content">
                     The recommended approach is to self-host font files as
                     <code>.woff2</code> in <code>public/fonts/</code> and declare them with
@@ -197,7 +199,9 @@
                 <p class="subtitle">7</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Fluid &amp; Responsive Typography</h2>
+                <h2 id="fluid-responsive-typography" class="subtitle">
+                    Fluid &amp; Responsive Typography
+                </h2>
                 <p class="content">
                     <code>clamp(min, preferred, max)</code> creates type that scales smoothly
                     between a minimum and maximum size with no JavaScript and no media-query
@@ -226,7 +230,9 @@
                 <p class="subtitle">8</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Line-Height &amp; the <code>.content</code> Class</h2>
+                <h2 id="line-height-the-content-class" class="subtitle">
+                    Line-Height &amp; the <code>.content</code> Class
+                </h2>
                 <p class="content">
                     For long-form prose (documentation, blog posts, marketing copy), wrap your
                     markup in <code>.content</code>. It adds margins and styles headings, lists,
@@ -242,7 +248,7 @@
                 <p class="subtitle">9</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Dark Mode Text Colors</h2>
+                <h2 id="dark-mode-text-colors" class="subtitle">Dark Mode Text Colors</h2>
                 <p class="content">
                     Maintain two sets of text colors, one for light surfaces and one for dark, and
                     swap them for the <code>data-theme</code> attribute and for the system's dark
@@ -259,7 +265,9 @@
                 <p class="subtitle">10</p>
             </div>
             <div class="media-content">
-                <h2 class="subtitle">Applying Typography in Vue Components</h2>
+                <h2 id="applying-typography-in-vue-components" class="subtitle">
+                    Applying Typography in Vue Components
+                </h2>
                 <p class="content">
                     Combine Bulma utility classes in the template with minimal scoped CSS for
                     component-specific overrides. Keep the scoped block small — rely on Bulma's
@@ -291,7 +299,7 @@
 
         <!-- ─── Reference Tables ─────────────────────────────────────────────── -->
         <div class="content mt-6">
-            <h2 class="title is-4">CSS Variable Reference</h2>
+            <h2 id="css-variable-reference" class="title is-4">CSS Variable Reference</h2>
             <p>
                 The main Bulma typography variables, with their default values. Set them on
                 <code>:root</code>, unless the description names another selector. The sizes of

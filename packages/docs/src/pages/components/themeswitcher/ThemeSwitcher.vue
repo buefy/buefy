@@ -124,7 +124,7 @@
         </Example>
 
         <div class="content">
-            <h2 class="title is-4">In your app</h2>
+            <h2 id="in-your-app" class="title is-4">In your app</h2>
             <p>
                 The
                 <router-link to="/documentation/theme-switching">Theme Switching</router-link>
@@ -147,7 +147,7 @@
         </div>
 
         <div class="content">
-            <h2 class="title is-4">Server-side rendering</h2>
+            <h2 id="server-side-rendering" class="title is-4">Server-side rendering</h2>
             <p>
                 The server renders the value of <code>v-model</code>, or the system option without
                 one. The stored choice is restored after the component is mounted, so there is no
@@ -156,7 +156,9 @@
                     >guide</router-link
                 >.
             </p>
-            <h2 class="title is-4">A default other than the system theme</h2>
+            <h2 id="a-default-other-than-the-system-theme" class="title is-4">
+                A default other than the system theme
+            </h2>
             <p>
                 A missing key means that nothing was chosen. If your <code>v-model</code> starts
                 with the name of a theme, choosing the system option is therefore forgotten after a
