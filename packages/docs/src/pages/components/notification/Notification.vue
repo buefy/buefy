@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Name the close button with <code>aria-close-label</code>. A notification has no ARIA
+                role: add <code>role="alert"</code> if screen readers should announce it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical>
@@ -19,7 +26,7 @@
             vertical>
             <p>
                 Notification will be automatically closed after <code>duration</code> with a
-                progress bar which indicates the delay passed.
+                progress bar which indicates the time remaining.
             </p>
         </Example>
 
@@ -38,6 +45,8 @@
             <code>useNotification()</code>:
         </Example>
 
+        <VNodesExample call="notification.open" />
+
         <ApiView :data="api" />
         <VariablesView
             :data="variables"
@@ -53,6 +62,7 @@ import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
+import VNodesExample from '@/components/VNodesExample.vue'
 
 import api from './api/notification'
 import variables from './variables/notification'
@@ -84,6 +94,7 @@ export default defineComponent({
         CodeView,
         Example,
         VariablesView,
+        VNodesExample,
     },
     data() {
         return {

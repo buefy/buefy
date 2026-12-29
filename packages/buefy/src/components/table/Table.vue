@@ -282,7 +282,7 @@
 
                                 <template
                                     v-for="(column, colindex) in visibleColumns"
-                                    :key="column.newKey + ':' + index + ':' + colindex">
+                                    :key="column.newKey + ':' + colindex">
                                     <template v-if="column.$slots.default">
                                         <b-slot-component
                                             :component="column"
@@ -454,6 +454,8 @@ export default defineComponent({
     provide() {
         return {
             $table: this,
+            // the label of a field around it isn't for the controls inside
+            BLabelScope: this as unknown,
         }
     },
     props: {
@@ -549,8 +551,9 @@ export default defineComponent({
     },
     data() {
         return {
-            newData: this.data,
-            newDataTotal: this.backendPagination ? this.total : this.data.length,
+            // an app may pass `null` until its rows are there
+            newData: this.data ?? [],
+            newDataTotal: this.backendPagination ? this.total : (this.data?.length ?? 0),
             newCurrentPage: this.currentPage,
             defaultSlots: [] as ITableColumn[],
             // row tapped before a touch-drag may begin; see `TableDragMixin`
@@ -583,6 +586,18 @@ export default defineComponent({
             return {
                 'has-mobile-cards': this.mobileCards,
             }
+        },
+
+        /**
+         * A new object when `data` is another array, or when rows are added, removed, replaced or
+         * moved in it. Vue 3 doesn't call a watcher of `data` for these. A changed field of a row
+         * doesn't count, so that a row doesn't move away while someone edits it.
+         */
+        dataChange() {
+            // Finds nothing, but Vue then follows each place in the array. A loop would do that too,
+            // but make every row reactive, also those on other pages.
+            this.data?.indexOf(NaN as never)
+            return { data: this.data ?? [] }
         },
 
         /*
@@ -678,22 +693,25 @@ export default defineComponent({
     },
     watch: {
         /*
-         * When data prop change:
+         * When the data changes, also in place:
          *   1. Update internal value.
          *   2. Filter data if it's not backend-filtered.
          *   3. Sort again if it's not backend-sorted.
          *   4. Set new total if it's not backend-paginated.
          */
-        data(value) {
-            this.newData = value
-            if (!this.backendFiltering) {
-                this.newData = value.filter((row: TableRow) => this.isRowFiltered(row))
-            }
+        dataChange({ data }, { data: oldData }) {
+            const isFiltered = !this.backendFiltering && Object.values(this.filters).some(Boolean)
+            const rows = isFiltered ? data.filter((row: TableRow) => this.isRowFiltered(row)) : data
+            // A copy would only cost time if no row is left out
+            this.newData = rows.length === data.length ? data : rows
             if (!this.backendSorting) {
                 if (this.sortMultiple && this.sortMultipleDataLocal.length > 0) {
                     this.doSortMultiColumn()
-                } else {
+                } else if (data !== oldData) {
                     this.sort(this.currentSortColumn, true)
+                } else if (this.currentSortColumn.sortable) {
+                    // without a `sort` event: its listener may be what changed the rows
+                    this.doSortSingleColumn(this.currentSortColumn)
                 }
             }
             if (!this.backendPagination) {

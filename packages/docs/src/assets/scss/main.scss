@@ -19,6 +19,7 @@
 @use "_expo";
 @use "_generic";
 @use "_navbar";
+@use "_onthispage";
 @use "_header";
 @use "_footer";
 @use "_home";
@@ -26,19 +27,3 @@
 @use "_sponsors";
 @use "_templates";
 @use "_customizer";
-
-// Highlight.js
-@use "highlight.js/styles/base16/atelier-cave-light.css" as *;
-
-// MDI
-@use "@mdi/font/scss/materialdesignicons" as * with (
-    $mdi-font-path: "@mdi/font/fonts"
-);
-
-// FontAwesome 5
-@use "@fortawesome/fontawesome-free/scss/fontawesome" as * with (
-    $fa-font-path: "/webfonts"
-);
-@use "@fortawesome/fontawesome-free/scss/regular" as *;
-@use "@fortawesome/fontawesome-free/scss/solid" as *;
-@use "@fortawesome/fontawesome-free/scss/brands" as *;

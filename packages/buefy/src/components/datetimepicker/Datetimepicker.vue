@@ -3,6 +3,7 @@
         v-if="!isMobile || inline"
         ref="datepicker"
         v-model="computedValue"
+        :status-icon="statusIcon"
         v-bind="{ ...$attrs, ...datepicker }"
         :rounded="rounded"
         :open-on-focus="openOnFocus"
@@ -74,6 +75,7 @@
         :icon-pack="iconPack"
         :rounded="rounded"
         :loading="loading"
+        :status-icon="statusIcon"
         :max="formatNative(maxDate)"
         :min="formatNative(minDate)"
         :disabled="disabledOrUndefined"
@@ -97,6 +99,7 @@ import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
 import BTimepicker from '../timepicker/Timepicker.vue'
 
+type BInputInstance = InstanceType<typeof BInput>
 type BDatepickerInstance = InstanceType<typeof BDatepicker>
 type BTimepickerInstance = InstanceType<typeof BTimepicker>
 
@@ -197,7 +200,7 @@ export default defineComponent({
         maxDatetime: Date,
         nearbyMonthDays: {
             type: Boolean,
-            default: config.defaultDatepickerNearbyMonthDays,
+            default: () => config.defaultDatepickerNearbyMonthDays,
         },
         datetimeFormatter: {
             type: Function as PropType<DatetimeFormatter>,
@@ -215,6 +218,7 @@ export default defineComponent({
                 }
             },
         },
+        /** Props for the inner Datepicker. Its `statusIcon` wins over the prop of the same name. */
         datepicker: Object,
         timepicker: Object,
         tzOffset: {
@@ -407,6 +411,12 @@ export default defineComponent({
         },
     },
     methods: {
+        // from FormElementMixin; `getElement` finds none here
+        getLabelTarget() {
+            const picker = (this.$refs.datepicker ?? this.$refs.input) as
+                BDatepickerInstance | BInputInstance | undefined
+            return picker?.getLabelTarget()
+        },
         enableSeconds() {
             if (this.$refs.timepicker) {
                 return (this.$refs.timepicker as BTimepickerInstance).enableSeconds

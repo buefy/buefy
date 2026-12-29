@@ -39,6 +39,9 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "SAMEORIGIN"
+    # Cuts the way back to a site that opened this one in a window. Code in the Playground could
+    # talk to it otherwise. Windows that the docs open themselves, like StackBlitz, stay as they are.
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
@@ -48,3 +51,10 @@
   [headers.values]
     Access-Control-Allow-Origin = "*"
     Cache-Control = "public, max-age=3600"
+
+# The preview of the Playground has no origin of its own, so it loads these files like another
+# site would. `headerRules()` in src/site/assemble.ts repeats this for the docs in folders.
+[[headers]]
+  for = "/learn-runtime/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

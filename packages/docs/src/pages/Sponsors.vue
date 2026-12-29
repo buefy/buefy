@@ -122,8 +122,10 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import SupporterList from '@/components/SupporterList.vue'
-import supporters from '@/data/supporters'
+import { useSupporters } from '@/composables/useSupporters'
 
 const BACKER_URL = 'https://opencollective.com/buefy/contribute/backers-91633/checkout'
 const SPONSOR_URL = 'https://opencollective.com/buefy/contribute/sponsors-91634/checkout'
@@ -131,24 +133,28 @@ const SPONSOR_URL = 'https://opencollective.com/buefy/contribute/sponsors-91634/
 const monthly = (amount?: number) =>
     amount ? `From $${amount.toLocaleString('en-US')} a month` : 'Monthly'
 
-const checkedOn =
-    supporters &&
-    new Date(supporters.fetchedAt).toLocaleDateString('en-US', {
-        dateStyle: 'long',
-        timeZone: 'UTC',
-    })
+const supporters = useSupporters()
 
-const options = [
+const checkedOn = computed(
+    () =>
+        supporters.value &&
+        new Date(supporters.value.fetchedAt).toLocaleDateString('en-US', {
+            dateStyle: 'long',
+            timeZone: 'UTC',
+        }),
+)
+
+const options = computed(() => [
     {
         title: 'Community Backer',
-        amount: monthly(supporters?.minimums.backer),
+        amount: monthly(supporters.value?.minimums.backer),
         description: 'For people who use Buefy and want to help keep it going.',
         action: 'Become a backer',
         url: BACKER_URL,
     },
     {
         title: 'Sponsor',
-        amount: monthly(supporters?.minimums.sponsor),
+        amount: monthly(supporters.value?.minimums.sponsor),
         description:
             'For organizations that rely on Buefy. Your logo and name appear on this page.',
         action: 'Become a sponsor',
@@ -161,5 +167,5 @@ const options = [
         action: 'Make a donation',
         url: 'https://opencollective.com/buefy/donate',
     },
-]
+])
 </script>

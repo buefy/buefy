@@ -9,7 +9,6 @@
         <b-modal
             v-model="isComponentModalActive"
             has-modal-card
-            trap-focus
             :destroy-on-hide="false"
             aria-role="dialog"
             aria-label="Example Modal"

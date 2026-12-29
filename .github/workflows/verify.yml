@@ -107,6 +107,12 @@ jobs:
               if: ${{ !cancelled() }}
               run: npm -w buefy run unit
 
+            # Vue versions differ in how they take over the HTML of a server. Uses the Chrome
+            # that is installed on the runner, like the job `browser`.
+            - name: Hydration test in Chrome
+              if: ${{ !cancelled() }}
+              run: npm -w buefy run test:browser -- hydration
+
     # Coverage, test results, and bundle analysis for Codecov. Uploads use the
     # CODECOV_TOKEN organization secret; fork PRs don't receive it, so their
     # coverage and test results upload tokenless and bundle analysis is skipped.
@@ -233,8 +239,8 @@ jobs:
 
             - name: Check that the API report is up to date
               run: |
-                  if ! git diff --exit-code -- packages/buefy/etc; then
-                      echo "::error::The public types changed. Run 'npm -w buefy run build:dts', review the diff of packages/buefy/etc and commit it."
+                  if ! git diff --exit-code -- packages/buefy/etc packages/buefy/global.d.ts; then
+                      echo "::error::The public types changed. Run 'npm -w buefy run build:dts', review the diff of packages/buefy/etc and packages/buefy/global.d.ts and commit it."
                       exit 1
                   fi
 
@@ -295,3 +301,34 @@ jobs:
 
             - name: Test in Chrome
               run: npm -w buefy run test:browser
+
+    # The same tests in the browsers of Playwright, which have to be downloaded. They have
+    # their own jobs, so that the one above stays fast.
+    other-browsers:
+        strategy:
+            fail-fast: false
+            matrix:
+                browser: [firefox, webkit]
+
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install Node.js 24
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --prefer-offline
+
+            # also installs the system libraries that they need
+            - name: Install ${{ matrix.browser }}
+              run: npx playwright install --with-deps ${{ matrix.browser }}
+
+            - name: Test in ${{ matrix.browser }}
+              run: npm -w buefy run test:browser
+              env:
+                  TEST_BROWSER: ${{ matrix.browser }}

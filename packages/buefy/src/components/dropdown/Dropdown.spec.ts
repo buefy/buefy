@@ -324,6 +324,27 @@ describe('BDropdown', () => {
     })
 })
 
+describe('BDropdown toggle()', () => {
+    const wait = () => new Promise((resolve) => setTimeout(resolve, 5))
+
+    it('stays open if something else opens it in the meantime', async () => {
+        const { vm } = shallowMount(BDropdown)
+        vm.toggle()
+        vm.isActive = true
+        await wait()
+        expect(vm.isActive).toBe(true)
+    })
+
+    it('does not open after it is unmounted', async () => {
+        const wrapper = shallowMount(BDropdown)
+        wrapper.vm.toggle()
+        wrapper.vm.toggle()
+        wrapper.unmount()
+        await wait()
+        expect(wrapper.vm.isActive).toBe(false)
+    })
+})
+
 describe('BDropdown is-clipped-touch', () => {
     afterEach(() => {
         document.documentElement.className = ''

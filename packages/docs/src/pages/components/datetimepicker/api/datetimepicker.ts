@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -61,48 +63,12 @@ export default [
                 values: '—',
                 default: '<code>0</code>',
             },
-            {
-                name: '<code>expanded</code>',
-                description: 'Makes input full width when inside a grouped or addon field',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the input rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native maxlength, plus character counter',
-                type: 'Number, String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>use-html5-validation</code>',
-                description: 'Enable HTML5 native validation',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>true</code>',
-            },
-            {
-                name: '<code>validation-message</code>',
-                description: 'The message which is shown when a validation error occurs',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>status-icon</code>',
-                description: 'Show status icon using field and variant prop',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>true</code>',
-            },
+            formProps.expanded,
+            formProps.rounded,
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            formProps.statusIcon,
             {
                 name: '<code>min-datetime</code>',
                 description: 'Earliest datetime available for selection',
@@ -129,15 +95,10 @@ export default [
                 description: 'Show/Hide nearby month days (prev and next month)',
                 type: 'Boolean',
                 values: '-',
-                default: '<code>true</code>',
+                default:
+                    '<code>defaultDatepickerNearbyMonthDays</code> config, <code>true</code> by default',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input and picker, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
+            formProps.size,
             {
                 name: '<code>inline</code>',
                 description: 'Datimepicker is shown inline, input is removed',
@@ -153,20 +114,8 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name to be added',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
+            formProps.loading,
+            formProps.icon,
             {
                 name: '<code>icon-right</code>',
                 description: 'Icon name to be added on the right side',
@@ -181,13 +130,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
+            formProps.iconPack,
             {
                 name: '<code>mobile-native</code>',
                 description: 'Enable native datetimepicker on mobile',
@@ -244,14 +187,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>locale</code>',
-                description: `Accept a string with a BCP 47 language tag, or an array of such strings.
-                See <a href="https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance" target="_blank">Unicode BCP 47 locale identifier</a>`,
-                type: 'String, Array of String',
-                values: '—',
-                default: '<code>undefined</code>: default to browser locale.',
-            },
+            formProps.locale,
             {
                 name: 'Any native attribute',
                 description: '—',
@@ -283,16 +219,8 @@ export default [
                 description: 'Triggers when the datetimepicker visibility (active state) changes',
                 parameters: '<code>active: Boolean</code>',
             },
-            {
-                name: '<code>focus</code>',
-                description: 'Triggers when input receives focus',
-                parameters: '<code>event: Event</code>',
-            },
-            {
-                name: '<code>blur</code>',
-                description: 'Triggers when input loses focus',
-                parameters: '<code>event: Event</code>',
-            },
+            formEvents.focus,
+            formEvents.blur,
             {
                 name: '<code>icon-right-click</code>',
                 description: 'Triggers when the right icon is clickable and has been clicked',

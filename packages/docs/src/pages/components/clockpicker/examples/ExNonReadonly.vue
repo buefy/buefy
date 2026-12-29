@@ -16,7 +16,7 @@
                     <option value="ja-JP">ja-JP</option>
                     <option value="pt-BR">pt-BR</option>
                     <option value="ru-RU">ru-RU</option>
-                    <option value="zn-CN">zn-CN</option>
+                    <option value="zh-CN">zh-CN</option>
                 </b-select>
             </b-field>
             <b-field label="Hour format">
@@ -32,7 +32,7 @@
         </b-field>
         <b-field label="Select timepicker">
             <b-clockpicker
-                placeholder="Type or select a date..."
+                placeholder="Type or select a time..."
                 icon="clock"
                 :hour-format="hourFormat"
                 :locale="locale"

@@ -4,6 +4,12 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 
 .#{iv.$class-prefix}tag {
+    // see _notification.scss
+    @include cv.register-vars(
+        (
+            "light-light-invert-l": cv.getVar("light", "", "-invert-l"),
+        )
+    );
     .has-ellipsis {
         max-width: 10em;
         overflow: hidden;

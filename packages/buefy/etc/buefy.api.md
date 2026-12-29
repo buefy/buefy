@@ -2786,6 +2786,7 @@ ariaPreviousLabel: StringConstructor;
 }, unknown, {
 dateSelected: Date | Date[] | null | undefined;
 focusedDateData: FocusedDate;
+hadFocus: boolean | null;
 _elementRef: string;
 _isDatepicker: boolean;
 }, {
@@ -2935,6 +2936,7 @@ isTypeMonth(): boolean;
 ariaRole(): "dialog" | undefined;
 disabledOrUndefined(): true | undefined;
 }, {
+canFocusCells(): boolean;
 hasFallthroughInput(): boolean;
 onChange(value: string): void;
 formatValue(value: Date | Date[] | null | undefined): string | null;
@@ -6731,7 +6733,6 @@ clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
 onInput(event: Event): void;
-onCompositionStart(): void;
 onCompositionEnd(event: CompositionEvent): void;
 onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;
@@ -9301,6 +9302,7 @@ headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
 sticky?: boolean | undefined;
@@ -9339,6 +9341,7 @@ headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
 sticky?: boolean | undefined;
@@ -15137,6 +15140,7 @@ interface TableColumnProps {
     meta?: any;
     // (undocumented)
     numeric?: boolean;
+    renderHtml?: boolean;
     // (undocumented)
     searchable?: boolean;
     // (undocumented)

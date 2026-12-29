@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -13,7 +15,7 @@ export default [
                 description: 'Options / suggestions',
                 type: 'Array<String>, Array<Number>, Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>field</code>',
@@ -69,48 +71,12 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
-            {
-                name: '<code>expanded</code>',
-                description: 'Makes input full width when inside a grouped or addon field',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the input rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name to be added',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
+            formProps.size,
+            formProps.expanded,
+            formProps.loading,
+            formProps.rounded,
+            formProps.icon,
+            formProps.iconPack,
             {
                 name: '<code>confirm-keys</code>',
                 description:
@@ -140,13 +106,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native <code>maxlength</code>, plus character counter',
-                type: 'String, Number',
-                values: '—',
-                default: '—',
-            },
+            formProps.maxlength,
             {
                 name: '<code>check-infinite-scroll</code>',
                 description:
@@ -228,6 +188,10 @@ export default [
                 values: '—',
                 default: '<code>off</code>',
             },
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            noEffect(formProps.locale),
+            formProps.statusIcon,
             {
                 name: 'Any native attribute',
                 description: '—',
@@ -279,16 +243,8 @@ export default [
                 description: 'Triggers when an option is selected or unset',
                 parameters: '<code>option: String|Number|Object, event: $event</code>',
             },
-            {
-                name: '<code>focus</code>',
-                description: 'Triggers when input has received focus',
-                parameters: '<code>event: $event</code>',
-            },
-            {
-                name: '<code>blur</code>',
-                description: 'Triggers when input has lost focus',
-                parameters: '<code>event: $event</code>',
-            },
+            formEvents.focus,
+            formEvents.blur,
             {
                 name: '<code>typing</code>',
                 description: 'Triggers when user is typing',
@@ -298,6 +254,21 @@ export default [
                 name: '<code>active</code>',
                 description: 'Triggers when dropdown is active',
                 parameters: '<code>value: Boolean</code>',
+            },
+            {
+                name: '<code>click-outside</code>',
+                description: 'Triggers on a click outside while the list is open',
+                parameters: '—',
+            },
+            {
+                name: '<code>icon-click</code>',
+                description: 'Triggers when the left icon is clicked',
+                parameters: '<code>event: MouseEvent</code>',
+            },
+            {
+                name: '<code>icon-right-click</code>',
+                description: 'Triggers when the right icon is clicked',
+                parameters: '<code>event: MouseEvent</code>',
             },
             {
                 name: 'Any native event',

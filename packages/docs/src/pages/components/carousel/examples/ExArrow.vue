@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="example-component">
+        <div class="block">
             <b-field grouped group-multiline>
                 <div class="control">
                     <b-switch v-model="arrow"><strong>Arrow</strong></b-switch>
@@ -40,11 +40,13 @@
             :icon-pack="iconPack"
             :icon-prev="iconPrev"
             :icon-next="iconNext"
-            :icon-size="iconSize">
+            :icon-size="iconSize"
+            aria-previous-label="Previous slide"
+            aria-next-label="Next slide">
             <b-carousel-item v-for="(carousel, i) in carousels" :key="i">
                 <section :class="`hero is-medium is-${carousel.color}`">
                     <div class="hero-body has-text-centered">
-                        <h1 class="title">{{ carousel.title }}</h1>
+                        <p class="title">{{ carousel.title }}</p>
                     </div>
                 </section>
             </b-carousel-item>

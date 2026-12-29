@@ -7,6 +7,7 @@ import type { ToastProps } from './Toast.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type ToastOpenParams = Omit<ToastProps, 'message'> & {
     // programmatically opened toast can have VNode(s) as the message
@@ -54,6 +55,8 @@ class ToastProgrammatic {
             ...restParams,
         }
         const container = document.createElement('div')
+        // it closes only once, whoever closes it first (#4704)
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -63,6 +66,7 @@ class ToastProgrammatic {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const toast = getComponentFromVNode(this.toastVNode)
                     if (toast) {
                         ;(toast as InstanceType<typeof Toast>).close()
@@ -77,6 +81,8 @@ class ToastProgrammatic {
                         // On Vue 3, $destroy is no longer available.
                         // A toast has to be unmounted manually.
                         onClose: () => {
+                            if (closed) return
+                            closed = true
                             if (typeof propsData.onClose === 'function') {
                                 propsData.onClose()
                             }
@@ -101,6 +107,7 @@ class ToastProgrammatic {
             // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as ToastProgrammaticInstance
     }

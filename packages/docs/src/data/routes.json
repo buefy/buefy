@@ -20,6 +20,7 @@
     },
     "documentation/start": {
         "title": "Start",
+        "pageTitle": "Install Buefy",
         "subtitle": "Install and start using Buefy in your Vue 3 project",
         "path": "/documentation/start",
         "githubPath": "pages/installation/Start.vue",
@@ -46,6 +47,7 @@
     },
     "documentation/sass": {
         "title": "With Sass",
+        "pageTitle": "Customize Buefy with Sass",
         "subtitle": "If you're familiar with <a href='http://sass-lang.com' target='_blank'>Sass</a> and want to <strong>customize</strong> Buefy with your own theme, follow these steps",
         "path": "/documentation/sass",
         "githubPath": "pages/installation/Sass.vue",
@@ -595,6 +597,578 @@
         "path": "/support",
         "githubPath": "pages/Support.vue",
         "breadcrumb": ["/", "support"],
+        "hideSidebar": true
+    },
+    "learn": {
+        "title": "Learn Buefy by building",
+        "breadTitle": "Learn",
+        "subtitle": "Short lessons with a live editor. You change real code, and the result changes next to it. There is nothing to install.",
+        "path": "/learn",
+        "githubPath": "pages/learn/LearnHome.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn"],
+        "hideSidebar": true
+    },
+    "learn/certificate": {
+        "title": "Your certificate of completion",
+        "pageTitle": "Your certificate | Learn",
+        "breadTitle": "Certificate",
+        "subtitle": "A picture to keep or to show around. It says what you built and what the lessons covered. It is made here, in your browser.",
+        "path": "/learn/certificate",
+        "githubPath": "pages/learn/LearnCertificate.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/certificate"],
+        "hideSidebar": true,
+        "noindex": true
+    },
+    "learn/first-steps/first-component": {
+        "title": "Your first component",
+        "pageTitle": "Your first component | Learn",
+        "subtitle": "Turn a plain button into one of Buefy",
+        "path": "/learn/first-steps/first-component",
+        "githubPath": "pages/learn/lessons/first-steps/01-first-component/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/first-component"],
+        "hideSidebar": true
+    },
+    "learn/first-steps/props": {
+        "title": "Props: say how it should be",
+        "pageTitle": "Props: say how it should be | Learn",
+        "subtitle": "Settings that you write like attributes",
+        "path": "/learn/first-steps/props",
+        "githubPath": "pages/learn/lessons/first-steps/02-props/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/props"],
+        "hideSidebar": true
+    },
+    "learn/first-steps/events": {
+        "title": "Events: hear what happened",
+        "pageTitle": "Events: hear what happened | Learn",
+        "subtitle": "Let a click and a cross do something",
+        "path": "/learn/first-steps/events",
+        "githubPath": "pages/learn/lessons/first-steps/03-events/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/events"],
+        "hideSidebar": true
+    },
+    "learn/first-steps/v-model": {
+        "title": "v-model: both ways at once",
+        "pageTitle": "v-model: both ways at once | Learn",
+        "subtitle": "Connect a control to a value",
+        "path": "/learn/first-steps/v-model",
+        "githubPath": "pages/learn/lessons/first-steps/04-v-model/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/v-model"],
+        "hideSidebar": true
+    },
+    "learn/first-steps/slots": {
+        "title": "Slots: put your own content in",
+        "pageTitle": "Slots: put your own content in | Learn",
+        "subtitle": "Fill the places that a component leaves open",
+        "path": "/learn/first-steps/slots",
+        "githubPath": "pages/learn/lessons/first-steps/05-slots/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/slots"],
+        "hideSidebar": true
+    },
+    "learn/first-steps/bulma": {
+        "title": "Bulma does the layout",
+        "pageTitle": "Bulma does the layout | Learn",
+        "subtitle": "Cards, columns and space without a component",
+        "path": "/learn/first-steps/bulma",
+        "githubPath": "pages/learn/lessons/first-steps/06-bulma/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/first-steps/bulma"],
+        "hideSidebar": true
+    },
+    "learn/build-a-form/field-and-input": {
+        "title": "Fields and inputs",
+        "pageTitle": "Fields and inputs | Learn",
+        "subtitle": "Give a plain form Buefy's look",
+        "path": "/learn/build-a-form/field-and-input",
+        "githubPath": "pages/learn/lessons/build-a-form/01-field-and-input/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/build-a-form/field-and-input"],
+        "hideSidebar": true
+    },
+    "learn/build-a-form/select-and-checkbox": {
+        "title": "A select and a checkbox",
+        "pageTitle": "A select and a checkbox | Learn",
+        "subtitle": "Let people choose instead of type",
+        "path": "/learn/build-a-form/select-and-checkbox",
+        "githubPath": "pages/learn/lessons/build-a-form/02-select-and-checkbox/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/build-a-form/select-and-checkbox"],
+        "hideSidebar": true
+    },
+    "learn/build-a-form/validation": {
+        "title": "Check the email",
+        "pageTitle": "Check the email | Learn",
+        "subtitle": "Say what is wrong, where it is wrong",
+        "path": "/learn/build-a-form/validation",
+        "githubPath": "pages/learn/lessons/build-a-form/03-validation/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/build-a-form/validation"],
+        "hideSidebar": true
+    },
+    "learn/build-a-form/submit-and-loading": {
+        "title": "A button that shows it is busy",
+        "pageTitle": "A button that shows it is busy | Learn",
+        "subtitle": "Send the form, once",
+        "path": "/learn/build-a-form/submit-and-loading",
+        "githubPath": "pages/learn/lessons/build-a-form/04-submit-and-loading/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/build-a-form/submit-and-loading"],
+        "hideSidebar": true
+    },
+    "learn/build-a-form/success-toast": {
+        "title": "Say that it worked",
+        "pageTitle": "Say that it worked | Learn",
+        "subtitle": "A message that comes and goes",
+        "path": "/learn/build-a-form/success-toast",
+        "githubPath": "pages/learn/lessons/build-a-form/05-success-toast/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/build-a-form/success-toast"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/columns": {
+        "title": "A table from a list",
+        "pageTitle": "A table from a list | Learn",
+        "subtitle": "A row for each record, a column for each value",
+        "path": "/learn/show-a-table/columns",
+        "githubPath": "pages/learn/lessons/show-a-table/01-columns/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/columns"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/load-data": {
+        "title": "Data from a server",
+        "pageTitle": "Data from a server | Learn",
+        "subtitle": "Loading, failed, empty: say which one it is",
+        "path": "/learn/show-a-table/load-data",
+        "githubPath": "pages/learn/lessons/show-a-table/02-load-data/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/load-data"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/sort": {
+        "title": "Sort by a column",
+        "pageTitle": "Sort by a column | Learn",
+        "subtitle": "The best first, or the oldest",
+        "path": "/learn/show-a-table/sort",
+        "githubPath": "pages/learn/lessons/show-a-table/03-sort/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/sort"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/pages": {
+        "title": "Ten rows at a time",
+        "pageTitle": "Ten rows at a time | Learn",
+        "subtitle": "Pages, with buttons that have names",
+        "path": "/learn/show-a-table/pages",
+        "githubPath": "pages/learn/lessons/show-a-table/04-pages/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/pages"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/cells": {
+        "title": "A cell of your own",
+        "pageTitle": "A cell of your own | Learn",
+        "subtitle": "Put a tag and a date in the place of plain values",
+        "path": "/learn/show-a-table/cells",
+        "githubPath": "pages/learn/lessons/show-a-table/05-cells/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/cells"],
+        "hideSidebar": true
+    },
+    "learn/show-a-table/row-details": {
+        "title": "A row that opens",
+        "pageTitle": "A row that opens | Learn",
+        "subtitle": "Show more without leaving the list",
+        "path": "/learn/show-a-table/row-details",
+        "githubPath": "pages/learn/lessons/show-a-table/06-row-details/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/show-a-table/row-details"],
+        "hideSidebar": true
+    },
+    "learn/ask-before-you-delete/confirm": {
+        "title": "Are you sure?",
+        "pageTitle": "Are you sure? | Learn",
+        "subtitle": "Ask first, and make “no” easy",
+        "path": "/learn/ask-before-you-delete/confirm",
+        "githubPath": "pages/learn/lessons/ask-before-you-delete/01-confirm/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/ask-before-you-delete/confirm"],
+        "hideSidebar": true
+    },
+    "learn/ask-before-you-delete/undo": {
+        "title": "Undo instead of asking",
+        "pageTitle": "Undo instead of asking | Learn",
+        "subtitle": "Do it at once, and take it back if needed",
+        "path": "/learn/ask-before-you-delete/undo",
+        "githubPath": "pages/learn/lessons/ask-before-you-delete/02-undo/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/ask-before-you-delete/undo"],
+        "hideSidebar": true
+    },
+    "learn/ask-before-you-delete/edit-in-a-modal": {
+        "title": "Edit in a modal",
+        "pageTitle": "Edit in a modal | Learn",
+        "subtitle": "A form on top of the page",
+        "path": "/learn/ask-before-you-delete/edit-in-a-modal",
+        "githubPath": "pages/learn/lessons/ask-before-you-delete/03-edit-in-a-modal/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/ask-before-you-delete/edit-in-a-modal"],
+        "hideSidebar": true
+    },
+    "learn/ask-before-you-delete/when-it-fails": {
+        "title": "When it fails",
+        "pageTitle": "When it fails | Learn",
+        "subtitle": "Busy, failed, and nothing lost",
+        "path": "/learn/ask-before-you-delete/when-it-fails",
+        "githubPath": "pages/learn/lessons/ask-before-you-delete/04-when-it-fails/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/ask-before-you-delete/when-it-fails"],
+        "hideSidebar": true
+    },
+    "learn/search-and-filter/search-box": {
+        "title": "A search box",
+        "pageTitle": "A search box | Learn",
+        "subtitle": "The table follows while you type",
+        "path": "/learn/search-and-filter/search-box",
+        "githubPath": "pages/learn/lessons/search-and-filter/01-search-box/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/search-and-filter/search-box"],
+        "hideSidebar": true
+    },
+    "learn/search-and-filter/suggestions": {
+        "title": "Suggestions while typing",
+        "pageTitle": "Suggestions while typing | Learn",
+        "subtitle": "Nobody has to guess a name",
+        "path": "/learn/search-and-filter/suggestions",
+        "githubPath": "pages/learn/lessons/search-and-filter/02-suggestions/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/search-and-filter/suggestions"],
+        "hideSidebar": true
+    },
+    "learn/search-and-filter/date-range": {
+        "title": "From, until",
+        "pageTitle": "From, until | Learn",
+        "subtitle": "Two dates, picked or typed",
+        "path": "/learn/search-and-filter/date-range",
+        "githubPath": "pages/learn/lessons/search-and-filter/03-date-range/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/search-and-filter/date-range"],
+        "hideSidebar": true
+    },
+    "learn/search-and-filter/chosen-filters": {
+        "title": "What is chosen",
+        "pageTitle": "What is chosen | Learn",
+        "subtitle": "Show each filter, with a way to remove it",
+        "path": "/learn/search-and-filter/chosen-filters",
+        "githubPath": "pages/learn/lessons/search-and-filter/04-chosen-filters/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/search-and-filter/chosen-filters"],
+        "hideSidebar": true
+    },
+    "learn/a-form-in-steps/choices": {
+        "title": "One of a few, and yes or no",
+        "pageTitle": "One of a few, and yes or no | Learn",
+        "subtitle": "Controls that show what people can choose",
+        "path": "/learn/a-form-in-steps/choices",
+        "githubPath": "pages/learn/lessons/a-form-in-steps/01-choices/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/a-form-in-steps/choices"],
+        "hideSidebar": true
+    },
+    "learn/a-form-in-steps/numbers-and-dates": {
+        "title": "How many, and when",
+        "pageTitle": "How many, and when | Learn",
+        "subtitle": "A number and a date that can't go wrong",
+        "path": "/learn/a-form-in-steps/numbers-and-dates",
+        "githubPath": "pages/learn/lessons/a-form-in-steps/02-numbers-and-dates/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/a-form-in-steps/numbers-and-dates"],
+        "hideSidebar": true
+    },
+    "learn/a-form-in-steps/tags-and-a-file": {
+        "title": "Tags and a file",
+        "pageTitle": "Tags and a file | Learn",
+        "subtitle": "Take a short list and a photo",
+        "path": "/learn/a-form-in-steps/tags-and-a-file",
+        "githubPath": "pages/learn/lessons/a-form-in-steps/03-tags-and-a-file/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/a-form-in-steps/tags-and-a-file"],
+        "hideSidebar": true
+    },
+    "learn/a-form-in-steps/steps": {
+        "title": "Three steps",
+        "pageTitle": "Three steps | Learn",
+        "subtitle": "Split a long form, and lose nothing",
+        "path": "/learn/a-form-in-steps/steps",
+        "githubPath": "pages/learn/lessons/a-form-in-steps/04-steps/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/a-form-in-steps/steps"],
+        "hideSidebar": true
+    },
+    "learn/a-form-in-steps/check-each-step": {
+        "title": "Check before moving on",
+        "pageTitle": "Check before moving on | Learn",
+        "subtitle": "Lead people to the first mistake",
+        "path": "/learn/a-form-in-steps/check-each-step",
+        "githubPath": "pages/learn/lessons/a-form-in-steps/05-check-each-step/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/a-form-in-steps/check-each-step"],
+        "hideSidebar": true
+    },
+    "learn/lay-out-an-app/navbar": {
+        "title": "A navbar",
+        "pageTitle": "A navbar | Learn",
+        "subtitle": "Links in a row, or behind a button",
+        "path": "/learn/lay-out-an-app/navbar",
+        "githubPath": "pages/learn/lessons/lay-out-an-app/01-navbar/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/lay-out-an-app/navbar"],
+        "hideSidebar": true
+    },
+    "learn/lay-out-an-app/user-menu": {
+        "title": "A menu for the user",
+        "pageTitle": "A menu for the user | Learn",
+        "subtitle": "A small list that opens from a button",
+        "path": "/learn/lay-out-an-app/user-menu",
+        "githubPath": "pages/learn/lessons/lay-out-an-app/02-user-menu/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/lay-out-an-app/user-menu"],
+        "hideSidebar": true
+    },
+    "learn/lay-out-an-app/side-menu": {
+        "title": "A menu at the side",
+        "pageTitle": "A menu at the side | Learn",
+        "subtitle": "Next to the page, or in a drawer on a phone",
+        "path": "/learn/lay-out-an-app/side-menu",
+        "githubPath": "pages/learn/lessons/lay-out-an-app/03-side-menu/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/lay-out-an-app/side-menu"],
+        "hideSidebar": true
+    },
+    "learn/lay-out-an-app/tabs": {
+        "title": "Tabs",
+        "pageTitle": "Tabs | Learn",
+        "subtitle": "Split one page into parts",
+        "path": "/learn/lay-out-an-app/tabs",
+        "githubPath": "pages/learn/lessons/lay-out-an-app/04-tabs/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/lay-out-an-app/tabs"],
+        "hideSidebar": true
+    },
+    "learn/lay-out-an-app/fit-a-phone": {
+        "title": "Fit a phone",
+        "pageTitle": "Fit a phone | Learn",
+        "subtitle": "Boxes that stack, and a column that goes away",
+        "path": "/learn/lay-out-an-app/fit-a-phone",
+        "githubPath": "pages/learn/lessons/lay-out-an-app/05-fit-a-phone/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/lay-out-an-app/fit-a-phone"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/app-button": {
+        "title": "A button with your defaults",
+        "pageTitle": "A button with your defaults | Learn",
+        "subtitle": "Write the look once, use it everywhere",
+        "path": "/learn/your-own-components/app-button",
+        "githubPath": "pages/learn/lessons/your-own-components/01-app-button/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/app-button"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/own-props": {
+        "title": "Say what it is, not how it looks",
+        "pageTitle": "Say what it is, not how it looks | Learn",
+        "subtitle": "A prop in the words of your app",
+        "path": "/learn/your-own-components/own-props",
+        "githubPath": "pages/learn/lessons/your-own-components/02-own-props/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/own-props"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/text-field": {
+        "title": "A field of your own",
+        "pageTitle": "A field of your own | Learn",
+        "subtitle": "Make v-model work on your component",
+        "path": "/learn/your-own-components/text-field",
+        "githubPath": "pages/learn/lessons/your-own-components/03-text-field/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/text-field"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/pass-on": {
+        "title": "Send attributes where they belong",
+        "pageTitle": "Send attributes where they belong | Learn",
+        "subtitle": "The placeholder and the rules reach the input",
+        "path": "/learn/your-own-components/pass-on",
+        "githubPath": "pages/learn/lessons/your-own-components/04-pass-on/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/pass-on"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/error-and-help": {
+        "title": "An error and a hint",
+        "pageTitle": "An error and a hint | Learn",
+        "subtitle": "Your own check, next to the one of the browser",
+        "path": "/learn/your-own-components/error-and-help",
+        "githubPath": "pages/learn/lessons/your-own-components/05-error-and-help/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/error-and-help"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/slots-of-your-own": {
+        "title": "A panel that others fill",
+        "pageTitle": "A panel that others fill | Learn",
+        "subtitle": "Slots, and a footer only when there is something in it",
+        "path": "/learn/your-own-components/slots-of-your-own",
+        "githubPath": "pages/learn/lessons/your-own-components/06-slots-of-your-own/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/slots-of-your-own"],
+        "hideSidebar": true
+    },
+    "learn/your-own-components/use-confirm": {
+        "title": "Ask from anywhere",
+        "pageTitle": "Ask from anywhere | Learn",
+        "subtitle": "A dialog behind one function",
+        "path": "/learn/your-own-components/use-confirm",
+        "githubPath": "pages/learn/lessons/your-own-components/07-use-confirm/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/your-own-components/use-confirm"],
+        "hideSidebar": true
+    },
+    "learn/make-it-yours/brand-color": {
+        "title": "Your color",
+        "pageTitle": "Your color | Learn",
+        "subtitle": "A few variables, and no Sass",
+        "path": "/learn/make-it-yours/brand-color",
+        "githubPath": "pages/learn/lessons/make-it-yours/01-brand-color/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/make-it-yours/brand-color"],
+        "hideSidebar": true
+    },
+    "learn/make-it-yours/dark-mode": {
+        "title": "Dark mode",
+        "pageTitle": "Dark mode | Learn",
+        "subtitle": "Let people choose, or follow their system",
+        "path": "/learn/make-it-yours/dark-mode",
+        "githubPath": "pages/learn/lessons/make-it-yours/02-dark-mode/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/make-it-yours/dark-mode"],
+        "hideSidebar": true
+    },
+    "learn/make-it-yours/sizes-and-shapes": {
+        "title": "Sizes and shapes",
+        "pageTitle": "Sizes and shapes | Learn",
+        "subtitle": "Props that most components share",
+        "path": "/learn/make-it-yours/sizes-and-shapes",
+        "githubPath": "pages/learn/lessons/make-it-yours/03-sizes-and-shapes/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/make-it-yours/sizes-and-shapes"],
+        "hideSidebar": true
+    },
+    "learn/make-it-yours/icons": {
+        "title": "Icons that say something",
+        "pageTitle": "Icons that say something | Learn",
+        "subtitle": "And a name where an icon stands alone",
+        "path": "/learn/make-it-yours/icons",
+        "githubPath": "pages/learn/lessons/make-it-yours/04-icons/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/make-it-yours/icons"],
+        "hideSidebar": true
+    },
+    "learn/put-it-together/the-list": {
+        "title": "The list",
+        "pageTitle": "The list | Learn",
+        "subtitle": "Eight people, their roles, and since when",
+        "path": "/learn/put-it-together/the-list",
+        "githubPath": "pages/learn/lessons/put-it-together/01-the-list/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/put-it-together/the-list"],
+        "hideSidebar": true
+    },
+    "learn/put-it-together/add-a-member": {
+        "title": "Add somebody",
+        "pageTitle": "Add somebody | Learn",
+        "subtitle": "A form in a modal, and a new row",
+        "path": "/learn/put-it-together/add-a-member",
+        "githubPath": "pages/learn/lessons/put-it-together/02-add-a-member/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/put-it-together/add-a-member"],
+        "hideSidebar": true
+    },
+    "learn/put-it-together/remove-with-undo": {
+        "title": "Remove, with a way back",
+        "pageTitle": "Remove, with a way back | Learn",
+        "subtitle": "A question first, and an undo afterwards",
+        "path": "/learn/put-it-together/remove-with-undo",
+        "githubPath": "pages/learn/lessons/put-it-together/03-remove-with-undo/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/put-it-together/remove-with-undo"],
+        "hideSidebar": true
+    },
+    "learn/put-it-together/find-and-fit": {
+        "title": "Find and fit",
+        "pageTitle": "Find and fit | Learn",
+        "subtitle": "A search, a phone and the dark",
+        "path": "/learn/put-it-together/find-and-fit",
+        "githubPath": "pages/learn/lessons/put-it-together/04-find-and-fit/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/put-it-together/find-and-fit"],
+        "hideSidebar": true
+    },
+    "learn/from-vue-2/v-model": {
+        "title": "v-model now",
+        "pageTitle": "v-model now | Learn",
+        "subtitle": "New names for what you bind",
+        "path": "/learn/from-vue-2/v-model",
+        "githubPath": "pages/learn/lessons/from-vue-2/01-v-model/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/from-vue-2/v-model"],
+        "hideSidebar": true
+    },
+    "learn/from-vue-2/from-code": {
+        "title": "Toasts and dialogs from code",
+        "pageTitle": "Toasts and dialogs from code | Learn",
+        "subtitle": "Functions instead of imported objects",
+        "path": "/learn/from-vue-2/from-code",
+        "githubPath": "pages/learn/lessons/from-vue-2/02-from-code/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/from-vue-2/from-code"],
+        "hideSidebar": true
+    },
+    "learn/from-vue-2/colors": {
+        "title": "Colors without Sass variables",
+        "pageTitle": "Colors without Sass variables | Learn",
+        "subtitle": "The old purple, in CSS",
+        "path": "/learn/from-vue-2/colors",
+        "githubPath": "pages/learn/lessons/from-vue-2/03-colors/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/from-vue-2/colors"],
+        "hideSidebar": true
+    },
+    "learn/from-vue-2/what-else": {
+        "title": "What else changed",
+        "pageTitle": "What else changed | Learn",
+        "subtitle": "Slots, and modals with your own component",
+        "path": "/learn/from-vue-2/what-else",
+        "githubPath": "pages/learn/lessons/from-vue-2/04-what-else/Text.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "learn", "learn/from-vue-2/what-else"],
+        "hideSidebar": true
+    },
+    "playground": {
+        "title": "Playground",
+        "pageTitle": "Playground: try Buefy in the browser",
+        "subtitle": "Write Vue components with Buefy in the browser, see the result while you type, and share it with a link",
+        "path": "/playground",
+        "githubPath": "pages/Playground.vue",
+        "menu": "learn",
+        "breadcrumb": ["/", "playground"],
         "hideSidebar": true
     }
 }

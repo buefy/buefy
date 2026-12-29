@@ -41,4 +41,9 @@ export default [
         description: 'The background color of the sidebar close button in dark mode',
         default: '<code>rgba(10,10,10,.86)</code>',
     },
+    {
+        sass: '<code>$sidebar-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$navbar-colors</code>',
+    },
 ]

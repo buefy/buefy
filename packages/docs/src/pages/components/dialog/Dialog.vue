@@ -1,5 +1,14 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                When a dialog opens, the focus goes to its input, or to a button: the cancel button
+                with
+                <code>focus-on="cancel"</code>, else the confirm button. <kbd>Escape</kbd> cancels,
+                unless <code>can-cancel</code> leaves it out, as it does by default for an alert.
+            </p>
+        </div>
+
         <Example :component="ExAlertDialog" :code="ExAlertDialogCode" title="Alert" />
 
         <Example :component="ExConfirmDialog" :code="ExConfirmDialogCode" title="Confirm" />
@@ -9,7 +18,7 @@
         <Example title="Promise">
             <p>
                 You can set <code>defaultProgrammaticPromise</code> constructor option to get a
-                Promise
+                Promise. It resolves with <code>result</code> and <code>dialog</code>.
             </p>
             <CodeView lang="javascript" :code="preformat(promise)" expanded />
         </Example>
@@ -18,6 +27,8 @@
             When using the Composition API, you can access the current Dialog instance with
             <code>useDialog()</code>:
         </Example>
+
+        <VNodesExample call="dialog.confirm" />
 
         <ApiView :data="api" />
     </div>
@@ -30,6 +41,7 @@ import { preformat, shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
+import VNodesExample from '@/components/VNodesExample.vue'
 
 import api from './api/dialog'
 
@@ -52,6 +64,7 @@ export default defineComponent({
         ApiView,
         CodeView,
         Example,
+        VNodesExample,
     },
     data() {
         return {

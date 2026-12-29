@@ -4,17 +4,19 @@ export default [
         props: [
             {
                 name: '<code>data</code>',
-                description: 'Table data',
+                description:
+                    'Table data. When a row is added to a reactive array, removed or replaced, the table filters the rows again (without <code>backend-filtering</code>) and sorts them again (without <code>backend-sorting</code>). A change to only a field does not do this. With a <code>shallowRef</code>, pass a new array to update the table. See <code>custom-row-key</code> for rows with inputs',
                 type: 'Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>columns</code>',
-                description: 'Table columns',
-                type: 'Array<Object> (same as TableColumns props)',
+                description:
+                    'Table columns. The values of <code>field</code> are shown as text. Add <code>renderHtml: true</code> to a column object to render its values as HTML. <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
+                type: 'Array<Object> (same as TableColumns props, and renderHtml)',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>default-sort</code>',
@@ -116,7 +118,7 @@ export default [
                     'Set which rows are checked, use <code>v-model:checked-rows</code> to make it two-way binding',
                 type: 'Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
                 name: '<code>header-checkable</code>',
@@ -160,7 +162,7 @@ export default [
             {
                 name: '<code>total</code>',
                 description: `Total number of table data if <code>backend-pagination</code> is enabled`,
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>0</code>',
             },
@@ -223,7 +225,7 @@ export default [
             {
                 name: '<code>per-page</code>',
                 description: 'How many rows per page (if <code>paginated</code>)',
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '<code>20</code>',
             },
@@ -244,7 +246,7 @@ export default [
             {
                 name: '<code>debounce-page-input</code>',
                 description: `Sets the page input debounce time (in milliseconds)`,
-                type: 'Number',
+                type: 'Number, String',
                 values: '—',
                 default: '—',
             },
@@ -258,9 +260,24 @@ export default [
             {
                 name: '<code>sort-multiple-data</code>',
                 description: 'Used in combination with <code>backend-sorting</code>',
-                type: 'Object',
+                type: 'Array',
                 values: '<code>[{field, order}]</code>',
                 default: '<code>[]</code>',
+            },
+            {
+                name: '<code>caption</code>',
+                description: 'Text of the table caption',
+                type: 'String',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>show-caption</code>',
+                description:
+                    'Shows the caption. Without it the caption is hidden with <code>v-show</code>, also from screen readers',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
             },
             {
                 name: '<code>sort-multiple-key</code>',
@@ -378,7 +395,7 @@ export default [
             {
                 name: '<code>custom-row-key</code>',
                 description:
-                    'Use a unique key of your <code>data</code> Object for each row. Useful if your <code>data</code> prop has dynamic indices. (id recommended)',
+                    'Use a unique key of your <code>data</code> Object for each row. Useful if your <code>data</code> prop has dynamic indices. (id recommended) A sorted or filtered table with inputs needs it: without it, typing can go into another record when the rows change. An input can still lose the focus when its row moves',
                 type: 'String',
                 values: '-',
                 default: '-',
@@ -510,12 +527,14 @@ export default [
             },
             {
                 name: '<code>header</code>',
-                description: 'Table custom header',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the <code>header</code> slot of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {
                 name: '<code>subheading</code>',
-                description: 'Table subheading',
+                description:
+                    'Only shows the subheading row. Put the content in the <code>subheading</code> slot of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {
@@ -526,6 +545,16 @@ export default [
             {
                 name: '<code>empty</code>',
                 description: 'Replaces table body when <code>data</code> array prop is empty',
+                props: '—',
+            },
+            {
+                name: '<code>check-all</code>',
+                description: 'Replaces the checkbox that checks all rows',
+                props: '<code>isAllChecked: Boolean</code>, <code>isAllUncheckable: Boolean</code>, <code>checkAll: Function</code>',
+            },
+            {
+                name: '<code>loading</code>',
+                description: 'Replaces the loading indicator',
                 props: '—',
             },
             {
@@ -892,7 +921,7 @@ export default [
                 name: '<code>td-attrs</code>',
                 description:
                     'Adds native attributes to td. <div class="notification is-warning">Do not specify an inline arrow function to this prop. Otherwise, you will face infinite updates.</div>',
-                type: 'Function: <code>(row, column) => Record&lt;string, any&gt;</code>',
+                type: 'Function: (row, column) => Record<string, any>',
                 values: '—',
                 default: '-',
             },

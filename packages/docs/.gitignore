@@ -9,8 +9,11 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-next
 dist-ssr
+archive
 *.local
+.lessons-*
 
 # Editor directories and files
 .vscode/*

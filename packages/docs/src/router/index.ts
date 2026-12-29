@@ -1,12 +1,19 @@
+import { nextTick } from 'vue'
 import type { App } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router } from 'vue-router'
-import { afterEachGlobal, onErrorGlobal } from './guards'
+import { finishParts } from '@/composables/useTurn'
+import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
+import { CODE_HASH } from '@/learn/codeHash'
+import { findPlace, keepPlace, untilLongEnough, untilSteady } from '@/utils/focus'
 
 declare module 'vue-router' {
-    interface RouteMeta extends Route {}
+    interface RouteMeta extends Route {
+        /** The page puts the focus on its title itself. */
+        focusesTitle?: boolean
+    }
 }
 
 declare module 'vue' {
@@ -33,10 +40,11 @@ export function createDocsRouter(vueApp: App) {
 
     // Templates
     const Documentation = () => import('@/templates/Documentation.vue')
+    const Learn = () => import('@/templates/Learn.vue')
     const NotFound = () => import('@/pages/404.vue')
 
-    const router = createRouter({
-        history: createWebHistory(),
+    const router: Router = createRouter({
+        history: createWebHistory(import.meta.env.BASE_URL),
         linkActiveClass: 'is-active',
         routes: [
             route('/', () => import('@/pages/Home.vue')),
@@ -276,6 +284,22 @@ export function createDocsRouter(vueApp: App) {
                     route('support', () => import('@/pages/Support.vue')),
                 ],
             },
+            {
+                path: '/',
+                component: Learn,
+                children: [
+                    route('learn', () => import('@/pages/learn/LearnHome.vue')),
+                    route('learn/certificate', () => import('@/pages/learn/LearnCertificate.vue')),
+                    // From the list of pages, because `learn.json` would load on every page
+                    ...Object.keys(routes)
+                        .filter((key) => /^learn\/.+\//.test(key))
+                        .map((key) => {
+                            const lesson = route(key, () => import('@/pages/learn/LessonPage.vue'))
+                            return { ...lesson, meta: { ...lesson.meta, focusesTitle: true } }
+                        }),
+                    route('playground', () => import('@/pages/Playground.vue')),
+                ],
+            },
             // The page's address before the component was renamed
             {
                 path: '/documentation/themeswitch',
@@ -296,16 +320,39 @@ export function createDocsRouter(vueApp: App) {
                 component: NotFound,
             },
         ],
-        scrollBehavior(to) {
-            if (to.hash) {
-                return {
-                    el: to.hash,
-                }
+        async scrollBehavior(to, from, saved) {
+            // The hash of the Playground is code, not a place on the page
+            const hasPlace = to.hash !== '' && !to.hash.startsWith(CODE_HASH)
+            if (hasPlace || saved?.top) {
+                // Parts that aren't there yet would push the place down, or the page is too short
+                finishParts()
+                await nextTick()
+            }
+            // Before the rest of the waiting, so that a reader who scrolls meanwhile is left alone
+            const { scrollY } = window
+            const el = await findPlace(to.hash)
+            if (!el && !saved) return
+            // Not on the same page, which would show its top for a moment
+            if (el && to.path !== from.path) await untilSteady(el)
+            // Back or Forward. Only now, because a link to a row also opens its tab.
+            const isFree = !saved || (await untilLongEnough(saved.top, scrollY))
+            // Another link was faster
+            if (router.currentRoute.value.fullPath !== to.fullPath) return
+            if (saved) return isFree && saved
+            if (!el) return
+            void keepPlace(el)
+            // Below a bar at the top of the window. The router doesn't know of these two.
+            const { scrollPaddingTop } = getComputedStyle(document.documentElement)
+            const { scrollMarginTop } = getComputedStyle(el)
+            return {
+                el,
+                top: (parseFloat(scrollPaddingTop) || 0) + (parseFloat(scrollMarginTop) || 0),
             }
         },
     })
 
     router.afterEach(afterEachGlobal.bind(null, vueApp))
+    router.afterEach(focusTitle)
     router.onError(onErrorGlobal)
 
     return router

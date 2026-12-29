@@ -1,9 +1,11 @@
 import '@testing-library/jest-dom/vitest'
-import { defineAsyncComponent, reactive, toRaw } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineAsyncComponent, reactive, shallowRef, toRaw } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { config, flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BInput from '@components/input/Input.vue'
+import BPagination from '@components/pagination/Pagination.vue'
+import type { BTableProps } from '@components/props'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
 import BTablePagination from '@components/table/TablePagination.vue'
@@ -88,6 +90,105 @@ describe('BTable', () => {
         expect(cols[1].attributes('style')).toBe('width: 50%;')
         expect(cols[2].attributes('style')).toBe('width: 100px;')
         expect(cols[3].attributes('style')).toBe('width: 100px;')
+    })
+
+    describe('cells of the columns prop', () => {
+        const cell = (value: unknown, column = {}) =>
+            mount(BTable, {
+                props: {
+                    data: [{ name: value }],
+                    columns: [{ field: 'name', label: 'Name', ...column }],
+                },
+            }).find('td')
+
+        it('shows HTML in a value as text', () => {
+            const html = '<img src="x" onerror="window.buefyTableHtml = 1"><b>Ada</b>'
+            const td = cell(html)
+            expect(td.find('img').exists()).toBe(false)
+            expect(td.find('b').exists()).toBe(false)
+            expect(td.text()).toBe(html)
+        })
+
+        it('shows HTML in a nested value as text', () => {
+            const td = mount(BTable, {
+                props: {
+                    data: [{ user: { name: '<b>Ada</b>' } }],
+                    columns: [{ field: 'user.name', label: 'Name' }],
+                },
+            }).find('td')
+            expect(td.find('b').exists()).toBe(false)
+            expect(td.text()).toBe('<b>Ada</b>')
+        })
+
+        it('renders HTML in a value with renderHtml', () => {
+            const td = cell('<b>Ada</b> &amp; Alan', { renderHtml: true })
+            expect(td.find('b').text()).toBe('Ada')
+            expect(td.text()).toBe('Ada & Alan')
+        })
+
+        it.each(['false', 'true', 1])('shows text for %j as renderHtml', (renderHtml) => {
+            expect(cell('<b>Ada</b>', { renderHtml }).text()).toBe('<b>Ada</b>')
+        })
+
+        it('reacts to a change of renderHtml', async () => {
+            const wrapper = mount(BTable, {
+                props: {
+                    data: [{ name: '<b>Ada</b>' }],
+                    columns: [{ field: 'name', label: 'Name', renderHtml: true }],
+                },
+            })
+            expect(wrapper.find('td b').exists()).toBe(true)
+            await wrapper.setProps({ columns: [{ field: 'name', label: 'Name' }] })
+            expect(wrapper.find('td b').exists()).toBe(false)
+            expect(wrapper.find('td').text()).toBe('<b>Ada</b>')
+            await wrapper.setProps({
+                columns: [{ field: 'name', label: 'Name', renderHtml: true }],
+            })
+            expect(wrapper.find('td b').text()).toBe('Ada')
+        })
+
+        it.each([
+            ['a string', 'Ada', 'Ada'],
+            ['an entity', 'Ada &amp; Alan', 'Ada &amp; Alan'],
+            ['null', null, ''],
+            ['undefined', undefined, ''],
+            ['zero', 0, '0'],
+            ['a number', 1.5, '1.5'],
+            ['true', true, 'true'],
+            ['false', false, 'false'],
+            ['an object', { first: 'Ada' }, '[object Object]'],
+            ['an array', ['Ada', 'Alan'], 'Ada,Alan'],
+            ['an object without a prototype', Object.create(null), ''],
+        ])('shows %s in one span', (_, value, text) => {
+            const td = cell(value)
+            expect(td.element.children).toHaveLength(1)
+            expect(td.element.firstElementChild!.tagName).toBe('SPAN')
+            expect(td.element.firstElementChild!.textContent).toBe(text)
+        })
+
+        it.each([
+            ['null', null, ''],
+            ['zero', 0, '0'],
+            ['false', false, 'false'],
+            ['an array', ['Ada', 'Alan'], 'Ada,Alan'],
+        ])('shows %s the same with renderHtml', (_, value, text) => {
+            expect(cell(value, { renderHtml: true }).text()).toBe(text)
+        })
+
+        it('still searches and sorts by the value', async () => {
+            const wrapper = mount(BTable, {
+                props: {
+                    data: [{ name: '<i>Bo</i>' }, { name: '<b>Al</b>' }],
+                    columns: [{ field: 'name', label: 'Name', sortable: true, searchable: true }],
+                    defaultSort: 'name',
+                },
+            })
+            const names = () => wrapper.findAll('td').map((td) => td.text())
+            expect(names()).toEqual(['<b>Al</b>', '<i>Bo</i>'])
+            wrapper.vm.filters.name = '<i>'
+            await wrapper.vm.$nextTick()
+            expect(names()).toEqual(['<i>Bo</i>'])
+        })
     })
 
     describe('Sticky columns', () => {
@@ -1508,10 +1609,10 @@ describe('BTable touch listeners', () => {
         })
 
         await wrapper.setProps({ draggable: true })
-        expect(registrations.filter((r) => r.tag === 'TR')).toHaveLength(data.length * 3)
+        expect(registrations.filter((r) => r.tag === 'TR')).toHaveLength(data.length * 4)
 
         await wrapper.setProps({ draggable: false })
-        expect(removed).toHaveLength(data.length * 3)
+        expect(removed).toHaveLength(data.length * 4)
         wrapper.unmount()
     })
 
@@ -1649,5 +1750,185 @@ describe('BTable touch listeners', () => {
             await table.vm.$nextTick()
             expect(names(table)).toEqual(['ab', 'aa'])
         })
+    })
+})
+
+describe('BTable with data that changes in place', () => {
+    const columns = [
+        { field: 'name', label: 'Name', sortable: true, searchable: true },
+    ] as ITableColumn[]
+    const row = (name: string) => ({ name })
+    const mountTable = async (props: Partial<BTableProps>) => {
+        const data = reactive(['b', 'd', 'c'].map(row))
+        const table = mount(BTable, { props: { data, columns, ...props } })
+        await table.vm.$nextTick()
+        return { data, table }
+    }
+    const names = (table: VueWrapper) => table.findAll('tbody tr').map((tr) => tr.text())
+    type Mounted = Awaited<ReturnType<typeof mountTable>>
+
+    it.each<[string, Partial<BTableProps>, (mounted: Mounted) => unknown]>([
+        ['sorted by default', { defaultSort: 'name' }, () => {}],
+        ['sorted by a click', {}, ({ table }) => table.find('th').trigger('click')],
+        ['sorted by several columns', { sortMultiple: true, defaultSort: 'name' }, () => {}],
+    ])('shows and sorts the rows of a table %s', async (_title, props, prepare) => {
+        const mounted = await mountTable(props)
+        const { data, table } = mounted
+        await prepare(mounted)
+        expect(names(table)).toEqual(['b', 'c', 'd'])
+
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
+
+        data.splice(0, 1)
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'c', 'd'])
+
+        data[0] = row('e')
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'c', 'e'])
+    })
+
+    it('shows the first rows of a sorted table that was empty', async () => {
+        const data = reactive<{ name: string }[]>([])
+        const table = mount(BTable, { props: { data, columns, defaultSort: 'name' } })
+        data.push(row('b'), row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b'])
+    })
+
+    it('shows them after the array was replaced once', async () => {
+        const { table } = await mountTable({})
+        const data = reactive([row('b')])
+        await table.setProps({ data })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'a'])
+    })
+
+    it('filters them', async () => {
+        const { data, table } = await mountTable({})
+        await table.setData({ filters: { name: 'b' } })
+        data.push(row('a'), row('bb'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'bb'])
+    })
+
+    it('counts them for the pages', async () => {
+        const { data, table } = await mountTable({ paginated: true, perPage: 2 })
+        data.push(row('a'), row('e'))
+        await table.vm.$nextTick()
+        expect(table.findComponent(BPagination).props('total')).toBe(5)
+
+        // the last page is gone, as with a new array
+        await table.setProps({ currentPage: 3 })
+        expect(names(table)).toEqual(['e'])
+        data.splice(4)
+        await flushPromises()
+        expect(names(table)).toEqual(['c', 'a'])
+    })
+
+    it.each([null, undefined])('shows rows again after %s', async (nothing) => {
+        const { data, table } = await mountTable({ defaultSort: 'name' })
+
+        await table.setProps({ data: nothing as never })
+        expect(table.find('tbody tr.is-empty').exists()).toBe(true)
+
+        await table.setProps({ data })
+        expect(names(table)).toEqual(['b', 'c', 'd'])
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
+    })
+
+    it.each([
+        ['', {}],
+        [' with backend pagination', { paginated: true, backendPagination: true }],
+    ])('shows the first rows after null%s', async (_title, props) => {
+        const table = mount(BTable, { props: { data: null as never, columns, ...props } })
+        const data = reactive([row('b')])
+        await table.setProps({ data })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'a'])
+    })
+
+    it('shows no changes in an array that is not reactive', async () => {
+        const data = shallowRef(['b', 'c'].map(row))
+        const table = mount(BTable, { props: { data: data.value, columns, defaultSort: 'name' } })
+        data.value.push(row('a'))
+        await flushPromises()
+        expect(names(table)).toEqual(['b', 'c'])
+    })
+
+    describe('and inputs', () => {
+        const mountInputs = async (customRowKey?: string) => {
+            const data = reactive(['b', 'd', 'f'].map((name, id) => ({ id, name })))
+            const table = mount(
+                {
+                    components: { BTable, BTableColumn },
+                    setup: () => ({ data, customRowKey }),
+                    template: `<BTable :data="data" default-sort="name" :custom-row-key="customRowKey">
+                        <BTableColumn field="name" label="Name" sortable v-slot="{ row, index }">
+                            <input v-model="row.name" :data-index="index" />
+                        </BTableColumn>
+                    </BTable>`,
+                },
+                { attachTo: document.body },
+            )
+            onTestFinished(() => table.unmount())
+            await flushPromises()
+            const inputs = () => table.findAll('input').map((input) => input.element)
+            const before = inputs()
+            data.push({ id: 3, name: 'a' })
+            await flushPromises()
+            const after = inputs()
+            expect(after.map((input) => input.value)).toEqual(['a', 'b', 'd', 'f'])
+            expect(after.map((input) => input.dataset.index)).toEqual(['0', '1', '2', '3'])
+            return after.map((input) => before.indexOf(input))
+        }
+
+        it('keeps the inputs of a row that moves with custom-row-key', async () => {
+            expect(await mountInputs('id')).toEqual([-1, 0, 1, 2])
+        })
+
+        it('uses the inputs for the rows at the same place without it', async () => {
+            expect(await mountInputs()).toEqual([0, 1, 2, -1])
+        })
+    })
+
+    it('leaves the total and the order to the server', async () => {
+        const { data, table } = await mountTable({
+            paginated: true,
+            backendPagination: true,
+            backendSorting: true,
+            total: 50,
+            defaultSort: 'name',
+        })
+        data.push(row('a'))
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['b', 'd', 'c', 'a'])
+        expect(table.findComponent(BPagination).props('total')).toBe(50)
+    })
+
+    it('keeps a row in its place while a field changes', async () => {
+        const { data, table } = await mountTable({ defaultSort: 'name' })
+        data[0].name = 'z'
+        await table.vm.$nextTick()
+        expect(names(table)).toEqual(['z', 'c', 'd'])
+    })
+
+    it('emits no sort event, whose listener may change the array', async () => {
+        const { data, table } = await mountTable({})
+        const onSort = vi.fn(() => void data.reverse())
+        await table.setProps({ onSort } as object)
+        await table.find('th').trigger('click')
+        await flushPromises()
+        expect(onSort).toHaveBeenCalledTimes(1)
+        data.push(row('a'))
+        await flushPromises()
+        expect(onSort).toHaveBeenCalledTimes(1)
+        expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
     })
 })

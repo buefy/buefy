@@ -67,12 +67,12 @@
             :label-position="labelPosition"
             :mobile-mode="mobileMode!">
             <b-step-item step="1" label="Account" :clickable="isStepsClickable">
-                <h1 class="title has-text-centered">Account</h1>
+                <p class="title has-text-centered">Account</p>
                 Lorem ipsum dolor sit amet.
             </b-step-item>
 
             <b-step-item step="2" label="Profile" :clickable="isStepsClickable" :type="profileType">
-                <h1 class="title has-text-centered">Profile</h1>
+                <p class="title has-text-centered">Profile</p>
                 Lorem ipsum dolor sit amet.
             </b-step-item>
 
@@ -81,16 +81,15 @@
                 :visible="showSocial"
                 label="Social"
                 :clickable="isStepsClickable">
-                <h1 class="title has-text-centered">Social</h1>
+                <p class="title has-text-centered">Social</p>
                 Lorem ipsum dolor sit amet.
             </b-step-item>
 
             <b-step-item
                 :step="showSocial ? '4' : '3'"
                 label="Finish"
-                :clickable="isStepsClickable"
-                disabled>
-                <h1 class="title has-text-centered">Finish</h1>
+                :clickable="isStepsClickable">
+                <p class="title has-text-centered">Finish</p>
                 Lorem ipsum dolor sit amet.
             </b-step-item>
 

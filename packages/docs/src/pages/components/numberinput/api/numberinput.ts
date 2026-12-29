@@ -1,10 +1,12 @@
+import { formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
             {
                 name: '<code>v-model</code>',
                 description: 'Binding value',
-                type: 'String, Number',
+                type: 'Number',
                 values: '—',
                 default: '—',
             },
@@ -18,27 +20,9 @@ export default [
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
                 default: '<code>is-primary</code>',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
-            {
-                name: '<code>expanded</code>',
-                description: 'Makes input full width when inside a grouped or addon field',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            formProps.size,
+            formProps.expanded,
+            formProps.loading,
             {
                 name: '<code>editable</code>',
                 description: 'Editable input',
@@ -46,13 +30,7 @@ export default [
                 values: '—',
                 default: '<code>true</code>',
             },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: 'mdi, fa, fas, far, fab, fad, fal',
-                default: '<code>mdi</code>',
-            },
+            formProps.iconPack,
             {
                 name: '<code>min</code>',
                 description: 'Minimum allowed value',
@@ -160,50 +138,12 @@ export default [
                 values: '—',
                 default: '—',
             },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the element rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native maxlength, plus character counter',
-                type: 'Number, String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>use-html5-validation</code>',
-                description: 'Enable HTML5 native validation',
-                type: 'Boolean',
-                values: '—',
-                default:
-                    '<code>defaultUseHtml5Validation</code> config, <code>true</code> by default',
-            },
-            {
-                name: '<code>validation-message</code>',
-                description: 'The message which is shown when a validation error occurs',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>locale</code>',
-                description: 'Locale to be used for form validation and date formatting',
-                type: 'String, Array',
-                values: '—',
-                default:
-                    '<code>defaultLocale</code> config (which is <code>undefined</code> by default)',
-            },
-            {
-                name: '<code>status-icon</code>',
-                description: 'Show status icon using field and variant prop',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>defaultStatusIcon</code> config, <code>true</code> by default',
-            },
+            formProps.rounded,
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            noEffect(formProps.validationMessage, 'The message of the browser is shown.'),
+            noEffect(formProps.locale),
+            formProps.statusIcon,
             {
                 name: '<code>compat-fallthrough</code>',
                 description:
@@ -213,6 +153,7 @@ export default [
                 default:
                     '<code>true</code>. Can be changed via the <code>defaultCompatFallthrough</code> config option.',
             },
+            formProps.icon,
             {
                 name: 'Any native attribute',
                 description: '—',

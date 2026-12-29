@@ -1,20 +1,22 @@
 <template>
     <section class="example-section">
-        <p :id="`${slugifiedTitle}`" class="title is-4">
-            <router-link v-if="title" :to="`#${slugifiedTitle}`"> # </router-link>
+        <SectionTitle v-if="title" :id="slugifiedTitle" :level="level" class="title is-4">
             {{ title }}
-        </p>
+        </SectionTitle>
+        <!-- Keeps the space above the example -->
+        <div v-else class="title is-4" />
         <div class="content">
             <slot />
         </div>
 
         <div v-if="code && component" class="example" :class="{ 'is-vertical': vertical }">
             <div class="button-container">
+                <PlaygroundButton v-if="runsInPlayground" :code="code" :title="title" />
                 <StackBlitzEdit :code="code" :title="title" />
             </div>
-            <div class="example-component" :class="{ 'is-paddingless': paddingless }">
-                <component :is="component" />
-            </div>
+            <ExampleStage :title="title">
+                <component :is="component" v-if="isReady" />
+            </ExampleStage>
             <CodeView :code="code" bordered codepen />
         </div>
         <hr class="is-medium" />
@@ -24,34 +26,44 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { useTurn } from '@/composables/useTurn'
+import type { MarkedExample } from '@/examples/playgroundPlugin'
+import { slugify } from '@/utils/slug'
+import PlaygroundButton from './PlaygroundButton.vue'
 import StackBlitzEdit from './StackBlitzEdit.vue'
 // import CodepenEdit from './CodepenEdit.vue'
 import CodeView from './CodeView.vue'
+import ExampleStage from './ExampleStage.vue'
+import SectionTitle from './SectionTitle.vue'
 
 export default defineComponent({
     // eslint-disable-next-line vue/multi-word-component-names
     name: 'Example',
     components: {
         CodeView,
+        ExampleStage,
+        PlaygroundButton,
+        SectionTitle,
         StackBlitzEdit,
     },
     props: {
         component: [Object, Function],
         code: String,
         title: String,
-        paddingless: Boolean,
+        /** Level of the heading. Set 3 when the example is inside a section with a heading. */
+        level: { type: Number, default: 2 },
         vertical: Boolean,
     },
+    setup() {
+        return { isReady: useTurn() }
+    },
     computed: {
+        /** The build has read the code, see `playgroundPlugin.ts`. */
+        runsInPlayground() {
+            return !!(this.component as MarkedExample | undefined)?.runsInPlayground
+        },
         slugifiedTitle() {
-            if (!this.title) return ''
-            return this.title
-                .toLowerCase()
-                .replace(/\s+/g, '-') // Replace spaces with -
-                .replace(/[^\w-]+/g, '') // Remove all non-word chars
-                .replace(/--+/g, '-') // Replace multiple - with single -
-                .replace(/^-+/, '') // Trim - from start of text
-                .replace(/-+$/, '') // Trim - from end of text
+            return slugify(this.title ?? '')
         },
     },
 })

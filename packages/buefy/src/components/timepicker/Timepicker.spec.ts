@@ -516,6 +516,19 @@ describe('BTimepicker choosing a time', () => {
         wrapper.unmount()
     })
 
+    // what Safari does with a click on the label of the field
+    it('stays open when a click comes before the focus', async () => {
+        const wrapper = mountPicker({ openOnFocus: true })
+        const input = wrapper.find('input')
+
+        input.element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        input.element.dispatchEvent(new FocusEvent('focus'))
+        await new Promise((resolve) => setTimeout(resolve, 10))
+
+        expect(wrapper.findComponent({ name: 'BDropdown' }).vm.isActive).toBe(true)
+        wrapper.unmount()
+    })
+
     it.each([
         ['incrementHours', 'Hour'],
         ['incrementMinutes', 'Minute'],

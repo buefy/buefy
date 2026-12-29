@@ -1,0 +1,15 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+
+// Bulma draws the outline and the text of an outlined button in `button-l`, which for a button
+// without a type is the color of the page. `:where()`, so that the type of a button still sets it.
+// An inverted one stays: it is filled with the text color, so the color of the page is right.
+.#{iv.$class-prefix}button:where(
+        .#{iv.$class-prefix}is-outlined:not(.#{iv.$class-prefix}is-inverted)
+    ) {
+    @include cv.register-vars(
+        (
+            "button-l": cv.getVar("button-color-l"),
+        )
+    );
+}

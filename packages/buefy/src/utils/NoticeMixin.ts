@@ -139,7 +139,8 @@ export default defineComponent({
         removePause() {
             if (this.pauseOnHover && !this.indefinite) {
                 this.isPaused = false
-                this.close()
+                // it can be closing already, after the action of a snackbar
+                if (this.isActive) this.close()
             }
         },
         shouldQueue() {

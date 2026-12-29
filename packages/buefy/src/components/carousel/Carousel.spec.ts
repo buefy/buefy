@@ -369,7 +369,10 @@ describe('BCarousel', () => {
         wrapper.vm.dragEnd(event)
         expect(wrapper.vm.activeChild).toBe(first)
 
-        // Considering a tiny slide for a click
+        // Considering a tiny slide for a click: the browser sends its
+        // own click after mouseup, so dragEnd must not synthesize one
+        // or emit on the item, or the item listener fires three times
+        // (#4671). Only the carousel's own click is emitted.
         await wrapper.vm.$nextTick()
         wrapper.vm.dragStart(event)
         expect(event.preventDefault).toHaveBeenCalled()
@@ -377,8 +380,34 @@ describe('BCarousel', () => {
         event.pageX = 55
         wrapper.vm.dragEnd(event)
         expect(wrapper.vm.activeChild).toBe(first)
-        expect(event.target.click).toHaveBeenCalled()
-        expect(wrapper.emitted().click).toBeTruthy()
+        expect(event.target.click).not.toHaveBeenCalled()
+        expect(wrapper.emitted().click).toHaveLength(1)
+    })
+
+    it('sends exactly one click for a tiny touch slide', async () => {
+        await wrapper.setProps({ modelValue: 0 })
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const event: any = {
+            target: {
+                draggable: true,
+                click: vi.fn(),
+            },
+            touches: true,
+            changedTouches: [{ pageX: 50 }],
+            preventDefault: vi.fn(),
+        } // pretends to be a TouchEvent
+
+        wrapper.vm.dragStart(event)
+        event.changedTouches[0].pageX = 55
+        wrapper.vm.dragEnd(event)
+
+        expect(wrapper.vm.activeChild).toBe(0)
+        // the compatibility click is suppressed and replaced by one
+        // synthesized click that bubbles to the item (#4671)
+        expect(event.preventDefault).toHaveBeenCalled()
+        expect(event.target.click).toHaveBeenCalledTimes(1)
+        expect(wrapper.emitted().click).toHaveLength(1)
     })
 
     it('destroys correctly', async () => {

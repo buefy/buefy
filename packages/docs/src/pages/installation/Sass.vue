@@ -10,15 +10,20 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">1</h3>
+                <p class="subtitle">1</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Install Dependencies</h3>
+                <h2 id="install-dependencies" class="subtitle">Install Dependencies</h2>
                 <p class="content">Install Buefy and Dart Sass 1:</p>
-                <CodeView code="npm install buefy sass@1" lang="bash" expanded />
-                <p class="content mt-4">
+                <InstallCommand code="npm install buefy sass@1" />
+                <p class="content">
                     Keep the <code>@1</code> for now. Vite 8 does not accept Sass 2 yet, so npm can
                     stop with an <code>ERESOLVE</code> error.
+                </p>
+                <p class="content">
+                    With pnpm, also run <code>pnpm add bulma</code>. Otherwise Sass can't find
+                    <code>bulma/sass</code>, because pnpm hides the packages that only Buefy asks
+                    for.
                 </p>
                 <p class="content">
                     Buefy needs Sass 1.79.0 or later. These versions work in
@@ -30,10 +35,12 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">2</h3>
+                <p class="subtitle">2</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Modern Sass with @use (Recommended)</h3>
+                <h2 id="modern-sass-with-use-recommended" class="subtitle">
+                    Modern Sass with @use (Recommended)
+                </h2>
                 <p class="content">
                     Use the modern <code>@use</code> directive for better performance and cleaner
                     code:
@@ -57,10 +64,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">3</h3>
+                <p class="subtitle">3</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Legacy Sass with @import</h3>
+                <h2 id="legacy-sass-with-import" class="subtitle">Legacy Sass with @import</h2>
                 <p class="content">
                     If your project still uses <code>@import</code>, this also works. Don't use it
                     in new projects:
@@ -88,22 +95,23 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">4</h3>
+                <p class="subtitle">4</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Build Tool Configuration</h3>
-                <h5 class="title is-5 mt-4">Vite Configuration</h5>
+                <h2 id="build-tool-configuration" class="subtitle">Build Tool Configuration</h2>
+                <h3 id="vite-configuration" class="title is-5 mt-4">Vite Configuration</h3>
                 <p class="content">
                     Vite 6 and later need no settings for Sass. With Vite 5, choose the new Sass
                     API. Vite 5 uses the old one by default, which Sass 2 no longer has:
                 </p>
                 <CodeView :code="preformat(viteConfig)" lang="javascript" expanded />
 
-                <h5 class="title is-5 mt-5">Webpack Configuration</h5>
+                <h3 id="webpack-configuration" class="title is-5 mt-5">Webpack Configuration</h3>
                 <p class="content">
                     Install the loaders with
-                    <code>npm install -D sass-loader@16 css-loader style-loader</code>, then add
-                    this rule:
+                    <InstallCommand
+                        code="npm install -D sass-loader@16 css-loader style-loader"
+                        inline />, then add this rule:
                 </p>
                 <CodeView :code="preformat(webpackConfig)" lang="javascript" expanded />
             </div>
@@ -111,10 +119,10 @@
 
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">5</h3>
+                <p class="subtitle">5</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Import and use Buefy</h3>
+                <h2 id="import-and-use-buefy" class="subtitle">Import and use Buefy</h2>
                 <p class="content">Import and initialize Buefy in your Vue.js application:</p>
                 <CodeView :code="preformat(importing)" lang="javascript" expanded />
                 <b-message type="is-success">
@@ -130,7 +138,7 @@
         </div>
 
         <div class="content">
-            <h4 class="title is-4">Available Variables</h4>
+            <h2 id="available-variables" class="title is-4">Available Variables</h2>
             <p>You can customize these key variables:</p>
             <ul>
                 <li>
@@ -153,7 +161,7 @@
                 </li>
             </ul>
 
-            <h4 class="title is-4">Learn More</h4>
+            <h2 id="learn-more" class="title is-4 mt-0">Learn More</h2>
             <p>
                 For a complete list of Bulma variables, visit the
                 <a
@@ -177,6 +185,7 @@ import { defineComponent } from 'vue'
 import { BMessage } from 'buefy'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 import { preformat } from '@/utils'
 
 import {
@@ -192,6 +201,7 @@ export default defineComponent({
     components: {
         BMessage,
         CodeView,
+        InstallCommand,
     },
     data() {
         return {

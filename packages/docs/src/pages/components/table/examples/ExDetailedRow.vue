@@ -20,7 +20,10 @@
             detailed
             detail-key="id"
             :detail-transition="transitionName"
-            @details-open="(row: TableRow) => $buefy.toast.open(`Expanded ${row.user.first_name}`)"
+            @details-open="
+                (row: TableRow) =>
+                    $buefy.toast.open({ message: [`Expanded ${row.user.first_name}`] })
+            "
             :show-detail-icon="showDetailIcon"
             aria-pagination-label="Detailed table pagination"
             aria-next-label="Next page"
@@ -64,7 +67,7 @@
                 <article class="media">
                     <figure class="media-left">
                         <p class="image is-64x64">
-                            <img src="/static/img/placeholder-128x128.png" />
+                            <img src="/static/img/placeholder-128x128.png" alt="" />
                         </p>
                     </figure>
                     <div class="media-content">

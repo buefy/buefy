@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="b-tooltips">
+        <div class="b-tooltips is-flex is-flex-direction-column is-align-items-center">
             <b-button label="Toggle" type="is-primary" @click="active = !active" />
             <hr />
 

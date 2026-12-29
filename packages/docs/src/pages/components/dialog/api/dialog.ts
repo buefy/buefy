@@ -22,7 +22,7 @@ export default [
             {
                 name: '<code>message</code>',
                 description:
-                    'Message text (can contain HTML). <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
+                    'Message text (can contain HTML), or VNodes that are created anew for each call. <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
                 type: 'String, Array<VNode>',
                 values: '—',
                 default: '—',
@@ -89,7 +89,7 @@ export default [
                 description: `Prompt only: input's attributes`,
                 type: 'Object',
                 values: 'Any HTML5 input attribute',
-                default: '—',
+                default: '<code>{}</code>',
             },
             {
                 name: '<code>onConfirm</code>',
@@ -167,21 +167,23 @@ export default [
             },
             {
                 name: '<code>width</code>',
-                description: 'Width of the dialog',
+                description:
+                    '<em>Deprecated:</em> has no effect. Put a class in <code>custom-content-class</code>, and set the width in CSS: <code>.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }</code>',
                 type: 'String, Number',
                 values: '—',
                 default: '<code>960</code>',
             },
             {
                 name: '<code>full-screen</code>',
-                description: 'Display dialog as full screen',
+                description: '<em>Deprecated:</em> has no effect. Use Modal for a full screen.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
             },
             {
                 name: '<code>auto-focus</code>',
-                description: 'Automatically focus dialog when opened',
+                description:
+                    '<em>Deprecated:</em> has no effect. A dialog always focuses its field or a button, which <code>focus-on</code> chooses.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
@@ -196,7 +198,7 @@ export default [
             {
                 name: '<code>custom-content-class</code>',
                 description: 'Custom class to apply to the dialog content',
-                type: 'String, Array, Object',
+                type: 'String',
                 values: '—',
                 default: '—',
             },
@@ -209,17 +211,60 @@ export default [
             },
             {
                 name: '<code>close-button-aria-label</code>',
-                description: 'Accessibility label for the close button',
+                description: '<em>Deprecated:</em> has no effect. A dialog has no close button.',
                 type: 'String',
+                values: '—',
+                default: '<code>close</code>',
+            },
+            {
+                name: '<code>destroy-on-hide</code>',
+                description:
+                    '<em>Deprecated:</em> has no effect. A dialog always removes its content when it closes.',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>true</code>',
+            },
+            {
+                name: '<code>component</code>',
+                description: '<em>Deprecated:</em> has no effect.',
+                type: 'Object, Function, String',
                 values: '—',
                 default: '—',
             },
             {
-                name: '<code>destroy-on-hide</code>',
-                description: 'Destroy dialog component when hidden',
+                name: '<code>content</code>',
+                description: '<em>Deprecated:</em> has no effect.',
+                type: 'String, Object, Array<VNode>',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>props</code>',
+                description: '<em>Deprecated:</em> has no effect.',
+                type: 'Object',
+                values: '—',
+                default: '—',
+            },
+            {
+                name: '<code>events</code>',
+                description: '<em>Deprecated:</em> has no effect.',
+                type: 'Object',
+                values: '—',
+                default: '<code>{}</code>',
+            },
+            {
+                name: '<code>has-modal-card</code>',
+                description: '<em>Deprecated:</em> has no effect.',
                 type: 'Boolean',
                 values: '—',
-                default: '<code>true</code>',
+                default: '<code>false</code>',
+            },
+            {
+                name: '<code>render-on-mounted</code>',
+                description: '<em>Deprecated:</em> has no effect.',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
             },
         ],
         events: [

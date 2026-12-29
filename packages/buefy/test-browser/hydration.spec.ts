@@ -7,6 +7,8 @@ import { templates } from './templates'
 
 const cases: Record<string, string> = {
     ...templates,
+    'BField with a message for several controls': `<b-field label="Name" message="Required" type="is-danger" horizontal><b-input /><b-select /></b-field>`,
+    'BField with a message slot for a group': `<b-field label="Size" type="is-danger"><b-radio native-value="a">A</b-radio><b-radio native-value="b">B</b-radio><template #message>Required</template></b-field>`,
     'BTable with columns and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" :default-sort="['name', 'desc']" />`,
     'BTableColumn with default-sort': `<b-table :data="rows" :default-sort="['name', 'desc']"><b-table-column field="name" label="Name" sortable v-slot="{ row }">{{ row.name }}</b-table-column></b-table>`,
     'BTable with sort-multiple and default-sort': `<b-table :data="rows" :columns="[{ field: 'name', label: 'Name', sortable: true }]" sort-multiple :default-sort="['name', 'desc']" />`,

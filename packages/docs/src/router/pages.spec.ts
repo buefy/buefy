@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createDocsRouter } from '.'
 import routes from '@/data/routes'
+import { pageTitle } from './pageMetadata'
 import { renderPage, renderSitemap } from './pagesPlugin'
 
 const html = readFileSync('index.html', 'utf-8')
@@ -25,17 +26,24 @@ describe('pages', () => {
     it.each(Object.values(routes))('renders the head of $path', (route) => {
         const { head, title } = parse(renderPage(html, route))
         const url = `https://buefy.org${route.path}`
-        const expected = route.path === '/' ? route.title : `${route.title} | Buefy`
 
-        expect(title).toBe(expected)
+        expect(title).toBe(pageTitle(route))
         expect(head.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(url)
         expect(head.querySelector('meta[property="og:url"]')!.getAttribute('content')).toBe(url)
-        expect(head.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(
-            expected,
-        )
+        expect(head.querySelector('meta[property="og:title"]')!.getAttribute('content')).toBe(title)
         expect(head.querySelector('meta[name="description"]')!.getAttribute('content')).not.toMatch(
             /<|^$/,
         )
+    })
+
+    it('has titles that say what a page is, and differ', () => {
+        expect(pageTitle(routes['documentation/table'])).toBe('Table - Vue 3 component | Buefy')
+        expect(pageTitle(routes['documentation/start'])).toBe('Install Buefy | Buefy')
+        expect(pageTitle(routes['documentation/typography'])).toBe('Typography | Buefy')
+        expect(pageTitle(routes['/'])).toBe(routes['/'].title)
+
+        const titles = Object.values(routes).map(pageTitle)
+        expect(new Set(titles).size).toBe(titles.length)
     })
 
     it('escapes metadata', () => {
@@ -50,6 +58,16 @@ describe('pages', () => {
 
     it('fails when index.html lacks a tag', () => {
         expect(() => renderPage('<title>Buefy</title>', routes['/'])).toThrow('Expected one match')
+    })
+
+    it('keeps the certificate out of search engines', () => {
+        const robotsOf = (key: string) =>
+            parse(renderPage(html, routes[key]))
+                .querySelector('meta[name="robots"]')!
+                .getAttribute('content')
+        expect(robotsOf('learn/certificate')).toBe('noindex')
+        expect(robotsOf('learn')).toBe('all')
+        expect(renderSitemap([routes['learn/certificate']])).not.toContain('<loc>')
     })
 
     it('lists pages in the sitemap', () => {

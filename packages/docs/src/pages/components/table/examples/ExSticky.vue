@@ -9,18 +9,17 @@
             </div>
         </b-field>
 
-        Give each sticky column an explicit pixel <code>width</code> so they stack, left to right,
-        instead of overlapping. Here <code>ID</code> and <code>Date</code> are both sticky.
-        <br />
-        <br />
+        <p>
+            Give each sticky column an explicit pixel <code>width</code> so they stack, left to
+            right, instead of overlapping. Here <code>ID</code> and <code>Date</code> are both
+            sticky.
+        </p>
         <b-table :data="data" :columns="columns" :sticky-header="stickyHeaders"></b-table>
 
-        <br />
-
-        Use <code>checkable</code> and <code>sticky-checkbox</code> to make a sticky checkbox column
-        too — sticky data columns automatically account for its width.
-        <br />
-        <br />
+        <p>
+            Use <code>checkable</code> and <code>sticky-checkbox</code> to make a sticky checkbox
+            column too — sticky data columns automatically account for its width.
+        </p>
         <b-table
             :data="data"
             :columns="checkableColumns"

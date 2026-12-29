@@ -6,7 +6,7 @@
     </section>
 </template>
 <script setup>
-import { useLoading } from 'buefy'
+import { BButton, useLoading } from 'buefy'
 
 const Loading = useLoading()
 

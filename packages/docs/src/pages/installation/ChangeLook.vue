@@ -9,10 +9,9 @@
         </div>
 
         <section>
-            <h2 id="which-way-to-choose" class="title is-4">
-                <router-link to="#which-way-to-choose"> # </router-link>
+            <SectionTitle id="which-way-to-choose" class="title is-4">
                 Which way to choose
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <table>
                     <thead>
@@ -69,10 +68,7 @@
         </section>
 
         <section>
-            <h2 id="example" class="title is-4">
-                <router-link to="#example"> # </router-link>
-                Example: your own look
-            </h2>
+            <SectionTitle id="example" class="title is-4"> Example: your own look </SectionTitle>
             <div class="content">
                 <p>The same form, first with Buefy's stylesheet only, then with the CSS below:</p>
             </div>
@@ -123,10 +119,9 @@
         </section>
 
         <section>
-            <h2 id="while-the-app-runs" class="title is-4">
-                <router-link to="#while-the-app-runs"> # </router-link>
+            <SectionTitle id="while-the-app-runs" class="title is-4">
                 While the app runs
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     CSS variables work in the browser, so your code can change them at any time.
@@ -138,10 +133,9 @@
         </section>
 
         <section>
-            <h2 id="light-and-dark-mode" class="title is-4">
-                <router-link to="#light-and-dark-mode"> # </router-link>
+            <SectionTitle id="light-and-dark-mode" class="title is-4">
                 Light and dark mode
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     Buefy is already dark on a system that uses dark mode. To let your users choose,
@@ -154,10 +148,7 @@
         </section>
 
         <section>
-            <h2 id="ready-made-looks" class="title is-4">
-                <router-link to="#ready-made-looks"> # </router-link>
-                Ready-made looks
-            </h2>
+            <SectionTitle id="ready-made-looks" class="title is-4"> Ready-made looks </SectionTitle>
             <div class="content">
                 <p>
                     <a
@@ -187,7 +178,7 @@
                     </li>
                 </ul>
             </div>
-            <CodeView :code="installThemes" lang="bash" expanded />
+            <InstallCommand :code="installThemes" />
             <div class="content mt-4">
                 <p>To use one look in the whole app, import it:</p>
             </div>
@@ -201,10 +192,9 @@
             <CodeView :code="preformat(allThemes)" lang="javascript" expanded />
             <CodeView :code="preformat(chooseTheme)" lang="html" expanded />
 
-            <h3 id="with-the-theme-switcher" class="title is-5 mt-5">
-                <router-link to="#with-the-theme-switcher"> # </router-link>
+            <SectionTitle id="with-the-theme-switcher" :level="3" class="title is-5 mt-5">
                 With the Theme Switcher
-            </h3>
+            </SectionTitle>
             <div class="content">
                 <p>
                     The look and light or dark mode are two separate choices.
@@ -244,6 +234,8 @@
 import { defineComponent } from 'vue'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 import { preformat } from '@/utils'
 
 import lookAfter from '@/assets/theming/look-after.png'
@@ -260,7 +252,7 @@ import {
 } from './usage/changeLook'
 
 export default defineComponent({
-    components: { CodeView },
+    components: { CodeView, InstallCommand, SectionTitle },
     data() {
         return {
             allThemes,

@@ -1,6 +1,27 @@
 <template>
     <div>
-        <Example :component="ExSimple" :code="ExSimpleCode" title="Basic usage" vertical />
+        <Example :component="ExSimple" :code="ExSimpleCode" title="Basic usage" vertical>
+            <p>With the keyboard, <kbd>Tab</kbd> reaches the tree once. Inside it:</p>
+            <ul>
+                <li>
+                    <kbd>↓</kbd>, <kbd>↑</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between the
+                    visible nodes.
+                </li>
+                <li>
+                    <kbd>→</kbd> expands a node, or moves into it if it is expanded.
+                    <kbd>←</kbd> collapses it, or moves to its parent.
+                </li>
+                <li>
+                    <kbd>Enter</kbd> does the same as a click: it selects or checks the node, and
+                    expands or collapses it unless <code>expand-on-click-node</code> is
+                    <code>false</code>.
+                </li>
+                <li>
+                    <kbd>Space</kbd> only checks the node in checkbox mode. Otherwise it does the
+                    same as <kbd>Enter</kbd>.
+                </li>
+            </ul>
+        </Example>
 
         <Example
             :component="ExFieldMapping"
@@ -24,6 +45,35 @@
             <p>
                 Only matches and their ancestors are shown. The filter doesn't expand nodes, so
                 expand the ones that should show their matches.
+            </p>
+        </Example>
+
+        <Example :component="ExDropdown" :code="ExDropdownCode" title="Tree in a dropdown" vertical>
+            <p>
+                Put a tree in a <router-link to="/documentation/dropdown">dropdown</router-link> to
+                choose from a hierarchy in a form, such as places, categories or departments. Use it
+                when people need to see where an item belongs, or when there are too many items for
+                a flat list. For a short list without levels, use a
+                <router-link to="/documentation/select">select</router-link>. If people work with
+                the tree all the time, show it on the page.
+            </p>
+            <p>
+                The dropdown opens with the focus in the search and the branch of the chosen city
+                open. A search opens all branches. After a choice or <kbd>Escape</kbd>, the focus
+                returns to the button. Its <code>aria-label</code> has the label of the field and
+                the value, so screen readers say both.
+            </p>
+        </Example>
+
+        <Example
+            :component="ExDropdownMultiple"
+            :code="ExDropdownMultipleCode"
+            title="Several values in a dropdown"
+            :level="3"
+            vertical>
+            <p>
+                With checkboxes, the dropdown stays open until people close it. A checked country
+                checks all of its cities, also those that a search hides.
             </p>
         </Example>
 
@@ -58,6 +108,10 @@ import ExLazyLoad from './examples/ExLazyLoad.vue'
 import ExLazyLoadCode from './examples/ExLazyLoad.vue?raw'
 import ExFilter from './examples/ExFilter.vue'
 import ExFilterCode from './examples/ExFilter.vue?raw'
+import ExDropdown from './examples/ExDropdown.vue'
+import ExDropdownCode from './examples/ExDropdown.vue?raw'
+import ExDropdownMultiple from './examples/ExDropdownMultiple.vue'
+import ExDropdownMultipleCode from './examples/ExDropdownMultiple.vue?raw'
 import ExCustomNode from './examples/ExCustomNode.vue'
 import ExCustomNodeCode from './examples/ExCustomNode.vue?raw'
 
@@ -77,6 +131,8 @@ export default defineComponent({
                 ExCheckbox,
                 ExLazyLoad,
                 ExFilter,
+                ExDropdown,
+                ExDropdownMultiple,
                 ExCustomNode,
             }),
             ExSimpleCode,
@@ -84,6 +140,8 @@ export default defineComponent({
             ExCheckboxCode,
             ExLazyLoadCode,
             ExFilterCode,
+            ExDropdownCode,
+            ExDropdownMultipleCode,
             ExCustomNodeCode,
         }
     },

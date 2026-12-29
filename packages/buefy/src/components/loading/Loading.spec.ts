@@ -112,6 +112,19 @@ describe('BLoading', () => {
         })
     })
 
+    it('opens and closes without options', async () => {
+        transformVNodeArgs()
+        vi.useFakeTimers()
+        const loading = new LoadingProgrammatic().open()
+        await loading.$nextTick()
+        expect(document.querySelector('.loading-overlay')).toBeTruthy()
+
+        expect(() => loading.close()).not.toThrow()
+        vi.advanceTimersByTime(150)
+        vi.useRealTimers()
+        expect(document.querySelector('.loading-overlay')).toBeFalsy()
+    })
+
     describe('programmatic with a container', () => {
         let loading: LoadingProgrammaticInstance
         let container: HTMLElement

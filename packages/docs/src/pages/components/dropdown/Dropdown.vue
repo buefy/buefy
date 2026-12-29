@@ -12,15 +12,14 @@
             <p>
                 With the keyboard, <kbd>Enter</kbd> or <kbd>Space</kbd> opens a dropdown with the
                 <code>"click"</code> trigger and selects an item. When the menu closes after a
-                selection, the focus returns to the trigger.
+                selection, the focus returns to the trigger. <kbd>Escape</kbd> closes the menu.
             </p>
         </Example>
 
         <Example
             :component="ExContentPosition"
             :code="ExContentPositionCode"
-            title="Content and position"
-            paddingless>
+            title="Content and position">
             <p>
                 Add the <code>custom</code> prop to the item to add
                 <strong>any type of content</strong>.
@@ -44,11 +43,7 @@
             </p>
         </Example>
 
-        <Example
-            :component="ExHasLinkDisabled"
-            :code="ExHasLinkDisabledCode"
-            title="Links within"
-            paddingless>
+        <Example :component="ExHasLinkDisabled" :code="ExHasLinkDisabledCode" title="Links within">
             <p>
                 Add the <code>has-link</code> prop to add a anchor tag / router-link, or
                 <code>disabled</code> to disable an item.
@@ -66,6 +61,12 @@
                 <code>aria-role="option"</code> on its items to expose the dropdown as a listbox,
                 the appropriate semantics when replacing a native <code>select</code>. Selected
                 items are exposed via <code>aria-selected</code>.
+            </p>
+            <p>
+                For items with several levels, see the
+                <router-link to="/documentation/tree#tree-in-a-dropdown">
+                    tree in a dropdown</router-link
+                >.
             </p>
         </Example>
 

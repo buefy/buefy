@@ -12,10 +12,14 @@
         </div>
         <b-collapse :model-value="false" position="is-bottom" aria-id="contentIdForA11y4">
             <template #trigger="props">
-                <a aria-controls="contentIdForA11y4" :aria-expanded="props.open">
+                <button
+                    type="button"
+                    class="button is-text"
+                    aria-controls="contentIdForA11y4"
+                    :aria-expanded="props.open">
                     <b-icon :icon="!props.open ? 'menu-down' : 'menu-up'"></b-icon>
-                    {{ !props.open ? 'All options' : 'Fewer options' }}
-                </a>
+                    <span>{{ !props.open ? 'All options' : 'Fewer options' }}</span>
+                </button>
             </template>
             <p>
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit. <br />

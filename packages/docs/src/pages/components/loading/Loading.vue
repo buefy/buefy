@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                <kbd>Escape</kbd> and a click outside only close a Loading with
+                <code>can-cancel</code>. It has no ARIA role.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode">
             <p>
                 The Loading will be closed after about 10 seconds, by pressing escape or by clicking

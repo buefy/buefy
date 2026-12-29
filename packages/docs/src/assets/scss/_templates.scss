@@ -17,10 +17,40 @@
     }
     .docs-main-container {
         padding: 3rem;
+        // `.docs-main` cuts off what is wider than the page, such as a long name in the text
+        overflow-wrap: break-word;
+        .content td {
+            overflow-wrap: anywhere;
+        }
+        .content .button {
+            white-space: normal;
+        }
         &.is-header {
             border-bottom: 2px solid cv.getVar("scheme-main-ter");
         }
     }
+    @include mixins.touch {
+        .docs-template-horizontal {
+            flex-direction: column;
+        }
+        .docs-main-container {
+            padding: 1.5rem;
+        }
+    }
+    @include mixins.fullhd {
+        .docs-main-container {
+            margin-inline-end: -3rem;
+        }
+    }
+    // The list next to it has a space of its own
+    .docs-main-container.has-list {
+        margin-inline-end: 0;
+        padding-inline-end: 1.5rem;
+    }
+}
+
+/* A lesson ends like a page of the documentation */
+:is(.documentation, .lesson) {
     .docs-improve-this {
         text-align: center;
         margin-top: 5em;
@@ -51,6 +81,16 @@
                 border-color: cv.getVar("link");
                 color: cv.getVar("link");
             }
+            .icon {
+                flex-shrink: 0;
+            }
+        }
+        // Two long names don't fit next to each other on a phone
+        @include mixins.mobile {
+            flex-wrap: wrap;
+            .docs-pager-btn {
+                max-width: 100%;
+            }
         }
         .docs-pager-next {
             margin-left: auto;
@@ -70,19 +110,6 @@
         .docs-pager-title {
             font-weight: cv.getVar("weight-semibold");
             font-size: 0.95rem;
-        }
-    }
-    @include mixins.touch {
-        .docs-template-horizontal {
-            flex-direction: column;
-        }
-        .docs-main-container {
-            padding: 1.5rem;
-        }
-    }
-    @include mixins.fullhd {
-        .docs-main-container {
-            margin-inline-end: -3rem;
         }
     }
 }

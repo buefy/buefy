@@ -9,6 +9,7 @@ import type { NotificationNoticeProps } from './NotificationNotice.vue'
 import config from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type NotificationOpenParams = Omit<NotificationNoticeProps, 'message'> &
     Omit<NotificationProps, 'duration' | 'message' | 'modelValue' | 'position' | 'type'> & {
@@ -55,6 +56,8 @@ class NotificationProgrammatic {
             ...restParams,
         }
         const container = document.createElement('div')
+        // it closes only once, whoever closes it first (#4704)
+        let closed = false
         // Vue 3 requires a new app to mount another component
         const vueInstance = createApp({
             data() {
@@ -64,6 +67,7 @@ class NotificationProgrammatic {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const notice = getComponentFromVNode(this.noticeVNode)
                     if (notice) {
                         ;(notice as InstanceType<typeof NotificationNotice>).close()
@@ -76,6 +80,8 @@ class NotificationProgrammatic {
                     {
                         ...propsData,
                         onClose: () => {
+                            if (closed) return
+                            closed = true
                             if (propsData.onClose != null) {
                                 propsData.onClose()
                             }
@@ -97,6 +103,7 @@ class NotificationProgrammatic {
             // may expect the property to exist
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             vueInstance.config.globalProperties.$buefy = {} as any
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as NotificationProgrammaticInstance
     }

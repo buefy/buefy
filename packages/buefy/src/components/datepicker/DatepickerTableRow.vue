@@ -113,6 +113,9 @@ export default defineComponent({
     },
     watch: {
         day(day) {
+            // asked now, because in `$nextTick` some Vue versions have already reset the answer
+            const picker = this.$datepicker as { canFocusCells: () => boolean } | false
+            const canFocus = !picker || picker.canFocusCells()
             const refName = `day-${this.month}-${day}`
             this.$nextTick(() => {
                 // Vue ≥ v3.0 < v3.2.25, refs in v-for are stored as a single object,
@@ -123,7 +126,7 @@ export default defineComponent({
                 } else {
                     cell = this.$refs[refName] as HTMLElement
                 }
-                if (cell) {
+                if (cell && canFocus) {
                     cell.focus()
                 }
             }) // $nextTick needed when month is changed

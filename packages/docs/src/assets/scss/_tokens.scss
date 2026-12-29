@@ -1,4 +1,23 @@
+@mixin dark-code {
+    --code-text: #e6e6ea;
+    --code-comment: #9a96a8;
+    --code-string: #6fd3c8;
+    --code-keyword: #b99cff;
+    --code-tag: #ff8fb8;
+    --code-attr: #f0a67e;
+    --code-bg: #101216;
+}
+
 :root {
+    // --- Code --- (all at least 4.5:1 on --code-bg)
+    --code-text: var(--bulma-text);
+    --code-comment: #5f5a6b;
+    --code-string: #136565;
+    --code-keyword: #6a35c9;
+    --code-tag: #a22a5e;
+    --code-attr: #8a3f24;
+    --code-bg: #f6f6fa;
+
     // --- Brand ---
     --color-brand: #7957d5;
     --color-brand-light: #9b7ae8;
@@ -75,6 +94,8 @@
 // Dark mode — explicit attribute. Night starts from it and changes the colors below.
 [data-theme="dark"],
 [data-theme="night"] {
+    @include dark-code;
+
     --color-bg: #1c1728;
     --color-bg-raised: #261f36;
     --color-bg-subtle: rgba(121, 87, 213, 0.18);
@@ -107,6 +128,8 @@
 // Dark mode — system preference fallback (no stored preference)
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
+        @include dark-code;
+
         --color-bg: #1c1728;
         --color-bg-raised: #261f36;
         --color-bg-subtle: rgba(121, 87, 213, 0.18);

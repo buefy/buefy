@@ -5,7 +5,6 @@
             auto-close
             :progress-bar="progressBar"
             :duration="duration"
-            title="Error!"
             type="is-dark"
             has-icon
             v-model="isActive"

@@ -68,8 +68,8 @@ export default [
     {
         sass: '<code>$slider-tick-to-track-ratio</code>',
         css: '<code>--bulma-slider-tick-to-track-ratio</code>',
-        description: 'The ratio of the tick size to the track size',
-        default: '<code>0.5</code>',
+        description: 'The ratio of the tick height to the track height',
+        default: '<code>$slider-thumb-to-track-ratio</code>',
     },
     {
         sass: '<code>$slider-tick-width</code>',
@@ -94,5 +94,25 @@ export default [
         css: '<code>--bulma-slider-mark-size</code>',
         description: 'The size of the slider mark',
         default: '<code>0.75rem</code>',
+    },
+    {
+        sass: '<code>$slider-colors</code>',
+        description: 'Colors of the <code>type</code> prop',
+        default: '<code>$colors</code>',
+    },
+    {
+        css: '<code>--bulma-track-height</code>',
+        description: 'The height of the track. Set by <code>size</code>',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-tick-height</code>',
+        description: 'The height of a tick',
+        default: '—',
+    },
+    {
+        css: '<code>--bulma-thumb-size</code>',
+        description: 'The size of the thumb. Set by <code>size</code>',
+        default: '—',
     },
 ]

@@ -3,6 +3,7 @@
         <b-field>
             <b-radio-button
                 v-model="radioButton"
+                name="answer"
                 native-value="Nope"
                 type="is-danger is-light is-outlined">
                 <b-icon icon="close"></b-icon>
@@ -11,6 +12,7 @@
 
             <b-radio-button
                 v-model="radioButton"
+                name="answer"
                 native-value="Yep"
                 type="is-success is-light is-outlined">
                 <b-icon icon="check"></b-icon>
@@ -19,12 +21,13 @@
 
             <b-radio-button
                 v-model="radioButton"
+                name="answer"
                 native-value="Default"
                 type="is-primary is-light is-outlined">
                 Default
             </b-radio-button>
 
-            <b-radio-button v-model="radioButton" native-value="Disabled" disabled>
+            <b-radio-button v-model="radioButton" name="answer" native-value="Disabled" disabled>
                 Disabled
             </b-radio-button>
         </b-field>

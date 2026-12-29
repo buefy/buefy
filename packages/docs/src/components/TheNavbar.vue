@@ -14,8 +14,13 @@
                 to="/"
                 active-class=""
                 title="Buefy: lightweight UI components for Vue.js based on Bulma">
-                <img v-if="isLight" src="../assets/buefy-light.png" alt="Buefy" />
-                <img v-else src="../assets/buefy.png" alt="Buefy" />
+                <img
+                    v-if="isLight"
+                    src="../assets/buefy-light.png"
+                    alt="Buefy"
+                    width="82"
+                    height="32" />
+                <img v-else src="../assets/buefy.png" alt="Buefy" width="82" height="32" />
             </b-navbar-item>
 
             <b-navbar-item
@@ -44,35 +49,58 @@
                 aria-label="Buefy on X">
                 <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
             </b-navbar-item>
+
+            <!-- One in the bar on small screens, where the rest is behind the burger -->
+            <button
+                type="button"
+                class="navbar-item docs-search-button is-hidden-desktop"
+                v-bind="searchButton"
+                @click="openSearch">
+                <b-icon icon="magnify" aria-hidden="true" />
+            </button>
         </template>
 
         <template #end>
-            <b-navbar-item tag="router-link" to="/" exact> Home </b-navbar-item>
+            <b-navbar-item tag="router-link" to="/" class="is-home" :active="$route.path === '/'">
+                Home
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/documentation"> Documentation </b-navbar-item>
+            <b-navbar-item
+                tag="router-link"
+                to="/documentation"
+                v-bind="currentIn('documentation')">
+                Documentation
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/extensions"> Extensions </b-navbar-item>
+            <b-navbar-item tag="router-link" :to="{ name: 'learn' }" v-bind="currentIn('learn')">
+                Learn
+            </b-navbar-item>
 
-            <b-navbar-item tag="router-link" to="/expo"> Expo </b-navbar-item>
+            <b-navbar-item
+                tag="router-link"
+                :to="{ name: 'playground' }"
+                v-bind="currentIn('playground')">
+                Playground
+            </b-navbar-item>
 
-            <b-navbar-dropdown label="Info" hoverable>
-                <strong class="navbar-item is-version">
-                    <span class="has-text-primary">Buefy version</span>
-                    <span class="has-text-grey">{{ version }}</span>
-                </strong>
-                <strong class="navbar-item is-version">
-                    <span class="has-text-bulma">Bulma version</span>
-                    <span class="has-text-grey">{{ bulmaVersion }}</span>
-                </strong>
-                <hr class="navbar-divider" />
-                <b-navbar-item
-                    tag="a"
-                    href="https://github.com/buefy/buefy/releases"
-                    target="_blank"
-                    rel="noopener">
-                    Changelogs
-                </b-navbar-item>
-            </b-navbar-dropdown>
+            <b-navbar-item tag="router-link" to="/extensions" v-bind="currentIn('extensions')">
+                Extensions
+            </b-navbar-item>
+
+            <b-navbar-item tag="router-link" to="/expo" v-bind="currentIn('expo')">
+                Expo
+            </b-navbar-item>
+
+            <!-- Phones only. On desktop the sidebar of the docs has it. -->
+            <VersionMenu placement="navbar" />
+
+            <button
+                type="button"
+                class="navbar-item docs-search-button is-hidden-touch"
+                v-bind="searchButton"
+                @click="openSearch">
+                <b-icon icon="magnify" aria-hidden="true" />
+            </button>
 
             <b-navbar-item tag="div">
                 <router-link to="/documentation/start" class="navbar-cta">
@@ -89,24 +117,35 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BNavbar, BNavbarItem, BNavbarDropdown, BIcon } from 'buefy'
+import { BNavbar, BNavbarItem, BIcon } from 'buefy'
 
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
-import buefyPackage from '../../../../package.json'
-import bulmaPackage from 'bulma/package.json'
+import VersionMenu from '@/components/VersionMenu.vue'
+import { isMacOS, useSearch } from '@/composables/useSearch'
 import { useTheme } from '@/composables/useTheme'
 
 export default defineComponent({
-    components: { BNavbar, BNavbarItem, BNavbarDropdown, BIcon, ThemeSwitcher },
+    components: { BNavbar, BNavbarItem, BIcon, ThemeSwitcher, VersionMenu },
     data() {
         return {
             isMenuOpen: false,
             isLight: useTheme().isLight,
-            version: buefyPackage.version,
-            bulmaVersion: bulmaPackage.version,
+            openSearch: useSearch().open,
+            searchButton: {
+                'aria-label': 'Search the docs',
+                'aria-haspopup': 'dialog' as const,
+                'aria-keyshortcuts': isMacOS ? 'Meta+K /' : 'Control+K /',
+                title: `Search (${isMacOS ? '⌘' : 'Ctrl+'}K)`,
+            },
         }
     },
     methods: {
+        /** The page itself has `aria-current="page"` from its link. */
+        currentIn(section: string) {
+            const name = String(this.$route.name)
+            if (!name.startsWith(`${section}/`)) return { active: name === section }
+            return { active: true, 'aria-current': 'true' as const }
+        },
         closeMenu() {
             this.isMenuOpen = false
         },

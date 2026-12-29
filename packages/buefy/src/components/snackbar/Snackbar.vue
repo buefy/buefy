@@ -17,7 +17,13 @@
                     <!-- eslint-disable-next-line vue/no-v-html -->
                     <div class="text" v-html="message" />
                 </template>
-                <div v-if="cancelText" class="action is-light is-cancel" @click="close">
+                <div
+                    v-if="cancelText"
+                    class="action is-light is-cancel"
+                    @click="
+                        isActive &&
+                        ((isPaused = false), (close as (event: MouseEvent) => void)($event))
+                    ">
                     <button class="button">
                         {{ cancelText }}
                     </button>
@@ -71,7 +77,11 @@ const Snackbar = defineComponent({
          * Call action prop before closing (from Mixin).
          */
         action() {
+            // ignore repeated clicks while it is closing (leave transition)
+            if (!this.isActive) return
             this.onAction()
+            // close although the mouse is over it, like the Cancel button in the template
+            this.isPaused = false
             this.close()
         },
     },

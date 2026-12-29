@@ -27,6 +27,7 @@
                         :icon-pack="iconPack"
                         :rounded="rounded"
                         :loading="loading"
+                        :status-icon="statusIcon"
                         :disabled="disabledOrUndefined"
                         :readonly="!editable"
                         v-bind="inputAttrs"
@@ -190,6 +191,7 @@
             :icon-pack="iconPack"
             :rounded="rounded"
             :loading="loading"
+            :status-icon="statusIcon"
             :max="formatNative(maxDate)"
             :min="formatNative(minDate)"
             :disabled="disabledOrUndefined"
@@ -501,6 +503,8 @@ export default defineComponent({
             focusedDateData: value
                 ? toFocusedDate(value)
                 : toFocusedDate(this.focusedDate || this.dateCreator(), this.minDate, this.maxDate),
+            /** Whether the focus was in here before the shown day or month changed. */
+            hadFocus: null as boolean | null,
             _elementRef: 'input',
             _isDatepicker: true,
         }
@@ -673,6 +677,27 @@ export default defineComponent({
             this.keepFocusInRange()
         },
 
+        focusedDateData: {
+            handler() {
+                if (this.hadFocus !== null) return
+                // no element yet if the first render moves to a day that can be selected
+                const el = this.$el as Element | null
+                const active = (el?.getRootNode() as Document | ShadowRoot | undefined)
+                    ?.activeElement
+                this.hadFocus = !!active && el!.contains(active)
+                // two, because the first can run before the watchers of the days and months, which
+                // ask `canFocusCells()`: Vue may not have planned the update yet
+                this.$nextTick(() => {
+                    this.$nextTick(() => {
+                        this.hadFocus = null
+                    })
+                })
+            },
+            deep: true,
+            // before the page changes, because another month can remove the day that has the focus
+            flush: 'sync',
+        },
+
         /*
          * Emit input event on month and/or year change
          */
@@ -684,6 +709,15 @@ export default defineComponent({
         },
     },
     methods: {
+        /**
+         * For the days and months, which take the focus when another one is shown. An inline
+         * calendar is always visible, so without this check it takes the focus from the page when
+         * it loads or when the app changes its value.
+         */
+        canFocusCells(): boolean {
+            return !this.inline || !!this.hadFocus
+        },
+
         // the default trigger, or the native input on mobile, renders an input
         hasFallthroughInput(): boolean {
             return !this.inline && (!!this.isMobile || !this.$slots.trigger)

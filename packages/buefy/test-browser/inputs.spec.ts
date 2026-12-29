@@ -76,6 +76,26 @@ it('preserves the cursor position when it filters a character', async () => {
     expect(input.selectionStart).toBe(4)
 })
 
+it('keeps composing text and accepts input after composition is interrupted', async () => {
+    const state = mount(
+        '<b-otpinput aria-label="Verification code" v-model="state.code" :length="6" />',
+        { code: '' },
+    )
+    const input = page
+        .getByRole('textbox', { name: 'Verification code' })
+        .element() as HTMLInputElement
+
+    input.value = 'に'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+    await expect.poll(() => input.value).toBe('に')
+    expect(state.code).toBe('')
+
+    input.value = '12'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: false }))
+    await expect.poll(() => state.code).toBe('12')
+    await expect.poll(() => input.value).toBe('12')
+})
+
 it('chooses a date with the arrow keys', async () => {
     const state = mount(`<b-datepicker v-model="state.date" inline />`, {
         date: new Date(2026, 0, 15),
@@ -111,6 +131,53 @@ it('toggles a checkbox and a switch with a click on the label', async () => {
     expect(state).toEqual({ a: true, b: true })
     await userEvent.keyboard(' ')
     expect(state.b).toBe(false)
+})
+
+it('focuses the control with a click on the label of its field', async () => {
+    const state = mount(
+        `<b-field label="Name"><b-input v-model="name" /></b-field>
+        <b-field label="Day" horizontal>
+            <b-datepicker open-on-focus :date-formatter="() => 'x'" />
+        </b-field>`,
+        { name: '' },
+    )
+    await page.getByText('Name').click()
+    await userEvent.keyboard('Ada')
+    expect(state.name).toBe('Ada')
+    await expect.element(page.getByLabelText('Name')).toHaveValue('Ada')
+
+    await page.getByText('Day').click()
+    await expect.element(page.getByRole('dialog')).toBeVisible()
+})
+
+it('describes a control with the message of its field', async () => {
+    const state = mount(
+        `<b-field label="Name" :message="message" :type="type"><b-input /></b-field>
+        <b-field label="Day" message="Closed on Sunday" horizontal><b-datepicker /></b-field>`,
+        { message: '', type: '' },
+    )
+    const name = page.getByLabelText('Name')
+    await expect.element(name).not.toHaveAccessibleDescription()
+    await expect.element(page.getByLabelText('Day')).toHaveAccessibleDescription('Closed on Sunday')
+    Object.assign(state, { message: 'Required', type: 'is-danger' })
+    await expect.element(name).toHaveAccessibleDescription('Required')
+    await expect.element(name).toBeInvalid()
+})
+
+it('keeps a timepicker with open-on-focus open after a click', async () => {
+    mount(
+        `<button>Other</button>
+        <b-field label="Start"><b-timepicker open-on-focus /></b-field>`,
+    )
+    const menu = () => document.querySelector('.timepicker .dropdown')!.classList
+    for (const target of [page.getByText('Start'), page.getByRole('textbox')]) {
+        await target.click()
+        // longer than the closing took
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(menu()).toContain('is-active')
+        await page.getByText('Other').click()
+        await expect.poll(() => menu().contains('is-active')).toBe(false)
+    }
 })
 
 it('shows the native color picker on mobile', async () => {

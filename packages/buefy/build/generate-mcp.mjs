@@ -13,7 +13,7 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import * as vm from 'node:vm'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkgBuefyDir = path.resolve(__dirname, '..')
@@ -30,10 +30,6 @@ const checkOnly = process.argv.includes('--check')
 const SECTION_NAME_OVERRIDES = {
     steps: { Item: 'BStepItem' },
     tabs: { Item: 'BTabItem' },
-}
-
-const COMPONENT_NAME_OVERRIDES = {
-    otpinput: 'BOtpinput',
 }
 
 // Presentational tags used in the API descriptions. Anything else in angle brackets
@@ -103,12 +99,24 @@ function toNameCell(value) {
     return toCell(value).replace(/`/g, '')
 }
 
+/** The rows that API files import, as globals for the scripts that read those files. */
+const sharedRows = {
+    ...(await import(pathToFileURL(path.join(repoRoot, 'packages/docs/src/data/formApi.ts')).href)),
+}
+
+/**
+ * Reads an API file as a plain script. CI runs this without installed packages, so no bundler can
+ * resolve the import of the shared rows.
+ */
 function parseApiFile(filePath) {
-    const content = fs.readFileSync(filePath, 'utf-8')
-    const src = content.replace(/^export default\s+/, '').trim()
+    const src = fs
+        .readFileSync(filePath, 'utf-8')
+        .replace(/^import \{[^}]*\} from '[./]+\/data\/formApi'$/m, '')
+        .trim()
+        .replace(/^export default\s+/, '')
     let data
     try {
-        data = vm.runInNewContext(src, {})
+        data = vm.runInNewContext(src, { ...sharedRows })
     } catch (e) {
         fail(`could not parse ${path.relative(repoRoot, filePath)}: ${e.message}`)
     }
@@ -358,7 +366,7 @@ for (const dir of componentDirs) {
     const route = routes[`documentation/${dir}`]
     if (!route) fail(`missing route documentation/${dir} in packages/docs/src/data/routes.json`)
 
-    const parentName = COMPONENT_NAME_OVERRIDES[dir] || 'B' + route.title.replace(/\s+/g, '')
+    const parentName = 'B' + route.title.replace(/\s+/g, '')
     if (!exported.has(parentName)) fail(`${parentName} (${dir}) is not exported by the library`)
 
     const sections = apiData.map((section) => ({

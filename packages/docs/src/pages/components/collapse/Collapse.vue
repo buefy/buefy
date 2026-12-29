@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Use a button in the <code>trigger</code> slot, so that it also works with the
+                keyboard. Set <code>aria-expanded</code> and <code>aria-controls</code> on it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExPanelTemplate" :code="ExPanelTemplateCode" title="Panel" vertical />

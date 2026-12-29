@@ -19,8 +19,8 @@
         <ol>
             <li><strong>Fork</strong> the repository on GitHub and clone your fork locally.</li>
             <li>
-                Install dependencies: <code>npm install</code> (requires Node 18+, run via WSL on
-                Windows).
+                Install dependencies: <code>npm install</code>. It needs Node
+                <code>{{ nodeVersions }}</code>.
             </li>
             <li>Create a feature branch: <code>git checkout -b fix/my-bug</code>.</li>
             <li>
@@ -33,7 +33,7 @@
             </li>
             <li>Update docs in <code>packages/docs/</code> if your change is user-visible.</li>
             <li>
-                Open a pull request against the <strong>dev</strong> branch with a
+                Open a pull request against the <strong>main</strong> branch with a
                 <a
                     href="https://www.conventionalcommits.org/"
                     target="_blank"
@@ -70,3 +70,9 @@
         </p>
     </div>
 </template>
+
+<script setup lang="ts">
+import { engines } from '../../../../package.json'
+
+const nodeVersions = engines.node
+</script>

@@ -13,6 +13,13 @@
                 To show a data table is very simple, you just need a
                 <code>data</code> and a <code>columns</code> prop.
             </p>
+            <p>
+                The values are shown as text. For HTML that your app trusts, add
+                <code>renderHtml: true</code> to the column. Never do that with text from your
+                users. For other content, such as links, use a
+                <code>&lt;b-table-column&gt;</code> with a slot, where
+                <code v-pre>{{ row.name }}</code> always shows text.
+            </p>
         </Example>
 
         <Example :component="ExSandbox" :code="ExSandboxCode" title="Sandbox with custom template">
@@ -32,7 +39,7 @@
             </p>
             <p>
                 Use <code>focusable</code> prop make table to be focused and navigable with a
-                keyboard using <strong>arrow keys</strong>.
+                keyboard using the <kbd>Up</kbd> and <kbd>Down</kbd> arrow keys.
             </p>
         </Example>
 
@@ -95,10 +102,6 @@
         </Example>
 
         <Example :component="ExSortMultiple" :code="ExSortMultipleCode" title="Sorting multiple">
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.8.11</span>
-            </div>
             <p>To sort on additional columns, use <code>sort-multiple</code> is enabled</p>
             <p>
                 Use <code>$refs.YOURREF.resetMultiSorting()</code> to reset the current multi column
@@ -120,10 +123,6 @@
                 You can have detailed rows by adding a <code>detail</code> named scoped slot and the
                 <code>detailed</code> prop.
             </p>
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.7.2</span>
-            </div>
             <p>
                 You can also toggle row detail programmatically using
                 <code>toggleDetails</code> method by ref or by default slot and
@@ -157,8 +156,8 @@
 
         <Example :component="ExCustomHeaders" :code="ExCustomHeadersCode" title="Custom headers">
             <p>
-                By adding a scoped slot named <code>header</code> in table component you can
-                customize the headers. Use the <code>meta</code> prop on column to pass anything you
+                By adding a scoped slot named <code>header</code> to a table column you can
+                customize its header. Use the <code>meta</code> prop on column to pass anything you
                 may need.
             </p>
             <p>Previous scoped slot named <code>header</code> in table will be deprecated.</p>
@@ -170,8 +169,8 @@
                 particularly useful to display a summary when dealing with long tables.
             </p>
             <p>
-                By adding a scoped slot named <code>subheading</code> in table component you can
-                customize the subheadings.
+                By adding a slot named <code>subheading</code> to a table column you can customize
+                its subheading.
             </p>
         </Example>
 
@@ -184,10 +183,6 @@
                 Use the <code>sticky</code> prop on column to show a scrolling table with a fixed
                 column.
             </p>
-            <div class="tags has-addons">
-                <span class="tag is-success">Since</span>
-                <span class="tag is-info">0.8.13</span>
-            </div>
             <p>
                 The default height is <code>300px</code> but you can overwrite it using
                 <code>height</code> prop or <code>$table-sticky-header-height</code> Sass variable.

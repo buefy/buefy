@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="example-component">
+        <div class="block">
             <b-field grouped group-multiline>
                 <div class="control">
                     <b-switch v-model="arrow">Arrow</b-switch>

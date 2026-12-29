@@ -279,6 +279,7 @@ export default defineComponent({
         },
         type(type) {
             this.newType = type
+            this.$data._elementRef = type === 'textarea' ? 'textarea' : 'input'
         },
     },
     methods: {

@@ -14,7 +14,6 @@
             :disabled="disabled || undefined"
             :readonly="readonly || undefined"
             @input="onInput"
-            @compositionstart="onCompositionStart"
             @compositionend="onCompositionEnd"
             @keydown="onKeydown"
             @mousedown="onMousedown"
@@ -38,8 +37,6 @@ import type { PropType } from 'vue'
 
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
-
-const composingInputs = new WeakSet<HTMLInputElement>()
 
 /**
  * Displays a one-time code as individual boxes backed by one native input.
@@ -152,7 +149,10 @@ export default defineComponent({
         },
         onInput(event: Event) {
             const input = event.target as HTMLInputElement
-            if (composingInputs.has(input) || (event as InputEvent).isComposing) return
+            if ((event as InputEvent).isComposing) {
+                this.newValue = input.value
+                return
+            }
 
             const value = this.clean(input.value)
             if (input.value !== value) {
@@ -170,13 +170,7 @@ export default defineComponent({
             if (value.length === this.length) this.$emit('complete', value)
             if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
         },
-        onCompositionStart() {
-            const input = this.getElement()
-            if (input) composingInputs.add(input)
-        },
         onCompositionEnd(event: CompositionEvent) {
-            const input = event.target as HTMLInputElement
-            composingInputs.delete(input)
             this.onInput(event)
         },
         onKeydown(event: KeyboardEvent) {

@@ -60,7 +60,10 @@ const NotificationNotice = defineComponent({
             if (!this.isPaused) {
                 clearTimeout(this.timer)
                 this.isActive = false
-                ;(this.$refs.notification as NotificationInstance).isActive = false
+                // not there yet if it closes before `mounted()`, which Vue delays when a component
+                // opens it in its own `mounted()`
+                const notification = this.$refs.notification as NotificationInstance | undefined
+                if (notification) notification.isActive = false
                 this.$emit('close')
 
                 // Timeout for the animation complete before destroying

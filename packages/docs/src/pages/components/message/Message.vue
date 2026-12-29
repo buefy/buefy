@@ -1,5 +1,12 @@
 <template>
     <div>
+        <div class="content">
+            <p>
+                Name the close button with <code>aria-close-label</code>. A message has no ARIA
+                role: add <code>role="alert"</code> if screen readers should announce it.
+            </p>
+        </div>
+
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Types" vertical />
@@ -31,7 +38,7 @@
             vertical>
             <p>
                 Message will be automatically closed after <code>duration</code> with a progress bar
-                which indicates the delay passed.
+                which indicates the time remaining.
             </p>
         </Example>
 
@@ -47,6 +54,9 @@ import { defineComponent } from 'vue'
 import api from './api/message'
 import variables from './variables/message'
 import { shallowFields } from '@/utils'
+import ApiView from '@/components/ApiView.vue'
+import Example from '@/components/Example.vue'
+import VariablesView from '@/components/VariablesView.vue'
 
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'
@@ -73,6 +83,11 @@ import ExAutoCloseWithProgressBar from './examples/ExAutoCloseWithProgressBar.vu
 import ExAutoCloseWithProgressBarCode from './examples/ExAutoCloseWithProgressBar.vue?raw'
 
 export default defineComponent({
+    components: {
+        ApiView,
+        Example,
+        VariablesView,
+    },
     data() {
         return {
             api,

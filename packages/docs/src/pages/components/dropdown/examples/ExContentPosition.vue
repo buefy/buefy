@@ -13,7 +13,7 @@
                 <div class="navbar-end">
                     <b-dropdown
                         append-to-body
-                        aria-role="menu"
+                        aria-role="list"
                         scrollable
                         max-height="200"
                         trap-focus>
@@ -36,11 +36,7 @@
                         >
                     </b-dropdown>
 
-                    <b-dropdown
-                        position="is-bottom-left"
-                        append-to-body
-                        aria-role="menu"
-                        trap-focus>
+                    <b-dropdown position="is-bottom-left" append-to-body trap-focus>
                         <template #trigger>
                             <a class="navbar-item" role="button">
                                 <span>Login</span>
@@ -48,11 +44,7 @@
                             </a>
                         </template>
 
-                        <b-dropdown-item
-                            aria-role="menu-item"
-                            :focusable="false"
-                            custom
-                            paddingless>
+                        <b-dropdown-item :focusable="false" custom paddingless>
                             <form action="" class="modal is-embedded">
                                 <div class="modal-card" style="width: 300px">
                                     <section class="modal-card-body">

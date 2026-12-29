@@ -1,6 +1,7 @@
 import { defineComponent } from 'vue'
 
 import config from '../utils/config'
+import FieldControlMixin from '../utils/FieldControlMixin'
 import BField from '../components/field/Field.vue'
 import type { FieldMessageProp, FieldTypeProp } from '../components/field/Field.vue'
 
@@ -24,6 +25,10 @@ export type ConstraintValidationElement =
 // `FormElementMixin.methods.xyz` in tests) keeps working across host components.
 function buildFormElementMixin<T extends ConstraintValidationElement>() {
     return defineComponent({
+        mixins: [FieldControlMixin],
+        provide() {
+            return { BLabelScope: this as unknown }
+        },
         props: {
             size: String,
             expanded: Boolean,
@@ -106,7 +111,8 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             statusMessage() {
                 if (!this.parentField) return
 
-                return this.parentField.newMessage || this.parentField.$slots.message
+                const { newMessage, hasMessageSlot, $slots } = this.parentField
+                return newMessage || (hasMessageSlot ? $slots.message : undefined)
             },
 
             /*
@@ -145,6 +151,11 @@ function buildFormElementMixin<T extends ConstraintValidationElement>() {
             onFocus($event?: Event) {
                 this.isFocused = true
                 this.$emit('focus', $event)
+            },
+
+            // from FieldControlMixin
+            getLabelTarget(): HTMLElement | null | undefined {
+                return this.getElement()
             },
 
             getElement(): T {

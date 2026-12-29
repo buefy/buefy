@@ -8,6 +8,7 @@ import config from '../../utils/config'
 import type { ModalCancellableOption } from '../../utils/config'
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 type DialogInstance = InstanceType<typeof Dialog>
 
@@ -36,14 +37,13 @@ function open(propsData: DialogProps, app?: App) {
     let slot: DialogProps['message']
     if (Array.isArray(propsData.message)) {
         slot = propsData.message
-        delete propsData.message
     }
     function createDialog(
         onConfirm?: (value: string) => void,
         onCancel?: (method: ModalCancellableOption) => void,
     ) {
         const container = document.createElement('div')
-        // unmount only once, even if the dialog is closed more than once
+        // close and unmount only once, whoever closes it first (#4704)
         let closed = false
         let unmounted = false
         let fallback: ReturnType<typeof setTimeout> | undefined
@@ -62,6 +62,7 @@ function open(propsData: DialogProps, app?: App) {
             },
             methods: {
                 close() {
+                    if (closed) return
                     const dialog = getComponentFromVNode(this.dialogVNode)
                     if (dialog) {
                         ;(dialog as DialogInstance).close()
@@ -84,6 +85,8 @@ function open(propsData: DialogProps, app?: App) {
                 this.dialogVNode = createElement(
                     Dialog,
                     {
+                        // Not a copy made in `open()`: a reactive object updates the open dialog.
+                        // An array in `message` does nothing here, because `slot` wins (#4698)
                         ...propsData,
                         // intentionally overrides propsData.onConfirm
                         // to prevent propsData.onConfirm from receiving a "confirm" event
@@ -139,6 +142,8 @@ function open(propsData: DialogProps, app?: App) {
         })
         if (app) {
             copyAppContext(app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as DialogProgrammaticInstance
     }

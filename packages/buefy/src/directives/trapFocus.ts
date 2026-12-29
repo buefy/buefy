@@ -35,18 +35,34 @@ const bind = (el: HTMLElement) => {
     const onKeyDown = (event: KeyboardEvent) => {
         // Look up the focusable elements on every key event: they can change between
         // events (e.g. changing month in a datepicker) or appear after mount (#4397)
-        const focusable = findFocusable(el)
-        if (!focusable || focusable.length === 0) return
-        const focusableProg = findFocusable(el, true)
+        const all = Array.from(findFocusable(el) ?? [])
+        // Tab skips a native button or input with `tabindex="-1"`, such as the checkboxes of a tree,
+        // so it is not the last one. If there is nothing else, it still keeps the focus in here.
+        const inTabOrder = all.filter((element) => element.getAttribute('tabindex') !== '-1')
+        const focusable = inTabOrder.length > 0 ? inTabOrder : all
+        if (focusable.length === 0) return
+        const isProgrammatic = Array.from(findFocusable(el, true)!).includes(
+            event.target as Element,
+        )
         const firstFocusable = focusable[0]
         const lastFocusable = focusable[focusable.length - 1]
 
-        if (event.target === firstFocusable && event.shiftKey && event.key === 'Tab') {
+        // such as a button with `tabindex="-1"` that a click or the app put the focus on
+        const isBeforeFirst =
+            isProgrammatic &&
+            (firstFocusable.compareDocumentPosition(event.target as Element) &
+                Node.DOCUMENT_POSITION_PRECEDING) !==
+                0
+
+        if (
+            (event.target === firstFocusable || isBeforeFirst) &&
+            event.shiftKey &&
+            event.key === 'Tab'
+        ) {
             event.preventDefault()
             ;(lastFocusable as HTMLElement).focus()
         } else if (
-            (event.target === lastFocusable ||
-                Array.from(focusableProg!).indexOf(event.target as Element) >= 0) &&
+            (event.target === lastFocusable || isProgrammatic) &&
             !event.shiftKey &&
             event.key === 'Tab'
         ) {

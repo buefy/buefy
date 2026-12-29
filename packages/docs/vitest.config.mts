@@ -3,8 +3,14 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+import { searchIndexPlugin } from './src/search/indexPlugin'
+
 export default defineConfig({
-    plugins: [vue()],
+    plugins: [
+        // Pictures keep their address. As imports, `/static/…` paths fail on Windows
+        vue({ template: { transformAssetUrls: false } }),
+        searchIndexPlugin(fileURLToPath(new URL('./src', import.meta.url))),
+    ],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -15,6 +21,9 @@ export default defineConfig({
     test: {
         include: ['src/**/*.spec.ts'],
         environment: 'jsdom',
+        setupFiles: 'src/testSetup.ts',
+        // The Learn tests compile whole projects, which can take over 5 seconds on a busy machine
+        testTimeout: 30_000,
         // Vitest empties stylesheets, but the StackBlitz projects need their source
         css: { include: /\?raw$/ },
     },

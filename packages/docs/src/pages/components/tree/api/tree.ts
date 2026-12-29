@@ -89,7 +89,7 @@ export default [
             },
             {
                 name: '<code>size</code>',
-                description: 'Size modifier applied to the root element',
+                description: 'Size of the text, icons, checkboxes and indentation, optional',
                 type: 'String',
                 values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
                 default: '—',

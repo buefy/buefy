@@ -35,6 +35,7 @@
             :disabled="disabledOrUndefined"
             :readonly="!editable"
             :loading="loading"
+            :status-icon="statusIcon"
             :rounded="rounded"
             :icon="icon"
             :icon-pack="iconPack"

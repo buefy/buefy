@@ -1,16 +1,41 @@
 <template>
     <section>
-        <b-table :data="data" :columns="columns"> </b-table>
+        <b-table :data="data">
+            <b-table-column
+                field="id"
+                label="ID"
+                width="100"
+                numeric
+                subheading="Total:"
+                v-slot="props">
+                {{ props.row.id }}
+            </b-table-column>
+            <b-table-column field="contributor" label="Contributor" v-slot="props">
+                {{ props.row.contributor }}
+            </b-table-column>
+            <b-table-column field="posts" label="Posts" :subheading="18" v-slot="props">
+                {{ props.row.posts }}
+            </b-table-column>
+            <b-table-column field="comments" label="Comments">
+                <template #subheading>
+                    <i>60</i>
+                </template>
+                <template v-slot="props">
+                    {{ props.row.comments }}
+                </template>
+            </b-table-column>
+        </b-table>
     </section>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BTable } from 'buefy'
+import { BTable, BTableColumn } from 'buefy'
 
 export default defineComponent({
     components: {
         BTable,
+        BTableColumn,
     },
     data() {
         return {
@@ -25,29 +50,6 @@ export default defineComponent({
                     comments: 4,
                 },
                 { id: 5, contributor: 'Anne Lee', posts: 1, comments: 2 },
-            ],
-            columns: [
-                {
-                    field: 'id',
-                    label: 'ID',
-                    width: '100',
-                    numeric: true,
-                    subheading: 'Total:',
-                },
-                {
-                    field: 'contributor',
-                    label: 'Contributor',
-                },
-                {
-                    field: 'posts',
-                    label: 'Posts',
-                    subheading: 18,
-                },
-                {
-                    field: 'comments',
-                    label: 'Comments',
-                    subheading: 60,
-                },
             ],
         }
     },

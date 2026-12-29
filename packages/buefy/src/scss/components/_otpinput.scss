@@ -31,6 +31,7 @@
     background: transparent;
     color: transparent;
     caret-color: transparent;
+    // Match Bulma inputs and prevent mobile browsers from zooming on focus.
     font-size: 1rem;
     forced-color-adjust: none;
     cursor: text;

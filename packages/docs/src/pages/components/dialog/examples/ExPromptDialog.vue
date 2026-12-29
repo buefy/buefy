@@ -43,7 +43,8 @@ export default defineComponent({
                     maxlength: 10,
                 },
                 trapFocus: true,
-                onConfirm: (value) => this.$buefy.toast.open(`Your name is: ${value}`),
+                onConfirm: (value) =>
+                    this.$buefy.toast.open({ message: [`Your name is: ${value}`] }),
             })
         },
         promptNumber() {
@@ -57,7 +58,8 @@ export default defineComponent({
                     max: 99,
                 },
                 trapFocus: true,
-                onConfirm: (value) => this.$buefy.toast.open(`Your age is: ${value}`),
+                onConfirm: (value) =>
+                    this.$buefy.toast.open({ message: [`Your age is: ${value}`] }),
             })
         },
         promptNotClosed() {

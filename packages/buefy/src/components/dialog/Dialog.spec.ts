@@ -47,6 +47,15 @@ describe('BDialog', () => {
         expect(ariaRole.validator && ariaRole.validator('alertdialog')).toBeTruthy()
     })
 
+    // #4688: the prop was accepted, but did nothing
+    it('has the accessible name from ariaLabel', async () => {
+        const dialog = () => wrapper.get('.dialog')
+        expect(dialog().attributes('aria-label')).toBeUndefined()
+
+        await wrapper.setProps({ ariaLabel: 'Delete file' })
+        expect(dialog().attributes('aria-label')).toBe('Delete file')
+    })
+
     it('manage icons', async () => {
         await wrapper.setProps({ type: 'is-info' })
         expect(wrapper.vm.iconByType).toBe('information')

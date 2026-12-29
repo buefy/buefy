@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -46,48 +48,12 @@ export default [
                 values: '—',
                 default: '—',
             },
-            {
-                name: '<code>expanded</code>',
-                description: 'Makes input full width when inside a grouped or addon field',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the input rounded',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>maxlength</code>',
-                description: 'Same as native maxlength, plus character counter',
-                type: 'Number, String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>use-html5-validation</code>',
-                description: 'Enable HTML5 native validation',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>true</code>',
-            },
-            {
-                name: '<code>validation-message</code>',
-                description: 'The message which is shown when a validation error occurs',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>status-icon</code>',
-                description: 'Show status icon using field and variant prop',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>true</code>',
-            },
+            formProps.expanded,
+            formProps.rounded,
+            noEffect(formProps.maxlength),
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            formProps.statusIcon,
             {
                 name: '<code>time-creator</code>',
                 description: 'Function used internally to create a new Date instance',
@@ -104,7 +70,8 @@ export default [
             },
             {
                 name: '<code>increment-seconds</code>',
-                description: 'Second interval for increment',
+                description:
+                    '<em>Deprecated:</em> has no effect. The clock can only choose hours and minutes.',
                 type: 'Number',
                 values: '—',
                 default: '<code>1</code>',
@@ -134,14 +101,15 @@ export default [
             },
             {
                 name: '<code>focusable</code>',
-                description: 'Clockpicker container can be focused',
+                description: '<em>Deprecated:</em> has no effect.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
             },
             {
                 name: '<code>tz-offset</code>',
-                description: 'Timezone offset',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the <code>tz-offset</code> of Datetimepicker.',
                 type: 'Number',
                 values: '—',
                 default: '<code>0</code>',
@@ -184,13 +152,7 @@ export default [
                 values: '—',
                 default: '—',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Vertical size of input, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
+            formProps.size,
             {
                 name: '<code>inline</code>',
                 description: 'Clockpicker is shown inline, input is removed',
@@ -213,27 +175,9 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>loading</code>',
-                description: 'Add the loading state to the input',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
-            {
-                name: '<code>icon</code>',
-                description: 'Icon name to be added',
-                type: 'String',
-                values: '—',
-                default: '—',
-            },
-            {
-                name: '<code>icon-pack</code>',
-                description: 'Icon pack to use',
-                type: 'String',
-                values: '<code>mdi</code>, <code>fa</code>, <code>fas</code>, <code>far</code>, <code>fad</code>, <code>fal</code>',
-                default: '<code>mdi</code>',
-            },
+            formProps.loading,
+            formProps.icon,
+            formProps.iconPack,
             {
                 name: '<code>unselectable-times</code>',
                 description: 'Array of unselectable times (Date object)',
@@ -290,14 +234,7 @@ export default [
                 values: '—',
                 default: '<code>false</code>',
             },
-            {
-                name: '<code>locale</code>',
-                description: `Accept a string with a BCP 47 language tag, or an array of such strings.
-                See <a href="https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance" target="_blank">Unicode BCP 47 locale identifier</a>`,
-                type: 'String, Array of String',
-                values: '—',
-                default: '<code>undefined</code>: default to browser locale.',
-            },
+            formProps.locale,
             {
                 name: '<code>compat-fallthrough</code>',
                 description:
@@ -321,16 +258,8 @@ export default [
                 description: 'Triggers when the time value changes',
                 parameters: '<code>value: Date | null</code>',
             },
-            {
-                name: '<code>focus</code>',
-                description: 'Triggers when input receives focus',
-                parameters: '<code>event: Event</code>',
-            },
-            {
-                name: '<code>blur</code>',
-                description: 'Triggers when input loses focus',
-                parameters: '<code>event: Event</code>',
-            },
+            formEvents.focus,
+            formEvents.blur,
         ],
         slots: [
             {

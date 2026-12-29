@@ -4,7 +4,13 @@
             <div class="footer-grid">
                 <!-- Brand column -->
                 <div class="footer-brand">
-                    <img src="../assets/buefy.png" alt="Buefy logo" class="footer-logo" />
+                    <img
+                        src="../assets/buefy.png"
+                        alt="Buefy logo"
+                        class="footer-logo"
+                        width="601"
+                        height="235"
+                        loading="lazy" />
                     <p class="footer-tagline mt-2">
                         Lightweight UI components for Vue.js based on Bulma.
                     </p>
@@ -20,7 +26,8 @@
                         </a>
                     </div>
                     <div class="footer-install mt-3">
-                        <pre class="footer-npm"><code>npm install buefy</code></pre>
+                        <pre
+                            class="footer-npm"><InstallCommand code="npm install buefy" inline /></pre>
                         <p class="footer-compat is-size-7 mt-2">
                             <span class="has-text-warning">⚠</span>
                             Vue 2 — EOL, no longer receiving updates<br />
@@ -42,6 +49,16 @@
                             </router-link>
                         </li>
                         <li>
+                            <router-link :to="{ name: 'learn' }" class="footer-link">
+                                Learn
+                            </router-link>
+                        </li>
+                        <li>
+                            <router-link :to="{ name: 'playground' }" class="footer-link">
+                                Playground
+                            </router-link>
+                        </li>
+                        <li>
                             <router-link to="/changelog" class="footer-link">
                                 Changelog
                             </router-link>
@@ -52,7 +69,9 @@
                             </router-link>
                         </li>
                         <li>
-                            <router-link to="/documentation/start#stackblitz" class="footer-link">
+                            <router-link
+                                to="/documentation/start#framework-tutorials"
+                                class="footer-link">
                                 StackBlitz examples
                             </router-link>
                         </li>
@@ -76,13 +95,9 @@
                             </a>
                         </li>
                         <li>
-                            <a
-                                href="https://github.com/buefy/buefy/blob/main/.github/CONTRIBUTING.md"
-                                class="footer-link"
-                                target="_blank"
-                                rel="noopener noreferrer">
+                            <router-link to="/contribute" class="footer-link">
                                 Contribute
-                            </a>
+                            </router-link>
                         </li>
                         <li>
                             <a
@@ -233,6 +248,7 @@
 
 <script setup lang="ts">
 import { BIcon } from 'buefy'
+import InstallCommand from '@/components/InstallCommand.vue'
 import { useAnnouncement } from '@/composables/useAnnouncement'
 import Package from '../../../../package.json'
 

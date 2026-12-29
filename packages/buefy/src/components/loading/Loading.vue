@@ -18,6 +18,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
+import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
 import { HTMLElement } from '../../utils/ssr'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -80,13 +81,13 @@ const Loading = defineComponent({
          */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         close(...args: any[]) {
+            if (this.programmatic && !startClosing(this)) return
             this.onCancel.apply(null, args)
             this.$emit('close')
             this.$emit('update:modelValue', false)
 
             // Timeout for the animation complete before destroying
             if (this.programmatic) {
-                this.isActive = false
                 // TODO: should the following happen outside this component;
                 // i.e., in index.ts?
                 setTimeout(() => {
@@ -119,7 +120,7 @@ const Loading = defineComponent({
                 this.$emit('update:is-full-page', false)
                 this.container.appendChild(this.$el)
             }
-            this.isActive = true
+            if (!isClosedBeforeMounted(this)) this.isActive = true
         }
     },
     activated() {

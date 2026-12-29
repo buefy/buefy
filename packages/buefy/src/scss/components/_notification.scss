@@ -1,3 +1,18 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
+
+// Bulma takes the color of the text from variables that it only has for other colors. Its rule for
+// the dark shade of a color, such as `is-link is-dark`, also applies to the color `is-dark`. The
+// same goes for `is-light`. Without them, the text can hardly be read in one of the themes (#4716).
+.#{iv.$class-prefix}notification {
+    @include cv.register-vars(
+        (
+            "dark-dark-invert-l": cv.getVar("dark", "", "-invert-l"),
+            "light-light-invert-l": cv.getVar("light", "", "-invert-l"),
+        )
+    );
+}
+
 .notification {
     .auto-close-progress.progress-wrapper {
         position: absolute;

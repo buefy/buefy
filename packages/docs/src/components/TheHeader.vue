@@ -20,7 +20,11 @@
                 <!-- eslint-disable-next-line vue/no-v-html -->
                 <h1 class="title" v-html="title" />
                 <!-- eslint-disable-next-line vue/no-v-html -->
-                <h2 class="subtitle" v-html="subtitle" />
+                <p class="subtitle" v-html="subtitle" />
+                <p v-if="lesson" class="docs-header-lesson">
+                    Learn it in a lesson:
+                    <router-link :to="{ name: lesson.page }">{{ lesson.title }}</router-link>
+                </p>
             </div>
         </div>
     </header>
@@ -29,6 +33,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { lessons } from '@/data/learn'
 import routes from '@/data/routes'
 
 export default defineComponent({
@@ -42,5 +47,19 @@ export default defineComponent({
             routes,
         }
     },
+    computed: {
+        /** The first lesson that uses the component of this page. */
+        lesson() {
+            const page = routes[this.breadcrumb?.at(-1) ?? '']
+            return lessons.find(({ components }) => components.includes(page))
+        },
+    },
 })
 </script>
+
+<style scoped>
+.docs-header-lesson a {
+    color: var(--color-link-text);
+    text-decoration: underline;
+}
+</style>

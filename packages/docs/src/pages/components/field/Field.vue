@@ -15,11 +15,44 @@
                 <li><code>.control</code> elements (html class)</li>
             </ul>
             <p>
-                To associate the label with a control, set <code>label-for</code> to the
-                <code>id</code> of the control. That <code>id</code> is applied to the native input,
-                textarea, or select, so clicking the label focuses it and screen readers announce
-                the label, even with <code>compat-fallthrough</code>. Controls that render no input,
-                such as an inline Datepicker, keep the <code>id</code> on their root element.
+                If the only form component in the field is an Input, Select, Numberinput,
+                Autocomplete, Taginput, Upload, or a picker with an input, the label belongs to it.
+                Clicking the label focuses it, which also opens a picker, and screen readers
+                announce the label.
+            </p>
+            <p>
+                Otherwise the label becomes the name of the whole group: with several form
+                components, and with Checkbox, Radio, Switch, Slider, Rate, Colorpicker, or an
+                inline picker. The attributes for this are added in the browser, not in
+                server-rendered HTML.
+            </p>
+            <p>
+                Plain HTML controls, and controls inside a Dropdown, Table, Modal or Sidebar, don't
+                count. To choose the control yourself, set <code>label-for</code> to the
+                <code>id</code> of its native element. A form component with that
+                <code>id</code> puts it on its native element, even with
+                <code>compat-fallthrough</code>.
+            </p>
+            <p>
+                The message is linked too: screen readers read it after the label of every form
+                component in the field, with <code>aria-describedby</code>. With
+                <code>type="is-danger"</code> the form components also get
+                <code>aria-invalid="true"</code>, except Radio and the button of a Colorpicker,
+                because ARIA doesn't have it for those. For an inline picker, the message describes
+                the group, which needs a label.
+            </p>
+            <p>
+                Only the type of the closest field counts, and a message describes everything inside
+                its field, also nested fields. The message of HTML5 validation is only for the
+                components directly in the field. A message isn't announced at the moment it
+                appears.
+            </p>
+            <p>
+                To use your own value instead, set <code>aria-describedby</code> or
+                <code>aria-invalid</code> on the form component. This doesn't work for Checkbox,
+                Radio, Switch and Slider, also not for the buttons of Checkbox and Radio: they put
+                these attributes on their outer element, and the field still adds its own to the
+                control inside.
             </p>
         </div>
 
@@ -142,6 +175,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
@@ -190,6 +224,7 @@ import ExLabelPositionCode from './examples/ExLabelPosition.vue?raw'
 export default defineComponent({
     components: {
         ApiView,
+        BMessage,
         Example,
         VariablesView,
     },

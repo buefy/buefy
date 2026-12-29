@@ -29,8 +29,6 @@ const known: Record<string, Record<string, number>> = {
     BTaginput: { 'aria-command-name': 2 },
     // also the checkboxes and the search field
     BTable: { 'aria-command-name': 2, label: 4, 'link-name': 2 },
-    // the label of a field isn't connected to the input
-    BField: { label: 1 },
 }
 
 it.each(Object.keys(templates))('%s has only known accessibility problems', async (name) => {
@@ -45,4 +43,27 @@ it.each(Object.keys(templates))('%s has only known accessibility problems', asyn
         .flatMap(({ id, help, nodes }) => nodes.map(({ html }) => `${id}: ${help}\n    ${html}`))
         .join('\n')
     expect(found, `${details}`).toEqual(known[name] ?? {})
+})
+
+it('has no problems in invalid fields with a message', async () => {
+    const controls = [
+        '<b-input />',
+        '<b-input /><b-select><option>A</option></b-select>',
+        '<b-checkbox>A</b-checkbox>',
+        '<b-radio native-value="a">A</b-radio><b-radio native-value="b">B</b-radio>',
+        '<b-switch>A</b-switch>',
+        '<b-upload>A</b-upload>',
+        '<b-slider aria-label="A" />',
+        '<b-rate aria-label="A" />',
+        '<b-colorpicker />',
+    ]
+    const fields = controls.map(
+        (control) => `<b-field label="Name" message="Wrong" type="is-danger">${control}</b-field>`,
+    )
+    mount(`<main>${fields.join('')}</main>`)
+    await expect.poll(() => document.querySelectorAll('.help[id]').length).toBe(controls.length)
+    const { violations } = await axe.run(document.body, {
+        runOnly: { type: 'tag', values: ['cat.aria'] },
+    })
+    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
 })

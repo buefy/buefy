@@ -14,8 +14,11 @@
 </template>
 
 <script>
+import { BSelect } from 'buefy'
+
 export default {
     name: 'ColorSelector',
+    components: { BSelect },
 
     props: {
         modelValue: {

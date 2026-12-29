@@ -12,7 +12,7 @@ export default [
                 name: '<code>component</code>',
                 description: `Component to be injected, used to open a component modal programmatically.
                     Close modal within the component by emitting a 'close' event — <code>this.$emit('close')</code>`,
-                type: 'Object, Function',
+                type: 'Object, Function, String',
                 values: '—',
                 default: '—',
             },
@@ -35,13 +35,13 @@ export default [
                 description: 'Events to be binded to the injected component',
                 type: 'Object',
                 values: '—',
-                default: '—',
+                default: '<code>{}</code>',
             },
             {
                 name: '<code>content</code>',
                 description:
-                    'HTML content <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
-                type: 'String, Array<VNode>',
+                    'HTML content, or VNodes that are created anew for each call. <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
+                type: 'String, Object, Array<VNode>',
                 values: '—',
                 default: '—',
             },
@@ -77,8 +77,8 @@ export default [
                 name: '<code>can-cancel</code>',
                 description: `Can close Modal by clicking 'X', pressing escape or clicking outside`,
                 type: 'Boolean, Array',
-                values: '<code>escape</code>, <code>x</code>, <code>outside</code>',
-                default: `<code>['escape', 'x', 'outside']</code>`,
+                values: '<code>escape</code>, <code>x</code>, <code>outside</code>, <code>button</code>',
+                default: "<code>['escape', 'x', 'outside', 'button']</code>",
             },
             {
                 name: '<code>on-cancel</code>',
@@ -156,7 +156,7 @@ export default [
                 description: `Aria label attribute to be passed to the close button for better accessibility.`,
                 type: 'String',
                 values: '—',
-                default: '—',
+                default: '<code>close</code>',
             },
             {
                 name: '<code>render-on-mounted</code>',

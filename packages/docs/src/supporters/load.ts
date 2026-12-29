@@ -1,34 +1,12 @@
 import { fetchSupporters } from './openCollective'
-import type { Supporter, Supporters } from './types'
+import { isUsable } from './validate'
+import type { Supporters } from './types'
+
+export { isUsable }
 
 export const PUBLISHED_FILE = 'supporters.json'
 
 const PUBLISHED_URL = `https://buefy.org/${PUBLISHED_FILE}`
-// The site is rebuilt about every two weeks, so this survives two failed refreshes.
-const MAX_AGE_MS = 50 * 24 * 60 * 60 * 1000
-
-function isSupporter(value: Supporter): boolean {
-    return (
-        typeof value?.name === 'string' &&
-        (value.url === null || /^https:\/\/opencollective\.com\/[^/]+$/.test(value.url)) &&
-        (value.image === null || typeof value.image === 'string')
-    )
-}
-
-/** Checks a copy that an earlier build published. */
-export function isUsable(value: Supporters, now = Date.now()): boolean {
-    const age = now - Date.parse(value?.fetchedAt)
-    return (
-        age >= 0 &&
-        age <= MAX_AGE_MS &&
-        value.minimums?.backer > 0 &&
-        value.minimums?.sponsor > 0 &&
-        [value.sponsors, value.backers, value.oneTime].every(
-            (list) => Array.isArray(list) && list.every(isSupporter),
-        )
-    )
-}
-
 async function fetchPublished(): Promise<Supporters> {
     const response = await fetch(PUBLISHED_URL, { signal: AbortSignal.timeout(10_000) })
     // The site answers unknown paths with its HTML page, which fails to parse here.

@@ -13,7 +13,7 @@
         <span v-if="gallery" @click="switchGallery(false)" class="modal-close is-large" />
         <template #list="props">
             <b-carousel-list
-                v-model="props.active"
+                :model-value="props.active"
                 :data="items"
                 v-bind="al"
                 @switch="props.switch($event, false)"

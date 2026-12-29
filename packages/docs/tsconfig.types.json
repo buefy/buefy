@@ -1,12 +1,20 @@
 {
     "extends": "./tsconfig.json",
-    "include": ["src/**/*", "src/**/*.vue", "../buefy/src/**/*", "../buefy/src/**/*.vue"],
+    "include": [
+        "src/**/*",
+        "src/**/*.vue",
+        "test-browser/**/*",
+        "../buefy/src/**/*",
+        "../buefy/src/**/*.vue"
+    ],
     "exclude": [
         "node_modules",
         "src/assets/*",
         "../buefy/src/**/*.spec.*",
         "../buefy/node_modules",
-        "src/templates/stackblitz/"
+        "src/templates/stackblitz/",
+        "src/learn/project/",
+        "src/pages/learn/lessons/*/*/solution/"
     ],
     "compilerOptions": {
         "rootDirs": ["./src", "../buefy/src"],

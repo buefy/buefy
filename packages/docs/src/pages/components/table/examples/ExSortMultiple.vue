@@ -2,7 +2,7 @@
     <div>
         <b-field grouped group-multiline>
             <div class="control is-flex">
-                <b-switch v-model="multiColumnSortingEnabled" @input="resetPriority"
+                <b-switch v-model="multiColumnSortingEnabled" @update:model-value="resetPriority"
                     >Sort multiple rows</b-switch
                 >
             </div>
@@ -15,7 +15,10 @@
                 >
             </div>
             <div class="control is-flex">
-                <b-select v-model="customKey" :disabled="multiColumnSortingDisabledOrUndefined">
+                <b-select
+                    v-model="customKey"
+                    aria-label="Key to hold"
+                    :disabled="multiColumnSortingDisabledOrUndefined">
                     <option :value="null">None</option>
                     <option value="shiftKey">Shift</option>
                     <option value="altKey">Alt/Option</option>
@@ -23,7 +26,7 @@
                 </b-select>
             </div>
             <div class="control is-flex">
-                <b-switch v-model="backendSortingEnabled" @input="resetPriority"
+                <b-switch v-model="backendSortingEnabled" @update:model-value="resetPriority"
                     >Backend sorting</b-switch
                 >
             </div>

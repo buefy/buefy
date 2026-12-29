@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { BButton, BNotification, BTable, BTableColumn } from 'buefy'
+
+interface Throwback {
+    id: number
+    title: string
+    year: number
+    rating: number
+}
+
+const url = 'https://buefy.org/api/v1/throwbacks.json'
+const records = ref<Throwback[]>([])
+const isLoading = ref(false)
+const hasFailed = ref(false)
+
+async function load() {
+    if (isLoading.value) return
+
+    isLoading.value = true
+    try {
+        const response = await fetch(url)
+        if (!response.ok) throw new Error('The server sent an error')
+        const body = await response.json()
+        records.value = body.results
+        hasFailed.value = false
+    } catch {
+        hasFailed.value = true
+    }
+    isLoading.value = false
+}
+
+const heading = ref<HTMLElement>()
+
+async function retry() {
+    await load()
+    if (!hasFailed.value) heading.value?.focus()
+}
+
+onMounted(load)
+</script>
+
+<template>
+    <section class="section">
+        <h1 ref="heading" class="title" tabindex="-1">Throwbacks</h1>
+
+        <b-notification v-if="hasFailed" type="is-danger" :closable="false">
+            <p class="mb-3" role="alert">
+                {{
+                    isLoading
+                        ? 'Trying again…'
+                        : 'The throwbacks could not be loaded.'
+                }}
+            </p>
+            <b-button :loading="isLoading" @click="retry">Try again</b-button>
+        </b-notification>
+
+        <b-table
+            v-else
+            :data="records"
+            :loading="isLoading"
+            :mobile-cards="false"
+            :default-sort="['rating', 'desc']">
+            <b-table-column v-slot="{ row }" label="Title">
+                {{ row.title }}
+            </b-table-column>
+            <b-table-column
+                v-slot="{ row }"
+                field="year"
+                label="Year"
+                numeric
+                sortable>
+                {{ row.year }}
+            </b-table-column>
+            <b-table-column
+                v-slot="{ row }"
+                field="rating"
+                label="Rating"
+                numeric
+                sortable>
+                {{ row.rating }}
+            </b-table-column>
+            <template #empty>
+                {{ isLoading ? 'Loading…' : 'There are no throwbacks.' }}
+            </template>
+        </b-table>
+    </section>
+</template>

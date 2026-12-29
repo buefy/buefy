@@ -1,9 +1,60 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/mixins" as mixins;
+
+// Shadows at the sides show that there is more to see. The first two layers move with the content
+// and cover the shadows at the start and at the end.
+@mixin scroll-shadows {
+    overflow-x: auto;
+    background:
+        linear-gradient(to right, cv.getVar("scheme-main") 1rem, transparent) left / 2.5rem 100%
+            no-repeat local,
+        linear-gradient(to left, cv.getVar("scheme-main") 1rem, transparent) right / 2.5rem 100%
+            no-repeat local,
+        linear-gradient(to right, var(--color-border-strong), transparent) left / 0.75rem 100%
+            no-repeat scroll,
+        linear-gradient(to left, var(--color-border-strong), transparent) right / 0.75rem 100%
+            no-repeat scroll;
+}
+
+.api-view,
+.variables-view {
+    .table-wrapper {
+        @include scroll-shadows;
+        table {
+            background: transparent;
+        }
+    }
+}
+
 .api-view {
     .b-tabs .tab-content {
         padding: 1rem 0;
     }
     .b-table table {
         font-size: 0.9rem;
-        min-width: 800px;
+        min-width: 600px;
+        @include mixins.touch {
+            min-width: 800px;
+        }
+    }
+    td[id] {
+        // Shows the row above too, so that it's clear that this is a place in a table
+        scroll-margin-top: 4rem;
+        &:focus-visible {
+            outline: 2px solid var(--color-link-text);
+            outline-offset: -2px;
+        }
+    }
+    .is-linked > td {
+        background: var(--color-bg-subtle);
+    }
+    .api-row-link {
+        // Large enough for a finger. The margin keeps the row as high as before.
+        display: inline-block;
+        min-width: 1.5rem;
+        margin-block: -0.25rem;
+        padding-block: 0.25rem;
+        color: var(--color-link-text);
+        text-align: center;
     }
 }

@@ -1,0 +1,71 @@
+import { addTo, insertAfter, insertBefore, replace } from '../steps'
+import type { Steps } from '../steps'
+
+/** Adds code at the end of the script. */
+const toScript = (code: string, added: string) => insertBefore(code, '</script>', added)
+
+export const steps: Steps = {
+    '01-navbar': [
+        (code, { shown }) => `${shown(0)}\n${code}`,
+        (code, { shown }) => replace(code, /<nav[\s\S]*<\/nav>/, shown(0)),
+        (code, { shown, inline }) => insertBefore(code, inline('</b-navbar>'), shown(0)),
+    ],
+
+    '02-user-menu': [
+        (code, { shown }) => replace(code, /import .* from 'buefy'/, shown(0)),
+        (code, { shown }) =>
+            insertAfter(code, /<b-navbar-item tag="div">[\s\S]*?<\/b-navbar-item>/, shown(0)),
+        (code, { shown }) => toScript(code, shown(0)),
+        (code, { inline }) => {
+            const menu = replace(
+                code,
+                inline('<div class="navbar-item">'),
+                `<div class="navbar-item" ${inline('@keyup.esc="closeMenu"')}>`,
+            )
+            const [before, trigger] = addTo(menu, '<b-dropdown>', inline('ref="menu"')).split(
+                /(?=<template #trigger)/,
+            )
+            return before + addTo(trigger, inline('<b-button>'), inline('ref="trigger"'))
+        },
+    ],
+
+    '03-side-menu': [
+        (code, { shown }) => insertAfter(code, '<script setup lang="ts">', shown(0)),
+        (code, { shown }) => replace(code, /<a\s[\s\S]*<\/a>/, shown(0)),
+        (code, { shown }) =>
+            replace(code, /(?<=<script setup lang="ts">)[\s\S]*(?=<\/script>)/, `\n${shown(0)}\n`),
+        (code, { shown }) => replace(code, /<h1[\s\S]*<ThrowbackTable \/>/, shown(0)),
+        (code, { shown, inline }) =>
+            insertAfter(
+                insertAfter(code, inline('<main class="section">'), shown(0)),
+                inline('</main>'),
+                shown(1),
+            ),
+        (code, { inline }) => {
+            const inert = inline(':inert="isDrawerOpen || undefined"')
+            return replace(
+                replace(code, inline('<AppNavbar />'), `<AppNavbar ${inert} />`),
+                inline('<main class="section">'),
+                `<main class="section" ${inert}>`,
+            )
+        },
+    ],
+
+    '04-tabs': [
+        (code, { inline }) =>
+            replace(
+                code,
+                '{ BButton, BSidebar }',
+                `{ BButton, ${inline('BCheckbox')}, BSidebar, ${inline('BTabItem')}, ${inline('BTabs')} }`,
+            ),
+        (code, { shown }) => toScript(code, shown(0)),
+        (code, { shown, inline }) => replace(code, inline('<ThrowbackTable />'), shown(0)),
+    ],
+
+    '05-fit-a-phone': [
+        (code, { shown }) => insertAfter(code, /import ThrowbackTable.*/, shown(0)),
+        (code, { shown }) => toScript(code, shown(0)),
+        (code, { shown }) => insertBefore(code, /<b-tabs /, shown(0)),
+        (code, { shown }) => insertAfter(code, 'label="Maintainer"', shown(0)),
+    ],
+}

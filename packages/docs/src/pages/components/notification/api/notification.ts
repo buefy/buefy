@@ -20,7 +20,8 @@ export default [
             },
             {
                 name: '<code>title</code>',
-                description: 'Notification title',
+                description:
+                    '<em>Deprecated:</em> has no effect. Use the default slot or <code>message</code>.',
                 type: 'String',
                 values: '—',
                 default: '—',
@@ -85,7 +86,7 @@ export default [
             {
                 name: '<code>icon</code>',
                 description: 'Icon name to use with <code>has-icon</code>',
-                type: 'Boolean',
+                type: 'String',
                 values: '—',
                 default: '—',
             },
@@ -107,7 +108,7 @@ export default [
             {
                 name: '<code>message</code>',
                 description:
-                    'Message text (can contain HTML). <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
+                    'Message text (can contain HTML), or VNodes that are created anew for each call. <div class="notification is-danger">Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener">XSS vulnerabilities</a>. Only use HTML interpolation on trusted content and never on user-provided content.</div>',
                 type: 'String, Array<VNode>',
                 values: '—',
                 default: '—',

@@ -15,10 +15,9 @@
         </div>
 
         <section>
-            <h2 id="buefy-next" class="title is-4">
-                <router-link to="#buefy-next"> # </router-link>
+            <SectionTitle id="buefy-next" class="title is-4">
                 Coming from @ntohq/buefy-next
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     <code>@ntohq/buefy-next</code> was the name of Buefy for Vue 3 until it moved
@@ -32,7 +31,7 @@
                     that Buefy supports.
                 </p>
             </div>
-            <CodeView :code="nextInstall" lang="bash" expanded />
+            <InstallCommand :code="nextInstall" />
             <div class="content">
                 <p>
                     Bulma 1 is now installed with Buefy. Remove your own <code>bulma</code> 0.9
@@ -42,8 +41,9 @@
                 <p>
                     Does your <code>package.json</code> contain
                     <code>"buefy": "npm:@ntohq/buefy-next@…"</code>? Then your imports already say
-                    <code>buefy</code>. Run <code>npm uninstall buefy bulma</code> instead of the
-                    first command, and only change the path of the CSS file.
+                    <code>buefy</code>. Run
+                    <InstallCommand code="npm uninstall buefy bulma" inline /> instead of the first
+                    command, and only change the path of the CSS file.
                 </p>
             </div>
             <p class="has-text-weight-semibold mb-2">Before</p>
@@ -91,10 +91,7 @@
         </section>
 
         <section>
-            <h2 id="before-you-start" class="title is-4">
-                <router-link to="#before-you-start"> # </router-link>
-                Before you start
-            </h2>
+            <SectionTitle id="before-you-start" class="title is-4"> Before you start </SectionTitle>
             <div class="content">
                 <p>
                     Buefy 0.9 only runs on Vue 2, and Buefy 3 only on Vue 3, so you have to upgrade
@@ -106,7 +103,7 @@
                     <li>Update to the last release for Vue 2:</li>
                 </ol>
             </div>
-            <CodeView :code="prepare" lang="bash" expanded />
+            <InstallCommand :code="prepare" />
             <div class="content">
                 <ol start="2">
                     <li>
@@ -136,11 +133,8 @@
         </section>
 
         <section>
-            <h2 id="install" class="title is-4">
-                <router-link to="#install"> # </router-link>
-                Install and register
-            </h2>
-            <CodeView :code="install" lang="bash" expanded />
+            <SectionTitle id="install" class="title is-4"> Install and register </SectionTitle>
+            <InstallCommand :code="install" />
             <div class="content">
                 <p>
                     Buefy needs Vue 3.2 or later. The CSS file has moved from
@@ -163,10 +157,7 @@
         </section>
 
         <section>
-            <h2 id="v-model" class="title is-4">
-                <router-link to="#v-model"> # </router-link>
-                v-model, .sync and events
-            </h2>
+            <SectionTitle id="v-model" class="title is-4"> v-model, .sync and events </SectionTitle>
             <div class="content">
                 <p>
                     A plain <code>v-model</code> keeps working. What changes is code that uses the
@@ -264,10 +255,9 @@
         </section>
 
         <section>
-            <h2 id="programmatic" class="title is-4">
-                <router-link to="#programmatic"> # </router-link>
+            <SectionTitle id="programmatic" class="title is-4">
                 Toasts, dialogs and modals from code
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     <code>this.$buefy</code> works as before. If you import
@@ -319,10 +309,9 @@
         </section>
 
         <section>
-            <h2 id="component-changes" class="title is-4">
-                <router-link to="#component-changes"> # </router-link>
+            <SectionTitle id="component-changes" class="title is-4">
                 Other component changes
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <ul>
                     <li>
@@ -386,10 +375,7 @@
         </section>
 
         <section>
-            <h2 id="styles" class="title is-4">
-                <router-link to="#styles"> # </router-link>
-                Styles: Bulma 0.9 to 1
-            </h2>
+            <SectionTitle id="styles" class="title is-4"> Styles: Bulma 0.9 to 1 </SectionTitle>
             <div class="content">
                 <p>
                     Buefy 3 uses Bulma 1. Your HTML classes stay the same, except that tiles are
@@ -440,7 +426,11 @@
                     <code>@use</code>. Remove it, and install Dart Sass 1:
                 </p>
             </div>
-            <CodeView :code="sassInstall" lang="bash" expanded />
+            <InstallCommand :code="sassInstall" />
+            <p class="content">
+                With pnpm, also run <code>pnpm add bulma</code>, so that Sass finds
+                <code>bulma/sass</code>.
+            </p>
             <p class="has-text-weight-semibold mb-2">Before</p>
             <CodeView :code="preformat(sassBefore)" lang="scss" expanded />
             <p class="has-text-weight-semibold mb-2 mt-4">After</p>
@@ -465,10 +455,7 @@
         </section>
 
         <section>
-            <h2 id="check" class="title is-4">
-                <router-link to="#check"> # </router-link>
-                Check the result
-            </h2>
+            <SectionTitle id="check" class="title is-4"> Check the result </SectionTitle>
             <div class="content">
                 <ul>
                     <li>Type in each kind of form field, and check that the value is saved.</li>
@@ -499,6 +486,8 @@ import { BMessage } from 'buefy'
 
 import { preformat } from '@/utils'
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 import {
     bindingAfter,
@@ -524,7 +513,7 @@ import {
 } from './usage/migration'
 
 export default defineComponent({
-    components: { BMessage, CodeView },
+    components: { BMessage, CodeView, InstallCommand, SectionTitle },
     data() {
         return {
             bindingAfter,

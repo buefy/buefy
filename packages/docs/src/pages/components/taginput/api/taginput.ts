@@ -1,3 +1,5 @@
+import { formEvents, formProps, noEffect } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -6,19 +8,30 @@ export default [
                 description: 'Binding value',
                 type: 'Array<String>, Array<Number>, Array<Object>',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
             },
             {
-                name: '<code>maxlength</code>',
-                description: 'Limits the length of each tag, plus character counter',
-                type: 'String, Number',
+                name: '<code>data</code>',
+                description: 'Options of the autocomplete, see Autocomplete',
+                type: 'Array',
                 values: '—',
-                default: '—',
+                default: '<code>[]</code>',
+            },
+            {
+                name: '<code>disabled</code>',
+                description: 'Disables the field and the close buttons of the tags',
+                type: 'Boolean',
+                values: '—',
+                default: '<code>false</code>',
+            },
+            {
+                ...formProps.maxlength,
+                description: 'Limits the length of each tag, plus character counter',
             },
             {
                 name: '<code>maxtags</code>',
                 description: 'Limits the number of tags, plus tag counter',
-                type: 'String, Number',
+                type: 'Number',
                 values: '—',
                 default: '—',
             },
@@ -38,7 +51,7 @@ export default [
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
-                default: '<code>is-light</code>',
+                default: '—',
             },
             {
                 name: '<code>closeType</code>',
@@ -50,20 +63,8 @@ export default [
                     and any other colors you've set in the <code>$colors</code> list on Sass`,
                 default: '-',
             },
-            {
-                name: '<code>size</code>',
-                description: 'Tag and input size, optional',
-                type: 'String',
-                values: '<code>is-small</code>, <code>is-medium</code>, <code>is-large</code>',
-                default: '—',
-            },
-            {
-                name: '<code>rounded</code>',
-                description: 'Makes the tags rounded, optional',
-                type: 'Boolean',
-                values: '—',
-                default: '<code>false</code>',
-            },
+            { ...formProps.size, description: 'Tag and input size, optional' },
+            { ...formProps.rounded, description: 'Makes the tags rounded, optional' },
             {
                 name: '<code>attached</code>',
                 description:
@@ -251,6 +252,14 @@ export default [
                 values: '—',
                 default: '—',
             },
+            formProps.expanded,
+            formProps.loading,
+            formProps.icon,
+            formProps.iconPack,
+            formProps.useHtml5Validation,
+            formProps.validationMessage,
+            noEffect(formProps.locale),
+            formProps.statusIcon,
         ],
         slots: [
             {
@@ -311,6 +320,8 @@ export default [
                     'Triggers when the autocomplete <code>.dropdown-list</code> has reached scroll end',
                 parameters: '—',
             },
+            formEvents.focus,
+            formEvents.blur,
         ],
         methods: [
             {

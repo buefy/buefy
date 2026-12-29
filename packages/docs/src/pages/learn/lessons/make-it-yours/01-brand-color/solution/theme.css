@@ -1,0 +1,11 @@
+:root {
+    --bulma-primary-h: 262deg;
+    --bulma-primary-s: 60%;
+    --bulma-primary-l: 50%;
+    --bulma-primary-invert-l: 100%;
+
+    --bulma-link-h: 262deg;
+    --bulma-link-s: 60%;
+    --bulma-link-l: 50%;
+    --bulma-link-invert-l: 100%;
+}

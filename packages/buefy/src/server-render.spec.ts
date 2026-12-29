@@ -68,6 +68,20 @@ describe('on a server', () => {
         expect(logged.mock.calls).toEqual([])
     })
 
+    it.each([
+        ['as text', '', '&lt;b&gt;0&lt;/b&gt;'],
+        ['as HTML with renderHtml', ', renderHtml: true', '<b>0</b>'],
+    ])('renders HTML in a value of the columns of BTable %s', async (_, option, cell) => {
+        const html = await render(
+            `<b-table :data="[{ name: '<b>0</b>', id: 0 }]" :columns="[{ field: 'name'${option} }, { field: 'id' }]" />`,
+        )
+        const cells = html.match(/<td[^>]*>.*?<\/td>/g)!
+        expect(cells[0]).toContain(`<span>${cell}</span>`)
+        // the browser shows 0 too
+        expect(cells[1]).toContain('<span>0</span>')
+        expect(logged.mock.calls).toEqual([])
+    })
+
     describe.each(Object.keys(templates))('%s', (name) => {
         it('is the same for each request', async () => {
             vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 0, 15, 12) })

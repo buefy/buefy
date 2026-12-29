@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDatepicker from '@components/datepicker/Datepicker.vue'
 
@@ -104,5 +104,94 @@ describe('Datepicker arrow keys', () => {
         await press('ArrowRight')
 
         expect(getFocused()).toBe('September')
+    })
+})
+
+describe('An inline Datepicker', () => {
+    let wrapper: VueWrapper<InstanceType<typeof BDatepicker>>
+    let field: HTMLInputElement
+
+    const mountPicker = async (props: InstanceType<typeof BDatepicker>['$props']) => {
+        field = document.createElement('input')
+        document.body.append(field)
+        field.focus()
+        wrapper = mount(BDatepicker, {
+            props: { inline: true, locale: 'en-US', ...props },
+            attachTo: document.body,
+        })
+        await flushPromises()
+    }
+
+    afterEach(() => {
+        wrapper.unmount()
+        field.remove()
+    })
+
+    it('leaves the focus alone when it starts at the first day that can be selected', async () => {
+        await mountPicker({ focusedDate: day(28), selectableDates: [day(3), day(4)] })
+
+        // so the day has changed
+        const stops = wrapper.findAll('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+        expect(stops.map((stop) => stop.text())).toEqual(['3'])
+        expect(document.activeElement).toBe(field)
+    })
+
+    it.each([
+        ['day', {}, day(20)],
+        ['month', {}, day(20, 6)],
+        ['month', { type: 'month' }, day(1, 6)],
+    ])('leaves the focus alone when the app sets another %s with %o', async (_, props, value) => {
+        await mountPicker({ modelValue: day(1), ...props })
+        await wrapper.setProps({ modelValue: value })
+        await flushPromises()
+
+        expect(document.activeElement).toBe(field)
+    })
+
+    it('moves the focus with the keyboard after the app has set a day', async () => {
+        await mountPicker({ modelValue: day(1) })
+        await wrapper.setProps({ modelValue: day(30) })
+        await flushPromises()
+        const cell = wrapper.find<HTMLElement>(
+            '.datepicker-body a[role="button"]:not([tabindex="-1"])',
+        )
+        cell.element.focus()
+        await cell.trigger('keydown', { key: 'ArrowRight' })
+        await flushPromises()
+
+        expect(document.activeElement!.textContent!.trim()).toBe('1')
+        expect(wrapper.element.contains(document.activeElement)).toBe(true)
+    })
+
+    // Months and days of the next month get the focus only from their watchers, whose order with
+    // `$nextTick` depends on the Vue version
+    it('keeps the focus on the month that the arrow keys move to', async () => {
+        await mountPicker({ type: 'month', modelValue: day(1) })
+        wrapper
+            .find<HTMLElement>('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+            .element.focus()
+
+        for (const month of ['May', 'June']) {
+            document.activeElement!.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+            )
+            await flushPromises()
+            expect(document.activeElement!.textContent!.trim()).toBe(month)
+        }
+    })
+
+    it('moves the focus to a day of the next month after a click on it', async () => {
+        await mountPicker({ modelValue: day(10), nearbySelectableMonthDays: true })
+        // the page always shows six weeks, so it ends with May 9
+        const last = wrapper.findAll<HTMLElement>('.datepicker-body a[role="button"]').slice(-1)[0]
+        expect(last.text()).toBe('9')
+        // as a real click does
+        last.element.focus()
+        await last.trigger('click')
+        await flushPromises()
+
+        const stop = wrapper.find('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+        expect(stop.text()).toBe('9')
+        expect(document.activeElement).toBe(stop.element)
     })
 })

@@ -6,6 +6,7 @@ import type { LoadingProps } from './Loading.vue'
 
 import { copyAppContext, getComponentFromVNode } from '../../utils/helpers'
 import { registerComponent, registerComponentProgrammatic } from '../../utils/plugins'
+import { separateIds } from '../../utils/separateIds'
 
 export type LoadingOpenParams = Omit<LoadingProps, 'programmatic'>
 
@@ -30,7 +31,7 @@ class LoadingProgrammatic {
         this.app = app // may be undefined in the testing environment
     }
 
-    open(params: LoadingOpenParams) {
+    open(params: LoadingOpenParams = {}) {
         const propsData = params
         const container = document.createElement('div')
         // Vue 3 requires a new app to mount another component
@@ -68,6 +69,8 @@ class LoadingProgrammatic {
         })
         if (this.app) {
             copyAppContext(this.app, vueInstance)
+        } else {
+            separateIds(vueInstance)
         }
         return vueInstance.mount(container) as LoadingProgrammaticInstance
     }

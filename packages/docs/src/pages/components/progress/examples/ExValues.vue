@@ -12,7 +12,7 @@
                         <option value="is-danger">Danger</option>
                     </b-select>
                     <b-select v-model="size" placeholder="Size">
-                        <option value="null">Default</option>
+                        <option :value="undefined">Default</option>
                         <option value="is-small">Small</option>
                         <option value="is-medium">Medium</option>
                         <option value="is-large">Large</option>
@@ -50,7 +50,7 @@
                     <option value="ja-JP">ja-JP</option>
                     <option value="pt-BR">pt-BR</option>
                     <option value="ru-RU">ru-RU</option>
-                    <option value="zn-CN">zn-CN</option>
+                    <option value="zh-CN">zh-CN</option>
                 </b-select>
             </b-field>
         </div>

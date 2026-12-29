@@ -86,9 +86,9 @@ describe('BOtpinput', () => {
         const wrapper = mount(BOtpinput, { props: { mode: 'alphanumeric' } })
         const input = wrapper.get('input')
 
-        await input.trigger('compositionstart')
         input.element.value = 'にほん'
-        await input.trigger('input')
+        input.element.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+        await wrapper.vm.$nextTick()
 
         expect(input.element.value).toBe('にほん')
         expect(wrapper.emitted('update:modelValue')).toBeUndefined()

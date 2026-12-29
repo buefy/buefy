@@ -13,10 +13,12 @@
         <!-- ─── 1. Sass vs CSS Variables ────────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">1</h3>
+                <p class="subtitle">1</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Sass Variables vs CSS Variables</h3>
+                <h2 id="sass-variables-vs-css-variables" class="subtitle">
+                    Sass Variables vs CSS Variables
+                </h2>
                 <p class="content">
                     Both approaches customize the same design tokens, but they work differently.
                     Choose the one that fits your workflow:
@@ -47,10 +49,12 @@
         <!-- ─── 2. How CSS Variables Work in Buefy ──────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">2</h3>
+                <p class="subtitle">2</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">How CSS Variables Work in Buefy</h3>
+                <h2 id="how-css-variables-work-in-buefy" class="subtitle">
+                    How CSS Variables Work in Buefy
+                </h2>
                 <p class="content">
                     Buefy uses Bulma's CSS variables. Global ones, such as
                     <code>--bulma-primary-h</code>, are set on <code>:root</code>. Variables of a
@@ -73,10 +77,10 @@
         <!-- ─── 3. Basic Color Customization ────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">3</h3>
+                <p class="subtitle">3</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Basic Color Customization</h3>
+                <h2 id="basic-color-customization" class="subtitle">Basic Color Customization</h2>
                 <p class="content">
                     Override Bulma's CSS variables to change the primary, link and semantic colors
                     used throughout all Buefy components:
@@ -117,10 +121,10 @@
         <!-- ─── 4. Advanced Customization ────────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">4</h3>
+                <p class="subtitle">4</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Advanced Customization</h3>
+                <h2 id="advanced-customization" class="subtitle">Advanced Customization</h2>
                 <p class="content">
                     Customize typography, spacing, border radius, shadows, and more:
                 </p>
@@ -131,10 +135,12 @@
         <!-- ─── 5. Component-Specific Customization ──────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">5</h3>
+                <p class="subtitle">5</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Component-Specific Customization</h3>
+                <h2 id="component-specific-customization" class="subtitle">
+                    Component-Specific Customization
+                </h2>
                 <p class="content">
                     You can also override CSS variables at the component level for more granular
                     control:
@@ -155,10 +161,10 @@
         <!-- ─── 6. Dark Mode ─────────────────────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">6</h3>
+                <p class="subtitle">6</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Dark Mode Support</h3>
+                <h2 id="dark-mode-support" class="subtitle">Dark Mode Support</h2>
                 <p class="content">
                     Change the dark theme for both ways of getting it, the
                     <code>data-theme</code> attribute and the system setting:
@@ -188,10 +194,10 @@
         <!-- ─── 7. Using with Vue.js ─────────────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">7</h3>
+                <p class="subtitle">7</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Using with Vue.js</h3>
+                <h2 id="using-with-vuejs" class="subtitle">Using with Vue.js</h2>
                 <p class="content">
                     Import Buefy in your Vue.js application. The CSS variables will automatically
                     apply to all Buefy components:
@@ -212,10 +218,10 @@
         <!-- ─── 8. Complete Theme Example ───────────────────────────────────── -->
         <div class="media">
             <div class="media-left">
-                <h3 class="subtitle">8</h3>
+                <p class="subtitle">8</p>
             </div>
             <div class="media-content">
-                <h3 class="subtitle">Complete Theme Example</h3>
+                <h2 id="complete-theme-example" class="subtitle">Complete Theme Example</h2>
                 <p class="content">
                     A ready-to-use theme that sets brand colors, typography, shape, and shadows in
                     one block:
@@ -226,7 +232,7 @@
 
         <!-- ─── Interactive Theme Preview ───────────────────────────────────── -->
         <div class="content mt-6">
-            <h4 class="title is-4">Interactive Theme Preview</h4>
+            <h2 id="interactive-theme-preview" class="title is-4">Interactive Theme Preview</h2>
             <p>
                 Pick colors and a border radius to see the changes live, then copy the generated CSS
                 into your project. An outlined button uses your color for its text, so check such
@@ -234,11 +240,15 @@
             </p>
         </div>
 
-        <Example :component="ExThemePreview" :code="ExThemePreviewCode" title="Theme Generator" />
+        <Example
+            :level="3"
+            :component="ExThemePreview"
+            :code="ExThemePreviewCode"
+            title="Theme Generator" />
 
         <!-- ─── CSS Variables Reference ─────────────────────────────────────── -->
         <div class="content mt-6">
-            <h4 class="title is-4">CSS Variables Reference</h4>
+            <h2 id="css-variables-reference" class="title is-4">CSS Variables Reference</h2>
             <p>
                 The main Bulma variables that you can override, with their values in the light
                 theme. Each component also has its own <code>--bulma-{component}-*</code>
@@ -292,7 +302,7 @@
 
         <!-- ─── Benefits & Learn More ───────────────────────────────────────── -->
         <div class="content mt-6">
-            <h4 class="title is-4">Benefits of CSS Variables</h4>
+            <h2 id="benefits-of-css-variables" class="title is-4">Benefits of CSS Variables</h2>
             <ul>
                 <li>
                     <strong>No compilation required:</strong> Changes apply instantly without
@@ -309,7 +319,7 @@
                 </li>
             </ul>
 
-            <h4 class="title is-4">Learn More</h4>
+            <h2 id="learn-more" class="title is-4 mt-0">Learn More</h2>
             <p>
                 For a complete list of available CSS variables and advanced theming options, visit
                 the

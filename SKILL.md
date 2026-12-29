@@ -69,7 +69,7 @@ export default { components: { BButton, BField, BInput } }
 3. **Always wrap form inputs in `<b-field>`** — `<b-field>` provides the label, validation message, and grouping. Direct bare inputs miss label/message wiring.
 4. **v-model target** — Most components bind to `modelValue`. Named v-models on `b-table`: `v-model:selected`, `v-model:checked-rows`, `v-model:current-page`, `v-model:opened-detailed`.
 5. **Icons** — Use the `icon` prop with the icon name only (no `mdi-` prefix). The icon pack (MDI by default) must be registered in your project. Example: `icon="home"` not `icon="mdi-home"`.
-6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop.
+6. **b-table columns** — `<b-table>` requires `:data="arrayOfObjects"` and `<b-table-column field="key" label="Header">` children. Columns can also be passed via the `:columns` prop, which shows values as text; `renderHtml: true` on a column renders trusted HTML.
 7. **Theming** — Customize via Bulma SCSS variable overrides in a `.scss` file, not a JS config object. The `ConfigProgrammatic` utility sets defaults (icon pack, locale, etc.).
 8. **Programmatic APIs** — Toast, Snackbar, Dialog, Loading, Modal, and Notification can be opened imperatively. The composables and `this.$buefy` need `app.use(Buefy)`, or the component's own plugin (e.g. `app.use(Toast)`). Pick the form by where the code runs:
     ```typescript
@@ -144,6 +144,22 @@ Autocomplete text input with dropdown suggestions.
     </template>
   </b-autocomplete>
 </b-field>
+```
+
+---
+
+### b-badge
+
+A small label on the corner of another element.
+
+**Key props:** `value` (String | Number), `max` (Number — with `99`, higher values show as `99+`), `dot` (Boolean), `visible` (default `true`), `type`, `size`, `rounded`, `position` (`"is-top-right"` | `"is-top-left"` | `"is-bottom-right"` | `"is-bottom-left"`), `tag`
+
+**Slots:** default (the element that gets the badge); `badge` (custom badge content)
+
+```vue
+<b-badge :value="unread" :max="99" type="is-danger">
+  <b-button icon-left="bell">Notifications</b-button>
+</b-badge>
 ```
 
 ---
@@ -297,7 +313,7 @@ Date (or date range) picker with calendar dropdown.
 
 **Key props:** `v-model` (Date | Date[]), `min-date`, `max-date`, `placeholder`, `inline`, `editable`, `disabled`, `range`, `multiple`, `size`, `expanded`, `icon`, `icon-pack`, `rounded`, `loading`, `type` (`"month"` for month-only picker), `date-formatter`, `date-parser`, `locale`
 
-**Slots:** `trigger`, `header`, `footer`
+**Slots:** `trigger`, `header`, default (footer)
 
 ```vue
 <b-field label="Date">
@@ -314,7 +330,7 @@ Date (or date range) picker with calendar dropdown.
 
 Combined date + time picker.
 
-**Key props:** All `b-datepicker` props, plus `datetime-formatter`, `datetime-parser`, `time-creator`, and timepicker pass-through via `:timepicker`
+**Key props:** All `b-datepicker` props, plus `datetime-formatter`, `datetime-parser`, `datetime-creator`, and timepicker pass-through via `:timepicker`
 
 ```vue
 <b-field label="Appointment">
@@ -1036,7 +1052,7 @@ Time picker with select-based dropdowns.
 
 **Key props:** `v-model` (Date), `placeholder`, `inline`, `editable`, `disabled`, `size`, `expanded`, `icon`, `icon-pack`, `rounded`, `loading`, `hour-format` (`"12"` | `"24"`), `increment-minutes`, `min-time`, `max-time`, `enable-seconds`
 
-**Slots:** `trigger`, `header`, `footer`
+**Slots:** `trigger`, default (footer)
 
 ```vue
 <b-field label="Time">
@@ -1076,7 +1092,7 @@ toast.open({
 
 Hover/focus tooltip.
 
-**Key props:** `label` (String — tooltip text, or use `content` slot), `type`, `position` (`"is-auto"` | `"is-top"` | `"is-bottom"` | `"is-left"` | `"is-right"`), `triggers` (Array, default `['hover']`), `active`, `always`, `animated`, `animation`, `multilined`, `square`, `dashed`, `delay`, `close-delay`, `append-to-body`, `close-on-click`
+**Key props:** `label` (String — tooltip text, or use `content` slot), `type`, `position` (`"is-auto"` | `"is-top"` | `"is-bottom"` | `"is-left"` | `"is-right"`), `triggers` (Array, default `['hover']`), `active`, `always`, `animated`, `animation`, `multilined`, `square`, `dashed`, `delay`, `close-delay`, `append-to-body`, `auto-close`
 
 **Slots:** default (the element that triggers the tooltip); `content` (rich tooltip content, used when `label` is not enough)
 
@@ -1092,6 +1108,22 @@ Hover/focus tooltip.
     <strong>Rich</strong> tooltip <em>content</em>
   </template>
 </b-tooltip>
+```
+
+---
+
+### b-tree
+
+Expandable tree of nodes, with optional selection or checkboxes.
+
+**Key props:** `data` (Array of nodes: `id`, `label`, `children`, `isLeaf`, `disabled`), `fields` (renames those keys), `selection-mode` (`"none"` | `"single"` | `"multiple"` | `"checkbox"`), `v-model:selected`, `v-model:expanded-keys`, `v-model:checked-keys`, `default-expand-all`, `expand-on-click-node`, `lazy`, `load`, `filter`, `size`, `aria-label`
+
+**Slots:** default (scoped: `{ node, data, depth, expanded, checked, indeterminate, selected }`); `icon` (scoped: `{ node, expanded }`); `empty`
+
+**Emits:** `select`, `check`, `expand`, `collapse`, `node-click`, `load-start`, `load-error`
+
+```vue
+<b-tree v-model:checked-keys="checked" :data="nodes" selection-mode="checkbox" aria-label="Files" />
 ```
 
 ---

@@ -1,4 +1,4 @@
-import { page, userEvent } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import { expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
@@ -28,6 +28,78 @@ it('sorts a table by the clicked column', async () => {
     await expect.poll(names).toEqual(['Al', 'Bo', 'Cy'])
     await header.click()
     await expect.poll(names).toEqual(['Cy', 'Bo', 'Al'])
+})
+
+/** Resolves after the browser has failed to load an image, so `onerror` of earlier ones has run. */
+const afterImageError = () =>
+    new Promise((resolve) => {
+        const image = new Image()
+        image.onerror = resolve
+        image.src = 'x'
+    })
+
+const forgetHtml = () => {
+    Reflect.deleteProperty(window, 'buefyTableHtml')
+}
+
+const htmlValue = `<img src=x onerror=window.buefyTableHtml=1>Ada`
+
+it('shows HTML in a value of the columns of a table as text', async () => {
+    onTestFinished(forgetHtml)
+    mount(`<b-table :data="state.rows" :columns="[{ field: 'name', label: 'Name' }]" />`, {
+        rows: [{ name: htmlValue }],
+    })
+    await expect.element(page.getByText(htmlValue)).toBeVisible()
+    await afterImageError()
+    expect(document.querySelector('td img')).toBeNull()
+    expect(window).not.toHaveProperty('buefyTableHtml')
+})
+
+it('shows HTML in a value of the columns of a table as text in the HTML of a server', async () => {
+    onTestFinished(forgetHtml)
+    const host = document.createElement('div')
+    onTestFinished(() => host.remove())
+    host.innerHTML = await commands.renderOnServer(
+        `<b-table :data="[{ name: '${htmlValue}' }]" :columns="[{ field: 'name', label: 'Name' }]" />`,
+    )
+    document.body.append(host)
+    await afterImageError()
+    expect(host.querySelector('td')!.textContent.trim()).toBe(htmlValue)
+    expect(host.querySelector('td img')).toBeNull()
+    expect(window).not.toHaveProperty('buefyTableHtml')
+})
+
+it('keeps a value as text in the copy of a row that follows the finger', async () => {
+    onTestFinished(forgetHtml)
+    mount(
+        `<b-table draggable :data="state.rows" :columns="[{ field: 'name', label: 'Name' }]" />`,
+        { rows: [{ name: htmlValue }] },
+    )
+    const cell = page.getByText(htmlValue)
+    // a row is dragged after it was tapped
+    await cell.click()
+    const target = cell.element()
+    const { x, y } = target.getBoundingClientRect()
+    // Firefox has no `Touch` on a computer
+    const touches = [{ identifier: 1, target, clientX: x + 5, clientY: y + 5 }]
+    for (const type of ['touchstart', 'touchmove']) {
+        const event = new Event(type, { bubbles: true, cancelable: true })
+        target.dispatchEvent(Object.assign(event, { touches }))
+    }
+    const copy = page.getByText(htmlValue).nth(1)
+    await expect.element(copy).toBeVisible()
+    await afterImageError()
+    expect(document.querySelector('.touch-dragged-cell img')).toBeNull()
+    expect(window).not.toHaveProperty('buefyTableHtml')
+})
+
+it('runs HTML in a value of a table only for a column with renderHtml', async () => {
+    onTestFinished(forgetHtml)
+    mount(
+        `<b-table :data="state.rows" :columns="[{ field: 'name', label: 'Name', renderHtml: true }]" />`,
+        { rows: [{ name: htmlValue }] },
+    )
+    await expect.poll(() => (window as { buefyTableHtml?: number }).buefyTableHtml).toBe(1)
 })
 
 it('shows the burger menu of a navbar only on small screens', async () => {

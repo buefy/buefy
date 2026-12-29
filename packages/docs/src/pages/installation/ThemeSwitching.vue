@@ -15,10 +15,9 @@
         </div>
 
         <section>
-            <h2 id="how-bulma-themes-work" class="title is-4">
-                <router-link to="#how-bulma-themes-work"> # </router-link>
+            <SectionTitle id="how-bulma-themes-work" class="title is-4">
                 How Bulma themes work
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     A theme is a set of CSS variables, such as
@@ -47,10 +46,7 @@
         </section>
 
         <section>
-            <h2 id="add-the-switcher" class="title is-4">
-                <router-link to="#add-the-switcher"> # </router-link>
-                Add the switcher
-            </h2>
+            <SectionTitle id="add-the-switcher" class="title is-4"> Add the switcher </SectionTitle>
             <div class="content">
                 <p>
                     Put a <code>b-theme-switcher</code> where it is always visible, for example in
@@ -83,7 +79,11 @@
             <hr class="is-medium" />
         </section>
 
-        <Example :component="ExThemeNavbar" :code="ExThemeNavbarCode" title="In a navbar">
+        <Example
+            :level="3"
+            :component="ExThemeNavbar"
+            :code="ExThemeNavbarCode"
+            title="In a navbar">
             <p>
                 Put the switcher in a plain <code>div</code> with the class
                 <code>navbar-item</code>. A <code>b-navbar-item</code> closes the mobile menu when a
@@ -93,10 +93,7 @@
         </Example>
 
         <section>
-            <h2 id="your-own-themes" class="title is-4">
-                <router-link to="#your-own-themes"> # </router-link>
-                Your own themes
-            </h2>
+            <SectionTitle id="your-own-themes" class="title is-4"> Your own themes </SectionTitle>
             <div class="content">
                 <p>
                     Buefy doesn't include any themes besides Bulma's two. For ready-made ones, see
@@ -146,10 +143,9 @@
         </section>
 
         <section>
-            <h2 id="avoid-a-flash-of-the-wrong-theme" class="title is-4">
-                <router-link to="#avoid-a-flash-of-the-wrong-theme"> # </router-link>
+            <SectionTitle id="avoid-a-flash-of-the-wrong-theme" class="title is-4">
                 Avoid a flash of the wrong theme
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     The switcher can only apply the saved choice once Vue has loaded. Until then,
@@ -171,10 +167,7 @@
         </section>
 
         <section>
-            <h2 id="your-own-css" class="title is-4">
-                <router-link to="#your-own-css"> # </router-link>
-                Your own CSS
-            </h2>
+            <SectionTitle id="your-own-css" class="title is-4"> Your own CSS </SectionTitle>
             <div class="content">
                 <p>
                     Use Bulma's variables for your own colors, and they change with the theme. For
@@ -188,6 +181,7 @@
         </section>
 
         <Example
+            :level="3"
             :component="ExThemeIsDark"
             :code="ExThemeIsDarkCode"
             title="Read the theme in your code"
@@ -211,10 +205,9 @@
         </Example>
 
         <section>
-            <h2 id="switch-without-a-fade" class="title is-4">
-                <router-link to="#switch-without-a-fade"> # </router-link>
+            <SectionTitle id="switch-without-a-fade" class="title is-4">
                 Switch without a fade
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     Elements with a CSS transition on their colors fade to the new theme, each at
@@ -229,6 +222,7 @@
         </section>
 
         <Example
+            :level="3"
             :component="ExThemeControl"
             :code="ExThemeControlCode"
             title="Your own control"
@@ -244,10 +238,9 @@
         </Example>
 
         <section>
-            <h2 id="server-side-rendering-and-nuxt" class="title is-4">
-                <router-link to="#server-side-rendering-and-nuxt"> # </router-link>
+            <SectionTitle id="server-side-rendering-and-nuxt" class="title is-4">
                 Server-side rendering and Nuxt
-            </h2>
+            </SectionTitle>
             <div class="content">
                 <p>
                     The switcher renders on a server, and it doesn't cause a hydration mismatch: it
@@ -290,6 +283,7 @@ import { BMessage } from 'buefy'
 import { preformat, shallowFields } from '@/utils'
 import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 import {
     addSwitcher,
@@ -314,7 +308,7 @@ import ExThemeControl from './examples/ExThemeControl.vue'
 import ExThemeControlCode from './examples/ExThemeControl.vue?raw'
 
 export default defineComponent({
-    components: { BMessage, CodeView, Example },
+    components: { BMessage, CodeView, Example, SectionTitle },
     data() {
         return {
             addSwitcher,

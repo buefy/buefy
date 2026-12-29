@@ -1,27 +1,27 @@
-import { createApp } from 'vue'
+import { createApp, h } from 'vue'
 import App from './App.vue'
+// After the styles in `App.vue`: icons override some of Buefy's
+import 'virtual:site-icons.css'
 import { createDocsRouter } from './router'
+import { applyStoredLook } from './composables/useCustomizer'
 import { TinyEmitter } from 'tiny-emitter' // https://github.com/scottcorgan/tiny-emitter/issues/47#issuecomment-1551817340
 
-import Buefy, { createNewEvent } from 'buefy'
+import { createNewEvent } from 'buefy'
+
+import { installBuefy } from './utils/installBuefy'
 // TODO: use vue3-progressbar?
 // import VueProgressBar from 'vue-progressbar'
 // TODO: use vue-gtag-next?
 // import VueAnalytics from 'vue-analytics'
-import hljs from 'highlight.js'
 
-import ApiView from './components/ApiView.vue'
-import CodeView from './components/CodeView.vue'
-import VariablesView from './components/VariablesView.vue'
-import Example from './components/Example.vue'
+applyStoredLook()
 
 // global Vue instance should be replaced with `vueApp`
 const vueApp = createApp({
-    components: { App },
     mounted() {
         document.dispatchEvent(createNewEvent('render-event'))
     },
-    template: '<App/>',
+    render: () => h(App),
 })
 
 const router = createDocsRouter(vueApp)
@@ -41,12 +41,7 @@ declare module 'vue' {
     }
 }
 
-vueApp.use(Buefy, {
-    // defaultModalScroll: 'keep'
-    // defaultIconPack: 'fa',
-    // defaultSnackbarDuration: 999999,
-    // defaultToastDuration: 999999
-})
+installBuefy(vueApp)
 
 // TODO: use vue3-progressbar?
 /*
@@ -64,33 +59,6 @@ vueApp.use(VueAnalytics, {
     id: 'UA-75199408-3',
     router
 }) */
-vueApp.component('ApiView', ApiView)
-vueApp.component('CodeView', CodeView)
-vueApp.component('VariablesView', VariablesView)
-// eslint-disable-next-line vue/multi-word-component-names
-vueApp.component('Example', Example)
-
-function highlightCodeBlocks(el: HTMLElement, binding: { value?: string }) {
-    const targets = el.querySelectorAll('code')
-    for (const target of targets) {
-        // if a value is directly assigned to the directive, use this
-        // instead of the element content.
-        if (binding.value) {
-            target.innerHTML = binding.value
-        }
-        // hljs v11 refuses to re-highlight an element once it's marked
-        // `data-highlighted`, so clear it before every pass. Vue has
-        // already patched `target`'s plain text via its own reactive
-        // text-interpolation update by the time this hook runs.
-        delete target.dataset.highlighted
-        hljs.highlightElement(target)
-    }
-}
-
-vueApp.directive('highlight', {
-    beforeMount: highlightCodeBlocks,
-    updated: highlightCodeBlocks,
-})
 
 document.addEventListener('DOMContentLoaded', function () {
     vueApp.mount('#app')

@@ -1,9 +1,6 @@
 <template>
     <div>
-        <p :id="slugifyTitle('Installing Buefy')" class="title">
-            <router-link :to="`#${slugifyTitle('Installing Buefy')}`">#</router-link>
-            Installing Buefy
-        </p>
+        <SectionTitle id="installing-buefy" class="title"> Installing Buefy </SectionTitle>
 
         <b-message type="is-warning" size="is-medium">
             For all installation methods, you need
@@ -21,24 +18,22 @@
                     and bundle with Vite or Webpack.
                 </p>
 
-                <p :id="slugifyTitle('Installation')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('Installation')}`">#</router-link>
+                <SectionTitle id="installation" :level="3" class="title is-4">
                     Installation
-                </p>
-                <CodeView code="npm install buefy" lang="bash" expanded />
+                </SectionTitle>
+                <InstallCommand code="npm install buefy" version-note />
 
                 <hr />
 
-                <p :id="slugifyTitle('Latest or stable')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('Latest or stable')}`">#</router-link>
+                <SectionTitle id="latest-or-stable" :level="3" class="title is-4">
                     Latest or stable
-                </p>
+                </SectionTitle>
                 <div class="content">
                     <p>Buefy has two npm tags for full releases:</p>
                     <ul>
                         <li>
                             <code>latest</code> is the newest release, with the newest features and
-                            fixes. <code>npm install buefy</code> uses it.
+                            fixes. <InstallCommand code="npm install buefy" inline /> uses it.
                         </li>
                         <li>
                             <code>stable</code> is the newest release that has proven itself in real
@@ -51,21 +46,20 @@
                         prefer to wait until others have tried a release:
                     </p>
                 </div>
-                <CodeView code="npm install buefy@stable --save-exact" lang="bash" expanded />
+                <InstallCommand code="npm install buefy@stable --save-exact" />
                 <div class="content">
                     <p>
-                        <code>--save-exact</code> keeps you on that version. Without it,
-                        <code>npm update</code> can move you to a newer release that isn't marked as
-                        stable yet. To move to a newer stable release, run the command again.
+                        The option at the end keeps you on that version. Without it, an update of
+                        your packages can move you to a newer release that isn't marked as stable
+                        yet. To move to a newer stable release, run the command again.
                     </p>
                 </div>
 
                 <hr />
 
-                <p :id="slugifyTitle('Full bundle')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('Full bundle')}`">#</router-link>
+                <SectionTitle id="full-bundle" :level="3" class="title is-4">
                     Full bundle
-                </p>
+                </SectionTitle>
                 <b-message type="is-success">
                     <div class="content">
                         The full bundle is optimized and small:
@@ -86,10 +80,9 @@
 
                 <hr />
 
-                <p :id="slugifyTitle('Individual components')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('Individual components')}`">#</router-link>
+                <SectionTitle id="individual-components" :level="3" class="title is-4">
                     Individual components
-                </p>
+                </SectionTitle>
                 <p class="content">
                     Register only the components you need — ideal for tree-shaking.
                 </p>
@@ -102,7 +95,7 @@
 
                 <p class="has-text-weight-semibold mb-2 mt-4">Or import directly inside a SFC</p>
                 <div class="is-flex is-align-items-center is-justify-content-space-between mb-2">
-                    <span class="has-text-grey is-size-7">App.vue</span>
+                    <span class="is-size-7">App.vue</span>
                     <StackBlitzEdit
                         :code="stackblitzIndividualExample"
                         title="Buefy — Individual Components" />
@@ -116,10 +109,9 @@
 
                 <hr />
 
-                <p :id="slugifyTitle('TypeScript')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('TypeScript')}`">#</router-link>
+                <SectionTitle id="typescript" :level="3" class="title is-4">
                     TypeScript
-                </p>
+                </SectionTitle>
                 <div class="content">
                     <p>
                         Types are included. Each component has a type for its props and events,
@@ -128,6 +120,46 @@
                     </p>
                 </div>
                 <CodeView :code="preformat(typescriptProps)" lang="typescript" expanded />
+
+                <p class="has-text-weight-semibold mt-4 mb-2">Global component types</p>
+                <div class="content">
+                    <p>
+                        When you register the full plugin with <code>app.use(Buefy)</code>, you can
+                        opt in to template type-checking for all globally registered components by
+                        adding <code>buefy/global</code> to <code>types</code> in your
+                        <code>tsconfig.json</code>. In many Vite projects, add it to
+                        <code>tsconfig.app.json</code> instead, because <code>types</code> in the
+                        root <code>tsconfig.json</code> has no effect. If <code>types</code> is
+                        already set (for example, <code>"vite/client"</code>), add
+                        <code>"buefy/global"</code> to the existing list:
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalTsconfig)" lang="json" expanded />
+                <div class="content">
+                    <p>
+                        In TypeScript 5 and earlier, setting <code>types</code> stops TypeScript
+                        from automatically including other <code>@types/*</code> packages unless you
+                        list them too. If your config does not already set <code>types</code>, you
+                        can add a triple-slash reference in a <code>.d.ts</code> file (such as
+                        <code>env.d.ts</code>):
+                    </p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalReference)" lang="typescript" expanded />
+                <div class="content">
+                    <p>Or add a type-only import in <code>main.ts</code>:</p>
+                </div>
+                <CodeView :code="preformat(typescriptGlobalImport)" lang="typescript" expanded />
+                <div class="content">
+                    <p>
+                        This is opt-in so existing builds do not gain new template type errors, and
+                        apps that import components individually do not get it. Apps that use the
+                        Nuxt module already get component types and do not need this file.
+                        <code>BSnackbar</code> and <code>BToast</code> are programmatic-only and are
+                        not registered by <code>app.use(Buefy)</code>, so they are omitted. Template
+                        prop checking requires Vue 3.4 or later (Vue 3.5 or later in ES module apps
+                        using <code>nodenext</code> or <code>node16</code> module resolution).
+                    </p>
+                </div>
             </b-tab-item>
 
             <!-- ── Tab 2: CDN ───────────────────────────────────────────── -->
@@ -136,10 +168,9 @@
                     No build step required — drop these tags into any HTML file.
                 </p>
 
-                <p :id="slugifyTitle('CDN links')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('CDN links')}`">#</router-link>
+                <SectionTitle id="cdn-links" :level="3" class="title is-4">
                     CDN links
-                </p>
+                </SectionTitle>
                 <div class="content">
                     <ul>
                         <li>
@@ -169,10 +200,9 @@
 
                 <hr />
 
-                <p :id="slugifyTitle('CDN usage example')" class="title is-4">
-                    <router-link :to="`#${slugifyTitle('CDN usage example')}`">#</router-link>
+                <SectionTitle id="cdn-usage-example" :level="3" class="title is-4">
                     Usage example
-                </p>
+                </SectionTitle>
                 <CodeView :code="preformat(importingCDNHtml)" lang="html" expanded />
 
                 <b-message type="is-warning" class="mt-4">
@@ -193,14 +223,13 @@
                 </p>
 
                 <b-message type="is-danger">
-                    Dev releases are published from the <strong>dev</strong> branch and may be
+                    Dev releases are published from the <strong>main</strong> branch and may be
                     unstable. Do not use in production.
                 </b-message>
 
-                <p :id="slugifyTitle('Step 1: Generate a PAT')" class="title is-5">
-                    <router-link :to="`#${slugifyTitle('Step 1: Generate a PAT')}`">#</router-link>
+                <SectionTitle id="step-1-generate-a-pat" :level="3" class="title is-5">
                     Step 1 — Generate a GitHub Personal Access Token
-                </p>
+                </SectionTitle>
                 <div class="content">
                     <ol>
                         <li>
@@ -214,10 +243,9 @@
                     </ol>
                 </div>
 
-                <p :id="slugifyTitle('Step 2: Configure npm')" class="title is-5">
-                    <router-link :to="`#${slugifyTitle('Step 2: Configure npm')}`">#</router-link>
+                <SectionTitle id="step-2-configure-npm" :level="3" class="title is-5">
                     Step 2 — Configure npm for the <code>@buefy</code> scope
-                </p>
+                </SectionTitle>
                 <p class="content">
                     Add the following to your project's <code>.npmrc</code> file (or
                     <code>~/.npmrc</code> for a user-level config), replacing
@@ -230,16 +258,14 @@
                     <code>.gitignore</code>.
                 </b-message>
 
-                <p :id="slugifyTitle('Step 3: Install')" class="title is-5">
-                    <router-link :to="`#${slugifyTitle('Step 3: Install')}`">#</router-link>
+                <SectionTitle id="step-3-install" :level="3" class="title is-5">
                     Step 3 — Install
-                </p>
-                <CodeView :code="preformat(githubPackagesInstall)" lang="bash" expanded />
+                </SectionTitle>
+                <InstallCommand :code="githubPackagesInstall" />
 
-                <p :id="slugifyTitle('Step 4: Usage')" class="title is-5">
-                    <router-link :to="`#${slugifyTitle('Step 4: Usage')}`">#</router-link>
+                <SectionTitle id="step-4-usage" :level="3" class="title is-5">
                     Step 4 — Usage
-                </p>
+                </SectionTitle>
                 <CodeView :code="preformat(githubPackagesUsage)" lang="javascript" expanded />
             </b-tab-item>
         </b-tabs>
@@ -247,10 +273,7 @@
         <hr />
 
         <!-- ── Framework tutorials ─────────────────────────────────────── -->
-        <p :id="slugifyTitle('Framework tutorials')" class="title">
-            <router-link :to="`#${slugifyTitle('Framework tutorials')}`">#</router-link>
-            Framework tutorials
-        </p>
+        <SectionTitle id="framework-tutorials" class="title"> Framework tutorials </SectionTitle>
         <p class="subtitle">Step-by-step guides for getting started with popular frameworks</p>
 
         <b-tabs v-model="frameworkTab" type="is-toggle">
@@ -270,8 +293,11 @@
                         <span class="tag is-primary is-medium is-rounded">1</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Create a new Vite project</p>
-                        <CodeView :code="preformat(viteCreateProject)" lang="bash" expanded />
+                        <h3 class="title is-5">Create a new Vite project</h3>
+                        <InstallCommand :code="viteCreateProject" />
+                        <p class="content">
+                            If npm asks to install <code>create-vite</code>, press Enter.
+                        </p>
                     </div>
                 </div>
 
@@ -280,8 +306,8 @@
                         <span class="tag is-primary is-medium is-rounded">2</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Install Buefy and icon packs</p>
-                        <CodeView :code="viteInstallDeps" lang="bash" expanded />
+                        <h3 class="title is-5">Install Buefy and icon packs</h3>
+                        <InstallCommand :code="tutorialInstallDeps" version-note />
                     </div>
                 </div>
 
@@ -290,7 +316,7 @@
                         <span class="tag is-primary is-medium is-rounded">3</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Configure <code>src/main.ts</code></p>
+                        <h3 class="title is-5">Configure <code>src/main.ts</code></h3>
                         <CodeView :code="preformat(viteMainTs)" lang="javascript" expanded />
                     </div>
                 </div>
@@ -300,35 +326,59 @@
                         <span class="tag is-primary is-medium is-rounded">4</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Start the dev server</p>
-                        <CodeView code="npm run dev" lang="bash" expanded />
+                        <h3 class="title is-5">Use a component in <code>src/App.vue</code></h3>
+                        <p class="content">Replace everything in the file with this:</p>
+                        <CodeView :code="preformat(firstComponent)" lang="html" expanded />
+                    </div>
+                </div>
+
+                <div class="media mb-5">
+                    <div class="media-left">
+                        <span class="tag is-primary is-medium is-rounded">5</span>
+                    </div>
+                    <div class="media-content">
+                        <h3 class="title is-5">Start the dev server</h3>
+                        <InstallCommand code="npm run dev" />
                         <b-message type="is-success" class="mt-3">
-                            Your app is ready! Open
-                            <a href="http://localhost:5173" target="_blank">localhost:5173</a>
-                            and start building with Buefy components.
+                            Open
+                            <a href="http://localhost:5173" target="_blank">localhost:5173</a>. You
+                            see a Buefy button that counts your clicks. To learn what each part of
+                            the code does, take the lesson
+                            <router-link :to="{ name: 'learn/first-steps/first-component' }"
+                                >Your first component</router-link
+                            >.
                         </b-message>
                     </div>
                 </div>
             </b-tab-item>
 
-            <!-- Nuxt 3 ───────────────────────────────────────────────────── -->
-            <b-tab-item label="Nuxt 3" icon="alpha-n-circle">
+            <!-- Nuxt ─────────────────────────────────────────────────────── -->
+            <b-tab-item label="Nuxt" icon="alpha-n-circle">
                 <div class="is-flex is-justify-content-flex-end mb-5">
                     <b-button
                         type="is-primary"
                         icon-right="open-in-new"
                         @click="openNuxtStackBlitz">
-                        Try on StackBlitz
+                        Try Nuxt 3 on StackBlitz
                     </b-button>
                 </div>
+
+                <b-message type="is-info">
+                    These steps are for Nuxt 4, which keeps your code in the folder
+                    <code>app/</code>. In a Nuxt 3 project, leave out <code>app/</code>: use
+                    <code>plugins/buefy.ts</code> and <code>app.vue</code>.
+                </b-message>
 
                 <div class="media mb-5">
                     <div class="media-left">
                         <span class="tag is-primary is-medium is-rounded">1</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Create a new Nuxt 3 project</p>
-                        <CodeView :code="preformat(nuxtCreateProject)" lang="bash" expanded />
+                        <h3 class="title is-5">Create a new Nuxt project</h3>
+                        <InstallCommand :code="nuxtCreateProject" />
+                        <p class="content">
+                            Nuxt asks a few questions. Press Enter at each one to take the default.
+                        </p>
                     </div>
                 </div>
 
@@ -337,8 +387,12 @@
                         <span class="tag is-primary is-medium is-rounded">2</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Install Buefy and icon packs</p>
-                        <CodeView :code="nuxtInstallDeps" lang="bash" expanded />
+                        <h3 class="title is-5">Install Buefy and icon packs</h3>
+                        <InstallCommand :code="tutorialInstallDeps" version-note />
+                        <p class="content">
+                            With pnpm, this can end with <code>ERR_PNPM_IGNORED_BUILDS</code>. The
+                            packages are installed, so you can go on.
+                        </p>
                     </div>
                 </div>
 
@@ -347,11 +401,8 @@
                         <span class="tag is-primary is-medium is-rounded">3</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Create <code>plugins/buefy.ts</code></p>
-                        <p class="content">
-                            Nuxt auto-discovers plugins in the <code>plugins/</code> directory — no
-                            manual registration needed.
-                        </p>
+                        <h3 class="title is-5">Create <code>app/plugins/buefy.ts</code></h3>
+                        <p class="content">Nuxt loads the plugins in this folder by itself.</p>
                         <CodeView :code="preformat(nuxtPluginTs)" lang="javascript" expanded />
                     </div>
                 </div>
@@ -361,9 +412,10 @@
                         <span class="tag is-primary is-medium is-rounded">4</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Configure <code>nuxt.config.ts</code></p>
+                        <h3 class="title is-5">Configure <code>nuxt.config.ts</code></h3>
                         <p class="content">
-                            Add the MDI and Font Awesome stylesheets to Nuxt's global CSS array.
+                            Add <code>css</code> with the stylesheets of the two icon packs, and
+                            keep your other settings.
                         </p>
                         <CodeView :code="preformat(nuxtConfigTs)" lang="javascript" expanded />
                     </div>
@@ -374,12 +426,23 @@
                         <span class="tag is-primary is-medium is-rounded">5</span>
                     </div>
                     <div class="media-content">
-                        <p class="title is-5">Start the dev server</p>
-                        <CodeView code="npm run dev" lang="bash" expanded />
+                        <h3 class="title is-5">Use a component in <code>app/app.vue</code></h3>
+                        <p class="content">Replace everything in the file with this:</p>
+                        <CodeView :code="preformat(firstComponent)" lang="html" expanded />
+                    </div>
+                </div>
+
+                <div class="media mb-5">
+                    <div class="media-left">
+                        <span class="tag is-primary is-medium is-rounded">6</span>
+                    </div>
+                    <div class="media-content">
+                        <h3 class="title is-5">Start the dev server</h3>
+                        <InstallCommand code="npm run dev" />
                         <b-message type="is-success" class="mt-3">
-                            Your app is ready! Open
-                            <a href="http://localhost:3000" target="_blank">localhost:3000</a>
-                            and start building with Buefy components.
+                            Open
+                            <a href="http://localhost:3000" target="_blank">localhost:3000</a>. You
+                            see a Buefy button that counts your clicks.
                         </b-message>
                     </div>
                 </div>
@@ -389,10 +452,7 @@
         <hr />
 
         <!-- ── Icons setup ──────────────────────────────────────────────── -->
-        <p :id="slugifyTitle('Icons')" class="title">
-            <router-link :to="`#${slugifyTitle('Icons')}`">#</router-link>
-            Icons
-        </p>
+        <SectionTitle id="icons" class="title"> Icons </SectionTitle>
         <p class="subtitle">
             Several components use icons. Add one of these CDN links to your
             <code>&lt;head&gt;</code>:
@@ -418,18 +478,15 @@
         <hr />
 
         <!-- ── Next steps ───────────────────────────────────────────────── -->
-        <p :id="slugifyTitle('Next steps')" class="title">
-            <router-link :to="`#${slugifyTitle('Next steps')}`">#</router-link>
-            Next steps
-        </p>
+        <SectionTitle id="next-steps" class="title"> Next steps </SectionTitle>
         <div class="columns">
             <div class="column">
                 <div class="card">
                     <div class="card-content">
-                        <p class="title is-5">
+                        <h3 class="title is-5">
                             <b-icon icon="view-dashboard" type="is-primary" />
                             Browse components
-                        </p>
+                        </h3>
                         <p class="content">
                             Explore all available UI components with live demos and API
                             documentation.
@@ -445,10 +502,10 @@
             <div class="column">
                 <div class="card">
                     <div class="card-content">
-                        <p class="title is-5">
+                        <h3 class="title is-5">
                             <b-icon icon="palette" type="is-info" />
                             Customization
-                        </p>
+                        </h3>
                         <p class="content">
                             Customize colors, sizes, and more with Sass variables or CSS custom
                             properties.
@@ -467,10 +524,10 @@
             <div class="column">
                 <div class="card">
                     <div class="card-content">
-                        <p class="title is-5">
+                        <h3 class="title is-5">
                             <b-icon icon="cog" type="is-warning" />
                             Global options
-                        </p>
+                        </h3>
                         <p class="content">
                             Configure default icon packs, sizes, and other global Buefy settings.
                         </p>
@@ -495,15 +552,21 @@ import { BButton, BIcon, BMessage, BTabs, BTabItem } from 'buefy'
 import sdk from '@stackblitz/sdk'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 import StackBlitzEdit from '@/components/StackBlitzEdit.vue'
 import { preformat } from '@/utils'
 import { createCustomNuxtProject, createCustomVueProject } from '@/utils/stackBlitz'
 
 import {
+    firstComponent,
     fontAwesome6,
     githubPackagesInstall,
     githubPackagesNpmrc,
     githubPackagesUsage,
+    typescriptGlobalImport,
+    typescriptGlobalReference,
+    typescriptGlobalTsconfig,
     typescriptProps,
     importingBundle,
     importingCDNHtml,
@@ -512,12 +575,11 @@ import {
     materialIcons,
     nuxtConfigTs,
     nuxtCreateProject,
-    nuxtInstallDeps,
     nuxtPluginTs,
     stackblitzIndividualExample,
     stackblitzNpmExample,
     viteCreateProject,
-    viteInstallDeps,
+    tutorialInstallDeps,
     viteMainTs,
 } from './usage/start'
 
@@ -529,6 +591,8 @@ export default defineComponent({
         BTabs,
         BTabItem,
         CodeView,
+        InstallCommand,
+        SectionTitle,
         StackBlitzEdit,
     },
     data() {
@@ -542,16 +606,19 @@ export default defineComponent({
             githubPackagesNpmrc,
             githubPackagesInstall,
             githubPackagesUsage,
+            typescriptGlobalImport,
+            typescriptGlobalReference,
+            typescriptGlobalTsconfig,
             typescriptProps,
             materialIcons,
             fontAwesome6,
             stackblitzNpmExample,
             stackblitzIndividualExample,
             viteCreateProject,
-            viteInstallDeps,
+            tutorialInstallDeps,
             viteMainTs,
+            firstComponent,
             nuxtCreateProject,
-            nuxtInstallDeps,
             nuxtPluginTs,
             nuxtConfigTs,
         }
@@ -566,16 +633,14 @@ export default defineComponent({
             const project = createCustomNuxtProject('Buefy — Nuxt 3')
             sdk.openProject(project, { openFile: 'app.vue', newWindow: true })
         },
-        slugifyTitle(title: string) {
-            if (!title) return ''
-            return title
-                .toLowerCase()
-                .replace(/\s+/g, '-')
-                .replace(/[^\w-]+/g, '')
-                .replace(/--+/g, '-')
-                .replace(/^-+/, '')
-                .replace(/-+$/, '')
-        },
     },
 })
 </script>
+
+<style scoped>
+/* A file name has a background, which would cover the line above it when the text wraps. */
+h3:has(code),
+.message:has(code) {
+    line-height: 1.8;
+}
+</style>
