@@ -127,6 +127,8 @@ const checkPages = async () => {
         await page.waitForSelector('main :is(h1, h2, p)', { state: 'attached' }).catch(() => {
             throw new Error(`${next} stays empty`)
         })
+        // Long pages build their examples one after another, and all of them at once for paper
+        await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
         await page.evaluate(() => document.fonts.ready.then(() => {}))
         for (const width of WIDTHS) {
             await page.setViewportSize({ width, height: 900 })

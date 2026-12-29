@@ -9,10 +9,11 @@ const LIMITS = {
     /** The search with its index, which load when somebody opens it. */
     search: 25,
     /**
-     * The JavaScript that every page loads before its own. Only a warning, because half of it is
-     * Buefy, which may grow without a change of the docs.
+     * The JavaScript that every page loads before its own. Far more than this means that all of
+     * Buefy or the compiler of Vue is in it again. Only a warning, because Vue and the dialogs of
+     * Buefy are in it, which may grow without a change of the docs.
      */
-    everyPage: 230,
+    everyPage: 100,
 }
 
 const isSearchPart = (id: string) =>
