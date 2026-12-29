@@ -98,6 +98,50 @@ it.each([[['hover']], [['hover', 'click']]])(
     },
 )
 
+describe.each(['', 'position="is-top-right"', 'position="is-auto-right"'])(
+    'a hover menu in the body, %s',
+    (position) => {
+        /** Moves like a real mouse, so that it crosses each border. */
+        const moveTo = async (selector: string) => {
+            await userEvent.hover($(selector))
+            await settle()
+        }
+
+        it('follows the mouse from the trigger to the menu and back', async () => {
+            const state = mountDropdown(button, `append-to-body ${position}`)
+            $('.open').parentElement!.style.marginTop = '100px'
+            await moveTo('.open')
+            expect(isOpen()).toBe(true)
+            await moveTo('.item')
+            expect(isOpen()).toBe(true)
+            await moveTo('.open')
+            expect(isOpen()).toBe(true)
+            expect(state.changes).toEqual([true])
+
+            await moveTo('.item')
+            await moveTo('.outside')
+            expect(isOpen()).toBe(false)
+            expect(state.changes).toEqual([true, false])
+            await moveTo('.open')
+            await moveTo('.outside')
+            expect(isOpen()).toBe(false)
+        })
+
+        it('closes with a click on an item', async () => {
+            const state = mountDropdown(button, `append-to-body ${position}`)
+            $('.open').parentElement!.style.marginTop = '100px'
+            await moveTo('.open')
+            await userEvent.click($('.item'))
+            await expect.poll(isOpen).toBe(false)
+            expect(state.value).toBe('a')
+            expect(state.changes).toEqual([true, false])
+            await moveTo('.outside')
+            await moveTo('.open')
+            expect(isOpen()).toBe(true)
+        })
+    },
+)
+
 /* Before 3.6, an app had to do this itself. */
 describe.each([
     ['nothing', ''],

@@ -4,7 +4,7 @@
         ref="dropdown"
         :class="rootClasses"
         :aria-label="namesMenu ? undefined : ariaLabel"
-        @mouseleave="isHoverable = false">
+        @mouseleave="onHoverEnd">
         <div
             v-if="!inline"
             :tabindex="disabled ? undefined : triggerTabindex"
@@ -38,6 +38,7 @@
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapsFocus"
+                @mouseleave="onHoverEnd"
                 @focusin="onMenuFocusin"
                 @keydown="onMenuKeydown">
                 <div
@@ -405,6 +406,7 @@ export default defineComponent({
             if (this.hoverable) {
                 this.$emit('active-change', value)
             }
+            if (this.appendToBody) this.$nextTick(() => this.updateAppendToBody())
         },
 
         // `isOpen` only hides the menu, which would leave the background and the scroll lock of a
@@ -837,6 +839,13 @@ export default defineComponent({
             if (this.isTouchEnabled) return
             this.isHoverable = true
         },
+        /** A menu in the body isn't in the root, so the pointer leaves that on the way to the menu. */
+        onHoverEnd({ relatedTarget }: MouseEvent) {
+            // the browser also sends the event when Vue removes the menu, which then has no parts
+            const parts = [this.$refs.dropdown, this.$refs.dropdownMenu] as (Element | null)[]
+            if (parts.some((part) => part?.contains(relatedTarget as Node | null))) return
+            this.isHoverable = false
+        },
         // takes care of touch-enabled devices
         // - does nothing if hover trigger is disabled
         // - suppresses hover trigger by setting isTouchEnabled
@@ -969,6 +978,8 @@ export default defineComponent({
                 if (this.$vnode && this.$vnode.data && this.$vnode.data.staticClass) {
                     dropdownWrapper.classList.add(this.$vnode.data.staticClass)
                 } */
+                // the root shows it with `:hover`, which doesn't work from here
+                dropdownWrapper.classList.toggle('is-active', this.isOpen)
                 this.rootClasses.forEach((item) => {
                     // skip position prop
                     if (item && typeof item === 'object') {
