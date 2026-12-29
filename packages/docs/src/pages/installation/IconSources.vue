@@ -308,6 +308,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import ApiView from '@/components/ApiView.vue'
 import CodeView from '@/components/CodeView.vue'
@@ -322,7 +323,7 @@ import ExIconSourcesCode from './examples/ExIconSources.vue?raw'
 import * as usage from './usage/iconSources'
 
 export default defineComponent({
-    components: { ApiView, CodeView, Example, SectionTitle },
+    components: { ApiView, BMessage, CodeView, Example, SectionTitle },
     data() {
         return {
             ...shallowFields({ ExIconSources }),

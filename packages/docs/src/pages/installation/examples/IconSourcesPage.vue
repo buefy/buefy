@@ -21,6 +21,17 @@
 </template>
 
 <script setup lang="ts">
+import {
+    BButton,
+    BField,
+    BInput,
+    BNumberinput,
+    BPagination,
+    BRate,
+    BTable,
+    BTableColumn,
+} from 'buefy'
+
 const rows = [
     { name: 'Bulma', stars: 50 },
     { name: 'Buefy', stars: 10 },

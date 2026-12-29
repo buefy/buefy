@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { createApp, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { App } from 'vue'
-import Buefy, { buefyIcons, pathIcons } from 'buefy'
+import { BField, BRadioButton, buefyIcons, BuefyOptions, pathIcons } from 'buefy'
 import type { IconAdapter } from 'buefy'
 
 import IconSourcesPage from './IconSourcesPage.vue'
@@ -37,6 +37,6 @@ onMounted(() => {
 onBeforeUnmount(() => app?.unmount())
 
 function createExample() {
-    return createApp(IconSourcesPage).use(Buefy, { icons: [first, last] })
+    return createApp(IconSourcesPage).use(BuefyOptions, { icons: [first, last] })
 }
 </script>
