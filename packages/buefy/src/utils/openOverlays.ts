@@ -23,6 +23,8 @@ interface OpenOverlay {
     isPartOfPage?: () => boolean
     /** Only for what is below the others, however late it opened. Not there before 3.6. */
     yieldsTo?: (other: OverlayInstance) => boolean
+    /** Only for menus. Not there before 3.6. */
+    close?: () => void
 }
 
 interface OpenOverlaysState {
@@ -125,6 +127,7 @@ function stopIfUnused() {
  * then a click on the page for {@link isClickAbove}.
  * @param options.yieldsTo - For a part of the page that Escape closes too, such as a navbar. The
  * overlays above it come first, even if they opened earlier. Return `false` for the one it is in.
+ * @param options.close - For a menu, which {@link closeMenusInside} closes with this.
  */
 export function trackOverlay(
     vm: OverlayInstance,
@@ -135,11 +138,12 @@ export function trackOverlay(
         onKeydown?: (event: KeyboardEvent) => void
         isPartOfPage?: () => boolean
         yieldsTo?: (other: OverlayInstance) => boolean
+        close?: () => void
     } = {},
 ) {
     if (typeof window === 'undefined') return
     const { overlays } = getState()
-    const { getElement, onKeydown, isPartOfPage, yieldsTo } = options
+    const { getElement, onKeydown, isPartOfPage, yieldsTo, close } = options
     const overlay: OpenOverlay = {
         vm,
         isHidden: false,
@@ -148,6 +152,7 @@ export function trackOverlay(
         getElement,
         isPartOfPage,
         yieldsTo,
+        close,
         closesOnKeydown: !!onKeydown,
     }
     const remove = () => {
@@ -177,6 +182,33 @@ export function trackOverlay(
         overlay.isHidden = true
     }, vm.$)
     onBeforeUnmount(remove, vm.$)
+}
+
+/**
+ * Closes the open menus inside of an overlay whenever that closes. Call it once, in `created()`.
+ *
+ * @remarks
+ * If the app closes the overlay, nothing else closes them: a menu in the body would stay on the
+ * page, and any other would be open again with the overlay. Does nothing on a server.
+ *
+ * @param isOpen - Has to be reactive.
+ */
+export function closeMenusInside(vm: OverlayInstance, isOpen: () => boolean) {
+    if (typeof window === 'undefined') return
+    vm.$watch(
+        isOpen,
+        (value: boolean) => {
+            // the tests of an app can have removed it
+            if (value || typeof document === 'undefined') return
+            // the last one first, as with Escape. Closing one removes it from the list
+            ;[...getState().overlays]
+                .reverse()
+                .filter((item) => item.close && isInside(vm.$el, item.vm.$el))
+                .forEach((item) => item.close!())
+        },
+        // sync, because Vue may remove the menus with the next update
+        { flush: 'sync' },
+    )
 }
 
 /**

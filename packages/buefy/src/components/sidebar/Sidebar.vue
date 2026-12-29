@@ -30,7 +30,13 @@ import { textsOf, sidebarTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
 import { removeElement } from '../../utils/helpers'
-import { isClickAbove, isEscapeTarget, trackClicks, trackOverlay } from '../../utils/openOverlays'
+import {
+    closeMenusInside,
+    isClickAbove,
+    isEscapeTarget,
+    trackClicks,
+    trackOverlay,
+} from '../../utils/openOverlays'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { returnFocusOnClose } from '../../utils/overlayFocus'
 import { listenForKeys, moveOffPage, moveToEnd } from '../../utils/overlayBase'
@@ -295,6 +301,7 @@ export default defineComponent({
             { isPartOfPage: () => !this.isFixed },
         )
         trackClicks(this)
+        closeMenusInside(this, () => this.isOpen)
         returnFocusOnClose(this, () => this.isOpen, { coversPage: () => this.overlay })
         listenForKeys(this)
         if (typeof window !== 'undefined') {

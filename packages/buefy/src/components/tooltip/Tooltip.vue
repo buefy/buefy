@@ -36,6 +36,7 @@ import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
+import { trackOverlay } from '../../utils/openOverlays'
 import { openWithFocus } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -481,6 +482,19 @@ export default defineComponent({
         }
     },
     created() {
+        // It leaves Escape to what is below, and is only here to close with an overlay around it
+        trackOverlay(
+            this,
+            () => this.isActive,
+            () => false,
+            {
+                isPartOfPage: () => true,
+                close: () => {
+                    clearTimeout(this.timer)
+                    this.isActive = false
+                },
+            },
+        )
         if (typeof window !== 'undefined') {
             document.addEventListener('click', this.clickedOutside)
             document.addEventListener('keyup', this.keyPress)

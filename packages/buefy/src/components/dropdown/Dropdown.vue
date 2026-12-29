@@ -1045,6 +1045,10 @@ export default defineComponent({
             {
                 getElement: () => this.$refs.dropdownMenu as Element | undefined,
                 isPartOfPage: () => true,
+                close: () => {
+                    this.isHoverable = false
+                    this.isActive = false
+                },
             },
         )
         if (typeof window !== 'undefined') {

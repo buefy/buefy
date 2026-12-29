@@ -1163,6 +1163,9 @@ export default defineComponent({
             {
                 getElement: () => this.$refs.dropdown as Element | undefined,
                 isPartOfPage: () => true,
+                close: () => {
+                    this.isActive = false
+                },
                 // for a focus in the list, or anywhere else
                 onKeydown: (event) => {
                     const input = this.getElement()

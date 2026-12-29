@@ -52,7 +52,7 @@ import type { PropType, VNode } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
-import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
+import { closeMenusInside, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { hasInitialFocus, returnFocusOnClose } from '../../utils/overlayFocus'
 import { listenForKeys, moveToEnd } from '../../utils/overlayBase'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -322,6 +322,7 @@ const Modal = defineComponent({
                 this.cancelOptions.indexOf('escape') >= 0 ||
                 !!this.$el.parentElement?.closest('.modal, .b-sidebar'),
         )
+        closeMenusInside(this, () => this.isActive)
         returnFocusOnClose(this, () => this.isActive, {
             coversPage: () => !this.isInContainer,
             keepsFocus: () => !this.isInContainer && this.trapFocus,
