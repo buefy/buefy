@@ -90,14 +90,20 @@ export function openWithFocus(open: () => void) {
         open()
         return
     }
+    let timer: ReturnType<typeof setTimeout> | undefined
     const stop = () => {
+        clearTimeout(timer)
         element.removeEventListener('click', onClick)
         element.removeEventListener('blur', stop)
     }
     const onClick = () => {
-        stop()
-        // once the click has closed what a click outside of it closes
-        setTimeout(open)
+        clearTimeout(timer)
+        // Once the click has closed what a click outside of it closes. Until then, it can also open
+        // a dialog, which takes the focus, or remove the element.
+        timer = setTimeout(() => {
+            stop()
+            if (element.isConnected) open()
+        })
     }
     element.addEventListener('click', onClick)
     element.addEventListener('blur', stop)

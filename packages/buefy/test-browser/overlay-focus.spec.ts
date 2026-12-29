@@ -1,5 +1,5 @@
 import { page, server, userEvent } from 'vitest/browser'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { markRaw, nextTick, ref, type ComponentCustomProperties } from 'vue'
 
 import { DialogProgrammatic } from '../src'
@@ -907,6 +907,68 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
         await expect.poll(isOpen).toBe(false)
         element.focus()
         await expect.poll(isOpen).toBe(true)
+    })
+
+    const rows = [
+        ['tooltip', `<b-tooltip label="Text" :triggers="['focus']">${button}</b-tooltip>`],
+        [
+            'tooltip in the body',
+            `<b-tooltip append-to-body label="Text" :triggers="['focus']">
+            ${button}</b-tooltip>`,
+        ],
+        ['dropdown', dropdown(`['focus']`, '<button>Trigger</button>')],
+        ['autocomplete', `<b-autocomplete open-on-focus :data="['a', 'b']" />`],
+    ].map(([name, template]) => [name, template] as const)
+
+    it.each(rows)('also if the next click opens a dialog again: %s', async (_name, template) => {
+        const ask = () => new DialogProgrammatic().confirm({ message: 'Sure?' })
+        mount(
+            `<div style="padding: 200px 100px"><div class="row" @click="askInRow">${template}</div></div>`,
+            { ask: () => {}, askInRow: ask },
+        )
+        const element = find('.row :is(button, input)')!
+        const isOpen = () => find('.tooltip-content, .dropdown-menu')!.checkVisibility()
+        element.focus()
+        await expect.poll(isOpen).toBe(true)
+        await press('Escape')
+        ask()
+        for (let i = 0; i < 2; i++) {
+            await opened('.dialog')
+            await wait()
+            expect(isOpen()).toBe(false)
+            expect(document.activeElement!.closest('.dialog')).not.toBeNull()
+            await press('Escape')
+            await closed('.dialog')
+            await expect.poll(() => document.activeElement).toBe(element)
+            await wait()
+            expect(isOpen()).toBe(false)
+            if (i === 0) await userEvent.click(element)
+        }
+    })
+
+    it('without an error if the next click removes it', async () => {
+        const errors: string[] = []
+        const onError = (event: ErrorEvent) => {
+            errors.push(event.message)
+            event.preventDefault()
+        }
+        window.addEventListener('error', onError)
+        onTestFinished(() => window.removeEventListener('error', onError))
+        const state = mount(
+            `<b-tooltip v-if="shown" position="is-auto" label="Text" :triggers="['focus']">
+                <button @click="shown = false">Trigger</button></b-tooltip>`,
+            { shown: true },
+        )
+        find('button')!.focus()
+        new DialogProgrammatic().confirm({ message: 'Sure?' })
+        await opened('.dialog')
+        await press('Escape')
+        await closed('.dialog')
+        await expect.element(page.getByRole('button', { name: 'Trigger' })).toHaveFocus()
+        await userEvent.click(find('button')!)
+        await wait()
+        expect(state.shown).toBe(false)
+        expect(errors).toEqual([])
     })
 
     it('after an item of the list opened it', async () => {
