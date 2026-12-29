@@ -14,9 +14,9 @@
                 <PlaygroundButton v-if="runsInPlayground" :code="code" :title="title" />
                 <StackBlitzEdit :code="code" :title="title" />
             </div>
-            <div class="example-component" :class="{ 'is-paddingless': paddingless }">
+            <ExampleStage :title="title">
                 <component :is="component" />
-            </div>
+            </ExampleStage>
             <CodeView :code="code" bordered codepen />
         </div>
         <hr class="is-medium" />
@@ -32,6 +32,7 @@ import PlaygroundButton from './PlaygroundButton.vue'
 import StackBlitzEdit from './StackBlitzEdit.vue'
 // import CodepenEdit from './CodepenEdit.vue'
 import CodeView from './CodeView.vue'
+import ExampleStage from './ExampleStage.vue'
 import SectionTitle from './SectionTitle.vue'
 
 export default defineComponent({
@@ -39,6 +40,7 @@ export default defineComponent({
     name: 'Example',
     components: {
         CodeView,
+        ExampleStage,
         PlaygroundButton,
         SectionTitle,
         StackBlitzEdit,
@@ -49,7 +51,6 @@ export default defineComponent({
         title: String,
         /** Level of the heading. Set 3 when the example is inside a section with a heading. */
         level: { type: Number, default: 2 },
-        paddingless: Boolean,
         vertical: Boolean,
     },
     computed: {

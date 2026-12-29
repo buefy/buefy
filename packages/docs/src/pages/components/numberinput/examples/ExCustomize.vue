@@ -16,7 +16,7 @@
         </b-field>
 
         <b-field label="Grouped">
-            <b-field grouped>
+            <b-field grouped group-multiline>
                 <p class="control">
                     <b-button label="Button" />
                 </p>

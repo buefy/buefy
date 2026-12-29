@@ -29,6 +29,7 @@
     "lint:fix": "eslint src test-browser --fix && prettier --write src test-browser",
     "preview": "vite preview",
     "unit": "vitest run",
+    "test:overflow": "node scripts/check-overflow.mjs",
     "generate:learn-cuts": "vitest run src/pages/learn/lessons/cuts.spec.ts --update",
     "test:browser": "vitest run --config vitest.browser.config.mts",
     "test:learn-cuts": "vitest run src/pages/learn/lessons/cuts.spec.ts"

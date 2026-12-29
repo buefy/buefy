@@ -16,11 +16,11 @@
             <b-button label="Bottom" type="is-dark" />
         </b-tooltip>
 
-        <b-tooltip label="Tooltip left" position="is-left">
+        <b-tooltip label="Tooltip left" position="is-left" class="is-align-self-center">
             <b-button label="Left" type="is-dark" />
         </b-tooltip>
 
-        <b-tooltip label="Opens on hover and focus" :triggers="['hover', 'focus']">
+        <b-tooltip label="On hover and focus" :triggers="['hover', 'focus']">
             <b-button label="Hover or focus" type="is-dark" />
         </b-tooltip>
 

@@ -9,7 +9,7 @@
 
         <hr />
 
-        <b-field grouped position="is-right">
+        <b-field grouped group-multiline position="is-right">
             <b-input placeholder="Search..." type="search" icon="magnify"> </b-input>
             <p class="control">
                 <b-button label="Search" type="is-info" />

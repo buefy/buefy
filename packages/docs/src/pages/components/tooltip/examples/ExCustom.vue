@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="b-tooltips">
+        <div class="b-tooltips is-flex is-flex-direction-column is-align-items-center">
             <b-tooltip position="is-bottom" multilined>
                 <b-button label="Html Content" type="is-primary" />
                 <template v-slot:content>

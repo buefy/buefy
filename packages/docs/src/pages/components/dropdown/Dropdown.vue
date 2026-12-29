@@ -19,8 +19,7 @@
         <Example
             :component="ExContentPosition"
             :code="ExContentPositionCode"
-            title="Content and position"
-            paddingless>
+            title="Content and position">
             <p>
                 Add the <code>custom</code> prop to the item to add
                 <strong>any type of content</strong>.
@@ -44,11 +43,7 @@
             </p>
         </Example>
 
-        <Example
-            :component="ExHasLinkDisabled"
-            :code="ExHasLinkDisabledCode"
-            title="Links within"
-            paddingless>
+        <Example :component="ExHasLinkDisabled" :code="ExHasLinkDisabledCode" title="Links within">
             <p>
                 Add the <code>has-link</code> prop to add a anchor tag / router-link, or
                 <code>disabled</code> to disable an item.

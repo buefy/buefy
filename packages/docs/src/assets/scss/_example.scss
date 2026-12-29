@@ -60,31 +60,77 @@
         text-transform: uppercase;
         vertical-align: top;
     }
+    .example-stage {
+        min-width: 0;
+    }
     .example-component {
         padding: 1.5rem;
         > :first-child {
             display: flex;
             flex-direction: column;
             gap: 1.5rem;
+            // A tooltip opens at the edge of its element, which would be the edge of the box
+            > .b-tooltip {
+                align-self: flex-start;
+            }
         }
+        // Only while the example is too wide, because this also cuts off dropdowns and tooltips
+        &.is-wide {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            &:focus-visible {
+                outline: 2px solid var(--color-link-text);
+                outline-offset: -2px; // the page hides what is outside of it
+            }
+        }
+        // Long texts wrap on a phone. Bulma keeps both as wide as their text, so in an app the
+        // copied code of an example doesn't wrap.
+        .field.is-grouped-multiline > :is(.control, .field) {
+            max-width: 100%;
+        }
+        .buttons > .button {
+            white-space: normal;
+        }
+        @include mixins.mobile {
+            padding: 1rem;
+        }
+    }
+    .example-scroll-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem 0;
+        color: var(--color-text-muted);
+        font-size: cv.getVar("size-7");
+        @include mixins.mobile {
+            padding: 0.75rem 1rem 0;
+        }
+    }
+    // Leaves a phone enough room for a calendar
+    @include mixins.mobile {
+        margin-inline: -0.5rem;
     }
     .codeview {
         border-top: 1px solid cv.getVar("warning");
     }
     &.is-vertical {
-        @include mixins.desktop {
+        @include mixins.widescreen {
             flex-direction: row;
-            .example-component,
-            .codeview {
+            .example-stage {
+                flex-shrink: 0;
                 width: 50%;
+                // Takes room from the code before the example has to scroll
+                min-width: min-content;
+                max-width: 70%;
             }
             .codeview {
                 display: flex;
+                flex: 1;
                 flex-direction: column;
+                min-width: 0;
                 border-top: 0;
                 border-left: 1px solid cv.getVar("warning");
             }
-            .codeview,
             .highlight,
             pre,
             code {
