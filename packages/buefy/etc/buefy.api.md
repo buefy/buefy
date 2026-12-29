@@ -4875,6 +4875,7 @@ closeWithTab(event: KeyboardEvent): void;
 focusTrigger(): void;
 onContextMenu(event?: MouseEvent): void;
 onHover(): void;
+onHoverEnd(input: MouseEvent): void;
 onTouchStart(): void;
 onTouchMove(): void;
 onTouchEnd(e: TouchEvent): void;
@@ -9994,6 +9995,7 @@ columnsUpdate: number;
 getRowsUpdate: (props?: object, slots?: object) => {};
 buefyRowNamesId: string | undefined;
 _selectedRow: null;
+_checkboxWidth: number | undefined;
 }, {
 buefyTexts(): BuefyTexts["table"];
 buefyRowNames(): {
