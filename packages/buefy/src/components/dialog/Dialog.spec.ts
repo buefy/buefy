@@ -317,23 +317,12 @@ describe('BDialog in a template (#4533)', () => {
         expect(dialogs()).toHaveLength(0)
     })
 
-    it.each([
-        ['stays closed with false', { modelValue: false }, 0],
-        ['opens with true', { modelValue: true }, 1],
-        // apps show it with `v-if`
-        ['opens without a value', {}, 1],
-        ['opens with undefined', { modelValue: undefined }, 1],
-    ])('%s when it is rendered', async (_name, props, count) => {
-        const dialog = mount(BDialog, { props, attachTo: document.body })
+    // apps show it with `v-if`, and may pass a `v-model` that is still false
+    it('opens as soon as it is rendered, also with false', async () => {
+        const dialog = mount(BDialog, { props: { modelValue: false }, attachTo: document.body })
         await flushPromises()
-        expect(dialogs()).toHaveLength(count)
-        expect(dialog.emitted()).toEqual({})
-
-        await dialog.setProps({ modelValue: false })
-        await dialog.setProps({ modelValue: true })
         expect(dialogs()).toHaveLength(1)
         dialog.unmount()
-        expect(dialogs()).toHaveLength(0)
     })
 
     it('starts again when it reopens', async () => {

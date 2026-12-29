@@ -92,8 +92,6 @@ function open(call: string, propsData: DialogProps, app?: App) {
                         // Not a copy made in `open()`: a reactive object updates the open dialog.
                         // An array in `message` does nothing here, because `slot` wins (#4698)
                         ...propsData,
-                        // `false` would keep it closed, and nothing could open it
-                        modelValue: propsData.modelValue || undefined,
                         // intentionally overrides propsData.onConfirm
                         // to prevent propsData.onConfirm from receiving a "confirm" event
                         onConfirm: (value: string) => {

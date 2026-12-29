@@ -90,7 +90,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import type { ComponentPublicInstance, PropType, VNode } from 'vue'
+import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import BIcon from '../icon/Icon.vue'
@@ -107,15 +107,6 @@ import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
 type BButtonInstance = InstanceType<typeof BButton>
-
-/**
- * Whether `v-model` keeps the dialog closed at first. The prop itself can't tell, because it is also
- * `false` if it isn't given, and then a dialog is open for as long as it is rendered.
- */
-const startsClosed = ({ $ }: Pick<ComponentPublicInstance, '$'>) => {
-    const props = $.vnode.props ?? {}
-    return (props.modelValue ?? props['model-value']) === false
-}
 
 const Dialog = defineComponent({
     name: 'BDialog',
@@ -394,7 +385,7 @@ const Dialog = defineComponent({
             if (!this.isActive || isUnmounting(this)) return
             getInitialFocus(this)?.focus()
         }
-        if (!isClosedBeforeMounted(this) && !startsClosed(this)) {
+        if (!isClosedBeforeMounted(this)) {
             this.isActive = true
             this.$nextTick(focus)
         }
