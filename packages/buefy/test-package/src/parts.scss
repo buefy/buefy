@@ -17,6 +17,7 @@
 @use "bulma/sass/helpers/visibility" as *;
 
 @use "buefy/src/scss/utils/all" as *; // always
+@use "buefy/src/scss/components/button" as *;
 @use "buefy/src/scss/components/form" as *;
 @use "buefy/src/scss/components/icon" as *; // always
 @use "buefy/src/scss/components/modal" as *;

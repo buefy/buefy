@@ -13,7 +13,7 @@ export const sassParts: SassPart[] = [
     { component: 'Autocomplete', buefy: ['autocomplete'], needs: ['Dropdown', 'Input'] },
     { component: 'Badge', bulma: ['elements/tag'], buefy: ['badge'] },
     { component: 'Breadcrumb', bulma: ['components/breadcrumb'], buefy: ['breadcrumb'] },
-    { component: 'Button', bulma: ['elements/button'] },
+    { component: 'Button', bulma: ['elements/button'], buefy: ['button'] },
     {
         component: 'Carousel',
         bulma: ['elements/progress', 'elements/tag'],
