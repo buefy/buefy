@@ -4,6 +4,7 @@
             <b-datepicker ref="datepicker" expanded placeholder="Select a date"> </b-datepicker>
             <b-button
                 @click="($refs.datepicker as InstanceType<typeof BDatepicker>).toggle()"
+                aria-label="Open calendar"
                 icon-left="calendar-today"
                 type="is-primary" />
         </b-field>

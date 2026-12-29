@@ -178,7 +178,7 @@
                     </li>
                 </ul>
             </div>
-            <CodeView :code="installThemes" lang="bash" expanded />
+            <InstallCommand :code="installThemes" />
             <div class="content mt-4">
                 <p>To use one look in the whole app, import it:</p>
             </div>
@@ -234,6 +234,7 @@
 import { defineComponent } from 'vue'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 import { preformat } from '@/utils'
 
@@ -251,7 +252,7 @@ import {
 } from './usage/changeLook'
 
 export default defineComponent({
-    components: { CodeView, SectionTitle },
+    components: { CodeView, InstallCommand, SectionTitle },
     data() {
         return {
             allThemes,

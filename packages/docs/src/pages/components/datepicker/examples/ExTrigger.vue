@@ -3,10 +3,13 @@
         <b-field label="Select a date" grouped>
             <b-datepicker v-model="selected" :mobile-native="false">
                 <template v-slot:trigger>
-                    <b-button icon-left="calendar-today" type="is-primary" />
+                    <b-button
+                        aria-label="Open calendar"
+                        icon-left="calendar-today"
+                        type="is-primary" />
                 </template>
             </b-datepicker>
-            <b-input expanded readonly :model-value="selectedString" />
+            <b-input expanded readonly aria-label="Selected date" :model-value="selectedString" />
         </b-field>
     </section>
 </template>

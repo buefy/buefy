@@ -34,6 +34,24 @@
     flex-direction: column;
     align-items: center;
     gap: 0;
+
+    // The container has no space at its sides on phones
+    @media (max-width: 1023px) {
+        padding-inline: 1rem;
+    }
+
+    .install-block:has(+ .installed-version) {
+        margin-bottom: 0;
+    }
+
+    .installed-version {
+        margin: 0.5rem 0 1.5rem;
+        color: var(--color-text-on-dark-muted);
+
+        a {
+            color: var(--color-brand-on-dark);
+        }
+    }
 }
 
 .hero-badge {
@@ -89,6 +107,13 @@
     flex-wrap: wrap;
     justify-content: center;
     margin-bottom: 24px;
+
+    // Both fit next to each other on most phones
+    @media (max-width: 480px) {
+        :is(.btn-primary, .btn-ghost) {
+            padding-inline: 1rem;
+        }
+    }
 }
 
 .btn-primary {
@@ -379,31 +404,6 @@
         font-size: var(--text-body);
         color: var(--color-text-muted);
         margin-bottom: 24px;
-    }
-}
-
-.install-tabs {
-    display: inline-flex;
-    gap: 4px;
-    margin-bottom: 16px;
-}
-
-.tab-pill {
-    padding: 6px 18px;
-    border-radius: 100px;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    cursor: pointer;
-    border: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    background: transparent;
-    transition: all var(--duration-fast);
-
-    &.is-active,
-    &:hover {
-        background: var(--color-brand);
-        color: #fff;
-        border-color: var(--color-brand);
     }
 }
 

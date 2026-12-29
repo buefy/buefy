@@ -1,11 +1,11 @@
 <template>
     <section>
         <b-field grouped group-multiline>
-            <b-select v-model="defaultSortDirection">
+            <b-select v-model="defaultSortDirection" aria-label="Default sort direction">
                 <option value="asc">Default sort direction: ASC</option>
                 <option value="desc">Default sort direction: DESC</option>
             </b-select>
-            <b-select v-model="perPage" :disabled="!isPaginated">
+            <b-select v-model="perPage" aria-label="Rows per page" :disabled="!isPaginated">
                 <option value="5">5 per page</option>
                 <option value="10">10 per page</option>
                 <option value="15">15 per page</option>
@@ -27,23 +27,26 @@
                     >Rounded pagination</b-switch
                 >
             </div>
-            <b-select v-model="paginationPosition" :disabled="!isPaginated">
+            <b-select
+                v-model="paginationPosition"
+                aria-label="Pagination position"
+                :disabled="!isPaginated">
                 <option value="bottom">bottom pagination</option>
                 <option value="top">top pagination</option>
                 <option value="both">both</option>
             </b-select>
-            <b-select v-model="sortIcon">
+            <b-select v-model="sortIcon" aria-label="Sort icon">
                 <option value="arrow-up">Arrow sort icon</option>
                 <option value="menu-up">Caret sort icon</option>
                 <option value="chevron-up">Chevron sort icon</option>
             </b-select>
-            <b-select v-model="sortIconSize">
+            <b-select v-model="sortIconSize" aria-label="Sort icon size">
                 <option value="is-small">Small sort icon</option>
                 <option value="">Regular sort icon</option>
                 <option value="is-medium">Medium sort icon</option>
                 <option value="is-large">Large sort icon</option>
             </b-select>
-            <b-select v-model="paginationOrder">
+            <b-select v-model="paginationOrder" aria-label="Pagination order">
                 <option value="">default pagination order</option>
                 <option value="is-centered">is-centered pagination order</option>
                 <option value="is-right">is-right pagination order</option>
@@ -51,7 +54,7 @@
             <div class="control is-flex">
                 <b-switch v-model="hasInput">Input</b-switch>
             </div>
-            <b-select v-model="inputPosition">
+            <b-select v-model="inputPosition" aria-label="Input position">
                 <option value="">default input position</option>
                 <option value="is-input-right">is-input-right</option>
                 <option value="is-input-left">is-input-left</option>
@@ -59,6 +62,7 @@
             <b-input
                 type="number"
                 placeholder="debounce (milliseconds)"
+                aria-label="Debounce in milliseconds"
                 v-model="inputDebounce"
                 min="0"></b-input>
         </b-field>

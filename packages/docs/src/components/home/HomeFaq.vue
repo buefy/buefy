@@ -24,7 +24,7 @@
                         </button>
                     </template>
                     <div class="faq-body">
-                        <p>{{ item.answer }}</p>
+                        <p>{{ item.answer.replace('{install}', command) }}</p>
                     </div>
                 </b-collapse>
             </div>
@@ -35,6 +35,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { BCollapse, BIcon } from 'buefy'
+import { usePackageManager } from '@/composables/usePackageManager'
 import faq from '@/data/homeFaq'
 
 export default defineComponent({
@@ -45,6 +46,9 @@ export default defineComponent({
             faq,
             openItems: faq.map(() => false) as boolean[],
         }
+    },
+    computed: {
+        command: () => usePackageManager().commandFor('npm install buefy'),
     },
 })
 </script>

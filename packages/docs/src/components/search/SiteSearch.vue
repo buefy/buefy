@@ -99,21 +99,24 @@ async function giveFocusBack() {
 async function goTo(path: string) {
     isLeaving = true
     close()
+    const { path: from } = router.currentRoute.value
     try {
         await router.push(path)
     } catch {
         // `onErrorGlobal` of the router opens the page in another way
         return
     }
-    focusPageTitle()
+    const { path: to, hash } = router.currentRoute.value
+    if (to === from) focusPageTitle(hash)
 }
 // Such as with the back button
 const stop = router.afterEach(async (to, from, failure) => {
     if (!isOpen.value || failure) return
     isLeaving = true
     close()
+    if (to.path !== from.path) return
     await nextTick()
-    focusPageTitle()
+    focusPageTitle(to.hash)
 })
 onBeforeUnmount(stop)
 

@@ -24,7 +24,7 @@
         <Example :component="ExFormat" :code="ExFormatCode" vertical>
             <b-message type="is-info">
                 <p><strong>Cleave.js is not included in Buefy</strong>, you have to install it:</p>
-                <CodeView code="npm install cleave.js" expanded />
+                <InstallCommand code="npm install cleave.js" />
             </b-message>
         </Example>
     </div>
@@ -35,8 +35,8 @@ import { defineComponent, shallowRef } from 'vue'
 
 import { BMessage } from 'buefy'
 
-import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 
 import ExFormat from './examples/ExFormat.vue'
 import ExFormatCode from './examples/ExFormat.vue?raw'
@@ -44,8 +44,8 @@ import ExFormatCode from './examples/ExFormat.vue?raw'
 export default defineComponent({
     components: {
         BMessage,
-        CodeView,
         Example,
+        InstallCommand,
     },
     data() {
         return {

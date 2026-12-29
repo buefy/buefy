@@ -230,19 +230,21 @@ describe('the search and other parts of the page', () => {
         await waitForFocus('h1')
     })
 
-    it('covers the customizer and gives the focus back to its button', async () => {
+    it('stays closed while the customizer is open, and covers its button', async () => {
         await open('/documentation/button')
         await page.locator('.customizer-toggle').click()
-        await page.locator('.customizer-panel').waitFor()
-        await page.locator('.customizer-toggle').focus()
+        await page.locator('.customizer-panel[open]').waitFor()
         await page.keyboard.press('Control+k')
-        await waitForFocus('.search-dialog input')
-        const isVisible = (part: string) => page.locator(`.customizer-${part}`).isVisible()
-        await expect.poll(() => isVisible('panel')).toBe(false)
-        await expect.poll(() => isVisible('toggle')).toBe(false)
+        await page.waitForTimeout(500)
+        expect(await isSearchOpen()).toBe(false)
+
         await page.keyboard.press('Escape')
         await waitForFocus('.customizer-toggle')
-        await expect.poll(() => isVisible('panel')).toBe(true)
+        await page.keyboard.press('Control+k')
+        await waitForFocus('.search-dialog input')
+        await expect.poll(() => page.locator('.customizer-toggle').isVisible()).toBe(false)
+        await page.keyboard.press('Escape')
+        await waitForFocus('.customizer-toggle')
     })
 })
 

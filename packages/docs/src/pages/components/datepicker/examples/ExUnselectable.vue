@@ -8,7 +8,12 @@
             </b-field>
             <b-field>
                 Dates after
-                <b-input type="number" min="0" max="31" v-model.number="unselectableAfterDate" />
+                <b-input
+                    type="number"
+                    min="0"
+                    max="31"
+                    aria-label="Last selectable day"
+                    v-model.number="unselectableAfterDate" />
                 are unselectable.
             </b-field>
         </b-field>

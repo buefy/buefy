@@ -3,6 +3,7 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useSearch } from '@/composables/useSearch'
+import { focusTitle } from '@/router/guards'
 import SiteSearch from './SiteSearch.vue'
 
 enableAutoUnmount(afterEach)
@@ -38,6 +39,7 @@ async function openPage() {
         history: createMemoryHistory(),
         routes: [{ path: '/:page(.*)*', component: { template: '<i />' } }],
     })
+    router.afterEach(focusTitle)
     await router.push('/')
     mount(SiteSearch, { attachTo: '#site', global: { plugins: [router] } })
     return router

@@ -31,7 +31,7 @@
                     that Buefy supports.
                 </p>
             </div>
-            <CodeView :code="nextInstall" lang="bash" expanded />
+            <InstallCommand :code="nextInstall" />
             <div class="content">
                 <p>
                     Bulma 1 is now installed with Buefy. Remove your own <code>bulma</code> 0.9
@@ -41,8 +41,9 @@
                 <p>
                     Does your <code>package.json</code> contain
                     <code>"buefy": "npm:@ntohq/buefy-next@…"</code>? Then your imports already say
-                    <code>buefy</code>. Run <code>npm uninstall buefy bulma</code> instead of the
-                    first command, and only change the path of the CSS file.
+                    <code>buefy</code>. Run
+                    <InstallCommand code="npm uninstall buefy bulma" inline /> instead of the first
+                    command, and only change the path of the CSS file.
                 </p>
             </div>
             <p class="has-text-weight-semibold mb-2">Before</p>
@@ -102,7 +103,7 @@
                     <li>Update to the last release for Vue 2:</li>
                 </ol>
             </div>
-            <CodeView :code="prepare" lang="bash" expanded />
+            <InstallCommand :code="prepare" />
             <div class="content">
                 <ol start="2">
                     <li>
@@ -133,7 +134,7 @@
 
         <section>
             <SectionTitle id="install" class="title is-4"> Install and register </SectionTitle>
-            <CodeView :code="install" lang="bash" expanded />
+            <InstallCommand :code="install" />
             <div class="content">
                 <p>
                     Buefy needs Vue 3.2 or later. The CSS file has moved from
@@ -425,7 +426,11 @@
                     <code>@use</code>. Remove it, and install Dart Sass 1:
                 </p>
             </div>
-            <CodeView :code="sassInstall" lang="bash" expanded />
+            <InstallCommand :code="sassInstall" />
+            <p class="content">
+                With pnpm, also run <code>pnpm add bulma</code>, so that Sass finds
+                <code>bulma/sass</code>.
+            </p>
             <p class="has-text-weight-semibold mb-2">Before</p>
             <CodeView :code="preformat(sassBefore)" lang="scss" expanded />
             <p class="has-text-weight-semibold mb-2 mt-4">After</p>
@@ -481,6 +486,7 @@ import { BMessage } from 'buefy'
 
 import { preformat } from '@/utils'
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 
 import {
@@ -507,7 +513,7 @@ import {
 } from './usage/migration'
 
 export default defineComponent({
-    components: { BMessage, CodeView, SectionTitle },
+    components: { BMessage, CodeView, InstallCommand, SectionTitle },
     data() {
         return {
             bindingAfter,

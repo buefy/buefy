@@ -23,7 +23,7 @@
                 <strong>VeeValidate is not included in Buefy</strong>, you have to install it.
                 Version 4 is the one for Vue 3. Its latest releases need Vue 3.4.26 or later.
             </p>
-            <CodeView :code="install" expanded />
+            <InstallCommand :code="install" />
         </b-message>
 
         <div class="content">
@@ -42,6 +42,7 @@ import { defineComponent } from 'vue'
 import { BMessage } from 'buefy'
 
 import CodeView from '@/components/CodeView.vue'
+import InstallCommand from '@/components/InstallCommand.vue'
 import { preformat } from '@/utils'
 
 import { install, usage } from './usage'
@@ -50,6 +51,7 @@ export default defineComponent({
     components: {
         BMessage,
         CodeView,
+        InstallCommand,
     },
     data() {
         return {

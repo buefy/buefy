@@ -137,13 +137,15 @@ export const fontAwesome6 =
 
 // ── Framework tutorial snippets ───────────────────────────────────────────────
 
-export const viteCreateProject = `
-npm create vite@latest my-app -- --template vue-ts
-cd my-app
-npm install
-`
+// These ask questions, and would take the next lines of a pasted text as the answers. So they
+// stand alone, and the step after them goes to the folder.
+export const viteCreateProject = `npm create vite@latest my-app -- --template vue-ts --no-interactive`
 
-export const viteInstallDeps = `npm install buefy @mdi/font @fortawesome/fontawesome-free`
+/** Installs the packages of the new project too. */
+export const tutorialInstallDeps = `
+cd my-app
+npm install buefy @mdi/font @fortawesome/fontawesome-free
+`
 
 export const viteMainTs = `
 import { createApp } from 'vue'
@@ -159,16 +161,27 @@ app.use(Buefy)
 app.mount('#app')
 `
 
-export const nuxtCreateProject = `
-npx nuxi@latest init my-app
-cd my-app
-npm install
+export const firstComponent = `
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const count = ref(0)
+</script>
+
+<template>
+    <section class="section">
+        <h1 class="title">Hello Buefy!</h1>
+        <b-button type="is-primary" icon-left="thumb-up" @click="count++">
+            Likes: {{ count }}
+        </b-button>
+    </section>
+</template>
 `
 
-export const nuxtInstallDeps = `npm install buefy @mdi/font @fortawesome/fontawesome-free`
+export const nuxtCreateProject = `npm create nuxt@latest my-app`
 
 export const nuxtPluginTs = `
-// plugins/buefy.ts
+// app/plugins/buefy.ts
 import Buefy from 'buefy'
 import 'buefy/dist/css/buefy.css'
 
@@ -184,7 +197,7 @@ export default defineNuxtConfig({
         '@mdi/font/css/materialdesignicons.min.css',
         '@fortawesome/fontawesome-free/css/all.css'
     ],
-    compatibilityDate: '2025-01-01'
+    compatibilityDate: '2025-07-15'
 })
 `
 

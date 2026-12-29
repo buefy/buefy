@@ -56,7 +56,7 @@
         </template>
     </LearnWorkbench>
     <div v-else class="lesson lesson-loading">
-        <h1 class="title">{{ lesson.title }}</h1>
+        <h1 ref="heading" class="title" tabindex="-1">{{ lesson.title }}</h1>
         <b-message v-if="hasFailed" type="is-warning">
             <p class="mb-3">The lesson could not load. Check your connection.</p>
             <b-button label="Try again" @click="reload" />
@@ -64,18 +64,13 @@
     </div>
 </template>
 
-<script lang="ts">
-/** Whether the reader comes from another lesson, which looks much like this one. */
-let hasSeenLesson = false
-</script>
-
 <script setup lang="ts">
 import { markRaw, nextTick, onMounted, provide, ref, shallowRef } from 'vue'
 import type { Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { BButton, BIcon, BMessage } from 'buefy'
 
-import { DocsPager, ImproveThis } from '@/learn/docs'
+import { DocsPager, ImproveThis, isFirstPage } from '@/learn/docs'
 import { lessons, lessonsOf } from '@/data/learn'
 import type { Lesson } from '@/data/learn'
 import { LESSON } from '@/learn/checks/lesson'
@@ -146,8 +141,6 @@ provide(LESSON, {
 })
 
 onMounted(async () => {
-    const isNext = hasSeenLesson
-    hasSeenLesson = true
     const folder = `./lessons/${lesson.folder}`
     try {
         const [text, files] = await Promise.all([
@@ -169,9 +162,8 @@ onMounted(async () => {
     } catch (error) {
         console.error(error)
         hasFailed.value = true
-        return
     }
-    if (!isNext) return
+    if (isFirstPage()) return
     // Otherwise a screen reader says nothing about the new page
     await nextTick()
     heading.value?.focus({ preventScroll: true })

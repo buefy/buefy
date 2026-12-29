@@ -159,17 +159,11 @@ function onClick(event: MouseEvent, path: string) {
 </script>
 
 <style lang="scss">
-// They float above everything, also above the dialog
-body:has(.search-dialog.is-shown) {
-    // With `visibility` it comes back a frame too late to get the focus, because the site gives
-    // every property a very short transition for people who want less motion
-    .customizer-wrapper {
-        display: none;
-    }
-    .customizer-backdrop,
-    .customizer-panel {
-        visibility: hidden;
-    }
+// It floats above everything, also above the dialog. With `visibility` it comes back a frame too
+// late to get the focus, because the site gives every property a very short transition for people
+// who want less motion.
+body:has(.search-dialog.is-shown) .customizer-toggle {
+    display: none;
 }
 
 .search-dialog.modal {
