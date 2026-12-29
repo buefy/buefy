@@ -127,7 +127,8 @@ function stopIfUnused() {
  * then a click on the page for {@link isClickAbove}.
  * @param options.yieldsTo - For a part of the page that Escape closes too, such as a navbar. The
  * overlays above it come first, even if they opened earlier. Return `false` for the one it is in.
- * @param options.close - For a menu, which {@link closeMenusInside} closes with this.
+ * @param options.close - For a menu, which {@link closeMenusInside} closes with this. It can stay open
+ * if the app wants that and nothing of it is left on the page.
  */
 export function trackOverlay(
     vm: OverlayInstance,
@@ -204,7 +205,14 @@ export function closeMenusInside(vm: OverlayInstance, isOpen: () => boolean) {
             ;[...getState().overlays]
                 .reverse()
                 .filter((item) => item.close && isInside(vm.$el, item.vm.$el))
-                .forEach((item) => item.close!())
+                .forEach((item) => {
+                    try {
+                        item.close!()
+                    } catch {
+                        // One that an app has extended must not keep the others open. It reports
+                        // the error itself with the next key press.
+                    }
+                })
         },
         // sync, because Vue may remove the menus with the next update
         { flush: 'sync' },

@@ -490,6 +490,11 @@ export default defineComponent({
             {
                 isPartOfPage: () => true,
                 close: () => {
+                    // The app keeps it open, and in its place it is hidden with the overlay
+                    const staysOpen = Array.isArray(this.autoClose)
+                        ? this.autoClose.length === 0
+                        : !this.autoClose
+                    if (staysOpen && !this.appendToBody) return
                     clearTimeout(this.timer)
                     this.isActive = false
                 },

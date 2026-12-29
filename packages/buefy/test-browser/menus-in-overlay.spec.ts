@@ -35,7 +35,6 @@ const dropdown = (attributes: string) => (append: string) =>
         <b-dropdown-item>Item</b-dropdown-item></b-dropdown>`
 const menus: [name: string, template: (append: string) => string, menu: string][] = [
     ['dropdown', dropdown(''), '.dropdown-content'],
-    ['dropdown that can not close', dropdown(':can-close="false"'), '.dropdown-content'],
     ['datepicker', (append) => `<b-datepicker ${append} ${picker} />`, '.dropdown-content'],
     ['autocomplete', (append) => `<b-autocomplete ${append} ${items} />`, '.dropdown-content'],
     [
@@ -47,6 +46,18 @@ const menus: [name: string, template: (append: string) => string, menu: string][
         'tooltip',
         (append) =>
             `<b-tooltip label="Text" :triggers="['click']" :auto-close="['escape']" ${append}
+                @open="changes.push(true)" @close="changes.push(false)"><button>T</button></b-tooltip>`,
+        '.tooltip-content',
+    ],
+]
+/** The app keeps these open: nothing that the user does closes them. */
+const persistent: typeof menus = [
+    ['dropdown', dropdown(':can-close="false"'), '.dropdown-content'],
+    ['dropdown without a way to close', dropdown(':can-close="[]"'), '.dropdown-content'],
+    [
+        'tooltip',
+        (append) =>
+            `<b-tooltip label="Text" :triggers="['click']" :auto-close="false" ${append}
                 @open="changes.push(true)" @close="changes.push(false)"><button>T</button></b-tooltip>`,
         '.tooltip-content',
     ],
@@ -74,6 +85,30 @@ describe.each(overlays)('in a %s', (_overlay, wrap) => {
         await expect.poll(() => isShown('.inside')).toBe(true)
         await settle()
         expect(isShown(menu)).toBe(false)
+    })
+
+    it.each(
+        persistent.flatMap((menu) =>
+            ['', 'append-to-body'].map((append) => [...menu, append] as const),
+        ),
+    )('a %s that stays open is hidden with it', async (_name, template, menu, append) => {
+        const state = mount(wrap(`<div class="inside">${template(append)}</div>`), {
+            open: true,
+            changes: [] as boolean[],
+        })
+        await settle()
+        await userEvent.click($('.inside button'))
+        await expect.poll(() => isShown(menu)).toBe(true)
+
+        state.open = false
+        await expect.poll(() => isShown(menu)).toBe(false)
+        state.open = true
+        await expect.poll(() => isShown('.inside')).toBe(true)
+        await settle()
+        // one in the body had to close, or it would have stayed on the page
+        const staysOpen = !append
+        expect(isShown(menu)).toBe(staysOpen)
+        expect(state.changes).toEqual(staysOpen ? [true] : [true, false])
     })
 })
 

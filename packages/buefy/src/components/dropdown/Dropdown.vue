@@ -1046,7 +1046,11 @@ export default defineComponent({
                 getElement: () => this.$refs.dropdownMenu as Element | undefined,
                 isPartOfPage: () => true,
                 close: () => {
+                    // the pointer doesn't leave a trigger that is hidden
                     this.isHoverable = false
+                    // The app keeps it open, and in its place it is hidden with the overlay. One in
+                    // the body would stay on the page.
+                    if (this.cancelOptions.length === 0 && !this.isInBody) return
                     this.isActive = false
                 },
             },
