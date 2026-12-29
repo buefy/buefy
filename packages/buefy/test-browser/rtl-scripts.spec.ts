@@ -79,8 +79,10 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
 
         it.each([undefined, 'ltr', 'rtl', 'auto'])(
             'keeps sticky columns at the start while scrolling, with dir="%s" on a cell',
-            (own) => {
+            async (own) => {
                 mount(table, { rows, own })
+                // once the browser has told the table how wide the checkboxes are
+                await new Promise((resolve) => setTimeout(resolve, 100))
                 const wrapper = find('.table-wrapper')
                 wrapper.scrollLeft = toRight(800)
                 expect(wrapper.scrollLeft).toBe(toRight(800))
@@ -88,8 +90,9 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                     const at = (cell: string) =>
                         indent(box('.table-wrapper'), box(`${part} ${cell}`))
                     expect(at('.checkbox-cell')).toBeCloseTo(0, 0)
-                    expect(at('.id')).toBeCloseTo(40, 0)
-                    expect(at('.date')).toBeCloseTo(90, 0)
+                    const { width } = box(`${part} .checkbox-cell`)
+                    expect(at('.id')).toBeCloseTo(width, 0)
+                    expect(at('.date')).toBeCloseTo(width + 50, 0)
                 }
             },
         )

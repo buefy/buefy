@@ -1,4 +1,4 @@
-// Pure helpers for computing per-column `left` pixel offsets for stacked
+// Helpers for computing per-column `left` pixel offsets for stacked
 // sticky ("fixed") columns. See https://github.com/buefy/buefy/discussions/4028.
 //
 // Unlike `tableColumnHelpers.ts`, these need the *entire* ordered column
@@ -6,13 +6,15 @@
 // sticky columns before it. `Table.vue` (via `visibleColumns`) is the only
 // place with that context, so it's the only caller.
 
+import { onBeforeUnmount, onMounted, onUpdated } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
+
 import type { ITableColumn } from './types'
 
-// Keep in sync with the `$table-checkbox-cell-width` SCSS variable's
-// default (`src/scss/components/_table.scss`) — this constant can't read
-// the CSS value at runtime, so a project that overrides the SCSS variable
-// will need sticky data columns to compensate manually (e.g. via a custom
-// `width` on the first sticky column).
+/**
+ * The width of a sticky checkbox column until the browser knows the real one, which also depends on
+ * its padding and content. The same as the default of `$table-checkbox-cell-width`.
+ */
 export const STICKY_CHECKBOX_WIDTH_PX = 40
 
 /*
@@ -36,6 +38,8 @@ export function widthToStickyPx(width: string | number | undefined): number {
 export interface StickyOffsetOptions {
     // true when `checkable && stickyCheckbox && checkboxPosition === 'left'`
     hasStickyCheckboxLeft?: boolean
+    /** The width of that column on the page. */
+    checkboxWidth?: number
 }
 
 /*
@@ -49,11 +53,61 @@ export function computeStickyOffsets(
     columns: readonly ITableColumn[],
     options: StickyOffsetOptions = {},
 ): number[] {
-    let cumulative = options.hasStickyCheckboxLeft ? STICKY_CHECKBOX_WIDTH_PX : 0
+    let cumulative = options.hasStickyCheckboxLeft
+        ? (options.checkboxWidth ?? STICKY_CHECKBOX_WIDTH_PX)
+        : 0
     return columns.map((column) => {
         if (!column.sticky) return 0
         const offset = cumulative
         cumulative += widthToStickyPx(column.width)
         return offset
     })
+}
+
+/** What `followCheckboxWidth()` needs of a BTable. */
+type TableWithCheckboxes = Pick<ComponentPublicInstance, '$' | '$el'> & {
+    checkable: boolean
+    stickyCheckbox: boolean
+    checkboxPosition: string
+    visibleColumns: readonly ITableColumn[]
+    $data: { _checkboxWidth?: number }
+}
+
+/**
+ * Keeps the first sticky column next to a sticky checkbox column, which would cover it otherwise.
+ * Call it once, in `created()`. Does nothing on a server, or if the table has no such columns.
+ */
+export function followCheckboxWidth(table: TableWithCheckboxes) {
+    let cell: Element | null = null
+    let observer: ResizeObserver | undefined
+
+    const observe = () => {
+        const isNeeded =
+            table.checkable &&
+            table.stickyCheckbox &&
+            table.checkboxPosition === 'left' &&
+            table.visibleColumns.some(({ sticky }) => sticky)
+        // of the header, or else of the first row. Not one of a table inside of this one
+        const next: Element | null = isNeeded
+            ? table.$el.querySelector(
+                  ':scope > .table-wrapper > .table > * > tr > .checkbox-cell.is-sticky',
+              )
+            : null
+        if (next === cell) return
+        observer?.disconnect()
+        cell = next
+        // missing in jsdom, where nothing has a size
+        if (!cell || typeof ResizeObserver === 'undefined') return
+        observer ??= new ResizeObserver(([{ borderBoxSize, target }]) => {
+            // Not `getBoundingClientRect()`, which a modal that zooms in changes
+            const width = borderBoxSize?.[0]?.inlineSize ?? (target as HTMLElement).offsetWidth
+            // the cards of a phone hide the header
+            if (width > 0) table.$data._checkboxWidth = width
+        })
+        observer.observe(cell, { box: 'border-box' })
+    }
+
+    onMounted(observe, table.$)
+    onUpdated(observe, table.$)
+    onBeforeUnmount(() => observer?.disconnect(), table.$)
 }

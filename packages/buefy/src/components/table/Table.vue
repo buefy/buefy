@@ -351,7 +351,7 @@ import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
 import mockTableColumn, { findColumn } from './mockTableColumn'
 import { createRowsUpdate } from './tableRowsUpdate'
-import { computeStickyOffsets } from './tableStickyOffsets'
+import { computeStickyOffsets, followCheckboxWidth } from './tableStickyOffsets'
 import type { ITableColumn, TableColumnProps, TableRow } from './types'
 
 /** The classes of Bulma that hide an element, on some screens or on all. */
@@ -508,6 +508,7 @@ export default defineComponent({
             buefyRowNamesId: undefined as string | undefined,
             // row tapped before a touch-drag may begin; see `TableDragMixin`
             _selectedRow: null,
+            _checkboxWidth: undefined as number | undefined, // on the page, if it is sticky
         }
     },
     computed: {
@@ -669,6 +670,7 @@ export default defineComponent({
             return computeStickyOffsets(this.visibleColumns, {
                 hasStickyCheckboxLeft:
                     this.checkable && this.stickyCheckbox && this.checkboxPosition === 'left',
+                checkboxWidth: this.$data._checkboxWidth,
             })
         },
         /**
@@ -928,6 +930,9 @@ export default defineComponent({
         _updateTableColumn() {
             this.columnsUpdate++
         },
+    },
+    created() {
+        followCheckboxWidth(this)
     },
     beforeMount() {
         // before the first render, so that the rows don't render twice

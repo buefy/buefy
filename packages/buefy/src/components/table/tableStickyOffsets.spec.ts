@@ -87,5 +87,8 @@ describe('computeStickyOffsets', () => {
             STICKY_CHECKBOX_WIDTH_PX,
             STICKY_CHECKBOX_WIDTH_PX + 40,
         ])
+        const options = { hasStickyCheckboxLeft: true, checkboxWidth: 63.5 }
+        expect(computeStickyOffsets(columns, options)).toEqual([63.5, 103.5])
+        expect(computeStickyOffsets(columns, { checkboxWidth: 63.5 })).toEqual([0, 40])
     })
 })
