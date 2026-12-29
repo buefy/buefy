@@ -1,5 +1,5 @@
-import { page, userEvent } from 'vitest/browser'
-import { describe, expect, it } from 'vitest'
+import { page, server, userEvent } from 'vitest/browser'
+import { describe, expect, it, vi } from 'vitest'
 import { markRaw, nextTick, ref, type ComponentCustomProperties } from 'vue'
 
 import { mount } from './mount'
@@ -635,7 +635,12 @@ describe('the focus after a menu item opened something', () => {
             <b-modal v-model="open">Text</b-modal>`,
             { open: false },
         )
-        await button('Menu').click({ button: trigger === 'focus' ? 'left' : 'right' })
+        if (trigger === 'focus') await button('Menu').click()
+        // nothing in the trigger has the focus
+        else {
+            const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+            button('Menu').element().dispatchEvent(event)
+        }
         await opened('#item')
         await userEvent.click(find('#item')!)
         await opened('.modal')
@@ -644,6 +649,41 @@ describe('the focus after a menu item opened something', () => {
         await expectFocusOnPage()
         expect(find('#item')!.checkVisibility()).toBe(false)
     })
+
+    describe.each([`['contextmenu']`, `['contextmenu', 'click']`])(
+        'returns to what had the focus when a context menu opened, with %s',
+        (triggers) => {
+            it.each(cases)('%s %s %s', async (attrs, how, kind) => {
+                mount(
+                    `<b-dropdown :triggers="${triggers}" ${attrs}>
+                        <template #trigger><a href="#">First</a><button>Row</button></template>
+                        <b-dropdown-item id="item" @click="${click[kind]}">Delete</b-dropdown-item>
+                    </b-dropdown>
+                    <b-modal v-model="open"><button>In</button></b-modal>`,
+                    { open: false },
+                )
+                button('Row').element().focus()
+                if (how === 'mouse') await button('Row').click({ button: 'right' })
+                else await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+                // Playwright's Firefox doesn't ask for the menu. A real one does, with this event.
+                if (how === 'keyboard' && server.browser === 'firefox') {
+                    const init = { bubbles: true, cancelable: true, button: 0, detail: 1 }
+                    button('Row').element().dispatchEvent(new MouseEvent('contextmenu', init))
+                }
+                await opened('#item')
+                if (how === 'mouse') await userEvent.click(find('#item')!)
+                else {
+                    await vi.waitUntil(() => document.activeElement === find('#item'))
+                    await press('Enter')
+                }
+                const selector = kind === 'code' ? '.dialog' : '.modal'
+                await opened(selector)
+                await press('Escape')
+                await closed(selector)
+                await expect.element(button('Row')).toHaveFocus()
+            })
+        },
+    )
 
     it('returns from a dialog to the trigger in a modal, and then to the page', async () => {
         mount(

@@ -2,6 +2,7 @@ interface Menu {
     isOpen: () => boolean
     getTrigger: () => Element | undefined
     returnsFocus: () => boolean
+    getOrigin: () => HTMLElement | undefined
 }
 
 // On the document, because each component's UMD bundle has its own copy of this module, like the
@@ -19,6 +20,7 @@ function getMenus(): WeakMap<Node, Menu> {
  * @param menu - Has to stay the same element.
  * @param options.returnsFocus - `false` if the trigger must not get the focus, for example because
  * that opens the menu.
+ * @param options.getOrigin - What gets the focus instead of the trigger, for a closed context menu.
  */
 export function setMenuTrigger(menu: Element, options: Menu) {
     getMenus().set(menu, options)
@@ -65,7 +67,8 @@ export function getVisibleOrigin(element: HTMLElement): HTMLElement | null {
         const menu = menus.get(current)
         if (!menu || menu.isOpen()) continue
         const trigger = menu.getTrigger() as HTMLElement | undefined
-        origin = trigger && menu.returnsFocus() ? getFocusTarget(trigger) : null
+        origin =
+            menu.getOrigin() ?? (trigger && menu.returnsFocus() ? getFocusTarget(trigger) : null)
     }
     return origin
 }

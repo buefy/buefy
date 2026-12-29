@@ -12,6 +12,12 @@ type DropdownWithFocus = Pick<ComponentPublicInstance, '$refs'> & {
 /** What had the focus when a context menu opened. Not in `data()`, which is public. */
 const contextOrigins = new WeakMap<Element, Element | null>()
 
+/**
+ * The same, for a menu that has closed and didn't open again. A dialog that one of its items opened
+ * returns the focus there.
+ */
+const closedOrigins = new WeakMap<Element, HTMLElement>()
+
 /** Call it when a right click opens the menu, and `forgetContextOrigin()` when the menu closes. */
 export function setContextOrigin(trigger: Element) {
     const { activeElement } = trigger.getRootNode() as Document | ShadowRoot
@@ -19,7 +25,22 @@ export function setContextOrigin(trigger: Element) {
 }
 
 export function forgetContextOrigin(trigger: Element | undefined) {
-    if (trigger) contextOrigins.delete(trigger)
+    if (!trigger) return
+    const origin = getContextOrigin(trigger)
+    if (origin) closedOrigins.set(trigger, origin)
+    contextOrigins.delete(trigger)
+}
+
+/** Call it when the menu opens, because something else than a right click can open it this time. */
+export function forgetClosedOrigin(trigger: Element | undefined) {
+    if (trigger) closedOrigins.delete(trigger)
+}
+
+/** Like `getContextOrigin()`, but for a menu that has closed. */
+export function getClosedOrigin(trigger: Element | undefined): HTMLElement | undefined {
+    if (!trigger) return undefined
+    const origin = closedOrigins.get(trigger)
+    return origin && trigger.contains(origin) ? origin : undefined
 }
 
 /** What had the focus in the trigger when a context menu opened, if it is still there. */

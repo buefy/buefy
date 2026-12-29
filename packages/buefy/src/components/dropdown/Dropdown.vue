@@ -76,7 +76,9 @@ import type { MenuLabel } from '../../utils/menuLabel'
 import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
 import { lockScroll, unlockScroll } from '../../utils/scrollLock'
 import {
+    forgetClosedOrigin,
     forgetContextOrigin,
+    getClosedOrigin,
     getContextOrigin,
     getReturnTarget,
     returnFocus,
@@ -441,6 +443,7 @@ export default defineComponent({
             this.$data._typed = undefined
             if (value) {
                 const trigger = this.$refs.trigger as HTMLElement | undefined
+                forgetClosedOrigin(trigger)
                 // the calendar of a Datepicker, for example, needs a name itself
                 const needsName =
                     this.ariaRole === 'dialog' ||
@@ -1002,6 +1005,10 @@ export default defineComponent({
             returnsFocus: () =>
                 this.triggers.indexOf('focus') < 0 &&
                 this.triggers.some((trigger) => trigger !== 'contextmenu'),
+            getOrigin: () =>
+                this.triggers.indexOf('focus') < 0
+                    ? getClosedOrigin(this.$refs.trigger as Element | undefined)
+                    : undefined,
         })
         if (this.isInBody) this.moveToBody()
     },
