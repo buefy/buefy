@@ -1,5 +1,14 @@
 # Buefy Changelog
 
+## [3.4.1](https://github.com/buefy/buefy/compare/v3.4.0...v3.4.1)
+
+### Security
+
+- `BTable` with the `columns` prop now shows values as text. Every release from 0.9.0 to 3.4.0 rendered them as HTML, so a value that someone else can set, such as a user's name, could run scripts in the page (XSS). Tables with `<b-table-column>` and `{{ }}` were not affected.
+    - **If you relied on HTML in these cells,** you now see it as written, such as `<br>`, `<a href="...">` or `&nbsp;`. Look for fields in `:columns` whose data contains `<` or entities such as `&amp;`.
+    - Use a `<b-table-column>` with a slot for links, badges and line breaks. Or add `renderHtml: true` to the column, only for content that you trust or have sanitized.
+    - A server now renders `0`, `false`, dates, arrays and objects as the browser does, instead of an empty cell.
+
 ## [3.4.0](https://github.com/buefy/buefy/compare/v3.3.3...v3.4.0)
 
 ### Features
