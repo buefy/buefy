@@ -1,5 +1,50 @@
 # Buefy Changelog
 
+## [3.5.0-rc.0](https://github.com/buefy/buefy/compare/v3.4.1...v3.5.0-rc.0)
+
+### Features
+
+- [#4432](https://github.com/buefy/buefy/issues/4432) Link the label of a `BField` to its control, or name the group of controls with it. A click on a label now acts like a click on the control: it opens pickers and the file dialog, and a click handler around the field runs twice. `label-for` always wins. Snapshots change.
+- [#4617](https://github.com/buefy/buefy/issues/4617) Link the message of a `BField` to its control with `aria-describedby`, and set `aria-invalid` on the control while the field is `is-danger`. A value that your app sets is kept, except on `BCheckbox`, `BRadio`, `BSwitch` and `BSlider`. Snapshots change.
+- [#4618](https://github.com/buefy/buefy/issues/4618) Check the props of Buefy's components in templates: add `buefy/global` to `types` in `tsconfig.json` if your app uses `app.use(Buefy)`. Nothing changes until you do. Needs Vue 3.4, or 3.5 with `nodenext`.
+
+### Fixes
+
+- [#4689](https://github.com/buefy/buefy/issues/4689) Fix `status-icon` being ignored by the pickers, `BNumberinput`, `BAutocomplete` and `BTaginput`.
+- [#4690](https://github.com/buefy/buefy/issues/4690) Fix options and Sass variables that had no effect: `defaultDatepickerNearbyMonthDays` in `BDatetimepicker`, `$icon-svg-height` and `$slider-tick-to-track-ratio`. The default of the last one is now 2, which is what the slider always used. If your app calculates with it, check the result. `--bulma-icon-svg-height` is now only set when it differs from the width.
+- [#4687](https://github.com/buefy/buefy/issues/4687) Fix `BTable` reporting the wrong position in drag events when a row or column is dragged by touch. If your app corrects it, remove that.
+- [#4700](https://github.com/buefy/buefy/issues/4700) Fix a drag of a `BTable` row or column going on after the browser canceled the touch.
+- [#4698](https://github.com/buefy/buefy/issues/4698) Fix `modal.open()` and `dialog.confirm()` showing no content when the same options are used again and `content` or `message` is an array of VNodes.
+- [#4704](https://github.com/buefy/buefy/issues/4704) Fix the error when a notification opened from code is closed twice, and the endless loop when a modal or loading is closed in its own `onClose`. `onClose` of a modal, loading, toast, snackbar or notification opened from code now runs once, and `isActive` of a modal or loading is already `false` while it runs.
+- [#4722](https://github.com/buefy/buefy/issues/4722) Fix Cancel in a `BSnackbar` with `pause-on-hover` doing nothing while the mouse is over it. The action button now closes it at once too, and a double click runs `onAction` once.
+- [#4716](https://github.com/buefy/buefy/issues/4716) Fix the contrast of `is-dark` and `is-light` in `BNotification`, and of `is-light` in `BTag`.
+- [#4729](https://github.com/buefy/buefy/issues/4729) Fix `useId()` of Vue 3.5 giving the same id on the page and in what is opened from code.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix `BTable` not showing rows that are added, removed or replaced in a reactive `data` array while it is sorted, filtered or paginated. **If such a table has inputs in its cells, set `custom-row-key`,** or typing can go into another record when rows change. With it, inputs also stay when a row is added above them. `data` can also be `null`.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix Tab leaving an open modal or dropdown whose last control is one that Tab skips.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix `BTree` with checkboxes: a click moves the focus to the node, and screen readers no longer hear the checkbox twice. Space only checks a node and no longer emits `node-click`. Enter still checks it and expands or collapses it.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix `BTree` ignoring `size`.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix `#message` and `#label` slots of `BField` that are added or removed later.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix pickers with `open-on-focus` closing again after a click on their label in Safari, and `BTimepicker` after any click on it.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Fix the error when a loading opened with `loading.open()` and no options is closed.
+- [#4432](https://github.com/buefy/buefy/issues/4432) Fix `focus()` and the validation of `BInput` after `type` changes to or from `textarea`.
+- [#4671](https://github.com/buefy/buefy/issues/4671) Fix a click on a `BCarouselItem` being emitted several times when the mouse moved a little.
+- [#4688](https://github.com/buefy/buefy/issues/4688) Fix `aria-label` of `BDialog` being ignored.
+- Fix an inline `BDatepicker` taking the focus, and scrolling the page to itself, when the app changes its value or when today can't be selected.
+- Fix `<b-button outlined>` without a type having the color of the page. On a dark area in the light theme, give it a type, such as `is-white`.
+- Fix the active tab of `BTabs` with `is-toggle` or `is-boxed` losing its background after a click.
+- Show an outline on a tab of `BTabs` that has the keyboard focus. Change it with `$tabs-focused-outline` or `--bulma-tabs-focused-outline`.
+
+### Chores & Dependency Updates (docs)
+
+- [#4756](https://github.com/buefy/buefy/pull/4756) Add Learn, a section with 54 short lessons and a live editor, and a Playground.
+- [#4756](https://github.com/buefy/buefy/pull/4756) Show a `BTree` in a dropdown, and list its keys.
+- [#4705](https://github.com/buefy/buefy/issues/4705) Explain that VNodes must be created anew for each toast, snackbar, notification, dialog or modal.
+
+### Chores & Dependency Updates
+
+- [#4619](https://github.com/buefy/buefy/issues/4619) Run the browser tests in Firefox and WebKit too.
+- [#4699](https://github.com/buefy/buefy/issues/4699) Run the hydration tests on Vue 3.2, 3.3 and the newest 3.x too.
+
 ## [3.4.1](https://github.com/buefy/buefy/compare/v3.4.0...v3.4.1)
 
 ### Security
