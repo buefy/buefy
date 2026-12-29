@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 import { playgroundPlugin } from './src/examples/playgroundPlugin'
+import { iconsPlugin } from './src/icons/iconsPlugin'
 import { learnBudgetPlugin } from './src/learn/budgetPlugin'
 import { learnRuntimePlugin } from './src/learn/runtimePlugin'
 import { pagesPlugin } from './src/router/pagesPlugin'
@@ -17,35 +18,6 @@ const readFile = util.promisify(fs.readFile)
 const { version: buefyVersion } = JSON.parse(
     fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'),
 )
-
-// Plugin to copy font files to public directory
-const copyFontsPlugin = () => ({
-    name: 'copy-fonts',
-    configureServer() {
-        // Copy FontAwesome fonts from root node_modules
-        const faSrc = path.resolve(
-            __dirname,
-            '../../node_modules/@fortawesome/fontawesome-free/webfonts',
-        )
-        const faDest = path.resolve(__dirname, 'public/webfonts')
-
-        // Copy files if source directories exist
-        if (fs.existsSync(faSrc)) {
-            if (!fs.existsSync(faDest)) fs.mkdirSync(faDest, { recursive: true })
-            const faFiles = fs.readdirSync(faSrc).filter((file) => /\.(woff2?|eot|ttf)$/.test(file))
-            faFiles.forEach((file) => {
-                const srcFile = path.join(faSrc, file)
-                const destFile = path.join(faDest, file)
-                if (
-                    !fs.existsSync(destFile) ||
-                    fs.statSync(srcFile).mtime > fs.statSync(destFile).mtime
-                ) {
-                    fs.copyFileSync(srcFile, destFile)
-                }
-            })
-        }
-    },
-})
 
 /** Like `netlify.toml`. */
 const headers = { 'Cross-Origin-Opener-Policy': 'same-origin-allow-popups' }
@@ -60,7 +32,7 @@ export default defineConfig(async ({ command }) => ({
     },
     plugins: [
         vue(),
-        copyFontsPlugin(),
+        iconsPlugin(path.resolve(__dirname, '..')),
         playgroundPlugin(),
         supportersPlugin(),
         pagesPlugin(),
@@ -87,12 +59,7 @@ export default defineConfig(async ({ command }) => ({
     server: { headers },
     preview: { headers },
     resolve: {
-        alias: [
-            // we need the Vue runtime including the template compiler. Only for `vue` itself,
-            // because the compiler of the Playground also imports `vue/compiler-sfc`.
-            { find: /^vue$/, replacement: 'vue/dist/vue.esm-bundler.js' },
-            { find: '@/', replacement: `${path.resolve(__dirname, 'src')}/` },
-        ],
+        alias: [{ find: '@/', replacement: `${path.resolve(__dirname, 'src')}/` }],
         extensions: ['.vue', '.js', '.ts', '.json'],
     },
     css: {
@@ -126,22 +93,5 @@ export default defineConfig(async ({ command }) => ({
     },
     build: {
         target: 'esnext',
-        rollupOptions: {
-            output: {
-                assetFileNames: (assetInfo) => {
-                    // Keep font files in their expected directories
-                    if (assetInfo.name && /\.(woff|woff2|eot|ttf)$/.test(assetInfo.name)) {
-                        if (assetInfo.name.includes('materialdesign')) {
-                            return 'fonts/[name][extname]'
-                        }
-                        if (assetInfo.name.includes('fa-')) {
-                            return 'webfonts/[name][extname]'
-                        }
-                        return 'fonts/[name][extname]'
-                    }
-                    return 'assets/[name]-[hash][extname]'
-                },
-            },
-        },
     },
 }))

@@ -42,6 +42,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BButton, BCheckbox, BField, BInput } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
@@ -49,6 +50,7 @@ import CodeView from '@/components/CodeView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
 import VNodesExample from '@/components/VNodesExample.vue'
+import { useRuntimeTemplates } from '@/utils/runtimeTemplates'
 
 import api from './api/modal'
 import variables from './variables/modal'
@@ -72,6 +74,9 @@ export default defineComponent({
         Example,
         VariablesView,
         VNodesExample,
+    },
+    setup() {
+        useRuntimeTemplates([BButton, BCheckbox, BField, BInput])
     },
     data() {
         return {

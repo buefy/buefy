@@ -68,6 +68,7 @@
     "npm-run-all2": "^9.1.0",
     "playwright": "^1.66.1",
     "sortablejs": "1.15.6",
+    "subset-font": "2.10.0",
     "tiny-emitter": "^2.1.0",
     "vite": "^6.4.6",
     "vitest": "^4.1.12",

@@ -84,7 +84,7 @@
             <div class="code-work-result" :class="{ 'is-stale': state === 'stale' }">
                 <SandboxPreview
                     v-if="isStarted"
-                    :modules="compiled?.modules ?? []"
+                    :modules="compiled?.modules ?? NOTHING"
                     :css="compiled?.css ?? ''"
                     :session="session"
                     :theme="theme"
@@ -127,6 +127,7 @@ import { BButton, BIcon, BSkeleton } from 'buefy'
 import EditorPane from './EditorPane.vue'
 import FileExplorer from './FileExplorer.vue'
 import FileMenu from './FileMenu.vue'
+import type { CompiledModule } from './compileSfc'
 import type { Problem } from './problems'
 import ProblemsPanel from './ProblemsPanel.vue'
 import SandboxPreview from './SandboxPreview.vue'
@@ -169,6 +170,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{ 'update:shown': [view: string] }>()
+
+/** One list for all renders. The preview takes another one for other code, and loads again. */
+const NOTHING: CompiledModule[] = []
 
 /** Until then a phone has only the text of the lesson to load. */
 const QUIET_TIME = 3000

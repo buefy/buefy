@@ -175,6 +175,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { BMessage } from 'buefy'
 
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
@@ -223,6 +224,7 @@ import ExLabelPositionCode from './examples/ExLabelPosition.vue?raw'
 export default defineComponent({
     components: {
         ApiView,
+        BMessage,
         Example,
         VariablesView,
     },

@@ -15,7 +15,7 @@
                 <StackBlitzEdit :code="code" :title="title" />
             </div>
             <ExampleStage :title="title">
-                <component :is="component" />
+                <component :is="component" v-if="isReady" />
             </ExampleStage>
             <CodeView :code="code" bordered codepen />
         </div>
@@ -26,6 +26,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { useTurn } from '@/composables/useTurn'
 import type { MarkedExample } from '@/examples/playgroundPlugin'
 import { slugify } from '@/utils/slug'
 import PlaygroundButton from './PlaygroundButton.vue'
@@ -52,6 +53,9 @@ export default defineComponent({
         /** Level of the heading. Set 3 when the example is inside a section with a heading. */
         level: { type: Number, default: 2 },
         vertical: Boolean,
+    },
+    setup() {
+        return { isReady: useTurn() }
     },
     computed: {
         /** The build has read the code, see `playgroundPlugin.ts`. */

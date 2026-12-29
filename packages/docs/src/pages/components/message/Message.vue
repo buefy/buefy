@@ -54,6 +54,9 @@ import { defineComponent } from 'vue'
 import api from './api/message'
 import variables from './variables/message'
 import { shallowFields } from '@/utils'
+import ApiView from '@/components/ApiView.vue'
+import Example from '@/components/Example.vue'
+import VariablesView from '@/components/VariablesView.vue'
 
 import ExSimple from './examples/ExSimple.vue'
 import ExSimpleCode from './examples/ExSimple.vue?raw'
@@ -80,6 +83,11 @@ import ExAutoCloseWithProgressBar from './examples/ExAutoCloseWithProgressBar.vu
 import ExAutoCloseWithProgressBarCode from './examples/ExAutoCloseWithProgressBar.vue?raw'
 
 export default defineComponent({
+    components: {
+        ApiView,
+        Example,
+        VariablesView,
+    },
     data() {
         return {
             api,

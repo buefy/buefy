@@ -10,7 +10,7 @@
     </section>
 </template>
 <script setup>
-import { useDialog } from 'buefy'
+import { BButton, useDialog } from 'buefy'
 
 const Dialog = useDialog()
 

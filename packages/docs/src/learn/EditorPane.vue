@@ -33,6 +33,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 
 import type CodeEditor from './CodeEditor.vue'
+import { vHighlight } from './docs'
 import type { Problem } from './problems'
 
 /**

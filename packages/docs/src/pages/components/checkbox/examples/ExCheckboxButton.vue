@@ -28,11 +28,12 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { BCheckboxButton, BIcon } from 'buefy'
+import { BCheckboxButton, BField, BIcon } from 'buefy'
 
 export default defineComponent({
     components: {
         BCheckboxButton,
+        BField,
         BIcon,
     },
     data() {

@@ -3,6 +3,7 @@ import * as path from 'node:path'
 import { build, transformWithEsbuild } from 'vite'
 import type { Connect, Plugin } from 'vite'
 
+import { charactersOf, rangeOf, readMdi, readSources, subset, wordsIn } from '../icons/siteIcons'
 import { RUNTIME_FILES, RUNTIME_FOLDER } from './runtimeFiles'
 
 type Source = string | Uint8Array
@@ -13,16 +14,27 @@ const MIME_TYPES: Record<string, string> = {
     '.woff2': 'font/woff2',
 }
 
+/** Every icon has its place in one of these private areas of Unicode. */
+const ALL_ICONS = 'U+F0000-F1FFF, U+E000-F8FF'
+
 /**
- * Leaves only the WOFF2 file, which every supported browser reads, at its name in the runtime.
+ * Splits the icons into two WOFF2 files, next to the stylesheet: a small one for the icons that
+ * the examples use, and one with all. Browsers load a file only for the characters in its range.
  *
+ * @param common - The characters in the small file.
  * @throws When the stylesheet has another form than expected, for example after an update.
  */
-export function useIconsFont(css: string): string {
+export function useIconsFont(css: string, common: Iterable<string>): string {
+    const face = (file: string, range: string) =>
+        `@font-face{font-family:"Material Design Icons";src:url("${file}") format("woff2");font-weight:normal;font-style:normal;unicode-range:${range}}`
     let count = 0
     const result = css.replace(/@font-face\s*{[^}]*}/g, () => {
         count++
-        return `@font-face{font-family:"Material Design Icons";src:url("${RUNTIME_FILES.iconsFont}") format("woff2");font-weight:normal;font-style:normal}`
+        // Where both have a character, the browser takes the last one
+        return (
+            face(RUNTIME_FILES.iconsFont, ALL_ICONS) +
+            face(RUNTIME_FILES.commonIconsFont, rangeOf(common))
+        )
     })
     if (count !== 1 || !css.includes('"Material Design Icons"')) {
         throw new Error('The stylesheet of the icons has changed: adapt runtimePlugin.ts')
@@ -74,6 +86,11 @@ function createReaders(
         }
         return fs.readFileSync(file)
     }
+    const { pack, fonts } = readMdi(modules)
+    const commonIcons = () => {
+        const words = wordsIn(readSources(packages), pack.prefix)
+        return [...charactersOf(pack)].flatMap(([name, text]) => (words.has(name) ? [text] : []))
+    }
     return {
         // The development build, because the other one has no warnings to show to the reader.
         // It has comments and long names, and is less than half the size without them.
@@ -93,9 +110,11 @@ function createReaders(
         [RUNTIME_FILES.iconsCss]: async () =>
             useIconsFont(
                 read(path.join(modules, '@mdi/font/css/materialdesignicons.min.css')).toString(),
+                commonIcons(),
             ),
         [RUNTIME_FILES.iconsFont]: async () =>
             read(path.join(modules, '@mdi/font/fonts/materialdesignicons-webfont.woff2')),
+        [RUNTIME_FILES.commonIconsFont]: () => subset(fonts[0], commonIcons()),
         [RUNTIME_FILES.compiler]: () =>
             packCompiler(path.join(packages, 'docs/src/learn'), isBuild()),
     }

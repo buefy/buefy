@@ -1,9 +1,12 @@
+import { nextTick } from 'vue'
 import type { App } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteComponent, RouteLocationNormalizedLoaded, RouteMeta, Router } from 'vue-router'
+import { finishParts } from '@/composables/useTurn'
 import { afterEachGlobal, focusTitle, onErrorGlobal } from './guards'
 import routes from '@/data/routes'
 import type { Route } from '@/data/routes'
+import { CODE_HASH } from '@/learn/codeHash'
 import { findPlace, keepPlace, untilLongEnough, untilSteady } from '@/utils/focus'
 
 declare module 'vue-router' {
@@ -314,7 +317,14 @@ export function createDocsRouter(vueApp: App) {
             },
         ],
         async scrollBehavior(to, from, saved) {
-            // Before all waiting, so that a reader who scrolls meanwhile is left alone
+            // The hash of the Playground is code, not a place on the page
+            const hasPlace = to.hash !== '' && !to.hash.startsWith(CODE_HASH)
+            if (hasPlace || saved?.top) {
+                // Parts that aren't there yet would push the place down, or the page is too short
+                finishParts()
+                await nextTick()
+            }
+            // Before the rest of the waiting, so that a reader who scrolls meanwhile is left alone
             const { scrollY } = window
             const el = await findPlace(to.hash)
             if (!el && !saved) return

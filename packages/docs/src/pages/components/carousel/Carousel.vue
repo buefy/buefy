@@ -16,7 +16,8 @@
             of items may change.
         </Example>
 
-        <Example title="Arrow" :component="ExArrow" :code="ExArrowCode">
+        <!-- Readers can type the name of any icon -->
+        <Example title="Arrow" :component="ExArrow" :code="ExArrowCode" @focusin="loadAllIcons">
             With the keyboard, <kbd>Tab</kbd> reaches the arrows and the indicators, and
             <kbd>Enter</kbd> or <kbd>Space</kbd> activates them. Name the arrows for screen readers
             with <code>aria-previous-label</code> and <code>aria-next-label</code>.
@@ -78,6 +79,7 @@ import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import Example from '@/components/Example.vue'
 import VariablesView from '@/components/VariablesView.vue'
+import { loadAllIcons } from '@/icons/loadAllIcons'
 
 import api from './api/carousel'
 import variables from './variables/carousel'
@@ -138,5 +140,6 @@ export default defineComponent({
             ExWithListCode,
         }
     },
+    methods: { loadAllIcons },
 })
 </script>

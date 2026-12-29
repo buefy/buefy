@@ -7,6 +7,8 @@ import routes from '@/data/routes'
 const OWN = /^src\/(learn\/|pages\/(learn\/|Playground\.vue$)|templates\/Learn\.vue$|data\/learn\b)/
 /** The list, and the lessons, which other pages load too. */
 const LINKS = ['src/learn/docs.ts', 'src/data/learn.ts']
+/** Runs in the build, for `runtimePlugin.ts`, and `docs.ts` would bring it into the browser. */
+const BUILD_ONLY = 'src/icons/siteIcons'
 
 const sources = globSync('src/**/*.{vue,ts}').filter((file) => !file.endsWith('.spec.ts'))
 
@@ -40,7 +42,7 @@ it('takes from the rest of the docs only what `docs.ts` lists', () => {
                         ? target.replace('@', 'src')
                         : posix.join(posix.dirname(file), target),
                 )
-                .filter((target) => !OWN.test(target))
+                .filter((target) => !OWN.test(target) && target !== BUILD_ONLY)
                 .map((target) => `${file}: ${target}`),
         )
     expect(others).toEqual([])

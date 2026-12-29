@@ -14,7 +14,7 @@
                     @click="isExpanded = false" />
             </div>
             <pre
-                v-highlight><code ref="code" :class="lang" v-bind="scrollAttrs">{{ code }}</code></pre>
+                v-highlight.lazy><code ref="code" :class="lang" v-bind="scrollAttrs">{{ code }}</code></pre>
             <button
                 v-if="!isExpanded && !expanded"
                 class="codeview-showcode"
@@ -34,11 +34,27 @@
 import { defineComponent, markRaw } from 'vue'
 import { BButton, BIcon } from 'buefy'
 
+import vHighlight from '@/utils/vHighlight'
+
+let fontsReady: Promise<unknown> | undefined
+/**
+ * Only the first block asks, after the page is on screen. `document.fonts.ready` lays out the
+ * page every time, which took longer than anything else on a page with 18 examples.
+ */
+function whenFontsReady(callback: () => void) {
+    fontsReady ??= new Promise((resolve) => {
+        // A unit test may be over by then, and its document gone
+        requestAnimationFrame(() => setTimeout(() => resolve(globalThis.document?.fonts?.ready)))
+    })
+    void fontsReady.then(callback)
+}
+
 export default defineComponent({
     components: {
         BButton,
         BIcon,
     },
+    directives: { highlight: vHighlight },
     props: {
         lang: {
             type: String,
@@ -75,7 +91,9 @@ export default defineComponent({
     methods: {
         checkScroll() {
             const code = this.$refs.code as HTMLElement | null
-            if (!code) return
+            // Asking for the size makes the browser lay out the page, and a folded block has no
+            // use for the answer
+            if (!code || !(this.isExpanded || this.expanded)) return
             this.isScrollable =
                 code.scrollWidth > code.clientWidth || code.scrollHeight > code.clientHeight
         },
@@ -87,7 +105,7 @@ export default defineComponent({
             this.resizeObserver.observe(this.$refs.code as HTMLElement)
         }
         // The width of the text changes with the font, and the size of the block may not
-        document.fonts?.ready.then(this.checkScroll)
+        whenFontsReady(this.checkScroll)
     },
     updated() {
         this.checkScroll()
