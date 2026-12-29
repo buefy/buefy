@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createApp } from 'vue'
 import type { RouteMeta } from 'vue-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { focusTitle, isFirstPage, onErrorGlobal } from './guards'
 
@@ -43,6 +43,13 @@ describe('a page whose file is gone after a deployment', () => {
 })
 
 describe('the focus after a link', () => {
+    // jsdom has no layout, so nothing would count as shown
+    beforeEach(() => {
+        vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([
+            {},
+        ] as unknown as DOMRectList)
+    })
+
     const page = (title: string) => ({
         template: `<main id="main-content" tabindex="-1"><h1>${title}</h1><h2 id="api">API of ${title}</h2></main>`,
     })
@@ -118,8 +125,10 @@ describe('the focus after a link', () => {
         await settle()
         expect(focused()).toBe('H2 API of Home')
         await router.push('/table#gone')
-        await settle()
-        expect(focused()).toBe('H1 Table')
+        await vi.waitFor(() => expect(focused()).toBe('H1 Table'))
+        // Ends the wait for the heading, which would outlive the test
+        history.pushState(null, '', '#next')
+        await new Promise((resolve) => setTimeout(resolve, 50))
     })
 
     it('stays where a page puts it itself', async () => {

@@ -4,6 +4,8 @@ import type { Browser, Page } from 'playwright'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 
 import routes from '@/data/routes.json'
+import index from '@/search/buildIndex'
+import { entriesOf } from '@/components/search/searchPages'
 
 const themes = ['light', 'dark', 'ocean', 'night']
 const PHONE = { width: 390, height: 844 }
@@ -55,6 +57,11 @@ async function open(path: string, viewport = DESKTOP) {
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(url.href)
     await page.locator('main h1').first().waitFor()
+}
+
+/** An example of Table loads data from another site, which `open` blocks. */
+function ignoreFetchErrors() {
+    errors = errors.filter((error) => !/Failed to fetch|NetworkError/.test(error))
 }
 
 const nextFrame = () =>
@@ -152,7 +159,7 @@ describe('the search', () => {
     it('has no faults in any theme', async () => {
         await open('/documentation/button')
         await page.keyboard.press('/')
-        for (const term of ['', 'date', 'c++']) {
+        for (const term of ['', 'date', 'sticky-header', 'c++']) {
             await page.locator('.search-dialog input').fill(term)
             expect(await findFaults('.search-dialog')).toEqual([])
         }
@@ -168,6 +175,158 @@ describe('the search', () => {
         await page.waitForURL('**/documentation/tree')
         await waitForFocus('h1')
         await expect.poll(isSearchOpen).toBe(false)
+    })
+})
+
+async function searchFor(term: string) {
+    await page.keyboard.press('Control+k')
+    await waitForFocus('.search-dialog input')
+    await page.keyboard.type(term)
+    await page.locator('[role=option]').first().waitFor()
+}
+/** The distance from the top of the window, once it no longer changes. */
+async function topOf(selector: string) {
+    const measure = () =>
+        page.locator(selector).evaluate((element) => element.getBoundingClientRect().top)
+    let top = NaN
+    await expect
+        .poll(
+            async () => {
+                const last = top
+                top = await measure()
+                return top === last
+            },
+            { interval: 200 },
+        )
+        .toBe(true)
+    return top
+}
+/** Whether a place is near the top of the window. Fails if it doesn't get the focus. */
+async function isAtPlace(id: string) {
+    await waitForFocus(`#${id}`)
+    const top = await topOf(`#${id}`)
+    return top > -1 && top < 150
+}
+
+describe('what the search finds in the pages', () => {
+    it('loads when the search opens, and not before', async () => {
+        await open('/documentation/button')
+        const files: string[] = []
+        page.on('request', (request) => files.push(new URL(request.url()).pathname))
+        await page.waitForTimeout(500)
+        const isIndex = (file: string) => file.includes('search-index')
+        expect(files.some(isIndex)).toBe(false)
+        await searchFor('date')
+        expect(files.filter(isIndex)).toHaveLength(1)
+    })
+
+    it('opens a section and a row of another page, and of the same one', async () => {
+        await open('/')
+        await searchFor('date range')
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/documentation/datepicker#select-a-range-of-dates')
+        expect(await isAtPlace('select-a-range-of-dates')).toBe(true)
+        await searchFor('sticky-header')
+        await page.getByText('Prop of Table', { exact: true }).first().waitFor()
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/documentation/table#api-table-prop-sticky-header')
+        expect(await isAtPlace('api-table-prop-sticky-header')).toBe(true)
+        await searchFor('page-change')
+        await page.keyboard.press('Enter')
+        expect(await isAtPlace('api-table-event-page-change')).toBe(true)
+        ignoreFetchErrors()
+    })
+
+    it('opens the tab of a section', async () => {
+        await open('/documentation/button')
+        await searchFor('cdn links')
+        await page.keyboard.press('Enter')
+        expect(await isAtPlace('cdn-links')).toBe(true)
+    })
+
+    // With less motion, a margin above the section gets its size some frames after the page opens
+    it('scrolls to a section only when its position is final', async () => {
+        await open('/documentation/button')
+        await searchFor('next steps')
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/documentation/start#next-steps')
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
+        expect(Math.abs(await topOf('#next-steps'))).toBeLessThan(2)
+    })
+
+    it('still finds the pages when the index does not load', async () => {
+        await open('/documentation/button')
+        await page.route('**/*search-index*', (route) => route.abort())
+        await searchFor('tree')
+        await page.getByText('Only the titles of the pages loaded').waitFor()
+        expect(await findFaults('.search-dialog')).toEqual([])
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/documentation/tree')
+        await waitForFocus('h1')
+    })
+
+    it('has only places that exist', { timeout: 300_000 }, async () => {
+        await open('/')
+        // The page of Icon doesn't open without the fonts from two other sites
+        await page.route(/^https:.*\.css$/, (route) => route.fulfill({ contentType: 'text/css' }))
+        const isAnchor = (path: string) => path.includes('#')
+        const missing: string[] = []
+        for (const { path, title } of Object.values(routes)) {
+            const name = path.slice(1)
+            if (!(name in index)) continue
+            // Everything that the search can say about this page
+            const wanted = [
+                ...new Set(
+                    [...entriesOf(name, index)].map(({ item }) => item.path).filter(isAnchor),
+                ),
+            ].map((address) => address.split('#')[1])
+            await page.goto(new URL(name, inject('url')).href)
+            await page.locator('main h1').first().waitFor()
+            const findMissing = () =>
+                page.evaluate((ids) => ids.filter((id) => !document.getElementById(id)), wanted)
+            // A part of the page may come later
+            for (let wait = 0; wait < 10 && (await findMissing()).length; wait++) {
+                await page.waitForTimeout(200)
+            }
+            missing.push(...(await findMissing()).map((id) => `${title}: ${id}`))
+        }
+        ignoreFetchErrors()
+        expect(missing).toEqual([])
+    })
+})
+
+describe('a link to a row of the API', () => {
+    const isTabOpen = (name: string) =>
+        page.locator('.api-view .tabs li.is-active', { hasText: name }).first().isVisible()
+
+    it.each([DESKTOP, PHONE])('opens its tab at $width px', async (viewport) => {
+        await open('/documentation/table#api-table-event-page-change', viewport)
+        expect(await isAtPlace('api-table-event-page-change')).toBe(true)
+        expect(await isTabOpen('Events')).toBe(true)
+        expect(await page.locator('.is-linked').count()).toBe(1)
+        ignoreFetchErrors()
+    })
+
+    it('works with the keyboard, back and forward', async () => {
+        await open('/documentation/dropdown')
+        const link = page.getByRole('link', { name: 'Link to prop position', exact: true })
+        await link.focus()
+        await page.keyboard.press('Enter')
+        await page.waitForURL('**/dropdown#api-dropdown-prop-position')
+        expect(await isAtPlace('api-dropdown-prop-position')).toBe(true)
+        await page.locator('.sidebar nav a[href$="/tabs"]').click()
+        await page.waitForURL('**/tabs')
+        await waitForFocus('h1')
+        await page.goBack()
+        expect(await isAtPlace('api-dropdown-prop-position')).toBe(true)
+        await page.goForward()
+        await waitForFocus('h1')
+    })
+
+    it('has no faults in any theme', async () => {
+        await open('/documentation/dropdown#api-dropdown-prop-position')
+        expect(await isAtPlace('api-dropdown-prop-position')).toBe(true)
+        expect(await findFaults('.api-view .b-tabs')).toEqual([])
     })
 })
 

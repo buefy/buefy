@@ -2,6 +2,7 @@ import type { App } from 'vue'
 import { nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 import type { NavigationHookAfter, RouteLocationNormalized } from 'vue-router'
+import { isApiRow } from '@/utils/apiRows'
 import { focusPageTitle } from '@/utils/focus'
 import { pageHeadTags, pageTitle } from './pageMetadata'
 
@@ -30,7 +31,9 @@ export const focusTitle: NavigationHookAfter = async (to, from, failure) => {
     if (failure) return
     isFirst = from === START_LOCATION
     // A lesson does it when it has loaded, because its first title is replaced then
-    if (isFirst || to.path === from.path || to.meta.focusesTitle) return
+    const staysHere = isFirst || to.path === from.path || to.meta.focusesTitle
+    // One of up to 100 rows, so somebody who can't see it has to be there too
+    if (staysHere && !isApiRow(to.hash)) return
     const link = document.activeElement
     await nextTick()
     const main = document.getElementById('main-content')

@@ -42,40 +42,36 @@
                 class="search-results"
                 role="listbox"
                 aria-label="Results">
-                <div
-                    v-for="(group, groupIndex) in groups"
-                    :key="group.name"
-                    role="group"
-                    :aria-labelledby="`search-group-${groupIndex}`">
-                    <div :id="`search-group-${groupIndex}`" class="search-group">
-                        {{ group.name }}
-                    </div>
-                    <!-- Links, so that they open in a new tab as others do -->
-                    <a
-                        v-for="{ index, result } in group.results"
-                        :id="optionId(index)"
-                        :key="result.path"
-                        class="search-result"
-                        :class="{ 'is-active': index === active }"
-                        :href="router.resolve(result.path).href"
-                        role="option"
-                        :aria-selected="index === active"
-                        tabindex="-1"
-                        @mousemove="active = index"
-                        @click="onClick($event, result.path)">
-                        <span class="search-result-title">
+                <!-- Links, so that they open in a new tab as others do -->
+                <a
+                    v-for="(result, index) in results"
+                    :id="optionId(index)"
+                    :key="result.path + result.title"
+                    class="search-result"
+                    :class="{ 'is-active': index === active }"
+                    :href="router.resolve(result.path).href"
+                    role="option"
+                    :aria-selected="index === active"
+                    tabindex="-1"
+                    @mousemove="active = index"
+                    @click="onClick($event, result.path)">
+                    <span class="search-result-title">
+                        <bdi>
                             <component
                                 :is="part.isMatch ? 'mark' : 'span'"
                                 v-for="(part, partIndex) in markMatches(result.title, term)"
                                 :key="partIndex"
                                 >{{ part.text }}</component
                             >
-                        </span>
-                        <span class="search-result-text">{{ result.subtitle }}</span>
-                    </a>
-                </div>
+                        </bdi>
+                    </span>
+                    <span class="search-result-text">{{ result.subtitle }}</span>
+                </a>
             </div>
 
+            <p v-if="!isComplete" class="search-note">
+                Only the titles of the pages loaded. Reload the page to search in everything.
+            </p>
             <p class="search-keys is-hidden-touch">
                 <span><kbd>↑</kbd> <kbd>↓</kbd> to choose</span>
                 <span><kbd>Enter</kbd> to open</span>
@@ -97,7 +93,12 @@ import type { Search } from './results'
  * The dialog of the search. It only shows what `search` finds and says what was chosen, so the
  * results can come from anywhere.
  */
-const props = defineProps<{ isOpen: boolean; search: Search }>()
+const props = defineProps<{
+    isOpen: boolean
+    search: Search
+    /** False if only the titles of the pages can be found. */
+    isComplete: boolean
+}>()
 const emit = defineEmits<{ close: []; choose: [path: string] }>()
 
 const router = useRouter()
@@ -108,14 +109,7 @@ const list = ref<HTMLElement>()
 
 const optionId = (index: number) => `search-result-${index}`
 const hasTerm = computed(() => term.value.trim() !== '')
-const groups = computed(() => {
-    let index = 0
-    return props.search(term.value).map(({ name, results }) => ({
-        name,
-        results: results.map((result) => ({ index: index++, result })),
-    }))
-})
-const results = computed(() => groups.value.flatMap((group) => group.results))
+const results = computed(() => props.search(term.value))
 const count = computed(() => results.value.length)
 const status = computed(() => {
     if (!hasTerm.value) return ''
@@ -144,7 +138,7 @@ function onKeydown(event: KeyboardEvent) {
         ArrowUp: () => select(active.value - 1),
         PageDown: () => select(count.value - 1),
         PageUp: () => select(0),
-        Enter: () => emit('choose', results.value[active.value].result.path),
+        Enter: () => emit('choose', results.value[active.value].path),
     }
     if (!Object.hasOwn(actions, event.key)) return
     event.preventDefault()
@@ -208,24 +202,16 @@ body:has(.search-dialog.is-shown) .customizer-toggle {
     .search-results {
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0 0.75rem 0.5rem;
+        padding: 0.5rem 0.75rem;
         border-top: 1px solid var(--color-border-subtle);
         scrollbar-width: thin;
-    }
-    .search-group {
-        padding: 0.75rem 0.5rem 0.25rem;
-        color: var(--color-text-muted);
-        font-size: 0.8rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
     .search-result {
         display: block;
         padding: 0.5rem 0.75rem;
         border-radius: 0.5rem;
         color: inherit;
-        // Room for the group's title above the first one
-        scroll-margin-top: 2.5rem;
+        scroll-margin: 0.5rem;
 
         > span {
             display: block;
@@ -258,6 +244,11 @@ body:has(.search-dialog.is-shown) .customizer-toggle {
                 text-underline-offset: 0.2em;
             }
         }
+    }
+    .search-note {
+        padding: 0.625rem 1.25rem;
+        border-top: 1px solid var(--color-border-subtle);
+        font-size: var(--text-sm);
     }
     .search-keys {
         display: flex;

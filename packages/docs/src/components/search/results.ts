@@ -1,18 +1,14 @@
 /** What the search dialog shows. It doesn't know where the results come from. */
 export interface SearchResult {
     title: string
+    /** Says what it is, such as "Prop of Table". */
     subtitle: string
-    /** For the router, such as `/documentation/table`. */
+    /** For the router, such as `/documentation/table#checkable`. */
     path: string
 }
 
-export interface SearchGroup {
-    name: string
-    results: SearchResult[]
-}
-
-/** Returns the results in the order that they are shown, the best first. Must not throw. */
-export type Search = (term: string) => SearchGroup[]
+/** Returns the results with the best first. Must not throw. */
+export type Search = (term: string) => SearchResult[]
 
 export const wordsOf = (term: string) => term.toLowerCase().split(/\s+/).filter(Boolean)
 

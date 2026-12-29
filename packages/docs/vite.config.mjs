@@ -7,6 +7,8 @@ import vue from '@vitejs/plugin-vue'
 import { learnBudgetPlugin } from './src/learn/budgetPlugin'
 import { learnRuntimePlugin } from './src/learn/runtimePlugin'
 import { pagesPlugin } from './src/router/pagesPlugin'
+import { searchBudgetPlugin } from './src/search/budgetPlugin'
+import { searchIndexPlugin } from './src/search/indexPlugin'
 import { chooseRange, fetchPublished } from './src/utils/buefyRange'
 import { supportersPlugin } from './src/supporters/vitePlugin'
 
@@ -60,6 +62,8 @@ export default defineConfig(async ({ command }) => ({
         copyFontsPlugin(),
         supportersPlugin(),
         pagesPlugin(),
+        searchIndexPlugin(path.resolve(__dirname, 'src')),
+        searchBudgetPlugin(),
         learnBudgetPlugin(),
         learnRuntimePlugin(path.resolve(__dirname, '..')),
         {
