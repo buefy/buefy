@@ -6,6 +6,9 @@
         font-size: 0.9rem;
         min-width: 800px;
     }
+    .table-wrapper {
+        overflow-x: auto;
+    }
     td[id] {
         // Shows the row above too, so that it's clear that this is a place in a table
         scroll-margin-top: 4rem;
