@@ -71,6 +71,25 @@ export async function findPlace(hash: string) {
 }
 
 /**
+ * Waits until the page can scroll down to `top`, because some parts are built after the rest.
+ *
+ * @returns `false` when the reader has scrolled meanwhile.
+ */
+export async function untilLongEnough(top: number) {
+    const start = window.scrollY
+    const end = performance.now() + LONGEST_WAIT
+    const { documentElement } = document
+    while (
+        documentElement.scrollHeight - window.innerHeight < top &&
+        performance.now() < end &&
+        window.scrollY === start
+    ) {
+        await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    return window.scrollY === start
+}
+
+/**
  * Scrolls to a place again when the fonts of the site have loaded. Until then the text above it
  * has another height. Does nothing when the reader, or the browser itself, has scrolled meanwhile.
  *

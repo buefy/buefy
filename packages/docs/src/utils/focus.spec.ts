@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { findPlace, focusPageTitle, keepPlace, untilSteady } from './focus'
+import { findPlace, focusPageTitle, keepPlace, untilLongEnough, untilSteady } from './focus'
 
 const hidden = (element: Element) => !!element.closest('[hidden]')
 
@@ -101,6 +101,25 @@ it('keeps the focus on the title until the place is there', async () => {
     add('<h2 id="late">Late</h2>')
     await done
     expect(focused()).toBe('Late')
+})
+
+describe('untilLongEnough', () => {
+    it.each([
+        ['waits for the rest of the page', 0, true],
+        ['gives up when the reader has scrolled', 50, false],
+    ])('%s', async (_, scrollY, isFree) => {
+        const height = vi.spyOn(document.documentElement, 'scrollHeight', 'get')
+        height.mockReturnValue(1000)
+        let isDone = false
+        const waiting = untilLongEnough(3000).finally(() => (isDone = true))
+        await new Promise((resolve) => setTimeout(resolve, 60))
+        expect(isDone).toBe(false)
+        if (scrollY) vi.stubGlobal('scrollY', scrollY)
+        else height.mockReturnValue(5000)
+        expect(await waiting).toBe(isFree)
+        vi.unstubAllGlobals()
+        height.mockRestore()
+    })
 })
 
 describe('keepPlace', () => {
