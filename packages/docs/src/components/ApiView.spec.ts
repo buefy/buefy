@@ -43,7 +43,7 @@ async function open(page: string, data: ComponentInfo[], hash = '') {
 
 it('covers the pages of all components', () => {
     const pages = Object.values(routes).filter(isComponentPage)
-    expect(tables).toHaveLength(pages.length + 1) // and the options
+    expect(tables).toHaveLength(pages.length + 2) // and the options and icon sources
 })
 
 describe.each(tables)('the rows of %s', (page, data) => {

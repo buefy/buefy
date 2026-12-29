@@ -127,6 +127,11 @@ describe('what readers look for', () => {
         ['datepciker', '/documentation/datepicker'],
         ['table', '/documentation/table'],
         ['tab', '/documentation/tabs'],
+        ['lucide', '/documentation/icon-sources'],
+        ['i18n', '/documentation/languages'],
+        ['rtl', '/documentation/right-to-left'],
+        ['smaller css', '/documentation/sass'],
+        ['tailwind', '/documentation/tailwind'],
         // Names with an inner capital, as most people type them
         ['typescript', '/documentation/start#typescript'],
         ['startloading', '/documentation/dialog#api-dialog-method-startLoading'],
