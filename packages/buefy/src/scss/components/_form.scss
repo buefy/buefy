@@ -450,6 +450,12 @@ $-inputs: ".#{iv.$class-prefix}input, .#{iv.$class-prefix}textarea, .#{iv.$class
     }
 }
 
+// The items don't shrink, so a long text would leave the group instead of wrapping. `:where()` lets a
+// class of an app set another width.
+:where(.#{iv.$class-prefix}field.is-grouped-multiline > :is(.control, .field)) {
+    max-width: 100%;
+}
+
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`
 @media (forced-colors: active) {
     .#{iv.$class-prefix}input,
