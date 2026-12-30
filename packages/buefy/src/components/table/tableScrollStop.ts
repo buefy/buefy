@@ -1,6 +1,8 @@
 import { onBeforeUnmount, onMounted, onUpdated } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
+
 /** What can take the focus, before looking at `tabindex` and `disabled`. */
 const CONTROLS =
     'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]'
@@ -19,12 +21,11 @@ function needsScrollStop(wrapper: HTMLElement) {
         (canScroll(overflowX) && wrapper.scrollWidth > wrapper.clientWidth) ||
         (canScroll(overflowY) && wrapper.scrollHeight > wrapper.clientHeight)
     if (!scrolls) return false
-    return ![...wrapper.querySelectorAll<HTMLElement>(CONTROLS)].some(
-        (control) =>
-            control.tabIndex >= 0 &&
-            !control.matches(':disabled') &&
-            control.getClientRects().length > 0,
-    )
+    for (const control of wrapper.querySelectorAll<HTMLElement>(CONTROLS)) {
+        const isEnabled = control.tabIndex >= 0 && !control.matches(':disabled')
+        if (isEnabled && control.getClientRects().length > 0) return false
+    }
+    return true
 }
 
 /**
@@ -38,30 +39,68 @@ function needsScrollStop(wrapper: HTMLElement) {
  */
 export function followOverflow(table: ScrollableTable) {
     let observed: Element[] = []
-    let observer: ResizeObserver | undefined
+    let stopObserving = () => {}
 
     const observe = () => {
-        // missing in jsdom, where nothing has a size
-        if (typeof ResizeObserver === 'undefined') return
+        // rendered and removed in the same flush (#4402). In jsdom, nothing has a size
+        if (isUnmounting(table) || typeof ResizeObserver === 'undefined') return
         const wrapper: HTMLElement | null = table.scrollable
             ? table.$el.querySelector(':scope > .table-wrapper')
             : null
         const next = wrapper ? [wrapper, wrapper.querySelector(':scope > .table')!] : []
-        if (wrapper) table.$data._needsScrollStop = needsScrollStop(wrapper)
         if (next.length === observed.length && next.every((el, i) => el === observed[i])) return
-        observer?.disconnect()
+        stopObserving()
         observed = next
-        if (!wrapper) {
+        if (wrapper) {
+            stopObserving = observeStop(wrapper, observed, (isNeeded) => {
+                table.$data._needsScrollStop = isNeeded
+            })
+        } else {
             table.$data._needsScrollStop = false
-            return
         }
-        observer = new ResizeObserver(() => {
-            table.$data._needsScrollStop = needsScrollStop(wrapper)
-        })
-        observed.forEach((element) => observer!.observe(element))
     }
 
     onMounted(observe, table.$)
     onUpdated(observe, table.$)
-    onBeforeUnmount(() => observer?.disconnect(), table.$)
+    onBeforeUnmount(() => {
+        markUnmounting(table)
+        stopObserving()
+    }, table.$)
+}
+
+/** Reports whether the box needs a stop, now and after each change. Returns what ends that. */
+function observeStop(wrapper: HTMLElement, sizes: Element[], report: (isNeeded: boolean) => void) {
+    let frame = 0
+    const check = () => report(needsScrollStop(wrapper))
+
+    // also calls it once at the start
+    const resizeObserver = new ResizeObserver(check)
+    sizes.forEach((element) => resizeObserver.observe(element))
+
+    // Rows can change without a new size, and without an update of the table: another page, or a
+    // button that is disabled. Once per frame, because each check looks at the layout.
+    const controlObserver = new MutationObserver((records) => {
+        // the stop itself
+        if (records.every(({ target, type }) => target === wrapper && type === 'attributes')) return
+        cancelAnimationFrame(frame)
+        frame = requestAnimationFrame(check)
+    })
+    controlObserver.observe(wrapper, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['disabled', 'tabindex', 'href'],
+    })
+    // a fieldset around the table disables what is in it
+    let fieldset = wrapper.closest('fieldset')
+    while (fieldset) {
+        controlObserver.observe(fieldset, { attributeFilter: ['disabled'] })
+        fieldset = fieldset.parentElement?.closest('fieldset') ?? null
+    }
+
+    return () => {
+        cancelAnimationFrame(frame)
+        resizeObserver.disconnect()
+        controlObserver.disconnect()
+    }
 }

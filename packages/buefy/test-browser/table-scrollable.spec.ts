@@ -235,3 +235,55 @@ describe.each(['b-dropdown', 'b-datepicker', 'b-tooltip'])('%s in the last row',
         await expect.poll(() => Math.abs(distance() - before)).toBeLessThan(1)
     })
 })
+
+describe('the tab stop when the controls change, but not the size', () => {
+    const mountRows = async (rows: object[], attributes = '') => {
+        const state = mount(
+            `<fieldset :disabled="isOff"><div style="width: 600px">
+                <b-table scrollable ${attributes} :mobile-cards="false" :data="rows">
+                    <b-table-column label="A" v-slot="{ row }"><div style="height: 40px; width: 900px">
+                        <button v-if="row.button" :disabled="row.disabled">Edit</button>
+                    </div></b-table-column>
+                </b-table>
+            </div></fieldset>`,
+            { rows, isOff: false },
+        )
+        await settle()
+        return state
+    }
+    const tabindex = () => wrapper().getAttribute('tabindex')
+    const paged = 'paginated per-page="2"'
+    const buttons = [{ button: true }, { button: true }]
+
+    it('comes with a page without buttons', async () => {
+        await mountRows([...buttons, {}, {}], paged)
+        expect(tabindex()).toBe(null)
+        find('.pagination-next').click()
+        await expect.poll(tabindex).toBe('0')
+    })
+
+    it('goes with a page with buttons', async () => {
+        await mountRows([{}, {}, ...buttons], paged)
+        expect(tabindex()).toBe('0')
+        find('.pagination-next').click()
+        await expect.poll(tabindex).toBe(null)
+    })
+
+    it('follows buttons that are disabled', async () => {
+        const row = { button: true, disabled: false }
+        const state = await mountRows([row])
+        expect(tabindex()).toBe(null)
+        ;(state.rows[0] as typeof row).disabled = true
+        await expect.poll(tabindex).toBe('0')
+        ;(state.rows[0] as typeof row).disabled = false
+        await expect.poll(tabindex).toBe(null)
+    })
+
+    it('follows a fieldset around the table', async () => {
+        const state = await mountRows([{ button: true }])
+        state.isOff = true
+        await expect.poll(tabindex).toBe('0')
+        state.isOff = false
+        await expect.poll(tabindex).toBe(null)
+    })
+})

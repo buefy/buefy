@@ -158,23 +158,38 @@ describe('unmounted in the same flush that rendered it (#4402)', () => {
         expect(document.body.childElementCount).toBe(bodyChildren)
     })
 
-    it('BCarouselList leaves no ResizeObserver behind', async () => {
-        const observe = vi.fn()
-        const disconnect = vi.fn()
-        vi.stubGlobal(
-            'ResizeObserver',
-            vi.fn(() => ({ observe, disconnect, unobserve: vi.fn() })),
-        )
+    const sticky = [{ field: 'id', label: 'ID', width: 40, sticky: true }]
+    it.each<[string, Component, Record<string, unknown>]>([
+        ['BCarouselList', BCarouselList, { data: [{ image: 'a.png' }] }],
+        ['BTable with scrollable', BTable, { data: [{ id: 1 }], scrollable: true }],
+        [
+            'BTable with a sticky checkbox',
+            BTable,
+            { data: [{ id: 1 }], columns: sticky, checkable: true, stickyCheckbox: true },
+        ],
+    ])('%s leaves no observer behind', async (_, Child, props) => {
+        const observed = new Set<object>()
+        class Observer {
+            observe() {
+                observed.add(this)
+            }
+            unobserve() {}
+            disconnect() {
+                observed.delete(this)
+            }
+        }
+        vi.stubGlobal('ResizeObserver', Observer)
+        vi.stubGlobal('MutationObserver', Observer)
         try {
             const { parent, errorHandler } = renderAndHideInSameFlush((hide) =>
-                h(BCarouselList, { data: [{ image: 'a.png' }], ...hide }),
+                h(Child, { ...props, ...hide }),
             )
 
             await parent.setData({ open: true })
 
             expect(parent.vm.open).toBe(false)
             expect(errorHandler).not.toHaveBeenCalled()
-            expect(observe.mock.calls.length).toBe(disconnect.mock.calls.length)
+            expect(observed.size).toBe(0)
             parent.unmount()
         } finally {
             vi.unstubAllGlobals()

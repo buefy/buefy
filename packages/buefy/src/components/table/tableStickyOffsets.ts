@@ -9,6 +9,7 @@
 import { onBeforeUnmount, onMounted, onUpdated } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
+import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ITableColumn } from './types'
 
 /**
@@ -82,6 +83,8 @@ export function followCheckboxWidth(table: TableWithCheckboxes) {
     let observer: ResizeObserver | undefined
 
     const observe = () => {
+        // rendered and removed in the same flush (#4402)
+        if (isUnmounting(table)) return
         const isNeeded =
             table.checkable &&
             table.stickyCheckbox &&
@@ -109,5 +112,8 @@ export function followCheckboxWidth(table: TableWithCheckboxes) {
 
     onMounted(observe, table.$)
     onUpdated(observe, table.$)
-    onBeforeUnmount(() => observer?.disconnect(), table.$)
+    onBeforeUnmount(() => {
+        markUnmounting(table)
+        observer?.disconnect()
+    }, table.$)
 }
