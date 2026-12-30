@@ -47,6 +47,12 @@
     &[disabled] {
         cursor: not-allowed;
     }
+
+    // Browsers paint a code that they filled in with colors of their own, which can't be overridden.
+    // Chromium knows the standard name since version 110.
+    &:is(:-webkit-autofill, :autofill) {
+        opacity: 0;
+    }
 }
 
 .b-otpinput-cells {

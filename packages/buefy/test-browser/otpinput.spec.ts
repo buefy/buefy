@@ -1,8 +1,9 @@
 import { createApp } from 'vue'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { cdp, server, userEvent } from 'vitest/browser'
 
 import { createTestApp } from './app'
+import { findTestDocument, type DomNode } from './emulate'
 import { mount } from './mount'
 
 const find = <T extends HTMLElement = HTMLElement>(
@@ -17,6 +18,21 @@ const field = (root?: ParentNode) => find<HTMLInputElement>('.b-otpinput-native'
 const cells = (root: ParentNode = document) =>
     Array.from(root.querySelectorAll('.b-otpinput-cell'), (cell) => cell.textContent?.trim())
 const code = (root?: ParentNode) => cells(root).join('')
+
+/** Sets pseudo-classes that a script can't, such as `:autofill`. */
+const forceState = async (selector: string, forcedPseudoClasses: string[]) => {
+    const session = cdp() as unknown as {
+        send: (method: string, params?: object) => Promise<{ root: DomNode; nodeId: number }>
+    }
+    await session.send('DOM.enable')
+    await session.send('CSS.enable')
+    const { root } = await session.send('DOM.getDocument', { depth: -1, pierce: true })
+    const { nodeId } = await session.send('DOM.querySelector', {
+        nodeId: findTestDocument(root)!.nodeId,
+        selector,
+    })
+    await session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses })
+}
 
 describe('a reset of the form', () => {
     const template = `<form><b-otpinput name="code" aria-label="Code" v-model="state.code" />
@@ -79,4 +95,24 @@ describe.each(['ltr', 'rtl'])('the arrow keys in %s', (dir) => {
             expect([input.selectionStart, input.selectionEnd]).toEqual(expected)
         }
     })
+})
+
+// Only Chromium can be told to treat an input as filled in by the browser
+it.runIf(server.browser === 'chromium')('hides the look of autofill, not the focus', async () => {
+    mount(`<b-otpinput aria-label="Code" model-value="123" />`)
+    await userEvent.click(field())
+    await expect.poll(() => cells().length).toBe(6)
+    expect(getComputedStyle(field()).opacity).toBe('1')
+
+    await forceState('.b-otpinput-native', ['autofill'])
+    expect(field().matches(':autofill')).toBe(true)
+    expect(getComputedStyle(field()).opacity).toBe('0')
+
+    expect(document.activeElement).toBe(field())
+    const cell = find('.b-otpinput-cell.is-focused')
+    expect(cell.checkVisibility({ opacityProperty: true })).toBe(true)
+    expect(getComputedStyle(cell).boxShadow).toContain('3px')
+    expect(getComputedStyle(cell, '::after').borderInlineStartStyle).toBe('solid')
+    await userEvent.keyboard('4')
+    await expect.poll(() => code()).toBe('1234')
 })

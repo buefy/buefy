@@ -13,14 +13,14 @@ const emulateForcedColors: BrowserCommand<[value: 'active' | null]> = ({ page },
 const emulateColorScheme: BrowserCommand<[value: 'light' | 'dark' | null]> = ({ page }, value) =>
     page.emulateMedia({ colorScheme: value })
 
-interface DomNode {
+export interface DomNode {
     nodeId: number
     children?: DomNode[]
     contentDocument?: DomNode
 }
 
 /** The document of the test, which is in a frame of the page. */
-const findTestDocument = (node: DomNode): DomNode | undefined =>
+export const findTestDocument = (node: DomNode): DomNode | undefined =>
     node.contentDocument ??
     node.children?.map(findTestDocument).find((document) => document !== undefined)
 
