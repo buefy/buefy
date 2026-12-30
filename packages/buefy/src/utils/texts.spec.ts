@@ -58,6 +58,7 @@ const templates = [
     `<b-sidebar model-value fullwidth />`,
     `<b-steps><b-step-item label="A">A</b-step-item></b-steps>`,
     `<b-table :data="[{ a: 1 }]" :columns="columns" checkable detailed detail-key="a" sort-multiple :sort-multiple-data="[{ field: 'a', order: 'asc' }]" />`,
+    `<b-table ref="table" scrollable />`,
     `<b-tag closable>A</b-tag>`,
     `<b-tag closable attached>A</b-tag>`,
     `<b-theme-switcher />`,
@@ -102,6 +103,8 @@ describe('texts', () => {
             template: `<div>${templates.join('')}</div>`,
         })
         ;(vm.$refs.carousel as { isPause: boolean }).isPause = true
+        // no table is too wide in jsdom, which has no layout
+        ;(vm.$refs.table as InstanceType<typeof exported.BTable>).$data._needsScrollStop = true
         const { $buefy } = app.config.globalProperties
         $buefy.dialog.confirm({ message: 'A' })
         // a timer that closes it could run after the tests

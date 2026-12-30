@@ -9995,6 +9995,7 @@ columnsUpdate: number;
 getRowsUpdate: (props?: object, slots?: object) => {};
 buefyRowNamesId: string | undefined;
 _selectedRow: null;
+_needsScrollStop: boolean;
 _checkboxWidth: number | undefined;
 }, {
 buefyTexts(): BuefyTexts["table"];
@@ -10025,6 +10026,11 @@ tableWrapperClasses(): {
 tableStyle(): {
 height: string;
 };
+buefyScrollStop(): {
+tabindex: number;
+role: string;
+'aria-label': string;
+} | undefined;
 touchDraggedCellClasses(): {
 'has-mobile-cards': boolean;
 };
@@ -14103,6 +14109,7 @@ export interface BuefyTexts {
         removeSort: string;
         checkAll: string;
         checkRow: string;
+        scrollArea: string;
     };
     // (undocumented)
     tag: {

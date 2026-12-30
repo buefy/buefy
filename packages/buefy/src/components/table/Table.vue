@@ -45,7 +45,11 @@
                 </slot>
             </template>
 
-            <div class="table-wrapper" :class="tableWrapperClasses" :style="tableStyle">
+            <div
+                class="table-wrapper"
+                :class="tableWrapperClasses"
+                :style="tableStyle"
+                v-bind="buefyScrollStop">
                 <table
                     class="table"
                     :class="tableClasses"
@@ -351,6 +355,7 @@ import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
 import mockTableColumn, { findColumn } from './mockTableColumn'
 import { createRowsUpdate } from './tableRowsUpdate'
+import { followOverflow } from './tableScrollStop'
 import { computeStickyOffsets, followCheckboxWidth } from './tableStickyOffsets'
 import type { ITableColumn, TableColumnProps, TableRow } from './types'
 
@@ -451,6 +456,11 @@ export default defineComponent({
         },
         iconPack: String,
         customRowKey: String,
+        /**
+         * Scrolls a table that is wider than its box at every screen width. Otherwise, it only does
+         * so on small screens, because the box then cuts off menus, and headers can't stick to the
+         * page.
+         */
         scrollable: Boolean,
         ariaPaginationLabel: String,
         ariaNextLabel: String,
@@ -508,6 +518,7 @@ export default defineComponent({
             buefyRowNamesId: undefined as string | undefined,
             // row tapped before a touch-drag may begin; see `TableDragMixin`
             _selectedRow: null,
+            _needsScrollStop: false, // see `followOverflow()`
             _checkboxWidth: undefined as number | undefined, // on the page, if it is sticky
         }
     },
@@ -574,6 +585,14 @@ export default defineComponent({
         tableStyle() {
             return {
                 height: toCssWidth(this.height)!,
+            }
+        },
+        buefyScrollStop() {
+            if (!this.$data._needsScrollStop) return undefined
+            return {
+                tabindex: 0,
+                role: 'group',
+                'aria-label': this.caption || this.buefyTexts.scrollArea,
             }
         },
         touchDraggedCellClasses() {
@@ -933,6 +952,7 @@ export default defineComponent({
     },
     created() {
         followCheckboxWidth(this)
+        followOverflow(this)
     },
     beforeMount() {
         // before the first render, so that the rows don't render twice

@@ -152,6 +152,11 @@ export interface BuefyTexts {
          * columns.
          */
         checkRow: string
+        /**
+         * Name of the box around a `scrollable` table, if the keyboard needs it to scroll. The
+         * `caption` of the table comes first.
+         */
+        scrollArea: string
     }
     tag: {
         /** Name of the button that removes the tag. */
@@ -264,6 +269,7 @@ export const tableTexts: BuefyTexts['table'] = {
     removeSort: 'Remove sorting',
     checkAll: 'Select all rows',
     checkRow: 'Select row {row}',
+    scrollArea: 'Scrollable table',
 }
 
 export const tagTexts: BuefyTexts['tag'] = { remove: 'Remove' }

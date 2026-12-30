@@ -49,6 +49,7 @@ export const french: BuefyTexts = {
         removeSort: 'Ne plus trier',
         checkAll: 'Sélectionner toutes les lignes',
         checkRow: 'Sélectionner la ligne {row}',
+        scrollArea: 'Tableau à faire défiler',
     },
     tag: { remove: 'Supprimer' },
     themeSwitcher: {

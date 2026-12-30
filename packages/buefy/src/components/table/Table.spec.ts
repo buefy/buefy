@@ -2291,3 +2291,36 @@ describe('BTable with data that changes in place', () => {
         expect(names(table)).toEqual(['a', 'b', 'c', 'd'])
     })
 })
+
+describe('BTable scrollable', () => {
+    const mountTable = (scrollable: boolean) =>
+        mount(BTable, {
+            props: { scrollable, data: [{ a: 1 }], columns: [{ field: 'a', label: 'A' }] },
+        })
+    const wrapperOf = (table: ReturnType<typeof mountTable>) => table.find('.table-wrapper')
+
+    it('only adds a class while the table fits', async () => {
+        const table = mountTable(true)
+        await table.vm.$nextTick()
+        expect(wrapperOf(table).classes()).toContain('table-container')
+        expect(Object.keys(wrapperOf(table).attributes())).toEqual(['class'])
+        expect(wrapperOf(mountTable(false)).classes()).toEqual([
+            'table-wrapper',
+            'has-mobile-cards',
+        ])
+    })
+
+    // Which tables need one is in `test-browser/table-scrollable.spec.ts`
+    it('names its tab stop after the table', async () => {
+        const table = mountTable(true)
+        table.vm.$data._needsScrollStop = true
+        await table.vm.$nextTick()
+        expect(wrapperOf(table).attributes()).toMatchObject({
+            tabindex: '0',
+            role: 'group',
+            'aria-label': 'Scrollable table',
+        })
+        await table.setProps({ caption: 'People' })
+        expect(wrapperOf(table).attributes('aria-label')).toBe('People')
+    })
+})

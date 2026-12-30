@@ -221,6 +221,32 @@
             </p>
         </Example>
 
+        <Example :component="ExScrollable" :code="ExScrollableCode" title="Wide tables">
+            <p>
+                A table that is wider than its box scrolls sideways on small screens. Add
+                <code>scrollable</code> to get this on every screen. Tables with a
+                <code>sticky</code> column always do it.
+            </p>
+            <p>
+                If nothing in the table takes the focus, the box itself can be reached with
+                <kbd>Tab</kbd>, and scrolled with the arrow keys. Its name for screen readers is the
+                <code>caption</code> of the table, or else the text <code>table.scrollArea</code>.
+            </p>
+            <b-message type="is-info">
+                <ul>
+                    <li>
+                        The box cuts off what opens over its edge, for example a menu in the last
+                        row. Add <code>append-to-body</code> to dropdowns, pickers and tooltips in
+                        the cells.
+                    </li>
+                    <li>
+                        A header that your own styles keep at the top of the page stays in the box.
+                        Use <code>sticky-header</code> and <code>height</code> instead.
+                    </li>
+                </ul>
+            </b-message>
+        </Example>
+
         <Example :component="ExToggleColumns" :code="ExToggleColumnsCode" title="Toggle columns">
             <b-message type="is-danger">
                 Always use the <code>visible</code> prop to hide/show columns, and
@@ -339,6 +365,9 @@ import ExSubheadingsCode from './examples/ExSubheadings.vue?raw'
 import ExSticky from './examples/ExSticky.vue'
 import ExStickyCode from './examples/ExSticky.vue?raw'
 
+import ExScrollable from './examples/ExScrollable.vue'
+import ExScrollableCode from './examples/ExScrollable.vue?raw'
+
 import ExToggleColumns from './examples/ExToggleColumns.vue'
 import ExToggleColumnsCode from './examples/ExToggleColumns.vue?raw'
 
@@ -379,6 +408,7 @@ export default defineComponent({
                 ExCustomHeaders,
                 ExSubheadings,
                 ExSticky,
+                ExScrollable,
                 ExToggleColumns,
                 ExFooter,
                 ExAsyncData,
@@ -398,6 +428,7 @@ export default defineComponent({
             ExCustomHeadersCode,
             ExSubheadingsCode,
             ExStickyCode,
+            ExScrollableCode,
             ExToggleColumnsCode,
             ExFooterCode,
             ExAsyncDataCode,

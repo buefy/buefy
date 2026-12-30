@@ -313,3 +313,31 @@ it('allows the next drags after the touched element was replaced during one', as
     await tap(cells[1], state)
     expect(await dragByTouch(cells[1], cells[0], cells[2])).toEqual(DRAG_EVENTS)
 })
+
+it('drags in a table that has scrolled sideways', async () => {
+    const wide = (tag: string) => `<div style="width: 500px">${tag}</div>`
+    mount(
+        `<div style="width: 600px">
+            <b-table scrollable draggable-column :mobile-cards="false" :data="[{}]">
+                <b-table-column label="A">${wide('A')}</b-table-column>
+                <b-table-column label="B">${wide('B')}</b-table-column>
+                <b-table-column label="C">${wide('C')}</b-table-column>
+            </b-table>
+        </div>`,
+    )
+    const wrapper = document.querySelector('.table-wrapper')!
+    wrapper.scrollLeft = 380
+    expect(wrapper.scrollLeft).toBe(380)
+    // the end of A, then B
+    const [first, second] = document.querySelectorAll('thead th')
+    const events = recordDragEvents()
+    const from = { x: Math.round(first.getBoundingClientRect().right - 30), y: center(first).y }
+    await touch('touchStart', from)
+    await touch('touchMove', { x: from.x + 2, y: from.y + 2 })
+    await touch('touchMove', center(second))
+    await touch('touchEnd')
+    await expect.poll(() => events[events.length - 1]?.type).toBe('dragend')
+    const drop = events.find(({ type }) => type === 'drop')!
+    expect(second.contains(drop.target as Node)).toBe(true)
+    expectAt(drop, center(second))
+})

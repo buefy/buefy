@@ -1937,7 +1937,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | draggable-column | Boolean | — | `false` | Allows columns to be draggable |
 | backend-filtering | Boolean | — | `false` | Columns won't be filtered with Javascript, use with `searchable` prop to the columns to filter in your backend |
 | sticky-header | Boolean | — | `false` | Show a sticky table header |
-| scrollable | Boolean | — | `false` | Add a horizontal scrollbar when table is too wide |
+| scrollable | Boolean | — | `false` | Let a table that is wider than its box scroll sideways at every screen width. Without it, this only happens on screens narrower than 1024px. Two limits: a header that you make sticky to the page yourself no longer sticks (use `sticky-header`), and menus, pickers and tooltips in cells are cut off at the edge of the table (use `append-to-body` on them). |
 | height | Number, String | — | — | Table fixed height in pixels |
 | filters-event | String | — | — | Add a native event to filter |
 | card-layout | Boolean | — | `false` | Rows appears as cards (collapse rows) |

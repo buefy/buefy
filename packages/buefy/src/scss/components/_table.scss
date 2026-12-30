@@ -397,6 +397,20 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
 
     .table-wrapper {
         position: relative;
+        // The overlay is as large as the box, so it would scroll away with the table. In a grid, it
+        // gets the size of the table instead, and its icon stays in the middle of the box.
+        &.table-container:has(> .loading-overlay.is-active:not(.is-full-page)) {
+            display: grid;
+            align-items: start;
+            > .loading-overlay {
+                grid-area: 1 / 1 / 2 / 2;
+                overflow: visible;
+                .loading-icon {
+                    position: sticky;
+                    inset: 50%;
+                }
+            }
+        }
         &.has-sticky-header {
             height: cv.getVar("table-sticky-header-height");
             overflow-y: auto;

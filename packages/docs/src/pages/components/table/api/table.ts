@@ -446,7 +446,8 @@ export default [
             },
             {
                 name: '<code>scrollable</code>',
-                description: 'Add a horizontal scrollbar when table is too wide',
+                description: `Let a table that is wider than its box scroll sideways at every screen width. Without it, this only happens on screens narrower than 1024px.
+                    Two limits: a header that you make sticky to the page yourself no longer sticks (use <code>sticky-header</code>), and menus, pickers and tooltips in cells are cut off at the edge of the table (use <code>append-to-body</code> on them).`,
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
