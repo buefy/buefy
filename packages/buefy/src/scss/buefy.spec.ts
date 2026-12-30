@@ -44,6 +44,16 @@ describe('buefy.scss', () => {
         expect(zIndex(`${header}.is-sticky`)).toBeGreaterThan(zIndex(header))
     })
 
+    // Without `cqi`, the browser would ignore the whole padding of the days
+    it('uses container units only where the browser has them', () => {
+        const minified: string = new CleanCSS({ level: 1 }).minify(css).styles
+        for (const styles of [css, minified]) {
+            const [before, inside] = styles.split(/@supports ?\(width: ?1cqi\)/)
+            expect(before).not.toContain('cqi')
+            expect(inside).toContain('100cqi')
+        }
+    })
+
     it('fades a color variable', () => {
         expect(css).toContain(
             '0 0 0 0.125em color-mix(in srgb, var(--bulma-link) 25%, transparent)',

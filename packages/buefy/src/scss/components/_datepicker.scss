@@ -18,21 +18,22 @@ $datepicker-item-selected-color: cv.getVar("primary-invert") !default;
 $datepicker-item-selected-background-color: cv.getVar("primary") !default;
 
 $-cell-padding: 0.75rem;
+$-months-width: 17rem;
 
 // Makes the cells narrower if the days need more than `$room`. The room comes from the width of the
 // screen, not from the content: a calendar that can shrink by itself would also do so beside a long
-// text, where it fits. Only the padding changes, through a variable, so the styles of an app for the
-// cells and the days win as usual.
+// text, where it fits. Only variables change, so the styles of an app for the cells and the
+// days win as usual.
 @mixin -fit-into($room) {
     // the texts of seven columns, which grow with the size of the picker
     --b-datepicker-cell-padding: clamp(0rem, (#{$room} - 7.9em) / 14, #{$-cell-padding});
+    --b-datepicker-months-width: min(#{$-months-width}, #{$room});
     .datepicker-table:has(.is-week-number) {
         --b-datepicker-cell-padding: clamp(0rem, (#{$room} - 8.4em) / 16, #{$-cell-padding});
     }
     .datepicker-table .datepicker-body .datepicker-months {
         // a third of the width is enough for a long name only without it
         --b-datepicker-cell-padding: 0;
-        width: min(17rem, #{$room});
     }
     // Large controls, and those of right-to-left pages, are wider than the days
     .pagination-list .field.has-addons {
@@ -136,7 +137,7 @@ $-cell-padding: 0.75rem;
                 display: inline-flex;
                 flex-wrap: wrap;
                 flex-direction: row;
-                width: 17rem;
+                width: var(--b-datepicker-months-width, #{$-months-width});
                 .datepicker-cell {
                     display: flex;
                     align-items: center;
@@ -268,9 +269,11 @@ $-cell-padding: 0.75rem;
     @media screen and (max-width: 480px) {
         // Nothing tells how wide the box around it is, unless the app makes that box a container.
         // Otherwise, `cqi` is the width of the screen. 3rem are for the margins of the page, and
-        // 2rem are the padding of the calendar.
-        .dropdown.is-inline {
-            @include -fit-into(calc(100cqi - 5rem));
+        // 2rem are the padding of the calendar. A browser without `cqi` would drop the padding.
+        @supports (width: 1cqi) {
+            .dropdown.is-inline {
+                @include -fit-into(calc(100cqi - 5rem));
+            }
         }
         // The width of the menu in `_dropdown.scss`, without the padding of the calendar
         .dropdown.is-mobile-modal:not(.is-inline) {

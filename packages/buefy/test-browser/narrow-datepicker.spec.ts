@@ -186,6 +186,12 @@ describe.each([
         expect(day(9).querySelector('span')!.getBoundingClientRect().width).toBeLessThan(12)
     })
 
+    it('keeps the width of the months', async () => {
+        style(`.datepicker .datepicker-table .datepicker-body .datepicker-months { width: 20rem }`)
+        await setup(480, 'type="month"')
+        expect(width('.datepicker-months')).toBe(320)
+    })
+
     it.each([320, 390, 480])('keeps the size of short months at %ipx', async (viewport) => {
         await setup(viewport, `type="month" :month-names="'1,2,3,4,5,6,7,8,9,10,11,12'.split(',')"`)
         const cells = [...document.querySelectorAll('.datepicker-months .datepicker-cell')]
