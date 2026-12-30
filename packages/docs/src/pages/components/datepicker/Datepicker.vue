@@ -22,8 +22,10 @@
             <p>Use <code>editable</code> prop to let the user type a date.</p>
             <p>
                 The user can type digits of other scripts, and years as the locale shows them, such
-                as <b>2569</b> for 2026 in <code>th-TH</code>. A year that is closer to today
-                without a conversion is used as it is.
+                as <b>2569</b> for 2026 in <code>th-TH</code>. If the typed year is closer to today
+                without a conversion, such as <b>2026</b> there, it is used as it is. The Ethiopic
+                and Indian calendars always convert it, because their years are too close to the
+                usual ones.
             </p>
             <b-message type="is-warning" has-icon>
                 Datepicker will try to parse the date using the specified locale format (or the
