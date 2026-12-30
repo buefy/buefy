@@ -334,7 +334,8 @@ export default [
             },
             {
                 name: '<code>data</code>',
-                description: 'Carousel-list data (any <code>b-image</code> prop can be used)',
+                description:
+                    'Carousel-list data. Each item can have <code>image</code>, any prop of <code>b-image</code>, <code>class</code>, <code>style</code>, <code>id</code>, <code>title</code>, <code>role</code>, <code>tabindex</code>, <code>lang</code>, <code>dir</code>, <code>hidden</code>, <code>draggable</code>, <code>translate</code>, microdata (such as <code>itemprop</code>), <code>data-*</code> and <code>aria-*</code> attributes, and listeners such as <code>onLoad</code>. Other keys are only for the <code>item</code> slot.',
                 type: 'Array',
                 values: '—',
                 default: '<code>[]</code>',

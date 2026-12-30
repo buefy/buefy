@@ -18,14 +18,16 @@
                 :key="index"
                 :style="itemStyle">
                 <slot
+                    v-if="$slots.item"
                     :index="index"
                     :active="activeItem"
                     :scroll="scrollIndex"
                     v-bind="list"
                     :list="list"
                     name="item">
-                    <b-image :src="list.image" v-bind="list" />
+                    <b-image :src="list.image" v-bind="getImageAttrs(list)" />
                 </slot>
+                <b-image v-else :src="list.image" v-bind="getImageAttrs(list)" />
             </div>
         </div>
         <div
@@ -62,7 +64,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { camelize, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { sign, mod, bound } from '../../utils/helpers'
@@ -98,6 +100,27 @@ export interface BreakpointSettings {
 const CLICK_TOLERANCE = 10
 
 export type BreakpointOptions = Partial<BreakpointSettings>
+
+const IMAGE_PROPS = new Set(Object.keys(BImage.props))
+// What an item can set on the element of `BImage`, besides `data-*` and `aria-*`. `image` does
+// nothing there, and only stays so that snapshots of apps don't change.
+const IMAGE_ATTRS = [
+    'image',
+    'class',
+    'style',
+    'id',
+    'title',
+    'role',
+    'tabindex',
+    'lang',
+    'dir',
+    'hidden',
+    'draggable',
+    'translate',
+    'itemprop',
+    'itemscope',
+    'itemtype',
+]
 
 export default defineComponent({
     name: 'BCarouselList',
@@ -269,6 +292,24 @@ export default defineComponent({
         },
     },
     methods: {
+        /*
+         * The keys of an item can come from a user of the app. Others, such as `innerHTML` or
+         * `onclick`, could run scripts. A function can't come from JSON, so listeners are safe.
+         * The `v-if` of the slot is for custom elements: there, a slot is an element too, and gets
+         * every key of the item.
+         */
+        getImageAttrs(item?: object | null): Record<string, unknown> {
+            return Object.fromEntries(
+                Object.entries(item ?? {}).filter(
+                    ([key, value]) =>
+                        IMAGE_PROPS.has(camelize(key)) ||
+                        IMAGE_ATTRS.includes(key) ||
+                        /^(data|aria)-[\w-]+$/.test(key) ||
+                        (/^on[A-Z]/.test(key) &&
+                            [value].flat().every((handler) => typeof handler === 'function')),
+                ),
+            )
+        },
         resized() {
             this.windowWidth = window.innerWidth
         },
