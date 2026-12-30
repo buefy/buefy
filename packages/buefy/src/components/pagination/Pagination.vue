@@ -272,7 +272,9 @@ export default defineComponent({
             }
 
             const pages = []
-            for (let i = left; i <= right; i++) {
+            // `i++` changes nothing for a huge page, or `Infinity`, so the loop would never end. Both
+            // can come from the address, and with `perPage` 0 no page is too high.
+            for (let i = left; i <= right && i + 1 > i; i++) {
                 pages.push(this.getPage(i))
             }
             return pages
