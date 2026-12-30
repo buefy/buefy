@@ -38,11 +38,7 @@
       "minimatch": "^11.0.8"
     },
     "js-beautify": {
-      "glob": "^14.0.7",
       "minimatch": "^11.0.8"
-    },
-    "rimraf": {
-      "glob": "^14.0.7"
     },
     "vue": "$vue"
   },
