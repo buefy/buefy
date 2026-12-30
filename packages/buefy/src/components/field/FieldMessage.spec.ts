@@ -43,6 +43,7 @@ describe('BField message', () => {
         ['<b-input lazy />', 'input'],
         ['<b-select><option>A</option></b-select>', 'select'],
         ['<b-numberinput />', 'input'],
+        ['<b-otpinput />', 'input'],
         ['<b-autocomplete />', 'input'],
         ['<b-taginput />', '.taginput input'],
         ['<b-upload />', 'input'],
@@ -279,16 +280,20 @@ describe('BField message', () => {
         expect(invalid()).toBe('true')
     })
 
-    it.each(['b-numberinput', 'b-taginput', 'b-autocomplete', 'b-datepicker', 'b-datetimepicker'])(
-        'keeps the attributes of the app on %s',
-        async (control) => {
-            await render(`<b-field message="Wrong" type="is-danger">
+    it.each([
+        'b-numberinput',
+        'b-otpinput',
+        'b-taginput',
+        'b-autocomplete',
+        'b-datepicker',
+        'b-datetimepicker',
+    ])('keeps the attributes of the app on %s', async (control) => {
+        await render(`<b-field message="Wrong" type="is-danger">
                 <${control} aria-describedby="hint" aria-invalid="false" />
             </b-field>`)
-            expect(find().getAttribute('aria-describedby')).toBe('hint')
-            expect(invalid()).toBe('false')
-        },
-    )
+        expect(find().getAttribute('aria-describedby')).toBe('hint')
+        expect(invalid()).toBe('false')
+    })
 
     it('keeps what another library adds', async () => {
         const app = await render('<b-field :message="message"><b-input /></b-field>', {

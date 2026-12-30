@@ -6,6 +6,7 @@ import BClockpicker from '@components/clockpicker/Clockpicker.vue'
 import BDatepicker from '@components/datepicker/Datepicker.vue'
 import BInput from '@components/input/Input.vue'
 import BNumberinput from '@components/numberinput/Numberinput.vue'
+import BOtpinput from '@components/otpinput/Otpinput.vue'
 import BSelect from '@components/select/Select.vue'
 import BTaginput from '@components/taginput/Taginput.vue'
 import BTimepicker from '@components/timepicker/Timepicker.vue'
@@ -20,6 +21,7 @@ const components = {
     'b-datepicker': BDatepicker,
     'b-input': BInput,
     'b-numberinput': BNumberinput,
+    'b-otpinput': BOtpinput,
     'b-select': BSelect,
     'b-taginput': BTaginput,
     'b-timepicker': BTimepicker,
@@ -36,6 +38,7 @@ const controls: [string, string][] = [
     ['b-input type="textarea"', 'TEXTAREA'],
     ['b-select', 'SELECT'],
     ['b-numberinput', 'INPUT'],
+    ['b-otpinput', 'INPUT'],
     ['b-autocomplete :data="[]"', 'INPUT'],
     ['b-taginput', 'INPUT'],
     ['b-datepicker', 'INPUT'],

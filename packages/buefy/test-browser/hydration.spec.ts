@@ -43,7 +43,15 @@ for (const [name, template] of Object.entries(open)) {
 }
 
 // where the attributes go is decided before the first render, also on a server (#4659)
-for (const name of ['checkbox', 'checkbox-button', 'radio', 'radio-button', 'switch', 'input']) {
+for (const name of [
+    'checkbox',
+    'checkbox-button',
+    'radio',
+    'radio-button',
+    'switch',
+    'input',
+    'otpinput',
+]) {
     for (const idOnInput of [false, true]) {
         cases[`b-${name} with an id and id-on-input ${idOnInput}`] =
             `<b-${name} id="a" class="mine" style="color: red" data-test="1" :id-on-input="${idOnInput}" />`

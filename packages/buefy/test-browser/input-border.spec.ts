@@ -31,6 +31,7 @@ const controls: Record<string, [template: string, selector: string]> = {
     taginput: ['<b-taginput />', '.taginput-container'],
     autocomplete: ['<b-autocomplete />', '.input'],
     numberinput: ['<b-numberinput />', '.input'],
+    otpinput: ['<b-otpinput />', '.b-otpinput-cell'],
     datepicker: ['<b-datepicker />', '.input'],
     timepicker: ['<b-timepicker />', '.input'],
     radio: ['<b-radio native-value="a" />', '.check'],
@@ -218,6 +219,7 @@ describe.each(['light', 'dark'] as const)('the borders of types in the %s theme'
                     <b-field :type="'is-' + type"><b-input type="textarea" /></b-field>
                     <b-field :type="'is-' + type"><b-select /></b-field>
                     <b-field :type="'is-' + type"><b-taginput /></b-field>
+                    <b-field :type="'is-' + type"><b-otpinput /></b-field>
                     <b-radio :type="'is-' + type" native-value="a" model-value="a" />
                     <i :style="{ color: 'var(--bulma-' + type + ')' }"></i>
                 </div></div>`,
@@ -232,6 +234,7 @@ describe.each(['light', 'dark'] as const)('the borders of types in the %s theme'
                     '.textarea',
                     'select',
                     '.taginput-container',
+                    '.b-otpinput-cell',
                     '.check',
                 ].map(find),
                 color: getComputedStyle(find('i')).color,

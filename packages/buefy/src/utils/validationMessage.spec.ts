@@ -7,6 +7,7 @@ import { BDatepicker } from '@components/datepicker'
 import { BField } from '@components/field'
 import { BInput } from '@components/input'
 import { BNumberinput } from '@components/numberinput'
+import { BOtpinput } from '@components/otpinput'
 import { BTaginput } from '@components/taginput'
 import { BTimepicker } from '@components/timepicker'
 
@@ -25,6 +26,7 @@ const mountInField = (name: string, attributes = '') => {
                 BField,
                 BInput,
                 BNumberinput,
+                BOtpinput,
                 BTaginput,
                 BTimepicker,
             },
@@ -84,7 +86,7 @@ describe('validation-message', () => {
             expect(messages()).toEqual([])
         })
 
-        it.each(['input', 'numberinput', 'timepicker', 'clockpicker'])(
+        it.each(['input', 'numberinput', 'otpinput', 'timepicker', 'clockpicker'])(
             'of b-%s changes with the next check',
             async (name) => {
                 if (device === 'phone') usePhone()

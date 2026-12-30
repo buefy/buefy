@@ -37,6 +37,7 @@ it('has no problems in invalid fields with a message', async () => {
         '<b-slider aria-label="A" />',
         '<b-rate aria-label="A" />',
         '<b-colorpicker />',
+        '<b-otpinput />',
     ]
     const fields = controls.map(
         (control) => `<b-field label="Name" message="Wrong" type="is-danger">${control}</b-field>`,

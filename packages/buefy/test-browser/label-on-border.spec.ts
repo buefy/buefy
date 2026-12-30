@@ -45,6 +45,7 @@ describe.each(['light', 'dark'])('a label on the border in the %s theme', (theme
         ['<b-autocomplete />', '.input'],
         ['<b-datepicker />', '.input'],
         ['<b-numberinput />', '.input'],
+        ['<b-otpinput />', '.b-otpinput-cell'],
         ['<b-select /><b-input />', 'select'],
         ['<b-input /><b-input disabled />', '.input'],
         ['<b-input /><b-button>Go</b-button>', '.input'],

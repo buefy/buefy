@@ -186,6 +186,18 @@ describe('shows what is chosen', () => {
         )
     })
 
+    it('for the selected characters of a code', async () => {
+        mount(`<b-otpinput model-value="123456" />`)
+        const input = find('.b-otpinput input') as HTMLInputElement
+        input.focus()
+        input.setSelectionRange(1, 3)
+        const cell = (index: number) => style(`.b-otpinput-cell:nth-child(${index})`)
+        await expect.poll(() => cell(2).backgroundColor).toBe(system('Highlight'))
+        expect(cell(2).color).toBe(system('HighlightText'))
+        expect(cell(3).backgroundColor).toBe(system('Highlight'))
+        expect(cell(4).backgroundColor).not.toBe(system('Highlight'))
+    })
+
     it('for a radio', () => {
         mount(`<b-radio model-value="a" native-value="a" type="is-danger" />`)
         expect(style('.check', '::before').backgroundColor).toBe(system('SelectedItem'))
@@ -257,6 +269,7 @@ it.each([
     ['.checkbox input', '.button', `<b-checkbox-button native-value="a">A</b-checkbox-button>`],
     ['.radio input', '.button', `<b-radio-button native-value="a">A</b-radio-button>`],
     ['.taginput input', '.taginput-container', `<b-taginput />`],
+    ['.b-otpinput input', '.b-otpinput-cell', `<b-otpinput />`],
     ['.upload input', '.upload', `<b-upload drag-drop>Drop</b-upload>`],
     ['.b-slider-thumb', '', `<b-slider />`],
     ['.tabs a', '', tabs.replace('STYLE', '')],
@@ -273,6 +286,7 @@ it.each([
 it.each([
     ['.button', `<b-button loading>Save</b-button>`],
     ['.control', `<b-input loading />`],
+    ['.b-otpinput', `<b-otpinput loading />`],
     ['.select', `<b-select loading />`],
     ['.loading-icon', `<b-loading model-value :is-full-page="false" />`],
     ['.upload-draggable', `<b-upload drag-drop loading />`],

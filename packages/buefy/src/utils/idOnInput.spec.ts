@@ -33,6 +33,7 @@ const controls: [string, string][] = [
     ['b-input type="textarea"', 'TEXTAREA'],
     ['b-select', 'SELECT'],
     ['b-numberinput', 'INPUT'],
+    ['b-otpinput', 'INPUT'],
     ['b-autocomplete :data="[]"', 'INPUT'],
     ['b-taginput', 'INPUT'],
     ['b-taginput autocomplete :data="[]"', 'INPUT'],
