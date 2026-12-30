@@ -27,7 +27,8 @@ jobs:
                   registry-url: 'https://registry.npmjs.org/'
             # Trusted Publishing (OIDC) requires npm >= 11.5.1, and >= 12.2.0 to manage dist-tags
             - run: npm install -g npm@latest
-            - run: npm ci
+            # Install scripts of dependencies could use the permission to publish
+            - run: npm ci --ignore-scripts
             - run: npm -w buefy run test:mcp
             - run: npm -w buefy run build
             # A full release goes to `latest`. A prerelease such as 3.2.0-rc.0 goes to a tag
