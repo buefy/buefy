@@ -1,5 +1,5 @@
 import { page } from 'vitest/browser'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 
@@ -94,4 +94,116 @@ it('does not get narrower next to a text on a wide screen', async () => {
     )
     await settle()
     expect(width('.dropdown-menu')).toBeGreaterThan(350)
+})
+
+describe.each(['ltr', 'rtl'])('an open datepicker, %s', (dir) => {
+    const slots = `
+        <template #left><b-button>Now</b-button></template>
+        <template #right><b-button>Clear</b-button></template>`
+
+    it.each([
+        [320, 'b-datepicker', ''],
+        [360, 'b-datepicker', ''],
+        [320, 'b-datepicker', 'append-to-body'],
+        [320, 'b-datepicker', 'show-week-number'],
+        [320, 'b-datepicker', 'type="month"'],
+        [320, 'b-datetimepicker', ''],
+        [360, 'b-datetimepicker', ''],
+        [390, 'b-datetimepicker', ''],
+    ])('shows everything at %ipx: %s %s', async (viewport, component, attributes) => {
+        document.documentElement.dir = dir
+        await page.viewport(viewport, 800)
+        mount(
+            `<${component} :mobile-native="false" :model-value="date" ${attributes}>
+                ${component === 'b-datetimepicker' ? slots : ''}
+            </${component}>`,
+            { date },
+        )
+        find('input').click()
+        await settle()
+        const menu = find('.dropdown-menu')
+        expect(menu.getBoundingClientRect().width).toBe(viewport - 40)
+        expect(cutOff(menu)).toEqual([])
+        expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth)
+    })
+})
+
+it('keeps its width in a narrow field on a wide screen', async () => {
+    await page.viewport(1024, 800)
+    mount('<div style="width: 150px"><b-datepicker :model-value="date" /></div>', { date })
+    find('input').click()
+    await settle()
+    expect(width('.dropdown-menu')).toBeGreaterThan(350)
+})
+
+describe.each([
+    ['inline', 'inline'],
+    ['open', ':mobile-native="false"'],
+])('the look that an app gives an %s calendar', (_, attributes) => {
+    const style = (css: string) => {
+        const element = document.createElement('style')
+        element.textContent = css
+        document.head.append(element)
+        onTestFinished(() => element.remove())
+    }
+    const setup = async (viewport: number, more = '') => {
+        await page.viewport(viewport, 800)
+        mount(`<div id="box"><b-datepicker ${attributes} ${more} :model-value="date" /></div>`, {
+            date,
+        })
+        if (attributes !== 'inline') find('input').click()
+        await settle()
+    }
+    const day = (number: number) =>
+        [...document.querySelectorAll<HTMLElement>('.is-selectable.datepicker-cell')].find(
+            (cell) => cell.textContent!.trim() === `${number}`,
+        )!
+
+    it('chooses the day at the pointer with a smaller padding', async () => {
+        style('.datepicker .datepicker-table .datepicker-cell { padding: 0; width: 40px }')
+        await setup(390)
+        for (const number of [9, 10]) {
+            const { left, right, top, height } = day(number).getBoundingClientRect()
+            for (const x of [left + 2, (left + right) / 2, right - 2]) {
+                const target = document.elementFromPoint(x, top + height / 2)!
+                expect(target.closest('.datepicker-cell')).toBe(day(number))
+            }
+        }
+    })
+
+    it.each([390, 480])('keeps the size of a styled day at %ipx', async (viewport) => {
+        style(`.datepicker-cell > span {
+            display: inline-block; width: 28px; height: 28px; background: gold }`)
+        await setup(viewport)
+        const { width: spanWidth } = day(9).querySelector('span')!.getBoundingClientRect()
+        expect(spanWidth).toBe(28)
+        expect(day(9).getBoundingClientRect().width).toBeCloseTo(52, 0)
+    })
+
+    it('does not make the background of a day wider', async () => {
+        style('.datepicker-cell > span { background: gold }')
+        await setup(320)
+        expect(day(9).querySelector('span')!.getBoundingClientRect().width).toBeLessThan(12)
+    })
+
+    it.each([320, 390, 480])('keeps the size of short months at %ipx', async (viewport) => {
+        await setup(viewport, `type="month" :month-names="'1,2,3,4,5,6,7,8,9,10,11,12'.split(',')"`)
+        const cells = [...document.querySelectorAll('.datepicker-months .datepicker-cell')]
+        const tops = new Set(cells.map((cell) => cell.getBoundingClientRect().top))
+        expect(tops.size).toBe(4)
+        expect(cells[0].getBoundingClientRect().width).toBeGreaterThan(viewport > 320 ? 90 : 75)
+    })
+})
+
+it.each([360, 480])('keeps its width beside a long text at %ipx', async (viewport) => {
+    await page.viewport(viewport, 800)
+    mount(
+        `<div style="display: flex">
+            <b-datepicker inline :model-value="date" />
+            <p>${'Some text beside it. '.repeat(40)}</p>
+        </div>`,
+        { date },
+    )
+    await settle()
+    expect(width('.dropdown-menu')).toBeGreaterThan(300)
 })
