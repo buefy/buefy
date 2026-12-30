@@ -214,6 +214,11 @@ export default defineComponent({
                 this.updateAppendToBody()
             }
         },
+        // It shows or hides without opening, so it needs its side now
+        always() {
+            if (this.appendToBody) this.updateAppendToBody()
+            else this.dynamicPosition = this.computePosition()
+        },
         /*
          * When appendToBody property changes, create or clean up
          * the body element and its associated listeners

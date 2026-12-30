@@ -165,3 +165,23 @@ describe('a tooltip in the body', () => {
         }
     })
 })
+
+it.each([
+    ['', ''],
+    ['append-to-body', '99'],
+])('fits when it starts to show always, %s', async (attributes, zIndex) => {
+    await page.viewport(320, 600)
+    const state = mount(
+        `<div style="position: absolute; top: 200px; left: 80px">
+            <b-tooltip ${label} ${attributes} :always="always"><button>A button</button></b-tooltip>
+        </div>`,
+        { always: false },
+    )
+    await nextTick()
+    state.always = true
+    await nextTick()
+    await nextTick()
+    expect(side()).toBe('top')
+    expect(problems()).toEqual([])
+    expect(content().closest<HTMLElement>('body > *')!.style.zIndex).toBe(zIndex)
+})

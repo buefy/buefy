@@ -210,8 +210,11 @@ describe('BTooltip appended to the body in a scrolling container', () => {
         expect(bodyEl.style.top).toBe('100px')
 
         await wrapper.setProps({ always: false })
+        expect(bodyEl.style.top).toBe('40px')
+        expect(bodyEl.style.zIndex).toBe('-1')
+        top = 20
         container.dispatchEvent(new Event('scroll'))
-        expect(bodyEl.style.top).toBe('100px')
+        expect(bodyEl.style.top).toBe('40px')
     })
 
     it('stops observing when append-to-body is turned off', async () => {
