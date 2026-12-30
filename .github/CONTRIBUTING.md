@@ -280,8 +280,9 @@ To cut a release:
 1. Bump the `version` field in the root `package.json`, `packages/buefy/package.json`, and `packages/docs/package.json` to the same value.
 2. Regenerate `mcp.txt` and `mcp-examples.json` with `npm -w buefy run generate:mcp` and commit them with the version bump. Both files carry the version, so CI (`npm -w buefy run test:mcp`) fails until it is regenerated.
 3. Finalize the entry for this version in [`CHANGELOG.md`](../CHANGELOG.md). Maintainers may already have added it in earlier PRs. Make sure the heading and compare link match the new version, and that it covers everything merged since the last release.
-4. Merge these changes into `main`.
-5. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
+4. Set the labels of the docs menu in `packages/docs/src/data/routes.json`: `newIn` for pages that this minor release adds, and `updatedIn` for components with changes that their users should know about. They disappear by themselves in later releases.
+5. Merge these changes into `main`.
+6. On GitHub, [draft a new Release](https://github.com/buefy/buefy/releases/new) targeting `main`, tagged `vX.Y.Z` to match the bumped version, and publish it.
 
 The workflow picks the npm tag from the version:
 
