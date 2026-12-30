@@ -1,3 +1,5 @@
+import { formProps } from '../../../../data/formApi'
+
 export default [
     {
         props: [
@@ -90,9 +92,11 @@ export default [
                 default:
                     '<code>true</code>. Can be changed via <code>defaultCompatFallthrough</code> config option.',
             },
+            formProps.idOnInput,
             {
                 name: 'Any native attribute',
-                description: '—',
+                description:
+                    'Attributes such as <code>name</code>, <code>required</code> and <code>aria-label</code> are added to the underlying &lt;input&gt; element. <code>autocomplete</code>, <code>inputmode</code> and <code>pattern</code> replace the values that Buefy sets. <code>maxlength</code> has no effect: use <code>length</code>.',
                 type: '—',
                 values: '—',
                 default: '—',
@@ -101,12 +105,14 @@ export default [
         events: [
             {
                 name: '<code>update:modelValue</code>',
-                description: 'Triggers when the code changes',
+                description:
+                    'Triggers when the user changes the code, when characters that are not allowed are removed from a value of the app, and when a reset of the form clears it',
                 parameters: '<code>value: String</code>',
             },
             {
                 name: '<code>complete</code>',
-                description: 'Triggers when a complete code is entered',
+                description:
+                    'Triggers when the user has entered all characters, and again each time they change a full code to another one. It does not trigger when the app sets the value',
                 parameters: '<code>value: String</code>',
             },
             {
@@ -117,6 +123,12 @@ export default [
             {
                 name: '<code>blur</code>',
                 description: 'Triggers when the input loses focus',
+                parameters: '<code>event: Event</code>',
+            },
+            {
+                name: 'Any native event',
+                description:
+                    'Listeners such as <code>@keydown</code> are added to the underlying &lt;input&gt; element',
                 parameters: '<code>event: Event</code>',
             },
         ],

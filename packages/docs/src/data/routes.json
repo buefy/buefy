@@ -318,7 +318,8 @@
         "path": "/documentation/otpinput",
         "githubPath": "pages/components/otpinput/Otpinput.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/otpinput"]
+        "breadcrumb": ["/", "documentation", "documentation/otpinput"],
+        "newIn": "3.6"
     },
     "documentation/select": {
         "title": "Select",

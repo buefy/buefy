@@ -991,6 +991,12 @@
         "title": "Rounded",
         "file": "packages/docs/src/pages/components/otpinput/examples/ExRounded.vue",
         "code": "<template>\n    <section>\n        <b-field label=\"Rounded verification code\">\n            <b-otpinput v-model=\"code\" rounded />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst code = ref('')\n</script>\n"
+      },
+      {
+        "id": "states",
+        "title": "States",
+        "file": "packages/docs/src/pages/components/otpinput/examples/ExStates.vue",
+        "code": "<template>\n    <section>\n        <b-field label=\"Error\" type=\"is-danger\" message=\"This code has expired\">\n            <b-otpinput v-model=\"code\" />\n        </b-field>\n\n        <b-field label=\"Disabled\">\n            <b-otpinput v-model=\"code\" disabled />\n        </b-field>\n\n        <b-field label=\"Read-only\">\n            <b-otpinput v-model=\"code\" readonly />\n        </b-field>\n    </section>\n</template>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { BField, BOtpinput } from 'buefy'\n\nconst code = ref('123456')\n</script>\n"
       }
     ],
     "BPagination": [

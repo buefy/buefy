@@ -18,6 +18,13 @@
 
         <Example :component="ExRounded" :code="ExRoundedCode" title="Rounded" vertical />
 
+        <Example :component="ExStates" :code="ExStatesCode" title="States" vertical>
+            <p>
+                In a <router-link to="/documentation/field">Field</router-link>, the boxes take its
+                <code>type</code>, and screen readers its <code>message</code>.
+            </p>
+        </Example>
+
         <ApiView :data="api" />
     </div>
 </template>
@@ -46,6 +53,9 @@ import ExPositionsCode from './examples/ExPositions.vue?raw'
 import ExRounded from './examples/ExRounded.vue'
 import ExRoundedCode from './examples/ExRounded.vue?raw'
 
+import ExStates from './examples/ExStates.vue'
+import ExStatesCode from './examples/ExStates.vue?raw'
+
 export default defineComponent({
     components: {
         ApiView,
@@ -60,12 +70,14 @@ export default defineComponent({
                 ExSizes,
                 ExPositions,
                 ExRounded,
+                ExStates,
             }),
             ExSimpleCode,
             ExTypesCode,
             ExSizesCode,
             ExPositionsCode,
             ExRoundedCode,
+            ExStatesCode,
         }
     },
 })

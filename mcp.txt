@@ -1371,15 +1371,17 @@ Enter a one-time verification code
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | Message shown when HTML5 validation fails |
 | compat-fallthrough | Boolean | — | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether class, style, and id attributes are applied to the root element or the native input |
-| Any native attribute | — | — | — | — |
+| id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
+| Any native attribute | — | — | — | Attributes such as `name`, `required` and `aria-label` are added to the underlying \<input\> element. `autocomplete`, `inputmode` and `pattern` replace the values that Buefy sets. `maxlength` has no effect: use `length`. |
 
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| update:modelValue | `value: String` | Triggers when the code changes |
-| complete | `value: String` | Triggers when a complete code is entered |
+| update:modelValue | `value: String` | Triggers when the user changes the code, when characters that are not allowed are removed from a value of the app, and when a reset of the form clears it |
+| complete | `value: String` | Triggers when the user has entered all characters, and again each time they change a full code to another one. It does not trigger when the app sets the value |
 | focus | `event: Event` | Triggers when the input receives focus |
 | blur | `event: Event` | Triggers when the input loses focus |
+| Any native event | `event: Event` | Listeners such as `@keydown` are added to the underlying \<input\> element |
 
 #### Methods
 | Method | Parameters | Return | Description |

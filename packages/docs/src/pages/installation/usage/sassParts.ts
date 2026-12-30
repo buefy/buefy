@@ -75,6 +75,7 @@ export const sassParts: SassPart[] = [
         needs: ['Progress'],
     },
     { component: 'Numberinput', buefy: ['numberinput'], needs: ['Button', 'Input'] },
+    { component: 'Otpinput', buefy: ['otpinput'], needs: ['Input'] },
     {
         component: 'Pagination',
         bulma: ['components/pagination'],
