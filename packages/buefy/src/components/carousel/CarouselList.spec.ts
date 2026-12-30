@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { defineCustomElement, h } from 'vue'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
@@ -456,4 +456,56 @@ describe('BCarouselList click after a drag', () => {
             expect(list.emitted('updated:scroll')).toEqual([[1], [2]])
         },
     )
+
+    describe('keys of an item', () => {
+        const mountItem = (item: object) =>
+            mount(BCarouselList, { props: { data: [item] } }).find('figure')
+
+        it.each([
+            ['innerHTML', '<img class="injected">'],
+            ['.innerHTML', '<img class="injected">'],
+            ['onclick', 'alert(1)'],
+            ['^onclick', 'alert(1)'],
+            ['onVnodeMounted', 'alert(1)'],
+            ['x\ronclick', 'alert(1)'],
+            ['data-x\ronclick', 'alert(1)'],
+        ])('should not set %j', (key, value) => {
+            const figure = mountItem({ image: 'a.png', [key]: value })
+            expect(figure.find('.injected').exists()).toBe(false)
+            expect(Object.keys(figure.attributes())).toEqual(['class', 'image'])
+            expect(figure.find('img').attributes('src')).toBe('a.png')
+        })
+
+        it('should not set them on the slot of a custom element', () => {
+            const name = 'test-carousel-list'
+            customElements.define(name, defineCustomElement(BCarouselList))
+            const element = document.createElement(name) as HTMLElement & { data: object[] }
+            element.data = [{ image: 'a.png', innerHTML: '<img class="injected">' }]
+            document.body.append(element)
+            expect(element.shadowRoot!.querySelectorAll('figure')).toHaveLength(1)
+            expect(element.shadowRoot!.querySelector('.injected')).toBeNull()
+            element.remove()
+        })
+
+        it('should set props of BImage, common attributes and listeners', async () => {
+            const onLoad = vi.fn()
+            const figure = mountItem({
+                image: 'a.png',
+                alt: 'A',
+                ratio: '16by9',
+                'custom-class': 'own',
+                title: 'Title',
+                'data-id': 1,
+                draggable: 'true',
+                onLoad: [onLoad],
+            })
+            expect(figure.classes()).toContain('is-16by9')
+            expect(figure.attributes()).toMatchObject({ title: 'Title', 'data-id': '1' })
+            const image = figure.find('img')
+            expect(image.attributes('alt')).toBe('A')
+            expect(image.classes()).toContain('own')
+            await image.trigger('load')
+            expect(onLoad).toHaveBeenCalledOnce()
+        })
+    })
 })

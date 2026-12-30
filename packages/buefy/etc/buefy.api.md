@@ -1048,6 +1048,7 @@ breakpointKeys(): string[];
 settings(): BreakpointSettings;
 itemWidth(): number;
 }, {
+getImageAttrs(item?: object | null): Record<string, unknown>;
 resized(): void;
 switchTo(newIndex: number): void;
 next(): void;
