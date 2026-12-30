@@ -286,4 +286,24 @@ describe('the tab stop when the controls change, but not the size', () => {
         state.isOff = false
         await expect.poll(tabindex).toBe(null)
     })
+
+    it('follows the fieldset that the table has moved to', async () => {
+        const state = mount(
+            `<fieldset id="first"></fieldset><fieldset id="second" :disabled="isOff"></fieldset>
+            <Teleport v-if="isReady" :to="to"><div style="width: 600px">
+                <b-table scrollable :mobile-cards="false" :data="[{}]" :row-class="() => to">
+                    <b-table-column label="A"><div style="width: 900px"><button>Edit</button></div></b-table-column>
+                </b-table>
+            </div></Teleport>`,
+            { to: '#first', isOff: false, isReady: false },
+        )
+        await nextTick()
+        state.isReady = true
+        await settle()
+        state.to = '#second'
+        await settle()
+        expect(tabindex()).toBe(null)
+        state.isOff = true
+        await expect.poll(tabindex).toBe('0')
+    })
 })

@@ -47,12 +47,16 @@ export function followOverflow(table: ScrollableTable) {
         const wrapper: HTMLElement | null = table.scrollable
             ? table.$el.querySelector(':scope > .table-wrapper')
             : null
-        const next = wrapper ? [wrapper, wrapper.querySelector(':scope > .table')!] : []
+        const fieldsets = wrapper ? fieldsetsAround(wrapper) : []
+        // the table can move into another fieldset
+        const next = wrapper
+            ? [wrapper, wrapper.querySelector(':scope > .table')!, ...fieldsets]
+            : []
         if (next.length === observed.length && next.every((el, i) => el === observed[i])) return
         stopObserving()
         observed = next
         if (wrapper) {
-            stopObserving = observeStop(wrapper, observed, (isNeeded) => {
+            stopObserving = observeStop(wrapper, fieldsets, (isNeeded) => {
                 table.$data._needsScrollStop = isNeeded
             })
         } else {
@@ -68,14 +72,30 @@ export function followOverflow(table: ScrollableTable) {
     }, table.$)
 }
 
+/** They disable what is in them, also when only the outer one is disabled. */
+function fieldsetsAround(element: Element) {
+    const fieldsets: Element[] = []
+    let fieldset = element.closest('fieldset')
+    while (fieldset) {
+        fieldsets.push(fieldset)
+        fieldset = fieldset.parentElement?.closest('fieldset') ?? null
+    }
+    return fieldsets
+}
+
 /** Reports whether the box needs a stop, now and after each change. Returns what ends that. */
-function observeStop(wrapper: HTMLElement, sizes: Element[], report: (isNeeded: boolean) => void) {
+function observeStop(
+    wrapper: HTMLElement,
+    fieldsets: Element[],
+    report: (isNeeded: boolean) => void,
+) {
     let frame = 0
     const check = () => report(needsScrollStop(wrapper))
 
     // also calls it once at the start
     const resizeObserver = new ResizeObserver(check)
-    sizes.forEach((element) => resizeObserver.observe(element))
+    resizeObserver.observe(wrapper)
+    resizeObserver.observe(wrapper.querySelector(':scope > .table')!)
 
     // Rows can change without a new size, and without an update of the table: another page, or a
     // button that is disabled. Once per frame, because each check looks at the layout.
@@ -91,12 +111,9 @@ function observeStop(wrapper: HTMLElement, sizes: Element[], report: (isNeeded: 
         attributes: true,
         attributeFilter: ['disabled', 'tabindex', 'href'],
     })
-    // a fieldset around the table disables what is in it
-    let fieldset = wrapper.closest('fieldset')
-    while (fieldset) {
-        controlObserver.observe(fieldset, { attributeFilter: ['disabled'] })
-        fieldset = fieldset.parentElement?.closest('fieldset') ?? null
-    }
+    fieldsets.forEach((fieldset) =>
+        controlObserver.observe(fieldset, { attributeFilter: ['disabled'] }),
+    )
 
     return () => {
         cancelAnimationFrame(frame)
