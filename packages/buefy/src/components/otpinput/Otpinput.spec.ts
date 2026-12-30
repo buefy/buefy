@@ -280,4 +280,62 @@ describe('BOtpinput', () => {
             expect(onComplete.mock.calls).toEqual([['abcd']])
         })
     })
+
+    describe('with an error in its field', () => {
+        const mountInvalid = async (data: { code: string; length?: number; mode?: string }) => {
+            const wrapper = mount(
+                {
+                    components: { BField, BOtpinput },
+                    data: () => ({ length: 6, mode: 'numeric', ...data }),
+                    template: `<b-field label="Code"><b-otpinput
+                        v-model="code" :length="length" :mode="mode" validation-message="Wrong" /></b-field>`,
+                },
+                { attachTo: document.body },
+            )
+            const input = wrapper.get('input')
+            await input.trigger('blur')
+            await flushPromises()
+            const state = () => [
+                input.attributes('aria-invalid'),
+                wrapper.findAll('.help').map((help) => help.text()),
+            ]
+            expect(state()).toEqual(['true', ['Wrong']])
+            return { wrapper, state }
+        }
+
+        it('removes it when the app sets a full code', async () => {
+            const { wrapper, state } = await mountInvalid({ code: '12' })
+            await wrapper.setData({ code: '123' })
+            await flushPromises()
+            expect(state()).toEqual(['true', ['Wrong']])
+
+            await wrapper.setData({ code: '123456' })
+            await flushPromises()
+            expect(state()).toEqual([undefined, []])
+        })
+
+        it('removes it when the length fits the code', async () => {
+            const { wrapper, state } = await mountInvalid({ code: '1234' })
+            await wrapper.setData({ length: 4 })
+            await flushPromises()
+            expect(state()).toEqual([undefined, []])
+        })
+
+        it('removes it when the mode empties the input', async () => {
+            const { wrapper, state } = await mountInvalid({ code: 'ab', mode: 'alphanumeric' })
+            await wrapper.setData({ mode: 'numeric' })
+            await flushPromises()
+            expect(wrapper.vm.code).toBe('')
+            expect(state()).toEqual([undefined, []])
+        })
+    })
+
+    it('shows no error for a code of the app before the user leaves the input', async () => {
+        const wrapper = mount(BField, {
+            slots: { default: () => h(BOtpinput, { modelValue: '12' }) },
+        })
+        await wrapper.findComponent(BOtpinput).setValue('123')
+        await flushPromises()
+        expect(wrapper.find('.help').exists()).toBe(false)
+    })
 })

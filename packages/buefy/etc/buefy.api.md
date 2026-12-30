@@ -7355,6 +7355,7 @@ clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
 onInput(event: Event): void;
+revalidate(): void;
 emitComplete(): void;
 onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;

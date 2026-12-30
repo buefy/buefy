@@ -140,7 +140,10 @@ export default defineComponent({
             if (value !== (this.modelValue ?? '')) {
                 this.$emit('update:modelValue', value)
             }
-            this.$nextTick(this.readSelection)
+            this.$nextTick(() => {
+                this.readSelection()
+                this.revalidate()
+            })
         },
         setValue(value: unknown) {
             const normalized = this.clean(value)
@@ -153,6 +156,7 @@ export default defineComponent({
                 const input = this.getElement()
                 if (input) input.value = normalized
                 this.readSelection()
+                this.revalidate()
             })
         },
         onInput(event: Event) {
@@ -182,7 +186,11 @@ export default defineComponent({
                 this.completedCode = value
                 this.$nextTick(this.emitComplete)
             }
-            if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
+            this.$nextTick(this.revalidate)
+        },
+        /** Only removes or updates an error. A new one waits until the user leaves the input. */
+        revalidate() {
+            if (!this.isValid) this.checkHtml5Validity()
         },
         emitComplete() {
             const code = this.completedCode
