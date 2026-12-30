@@ -1,6 +1,8 @@
 # Buefy Changelog
 
-## [3.5.0-rc.0](https://github.com/buefy/buefy/compare/v3.4.1...v3.5.0-rc.0)
+## [3.5.0](https://github.com/buefy/buefy/compare/v3.4.2...v3.5.0)
+
+**Security:** includes the fixes of 3.4.2 for `BCarouselList`, `BPagination` and `BSlider`, see below.
 
 ### Features
 
@@ -39,11 +41,26 @@
 - [#4756](https://github.com/buefy/buefy/pull/4756) Add Learn, a section with 54 short lessons and a live editor, and a Playground.
 - [#4756](https://github.com/buefy/buefy/pull/4756) Show a `BTree` in a dropdown, and list its keys.
 - [#4705](https://github.com/buefy/buefy/issues/4705) Explain that VNodes must be created anew for each toast, snackbar, notification, dialog or modal.
+- [#4789](https://github.com/buefy/buefy/pull/4789) Search every heading and prop of the docs, not only the names of pages.
+- [#4790](https://github.com/buefy/buefy/pull/4790) Open the examples of the docs in the Playground.
+- [#4788](https://github.com/buefy/buefy/pull/4788) Load only what a page of the docs uses, so that pages open faster.
+- [#4787](https://github.com/buefy/buefy/pull/4787) Keep examples inside their box on every screen size.
+- [#4786](https://github.com/buefy/buefy/pull/4786) Repair the guides, the customizer and the labels of examples.
+- [#4784](https://github.com/buefy/buefy/pull/4784) Repair the search and the menu on phones.
+- [#4696](https://github.com/buefy/buefy/issues/4696) Correct variables and examples of the docs that did nothing.
 
 ### Chores & Dependency Updates
 
 - [#4619](https://github.com/buefy/buefy/issues/4619) Run the browser tests in Firefox and WebKit too.
 - [#4699](https://github.com/buefy/buefy/issues/4699) Run the hydration tests on Vue 3.2, 3.3 and the newest 3.x too.
+
+## [3.4.2](https://github.com/buefy/buefy/compare/v3.4.1...v3.4.2)
+
+### Security
+
+- `BCarouselList` now sets only known keys of an item on its image. Earlier releases, since 0.9.7, set every key, so an item that someone else can shape, such as an object from parsed JSON, could run scripts in the page (XSS). Items whose keys your app chooses itself, and the `item` slot, were not affected.
+    - An item can have `image`, the props of `BImage`, `class`, `style`, `id`, `title`, `role`, `tabindex`, `lang`, `dir`, `hidden`, `draggable`, `translate`, microdata such as `itemprop`, `data-*`, `aria-*` and listeners such as `onLoad`. Other attributes are now left out. They had no effect on the image, but can disappear from your snapshots.
+- Fix a page or server that hangs when `BPagination` or `BTable` gets a huge current page together with `0` per page, or `BSlider` with `ticks` gets a negative `step` or a huge range. The `ratio` of `BImage` can't slow the page down anymore either. A slider now shows at most 10,000 ticks.
 
 ## [3.4.1](https://github.com/buefy/buefy/compare/v3.4.0...v3.4.1)
 
