@@ -1,7 +1,8 @@
-import { shallowMount, mount } from '@vue/test-utils'
+import { flushPromises, shallowMount, mount } from '@vue/test-utils'
 import type { ComponentMountingOptions, VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import BCheckbox from '@components/checkbox/Checkbox.vue'
 import BField from '@components/field/Field.vue'
 import type { FieldMessageProp } from '@components/field/Field.vue'
 import BFieldBody from '@components/field/FieldBody.vue'
@@ -430,5 +431,44 @@ describe('BField', () => {
                 expect(childFields[1].props('type')).toBe('is-danger')
             })
         })
+    })
+})
+
+describe('BField with a label and a message', () => {
+    const mountField = async () => {
+        const renders = { count: 0 }
+        const count = function (this: { $options: { name?: string } }) {
+            if (this.$options.name === 'BField') renders.count++
+        }
+        const wrapper = mount(
+            {
+                components: { BField, BInput, BCheckbox },
+                data: () => ({ type: 'is-danger' }),
+                template: `<b-field label="Name" message="Wrong" :type="type">
+                    <b-input /><b-checkbox>A</b-checkbox></b-field>`,
+            },
+            { global: { mixins: [{ beforeMount: count, beforeUpdate: count }] } },
+        )
+        await flushPromises()
+        return { wrapper, renders }
+    }
+
+    it('renders once more for the ids that it gets in the browser', async () => {
+        const { wrapper, renders } = await mountField()
+        expect(wrapper.find('input').attributes('aria-describedby')).toBe(
+            wrapper.find('.help').attributes('id'),
+        )
+        // this field and the one that it adds around several controls, and then only the first
+        expect(renders.count).toBe(3)
+    })
+
+    it('describes each control once for a new type', async () => {
+        const { wrapper } = await mountField()
+        const field = wrapper.findComponent(BField).vm as unknown as { describeControl(): void }
+        const describeControl = vi.spyOn(field, 'describeControl')
+        await wrapper.setData({ type: '' })
+        await flushPromises()
+        expect(wrapper.find('input').attributes('aria-invalid')).toBeUndefined()
+        expect(describeControl).toHaveBeenCalledTimes(2)
     })
 })
