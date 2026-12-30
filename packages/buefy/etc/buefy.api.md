@@ -6691,6 +6691,429 @@ longPress: boolean;
 }, {}>;
 
 // @public (undocumented)
+const __VLS_Otpinput: DefineComponent<    {
+modelValue: {
+type: PropType<string | null>;
+default: string;
+};
+length: {
+type: NumberConstructor;
+default: number;
+validator: (value: number) => boolean;
+};
+mode: {
+type: PropType<"numeric" | "alphanumeric">;
+default: string;
+validator: (value: string) => boolean;
+};
+disabled: BooleanConstructor;
+readonly: BooleanConstructor;
+}, unknown, {
+newValue: string;
+selectionStart: number;
+selectionEnd: number;
+composedText: string | null;
+_elementRef: string;
+}, {
+pattern(): string;
+rootClasses(): (string | {
+'is-expanded': boolean;
+'is-loading': boolean;
+} | undefined)[];
+cells(): {
+char: string;
+classes: {
+'is-rounded': boolean;
+'is-filled': boolean;
+'is-focused': boolean;
+'is-caret-after': boolean;
+'is-selected': boolean;
+};
+}[];
+}, {
+clean(value: unknown): string;
+setFromOutside(): void;
+setValue(value: unknown): void;
+onInput(event: Event): void;
+onKeydown(event: KeyboardEvent): void;
+onMousedown(event: MouseEvent): void;
+onNativeFocus(event: Event): void;
+onNativeBlur(event: Event): void;
+trackSelection(on: boolean): void;
+readSelection(): void;
+}, DefineComponent<    {
+compatFallthrough: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, unknown, {
+isIdForInput(): boolean;
+rootAttrs(): {
+class: unknown;
+style: StyleValue;
+id: string | undefined;
+} | {
+class?: undefined;
+style?: undefined;
+id?: undefined;
+};
+fallthroughAttrs(): {
+[x: string]: unknown;
+};
+}, {
+hasFallthroughInput(): boolean;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+compatFallthrough: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>>, {
+compatFallthrough: boolean;
+}, {}> | DefineComponent<    {
+size: StringConstructor;
+expanded: BooleanConstructor;
+loading: BooleanConstructor;
+rounded: BooleanConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+useHtml5Validation: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+validationMessage: StringConstructor;
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}, unknown, {
+isValid: boolean;
+isFocused: boolean;
+newIconPack: string;
+_elementRef: string;
+}, {
+parentField(): CreateComponentPublicInstance<Readonly<ExtractPropTypes<    {
+type: {
+type: PropType<FieldTypeProp>;
+default: undefined;
+};
+label: StringConstructor;
+labelFor: StringConstructor;
+message: {
+type: PropType<FieldMessageProp>;
+default: undefined;
+};
+grouped: BooleanConstructor;
+groupMultiline: BooleanConstructor;
+position: StringConstructor;
+expanded: BooleanConstructor;
+horizontal: BooleanConstructor;
+addons: {
+type: BooleanConstructor;
+default: boolean;
+};
+customClass: StringConstructor;
+labelPosition: {
+type: StringConstructor;
+default: () => FieldLabelPosition | null | undefined;
+};
+}>>, unknown, {
+newType: FieldTypeProp | null;
+newMessage: FieldMessageProp | null;
+fieldLabelSize: string | null;
+numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
+messageId: string | undefined;
+isGroupDescribed: boolean;
+pendingControls: Raw<Set<unknown>>;
+messageRequests: number;
+_isField: boolean;
+}, {
+rootClasses(): (string[] | {
+'is-expanded': boolean;
+'is-horizontal': boolean;
+'is-floating-in-label': boolean | "" | undefined;
+'is-floating-label': boolean | "" | undefined;
+})[];
+innerFieldClasses(): (string | {
+'is-grouped-multiline': boolean;
+} | undefined)[];
+hasInnerField(): boolean;
+newPosition(): string | undefined;
+formattedMessage(): string[] | "";
+isInvalid(): boolean;
+hasLabel(): string | Slot<any> | undefined;
+hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
+}, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateControl(control: unknown): void;
+requestMessageUpdate(): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
+updateMessage(): void;
+getDescribedControls(): HTMLElement[][];
+showsMessage(): boolean;
+showsOuterMessage(): boolean;
+getMessageId(): string | undefined;
+isMessageFor(control: unknown): boolean;
+describeControls(): void;
+describeControl(control: unknown): void;
+fieldType(): "is-grouped" | "has-addons" | undefined;
+hasAddons(): boolean;
+wrapNumberinput(input: {
+controlsPosition?: string;
+size?: string;
+}): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, VNodeProps & AllowedComponentProps & ComponentCustomProps & Readonly<ExtractPropTypes<    {
+type: {
+type: PropType<FieldTypeProp>;
+default: undefined;
+};
+label: StringConstructor;
+labelFor: StringConstructor;
+message: {
+type: PropType<FieldMessageProp>;
+default: undefined;
+};
+grouped: BooleanConstructor;
+groupMultiline: BooleanConstructor;
+position: StringConstructor;
+expanded: BooleanConstructor;
+horizontal: BooleanConstructor;
+addons: {
+type: BooleanConstructor;
+default: boolean;
+};
+customClass: StringConstructor;
+labelPosition: {
+type: StringConstructor;
+default: () => FieldLabelPosition | null | undefined;
+};
+}>>, {
+type: FieldTypeProp;
+expanded: boolean;
+message: FieldMessageProp;
+grouped: boolean;
+groupMultiline: boolean;
+horizontal: boolean;
+addons: boolean;
+labelPosition: string;
+}, true, {}, {}, {
+P: {};
+B: {};
+D: {};
+C: {};
+M: {};
+Defaults: {};
+}, Readonly<ExtractPropTypes<    {
+type: {
+type: PropType<FieldTypeProp>;
+default: undefined;
+};
+label: StringConstructor;
+labelFor: StringConstructor;
+message: {
+type: PropType<FieldMessageProp>;
+default: undefined;
+};
+grouped: BooleanConstructor;
+groupMultiline: BooleanConstructor;
+position: StringConstructor;
+expanded: BooleanConstructor;
+horizontal: BooleanConstructor;
+addons: {
+type: BooleanConstructor;
+default: boolean;
+};
+customClass: StringConstructor;
+labelPosition: {
+type: StringConstructor;
+default: () => FieldLabelPosition | null | undefined;
+};
+}>>, {}, {
+newType: FieldTypeProp | null;
+newMessage: FieldMessageProp | null;
+fieldLabelSize: string | null;
+numberInputClasses: string[];
+controls: Raw<Set<unknown>>;
+controlId: string | undefined;
+labelId: string | undefined;
+hasLabelSlot: boolean;
+hasMessageSlot: boolean;
+messageId: string | undefined;
+isGroupDescribed: boolean;
+pendingControls: Raw<Set<unknown>>;
+messageRequests: number;
+_isField: boolean;
+}, {
+rootClasses(): (string[] | {
+'is-expanded': boolean;
+'is-horizontal': boolean;
+'is-floating-in-label': boolean | "" | undefined;
+'is-floating-label': boolean | "" | undefined;
+})[];
+innerFieldClasses(): (string | {
+'is-grouped-multiline': boolean;
+} | undefined)[];
+hasInnerField(): boolean;
+newPosition(): string | undefined;
+formattedMessage(): string[] | "";
+isInvalid(): boolean;
+hasLabel(): string | Slot<any> | undefined;
+hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
+}, {
+registerControl(control: unknown): void;
+unregisterControl(control: unknown): void;
+updateControl(control: unknown): void;
+requestMessageUpdate(): void;
+updateLabels(): void;
+updateLabel(): void;
+getLabeledControls(): unknown[];
+isClosestLabelOf(control: unknown): boolean;
+updateMessage(): void;
+getDescribedControls(): HTMLElement[][];
+showsMessage(): boolean;
+showsOuterMessage(): boolean;
+getMessageId(): string | undefined;
+isMessageFor(control: unknown): boolean;
+describeControls(): void;
+describeControl(control: unknown): void;
+fieldType(): "is-grouped" | "has-addons" | undefined;
+hasAddons(): boolean;
+wrapNumberinput(input: {
+controlsPosition?: string;
+size?: string;
+}): void;
+}, {
+type: FieldTypeProp;
+expanded: boolean;
+message: FieldMessageProp;
+grouped: boolean;
+groupMultiline: boolean;
+horizontal: boolean;
+addons: boolean;
+labelPosition: string;
+}> | undefined;
+statusType(): string | undefined;
+statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
+iconSize(): "" | "is-medium" | "is-small" | undefined;
+}, {
+focus(): void;
+onBlur($event?: Event): void;
+onFocus($event?: Event): void;
+getLabelTarget(): HTMLElement | null | undefined;
+getElement(): HTMLInputElement;
+setInvalid(): void;
+setValidity(type: FieldTypeProp | null, message: FieldMessageProp | null): void;
+checkHtml5Validity(): boolean;
+}, DefineComponent<    {}, {}, {}, {}, {
+getLabelTarget(): HTMLElement | null | undefined;
+getDescribedElements(): HTMLElement[];
+registerInField(): void;
+unregisterInField(): void;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>, ComponentOptionsMixin, {
+blur: (event?: Event) => true;
+focus: (event?: Event) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+size: StringConstructor;
+expanded: BooleanConstructor;
+loading: BooleanConstructor;
+rounded: BooleanConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+useHtml5Validation: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+validationMessage: StringConstructor;
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+}>> & {
+onFocus?: ((event?: Event | undefined) => any) | undefined;
+onBlur?: ((event?: Event | undefined) => any) | undefined;
+}, {
+rounded: boolean;
+loading: boolean;
+expanded: boolean;
+locale: string | string[];
+useHtml5Validation: boolean;
+statusIcon: boolean;
+}, {}>, ComponentOptionsMixin, {
+'update:modelValue': (value: string) => true;
+complete: (value: string) => true;
+}, string, PublicProps, Readonly<ExtractPropTypes<    {
+modelValue: {
+type: PropType<string | null>;
+default: string;
+};
+length: {
+type: NumberConstructor;
+default: number;
+validator: (value: number) => boolean;
+};
+mode: {
+type: PropType<"numeric" | "alphanumeric">;
+default: string;
+validator: (value: string) => boolean;
+};
+disabled: BooleanConstructor;
+readonly: BooleanConstructor;
+}>> & {
+"onUpdate:modelValue"?: ((value: string) => any) | undefined;
+onComplete?: ((value: string) => any) | undefined;
+}, {
+length: number;
+readonly: boolean;
+mode: "numeric" | "alphanumeric";
+modelValue: string | null;
+disabled: boolean;
+}, {}>;
+
+// @public (undocumented)
 const __VLS_Pagination: DefineComponent<    {
 total: (NumberConstructor | StringConstructor)[];
 perPage: {
@@ -12197,6 +12620,12 @@ export const BNumberinput: typeof __VLS_Numberinput;
 // @public (undocumented)
 export type BNumberinputProps = ComponentProps<typeof BNumberinput>;
 
+// @public
+export const BOtpinput: typeof __VLS_Otpinput;
+
+// @public (undocumented)
+export type BOtpinputProps = ComponentProps<typeof BOtpinput>;
+
 // @public (undocumented)
 export const BPagination: typeof __VLS_Pagination;
 
@@ -14254,6 +14683,11 @@ export const Numberinput: {
 
 // @public (undocumented)
 const Optional = 2;
+
+// @public (undocumented)
+export const Otpinput: {
+    install(Vue: App): void;
+};
 
 // @public (undocumented)
 export const Pagination: {

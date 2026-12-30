@@ -149,6 +149,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/components/input/Input.vue'),
                     ),
                     route(
+                        'documentation/otpinput',
+                        () => import('@/pages/components/otpinput/Otpinput.vue'),
+                    ),
+                    route(
                         'documentation/select',
                         () => import('@/pages/components/select/Select.vue'),
                     ),

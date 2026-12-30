@@ -1,0 +1,132 @@
+@use "bulma/sass/utilities/css-variables" as cv;
+
+.b-otpinput {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+
+    &.is-expanded {
+        width: 100%;
+    }
+
+    &.is-loading {
+        padding-inline-end: 2.25em;
+
+        &::after {
+            inset-inline-end: 0;
+        }
+    }
+}
+
+.b-otpinput-native {
+    // Keep the native input interactive while the Bulma-styled cells provide its appearance.
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    // Match Bulma inputs and prevent mobile browsers from zooming on focus.
+    font-size: 1rem;
+    forced-color-adjust: none;
+    cursor: text;
+
+    &::placeholder,
+    &::selection {
+        color: transparent;
+        background: transparent;
+    }
+
+    &[disabled] {
+        cursor: not-allowed;
+    }
+}
+
+.b-otpinput-cells {
+    // The visual cells are a single decorative layer over the native input.
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    direction: ltr;
+    pointer-events: none;
+}
+
+.b-otpinput-cell {
+    position: relative;
+    flex: 0 1 cv.getVar("control-height");
+    width: cv.getVar("control-height");
+    min-width: 0;
+    padding-inline: 0;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+
+    .b-otpinput.is-expanded & {
+        flex-grow: 1;
+    }
+
+    &.is-focused::after {
+        content: "";
+        position: absolute;
+        inset-block: 25%;
+        inset-inline-start: 50%;
+        border-inline-start: 0.0625em solid currentColor;
+        animation: b-otpinput-caret 1.1s step-end infinite;
+    }
+
+    &.is-focused.is-filled::after {
+        inset-inline-start: 22%;
+    }
+
+    &.is-focused.is-caret-after::after {
+        inset-inline-start: 78%;
+    }
+
+    &.is-selected {
+        background-color: Highlight;
+        color: HighlightText;
+    }
+
+    .b-otpinput-native[disabled] ~ .b-otpinput-cells & {
+        background-color: cv.getVar("input-disabled-background-color");
+        border-color: cv.getVar("input-disabled-border-color");
+        box-shadow: none;
+        color: cv.getVar("input-disabled-color");
+    }
+
+    .b-otpinput-native[readonly] ~ .b-otpinput-cells & {
+        box-shadow: none;
+    }
+
+    @media (forced-colors: active) {
+        &.is-focused {
+            outline: 0.125em solid Highlight;
+        }
+
+        &.is-selected {
+            forced-color-adjust: none;
+            border-color: Highlight;
+        }
+
+        .b-otpinput-native[disabled] ~ .b-otpinput-cells & {
+            border-color: GrayText;
+            color: GrayText;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &.is-focused::after {
+            animation: none;
+        }
+    }
+}
+
+@keyframes b-otpinput-caret {
+    50% {
+        opacity: 0;
+    }
+}

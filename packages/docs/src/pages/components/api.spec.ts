@@ -69,6 +69,11 @@ const allowed: Record<string, string> = {
     'BTaginput prop readonly': 'Reaches the input as an attribute',
     'BTaginput prop selectOnClickOutside':
         'Taginput reads it from the attributes and passes it on to Autocomplete',
+    'BOtpinput prop icon': 'Inherited from form-element mixin but not used by this component',
+    'BOtpinput prop iconPack': 'Inherited from form-element mixin but not used by this component',
+    'BOtpinput prop maxlength': 'Inherited from form-element mixin but length controls the code',
+    'BOtpinput prop locale': 'Inherited from form-element mixin but not used by this component',
+    'BOtpinput prop statusIcon': 'Inherited from form-element mixin but not used by this component',
     'BIcon prop both': 'Used by Buefy only, by its comment',
     'BUpload prop name': 'A native attribute of the file input',
     'BUpload prop required': 'A native attribute of the file input',

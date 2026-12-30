@@ -18,6 +18,84 @@ it('filters an autocomplete, and selects with the keyboard', async () => {
     await expect.element(page.getByText('Oslo')).not.toBeInTheDocument()
 })
 
+it('types and pastes an OTP while showing focus at the end of the code', async () => {
+    const state = mount(
+        '<b-otpinput aria-label="Verification code" v-model="state.code" :length="6" />',
+        { code: '' },
+    )
+    const input = page.getByRole('textbox', { name: 'Verification code' })
+
+    await input.click()
+    await userEvent.keyboard('12345a6')
+    await expect.poll(() => state.code).toBe('123456')
+    expect(document.querySelectorAll('.b-otpinput-cell')[5].classList.contains('is-focused')).toBe(
+        true,
+    )
+
+    const clipboardSource = document.createElement('input')
+    clipboardSource.value = '123-456'
+    document.body.append(clipboardSource)
+    clipboardSource.select()
+    await userEvent.copy()
+    clipboardSource.remove()
+    await userEvent.keyboard('{Control>}a{/Control}')
+    await userEvent.paste()
+    await expect.poll(() => state.code).toBe('123456')
+})
+
+it('keeps large OTP cells readable and ordered in a narrow RTL layout', () => {
+    mount(
+        '<div dir="rtl" style="width: 220px"><b-otpinput mode="alphanumeric" size="is-large" model-value="123456" /></div>',
+    )
+    const root = document.querySelector<HTMLElement>('.b-otpinput')!
+    const parent = root.parentElement!
+    const cells = Array.from(root.querySelectorAll<HTMLElement>('.b-otpinput-cell'))
+
+    expect(root.getBoundingClientRect().width).toBeLessThanOrEqual(
+        parent.getBoundingClientRect().width,
+    )
+    expect(cells[0].textContent?.trim()).toBe('1')
+    expect(cells[0].getBoundingClientRect().left).toBeLessThan(
+        cells[cells.length - 1].getBoundingClientRect().left,
+    )
+})
+
+it('preserves the cursor position when it filters a character', async () => {
+    mount('<b-otpinput aria-label="Verification code" v-model="state.code" :length="6" />', {
+        code: '12356',
+    })
+    const input = page
+        .getByRole('textbox', { name: 'Verification code' })
+        .element() as HTMLInputElement
+
+    await input.focus()
+    input.setSelectionRange(3, 3)
+    await userEvent.keyboard('a4')
+
+    await expect.poll(() => input.value).toBe('123456')
+    expect(input.selectionStart).toBe(4)
+})
+
+it('keeps composing text and accepts input after composition is interrupted', async () => {
+    const state = mount(
+        '<b-otpinput aria-label="Verification code" v-model="state.code" :length="6" />',
+        { code: '' },
+    )
+    const input = page
+        .getByRole('textbox', { name: 'Verification code' })
+        .element() as HTMLInputElement
+
+    input.value = 'に'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+    await expect.poll(() => input.value).toBe('に')
+    expect(state.code).toBe('')
+
+    input.value = '12'
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: false }))
+    await expect.poll(() => state.code).toBe('12')
+    await expect.poll(() => input.value).toBe('12')
+})
+
 it('chooses a date with the arrow keys', async () => {
     const state = mount(`<b-datepicker v-model="state.date" inline />`, {
         date: new Date(2026, 0, 15),

@@ -36,6 +36,7 @@ export const templates: Record<string, string> = {
     BNavbarItem: `<b-navbar><template #end><b-navbar-item tag="div">Home</b-navbar-item></template></b-navbar>`,
     BNotification: `<b-notification has-icon type="is-info">Text</b-notification>`,
     BNumberinput: `<b-numberinput aria-label="Amount" :model-value="3" />`,
+    BOtpinput: `<b-otpinput aria-label="Verification code" model-value="123" :length="6" />`,
     BPagination: `<b-pagination :model-value="2" :total="100" :per-page="10" />`,
     BPaginationButton: `<b-pagination :model-value="1" :total="20" :per-page="10"><template #default="{ page }"><b-pagination-button :page="page" /></template></b-pagination>`,
     BProgress: `<b-progress :value="40" show-value />`,

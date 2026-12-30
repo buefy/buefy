@@ -38,6 +38,7 @@ declare module 'vue' {
         BNavbarItem: (typeof import('buefy'))['BNavbarItem']
         BNotification: (typeof import('buefy'))['BNotification']
         BNumberinput: (typeof import('buefy'))['BNumberinput']
+        BOtpinput: (typeof import('buefy'))['BOtpinput']
         BPagination: (typeof import('buefy'))['BPagination']
         BPaginationButton: (typeof import('buefy'))['BPaginationButton']
         BProgress: (typeof import('buefy'))['BProgress']

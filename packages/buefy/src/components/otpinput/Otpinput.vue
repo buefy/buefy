@@ -1,0 +1,238 @@
+<template>
+    <div class="control b-otpinput" :class="rootClasses" v-bind="rootAttrs">
+        <input
+            ref="input"
+            class="b-otpinput-native"
+            autocomplete="one-time-code"
+            autocapitalize="none"
+            spellcheck="false"
+            :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
+            :pattern="pattern"
+            v-bind="fallthroughAttrs"
+            type="text"
+            :value="(composedText ?? newValue) || undefined"
+            :disabled="disabled || undefined"
+            :readonly="readonly || undefined"
+            @input="onInput"
+            @compositionend="onInput"
+            @keydown="onKeydown"
+            @mousedown="onMousedown"
+            @focus="onNativeFocus"
+            @blur="onNativeBlur" />
+        <div ref="cells" class="b-otpinput-cells" aria-hidden="true">
+            <span
+                v-for="(cell, index) in cells"
+                :key="index"
+                class="input b-otpinput-cell"
+                :class="[size, statusType, cell.classes]">
+                {{ cell.char }}
+            </span>
+        </div>
+    </div>
+</template>
+
+<script lang="ts">
+import { defineComponent } from 'vue'
+import type { PropType } from 'vue'
+
+import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { useFormElementMixin } from '../../utils/FormElementMixin'
+
+/**
+ * Displays a one-time code as individual boxes backed by one native input.
+ *
+ * @remarks
+ * The native input provides autofill, forms and assistive technology; the
+ * boxes only mirror its filtered value.
+ */
+export default defineComponent({
+    name: 'BOtpinput',
+    compatConfig: { INSTANCE_LISTENERS: false },
+    mixins: [CompatFallthroughMixin, useFormElementMixin<HTMLInputElement>()],
+    props: {
+        modelValue: {
+            type: String as PropType<string | null>,
+            default: '',
+        },
+        length: {
+            type: Number,
+            default: 6,
+            validator: (value: number) => Number.isInteger(value) && value > 0,
+        },
+        mode: {
+            type: String as PropType<'numeric' | 'alphanumeric'>,
+            default: 'numeric',
+            validator: (value: string) => ['numeric', 'alphanumeric'].includes(value),
+        },
+        disabled: Boolean,
+        readonly: Boolean,
+    },
+    emits: {
+        /* eslint-disable @typescript-eslint/no-unused-vars */
+        'update:modelValue': (value: string) => true,
+        complete: (value: string) => true,
+        /* eslint-enable @typescript-eslint/no-unused-vars */
+    },
+    data() {
+        return {
+            newValue: '',
+            selectionStart: 0,
+            selectionEnd: 0,
+            // What an input method has typed so far, or `null`. A render has to write the same
+            // text back: anything else ends the composition, and the text is lost.
+            composedText: null as string | null,
+            _elementRef: 'input',
+        }
+    },
+    computed: {
+        pattern(): string {
+            const characters = this.mode === 'numeric' ? '0-9' : '0-9A-Za-z'
+            return `[${characters}]{${this.length}}`
+        },
+        rootClasses() {
+            return [
+                this.size,
+                {
+                    'is-expanded': this.expanded,
+                    'is-loading': this.loading,
+                },
+            ]
+        },
+        cells() {
+            const { selectionStart: start, selectionEnd: end, isFocused, length } = this
+            // the input is transparent, so only the boxes can show unfinished text
+            const text = this.composedText === null ? this.newValue : this.clean(this.composedText)
+            const hasRange = isFocused && end > start
+            const caret = Math.min(start, length - 1)
+
+            return Array.from({ length }, (_, index) => ({
+                char: text[index],
+                classes: {
+                    'is-rounded': this.rounded,
+                    'is-filled': index < text.length,
+                    'is-focused': isFocused && !hasRange && index === caret,
+                    'is-caret-after': start === length,
+                    'is-selected': hasRange && index >= start && index < end,
+                },
+            }))
+        },
+    },
+    watch: {
+        modelValue: { handler: 'setFromOutside', immediate: true },
+        length() {
+            this.setValue(this.newValue)
+        },
+        mode() {
+            this.setValue(this.newValue)
+        },
+    },
+    methods: {
+        clean(value: unknown): string {
+            const text = String(value ?? '').normalize('NFKC')
+            const invalidCharacters = this.mode === 'numeric' ? /[^0-9]/g : /[^0-9a-z]/gi
+            return text.replace(invalidCharacters, '').slice(0, this.length)
+        },
+        setFromOutside() {
+            const value = this.clean(this.modelValue)
+            this.newValue = value
+            if (value !== (this.modelValue ?? '')) {
+                this.$emit('update:modelValue', value)
+            }
+            this.$nextTick(this.readSelection)
+        },
+        setValue(value: unknown) {
+            const normalized = this.clean(value)
+            this.newValue = normalized
+            this.composedText = null
+            if (normalized !== value) {
+                this.$emit('update:modelValue', normalized)
+            }
+            this.$nextTick(() => {
+                const input = this.getElement()
+                if (input) input.value = normalized
+                this.readSelection()
+            })
+        },
+        onInput(event: Event) {
+            const input = event.target as HTMLInputElement
+            if ((event as InputEvent).isComposing) {
+                this.composedText = input.value
+                return
+            }
+            this.composedText = null
+
+            const value = this.clean(input.value)
+            if (input.value !== value) {
+                // Setting the value moves the caret to the end.
+                const before = input.value.slice(0, input.selectionStart ?? undefined)
+                const caret = this.clean(before).length
+                input.value = value
+                if (this.isFocused) input.setSelectionRange(caret, caret)
+            }
+            this.readSelection()
+            if (value === this.newValue) return
+
+            this.newValue = value
+            this.$emit('update:modelValue', value)
+            if (value.length === this.length) this.$emit('complete', value)
+            if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
+        },
+        onKeydown(event: KeyboardEvent) {
+            if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
+            const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+            if (!step) return
+
+            event.preventDefault()
+            const input = this.getElement()
+            const from = input.selectionStart ?? this.newValue.length
+            const at = Math.max(0, Math.min(this.newValue.length, from + step))
+            input.setSelectionRange(at, at)
+            this.readSelection()
+        },
+        onMousedown(event: MouseEvent) {
+            if (event.button !== 0 || event.detail > 1) return
+
+            const boxes = Array.from((this.$refs.cells as HTMLElement).children)
+            const index = boxes.findIndex(
+                (box) => event.clientX < box.getBoundingClientRect().right,
+            )
+            const at = Math.min(index < 0 ? this.length : index, this.newValue.length)
+            const input = this.getElement()
+            event.preventDefault()
+            input.focus()
+            input.setSelectionRange(at, at)
+            this.readSelection()
+        },
+        onNativeFocus(event: Event) {
+            this.trackSelection(true)
+            this.readSelection()
+            this.onFocus(event)
+        },
+        onNativeBlur(event: Event) {
+            this.trackSelection(false)
+            this.onBlur(event)
+        },
+        trackSelection(on: boolean) {
+            // Reflect native caret movement in the active visual cell.
+            document[on ? 'addEventListener' : 'removeEventListener'](
+                'selectionchange',
+                this.readSelection,
+            )
+        },
+        readSelection() {
+            const input = this.getElement()
+            if (!input) return
+            this.selectionStart = input.selectionStart ?? this.newValue.length
+            this.selectionEnd = input.selectionEnd ?? this.selectionStart
+        },
+    },
+    beforeUnmount() {
+        this.trackSelection(false)
+    },
+    mounted() {
+        // Older Vue versions set unknown text attributes as properties, where
+        // the text "off" is interpreted as enabled.
+        this.getElement().setAttribute('autocorrect', 'off')
+    },
+})
+</script>
