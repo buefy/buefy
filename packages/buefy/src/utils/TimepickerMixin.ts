@@ -10,6 +10,7 @@ import type { DayPeriod } from './dayPeriod'
 import { isMobile, matchWithGroups } from './helpers'
 import { currentConfig, withConfig } from './appConfig'
 import { dateTimeFormat } from './intl'
+import { getPlainParts, readableText } from './localeText'
 import { isEscapeTarget } from './openOverlays'
 import { isFocusReturning } from './overlayFocus'
 import { returnFocus } from './returnFocus'
@@ -86,7 +87,8 @@ const defaultTimeParser: TimeParser = (timeString, vm) => {
         let dayPeriod: DayPeriod | null = null
 
         if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
-            const parts = vm.dtf.formatToParts(d)
+            const parts = getPlainParts(vm.dtf, d)
+            timeString = readableText(vm.dtf, timeString)
             if (parts.some((part) => part.type === 'dayPeriod')) {
                 dayPeriod = findDayPeriod(timeString, vm.amString, vm.pmString)
             } else {

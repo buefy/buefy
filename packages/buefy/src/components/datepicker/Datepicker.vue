@@ -225,7 +225,15 @@ import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
 import { textsOf, datepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
+import { literalToPattern } from '../../utils/dayPeriod'
 import { dateTimeFormat } from '../../utils/intl'
+import {
+    getPlainParts,
+    hasOtherText,
+    readableText,
+    toUsualDate,
+    withUsualYear,
+} from '../../utils/localeText'
 import { isEscapeTarget } from '../../utils/openOverlays'
 import { isEndOfPress, isFocusReturning, trackPresses } from '../../utils/overlayFocus'
 import { returnFocus } from '../../utils/returnFocus'
@@ -267,19 +275,30 @@ const defaultDateFormatter: DateFormatter = (date, vm) => {
     return !vm.multiple ? dates.join(' - ') : dates.join(', ')
 }
 
-/** Reads a date in the format of the locale. */
-const parseLocaleDate = (date: string, vm: IDatepicker): Date | null => {
+/**
+ * Reads a date in the format of the locale.
+ *
+ * @returns `undefined` if the text has another format, and `null` if it has no such date
+ */
+const parseLocaleDate = (date: string, vm: IDatepicker): Date | null | undefined => {
     if (vm.dtf.formatToParts && typeof vm.dtf.formatToParts === 'function') {
-        const formatRegex = (vm.isTypeMonth ? vm.dtfMonth : vm.dtf)
-            .formatToParts(new Date(2000, 11, 25))
+        const format = vm.isTypeMonth ? vm.dtfMonth : vm.dtf
+        const isOther = hasOtherText(format)
+        const formatRegex = getPlainParts(format, new Date(2000, 11, 25))
             .map((part) => {
                 if (part.type === 'literal') {
-                    return part.value
+                    return isOther ? literalToPattern(part.value) : part.value
                 }
-                return `((?!=<${part.type}>)\\d+)`
+                return `((?!=<${part.type}>)${part.type === 'era' ? '\\D*' : '\\d+'})`
             })
             .join('')
-        const dateGroups = matchWithGroups(formatRegex, date)
+        const { computedValue } = vm as IDatepicker & { computedValue?: Date | Date[] | null }
+        const dateGroups = toUsualDate(
+            format,
+            matchWithGroups(formatRegex, readableText(format, date)),
+            Array.isArray(computedValue) ? null : computedValue,
+        )
+        if (!dateGroups) return null
 
         // We do a simple validation for the group.
         // If it is not valid, it will fallback to Date.parse below
@@ -295,7 +314,7 @@ const parseLocaleDate = (date: string, vm: IDatepicker): Date | null => {
             }
         }
     }
-    return null
+    return undefined
 }
 
 /**
@@ -323,15 +342,19 @@ const defaultDateParser = (date: string, vm: IDatepicker): Date | Date[] | null 
     const dates = date
         .split(',')
         .map((text) => parseLocaleDate(text, vm))
-        .filter((date): date is Date => date !== null)
+        .filter((date): date is Date => !!date)
     return dates.length ? dates : parseDate(date, vm)
 }
 
 /** Reads one date, also if it isn't in the format of the locale. */
 function parseDate(date: string, vm: IDatepicker): Date | null {
     const localeDate = parseLocaleDate(date, vm)
-    if (localeDate) return localeDate
+    if (localeDate !== undefined) return localeDate
     // Fallback if formatToParts is not supported or if we were not able to parse a valid date
+    return withUsualYear(vm.dtf, date, parseOtherFormat(date, vm))
+}
+
+function parseOtherFormat(date: string, vm: IDatepicker): Date | null {
     if (!vm.isTypeMonth) return new Date(Date.parse(date))
     if (date) {
         const s = date.split('/')
