@@ -84,7 +84,7 @@
     "esbuild": "^0.28.1",
     "jsdom": "^26.0.0",
     "playwright": "^1.66.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.7",
     "rollup-plugin-esbuild": "^6.1.0",
     "vitest": "^4.1.12"
   }
