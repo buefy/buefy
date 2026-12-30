@@ -128,7 +128,8 @@
 
     @media (prefers-reduced-motion: reduce) {
         &.is-focused::after {
-            animation: none;
+            animation-duration: 0.01ms;
+            animation-iteration-count: 1;
         }
     }
 }

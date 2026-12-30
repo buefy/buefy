@@ -70,6 +70,18 @@ describe('with reduced motion', () => {
         expect([...motion]).toEqual([])
     })
 
+    it('shows where the next character of a code goes', async () => {
+        mount(`<b-otpinput aria-label="Code" />`)
+        const caret = () => getComputedStyle(find('.b-otpinput-cell')!, '::after')
+        find('.b-otpinput input')!.focus()
+        await expect.poll(() => caret().borderInlineStartStyle).toBe('solid')
+        // a caret that stays, instead of one that blinks
+        const running = () =>
+            document.getAnimations().filter(({ playState }) => playState === 'running')
+        await expect.poll(running).toEqual([])
+        expect(caret().opacity).toBe('1')
+    })
+
     it('opens and closes a dialog from code', async () => {
         const motion = recordMotion()
         const { events } = mount(
