@@ -743,7 +743,7 @@ Dialogs inform users about a specific task and may contain critical information 
 | auto-focus | Boolean | — | `true` | Deprecated: has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |
 | custom-class | String | — | — | Custom class to apply to the dialog |
 | custom-content-class | String | — | — | Custom class to apply to the dialog content |
-| aria-label | String | — | — | Accessibility label for the dialog |
+| aria-label | String | — | — | Accessibility label for the dialog. Set `aria-role` too: without a role, screen readers don't announce the label. |
 | close-button-aria-label | String | — | `close` | Deprecated: has no effect. A dialog has no close button. |
 | destroy-on-hide | Boolean | — | `true` | Deprecated: has no effect. A dialog always removes its content when it closes. |
 | component | Object, Function, String | — | — | Deprecated: has no effect. |

@@ -136,7 +136,8 @@ export const completeThemeExample = `/* ── Complete custom theme ───�
 }`
 
 export const basicExample = `
-/* Override Bulma CSS variables to customize Buefy themes */
+/* Override Bulma CSS variables to customize Buefy themes.
+   These are Bulma's own values: change the ones that you want to be different. */
 :root {
   /* Primary color */
   --bulma-primary-h: 171deg;
