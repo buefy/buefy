@@ -16,9 +16,8 @@
                 <li v-for="item in normalizedData(items.pages)" :key="item.title">
                     <router-link v-if="item.title" :to="item.path!">
                         <span class="sidebar-menu-text">{{ item.title }}</span>
-                        <b-tag v-if="item.isNew" type="is-success"> New! </b-tag>
-                        <b-tag v-if="item.isUpdated" type="is-info"> Updated </b-tag>
-                        <b-tag v-if="item.isRefactored" type="is-warning"> Refactored </b-tag>
+                        <b-tag v-if="labelOf(item) === 'new'" type="is-success"> New! </b-tag>
+                        <b-tag v-if="labelOf(item) === 'updated'" type="is-info"> Updated </b-tag>
                     </router-link>
 
                     <!-- submenu -->
@@ -28,10 +27,11 @@
                             <li v-for="subItem in normalizedData(item.pages!)" :key="subItem.title">
                                 <router-link :to="subItem.path!">
                                     <span class="sidebar-menu-text">{{ subItem.title }}</span>
-                                    <b-tag v-if="subItem.isNew" type="is-success"> New! </b-tag>
-                                    <b-tag v-if="subItem.isUpdated" type="is-info"> Updated </b-tag>
-                                    <b-tag v-if="subItem.isRefactored" type="is-warning">
-                                        Refactored
+                                    <b-tag v-if="labelOf(subItem) === 'new'" type="is-success">
+                                        New!
+                                    </b-tag>
+                                    <b-tag v-if="labelOf(subItem) === 'updated'" type="is-info">
+                                        Updated
                                     </b-tag>
                                 </router-link>
                             </li>
@@ -47,7 +47,7 @@
 import { BIcon, BTag } from 'buefy'
 
 import type { PageTree } from '@/data/menu'
-import routes from '@/data/routes'
+import routes, { labelOf } from '@/data/routes'
 import type { Route } from '@/data/routes'
 
 /** The list of pages. It is in the sidebar, or in the drawer of `DocsBar.vue` on small screens. */

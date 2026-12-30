@@ -25,7 +25,8 @@
         "path": "/documentation/start",
         "githubPath": "pages/installation/Start.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/start"]
+        "breadcrumb": ["/", "documentation", "documentation/start"],
+        "updatedIn": "3.5"
     },
     "documentation/migration": {
         "title": "Migrating from Vue 2",
@@ -34,7 +35,7 @@
         "githubPath": "pages/installation/Migration.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/migration"],
-        "isNew": true
+        "newIn": "3.3"
     },
     "documentation/change-the-look": {
         "title": "Change the Look",
@@ -43,7 +44,7 @@
         "githubPath": "pages/installation/ChangeLook.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/change-the-look"],
-        "isNew": true
+        "newIn": "3.4"
     },
     "documentation/sass": {
         "title": "With Sass",
@@ -60,8 +61,7 @@
         "path": "/documentation/css-variables",
         "githubPath": "pages/installation/CssVariables.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/css-variables"],
-        "isNew": true
+        "breadcrumb": ["/", "documentation", "documentation/css-variables"]
     },
     "documentation/theme-switching": {
         "title": "Theme Switching",
@@ -69,8 +69,7 @@
         "path": "/documentation/theme-switching",
         "githubPath": "pages/installation/ThemeSwitching.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/theme-switching"],
-        "isUpdated": true
+        "breadcrumb": ["/", "documentation", "documentation/theme-switching"]
     },
     "documentation/typography": {
         "title": "Typography",
@@ -78,8 +77,7 @@
         "path": "/documentation/typography",
         "githubPath": "pages/installation/Typography.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/typography"],
-        "isNew": true
+        "breadcrumb": ["/", "documentation", "documentation/typography"]
     },
     "documentation/ai-skill": {
         "title": "AI & Skills",
@@ -87,8 +85,7 @@
         "path": "/documentation/ai-skill",
         "githubPath": "pages/installation/AiSkill.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/ai-skill"],
-        "isNew": true
+        "breadcrumb": ["/", "documentation", "documentation/ai-skill"]
     },
     "documentation/buefy-mcp": {
         "title": "Buefy MCP",
@@ -96,8 +93,7 @@
         "path": "/documentation/buefy-mcp",
         "githubPath": "pages/installation/BuefyMcp.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/buefy-mcp"],
-        "isNew": true
+        "breadcrumb": ["/", "documentation", "documentation/buefy-mcp"]
     },
     "documentation/constructor-options": {
         "title": "Constructor options",
@@ -129,8 +125,7 @@
         "path": "/documentation/dialog",
         "githubPath": "pages/components/dialog/Dialog.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/dialog"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/dialog"]
     },
     "documentation/dropdown": {
         "title": "Dropdown",
@@ -154,8 +149,7 @@
         "path": "/documentation/tooltip",
         "githubPath": "pages/components/tooltip/Tooltip.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/tooltip"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/tooltip"]
     },
     "documentation/modal": {
         "title": "Modal",
@@ -163,7 +157,8 @@
         "path": "/documentation/modal",
         "githubPath": "pages/components/modal/Modal.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/modal"]
+        "breadcrumb": ["/", "documentation", "documentation/modal"],
+        "updatedIn": "3.5"
     },
     "documentation/navbar": {
         "title": "Navbar",
@@ -171,8 +166,7 @@
         "path": "/documentation/navbar",
         "githubPath": "pages/components/navbar/Navbar.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/navbar"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/navbar"]
     },
     "documentation/tabs": {
         "title": "Tabs",
@@ -181,7 +175,7 @@
         "githubPath": "pages/components/tabs/Tabs.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/tabs"],
-        "isUpdated": false
+        "updatedIn": "3.5"
     },
     "documentation/tag": {
         "title": "Tag",
@@ -197,8 +191,7 @@
         "path": "/documentation/badge",
         "githubPath": "pages/components/badge/Badge.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/badge"],
-        "isNew": true
+        "breadcrumb": ["/", "documentation", "documentation/badge"]
     },
     "documentation/tree": {
         "title": "Tree",
@@ -207,7 +200,7 @@
         "githubPath": "pages/components/tree/Tree.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/tree"],
-        "isNew": true
+        "updatedIn": "3.5"
     },
     "documentation/toast": {
         "title": "Toast",
@@ -215,7 +208,8 @@
         "path": "/documentation/toast",
         "githubPath": "pages/components/toast/Toast.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/toast"]
+        "breadcrumb": ["/", "documentation", "documentation/toast"],
+        "updatedIn": "3.5"
     },
     "documentation/snackbar": {
         "title": "Snackbar",
@@ -223,7 +217,8 @@
         "path": "/documentation/snackbar",
         "githubPath": "pages/components/snackbar/Snackbar.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/snackbar"]
+        "breadcrumb": ["/", "documentation", "documentation/snackbar"],
+        "updatedIn": "3.5"
     },
     "documentation/notification": {
         "title": "Notification",
@@ -231,7 +226,8 @@
         "path": "/documentation/notification",
         "githubPath": "pages/components/notification/Notification.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/notification"]
+        "breadcrumb": ["/", "documentation", "documentation/notification"],
+        "updatedIn": "3.5"
     },
     "documentation/message": {
         "title": "Message",
@@ -247,7 +243,8 @@
         "path": "/documentation/loading",
         "githubPath": "pages/components/loading/Loading.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/loading"]
+        "breadcrumb": ["/", "documentation", "documentation/loading"],
+        "updatedIn": "3.5"
     },
     "documentation/field": {
         "title": "Field",
@@ -256,7 +253,7 @@
         "githubPath": "pages/components/field/Field.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/field"],
-        "isUpdated": false
+        "updatedIn": "3.5"
     },
     "documentation/input": {
         "title": "Input",
@@ -280,8 +277,7 @@
         "path": "/documentation/autocomplete",
         "githubPath": "pages/components/autocomplete/Autocomplete.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/autocomplete"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/autocomplete"]
     },
     "documentation/checkbox": {
         "title": "Checkbox",
@@ -314,7 +310,7 @@
         "githubPath": "pages/components/themeswitcher/ThemeSwitcher.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/themeswitcher"],
-        "isNew": true
+        "newIn": "3.3"
     },
     "documentation/datepicker": {
         "title": "Datepicker",
@@ -322,8 +318,7 @@
         "path": "/documentation/datepicker",
         "githubPath": "pages/components/datepicker/Datepicker.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/datepicker"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/datepicker"]
     },
     "documentation/timepicker": {
         "title": "Timepicker",
@@ -372,8 +367,7 @@
         "githubPath": "pages/components/table/Table.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/table"],
-        "isUpdated": false,
-        "isRefactored": true
+        "updatedIn": "3.5"
     },
     "documentation/pagination": {
         "title": "Pagination",
@@ -405,8 +399,7 @@
         "path": "/documentation/numberinput",
         "githubPath": "pages/components/numberinput/Numberinput.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/numberinput"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/numberinput"]
     },
     "documentation/steps": {
         "title": "Steps",
@@ -414,8 +407,7 @@
         "path": "/documentation/steps",
         "githubPath": "pages/components/steps/Steps.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/steps"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/steps"]
     },
     "documentation/menu": {
         "title": "Menu",
@@ -439,8 +431,7 @@
         "path": "/documentation/progress",
         "githubPath": "pages/components/progress/Progress.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/progress"],
-        "isUpdated": false
+        "breadcrumb": ["/", "documentation", "documentation/progress"]
     },
     "documentation/carousel": {
         "title": "Carousel",
@@ -449,7 +440,7 @@
         "githubPath": "pages/components/carousel/Carousel.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/carousel"],
-        "isUpdated": false
+        "updatedIn": "3.5"
     },
     "documentation/rate": {
         "title": "Rate",
@@ -489,8 +480,7 @@
         "path": "/documentation/colorpicker",
         "githubPath": "pages/components/colorpicker/Colorpicker.vue",
         "menu": "documentation",
-        "breadcrumb": ["/", "documentation", "documentation/colorpicker"],
-        "isNew": false
+        "breadcrumb": ["/", "documentation", "documentation/colorpicker"]
     },
     "extensions": {
         "title": "Extensions",
@@ -531,7 +521,7 @@
         "githubPath": "pages/extensions/breakpoints/Breakpoints.vue",
         "menu": "extensions",
         "breadcrumb": ["/", "extensions", "extensions/breakpoints"],
-        "isNew": true
+        "newIn": "3.4"
     },
     "expo": {
         "title": "Expo",
