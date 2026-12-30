@@ -35,6 +35,8 @@
     font-size: 1rem;
     forced-color-adjust: none;
     cursor: text;
+    // Like the cells, so that keys such as Shift+Arrow go the way they point in right-to-left pages.
+    direction: ltr;
 
     &::placeholder,
     &::selection {

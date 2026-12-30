@@ -57,3 +57,26 @@ describe('a reset of the form', () => {
         await expect.poll(() => code(root)).toBe('')
     })
 })
+
+describe.each(['ltr', 'rtl'])('the arrow keys in %s', (dir) => {
+    it.each([
+        ['{ArrowLeft}', [1, 4], [1, 1]],
+        ['{ArrowRight}', [1, 4], [4, 4]],
+        ['{ArrowLeft}', [2, 2], [1, 1]],
+        ['{ArrowRight}', [2, 2], [3, 3]],
+        ['{Shift>}{ArrowLeft}{/Shift}', [2, 2], [1, 2]],
+        ['{Shift>}{ArrowRight}{/Shift}', [2, 2], [2, 3]],
+    ])('%s goes the way it points, from %j to %j', async (keys, [start, end], expected) => {
+        mount(
+            `<div dir="${dir}"><b-otpinput aria-label="Code" model-value="123456" />
+                <input id="native" dir="ltr" value="123456" /></div>`,
+        )
+        // the same as in an input of the browser
+        for (const input of [field(), find<HTMLInputElement>('#native')]) {
+            input.focus()
+            input.setSelectionRange(start, end)
+            await userEvent.keyboard(keys)
+            expect([input.selectionStart, input.selectionEnd]).toEqual(expected)
+        }
+    })
+})

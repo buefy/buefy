@@ -201,14 +201,20 @@ export default defineComponent({
             if (code !== null) this.$emit('complete', code)
         },
         onKeydown(event: KeyboardEvent) {
+            // an input method uses the keys for its own list
+            if (event.isComposing) return
             if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
             const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
             if (!step) return
 
             event.preventDefault()
             const input = this.getElement()
-            const from = input.selectionStart ?? this.newValue.length
-            const at = Math.max(0, Math.min(this.newValue.length, from + step))
+            const { length } = this.newValue
+            const start = input.selectionStart ?? length
+            const end = input.selectionEnd ?? start
+            // Like in any input, the first press only leaves a selection, at the side of the key.
+            const to = start === end ? start + step : step < 0 ? start : end
+            const at = Math.max(0, Math.min(length, to))
             input.setSelectionRange(at, at)
             this.readSelection()
         },

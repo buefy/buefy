@@ -439,4 +439,47 @@ describe('BOtpinput', () => {
             vi.restoreAllMocks()
         })
     })
+
+    describe('the arrow keys', () => {
+        const press = async (
+            key: string,
+            range: [number, number],
+            init: KeyboardEventInit = {},
+        ) => {
+            const wrapper = mount(BOtpinput, {
+                props: { modelValue: '123456' },
+                attachTo: document.body,
+            })
+            const { element } = wrapper.get('input')
+            element.focus()
+            element.setSelectionRange(...range)
+            const event = new KeyboardEvent('keydown', { key, cancelable: true, ...init })
+            element.dispatchEvent(event)
+            return {
+                range: [element.selectionStart, element.selectionEnd],
+                prevented: event.defaultPrevented,
+            }
+        }
+
+        it.each([
+            ['ArrowLeft', [1, 4], 1],
+            ['ArrowRight', [1, 4], 4],
+            ['ArrowLeft', [0, 6], 0],
+            ['ArrowRight', [0, 6], 6],
+            ['ArrowLeft', [2, 2], 1],
+            ['ArrowRight', [2, 2], 3],
+        ] as [string, [number, number], number][])(
+            '%s goes from %j to %i',
+            async (key, range, to) => {
+                expect(await press(key, range)).toEqual({ range: [to, to], prevented: true })
+            },
+        )
+
+        it('are left to an input method while it composes', async () => {
+            expect(await press('ArrowLeft', [2, 2], { isComposing: true })).toEqual({
+                range: [2, 2],
+                prevented: false,
+            })
+        })
+    })
 })
