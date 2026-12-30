@@ -46,6 +46,75 @@ export type TooltipPosition = (typeof TOOLTIP_POSITIONS)[number]
 export const CLOSE_OPTIONS = ['inside', 'outside', 'escape'] as const
 export type CloseOption = (typeof CLOSE_OPTIONS)[number]
 
+type Side = Exclude<TooltipPosition, 'is-auto'>
+const SIDES: Side[] = ['is-top', 'is-bottom', 'is-right', 'is-left']
+
+/** More than the arrow and its margin ever need. */
+const LARGE_GAP = 48
+
+/** How many pixels of the content would be outside the window on a side of the trigger. */
+function getCutOff(
+    side: Side,
+    { top, right, bottom, left }: DOMRect,
+    { width, height }: { width: number; height: number },
+    gap: number,
+) {
+    const isBeside = side === 'is-left' || side === 'is-right'
+    let x = (left + right - width) / 2
+    let y = (top + bottom - height) / 2
+    if (isBeside) x = side === 'is-left' ? left - gap - width : right + gap
+    else y = side === 'is-top' ? top - gap - height : bottom + gap
+    const { clientWidth } = document.documentElement
+    const outside = [-x, x + width - clientWidth, -y, y + height - window.innerHeight]
+    return outside.reduce((sum, pixels) => sum + Math.max(0, Math.round(pixels)), 0)
+}
+
+/**
+ * The room for the arrow and its margin, which apps can change with variables.
+ *
+ * Measures on the side where the content is. Another one, even for a moment, can make a container
+ * smaller, and Firefox then scrolls it back from its end.
+ */
+function getGap(content: HTMLElement) {
+    const root = content.parentElement!
+    const current = SIDES.find((side) => root.classList.contains(side))
+    if (!current) root.classList.add('is-top')
+    // not from rectangles, which an animation can scale
+    const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = content
+    const gap = {
+        'is-top': -offsetTop - offsetHeight,
+        'is-bottom': offsetTop - root.clientHeight,
+        'is-left': -offsetLeft - offsetWidth,
+        'is-right': offsetLeft - root.clientWidth,
+    }[current ?? 'is-top']
+    if (!current) root.classList.remove('is-top')
+    return gap
+}
+
+/** The preferred side, or one where less of the content is cut off. */
+function findSide(preferred: Side, content: HTMLElement, trigger: DOMRect): Side {
+    // in a hidden part of the page, also if the content is in the body
+    if (!trigger.width && !trigger.height) return preferred
+    const { display } = content.style
+    // A closed tooltip has no size. The browser doesn't paint before this is undone.
+    if (display) content.style.display = ''
+    const size = { width: content.offsetWidth, height: content.offsetHeight }
+    const choose = (gap: number) => {
+        let side = preferred
+        const cutOff = (option: Side) => getCutOff(option, trigger, size, gap)
+        for (const option of SIDES) if (cutOff(option) < cutOff(side)) side = option
+        return side
+    }
+    let side = preferred
+    // Finding the gap writes to the page, so the browser would calculate the layout again for each
+    // of many tooltips that mount together. Most are where the gap doesn't matter.
+    if (size.width && [0, LARGE_GAP].some((gap) => choose(gap) !== preferred)) {
+        side = choose(getGap(content))
+    }
+    if (display) content.style.display = display
+    return side
+}
+
 export default defineComponent({
     name: 'BTooltip',
     props: {
@@ -164,22 +233,22 @@ export default defineComponent({
             const trigger = this.$refs.trigger as Element
             const bounds = trigger.getBoundingClientRect()
 
-            // place the tooltip on the opposite of the side with the least space
+            // prefer the opposite of the side with the least space
             const dt = bounds.top
             const db = window.innerHeight - bounds.bottom
             const dl = bounds.left
             const dr = window.innerWidth - bounds.right
             const min = Math.min(dt, db, dl, dr)
+            let preferred: Side = 'is-left'
             if (min === dt) {
-                return 'is-bottom'
+                preferred = 'is-bottom'
             } else if (min === db) {
-                return 'is-top'
+                preferred = 'is-top'
             } else if (min === dl) {
-                return 'is-right'
-            } else {
-                // if (min === dr) {
-                return 'is-left'
+                preferred = 'is-right'
             }
+
+            return findSide(preferred, this.$refs.content as HTMLElement, bounds)
         },
         updateAppendToBody() {
             const tooltip = this.$refs.tooltip
@@ -219,7 +288,10 @@ export default defineComponent({
                 // as its z-index is non-auto
                 tooltipEl.style.position = 'absolute'
 
+                // the classes above can have the side of the last time
                 this.dynamicPosition = this.computePosition()
+                tooltipEl.classList.remove(...TOOLTIP_POSITIONS)
+                tooltipEl.classList.add(this.dynamicPosition)
                 switch (this.dynamicPosition) {
                     case 'is-top':
                         tooltipEl.style.width = `${trigger.clientWidth}px`

@@ -2356,7 +2356,7 @@ Display a brief helper text to your user
 | auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close. With `true`, it closes when the pointer or the focus leaves. With `false`, it stays open. |
 | label | String | — | — | Tooltip text |
 | triggers | Array | `click`,`hover`,`focus`,`contextmenu` | `['hover']` | Tooltip will be triggered by any events |
-| position | String | `is-auto`, `is-top`, `is-bottom`, `is-left`, `is-right` | `is-auto` | Tooltip position in relation to the element. By default, it places itself away from the nearest window border. |
+| position | String | `is-auto`, `is-top`, `is-bottom`, `is-left`, `is-right` | `is-auto` | Tooltip position in relation to the element. By default, it places itself away from the nearest window border, or on another side if the text would leave the window there. |
 | always | Boolean | — | `false` | Tooltip will be always active |
 | animated | Boolean | — | `true` | Tooltip will have a little fade animation |
 | square | Boolean | — | `false` | Tooltip will be square (not rounded corners) |

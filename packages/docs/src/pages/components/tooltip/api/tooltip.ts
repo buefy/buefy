@@ -44,7 +44,7 @@ export default [
             {
                 name: '<code>position</code>',
                 description:
-                    'Tooltip position in relation to the element. By default, it places itself away from the nearest window border.',
+                    'Tooltip position in relation to the element. By default, it places itself away from the nearest window border, or on another side if the text would leave the window there.',
                 type: 'String',
                 values: '<code>is-auto</code>, <code>is-top</code>, <code>is-bottom</code>, <code>is-left</code>, <code>is-right</code>',
                 default: '<code>is-auto</code>',
