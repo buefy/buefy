@@ -121,3 +121,47 @@ it('changes its side in the body with the window', async () => {
     await expect.poll(side).not.toBe('right')
     expect(problems()).toEqual([])
 })
+
+describe('a tooltip in the body', () => {
+    const mountTooltip = async (attributes = '') => {
+        await page.viewport(320, 600)
+        mount(`
+            <div style="position: absolute; top: 200px; left: 80px">
+                <b-tooltip append-to-body ${label} ${attributes}>
+                    <button>A button</button>
+                </b-tooltip>
+            </div>`)
+        await nextTick()
+    }
+
+    it('is not measured while it is closed', async () => {
+        await mountTooltip()
+        const changes: string[] = []
+        const observer = new MutationObserver((records) =>
+            records.forEach(({ target }) => changes.push((target as Element).className)),
+        )
+        observer.observe(content(), { attributes: true, attributeFilter: ['style'] })
+        window.dispatchEvent(new Event('resize'))
+        await nextTick()
+        observer.disconnect()
+        expect(changes).toEqual([])
+    })
+
+    it('opens on the right side, and stays there while it fades', async () => {
+        await mountTooltip()
+        for (let i = 0; i < 2; i++) {
+            trigger().dispatchEvent(new MouseEvent('mouseenter'))
+            await nextTick()
+            await nextTick()
+            expect(side()).toBe('top')
+            expect(problems()).toEqual([])
+            trigger().dispatchEvent(new MouseEvent('mouseleave'))
+            await nextTick()
+            await nextTick()
+            expect(side()).toBe('top')
+            window.dispatchEvent(new Event('resize'))
+            await nextTick()
+            expect(side()).toBe('top')
+        }
+    })
+})

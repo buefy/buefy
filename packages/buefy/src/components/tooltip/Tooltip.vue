@@ -248,6 +248,8 @@ export default defineComponent({
                 preferred = 'is-right'
             }
 
+            // In the body, it gets its side when it opens. Until then, measuring only costs time.
+            if (this.appendToBody && !this.isActive && !this.always) return preferred
             return findSide(preferred, this.$refs.content as HTMLElement, bounds)
         },
         updateAppendToBody() {
@@ -288,8 +290,11 @@ export default defineComponent({
                 // as its z-index is non-auto
                 tooltipEl.style.position = 'absolute'
 
-                // the classes above can have the side of the last time
-                this.dynamicPosition = this.computePosition()
+                // The classes above can have the side of the last time. A closed one keeps it, because
+                // it may still fade out there.
+                if (this.isActive || this.always || !this.dynamicPosition) {
+                    this.dynamicPosition = this.computePosition()
+                }
                 tooltipEl.classList.remove(...TOOLTIP_POSITIONS)
                 tooltipEl.classList.add(this.dynamicPosition)
                 switch (this.dynamicPosition) {
