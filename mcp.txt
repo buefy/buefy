@@ -1,6 +1,6 @@
 ---
 description: Buefy 3 — Vue 3 UI components based on Bulma CSS
-version: 3.5.0-rc.0
+version: 3.5.0
 ---
 
 # Buefy 3
@@ -291,7 +291,7 @@ A Slideshow for cycling images in confined spaces
 |---|---|---|---|---|
 | v-model | Number | — | `0` | Binding value |
 | scroll-value | Number | — | `0` | Initial scroll position value |
-| data | Array | — | `[]` | Carousel-list data (any `b-image` prop can be used) |
+| data | Array | — | `[]` | Carousel-list data. Each item can have `image`, any prop of `b-image`, `class`, `style`, `id`, `title`, `role`, `tabindex`, `lang`, `dir`, `hidden`, `draggable`, `translate`, microdata (such as `itemprop`), `data-*` and `aria-*` attributes, and listeners such as `onLoad`. Other keys are only for the `item` slot. |
 | has-drag | Boolean | — | `true` | Toggle touch dragging, when touch not detected. Auto switch mouse dragging |
 | has-grayscale | Boolean | — | `false` | Give a grayscale effect to img |
 | has-opacity | Boolean | — | `false` | Give an opacity effect to img |
