@@ -143,9 +143,9 @@ export const vueComponentExample = `
 <template>
   <article class="post-card">
     <h2 class="title is-4">{{ title }}</h2>
-    <p class="subtitle is-6 has-text-grey">{{ date }}</p>
+    <p class="subtitle is-6">{{ date }}</p>
     <p class="content has-text-weight-normal">{{ excerpt }}</p>
-    <a class="has-text-primary has-text-weight-semibold">Read more →</a>
+    <a class="has-text-weight-semibold">Read more →</a>
   </article>
 </template>
 

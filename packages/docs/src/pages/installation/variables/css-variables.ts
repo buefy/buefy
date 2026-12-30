@@ -146,7 +146,7 @@ export const colorVariables = [
         default: '<code>#f3f4f6</code>',
     },
     {
-        name: 'Inverse surface (overlays)',
+        name: 'Background of a carousel overlay',
         css: '<code>--bulma-scheme-invert</code>',
         default: '<code>#090a0c</code>',
     },
@@ -162,9 +162,9 @@ export const colorVariables = [
         default: '<code>#2e333d</code>',
     },
     {
-        name: 'Light text',
-        css: '<code>--bulma-text-light</code>',
-        default: '<code>#dfe2e7</code>',
+        name: 'Weak text (disabled inputs, menu labels)',
+        css: '<code>--bulma-text-weak</code>',
+        default: '<code>#69748c</code>',
     },
     // Background & Border
     {
@@ -178,7 +178,7 @@ export const colorVariables = [
         default: '<code>#d6d9e0</code>',
     },
     {
-        name: 'Border color on hover/focus',
+        name: 'Border of a toggle tab on hover',
         css: '<code>--bulma-border-hover</code>',
         default: '<code>#b9bfca</code>',
     },
@@ -267,7 +267,7 @@ export const spacingVariables = [
 
 export const borderVariables = [
     {
-        name: 'Small border radius (tags, badges)',
+        name: 'Small border radius (small buttons and inputs)',
         css: '<code>--bulma-radius-small</code>',
         default: '<code>0.25rem</code>',
     },
@@ -277,7 +277,7 @@ export const borderVariables = [
         default: '<code>0.375rem</code>',
     },
     {
-        name: 'Large border radius (cards, modals)',
+        name: 'Large border radius (boxes, modals)',
         css: '<code>--bulma-radius-large</code>',
         default: '<code>0.75rem</code>',
     },
@@ -292,7 +292,7 @@ export const borderVariables = [
         default: '<code>#d6d9e0</code>',
     },
     {
-        name: 'Border color on hover/focus',
+        name: 'Border of a toggle tab on hover',
         css: '<code>--bulma-border-hover</code>',
         default: '<code>#b9bfca</code>',
     },
