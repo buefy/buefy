@@ -6711,6 +6711,7 @@ readonly: BooleanConstructor;
 newValue: string;
 selectionStart: number;
 selectionEnd: number;
+composedText: string | null;
 _elementRef: string;
 }, {
 pattern(): string;
@@ -6733,7 +6734,6 @@ clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
 onInput(event: Event): void;
-onCompositionEnd(event: CompositionEvent): void;
 onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;
 onNativeFocus(event: Event): void;

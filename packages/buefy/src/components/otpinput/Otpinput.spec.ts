@@ -199,7 +199,7 @@ describe('BOtpinput', () => {
             '4',
         ])
     })
-    
+
     it('emits a code that ends as it was composed', async () => {
         const wrapper = mount(BOtpinput, { props: { mode: 'alphanumeric', length: 4 } })
         const input = wrapper.get('input')
