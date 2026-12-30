@@ -37,6 +37,7 @@ import type { PropType } from 'vue'
 
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { isUnmounting } from '../../utils/unmountGuard'
 
 /**
  * Displays a one-time code as individual boxes backed by one native input.
@@ -83,6 +84,8 @@ export default defineComponent({
             composedText: null as string | null,
             // A full code that `complete` still has to tell about, or `null`
             completedCode: null as string | null,
+            // Where `reset` events of the form arrive. They don't leave a shadow root.
+            resetRoot: null as Document | ShadowRoot | null,
             _elementRef: 'input',
         }
     },
@@ -232,6 +235,24 @@ export default defineComponent({
             this.trackSelection(false)
             this.onBlur(event)
         },
+        /**
+         * Resetting a form changes its native inputs without an `input` event, so the boxes and the
+         * model would keep a code that the form no longer has.
+         */
+        onReset(event: Event) {
+            const input = this.getElement()
+            if (!input?.form || event.target !== input.form) return
+            const code = this.newValue
+            // The browser resets after the event, and only if no later listener prevents it
+            setTimeout(() => {
+                // the app may have set another code in its own listener
+                if (event.defaultPrevented || this.newValue !== code) return
+                // empty, unless the input still has the `value` attribute of a server
+                const value = this.clean(input.defaultValue)
+                this.setValue(value)
+                if (value !== code) this.$emit('update:modelValue', value)
+            })
+        },
         trackSelection(on: boolean) {
             // Reflect native caret movement in the active visual cell.
             document[on ? 'addEventListener' : 'removeEventListener'](
@@ -250,11 +271,19 @@ export default defineComponent({
         // the app may remove the input as soon as the model has the full code
         this.emitComplete()
         this.trackSelection(false)
+        this.resetRoot?.removeEventListener('reset', this.onReset, true)
     },
     mounted() {
         // Older Vue versions set unknown text attributes as properties, where
         // the text "off" is interpreted as enabled.
         this.getElement().setAttribute('autocorrect', 'off')
+
+        if (isUnmounting(this)) return
+        // Not on the form, because the input can get another one at any time. Capturing, so that
+        // `@reset.stop` in the app doesn't hide the event.
+        const root = this.getElement().getRootNode()
+        this.resetRoot = root instanceof ShadowRoot ? root : document
+        this.resetRoot.addEventListener('reset', this.onReset, true)
     },
 })
 </script>

@@ -338,4 +338,105 @@ describe('BOtpinput', () => {
         await flushPromises()
         expect(wrapper.find('.help').exists()).toBe(false)
     })
+
+    describe('in a form that is reset', () => {
+        const later = () => new Promise((resolve) => setTimeout(resolve))
+        const mountForm = (template: string, data = {}) => {
+            const wrapper = mount(
+                {
+                    components: { BOtpinput },
+                    data: () => ({ code: '123', emitted: [] as string[], ...data }),
+                    template: `<div>${template}</div>`,
+                },
+                { attachTo: document.body },
+            )
+            const form = wrapper.get('form').element
+            const reset = async () => {
+                form.reset()
+                await later()
+            }
+            const state = () => [
+                wrapper.vm.code,
+                wrapper.get<HTMLInputElement>('input.b-otpinput-native').element.value,
+                cellsOf(wrapper),
+            ]
+            return { wrapper, form, reset, state }
+        }
+        const otpinput = `<b-otpinput v-model="code" name="code" @update:model-value="emitted.push($event)" />`
+
+        it('clears the boxes and the model', async () => {
+            const { wrapper, form, reset, state } = mountForm(`<form>${otpinput}</form>`)
+            expect(new FormData(form).get('code')).toBe('123')
+            await reset()
+            expect(state()).toEqual(['', '', ''])
+            expect(wrapper.vm.emitted).toEqual([''])
+
+            // nothing is left to clear
+            await reset()
+            expect(wrapper.vm.emitted).toEqual([''])
+        })
+
+        it('clears the boxes without `v-model`', async () => {
+            const { wrapper, reset } = mountForm(`<form><b-otpinput /></form>`)
+            await wrapper.get('input').setValue('123')
+            await reset()
+            expect(cellsOf(wrapper)).toBe('')
+        })
+
+        it('keeps the code if a later listener prevents the reset', async () => {
+            const { wrapper, form, reset, state } = mountForm(`<form>${otpinput}</form>`)
+            const prevent = (event: Event) => event.preventDefault()
+            window.addEventListener('reset', prevent)
+            await reset()
+            window.removeEventListener('reset', prevent)
+            expect(form.elements).toHaveLength(1)
+            expect(state()).toEqual(['123', '123', '123'])
+            expect(wrapper.vm.emitted).toEqual([])
+        })
+
+        it('keeps a code that the app sets for the reset', async () => {
+            const { wrapper, reset, state } = mountForm(
+                `<form @reset.stop="code = '42'">${otpinput}</form>`,
+            )
+            await reset()
+            expect(state()).toEqual(['42', '42', '42'])
+            expect(wrapper.vm.emitted).toEqual([])
+        })
+
+        it('goes back to the code that a server rendered, as the input does', async () => {
+            const { wrapper, reset, state } = mountForm(`<form>${otpinput}</form>`)
+            const { element } = wrapper.get('input')
+            element.defaultValue = '123'
+            await wrapper.get('input').setValue('456')
+            // Vue keeps the attribute as long as there is a value
+            expect(element.defaultValue).toBe('123')
+            await reset()
+            expect(state()).toEqual(['123', '123', '123'])
+        })
+
+        it('follows the `form` attribute, and ignores other forms', async () => {
+            const { wrapper, reset, state } = mountForm(
+                `<form id="a"></form><form id="b"><b-otpinput v-model="code" :form="form" /></form>`,
+                { form: undefined },
+            )
+            await reset()
+            expect(state()).toEqual(['123', '123', '123'])
+
+            await wrapper.setData({ form: 'a' })
+            await reset()
+            expect(state()).toEqual(['', '', ''])
+        })
+
+        it('stops listening when it is unmounted', () => {
+            const add = vi.spyOn(document, 'addEventListener')
+            const remove = vi.spyOn(document, 'removeEventListener')
+            const { wrapper } = mountForm(`<form>${otpinput}</form>`)
+            const resets = (spy: typeof add | typeof remove) =>
+                spy.mock.calls.filter(([type]) => type === 'reset')
+            expect(resets(add)).toHaveLength(1)
+            wrapper.unmount()
+            expect(resets(remove)).toEqual(resets(add))
+            vi.restoreAllMocks()
+        })
+    })
 })

@@ -7333,6 +7333,7 @@ selectionStart: number;
 selectionEnd: number;
 composedText: string | null;
 completedCode: string | null;
+resetRoot: Document | ShadowRoot | null;
 _elementRef: string;
 }, {
 pattern(): string;
@@ -7361,6 +7362,7 @@ onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;
 onNativeFocus(event: Event): void;
 onNativeBlur(event: Event): void;
+onReset(event: Event): void;
 trackSelection(on: boolean): void;
 readSelection(): void;
 }, DefineComponent<    {
