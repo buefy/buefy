@@ -114,11 +114,13 @@ export default defineComponent({
         drop(payload: TableRowDragEvent) {
             ;(payload.event.target as Element).closest('tr')!.classList.remove('is-selected')
             const droppedOnRowIndex = payload.index
-            this.$buefy.toast.open(
-                `Moved ${this.draggingRow.first_name} from row ${
-                    this.draggingRowIndex! + 1
-                } to ${droppedOnRowIndex! + 1}`,
-            )
+            this.$buefy.toast.open({
+                message: [
+                    `Moved ${this.draggingRow.first_name} from row ${
+                        this.draggingRowIndex! + 1
+                    } to ${droppedOnRowIndex! + 1}`,
+                ],
+            })
         },
 
         columndragstart(payload: TableColumnDragEvent) {
@@ -138,11 +140,13 @@ export default defineComponent({
         columndrop(payload: TableColumnDragEvent) {
             ;(payload.event.target as Element).closest('th')!.classList.remove('is-selected')
             const droppedOnColumnIndex = payload.index
-            this.$buefy.toast.open(
-                `Moved ${this.draggingColumn!.field} from column ${
-                    this.draggingColumnIndex! + 1
-                } to ${droppedOnColumnIndex! + 1}`,
-            )
+            this.$buefy.toast.open({
+                message: [
+                    `Moved ${this.draggingColumn!.field} from column ${
+                        this.draggingColumnIndex! + 1
+                    } to ${droppedOnColumnIndex! + 1}`,
+                ],
+            })
         },
     },
 })
