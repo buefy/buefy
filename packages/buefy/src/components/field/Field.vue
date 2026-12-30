@@ -114,6 +114,7 @@ interface FieldInstance {
     labelScope: unknown
     hasLabel: unknown
     controls: Set<unknown>
+    pendingControls: Set<unknown>
     messageId: string | undefined
     isInvalid: boolean
     $refs: Record<string, unknown>
@@ -131,6 +132,14 @@ function withOuterFields(inner: unknown) {
         field = (field.parent as FieldInstance | false) || null
     }
     return fields
+}
+
+// describes all controls at the end of this tick, and those that also changed only once
+function requestDescriptions(
+    field: Pick<FieldInstance, 'controls' | 'pendingControls' | 'messageRequests'>,
+) {
+    field.controls.forEach((control) => field.pendingControls.add(control))
+    field.messageRequests++
 }
 
 // a checkbox in a label, or a form component in a message
@@ -361,20 +370,18 @@ const Field = defineComponent({
         // the app can change an object in place, which renders nothing
         isInvalid: {
             handler() {
-                this.describeControls()
+                requestDescriptions(this)
             },
             flush: 'post',
         },
-        // Once for all controls that change together, and never after unmounting
-        messageRequests: {
-            handler() {
-                const { messageId } = this
-                this.updateMessage()
-                if (this.messageId !== messageId) this.describeControls()
-                else this.pendingControls.forEach((control) => this.describeControl(control))
-                this.pendingControls.clear()
-            },
-            flush: 'post',
+        // Once for all controls that change together, and never after unmounting. It runs before
+        // the field renders again, so that new ids of the label and the message need one render.
+        messageRequests() {
+            const { messageId } = this
+            this.updateMessage()
+            if (this.messageId !== messageId) this.describeControls()
+            else this.pendingControls.forEach((control) => this.describeControl(control))
+            this.pendingControls.clear()
         },
         hasLabel() {
             this.updateLabels()
@@ -633,9 +640,8 @@ const Field = defineComponent({
         }
     },
     updated() {
-        this.updateMessage()
         // the message may be for other controls now, without a new id
-        this.describeControls()
+        requestDescriptions(this)
     },
 })
 
