@@ -1,5 +1,13 @@
 # Buefy Changelog
 
+## [3.4.2](https://github.com/buefy/buefy/compare/v3.4.1...v3.4.2)
+
+### Security
+
+- `BCarouselList` now sets only known keys of an item on its image. Earlier releases, since 0.9.7, set every key, so an item that someone else can shape, such as an object from parsed JSON, could run scripts in the page (XSS). Items whose keys your app chooses itself, and the `item` slot, were not affected.
+    - An item can have `image`, the props of `BImage`, `class`, `style`, `id`, `title`, `role`, `tabindex`, `lang`, `dir`, `hidden`, `draggable`, `translate`, microdata such as `itemprop`, `data-*`, `aria-*` and listeners such as `onLoad`. Other attributes are now left out. They had no effect on the image, but can disappear from your snapshots.
+- Fix a page or server that hangs when `BPagination` or `BTable` gets a huge current page together with `0` per page, or `BSlider` with `ticks` gets a negative `step` or a huge range. The `ratio` of `BImage` can't slow the page down anymore either. A slider now shows at most 10,000 ticks.
+
 ## [3.4.1](https://github.com/buefy/buefy/compare/v3.4.0...v3.4.1)
 
 ### Security
