@@ -62,6 +62,9 @@ import { bound } from '../../utils/helpers'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
 
+// more than a screen has pixels, and `max` can come from the data of the app
+const MAX_TICKS = 10000
+
 export default defineComponent({
     name: 'BSlider',
     components: {
@@ -171,10 +174,14 @@ export default defineComponent({
             return this.tooltipType ? this.tooltipType : this.type
         },
         tickValues() {
-            if (!this.ticks || this.min > this.max || this.step === 0) return []
-            const result = []
-            for (let i = this.min + this.step; i < this.max; i = i + this.step) {
+            const count = (this.max - this.min) / this.step
+            // also without ticks for `NaN` and a negative `step`, which would never reach `max`
+            if (!this.ticks || !(count > 0 && count <= MAX_TICKS)) return []
+            const result: number[] = []
+            // `count` ends it if the numbers are so large that adding `step` changes nothing
+            for (let i = this.min + this.step; i < this.max && result.length < count;) {
                 result.push(i)
+                i += this.step
             }
             return result
         },

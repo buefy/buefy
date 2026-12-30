@@ -202,4 +202,13 @@ describe('BPagination debounce-page-input change', () => {
             expect(pagination.emitted('change')).toBeUndefined()
         })
     })
+
+    // the numbers of an address, such as `?page=99999999999999999&per_page=0`
+    it.each([
+        ['99999999999999999', '0'],
+        [Infinity, 0],
+    ])('should end with page %s and %s per page', (modelValue, perPage) => {
+        const pagination = mount(BPagination, { props: { total: 100, modelValue, perPage } })
+        expect(pagination.vm.pagesInRange!.length).toBeLessThan(4)
+    })
 })
