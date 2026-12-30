@@ -85,6 +85,12 @@
                 Datepicker can also be shown inline with the <code>inline</code> prop, input is
                 removed, set a <code>v-model</code> to get the date.
             </p>
+            <p>
+                On screens up to 480px, the calendar gets narrower to fit on the screen. If it is in
+                a box that is narrower than that, add
+                <code>container-type: inline-size</code> to the styles of the box, and the calendar
+                fits into the box.
+            </p>
         </Example>
 
         <Example
