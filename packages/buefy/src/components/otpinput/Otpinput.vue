@@ -10,11 +10,11 @@
             :pattern="pattern"
             v-bind="fallthroughAttrs"
             type="text"
-            :value="newValue || undefined"
+            :value="(composedText ?? newValue) || undefined"
             :disabled="disabled || undefined"
             :readonly="readonly || undefined"
             @input="onInput"
-            @compositionend="onCompositionEnd"
+            @compositionend="onInput"
             @keydown="onKeydown"
             @mousedown="onMousedown"
             @focus="onNativeFocus"
@@ -78,6 +78,9 @@ export default defineComponent({
             newValue: '',
             selectionStart: 0,
             selectionEnd: 0,
+            // What an input method has typed so far, or `null`. A render has to write the same
+            // text back: anything else ends the composition, and the text is lost.
+            composedText: null as string | null,
             _elementRef: 'input',
         }
     },
@@ -96,15 +99,17 @@ export default defineComponent({
             ]
         },
         cells() {
-            const { newValue, selectionStart: start, selectionEnd: end, isFocused, length } = this
+            const { selectionStart: start, selectionEnd: end, isFocused, length } = this
+            // the input is transparent, so only the boxes can show unfinished text
+            const text = this.composedText === null ? this.newValue : this.clean(this.composedText)
             const hasRange = isFocused && end > start
             const caret = Math.min(start, length - 1)
 
             return Array.from({ length }, (_, index) => ({
-                char: newValue[index],
+                char: text[index],
                 classes: {
                     'is-rounded': this.rounded,
-                    'is-filled': index < newValue.length,
+                    'is-filled': index < text.length,
                     'is-focused': isFocused && !hasRange && index === caret,
                     'is-caret-after': start === length,
                     'is-selected': hasRange && index >= start && index < end,
@@ -138,6 +143,7 @@ export default defineComponent({
         setValue(value: unknown) {
             const normalized = this.clean(value)
             this.newValue = normalized
+            this.composedText = null
             if (normalized !== value) {
                 this.$emit('update:modelValue', normalized)
             }
@@ -150,9 +156,10 @@ export default defineComponent({
         onInput(event: Event) {
             const input = event.target as HTMLInputElement
             if ((event as InputEvent).isComposing) {
-                this.newValue = input.value
+                this.composedText = input.value
                 return
             }
+            this.composedText = null
 
             const value = this.clean(input.value)
             if (input.value !== value) {
@@ -169,9 +176,6 @@ export default defineComponent({
             this.$emit('update:modelValue', value)
             if (value.length === this.length) this.$emit('complete', value)
             if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
-        },
-        onCompositionEnd(event: CompositionEvent) {
-            this.onInput(event)
         },
         onKeydown(event: KeyboardEvent) {
             if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return

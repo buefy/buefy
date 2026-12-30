@@ -199,4 +199,18 @@ describe('BOtpinput', () => {
             '4',
         ])
     })
+    
+    it('emits a code that ends as it was composed', async () => {
+        const wrapper = mount(BOtpinput, { props: { mode: 'alphanumeric', length: 4 } })
+        const input = wrapper.get('input')
+
+        input.element.value = 'abcd'
+        input.element.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
+        await wrapper.vm.$nextTick()
+        expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+
+        await input.trigger('compositionend')
+        expect(wrapper.emitted('update:modelValue')).toEqual([['abcd']])
+        expect(wrapper.emitted('complete')).toEqual([['abcd']])
+    })
 })
