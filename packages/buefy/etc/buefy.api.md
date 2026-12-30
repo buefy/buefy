@@ -7332,6 +7332,7 @@ newValue: string;
 selectionStart: number;
 selectionEnd: number;
 composedText: string | null;
+completedCode: string | null;
 _elementRef: string;
 }, {
 pattern(): string;
@@ -7354,6 +7355,7 @@ clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
 onInput(event: Event): void;
+emitComplete(): void;
 onKeydown(event: KeyboardEvent): void;
 onMousedown(event: MouseEvent): void;
 onNativeFocus(event: Event): void;
@@ -7419,6 +7421,10 @@ readonly [Symbol.species]: ArrayConstructor;
 default: () => string | string[] | null | undefined;
 };
 statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
+idOnInput: {
 type: BooleanConstructor;
 default: () => boolean;
 };
@@ -7533,12 +7539,12 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
+message: FieldMessageProp;
 type: FieldTypeProp;
 expanded: boolean;
-message: FieldMessageProp;
+horizontal: boolean;
 grouped: boolean;
 groupMultiline: boolean;
-horizontal: boolean;
 addons: boolean;
 labelPosition: string;
 }, true, {}, {}, {
@@ -7628,12 +7634,12 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
+message: FieldMessageProp;
 type: FieldTypeProp;
 expanded: boolean;
-message: FieldMessageProp;
+horizontal: boolean;
 grouped: boolean;
 groupMultiline: boolean;
-horizontal: boolean;
 addons: boolean;
 labelPosition: string;
 }> | undefined;
@@ -7691,16 +7697,21 @@ statusIcon: {
 type: BooleanConstructor;
 default: () => boolean;
 };
+idOnInput: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
-onFocus?: ((event?: Event | undefined) => any) | undefined;
 onBlur?: ((event?: Event | undefined) => any) | undefined;
+onFocus?: ((event?: Event | undefined) => any) | undefined;
 }, {
-rounded: boolean;
 loading: boolean;
+rounded: boolean;
 expanded: boolean;
 locale: string | string[];
 useHtml5Validation: boolean;
 statusIcon: boolean;
+idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, {
 'update:modelValue': (value: string) => true;
 complete: (value: string) => true;
@@ -7726,8 +7737,8 @@ readonly: BooleanConstructor;
 onComplete?: ((value: string) => any) | undefined;
 }, {
 length: number;
-readonly: boolean;
 mode: "numeric" | "alphanumeric";
+readonly: boolean;
 modelValue: string | null;
 disabled: boolean;
 }, {}>;

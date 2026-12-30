@@ -81,6 +81,8 @@ export default defineComponent({
             // What an input method has typed so far, or `null`. A render has to write the same
             // text back: anything else ends the composition, and the text is lost.
             composedText: null as string | null,
+            // A full code that `complete` still has to tell about, or `null`
+            completedCode: null as string | null,
             _elementRef: 'input',
         }
     },
@@ -174,8 +176,18 @@ export default defineComponent({
 
             this.newValue = value
             this.$emit('update:modelValue', value)
-            if (value.length === this.length) this.$emit('complete', value)
+            if (value.length === this.length) {
+                // Not at once: if the listener clears the model before it got the code, the prop
+                // never changes, and the boxes keep the code.
+                this.completedCode = value
+                this.$nextTick(this.emitComplete)
+            }
             if (!this.isValid) this.$nextTick(this.checkHtml5Validity)
+        },
+        emitComplete() {
+            const code = this.completedCode
+            this.completedCode = null
+            if (code !== null) this.$emit('complete', code)
         },
         onKeydown(event: KeyboardEvent) {
             if (event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return
@@ -227,6 +239,8 @@ export default defineComponent({
         },
     },
     beforeUnmount() {
+        // the app may remove the input as soon as the model has the full code
+        this.emitComplete()
         this.trackSelection(false)
     },
     mounted() {

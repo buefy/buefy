@@ -1,9 +1,18 @@
 import { defineComponent, h } from 'vue'
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import BOtpinput from './Otpinput.vue'
 import BField from '../field/Field.vue'
+
+enableAutoUnmount(afterEach)
+
+const cellsOf = (wrapper: VueWrapper) =>
+    wrapper
+        .findAll('.b-otpinput-cell')
+        .map((cell) => cell.text())
+        .join('')
 
 describe('BOtpinput', () => {
     it('renders correctly', () => {
@@ -212,5 +221,63 @@ describe('BOtpinput', () => {
         await input.trigger('compositionend')
         expect(wrapper.emitted('update:modelValue')).toEqual([['abcd']])
         expect(wrapper.emitted('complete')).toEqual([['abcd']])
+    })
+
+    describe('complete', () => {
+        const mountHost = (template: string, onComplete: (code: string) => void) =>
+            mount(
+                {
+                    components: { BOtpinput },
+                    data: () => ({ code: '' }),
+                    methods: { onComplete },
+                    template,
+                },
+                { attachTo: document.body },
+            )
+
+        it('lets its listener clear a code that came all at once', async () => {
+            const codes: string[] = []
+            const wrapper = mountHost(
+                `<b-otpinput v-model="code" @complete="onComplete($event); code = ''" />`,
+                (code) => codes.push(code),
+            )
+            const input = wrapper.get('input')
+
+            for (const code of ['123456', '654321']) {
+                await input.setValue(code)
+                await flushPromises()
+                expect(wrapper.vm.code).toBe('')
+                expect(input.element.value).toBe('')
+                expect(cellsOf(wrapper)).toBe('')
+            }
+            expect(codes).toEqual(['123456', '654321'])
+        })
+
+        it('still comes, once, if the full code removes the input', async () => {
+            const onComplete = vi.fn()
+            const wrapper = mountHost(
+                `<div><b-otpinput v-if="code.length < 6" v-model="code" @complete="onComplete" /></div>`,
+                onComplete,
+            )
+            await wrapper.get('input').setValue('123456')
+            await flushPromises()
+
+            expect(wrapper.find('input').exists()).toBe(false)
+            expect(onComplete.mock.calls).toEqual([['123456']])
+        })
+
+        it('tells what was entered, also if the app changes it', async () => {
+            const onComplete = vi.fn()
+            const wrapper = mountHost(
+                `<b-otpinput mode="alphanumeric" :length="4" :model-value="code"
+                    @update:model-value="code = $event.toUpperCase()" @complete="onComplete" />`,
+                onComplete,
+            )
+            await wrapper.get('input').setValue('abcd')
+            await flushPromises()
+
+            expect(cellsOf(wrapper)).toBe('ABCD')
+            expect(onComplete.mock.calls).toEqual([['abcd']])
+        })
     })
 })
