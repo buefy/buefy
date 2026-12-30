@@ -330,4 +330,22 @@ describe('BSlider', () => {
             },
         )
     })
+
+    it.each([
+        { step: -1 },
+        { step: NaN },
+        { max: Infinity },
+        { max: 1e12 },
+        { min: 1e17, max: 2e17, step: 1 },
+    ])('should show no ticks for %o', (props) => {
+        const slider = shallowMount(BSlider, { props: { ticks: true, ...props } })
+        expect(slider.vm.tickValues).toEqual([])
+    })
+
+    it('should end when a step is too small to change the number', () => {
+        const slider = shallowMount(BSlider, {
+            props: { ticks: true, min: 1e17, max: 1e17 + 64, step: 1 },
+        })
+        expect(slider.vm.tickValues.length).toBeLessThanOrEqual(64)
+    })
 })
