@@ -147,7 +147,8 @@ export default defineComponent({
     },
     computed: {
         ratioPattern() {
-            return /([0-9]+)by([0-9]+)/
+            // the limit keeps a very long text from blocking the page or a server
+            return /([0-9]{1,9})by([0-9]{1,9})/
         },
         hasRatio() {
             return this.ratio != null && this.ratioPattern.test(this.ratio)
