@@ -67,4 +67,29 @@ describe('overlayFocus', () => {
         expect(list.isActive).toBe(true)
         wrapper.unmount()
     })
+
+    it('focuses the modal below if the button that opened the dialog is gone', async () => {
+        const wrapper = mount(
+            {
+                components: { BModal },
+                props: { dialog: Boolean, removed: Boolean },
+                template: `
+                    <b-modal :model-value="true" :trap-focus="false">
+                        <button v-if="!removed" id="open">Open</button>
+                    </b-modal>
+                    <b-modal :model-value="dialog"><button id="ok">OK</button></b-modal>`,
+            },
+            { attachTo: document.body, global: { stubs: { transition: false } } },
+        )
+        await nextTick()
+        document.getElementById('open')!.focus()
+        await wrapper.setProps({ dialog: true })
+        document.getElementById('ok')!.focus()
+
+        await wrapper.setProps({ removed: true })
+        await wrapper.setProps({ dialog: false })
+        await nextTick()
+        expect(document.activeElement).toBe(wrapper.getComponent(BModal).get('.modal').element)
+        wrapper.unmount()
+    })
 })
