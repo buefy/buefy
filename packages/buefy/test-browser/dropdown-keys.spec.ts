@@ -743,7 +743,8 @@ describe.each(['', 'append-to-body'])('a context menu, "%s"', (attributes) => {
         mountArea()
         $('.open').focus()
         await userEvent.keyboard(keys)
-        // Playwright's Firefox and WebKit don't ask for the menu. A real browser does, with this event.
+        // Playwright's Firefox and WebKit don't ask for the menu. A real Firefox does, with this
+        // event. Safari may not have such a key.
         if (server.browser !== 'chromium') {
             const init = { bubbles: true, cancelable: true, button: 0, detail: 1 }
             $('.open').dispatchEvent(new MouseEvent('contextmenu', init))

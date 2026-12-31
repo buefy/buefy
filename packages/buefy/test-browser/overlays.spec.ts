@@ -233,15 +233,20 @@ it('hides a dropdown that becomes inline and back while it closes', async () => 
         { inline: false },
     )
     const item = page.getByText('Item')
+    // Vue can lose the last change of `v-show` if a transition starts more than twice in a frame
+    const opened = async () => {
+        await expect.element(item).toBeVisible()
+        await expect.poll(() => document.querySelector('[class*="-enter-active"]')).toBeNull()
+    }
     // before the transition starts, in it, and close to its end
     for (const delay of [0, 50, 280]) {
         await page.getByText('Menu').click()
-        await expect.element(item).toBeVisible()
+        await opened()
         document.querySelector<HTMLElement>('.dropdown-trigger')!.click()
         await new Promise((resolve) => setTimeout(resolve, delay))
         state.inline = true
         await new Promise((resolve) => setTimeout(resolve, delay))
-        await expect.element(item).toBeVisible()
+        await opened()
         state.inline = false
         await expect.element(item).not.toBeVisible()
     }
