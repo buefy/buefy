@@ -8,6 +8,7 @@
                 "documentation/start",
                 "documentation/migration",
                 "documentation/deprecations",
+                "documentation/better-defaults",
                 {
                     "category": "Customization",
                     "pages": [
