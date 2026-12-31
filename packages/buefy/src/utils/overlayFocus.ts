@@ -43,6 +43,8 @@ interface OverlayFocusState {
     returned?: { element: HTMLElement; vm: OverlayInstance; isRepeated: boolean }
     /** What gets the focus from an overlay right now, until its `focus` event is over. */
     receiver?: HTMLElement
+    /** Ends `trackPresses()`, which runs at most once, maybe from another copy. */
+    stopPresses?: () => void
 }
 
 // On the document, because each component's UMD bundle has its own copy of this module, like the
@@ -202,9 +204,13 @@ export const isEndOfPress = (event: Event) => endsOfPresses.has(event)
  *   browser sends the rest of that key press to the element that has the focus by then, which would
  *   click the button and open the overlay again. So it is ignored until the key is up.
  * - It forgets `returned` with the next press.
+ *
+ * It replaces an earlier call. Otherwise, overlays that open and close while nobody presses anything
+ * would add up listeners, which keep the elements of all of them.
  */
 export function trackPresses() {
     const state = getState()
+    state.stopPresses?.()
     const { returned } = state
     let heldKey: string | undefined
     let isKeyDone = false
@@ -213,6 +219,7 @@ export function trackPresses() {
     const stop = () => {
         events.forEach((type) => window.removeEventListener(type, onPress, true))
         window.removeEventListener('blur', onBlur)
+        if (state.stopPresses === stop) state.stopPresses = undefined
     }
     // the window doesn't get the `keyup` anymore
     const onBlur = () => {
@@ -237,6 +244,7 @@ export function trackPresses() {
     }
     events.forEach((type) => window.addEventListener(type, onPress, true))
     window.addEventListener('blur', onBlur)
+    state.stopPresses = stop
 }
 
 /**

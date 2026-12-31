@@ -1011,3 +1011,41 @@ it('keeps Tab in a menu with a trap that is the last thing in a modal with one',
         expect(document.activeElement?.id).toBe(id)
     }
 })
+
+it('does not add up listeners while nobody presses anything', async () => {
+    const active: unknown[][] = []
+    const { addEventListener: add, removeEventListener: remove } = window
+    const same = (args: unknown[]) =>
+        active.findIndex(([type, listener]) => type === args[0] && listener === args[1])
+    vi.spyOn(window, 'addEventListener').mockImplementation((...args: unknown[]) => {
+        if (same(args) < 0) active.push(args)
+        Reflect.apply(add, window, args)
+    })
+    vi.spyOn(window, 'removeEventListener').mockImplementation((...args: unknown[]) => {
+        const index = same(args)
+        if (index >= 0) active.splice(index, 1)
+        Reflect.apply(remove, window, args)
+    })
+    onTestFinished(() => {
+        vi.restoreAllMocks()
+    })
+    const presses = () => active.filter(([type]) => type === 'keypress').length
+
+    const state = mount(
+        `<b-modal :model-value="true"><button>Below</button></b-modal>
+        <b-modal v-model="open"><button>Above</button></b-modal>`,
+        { open: false },
+    )
+    await opened('.modal')
+    const isIn = (text: string) =>
+        document.activeElement?.closest('.modal')?.textContent.includes(text)
+    for (let i = 0; i < 4; i++) {
+        state.open = true
+        await vi.waitUntil(() => isIn('Above'))
+        state.open = false
+        await vi.waitUntil(() => isIn('Below'))
+        expect(presses()).toBe(1)
+    }
+    await press('Shift')
+    expect(presses()).toBe(0)
+})
