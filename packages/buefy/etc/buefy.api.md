@@ -8372,6 +8372,9 @@ newValue: number;
 hoverValue: number;
 }, {
 halfStyle(): string;
+halfIconStyle(): {
+width: string;
+};
 showMe(): string;
 valueText(): string | undefined;
 valueDecimal(): number;
