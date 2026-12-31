@@ -235,7 +235,7 @@ export default defineComponent({
     props: {
         /** @deprecated Has no effect on this component. */
         maxlength: [Number, String],
-        /** @deprecated Has no effect on this component. Use the `tz-offset` of BDatetimepicker. */
+        /** @deprecated Has no effect on this component. Only BDatetimepicker reads it. */
         tzOffset: {
             type: Number,
             default: 0,

@@ -10,7 +10,7 @@ $sidebar-box-shadow: 5px 0 13px 3px cv.getVar("background") !default;
 $sidebar-width: 260px !default;
 $sidebar-mobile-width: 80px !default;
 $sidebar-mobile-breakpoint: iv.$tablet !default;
-// Deprecated: Has no effect.
+// Deprecated: Has no effect. The type uses Bulma's colors, see $custom-colors.
 $sidebar-colors: navbar.$navbar-colors !default;
 $sidebar-close-button-background: rgba(10, 10, 10, 0.3) !default;
 $sidebar-close-button-dark-background: rgba(10, 10, 10, 0.86) !default;

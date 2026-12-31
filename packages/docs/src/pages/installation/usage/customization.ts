@@ -13,6 +13,9 @@ export const sass = `
   $success: #48c78e,
   $warning: #ffe08a,
   $danger: #f14668,
+
+  // Your own colors, for type="is-brand"
+  $custom-colors: ("brand": (#8c67ef, #fff)),
   
   // Custom typography
   $family-sans-serif: ("Nunito", BlinkMacSystemFont, -apple-system, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", "Helvetica", "Arial", sans-serif),

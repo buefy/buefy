@@ -56,6 +56,28 @@
             </p>
         </div>
 
+        <div class="content">
+            <SectionTitle id="time-zones" class="title is-4">Time zones</SectionTitle>
+            <p>
+                The picker shows the local time of the browser. <code>tz-offset</code> adds minutes
+                to it, and takes them away again from the value you get. To show Tokyo, which is 540
+                minutes east of UTC, pass
+                <code>540 + (value ?? new Date()).getTimezoneOffset()</code>.
+            </p>
+            <p>
+                This number fits one date only. If the user picks a date on the other side of a
+                clock change, there or in the browser, the value you get is an hour off.
+            </p>
+            <p>
+                If that can happen in your app, leave <code>tz-offset</code> out. The value then has
+                the day and time that the user picked, but in the time zone of the browser. Keep the
+                day and time, and change only the zone. With date-fns-tz, this is
+                <code>fromZonedTime(value, 'Asia/Tokyo')</code>, and
+                <code>toZonedTime(date, 'Asia/Tokyo')</code> for the date that you pass to the
+                picker.
+            </p>
+        </div>
+
         <ApiView :data="api" />
     </div>
 </template>
@@ -66,6 +88,7 @@ import { defineComponent } from 'vue'
 import { shallowFields } from '@/utils'
 import ApiView from '@/components/ApiView.vue'
 import Example from '@/components/Example.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
 
 import api from './api/datetimepicker'
 
@@ -91,6 +114,7 @@ export default defineComponent({
     components: {
         ApiView,
         Example,
+        SectionTitle,
     },
     data() {
         return {

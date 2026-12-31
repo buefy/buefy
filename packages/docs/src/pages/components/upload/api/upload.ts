@@ -24,7 +24,7 @@ export default [
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
-                    and any other colors you've set in the <code>$colors</code> list on Sass`,
+                    and any other colors you've added with <code>$custom-colors</code> in Sass`,
                 default: '<code>is-primary</code>',
             },
             {
@@ -118,8 +118,16 @@ export default [
                 description: 'Triggers when a file is rejected due to type validation',
                 parameters: '—',
             },
-            noEffect(formEvents.focus),
-            noEffect(formEvents.blur),
+            {
+                ...formEvents.focus,
+                description:
+                    'Never emitted. Listen to <code>@focusin</code> on an element around it.',
+            },
+            {
+                ...formEvents.blur,
+                description:
+                    'Never emitted. Listen to <code>@focusout</code> on an element around it.',
+            },
         ],
         slots: [
             {

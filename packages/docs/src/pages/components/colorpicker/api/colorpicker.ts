@@ -82,7 +82,7 @@ export default [
             {
                 name: '<code>close-on-click</code>',
                 description:
-                    '<em>Deprecated:</em> has no effect. The colorpicker stays open while a color is picked and closes on a click outside or <kbd>Escape</kbd>.',
+                    '<em>No effect since 3.2.0.</em> The colorpicker stays open while a color is picked and closes on a click outside or <kbd>Escape</kbd>.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
