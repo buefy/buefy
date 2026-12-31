@@ -64,6 +64,10 @@ export function createDocsRouter(vueApp: App) {
                         () => import('@/pages/installation/Deprecations.vue'),
                     ),
                     route(
+                        'documentation/better-defaults',
+                        () => import('@/pages/installation/BetterDefaults.vue'),
+                    ),
+                    route(
                         'documentation/change-the-look',
                         () => import('@/pages/installation/ChangeLook.vue'),
                     ),

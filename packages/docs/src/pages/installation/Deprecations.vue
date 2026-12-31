@@ -6,6 +6,11 @@
                 removed in 3.x, so you don't have to change your app. The types mark the props with
                 <code>@deprecated</code>, which your editor can show.
             </p>
+            <p>
+                Some newer behavior is off by default. See
+                <router-link to="/documentation/better-defaults">Better Defaults</router-link> for
+                what you can turn on.
+            </p>
         </div>
 
         <section>

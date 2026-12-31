@@ -52,6 +52,14 @@
             </p>
         </Example>
 
+        <Example :component="ExSplitButton" :code="ExSplitButtonCode" title="Split button">
+            <p>
+                A button for the usual action, and a Dropdown next to it for the others, joined by a
+                <router-link to="/documentation/field">Field</router-link>. The button that only has
+                an icon needs an <code>aria-label</code>.
+            </p>
+        </Example>
+
         <Example
             :component="ExCustomize"
             :code="ExCustomizeCode"
@@ -349,6 +357,9 @@ import ExCustomizeCode from './examples/ExCustomize.vue?raw'
 import ExListbox from './examples/ExListbox.vue'
 import ExListboxCode from './examples/ExListbox.vue?raw'
 
+import ExSplitButton from './examples/ExSplitButton.vue'
+import ExSplitButtonCode from './examples/ExSplitButton.vue?raw'
+
 import ExCustomizeMultiple from './examples/ExCustomizeMultiple.vue'
 import ExCustomizeMultipleCode from './examples/ExCustomizeMultiple.vue?raw'
 
@@ -406,6 +417,7 @@ export default defineComponent({
                 ExHasLinkDisabled,
                 ExCustomize,
                 ExListbox,
+                ExSplitButton,
                 ExCustomizeMultiple,
                 ExCustomizeScrollable,
                 ExRenderOnOpen,
@@ -416,6 +428,7 @@ export default defineComponent({
             ExHasLinkDisabledCode,
             ExCustomizeCode,
             ExListboxCode,
+            ExSplitButtonCode,
             ExCustomizeMultipleCode,
             ExCustomizeScrollableCode,
             ExRenderOnOpenCode,

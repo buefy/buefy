@@ -25,6 +25,14 @@
             <p>Use the <code>visible</code> prop to conditionally show or hide the badge.</p>
         </Example>
 
+        <Example :component="ExAvatar" :code="ExAvatarCode" title="Avatar with a badge" vertical>
+            <p>
+                An avatar is a round <router-link to="/documentation/image">Image</router-link> with
+                a Badge. Screen readers read the <code>alt</code> of the image and the text of the
+                badge, so <code>is-sr-only</code> adds what a number means.
+            </p>
+        </Example>
+
         <ApiView :data="api" />
     </div>
 </template>
@@ -56,6 +64,9 @@ import ExMaxCode from './examples/ExMax.vue?raw'
 import ExVisible from './examples/ExVisible.vue'
 import ExVisibleCode from './examples/ExVisible.vue?raw'
 
+import ExAvatar from './examples/ExAvatar.vue'
+import ExAvatarCode from './examples/ExAvatar.vue?raw'
+
 export default defineComponent({
     components: {
         ApiView,
@@ -71,6 +82,7 @@ export default defineComponent({
                 ExPositions,
                 ExMax,
                 ExVisible,
+                ExAvatar,
             }),
             ExSimpleCode,
             ExDotCode,
@@ -78,6 +90,7 @@ export default defineComponent({
             ExPositionsCode,
             ExMaxCode,
             ExVisibleCode,
+            ExAvatarCode,
         }
     },
 })
