@@ -35,6 +35,7 @@ We're fine with contributors using AI tools (Copilot, ChatGPT, Claude, etc.) to 
 - **DO NOT** commit the `lib` and `dist` folder, use it only for testing on your end
 - If adding new feature:
     - Provide convincing reason to add this feature. Ideally you should open a suggestion issue first and have it greenlighted before working on it
+- If adding a new component, go through the checklist in [A new component](NEW_COMPONENT.md)
 
 ## Principles
 
