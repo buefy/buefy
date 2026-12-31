@@ -150,6 +150,17 @@ describe.each(pages)('%s', (path) => {
     })
 })
 
+it('shows the Icon page when the custom icon stylesheets are unavailable', async () => {
+    await open('/documentation/icon')
+    await page.getByRole('heading', { name: 'Icon', exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'Custom Icon Pack' }).waitFor()
+    await page.getByRole('link', { name: 'ionicons', exact: true }).waitFor()
+    await page.getByRole('link', { name: 'unicons', exact: true }).waitFor()
+    await expect
+        .poll(() => page.getByRole('heading', { name: 'Icon Aliases' }).isVisible())
+        .toBe(true)
+})
+
 it.each(['/', '/documentation/button', '/learn/first-steps/props'])(
     '%s never scrolls sideways',
     async (path) => {
