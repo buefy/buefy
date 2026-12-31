@@ -403,7 +403,8 @@ export default defineComponent({
          * nothing to pre-select, add the typed text instead (#4063).
          */
         onClickOutside() {
-            if (this.getElement()?.matches(':disabled')) return
+            // `=== true`, because webpack 5.114.5 breaks a bare `if (a?.b()) return` (webpack/webpack#24674)
+            if (this.getElement()?.matches(':disabled') === true) return
             // `select-on-click-outside` reaches the Autocomplete through $attrs
             const attrs = this.$attrs
             const value = attrs.selectOnClickOutside ?? attrs['select-on-click-outside']

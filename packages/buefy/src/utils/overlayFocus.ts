@@ -177,7 +177,8 @@ function focusOpener({ opener, above }: ClosedOverlay, vm: OverlayInstance, isRe
             trackPresses()
             return
         }
-        if (current.within?.focusInside()) {
+        // `=== true`, because webpack 5.114.5 breaks a bare `if (a?.b())` (webpack/webpack#24674)
+        if (current.within?.focusInside() === true) {
             trackPresses()
             return
         }

@@ -1101,7 +1101,8 @@ export default defineComponent({
         rightIconClick(event: MouseEvent) {
             if (this.showsClear) {
                 // `disabled` is no prop here, and can also come from a fieldset
-                if (this.getElement()?.matches(':disabled')) return
+                // `=== true`, because webpack 5.114.5 breaks a bare `if (a?.b()) return` (webpack/webpack#24674)
+                if (this.getElement()?.matches(':disabled') === true) return
                 this.newValue = ''
                 this.setSelected(null, false)
                 // an input that already has the focus gets no focus event to open the list
