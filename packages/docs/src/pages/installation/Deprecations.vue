@@ -171,6 +171,11 @@ const props = [
         instead: 'The default slot or <code>message</code>',
     },
     { component: 'Numberinput', names: ['locale', 'maxlength'], instead: NOTHING },
+    {
+        component: 'Otpinput',
+        names: ['icon', 'icon-pack', 'locale', 'maxlength', 'status-icon'],
+        instead: NOTHING,
+    },
     { component: 'Select', names: ['locale', 'maxlength', 'status-icon'], instead: NOTHING },
     { component: 'Upload', names: ['locale', 'maxlength', 'status-icon'], instead: NOTHING },
     {

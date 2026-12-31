@@ -180,6 +180,7 @@ const DEPRECATED_PROPS = {
     BInput: ['locale'],
     BNotification: ['title'],
     BNumberinput: ['locale', 'maxlength'],
+    BOtpinput: ['icon', 'iconPack', 'locale', 'maxlength', 'statusIcon'],
     BSelect: ['locale', 'maxlength', 'statusIcon'],
     BTaginput: ['locale'],
     BTimepicker: ['maxlength', 'tzOffset'],
