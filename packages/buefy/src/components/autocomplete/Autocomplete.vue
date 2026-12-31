@@ -552,11 +552,13 @@ export default defineComponent({
                         (this.$refs.dropdown as Element | undefined)?.getRootNode())
 
             let active: string | undefined
+            // read before `canUseIds`, which Vue can't watch
+            const hasHovered = this.hovered != null
             if (hasHeader && this.headerHovered) {
                 active = 'header'
             } else if (hasFooter && this.footerHovered) {
                 active = 'footer'
-            } else {
+            } else if (hasHovered && canUseIds) {
                 this.computedData.some(({ items }, group) => {
                     const index = items ? items.findIndex((item) => this.isHovered(item)) : -1
                     if (index !== -1) active = `${group}-${index}`
@@ -762,7 +764,8 @@ export default defineComponent({
          */
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         isHovered(option: any) {
-            return this.hovered != null && toRaw(option) === toRaw(this.hovered)
+            const { hovered } = this
+            return hovered != null && toRaw(option) === toRaw(hovered)
         },
 
         /*
