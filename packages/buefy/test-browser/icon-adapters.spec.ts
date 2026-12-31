@@ -1,18 +1,25 @@
-import { createApp, h } from 'vue'
+import { createApp, h, type Component } from 'vue'
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import Buefy, { type BuefyConfigOptions } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
 // the font that the docs use, to compare an adapter with what apps have today
 import '@mdi/font/css/materialdesignicons.css'
+// what Font Awesome's component for Vue adds to a page
+import '@fortawesome/fontawesome-free/css/svg-with-js.css'
 import './no-animations.css'
 import { testIcons } from './app'
 import { templateData, templates } from './templates'
 
-const show = (template: string, options?: BuefyConfigOptions) => {
+const show = (
+    template: string,
+    options?: BuefyConfigOptions,
+    components: Record<string, Component> = {},
+) => {
     const host = document.createElement('div')
     document.body.append(host)
     const app = createApp({ data: templateData, template })
+    Object.entries(components).forEach(([name, component]) => app.component(name, component))
     app.use(Buefy, options)
     app.mount(host)
     onTestFinished(() => {
@@ -238,21 +245,62 @@ describe('the forms that an adapter can answer with', () => {
 })
 
 describe('the styles of components that expect the letter of a font', () => {
-    it('show the same part of a half star of Rate', async () => {
-        await document.fonts.load('24px "Material Design Icons"')
-        // only a Rate that is disabled shows a half
-        const template = `<b-rate :model-value="2.5" disabled />`
-        // where the icon starts in its half box: the box cuts off the rest
-        const offsets = (host: Element) =>
-            Array.from(host.querySelectorAll('.is-half > *'), (icon) => {
-                const offset =
-                    icon.getBoundingClientRect().left -
-                    icon.parentElement!.getBoundingClientRect().left
-                return [getComputedStyle(icon).position, Math.round(offset)]
+    describe.each(['ltr', 'rtl'])('show a part of a star of Rate in %s', (dir) => {
+        const Star = {
+            template: `<svg class="svg-inline--fa" viewBox="0 0 576 512"><path d="M288 0L576 512H0z" /></svg>`,
+        }
+        it.each<[string, BuefyConfigOptions]>([
+            ['the icon font', {}],
+            ['an adapter', { icons: testIcons }],
+            ['an adapter with a component', { icons: () => ({ component: Star }) }],
+            ['a component of the app', { defaultIconComponent: 'app-star' }],
+        ])('as large as the whole one, with %s', async (_, options) => {
+            await document.fonts.load('24px "Material Design Icons"')
+            // only a Rate that is disabled shows a part
+            const host = show(
+                `<div dir="${dir}">${inSizes((size) => `<b-rate :model-value="2.4" disabled size="${size}" />`)}</div>`,
+                options,
+                { 'app-star': Star },
+            )
+            const parts = Array.from(host.querySelectorAll('.is-half'))
+            expect(parts).toHaveLength(sizes.length)
+            parts.forEach((part) => {
+                const whole = part.previousElementSibling!.firstElementChild!
+                const icon = part.querySelector('.icon')!.firstElementChild!
+                const [a, b] = [whole, icon].map((element) => element.getBoundingClientRect())
+                const { left, top, width, height } = a
+                const shift = [b.left - left, b.top - top, b.width - width, b.height - height]
+                expect(Math.max(...shift.map(Math.abs))).toBeLessThan(0.5)
+                expect(a.width).toBeGreaterThan(10)
+
+                const box = part.getBoundingClientRect()
+                const star = part.parentElement!.getBoundingClientRect()
+                expect(box.width).toBeCloseTo(star.width * 0.4, 0)
+                const side = dir === 'rtl' ? 'right' : 'left'
+                expect(box[side]).toBeCloseTo(star[side], 0)
+                expect(getComputedStyle(part).overflow).toBe('hidden')
+                expect(getComputedStyle(icon).color).not.toBe(getComputedStyle(whole).color)
             })
-        const font = offsets(show(template))
-        expect(font).toHaveLength(1)
-        expect(offsets(show(template, { icons: testIcons }))).toEqual(font)
+        })
+    })
+
+    it('keep the color of a part of a star of Rate, if an app colors all its icons', () => {
+        const host = show(
+            `<component is="style">.rate .rate-item .icon { color: rgb(0, 0, 255) }</component>
+            <b-rate :model-value="2.4" disabled />`,
+        )
+        const part = host.querySelector('.is-half')!
+        expect(getComputedStyle(part).color).not.toBe('rgb(0, 0, 255)')
+        expect(getComputedStyle(part.querySelector('i')!).color).toBe(getComputedStyle(part).color)
+    })
+
+    it('take the part of a star of Rate out of the flow in every state', () => {
+        const host = show(`<b-rate :model-value="2.4" disabled />`)
+        const part = host.querySelector('.is-half')!
+        // such as in the moment when a Rate is disabled under the pointer
+        part.parentElement!.className = 'rate-item set-on'
+        expect(getComputedStyle(part).position).toBe('absolute')
+        expect(getComputedStyle(part).overflow).toBe('hidden')
     })
 
     it.each(['is-small', 'is-medium', 'is-large'])(

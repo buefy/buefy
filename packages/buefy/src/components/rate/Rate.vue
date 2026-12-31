@@ -19,14 +19,14 @@
             @mouseleave="resetNewValue"
             @click.prevent="confirmValue(item)">
             <b-icon :pack="iconPack" :icon="icon" meaning="star" :size="size" />
-            <b-icon
-                v-if="checkHalf(item)"
-                class="is-half"
-                :pack="iconPack"
-                :icon="icon"
-                meaning="star"
-                :size="size"
-                :style="halfStyle" />
+            <span v-if="checkHalf(item)" class="is-half" :style="halfStyle">
+                <b-icon
+                    :pack="iconPack"
+                    :icon="icon"
+                    meaning="star"
+                    :size="size"
+                    :style="halfIconStyle" />
+            </span>
         </div>
         <div class="rate-text" :class="size" v-if="showText || showScore || customText">
             <span>{{ showMe }}</span>
@@ -93,6 +93,10 @@ const Rate = defineComponent({
     computed: {
         halfStyle() {
             return `width:${this.valueDecimal}%`
+        },
+        /** As wide as a whole star, so that the box around it cuts the icon off and doesn't shrink it. */
+        halfIconStyle() {
+            return { width: `${10000 / this.valueDecimal}%` }
         },
         showMe() {
             let result = ''

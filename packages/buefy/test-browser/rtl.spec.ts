@@ -232,7 +232,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         expect(half.width).toBeLessThan(star.width)
         expect(indent(star, half)).toBeCloseTo(0)
         // the clipped star has to lie exactly on the full one
-        expect(box('.rate-item .is-half > i').left).toBeCloseTo(box('.rate-item .icon').left, 0)
+        expect(box('.rate-item .is-half i').left).toBeCloseTo(box('.rate-item .icon').left, 0)
     })
 
     it('puts the button of a snackbar at its end', async () => {

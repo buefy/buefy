@@ -56,7 +56,12 @@ $rate-text-spaced: 0.35rem !default;
         &.set-half .is-half {
             color: cv.getVar("rate-color-active");
         }
-        &.set-half .is-half {
+        // more specific than the colors that an app sets for all icons
+        &.set-half .is-half .icon {
+            color: inherit;
+        }
+        .is-half {
+            display: flex;
             position: absolute;
             inset-inline-start: 0;
             top: 0;
@@ -69,10 +74,8 @@ $rate-text-spaced: 0.35rem !default;
         pointer-events: none;
         width: inherit;
     }
-    // any element: an adapter of the `icons` option draws an SVG or a component here
-    .is-half > * {
-        position: absolute;
-        inset-inline-start: 0;
+    .is-half .icon {
+        flex-shrink: 0;
     }
     .rate-text {
         font-size: calc(#{cv.getVar("size-normal")} / 1.25);
