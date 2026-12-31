@@ -6,6 +6,10 @@
                 <code>mode="alphanumeric"</code> to accept letters and digits. Other characters are
                 removed as the code is entered. Both modes support browser one-time-code autofill.
             </p>
+            <p>
+                The boxes show the code as text. If your app uses a tool that records sessions, let
+                it hide <code>.b-otpinput</code>, because hiding inputs isn't enough.
+            </p>
         </Example>
 
         <Example :component="ExTypes" :code="ExTypesCode" title="Modes" vertical />
