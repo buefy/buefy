@@ -45,7 +45,7 @@ const menus: Record<string, string> = {
 }
 
 const withProp = (template: string, isOn: boolean) =>
-    template.replace('$', isOn ? 'render-on-open' : ':render-on-open="false"')
+    template.replace(/\$/g, isOn ? 'render-on-open' : ':render-on-open="false"')
 
 const mountMenu = (name: string, isOn: boolean) =>
     mount(`<main style="padding: 20px 300px">${withProp(menus[name], isOn)}</main>`, {

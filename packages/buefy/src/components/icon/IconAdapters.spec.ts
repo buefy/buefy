@@ -470,6 +470,6 @@ describe('icon adapters', () => {
         })
         const html = await renderToString(createSSRApp(App))
         const client = mount(App).html().replace(/\n\s*/g, '')
-        expect(html.replace(/<!--[[\]]-->/g, '')).toBe(client)
+        expect(html.split(/<!--[[\]]-->/).join('')).toBe(client)
     })
 })

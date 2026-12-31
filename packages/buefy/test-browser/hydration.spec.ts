@@ -28,8 +28,8 @@ const closed: Record<string, string> = {
     taginput: `<b-taginput $ aria-label="Letters" :model-value="['a']" autocomplete :data="['c']" />`,
 }
 for (const [name, template] of Object.entries(closed)) {
-    cases[`a closed ${name}`] = template.replace('$', '')
-    cases[`a closed ${name} with render-on-open`] = template.replace('$', 'render-on-open')
+    cases[`a closed ${name}`] = template.replace(/\$/g, '')
+    cases[`a closed ${name} with render-on-open`] = template.replace(/\$/g, 'render-on-open')
 }
 
 // open from the start, where the server renders the content also with `render-on-open`
@@ -38,8 +38,8 @@ const open: Record<string, string> = {
     autocomplete: `<open-autocomplete $ aria-label="Letter" :data="['a', 'b']" />`,
 }
 for (const [name, template] of Object.entries(open)) {
-    cases[`an open ${name}`] = template.replace('$', '')
-    cases[`an open ${name} with render-on-open`] = template.replace('$', 'render-on-open')
+    cases[`an open ${name}`] = template.replace(/\$/g, '')
+    cases[`an open ${name} with render-on-open`] = template.replace(/\$/g, 'render-on-open')
 }
 
 // where the attributes go is decided before the first render, also on a server (#4659)
