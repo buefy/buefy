@@ -54,6 +54,20 @@ describe('a reset of the form', () => {
         expect(code()).toBe('45')
     })
 
+    // unlike with `form.reset()`, Vue renders what the listener sets before the browser resets
+    it('sends the code that the app sets after a click on a reset button', async () => {
+        const state = mount(
+            `<form @reset="state.code = '42'"><b-otpinput aria-label="Code" name="code" v-model="state.code" />
+                <button type="reset">Reset</button></form>`,
+            { code: '123' },
+        )
+        await userEvent.click(find('button'))
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        expect(state.code).toBe('42')
+        expect(code()).toBe('42')
+        expect(new FormData(find<HTMLFormElement>('form')).get('code')).toBe('42')
+    })
+
     it('is noticed in a shadow root', async () => {
         const host = document.createElement('div')
         const root = host.attachShadow({ mode: 'open' })

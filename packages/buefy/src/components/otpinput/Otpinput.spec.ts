@@ -376,6 +376,12 @@ describe('BOtpinput', () => {
             expect(wrapper.vm.emitted).toEqual([''])
         })
 
+        it('clears them if the app stops the event', async () => {
+            const { reset, state } = mountForm(`<form @reset.stop>${otpinput}</form>`)
+            await reset()
+            expect(state()).toEqual(['', '', ''])
+        })
+
         it('clears the boxes without `v-model`', async () => {
             const { wrapper, reset } = mountForm(`<form><b-otpinput /></form>`)
             await wrapper.get('input').setValue('123')

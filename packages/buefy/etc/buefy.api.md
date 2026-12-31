@@ -7327,6 +7327,30 @@ validator: (value: string) => boolean;
 };
 disabled: BooleanConstructor;
 readonly: BooleanConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }, unknown, {
 newValue: string;
 selectionStart: number;
@@ -7735,6 +7759,30 @@ validator: (value: string) => boolean;
 };
 disabled: BooleanConstructor;
 readonly: BooleanConstructor;
+icon: StringConstructor;
+iconPack: StringConstructor;
+maxlength: (NumberConstructor | StringConstructor)[];
+locale: {
+type: (StringConstructor | {
+(arrayLength: number): string[];
+(...items: string[]): string[];
+new (arrayLength: number): string[];
+new (...items: string[]): string[];
+isArray(arg: any): arg is any[];
+readonly prototype: any[];
+from<T>(arrayLike: ArrayLike<T>): T[];
+from<T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+from<T>(iterable: Iterable<T> | ArrayLike<T>): T[];
+from<T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[];
+of<T>(...items: T[]): T[];
+readonly [Symbol.species]: ArrayConstructor;
+})[];
+default: () => string | string[] | null | undefined;
+};
+statusIcon: {
+type: BooleanConstructor;
+default: () => boolean;
+};
 }>> & {
 "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 onComplete?: ((value: string) => any) | undefined;
@@ -7744,6 +7792,8 @@ mode: "numeric" | "alphanumeric";
 readonly: boolean;
 modelValue: string | null;
 disabled: boolean;
+locale: string | string[];
+statusIcon: boolean;
 }, {}>;
 
 // @public (undocumented)

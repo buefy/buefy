@@ -1377,7 +1377,7 @@ Enter a one-time verification code
 #### Events
 | Event | Parameters | Description |
 |---|---|---|
-| update:modelValue | `value: String` | Triggers when the user changes the code, when characters that are not allowed are removed from a value of the app, and when a reset of the form clears it |
+| update:modelValue | `value: String` | Triggers when the user changes the code, when a value of the app has characters that are not allowed or is too long, when a new `length` or `mode` shortens the code, and when a reset of the form changes it. To set your own code in a reset, use `@reset.prevent` on the form |
 | complete | `value: String` | Triggers when the user has entered all characters, and again each time they change a full code to another one. It does not trigger when the app sets the value |
 | focus | `event: Event` | Triggers when the input receives focus |
 | blur | `event: Event` | Triggers when the input loses focus |

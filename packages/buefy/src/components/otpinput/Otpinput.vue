@@ -36,7 +36,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { useFormElementMixin } from '../../utils/FormElementMixin'
+import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { isUnmounting } from '../../utils/unmountGuard'
 
 /**
@@ -67,6 +67,16 @@ export default defineComponent({
         },
         disabled: Boolean,
         readonly: Boolean,
+        /** @deprecated Has no effect on this component. */
+        icon: String,
+        /** @deprecated Has no effect on this component. */
+        iconPack: String,
+        /** @deprecated Has no effect on this component. `length` limits the code. */
+        maxlength: [Number, String],
+        /** @deprecated Has no effect on this component. */
+        locale: localeProp,
+        /** @deprecated Has no effect on this component. */
+        statusIcon: statusIconProp,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
@@ -251,8 +261,13 @@ export default defineComponent({
             const code = this.newValue
             // The browser resets after the event, and only if no later listener prevents it
             setTimeout(() => {
-                // the app may have set another code in its own listener
-                if (event.defaultPrevented || this.newValue !== code) return
+                if (event.defaultPrevented) return
+                // The app has set another code in its own listener. After a click on a reset
+                // button, Vue renders that before the browser empties the input.
+                if (this.newValue !== code) {
+                    input.value = this.newValue
+                    return
+                }
                 // empty, unless the input still has the `value` attribute of a server
                 const value = this.clean(input.defaultValue)
                 this.setValue(value)

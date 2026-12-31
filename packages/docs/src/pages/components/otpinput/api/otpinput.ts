@@ -106,7 +106,7 @@ export default [
             {
                 name: '<code>update:modelValue</code>',
                 description:
-                    'Triggers when the user changes the code, when characters that are not allowed are removed from a value of the app, and when a reset of the form clears it',
+                    'Triggers when the user changes the code, when a value of the app has characters that are not allowed or is too long, when a new <code>length</code> or <code>mode</code> shortens the code, and when a reset of the form changes it. To set your own code in a reset, use <code>@reset.prevent</code> on the form',
                 parameters: '<code>value: String</code>',
             },
             {
