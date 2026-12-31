@@ -127,6 +127,10 @@ const Rate = defineComponent({
         modelValue(value: number) {
             this.newValue = value
         },
+        // The pointer can still be on a star, such as after a vote. It would hide the value.
+        disabled() {
+            this.hoverValue = 0
+        },
     },
     methods: {
         // from FieldControlMixin; the root is the slider

@@ -68,12 +68,13 @@ describe('BRate', () => {
 
         expect(event.stopPropagation).toHaveBeenCalledTimes(1)
 
+        // a star under the pointer must not hide the value
+        value = 0
         await wrapper.setProps({ disabled: true })
-        wrapper.vm.resetNewValue()
         expect(wrapper.vm.hoverValue).toBe(value)
 
-        value = 0
         await wrapper.setProps({ disabled: false })
+        wrapper.vm.previewRate(1, event)
         wrapper.vm.resetNewValue()
         expect(wrapper.vm.hoverValue).toBe(value)
 
@@ -134,6 +135,16 @@ describe('BRate', () => {
 
         it('does nothing when it is disabled', async () => {
             expect(await press({ modelValue: 3, disabled: true }, 'ArrowRight')).toEqual([])
+        })
+
+        it('shows the value when it is disabled under the pointer', async () => {
+            const rate = shallowMount(BRate, { props: { modelValue: 1 } })
+            const stars = rate.findAll('.rate-item')
+            await stars[3].trigger('mousemove')
+            expect(rate.findAll('.set-on')).toHaveLength(4)
+            await rate.setProps({ modelValue: 2.5, disabled: true })
+            expect(rate.findAll('.set-on')).toHaveLength(2)
+            expect(stars[2].classes()).toContain('set-half')
         })
 
         it('is a slider with the value and its text', async () => {
