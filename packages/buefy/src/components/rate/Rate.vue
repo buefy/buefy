@@ -40,6 +40,7 @@ import { defineComponent } from 'vue'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
+import { isLaidOutRightToLeft } from '../../utils/direction'
 import { numberFormat } from '../../utils/intl'
 import BIcon from '../icon/Icon.vue'
 
@@ -158,7 +159,7 @@ const Rate = defineComponent({
             const more = Math.min(Math.floor(this.newValue) + 1, this.max)
             const less = Math.max(Math.ceil(this.newValue) - 1, 1)
             // the `rtl` prop only moves the text; the page decides the order of the stars
-            const reversed = getComputedStyle(this.$el).direction === 'rtl'
+            const reversed = isLaidOutRightToLeft(this.$el)
             const values: Record<string, number> = {
                 ArrowUp: more,
                 ArrowDown: less,

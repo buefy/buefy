@@ -36,7 +36,7 @@ import type { PropType } from 'vue'
 import BTooltip from '../tooltip/Tooltip.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
-import { isRightToLeft } from '../../utils/direction'
+import { isMirrored } from '../../utils/direction'
 import { numberFormat } from '../../utils/intl'
 
 import { DISPLAY_FORMATS } from './types'
@@ -171,11 +171,11 @@ export default defineComponent({
             }
         },
         onLeftKeyDown() {
-            if (isRightToLeft(this.$el)) this.increase()
+            if (isMirrored(this.$el)) this.increase()
             else this.decrease()
         },
         onRightKeyDown() {
-            if (isRightToLeft(this.$el)) this.decrease()
+            if (isMirrored(this.$el)) this.decrease()
             else this.increase()
         },
         decrease() {
@@ -209,7 +209,7 @@ export default defineComponent({
                 event.type === 'touchstart'
                     ? (event as TouchEvent).touches[0].clientX
                     : (event as MouseEvent).clientX
-            this.isDragReversed = isRightToLeft(this.$el)
+            this.isDragReversed = isMirrored(this.$el)
             this.startPosition = parseFloat(this.currentPosition)
             this.newPosition = this.startPosition
         },

@@ -1,0 +1,20 @@
+// The element is in a right-to-left part of the page. Add it to a selector: `tr#{$rtl}`, or
+// `&#{$rtl}`. It has no weight, so that the styles of an app still win.
+//
+// Not `:dir(rtl)`: tools that prepare CSS for older browsers, such as Vite 8, turn that into a
+// list of languages, which says nothing about the direction of the page.
+//
+// The nearest `dir` decides. A selector can't ask for the nearest one, so this names the
+// changes of direction one by one: right-to-left, with a left-to-right part in it, with a
+// right-to-left part in that, and once more left-to-right. `utils/direction.ts` has the same
+// selector, so that `isMirrored()` and the styles agree. Change both.
+$-rtl: '[dir="rtl"]';
+$-ltr-inside: '#{$-rtl} [dir="ltr"]';
+$-rtl-inside: '#{$-ltr-inside} [dir="rtl"]';
+$-ltr-innermost: '#{$-rtl-inside} [dir="ltr"]';
+
+@function -between($from, $to) {
+    @return ":where(#{$from}, #{$from} *):not(#{$to}, #{$to} *)";
+}
+
+$rtl: ":where(#{-between($-rtl, $-ltr-inside)}, #{-between($-rtl-inside, $-ltr-innermost)})";

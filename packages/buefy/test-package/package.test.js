@@ -357,6 +357,41 @@ describe('files', () => {
     }
 })
 
+// Lightning CSS, which Vite uses, rewrites selectors that older browsers don't know (#4834)
+it('mirrors by direction and not by language, after Vite minified the styles', async () => {
+    const { output } = await viteBuild({
+        root,
+        logLevel: 'error',
+        build: {
+            write: false,
+            // without `:dir()`; the default of a later Vite may have it
+            cssTarget: ['chrome111', 'safari16.4'],
+            rollupOptions: { input: join(packageDir, 'dist/css/buefy.css') },
+        },
+    })
+    const css = String(output.find(({ fileName }) => fileName.endsWith('.css')).source)
+    // not `assert.match()`, which would print the whole file
+    assert.ok(!css.includes(':lang('), 'a rule depends on the language')
+
+    // the arrow between the items of a breadcrumb, which has a rule of its own there
+    const rule = /[}]([^{}]+) li ?\+ ?li:{1,2}before\{content:"(?:←|\\2190)"/
+    const [, selector] = css.match(rule) ?? []
+    assert.ok(selector, 'the rule for right-to-left pages is missing')
+    const mirrored = (attributes, body) => {
+        const { document } = new JSDOM(`<!doctype html><html ${attributes}>${body}`).window
+        return document.querySelector('nav').matches(selector)
+    }
+    const nav = '<nav class="breadcrumb has-arrow-separator"></nav>'
+    const ltr = `<div dir="ltr">${nav}</div>`
+    const rtl = `<div dir="rtl">${nav}</div>`
+    assert.equal(mirrored('lang="en" dir="rtl"', nav), true)
+    assert.equal(mirrored('lang="ar" dir="rtl"', nav), true)
+    assert.equal(mirrored('lang="ar"', nav), false)
+    assert.equal(mirrored('lang="ar" dir="rtl"', ltr), false)
+    assert.equal(mirrored('lang="en" dir="ltr"', rtl), true)
+    assert.equal(mirrored('dir="rtl"', `<div dir="ltr">${rtl}</div>`), true)
+})
+
 function runVueTsc(files, compilerOptions = {}) {
     const vueTsc = require.resolve('vue-tsc/bin/vue-tsc.js')
     const configPath = join(root, 'tsconfig.global-types.tmp.json')

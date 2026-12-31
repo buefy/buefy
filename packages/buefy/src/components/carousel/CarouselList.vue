@@ -70,7 +70,7 @@ import { camelize, defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { sign, mod, bound } from '../../utils/helpers'
-import { isRightToLeft } from '../../utils/direction'
+import { isMirrored } from '../../utils/direction'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { currentConfig } from '../../utils/appConfig'
 import { carouselTexts, textsOf } from '../../utils/texts'
@@ -475,7 +475,7 @@ export default defineComponent({
             this.hold = this.pressTime
             this.touch = touch
             this.dragX = startX
-            this.isDragReversed = isRightToLeft(this.$el)
+            this.isDragReversed = isMirrored(this.$el)
             if (touch) {
                 window.addEventListener('touchmove', this.dragMove)
                 window.addEventListener('touchend', this.dragEnd)

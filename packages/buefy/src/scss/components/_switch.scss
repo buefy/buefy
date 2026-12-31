@@ -7,6 +7,7 @@
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $switch-width-number: 2.75 !default;
 $switch-width: calc(#{cv.getVar("switch-width-number")} * 1em) !default;
@@ -233,7 +234,7 @@ $input-border-l-delta: 0% !default;
 
 // RTL support for switch toggle animation
 // In RTL, the transform direction and origin need to be flipped
-[dir="rtl"] .#{iv.$class-prefix}switch {
+[dir="rtl"] .#{iv.$class-prefix}switch#{direction.$rtl} {
     input[type="checkbox"] {
         + .check {
             &:before {

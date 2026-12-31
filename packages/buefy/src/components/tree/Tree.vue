@@ -29,7 +29,7 @@ import { getConfig } from '../../utils/appConfig'
 import { textsOf, treeTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import BTreeNode from './TreeNode.vue'
-import { isRightToLeft } from '../../utils/direction'
+import { isLaidOutRightToLeft } from '../../utils/direction'
 import type { BTreeProvide } from './TreeTypes'
 import {
     mergeFields,
@@ -433,7 +433,7 @@ export default defineComponent({
             let nextIdx = currentIdx
 
             // a closed node points to its children, which are on the left in right-to-left pages
-            const [open, close] = isRightToLeft(el)
+            const [open, close] = isLaidOutRightToLeft(el)
                 ? ['ArrowLeft', 'ArrowRight']
                 : ['ArrowRight', 'ArrowLeft']
             switch (e.key) {

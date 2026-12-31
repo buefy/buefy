@@ -5,6 +5,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "bulma/sass/components/dropdown" as dropdown;
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $dropdown-mobile-breakpoint: calc(iv.$desktop - 1px) !default;
 $dropdown-background-color: rgba(dv.$scheme-invert, 0.86) !default;
@@ -24,7 +25,7 @@ $dropdown-disabled-opacity: 0.5 !default;
         margin-left: 0.5em;
     }
     // The parent decides the order, and a dropdown can have its own `dir`
-    :where(:dir(rtl)) > & + .dropdown {
+    #{direction.$rtl} > & + .dropdown {
         margin-left: 0;
         margin-right: 0.5em;
     }

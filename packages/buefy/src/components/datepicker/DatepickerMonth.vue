@@ -42,7 +42,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { findFocusableDate } from '../../utils/dateFocus'
-import { isRightToLeft } from '../../utils/direction'
+import { isLaidOutRightToLeft } from '../../utils/direction'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
 import { isDefined } from '../../utils/helpers'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
@@ -398,12 +398,12 @@ export default defineComponent({
                 case 'ArrowLeft':
                 case 'Left': {
                     // the next month is on the left in right-to-left pages
-                    this.changeFocus(date, isRightToLeft(currentTarget as Element) ? 1 : -1)
+                    this.changeFocus(date, isLaidOutRightToLeft(currentTarget as Element) ? 1 : -1)
                     break
                 }
                 case 'ArrowRight':
                 case 'Right': {
-                    this.changeFocus(date, isRightToLeft(currentTarget as Element) ? -1 : 1)
+                    this.changeFocus(date, isLaidOutRightToLeft(currentTarget as Element) ? -1 : 1)
                     break
                 }
                 case 'ArrowUp':

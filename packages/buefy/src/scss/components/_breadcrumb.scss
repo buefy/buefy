@@ -1,8 +1,9 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
+@use "../utils/direction";
 
 // Bulma's arrow points to the right, but the next item is on the left there. Another
 // character instead of a turned one, because an app may have changed it already.
-.#{iv.$class-prefix}breadcrumb.#{iv.$class-prefix}has-arrow-separator:where(:dir(rtl)) {
+.#{iv.$class-prefix}breadcrumb.#{iv.$class-prefix}has-arrow-separator#{direction.$rtl} {
     li + li::before {
         content: "\2190";
     }

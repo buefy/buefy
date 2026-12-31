@@ -16,6 +16,10 @@
                     runs. Use the <code>dir</code> attribute, because <code>direction</code> in CSS
                     alone doesn't turn everything around.
                 </p>
+                <p>
+                    Only <code>dir="rtl"</code> turns components around. The language of the page
+                    doesn't, so <code>lang="ar"</code> needs <code>dir="rtl"</code> too.
+                </p>
             </div>
         </section>
         <hr />
@@ -104,16 +108,26 @@
                     </li>
                     <li>Menus, tooltips, sidebars and notices open on the same side as before.</li>
                     <li>
-                        Browsers without
-                        <a
-                            href="https://developer.mozilla.org/en-US/docs/Web/CSS/:dir"
-                            target="_blank"
-                            rel="noopener"
-                            ><code>:dir()</code></a
-                        >, such as Chrome before version 120, don't turn around sliders, carousels,
-                        sticky columns, icons and the arrow of a Breadcrumb. The left and right
-                        arrow keys of Tabs, Datepicker and Tree also stay as on a left-to-right
-                        page.
+                        <code>dir="auto"</code>: the browser picks the direction of the text and the
+                        order of items, and the arrow keys of Tabs, Datepicker and Tree follow that.
+                        But Buefy's styles can't see its choice. Sliders, carousels, sticky columns
+                        and icons follow the part around it, so they also turn around for English
+                        text in a right-to-left page. Set <code>rtl</code> or
+                        <code>ltr</code> there.
+                    </li>
+                    <li>
+                        A <code>dir</code> outside a shadow root: the text and those arrow keys
+                        inside follow it, but the same parts don't turn around. Set it on an element
+                        inside the shadow root as well.
+                    </li>
+                    <li>
+                        Many changes of direction inside each other: from the third right-to-left
+                        part on, those parts stay left-to-right.
+                    </li>
+                    <li>
+                        Builds for much older browsers, such as Chrome 87: Vite 8 then makes some
+                        spaces and round corners follow the language of the page, and not its
+                        <code>dir</code>.
                     </li>
                 </ul>
             </div>
