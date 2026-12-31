@@ -41,7 +41,8 @@ it.each(['datepicker', 'clockpicker'])(
 )
 
 it('outlines the switch that has the keyboard focus', async () => {
-    mount(`<b-switch>Switch</b-switch>`)
+    // from the only control of a page, WebKit doesn't come back with Tab
+    mount(`<b-input /><b-switch>Switch</b-switch>`)
 
     await userEvent.click(find('.switch'))
     expect(document.activeElement).toBe(find('.switch input'))

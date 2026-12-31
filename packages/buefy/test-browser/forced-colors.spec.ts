@@ -22,7 +22,11 @@ const system = (color: string) => {
     return result
 }
 
-beforeEach(() => commands.emulateForcedColors('active'))
+beforeEach(async ({ skip }) => {
+    // Playwright can turn it on in WebKit, but Safari has no such mode
+    skip(!CSS.supports('forced-color-adjust', 'none'), 'The browser has no forced colors')
+    await commands.emulateForcedColors('active')
+})
 afterEach(() => commands.emulateForcedColors(null))
 // the next test file on this page would start with the theme
 afterEach(() => {

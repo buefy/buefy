@@ -35,8 +35,8 @@ const describeHtml = (host: Element) =>
             el.getAttribute('tabindex'),
             el.getAttribute('type'),
             el.hasAttribute('disabled'),
-            // the server writes it with other spaces
-            (el as HTMLElement).style.transform,
+            // The server writes it with other spaces, and WebKit leaves out a zero at the end
+            (el as HTMLElement).style.transform.replace(/, 0px\)/g, ')'),
             text.join('').trim(),
         ].join(' ')
     })

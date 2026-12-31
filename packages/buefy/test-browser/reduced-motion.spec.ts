@@ -270,8 +270,7 @@ describe('with reduced motion', () => {
         expect(duration('.b-clockpicker-body', 'transition')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-clockpicker-face-hand', 'transition')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-skeleton-item', 'animation')).toBeCloseTo(0.00001, 6)
-        await wait(50)
-        expect(find('.b-skeleton-item')!.getAnimations()).toEqual([])
+        await expect.poll(() => find('.b-skeleton-item')!.getAnimations()).toEqual([])
     })
 
     it.each(['', 'data-theme="light"', 'class="theme-light"'])(

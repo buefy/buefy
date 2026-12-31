@@ -743,8 +743,8 @@ describe.each(['', 'append-to-body'])('a context menu, "%s"', (attributes) => {
         mountArea()
         $('.open').focus()
         await userEvent.keyboard(keys)
-        // Playwright's Firefox doesn't ask for the menu. A real one does, with this event.
-        if (server.browser === 'firefox') {
+        // Playwright's Firefox and WebKit don't ask for the menu. A real browser does, with this event.
+        if (server.browser !== 'chromium') {
             const init = { bubbles: true, cancelable: true, button: 0, detail: 1 }
             $('.open').dispatchEvent(new MouseEvent('contextmenu', init))
         }
@@ -911,7 +911,8 @@ describe('Tab without trap-focus', () => {
             },
         )
 
-        it('stops at a box that scrolls', async () => {
+        // Safari doesn't let the keyboard reach a box only because it scrolls
+        it.skipIf(server.browser === 'webkit')('stops at a box that scrolls', async () => {
             mountContent(
                 '<div class="box-that-scrolls" style="height: 30px; overflow: auto"><p style="height: 200px">Text</p></div>',
             )

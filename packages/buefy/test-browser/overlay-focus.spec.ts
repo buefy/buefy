@@ -666,8 +666,9 @@ describe('the focus after a menu item opened something', () => {
                 button('Row').element().focus()
                 if (how === 'mouse') await button('Row').click({ button: 'right' })
                 else await userEvent.keyboard('{Shift>}{F10}{/Shift}')
-                // Playwright's Firefox doesn't ask for the menu. A real one does, with this event.
-                if (how === 'keyboard' && server.browser === 'firefox') {
+                // Playwright's Firefox and WebKit don't ask for the menu. A real browser does, with
+                // this event.
+                if (how === 'keyboard' && server.browser !== 'chromium') {
                     const init = { bubbles: true, cancelable: true, button: 0, detail: 1 }
                     button('Row').element().dispatchEvent(new MouseEvent('contextmenu', init))
                 }
