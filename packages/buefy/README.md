@@ -191,7 +191,7 @@ For further details on the GitHub npm registry refer to the [official GitHub doc
 
 ## Browser support
 
-Recent versions of Firefox, Chrome, Edge, Opera and Safari. IE10+ is only partially supported.
+Recent versions of Firefox, Chrome, Edge, Opera and Safari.
 
 ## Contributing
 
@@ -199,10 +199,7 @@ Please see the [contributing guidelines](/.github/CONTRIBUTING.md)
 
 ## Versioning
 
-Version will follow **v0.Y.Z**, where:
-
-- **Y**: Major (breaking changes)
-- **Z**: Minor or patch
+Buefy follows [Semantic Versioning](https://semver.org/): fixes come in patch releases, new features in minor releases, and breaking changes only in a major one.
 
 ## Core Team
 
