@@ -35,7 +35,7 @@ function findCutOff() {
         )
         const hasText = [...element.childNodes].some((n) => n.nodeType === 3 && n.data.trim())
         if (!(isContent || hasText) || box.width < 2 || box.height < 2) continue
-        if (element.closest('.codeview, .carousel')) continue // these hide parts on purpose
+        if (element.closest('.codeview, .carousel, .rate .is-half')) continue // these hide parts on purpose
         if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue
 
         let subject = element
