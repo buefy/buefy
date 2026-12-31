@@ -1,6 +1,11 @@
 # Buefy Changelog
 
-## [3.6.0-rc.1](https://github.com/buefy/buefy/compare/v3.5.0...v3.6.0-rc.1)
+## [3.6.0-rc.2](https://github.com/buefy/buefy/compare/v3.5.0...v3.6.0-rc.2)
+
+### Changes since 3.6.0-rc.1
+
+- [#4834](https://github.com/buefy/buefy/issues/4834) Fix right-to-left pages being mirrored wrongly in apps built with Vite 8, or with Lightning CSS for older browsers: the styles followed the language of the page instead of `dir="rtl"`. Browsers without `:dir()`, such as Chrome before version 120, now mirror components too. In a part with `dir="auto"`, sliders, carousels, sticky columns and icons follow the direction around it, so set `rtl` or `ltr` there.
+- Work around a bug in webpack 5.114.5 ([webpack/webpack#24674](https://github.com/webpack/webpack/issues/24674)). In production builds, the clear icon of `BAutocomplete` did nothing, and `BTaginput` with `select-on-click-outside` didn't add the typed text. After a dialog over a modal closed, the focus didn't return to the modal if the button that opened the dialog was gone or disabled.
 
 ### Changes since 3.6.0-rc.0
 
@@ -8,8 +13,6 @@
 - [#4802](https://github.com/buefy/buefy/issues/4802) `BAutocomplete`: Make the arrow keys about 15% faster than in 3.6.0-rc.0 with 1,000 suggestions.
 - `BAutocomplete`: Fix two highlighted items with `keep-first` when the data changes while the header or footer is highlighted.
 - [#4803](https://github.com/buefy/buefy/issues/4803) Say below when to use `render-on-open`.
-
-Known problem: [#4834](https://github.com/buefy/buefy/issues/4834) Right-to-left pages are mirrored wrongly in apps built with Vite 8. Until it is fixed, set `build: { cssMinify: false }` in the Vite config.
 
 ### Before you upgrade
 
@@ -19,15 +22,19 @@ These are the changes that an app can notice without changing its code. The list
 - **Buttons that only have an icon now have an English name for screen readers,** such as "Next page" or "Close". If your app is in another language, set the new option `texts`.
 - **`BDropdown` has menu keys.** The arrow keys move between the items, and a menu that a key opens takes the focus. If your app does this itself, remove your code or set `defaultDropdownKeyboardNavigation: false`. Its items and trigger also get roles, which `defaultDropdownAutomaticRoles: false` turns off.
 - **Escape closes one thing at a time:** the menu, modal, dialog or sidebar that was opened last. The focus then returns to where it was, and that element gets a `focus` event. There is no option for the old behavior.
+- **`BDatepicker` gets one more `focus` event after a date is chosen,** because the focus returns to its field or trigger. Before, the focus was lost.
 - **The list of `BAutocomplete` has other HTML.** The items are in a `div` with `role="listbox"`, so CSS such as `.dropdown-content > .dropdown-item` no longer matches.
 - **More elements can be reached with Tab and react to Enter and Space:** clickable icons in fields, the clock of `BClockpicker`, slides of `BCarouselList` with `as-indicator`, and items of `BMenu` and `BNavbar` without a link. If your app has its own key listener for a clickable icon, or for a button or link in a `BTree` node, remove it, or the action runs twice.
 - **A `BDropdown` closes when Tab leaves its menu,** and a disabled item with a link no longer opens the link.
+- **`trap-focus` has no effect with `inline`** in `BDropdown` and the pickers. Tab leaves an inline menu now, instead of going around in it forever.
 - **A click on an open `BMenuItem` with `v-model:expanded` closes it** and emits `false`. Before, it stayed open and emitted `true`. With `expanded` alone it still stays open.
+- **A `BMenuItem` without a link is a button now,** so a button, link or dropdown in its `label` slot is inside another button. The examples in our docs of 3.5.0 had a dropdown there. Put it next to the item, as the examples do now.
 - **`aria-label` on `BCheckbox`, `BRadio`, `BSwitch` and `BProgress` is on the native element** instead of the root, so a selector such as `label[aria-label="…"]` no longer matches.
 - **A `BButton` with `loading` ignores clicks,** also from the keyboard and from `trigger('click')` in tests.
 - **Props that had no effect now work:** `message` of `BMessage`, and `icon`, `icon-pack`, `loading`, `rounded` and `size` of `BColorpicker`. So do `--bulma-rate-color` and a few other variables. If your app already sets one, check the look.
 - **Pages with `dir="rtl"` are mirrored.** If your app has its own CSS or code for this, check whether you still need it, or a part can turn twice.
 - **Options belong to one app.** If a second app on the page used the options of the first one, pass them to both.
+- **`customContentClass` of `BDialog` can be a string, an array or an object in TypeScript.** Code that reads it as a `string` has to check the type first.
 - **The bundle is larger.** All components together add about 30 kB of JavaScript and 7 kB of CSS (gzip).
 - **Pages with hundreds of `BDropdown`s load a bit slower,** because each one does more. Turn on `render-on-open` for them, or `defaultRenderOnOpen` for the whole app: a menu then renders its items when it opens for the first time. 200 dropdowns with 30 items each took about 60 ms instead of 260 ms in our test, and 230 ms in 3.5.0. The HTML from a server then has no items of closed menus, so search engines don't find links in them, and the first opening is slightly slower.
 - **Sortable columns of `BTable` can need up to 24px more,** because they keep room for the arrow. Short columns get wider, and a table with `:mobile-cards="false"` that just fitted on a phone can scroll sideways.
@@ -87,7 +94,7 @@ By component
 Whole app
 
 - [#4653](https://github.com/buefy/buefy/issues/4653) Follow the text direction in pages with `dir="rtl"`: spaces, borders and round corners of most components are on the other side. `direction` in CSS alone isn't enough. `BSelect`, and the side on which menus, tooltips, sidebars and notices open, don't follow it yet.
-- [#4753](https://github.com/buefy/buefy/issues/4753) Turn around icons that point to one side in right-to-left pages: the arrows of `BPagination`, `BDatepicker`, `BSteps` and the carousels, the icons that open a table row or a tree node, and the arrow of `BBreadcrumb`. Icons that your app already swapped, for example with `defaultIconPrev`, stay as they are. Browsers without `:dir()`, such as Chrome before version 120, don't turn around icons, sliders, carousels and sticky columns.
+- [#4753](https://github.com/buefy/buefy/issues/4753) Turn around icons that point to one side in right-to-left pages: the arrows of `BPagination`, `BDatepicker`, `BSteps` and the carousels, the icons that open a table row or a tree node, and the arrow of `BBreadcrumb`. Icons that your app already swapped, for example with `defaultIconPrev`, stay as they are.
 - [#4753](https://github.com/buefy/buefy/issues/4753) Fix the left and right arrow keys going the wrong way in `BTabs`, `BDatepicker` and `BTree` in right-to-left pages.
 - [#4735](https://github.com/buefy/buefy/issues/4735) Fix variables that had no effect: `--bulma-rate-color`, `--bulma-notices-box-shadow` on `.notices`, and the Sass variables `$progress-value-color` and `$progress-value-color-invert`.
 - [#4652](https://github.com/buefy/buefy/issues/4652) Fix options that are `null` by default turning into an empty object when an app sets them to `null`. `defaultDialogConfirmText: null` showed `{}` on the button.
