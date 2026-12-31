@@ -269,11 +269,18 @@ describe('BDatepicker', () => {
             ['January 1, 1990 - 1/5/1990', [new Date(1990, 0, 1), january(5)]],
             // one date stays one, as before
             ['1/1/1990', january(1)],
+            ['1/1/1990 - ', january(1)],
             ['1/1/1990 - abc', null],
             ['1/1/1990 - 1/5/1990 - 1/9/1990', null],
             ['', null],
         ])('reads "%s"', async (text, expected) => {
             expect((await type(text)).value).toEqual(expected)
+        })
+
+        it('is not slow with a long row of spaces', async () => {
+            const start = performance.now()
+            expect((await type(`a${' '.repeat(100000)}b`)).value).toBe(null)
+            expect(performance.now() - start).toBeLessThan(2000)
         })
 
         it.each([
