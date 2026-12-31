@@ -1252,6 +1252,55 @@ describe('BAutocomplete as a combobox', () => {
         expect(wrapper.get('[role="listbox"]').text()).toBe('HeaderFooter')
     })
 
+    describe('when data arrives while the footer is highlighted, with keep-first', () => {
+        const open = async (data: string[]) => {
+            const result = create({
+                slots: { footer: 'Footer' },
+                props: { data, selectableFooter: true, keepFirst: true, openOnFocus: true },
+            })
+            const { wrapper, input, press } = result
+            const setData = async (data: string[]) => {
+                await wrapper.setProps({ data })
+                await new Promise((resolve) => setTimeout(resolve))
+            }
+            await input.trigger('focus')
+            await input.setValue('V')
+            await setData([...data])
+            for (let i = 0; i <= data.length; i++) await press('Down')
+            const highlighted = () => wrapper.findAll('.is-hovered').map((item) => item.text())
+            expect(highlighted()).toEqual(['Footer'])
+            return { ...result, setData, highlighted }
+        }
+        /** What is highlighted, what screen readers hear, and what Enter does. */
+        const pressEnter = async (list: Awaited<ReturnType<typeof open>>) => {
+            const before = [list.highlighted(), list.active()]
+            await list.press('Enter')
+            const { select, 'select-footer': footer } = list.wrapper.emitted()
+            return [...before, (select?.pop() as unknown[])?.[0], footer]
+        }
+        const first = [['Vite'], 'Vite', 'Vite', undefined]
+
+        it('highlights only the first option, which Enter selects', async () => {
+            const list = await open(['Vue'])
+            await list.setData(['Vite', 'Vue'])
+            expect(await pressEnter(list)).toEqual(first)
+        })
+
+        it('does so if the app empties the list before it loads', async () => {
+            const list = await open(['Vue'])
+            await list.input.setValue('Vi')
+            await list.setData([])
+            await list.setData(['Vite'])
+            expect(await pressEnter(list)).toEqual(first)
+        })
+
+        it('does so if there were no results before', async () => {
+            const list = await open([])
+            await list.setData(['Vite'])
+            expect(await pressEnter(list)).toEqual(first)
+        })
+    })
+
     it('counts as closed without anything to select', async () => {
         const slots = { header: 'Header', footer: 'Footer', empty: 'None' }
         const { wrapper, input } = create({ slots })

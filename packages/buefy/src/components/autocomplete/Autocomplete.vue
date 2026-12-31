@@ -756,6 +756,8 @@ export default defineComponent({
             if (option === undefined) return
 
             this.hovered = option
+            // only one item is highlighted at a time
+            if (option !== null) this.headerHovered = this.footerHovered = false
         },
         /*
          * Whether an option is the hovered one. Reading `hovered` gives a reactive
