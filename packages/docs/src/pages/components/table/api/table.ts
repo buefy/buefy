@@ -135,7 +135,7 @@ export default [
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                 <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                 <code>is-warning</code>, <code>is-danger</code>,
-                and any other colors you've set in the <code>$colors</code> list on Sass`,
+                and any other colors you've added with <code>$custom-colors</code> in Sass`,
                 default: 'is-primary',
             },
             {
@@ -545,13 +545,13 @@ export default [
             {
                 name: '<code>header</code>',
                 description:
-                    '<em>Deprecated:</em> has no effect. Use the <code>header</code> slot of Table Column.',
+                    '<em>No effect since 0.9.0.</em> Use the <code>header</code> slot of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {
                 name: '<code>subheading</code>',
                 description:
-                    '<em>Deprecated:</em> its content is not shown, it only adds the row of subheadings. Use the <code>subheading</code> slot or prop of Table Column.',
+                    '<em>Almost no effect since 0.9.0:</em> its content is not shown, it only adds the row of subheadings. Use the <code>subheading</code> slot or prop of Table Column.',
                 props: '<code>column: Vue Object</code>, <code>index: Number</code>',
             },
             {

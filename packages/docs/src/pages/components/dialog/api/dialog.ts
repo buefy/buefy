@@ -9,7 +9,7 @@ export default [
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
-                    and any other colors you've set in the <code>$colors</code> list on Sass`,
+                    and any other colors you've added with <code>$custom-colors</code> in Sass`,
                 default: '<code>is-primary</code>',
             },
             {
@@ -169,14 +169,14 @@ export default [
             {
                 name: '<code>width</code>',
                 description:
-                    '<em>Deprecated:</em> has no effect. Put a class in <code>custom-content-class</code>, and set the width in CSS: <code>.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }</code>',
+                    '<em>Has no effect.</em> Put a class in <code>custom-content-class</code>, and set the width in CSS: <code>.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }</code>',
                 type: 'String, Number',
                 values: '—',
                 default: '<code>960</code>',
             },
             {
                 name: '<code>full-screen</code>',
-                description: '<em>Deprecated:</em> has no effect. Use Modal for a full screen.',
+                description: '<em>Has no effect.</em> Use Modal for a full screen.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
@@ -184,7 +184,7 @@ export default [
             {
                 name: '<code>auto-focus</code>',
                 description:
-                    '<em>Deprecated:</em> has no effect. A dialog always focuses its field or a button, which <code>focus-on</code> chooses.',
+                    '<em>Has no effect.</em> A dialog always focuses its field or a button, which <code>focus-on</code> chooses.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
@@ -213,7 +213,7 @@ export default [
             },
             {
                 name: '<code>close-button-aria-label</code>',
-                description: '<em>Deprecated:</em> has no effect. A dialog has no close button.',
+                description: '<em>Has no effect.</em> A dialog has no close button.',
                 type: 'String',
                 values: '—',
                 default: '<code>close</code>',
@@ -221,49 +221,49 @@ export default [
             {
                 name: '<code>destroy-on-hide</code>',
                 description:
-                    '<em>Deprecated:</em> has no effect. A dialog always removes its content when it closes.',
+                    '<em>Has no effect.</em> A dialog always removes its content when it closes.',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
             },
             {
                 name: '<code>component</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Object, Function, String',
                 values: '—',
                 default: '—',
             },
             {
                 name: '<code>content</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'String, Object, Array<VNode>',
                 values: '—',
                 default: '—',
             },
             {
                 name: '<code>props</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Object',
                 values: '—',
                 default: '—',
             },
             {
                 name: '<code>events</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Object',
                 values: '—',
                 default: '<code>{}</code>',
             },
             {
                 name: '<code>has-modal-card</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',
             },
             {
                 name: '<code>render-on-mounted</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>false</code>',

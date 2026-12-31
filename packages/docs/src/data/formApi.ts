@@ -114,5 +114,5 @@ export const formEvents = {
  * @param hint - What to use instead.
  */
 export function noEffect<T extends { description: string }>(row: T, hint = ''): T {
-    return { ...row, description: `<em>Deprecated:</em> has no effect.${hint && ` ${hint}`}` }
+    return { ...row, description: `<em>Has no effect.</em>${hint && ` ${hint}`}` }
 }

@@ -200,8 +200,7 @@ export default [
             },
             {
                 name: '<code>tz-offset</code>',
-                description:
-                    '<em>Deprecated:</em> has no effect. Use the <code>tz-offset</code> of Datetimepicker.',
+                description: '<em>Has no effect.</em> Only Datetimepicker reads it.',
                 type: 'Number',
                 values: '—',
                 default: '<code>0</code>',

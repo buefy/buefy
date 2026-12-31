@@ -17,7 +17,7 @@ export default [
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                     <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,
                     <code>is-warning</code>, <code>is-danger</code>,
-                    and any other colors you've set in the <code>$colors</code> list on Sass`,
+                    and any other colors you've added with <code>$custom-colors</code> in Sass`,
                 default: '<code>is-primary</code>',
             },
             {
@@ -71,8 +71,7 @@ export default [
             },
             {
                 name: '<code>increment-seconds</code>',
-                description:
-                    '<em>Deprecated:</em> has no effect. The clock can only choose hours and minutes.',
+                description: '<em>Has no effect.</em> The clock can only choose hours and minutes.',
                 type: 'Number',
                 values: '—',
                 default: '<code>1</code>',
@@ -103,15 +102,14 @@ export default [
             },
             {
                 name: '<code>focusable</code>',
-                description: '<em>Deprecated:</em> has no effect.',
+                description: '<em>Has no effect.</em>',
                 type: 'Boolean',
                 values: '—',
                 default: '<code>true</code>',
             },
             {
                 name: '<code>tz-offset</code>',
-                description:
-                    '<em>Deprecated:</em> has no effect. Use the <code>tz-offset</code> of Datetimepicker.',
+                description: '<em>Has no effect.</em> Only Datetimepicker reads it.',
                 type: 'Number',
                 values: '—',
                 default: '<code>0</code>',

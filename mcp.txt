@@ -82,7 +82,7 @@ Extended input that provide suggestions while the user types. Use with **Field**
 | autocomplete | String | — | `off` | Native HTML5 autocomplete attribute |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | Any native attribute | — | — | — | — |
 
@@ -127,7 +127,7 @@ Overlay a small badge on the corner of any content
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | value | String, Number | — | — | Badge content (number or text), optional |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the badge, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the badge, optional |
 | size | String | `is-medium`, `is-large` | — | Size of the badge, optional |
 | rounded | Boolean | — | `false` | Badge border rounded |
 | position | String | `is-top-right`, `is-top-left`, `is-bottom-right`, `is-bottom-left` | `is-top-right` | Position of the badge relative to the wrapped content |
@@ -177,7 +177,7 @@ The classic button, in different colors, sizes, and states
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the control, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of button, optional |
 | label | String | — | — | Button label, optional when default slot |
 | loading | Boolean | — | `false` | Show a spinner in place of the text. The button keeps the focus, ignores clicks and keys, and screen readers are told that it is busy |
@@ -220,7 +220,7 @@ A Slideshow for cycling images in confined spaces
 | autoplay | Boolean | — | `true` | Whether to automatically loop the slides |
 | pause-hover | Boolean | — | `true` | Pause `autoplay` while the mouse or the keyboard focus is in the carousel |
 | pause-info | Boolean | — | `true` | Show information about pause when `autoplay` and `pause-hover` |
-| pause-info-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-white` | Type (color) of the pause-info, optional |
+| pause-info-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-white` | Type (color) of the pause-info, optional |
 | pause-text | String | — | `Pause` | Text when pause |
 | arrow | Boolean | — | `true` | Display the "next" and "prev" action |
 | arrow-hover | Boolean | — | `true` | Display the "next" and "prev" action when hover, but hidden on mobile |
@@ -239,7 +239,7 @@ A Slideshow for cycling images in confined spaces
 | indicator-style | String | `is-boxes`, `is-dots`, `is-lines` | `is-dots` | Style for indicator of carousel |
 | overlay | Boolean | — | `false` | Switch like a gallery |
 | progress | Boolean | — | `false` | Display the progress item of carousel |
-| progress-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the progress, optional |
+| progress-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the progress, optional |
 | with-carousel-list | Boolean | — | `false` | Use when indicator custom with `b-carousel-list` |
 | aria-next-label | String | — | `Next slide` | Accessibility label for the next arrow |
 | aria-previous-label | String | — | `Previous slide` | Accessibility label for the previous arrow |
@@ -344,7 +344,7 @@ Select a single or grouped options
 | required | Boolean | — | `false` | Same as native `required` |
 | name | String | — | — | Same as native `name` |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the control, optional |
 | aria-labelledby | String | — | — | The `id` of what names the checkbox, or several ids with spaces between them. A checkbox with a text gives that text the `id`, unless there are several |
 | input-id | String | — | — | String to set the inner input id. With `id-on-input`, an `id` then stays on the root element. |
 | autocomplete | String | — | `on` | Native HTML5 autocomplete attribute |
@@ -374,7 +374,7 @@ Select a single or grouped options
 |---|---|---|---|---|
 | v-model | Any | — | — | Binding value |
 | native-value | Any | — | — | Same as native `value` |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the button **when checked** |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the button **when checked** |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
 | required | Boolean | — | `false` | Same as native `required` |
 | name | String | — | — | Same as native `name` |
@@ -406,25 +406,25 @@ An input with a dropdown/modal clock interface for selecting a time, uses native
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Date | — | — | Binding value |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the button **when checked** |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the button **when checked** |
 | hour-format | String | `12` or `24` | `undefined`: default to browser locale. | Hour format for input and display |
 | increment-minutes | Number | — | `5` | Unit for increment minutes. The mouse can also choose the minutes in between. |
 | picker-size | Number | — | `290` | Size of the clock face |
 | placeholder | String | — | — | Input placeholder |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | time-creator | Function | — | `() => new Date()` | Function used internally to create a new Date instance |
 | increment-hours | Number | — | `1` | Hour interval for increment |
-| increment-seconds | Number | — | `1` | Deprecated: has no effect. The clock can only choose hours and minutes. |
+| increment-seconds | Number | — | `1` | Has no effect. The clock can only choose hours and minutes. |
 | enable-seconds | Boolean | — | `false` | Show the seconds in the input, and keep them when the clock changes the hour or minute. Without it, they become 0. The clock can only choose hours and minutes: add `editable` to type the seconds, or use a Timepicker. |
 | default-minutes | Number | — | — | Minutes to set when an hour is chosen, unless minutes are chosen. A time of 00:00 counts as not chosen. |
 | default-seconds | Number | — | — | Seconds to set when an hour or minute is chosen, unless seconds are chosen. A time of 00:00 counts as not chosen. Needs `enable-seconds`. |
-| focusable | Boolean | — | `true` | Deprecated: has no effect. |
-| tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |
+| focusable | Boolean | — | `true` | Has no effect. |
+| tz-offset | Number | — | `0` | Has no effect. Only Datetimepicker reads it. |
 | reset-on-meridian-change | Boolean | — | `false` | Reset time selection when meridian (AM/PM) changes |
 | time-formatter | Function | — | `(time) => new Intl.DateTimeFormat(locale).format(time)` | Function to format time (`Date` type) to a string for display in the input |
 | time-parser | Function | — | Tries to parse the time using the locale specific format. Fallback to `HH:mm` or `HH:mm AM/PM` | Function to parse string to a time (`Date` type) for set a time from the input to the component |
@@ -518,7 +518,7 @@ An Input that lets a user specify a color
 | open-on-focus | Boolean | — | `false` | Open the colorpicker when its trigger (the default button or the `trigger` slot) receives keyboard or programmatic focus. A mouse or touch press opens it with the click as usual. |
 | focusable | Boolean | — | `true` | Colorpicker container can be focused |
 | trap-focus | Boolean | — | `true` | Trap focus inside the colorpicker. |
-| close-on-click | Boolean | — | `false` | Deprecated: has no effect. The colorpicker stays open while a color is picked and closes on a click outside or \<kbd\>Escape\</kbd\>. |
+| close-on-click | Boolean | — | `false` | No effect since 3.2.0. The colorpicker stays open while a color is picked and closes on a click outside or \<kbd\>Escape\</kbd\>. |
 | append-to-body | Boolean | — | `false` | Append colorpicker dropdown to body (prevents event bubbling) |
 | render-on-open | Boolean | — | `false` | Render the colors when the picker opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | mobile-native | Boolean | — | `false` | Use native mobile color picker. It cannot change the transparency, which stays as it is. |
@@ -530,10 +530,10 @@ An Input that lets a user specify a color
 | loading | Boolean | — | `false` | Add the loading state to the trigger button or the native color input |
 | icon | String | — | — | Icon name for the trigger button or the native color input |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or to the trigger button, or the native \<input\> element on mobile. If `true`, they are applied to the root \<div\> element. An `id` that the `label-for` of the parent \<b-field\> points at goes to the button or the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
@@ -588,7 +588,7 @@ An input with a simple dropdown/modal for selecting a date, uses native datepick
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
 | horizontal-time-picker | Boolean | — | `false` | Show time picker horizontal |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -669,10 +669,10 @@ An input with a simple dropdown/modal for selecting a date and time, uses native
 | placeholder | String | — | — | Input placeholder |
 | disabled | Boolean | — | `false` | Same as native disabled |
 | rules-for-first-week | Number | — | `4` | Choose the rule to determine the first week of year, 4 for ISO or 1 for other |
-| tz-offset | Number | — | `0` | Timezone offset in minutes |
+| tz-offset | Number | — | `0` | Minutes to add to the time that is shown, which is the local time of the browser. They are taken away again from the value you get. This is not a time zone, see **Time zones** on this page. Any value but 0 turns off `mobile-native`. |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -732,7 +732,7 @@ Dialogs inform users about a specific task and may contain critical information 
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the confirm button (and the icon if `hasIcon`) |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the confirm button (and the icon if `hasIcon`) |
 | title | String | — | — | Dialog title |
 | message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | hasIcon | Boolean | — | `false` | Adds an icon on the left side depending on the `type` or `icon` |
@@ -754,20 +754,20 @@ Dialogs inform users about a specific task and may contain critical information 
 | aria-role | String | `dialog`, `alertdialog` | — | Role attribute to be passed to modal container for better accessibility. |
 | aria-modal | Boolean | — | `false` | Improve accessiblity when enabled. |
 | v-model | Boolean | — | `false` | Whether the dialog is open, for a dialog in a template. It always opens as soon as it is rendered, also if this is `false`, so use `v-if` to keep it closed at first. Later changes close it and open it again. |
-| width | String, Number | — | `960` | Deprecated: has no effect. Put a class in `custom-content-class`, and set the width in CSS: `.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }` |
-| full-screen | Boolean | — | `false` | Deprecated: has no effect. Use Modal for a full screen. |
-| auto-focus | Boolean | — | `true` | Deprecated: has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |
+| width | String, Number | — | `960` | Has no effect. Put a class in `custom-content-class`, and set the width in CSS: `.dialog .modal-card.my-width { width: 800px; max-width: calc(100% - 40px) }` |
+| full-screen | Boolean | — | `false` | Has no effect. Use Modal for a full screen. |
+| auto-focus | Boolean | — | `true` | Has no effect. A dialog always focuses its field or a button, which `focus-on` chooses. |
 | custom-class | String | — | — | Custom class to apply to the dialog |
 | custom-content-class | String, Array, Object | — | — | Custom class to apply to the dialog content |
 | aria-label | String | — | — | Accessible name of a dialog with an `aria-role`. The title if you leave it out, or the message if there is no title |
-| close-button-aria-label | String | — | `close` | Deprecated: has no effect. A dialog has no close button. |
-| destroy-on-hide | Boolean | — | `true` | Deprecated: has no effect. A dialog always removes its content when it closes. |
-| component | Object, Function, String | — | — | Deprecated: has no effect. |
-| content | String, Object, Array\<VNode\> | — | — | Deprecated: has no effect. |
-| props | Object | — | — | Deprecated: has no effect. |
-| events | Object | — | `{}` | Deprecated: has no effect. |
-| has-modal-card | Boolean | — | `false` | Deprecated: has no effect. |
-| render-on-mounted | Boolean | — | `false` | Deprecated: has no effect. |
+| close-button-aria-label | String | — | `close` | Has no effect. A dialog has no close button. |
+| destroy-on-hide | Boolean | — | `true` | Has no effect. A dialog always removes its content when it closes. |
+| component | Object, Function, String | — | — | Has no effect. |
+| content | String, Object, Array\<VNode\> | — | — | Has no effect. |
+| props | Object | — | — | Has no effect. |
+| events | Object | — | `{}` | Has no effect. |
+| has-modal-card | Boolean | — | `false` | Has no effect. |
+| render-on-mounted | Boolean | — | `false` | Has no effect. |
 
 #### Events
 | Event | Parameters | Description |
@@ -865,7 +865,7 @@ Fields are used to add functionality to controls and to attach/group components 
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the field and help message, also adds a matching icon, optional. Used by Input, Select and Autocomplete. `is-danger` also marks the form components as invalid for screen readers. |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the field and help message, also adds a matching icon, optional. Used by Input, Select and Autocomplete. `is-danger` also marks the form components as invalid for screen readers. |
 | label | String | — | — | Field label. Belongs to the only text input, select or picker inside the field, or names the field as a group. |
 | label-for | String | — | — | Same as native `for` set on the label, instead of the automatic link to the form component. A form control inside the field with this `id` receives it on its native element (input, textarea, or select) whenever one is rendered, even with `compat-fallthrough`. |
 | custom-class | String | — | — | CSS classes to be applied on field label |
@@ -891,7 +891,7 @@ Icons take an important role of any application
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the icon, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the icon, optional |
 | component | String | — | Uses global config `defaultIconComponent` or `<i>` tag | Component to be used instead of default `<i>` tag. Useful for custom icon components like FontAwesome Vue components |
 | pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal` | `mdi` | Icon pack to use |
 | icon | String | — | — | Icon name |
@@ -959,7 +959,7 @@ Get user Input. Use with **Field** to access all functionalities
 | rounded | Boolean | — | `false` | Makes the input rounded |
 | autocomplete | String | Any valid HTML5 autocomplete value | Uses global config `defaultInputAutocomplete` | Native HTML5 autocomplete attribute |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | maxlength | Number, String | — | — | Same as native `maxlength`, plus character counter |
 | has-counter | Boolean | — | `true` | Show character counter when `maxlength` prop is passed |
@@ -1085,7 +1085,7 @@ Colored message blocks, to draw attention of your user
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the message, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the message, optional |
 | v-model | Boolean | — | `true` | Whether message is active or not |
 | message | String | — | — | Text of the message. HTML in it is shown as text. Use the default slot for anything else. The slot replaces this text. |
 | closable | Boolean | — | `true` | Adds an 'X' button that closes the notification — works if has a `title` |
@@ -1180,7 +1180,7 @@ A responsive horizontal navbar that can support images, links, buttons, and drop
 | fixed-bottom | Boolean | — | `false` | Fixes the navbar to the bottom of the page |
 | v-model | Boolean | — | `false` | To control the behaviour of the mobile menu programmatically |
 | centered | Boolean | — | `false` | To center the navbar-start slot |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the background, optional |
 | wrapper-class | String, Array, Object | — | — | To wrap the navbar content into an div with the provided class |
 | close-on-click | Boolean | `true`, `false` | `true` | Control the behavior of the mobile menu by clicking on a link or outside the menu |
 | mobile-burger | Boolean | `true`, `false` | `true` | Use to display or not the burger on mobile resolution. |
@@ -1260,8 +1260,8 @@ Bold notification blocks to alert your users of something
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Boolean | — | true | Active state - set on `true` to reopen after close |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the notification, optional |
-| title | String | — | — | Deprecated: has no effect. Use the default slot or `message`. |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the notification, optional |
+| title | String | — | — | Has no effect. Use the default slot or `message`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the notification, optional |
 | closable | Boolean | — | `true` | Adds an 'X' button that closes the notification |
 | auto-close | Boolean | — | `false` | Hide notification after `duration` |
@@ -1304,7 +1304,7 @@ A simple number input with controls
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
 | v-model | Number | — | — | Binding value |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the control, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the control, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Vertical size of input, optional |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | loading | Boolean | — | `false` | Add the loading state to the input |
@@ -1326,10 +1326,10 @@ A simple number input with controls
 | placeholder | Number, String | — | — | Same as native placeholder |
 | autocomplete | String | — | — | Same as native autocomplete |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
@@ -1458,7 +1458,7 @@ Wrapper around Bulma / Native HTML progress bars
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-darkgrey` | Type (color) of the progress bar, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-darkgrey` | Type (color) of the progress bar, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the progress bar, optional |
 | rounded | Boolean | `false`, `true` | true | rounded style of the progress bar, optional |
 | value | Number | — | — | The progress value, progress will be indeterminate if undefined. |
@@ -1485,7 +1485,7 @@ Wrapper around Bulma / Native HTML progress bars
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | inherited from parent | Type (color) of the progress bar, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | inherited from parent | Type (color) of the progress bar, optional |
 | value | Number | — | — | The progress value. |
 | show-value | Boolean | — | `false`, also on when `show-value` is set on Progress | If the value should be displayed inside the progress bar. |
 
@@ -1506,7 +1506,7 @@ Select an option from a set
 | required | Boolean | — | `false` | Same as native `required` |
 | name | String | — | — | Same as native `name` |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the control, optional |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
 
 #### Events
@@ -1533,7 +1533,7 @@ Select an option from a set
 |---|---|---|---|---|
 | v-model | Any | — | — | Binding value |
 | native-value | Any | — | — | Same as native `value` |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the button **when checked** |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the button **when checked** |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
 | name | String | — | — | Same as native `name` |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the button, optional |
@@ -1600,11 +1600,11 @@ Select an item in a dropdown list. Use with **Field** to access all functionalit
 | native-size | String, Number | — | — | Same as native `size` |
 | multiple | Boolean | — | `false` | Same as native `multiple` |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<select\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
 | Any native attribute | — | — | — | — |
@@ -1637,7 +1637,7 @@ A sidebar to use as left/right overlay or static
 |---|---|---|---|---|
 | v-model | Boolean | — | `false` | To control the behaviour of the sidebar programmatically (two-way binding) |
 | position | String | `fixed`,`static`,`absolute` | `fixed` | Set display position of sidebar |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the background, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the background, optional |
 | can-cancel | Boolean, Array | `escape`, `outside` | `['escape', 'outside']` | Can close Sidebar pressing escape or clicking outside. Only applies when `position` is `fixed`. Escape closes only the modal, dialog, sidebar or loading that was opened last. This includes open dropdowns, autocompletes and pickers. A sidebar that Escape can't close leaves it to the ones below. A click in one that was opened later, such as a modal, doesn't count as a click outside. |
 | on-cancel | Function | — | — | Callback function to call after user canceled (clicked 'X' / pressed escape / clicked outside) |
 | fullwidth | Boolean | - | `false` | Show sidebar in fullwidth. A close button will be present for a fullwidth sidebar, at the top on the side where a line starts. To move it to the other side of a fixed sidebar, set the CSS variables `--bulma-modal-close-top` and `--bulma-modal-close-right` on `.b-sidebar`, for example to `1.25rem`. |
@@ -1694,12 +1694,12 @@ A slider to select a value or range from a given range
 | min | Number | — | `0` | Minimum value |
 | max | Number | — | `100` | Maximum value |
 | step | Number | — | `1` | Step interval of ticks. Values are rounded to the nearest step, but are never above `max` |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the slider, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | is-primary | Type (color) of the slider, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Thickness of the slider, optional |
 | ticks | Boolean | — | `false` | Show tick marks |
 | tooltip | Boolean | — | `true` | Show tooltip when thumb is being dragged |
 | indicator | Boolean | — | `false` | Show v-model value inside thumb |
-| tooltip-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `type` | The type (color) of the tooltip. Defaults to `type` |
+| tooltip-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `type` | The type (color) of the tooltip. Defaults to `type` |
 | rounded | Boolean | — | `false` | Rounded thumb |
 | disabled | Boolean | — | `false` | Disable the slider |
 | custom-formatter | Function | — | — | Function to format the tooltip label for display |
@@ -1742,7 +1742,7 @@ When a Dialog seems a bit overkill for the task, Snackbars are good candidates
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-success` | Type (color) of the action button. Please notice that it is the name of the parent class also |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-success` | Type (color) of the action button. Please notice that it is the name of the parent class also |
 | message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-bottom-right` | Which position the snackbar will appear |
 | duration | Number | — | `3500` | Visibility duration in miliseconds |
@@ -1781,7 +1781,7 @@ Responsive horizontal process steps
 | animated | Boolean | — | `true` | Steps have slide animation |
 | animateInitially | Boolean | — | `false` | Apply animation on the initial render |
 | animation | String | — | `slide-next` `slide-prev` | Custom animation (transition name) |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the steps, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Default Type/Style for the steps, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the step, optional |
 | destroy-on-hide | Boolean | — | `false` | Destroy stepitem on hide |
 | icon-pack | String | — | `mdi` | Icon pack to use for the navigation |
@@ -1821,7 +1821,7 @@ Responsive horizontal process steps
 | step | String \| Number | — | — | Step marker content (when there is no icon) |
 | label | String | — | — | Step label |
 | value | String | — | Vnode uid | Step identifier |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Default Type/Style for the step, optional. This will override parent type. Could be used to set a completed step to `is-success` for example |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Default Type/Style for the step, optional. This will override parent type. Could be used to set a completed step to `is-success` for example |
 | icon | String | — | — | Icon name |
 | icon-pack | String | — | `mdi` | Icon pack to use |
 | clickable | Boolean | — | `false` | Item can be used directly to navigate. If undefined, previous steps are clickable while the others are not. |
@@ -1840,8 +1840,8 @@ Switch between two opposing states
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the switch, optional |
-| passive-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the switch when switch is passive, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the switch, optional |
+| passive-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the switch when switch is passive, optional |
 | v-model | Any | — | `false` | Binding value |
 | native-value | Any | — | — | Same as native `value` |
 | true-value | Any | — | `true` | Overrides the returned value when it's checked |
@@ -1896,7 +1896,7 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | sticky-checkbox | Boolean | — | `false` | Make the checkbox column sticky when `checkable` |
 | checked-rows | Array\<Object\> | — | `[]` | Set which rows are checked, use `v-model:checked-rows` to make it two-way binding |
 | header-checkable | Boolean | — | `true` | Show check/uncheck all checkbox in table header when `checkable` |
-| checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
+| checkbox-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | is-primary | Type (color) of the checkbox when `checkable`, optional |
 | aria-check-all-label | String | — | `Select all rows` | Accessible name of the checkbox in the header when `checkable` |
 | aria-check-row-label | Function (row: Object, index: Number) | — | `Select row {row}` | Returns the accessible name of the checkbox of a row when `checkable`. By default, or if it returns nothing, the name is the text of Buefy with what the first column shows in that row |
 | mobile-cards | Boolean | — | `true` | Rows appears as cards on mobile (collapse rows) |
@@ -1990,8 +1990,8 @@ Tabulated data are sometimes needed, it's even better when it's **responsive**
 | Slot | Props | Description |
 |---|---|---|
 | default | `toggleDetails: Function (row: Object)` | **Required**, table body and header |
-| header | `column: Vue Object`, `index: Number` | Deprecated: has no effect. Use the `header` slot of Table Column. |
-| subheading | `column: Vue Object`, `index: Number` | Deprecated: its content is not shown, it only adds the row of subheadings. Use the `subheading` slot or prop of Table Column. |
+| header | `column: Vue Object`, `index: Number` | No effect since 0.9.0. Use the `header` slot of Table Column. |
+| subheading | `column: Vue Object`, `index: Number` | Almost no effect since 0.9.0: its content is not shown, it only adds the row of subheadings. Use the `subheading` slot or prop of Table Column. |
 | detail | `row: Object`, `index: Number` | Row detail (collapsible) |
 | empty | — | Replaces table body when `data` array prop is empty |
 | check-all | `isAllChecked: Boolean`, `isAllUncheckable: Boolean`, `checkAll: Function` | Replaces the checkbox that checks all rows |
@@ -2100,8 +2100,8 @@ Tag labels to insert anywhere
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the tag, optional |
-| close-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the cross button of tag, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the tag, optional |
+| close-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the cross button of tag, optional |
 | size | String | `is-medium`, `is-large` | — | Size of the tag, optional |
 | rounded | Boolean | — | `false` | Tag border rounded |
 | closable | Boolean | — | `false` | Add close/delete button to the tag |
@@ -2112,10 +2112,10 @@ Tag labels to insert anywhere
 | aria-close-label | String | — | `Remove` | Accessibility label for the close button |
 | icon | String | — | - | Adds an icon to the left of the tag. |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fab`, `fad`, `fal` | `mdi` | Icon pack to use |
-| icon-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the icon on the left side of tag, optional |
+| icon-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the icon on the left side of tag, optional |
 | close-icon | String | — | - | Replace times in close button with a customized icon. `closable` and `attached` props should be needed. |
 | close-icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fab`, `fad`, `fal` | `mdi` | Icon pack to use |
-| close-icon-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the close icon of tag, optional |
+| close-icon-type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the close icon of tag, optional |
 
 #### Events
 | Event | Parameters | Description |
@@ -2152,8 +2152,8 @@ A simple tag input field that can have autocomplete functionality
 | maxlength | Number, String | — | — | Limits the length of each tag, plus character counter |
 | maxtags | Number | — | — | Limits the number of tags, plus tag counter |
 | has-counter | Boolean | — | `true` | Show counter when `maxlength` or `maxtags` props are passed |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the tags, optional |
-| closeType | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | - | Type (color) of the close icon, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the tags, optional |
+| closeType | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | - | Type (color) of the close icon, optional |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Tag and input size, optional |
 | rounded | Boolean | — | `false` | Makes the tags rounded, optional |
 | attached | Boolean | — | `false` | Makes the tags attached instead of having an appended delete button, optional |
@@ -2189,7 +2189,7 @@ A simple tag input field that can have autocomplete functionality
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Icon pack to use |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
 
 #### Events
@@ -2231,7 +2231,7 @@ Let users choose a light, dark or custom theme, or the one of their system
 | label | String | — | `Color theme` | Accessible name of the control. The `toggle` and `swap` variants use the label of their second theme instead. |
 | themes | Array\<String \| Object\> | — | `['light', 'dark', 'system']` | Themes to choose from, at least two. An item is a name, or an object with a `value` and optionally a `label`, `icon` and `iconPack`. The name is the value of `data-theme`, except for `system`, which follows the operating system. A theme without a label shows its name, and one without an icon a palette. Set `defaultThemeSwitcherThemes` in the constructor options to change the default for your whole app. |
 | variant | String | `icons`, `dropdown`, `buttons`, `radio`, `toggle`, `swap` | `icons` | Look of the control. `toggle` and `swap` switch between the first two themes other than `system`. |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | — | Type (color) of the control, optional |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the control, optional |
 | position | String | Same as `position` of `Dropdown` | Bottom right | Position of the menu of the `dropdown` variant |
 | icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fal`, or a custom one | Your default icon pack, `mdi` unless you changed it | Icon pack of the icons in `themes`. An item can set its own with `iconPack`. |
 | size | String | `is-small`, `is-medium`, `is-large` | — | Size of the control, optional |
@@ -2286,12 +2286,12 @@ An input with a simple dropdown/modal for selecting a time, uses native timepick
 | render-on-open | Boolean | — | `false` | Render the fields for the time when the picker opens for the first time, not with the page. See `render-on-open` on the Dropdown page for what else changes |
 | locale | String, Array of String | — | `undefined`: default to browser locale. | Accept a string with a BCP 47 language tag, or an array of such strings. See [Unicode BCP 47 locale identifier](https://www.unicode.org/reports/tr35/tr35.html#BCP_47_Conformance) |
 | reset-on-meridian-change | Boolean | — | `false` | Reset timepicker values on meridian change |
-| tz-offset | Number | — | `0` | Deprecated: has no effect. Use the `tz-offset` of Datetimepicker. |
+| tz-offset | Number | — | `0` | Has no effect. Only Datetimepicker reads it. |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via `defaultCompatFallthrough` config option. | Whether `class`, `style`, and `id` attributes are applied to the root \<div\> element or the underlying \<input\> element. If `true`, they are applied to the root \<div\> element, which is compatible with Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
 | expanded | Boolean | — | `false` | Makes input full width when inside a grouped or addon field |
 | rounded | Boolean | — | `false` | Makes the input rounded |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
 | status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Show status icon using field and variant prop |
@@ -2322,7 +2322,7 @@ Toasts are simple text messages to inform the user
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-dark` | Type (color) of the toast |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-dark` | Type (color) of the toast |
 | message | String, Array\<VNode\> | — | — | Message text (can contain HTML), or VNodes that are created anew for each call. Dynamically rendering arbitrary HTML on your website can be very dangerous because it can easily lead to [XSS vulnerabilities](https://en.wikipedia.org/wiki/Cross-site_scripting). Only use HTML interpolation on trusted content and never on user-provided content. |
 | position | String | `is-top-right`, `is-top`, `is-top-left`, `is-bottom-right`, `is-bottom`, `is-bottom-left` | `is-top` | Which position the toast will appear |
 | duration | Number | — | `2000` | Visibility duration in milliseconds |
@@ -2353,7 +2353,7 @@ Display a brief helper text to your user
 #### Props
 | Prop | Type | Values | Default | Description |
 |---|---|---|---|---|
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the tooltip |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the tooltip |
 | active | Boolean | — | `true` | Whether the tooltip is enabled. Set it to `false` to never show it. This is not a `v-model` |
 | auto-close | Boolean, Array | Boolean `true` or `false`, or an array containing any of `escape`, `outside`, `inside` | `true` | The event(s) that should trigger the tooltip to close. With `true`, it closes when the pointer or the focus leaves. With `false`, it stays open. |
 | label | String | — | — | Tooltip text |
@@ -2438,7 +2438,7 @@ Upload one or more files
 |---|---|---|---|---|
 | v-model | File, Array\<File\> | — | — | Binding value |
 | drag-drop | Boolean | — | `false` | Accepts drag & drop and change its style |
-| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've set in the `$colors` list on Sass | `is-primary` | Type (color) of the drag area when hovered |
+| type | String | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | `is-primary` | Type (color) of the drag area when hovered |
 | disabled | Boolean | — | `false` | Same as native `disabled` |
 | name | String | — | - | Same as native `name` |
 | required | Boolean | — | `false` | Same as native `required` |
@@ -2450,14 +2450,14 @@ Upload one or more files
 | rounded | Boolean | — | `false` | Upload will be rounded |
 | compat-fallthrough | Boolean | - | `true`. Can be changed via the `defaultCompatFallthrough` config option. | Whether the `class`, `style`, and `id` attributes are applied to the root \<label\> element or the underlying \<input\> element. If `true`, they are applied to the root \<label\> element, which is compatible with Buefy for Vue 2. An `id` that the `label-for` of the parent \<b-field\> points at goes to the native element instead when one is rendered, so the label is associated with it. |
 | id-on-input | Boolean | — | `false`. Can be changed via `defaultIdOnInput` config option. | Puts the `id` on the native element, such as the \<input\>, while `class` and `style` stay on the root element. If there is no native element, such as in an inline picker, the `id` stays on the root element. |
-| size | String | `is-small`, `is-medium`, `is-large` | — | Deprecated: has no effect. |
-| icon | String | — | — | Deprecated: has no effect. |
-| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Deprecated: has no effect. |
-| maxlength | Number, String | — | — | Deprecated: has no effect. |
+| size | String | `is-small`, `is-medium`, `is-large` | — | Has no effect. |
+| icon | String | — | — | Has no effect. |
+| icon-pack | String | `mdi`, `fa`, `fas`, `far`, `fad`, `fab`, `fal` | `mdi` | Has no effect. |
+| maxlength | Number, String | — | — | Has no effect. |
 | use-html5-validation | Boolean | — | `true`. Can be changed via `defaultUseHtml5Validation` config option. | Enable HTML5 native validation |
 | validation-message | String | — | — | The message which is shown when a validation error occurs |
-| locale | String, Array of String | — | `undefined`: default to browser locale. | Deprecated: has no effect. |
-| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Deprecated: has no effect. |
+| locale | String, Array of String | — | `undefined`: default to browser locale. | Has no effect. |
+| status-icon | Boolean | — | `true`. Can be changed via `defaultStatusIcon` config option. | Has no effect. |
 | Any native attribute | — | — | — | — |
 
 #### Events
@@ -2466,8 +2466,8 @@ Upload one or more files
 | update:modelValue | `value: File` or `File[]` | Triggers when the file list is changed, by the file dialog or by a drop with `drag-drop`. Listen to this event (or use `v-model`) instead of `input`, which is the native event of the underlying \<input\> element and does not fire on a drop. |
 | change | `event: Event` | Native change event that bubbles up from the underlying input element |
 | invalid | — | Triggers when a file is rejected due to type validation |
-| focus | `event: Event` | Deprecated: has no effect. |
-| blur | `event: Event` | Deprecated: has no effect. |
+| focus | `event: Event` | Never emitted. Listen to `@focusin` on an element around it. |
+| blur | `event: Event` | Never emitted. Listen to `@focusout` on an element around it. |
 
 #### Slots
 | Slot | Props | Description |

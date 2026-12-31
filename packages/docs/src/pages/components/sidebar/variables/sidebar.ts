@@ -42,7 +42,8 @@ export default [
     },
     {
         sass: '<code>$sidebar-colors</code>',
-        description: 'Colors of the <code>type</code> prop',
+        description:
+            '<em>Has no effect.</em> The <code>type</code> prop uses the colors of Bulma. Add or change one with <code>$custom-colors</code>',
         default: '<code>$navbar-colors</code>',
     },
 ]

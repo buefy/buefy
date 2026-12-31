@@ -58,7 +58,8 @@ export default [
             },
             {
                 name: '<code>tz-offset</code>',
-                description: 'Timezone offset in minutes',
+                description:
+                    'Minutes to add to the time that is shown, which is the local time of the browser. They are taken away again from the value you get. This is not a time zone, see <b>Time zones</b> on this page. Any value but 0 turns off <code>mobile-native</code>.',
                 type: 'Number',
                 values: '—',
                 default: '<code>0</code>',
