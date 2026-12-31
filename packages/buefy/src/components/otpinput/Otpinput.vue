@@ -265,6 +265,7 @@ export default defineComponent({
                 // The app has set another code in its own listener. After a click on a reset
                 // button, Vue renders that before the browser empties the input.
                 if (this.newValue !== code) {
+                    this.composedText = null
                     input.value = this.newValue
                     return
                 }

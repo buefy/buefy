@@ -409,6 +409,17 @@ describe('BOtpinput', () => {
             expect(wrapper.vm.emitted).toEqual([])
         })
 
+        it('drops unfinished text if the app sets a code for the reset', async () => {
+            const { wrapper, reset, state } = mountForm(
+                `<form @reset="code = '42'">${otpinput}</form>`,
+            )
+            const input = wrapper.get('input')
+            input.element.value = '1239'
+            input.element.dispatchEvent(new InputEvent('input', { isComposing: true }))
+            await reset()
+            expect(state()).toEqual(['42', '42', '42'])
+        })
+
         it('clears a code that is in the `value` attribute, from a server or Vue 3.5', async () => {
             const { wrapper, reset, state } = mountForm(`<form>${otpinput}</form>`)
             wrapper.get('input').element.defaultValue = '123'
