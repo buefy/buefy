@@ -104,6 +104,26 @@ for (const [bundler, bundle] of Object.entries(bundlers)) {
             const size = kilobytes(code) - kilobytes(await build('single'))
             assert.ok(size < 1.5, `BuefyOptions adds ${size.toFixed(1)} KB`)
         })
+
+        // The minifier of webpack 5.114.5 breaks some optional calls (webpack/webpack#24674)
+        it('keeps the calls that a minifier could break', async () => {
+            const document = await run(await build('clear'))
+            const { Event, MouseEvent } = document.defaultView
+            const update = () => new Promise((done) => setTimeout(done, 50))
+            const input = document.querySelector('.autocomplete input')
+            assert.equal(input.value, 'abc')
+            document.querySelector('.autocomplete .icon.is-right').click()
+            await update()
+            assert.equal(input.value, '')
+
+            const tagInput = document.querySelector('.taginput input')
+            tagInput.value = 'new'
+            tagInput.dispatchEvent(new Event('input', { bubbles: true }))
+            await update()
+            document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+            await update()
+            assert.match(document.querySelector('.taginput .tag')?.textContent ?? '', /new/)
+        })
     })
 }
 

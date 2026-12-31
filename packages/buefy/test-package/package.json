@@ -11,6 +11,6 @@
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vue-tsc": "3.4.0",
-    "webpack": "5.114.3"
+    "webpack": "5.114.5"
   }
 }
