@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/controls" as controls;
 @use "../utils/functions" as fn;
+@use "../utils/direction";
 
 .#{iv.$class-prefix}timepicker {
     .dropdown-menu {
@@ -30,7 +31,12 @@
     // AM and PM stay on the left there, and their names keep their direction.
     // They are the 4th field, or the 7th with seconds. A 24-hour time ends with
     // the 3rd or 6th.
-    :where(.dropdown-item:not(.timepicker-footer *) > .field > .field-body:dir(rtl) > .field)
+    :where(
+            .dropdown-item:not(.timepicker-footer *)
+                > .field
+                > .field-body#{direction.$rtl}
+                > .field
+        )
         > .control {
         &:where(:last-child:nth-child(3n + 4)) {
             direction: rtl;

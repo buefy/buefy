@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $slider-radius: cv.getVar("radius") !default;
 $slider-track-background: cv.getVar("grey-lighter") !default;
@@ -224,7 +225,7 @@ $slider-colors: dv.$colors !default;
 
     // The track decides the side, because a tick can have its own `dir`. The scripts set an
     // inline `left`, which only `!important` can undo.
-    :where(.b-slider-track:dir(rtl)) {
+    :where(.b-slider-track#{direction.$rtl}) {
         .b-slider-fill,
         .b-slider-thumb-wrapper,
         .b-slider-tick {

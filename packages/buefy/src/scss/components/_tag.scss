@@ -3,6 +3,7 @@
 @use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/contrast";
+@use "../utils/direction";
 
 .#{iv.$class-prefix}tag {
     // see _notification.scss
@@ -56,7 +57,7 @@
             @include mixins.ltr-property("margin", 0.5rem);
         }
         // The parent decides the order, and the tags can have their own `dir`
-        :where(:dir(rtl)) > &:not(:last-child) {
+        #{direction.$rtl} > &:not(:last-child) {
             margin-right: 0;
             margin-left: 0.5rem;
         }

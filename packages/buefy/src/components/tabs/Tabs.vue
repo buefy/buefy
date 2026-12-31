@@ -64,7 +64,7 @@ import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
-import { isRightToLeft } from '../../utils/direction'
+import { isLaidOutRightToLeft } from '../../utils/direction'
 import BSlotComponent from '../../utils/SlotComponent'
 import type { TabbedChild } from '../../utils/TabbedTypes'
 
@@ -153,7 +153,9 @@ export default defineComponent({
             // https://developer.mozilla.org/fr/docs/Web/API/KeyboardEvent/key/Key_Values#Navigation_keys
             const { key } = event
             // the next tab is on the left in right-to-left pages
-            const horizontal = isRightToLeft(this.$el) ? ['Right', 'Left'] : ['Left', 'Right']
+            const horizontal = isLaidOutRightToLeft(this.$el)
+                ? ['Right', 'Left']
+                : ['Left', 'Right']
             const [previous, next] = this.vertical ? ['Up', 'Down'] : horizontal
             switch (key) {
                 case `Arrow${previous}`:

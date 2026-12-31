@@ -1,3 +1,5 @@
+@use "direction";
+
 // Turns an icon around in right-to-left pages, if it points to `$side`. Include it on the
 // `.icon` of a button or a mark that is on the other side of the component there.
 //
@@ -6,7 +8,7 @@
 // has a name with the other side, and keeps what it chose. A name without a side doesn't
 // change either. `:where()` takes away all weight, so that any `transform` of an app wins.
 @mixin icon($side) {
-    @at-root :where(#{&}):where(:dir(rtl)) > :where([class*="#{$side}"]) {
+    @at-root :where(#{&})#{direction.$rtl} > :where([class*="#{$side}"]) {
         transform: scaleX(-1);
     }
 }

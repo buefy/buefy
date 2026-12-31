@@ -59,7 +59,7 @@ import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat } from './types'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import { currentConfig } from '../../utils/appConfig'
-import { isRightToLeft } from '../../utils/direction'
+import { isMirrored } from '../../utils/direction'
 import { bound } from '../../utils/helpers'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
@@ -307,7 +307,7 @@ export default defineComponent({
             if (this.disabled || this.isTrackClickDisabled) return
             const slider = this.$refs.slider as HTMLElement
             const { left, right } = slider.getBoundingClientRect()
-            const distance = isRightToLeft(slider) ? right - event.clientX : event.clientX - left
+            const distance = isMirrored(slider) ? right - event.clientX : event.clientX - left
             const percent = (distance / this.sliderSize()) * 100
             const targetValue = this.min + (percent * (this.max - this.min)) / 100
             let oldValue = this.value1

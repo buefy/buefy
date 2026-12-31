@@ -7,6 +7,7 @@
 @use "../utils/_functions" as fn;
 @use "../utils/mirror";
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $table-sticky-header-height: 300px !default;
 $table-checkbox-cell-width: 40px !default;
@@ -187,7 +188,7 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
             transform: rotate(90deg);
             // Down, from an icon that points to the left: `mirror.icon()` turned it, or an app
             // chose such an icon. Others, such as `play`, still point to the right.
-            &:where(:dir(rtl)):where(:has(> [class*="right"], > [class*="left"])) {
+            &#{direction.$rtl}:where(:has(> [class*="right"], > [class*="left"])) {
                 transform: rotate(-90deg);
             }
         }
@@ -225,7 +226,7 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
                         right: auto;
                     }
                     // Numbers are on the right in both directions, and so is their label
-                    &:where(:dir(rtl)) {
+                    &#{direction.$rtl} {
                         flex-direction: row;
                     }
                 }
@@ -367,12 +368,12 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
 
         // The row decides the side, because a cell can have its own `dir`. `Table.vue` sets
         // an inline `left`, which only `!important` can undo.
-        :where(tr:dir(rtl)) > .is-sticky {
+        :where(tr#{direction.$rtl}) > .is-sticky {
             left: auto !important;
             right: var(--b-table-sticky-start, 0);
         }
         // It has no offset of its own, and must not take the one of a cell around the table
-        :where(tr:dir(rtl)) > .checkbox-cell.is-sticky {
+        :where(tr#{direction.$rtl}) > .checkbox-cell.is-sticky {
             right: 0;
         }
 

@@ -12,6 +12,7 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 @use "../utils/mirror";
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
@@ -609,7 +610,7 @@ $steps-colors: dv.$colors !default;
 
 // The color of a line comes from the previous step. Flipping the line also works
 // for apps that set their own gradient, and `:where()` lets them change it.
-:where(.#{iv.$class-prefix}b-steps:not(.is-vertical) .step-items .step-item:dir(rtl)) {
+:where(.#{iv.$class-prefix}b-steps:not(.is-vertical) .step-items .step-item#{direction.$rtl}) {
     &::before,
     &::after {
         transform: scaleX(-1);

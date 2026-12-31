@@ -4,6 +4,7 @@
 @use "bulma/sass/utilities/mixins" as mixins;
 @use "../utils/contrast";
 @use "../utils/focus";
+@use "../utils/direction";
 
 // .#{iv.$class-prefix}upload {
 //     @include cv.register-vars((
@@ -83,7 +84,7 @@
         }
         // The upload decides the order, and the name can have its own `dir`.
         // `:where()` keeps the weight, so that Bulma's boxed style still wins.
-        &:where(:dir(rtl)) .file-name {
+        &#{direction.$rtl} .file-name {
             @include round-left;
         }
     }
@@ -95,7 +96,7 @@
     .file-name {
         @include round-left;
     }
-    &:where(:dir(rtl)) .file-name {
+    &#{direction.$rtl} .file-name {
         @include round-right;
     }
 }

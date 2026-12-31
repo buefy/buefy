@@ -4,6 +4,7 @@
 @use "../utils/functions" as fn;
 @use "../utils/mirror";
 @use "../utils/contrast";
+@use "../utils/direction";
 
 $carousel-min-height: 120px !default;
 
@@ -172,7 +173,7 @@ $carousel-overlay-z: 40 !default;
         display: flex;
         width: 100%;
         // `CarouselList.vue` sets an inline `transform`, which only `!important` can undo
-        &:where(:dir(rtl)) {
+        &#{direction.$rtl} {
             transform: translateX(var(--b-carousel-list-shift)) !important;
         }
         &:not(.is-dragging) {
@@ -251,9 +252,8 @@ $carousel-overlay-z: 40 !default;
             @include mirror.icon("right");
             right: cv.getVar("carousel-arrow-icon-spaced");
         }
-        // The previous item is on the right there. With `:dir()`, a browser that doesn't know
-        // it keeps the arrows on the side that the items come from.
-        &:where(:dir(rtl)) {
+        // The previous item is on the right there.
+        &#{direction.$rtl} {
             &.has-icons-left {
                 left: auto;
                 right: cv.getVar("carousel-arrow-icon-spaced");
