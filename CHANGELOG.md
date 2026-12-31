@@ -1,5 +1,189 @@
 # Buefy Changelog
 
+## [3.6.0-rc.0](https://github.com/buefy/buefy/compare/v3.5.0...v3.6.0-rc.0)
+
+### Before you upgrade
+
+These are the changes that an app can notice without changing its code. The lists below have the details.
+
+- **Fields have a stronger border.** Inputs, textareas, selects and radios look different in every app. To keep the old look, set `--bulma-input-border-strength: 0` on `:root`.
+- **Buttons that only have an icon now have an English name for screen readers,** such as "Next page" or "Close". If your app is in another language, set the new option `texts`.
+- **`BDropdown` has menu keys.** The arrow keys move between the items, and a menu that a key opens takes the focus. If your app does this itself, remove your code or set `defaultDropdownKeyboardNavigation: false`. Its items and trigger also get roles, which `defaultDropdownAutomaticRoles: false` turns off.
+- **Escape closes one thing at a time:** the menu, modal, dialog or sidebar that was opened last. The focus then returns to where it was, and that element gets a `focus` event. There is no option for the old behavior.
+- **The list of `BAutocomplete` has other HTML.** The items are in a `div` with `role="listbox"`, so CSS such as `.dropdown-content > .dropdown-item` no longer matches.
+- **More elements can be reached with Tab and react to Enter and Space:** clickable icons in fields, the clock of `BClockpicker`, slides of `BCarouselList` with `as-indicator`, and items of `BMenu` and `BNavbar` without a link. If your app has its own key listener for a clickable icon, or for a button or link in a `BTree` node, remove it, or the action runs twice.
+- **A `BDropdown` closes when Tab leaves its menu,** and a disabled item with a link no longer opens the link.
+- **A click on an open `BMenuItem` with `v-model:expanded` closes it** and emits `false`. Before, it stayed open and emitted `true`. With `expanded` alone it still stays open.
+- **`aria-label` on `BCheckbox`, `BRadio`, `BSwitch` and `BProgress` is on the native element** instead of the root, so a selector such as `label[aria-label="…"]` no longer matches.
+- **A `BButton` with `loading` ignores clicks,** also from the keyboard and from `trigger('click')` in tests.
+- **Props that had no effect now work:** `message` of `BMessage`, and `icon`, `icon-pack`, `loading`, `rounded` and `size` of `BColorpicker`. So do `--bulma-rate-color` and a few other variables. If your app already sets one, check the look.
+- **Pages with `dir="rtl"` are mirrored.** If your app has its own CSS or code for this, check whether you still need it, or a part can turn twice.
+- **Options belong to one app.** If a second app on the page used the options of the first one, pass them to both.
+- **The bundle is larger.** All components together add about 30 kB of JavaScript and 7 kB of CSS (gzip).
+- **Sortable columns of `BTable` can need up to 24px more,** because they keep room for the arrow. Short columns get wider, and a table with `:mobile-cards="false"` that just fitted on a phone can scroll sideways.
+- **Fields with addons have a `z-index`.** Inputs, selects and colored buttons in them have at least `1`. Give a sticky element of your own that should cover them `4` or more.
+- **Tests:** most snapshots change. `shallowMount(BTable)` needs `stubs: { BTableColumns: false, BTableContent: false, BTableRow: false }`, and `shallowMount(BTabs)` and `shallowMount(BSteps)` need `stubs: { BTabbedButtons: false }`. In Testing Library, find the input of an autocomplete with `getByRole('combobox')` and its items with `option`. A test that closes a menu and a modal with Escape has to press it twice, and one that opens a picker with `trigger('keyup.enter')` has to trigger `keydown.enter` first. `element.click()` and `trigger('click')` now open a `BDropdown` with the `hover` trigger. A focused button of `BNumberinput` at its limit has `aria-disabled` instead of `disabled`.
+
+### Features
+
+Whole app
+
+- [#4652](https://github.com/buefy/buefy/issues/4652) Add the option `texts`, which sets all texts of Buefy in one language: `app.use(Buefy, { texts: french })`. The type `BuefyTexts` finds missing and misspelled texts, and `englishTexts` is there to copy. Props and options for a single text, such as `defaultDialogConfirmText`, still win. Components that are on the page keep their texts when the language changes, until you change the `key` of an element around them.
+- [#4652](https://github.com/buefy/buefy/issues/4652) Name the buttons and fields that had no name for screen readers: the arrows of `BPagination`, `BDatepicker`, `BSteps`, `BCarousel` and `BCarouselList`, the buttons of `BNumberinput`, the close buttons of `BNotification`, `BMessage` and `BTag`, the selects of `BDatepicker` and `BTimepicker`, and the sort, search and details controls of `BTable`. The names are in English unless you set `texts`. Names that your app sets win, and an empty text leaves the name out.
+- [#4521](https://github.com/buefy/buefy/issues/4521) Keep the options of each app apart. `app.use(Buefy, options)`, `$buefy.config.setOptions()` and `useConfigComponent()` only change their own app, so a server can use different options for each visitor. `ConfigProgrammatic.setOptions()` still changes every app. On a server, `ConfigProgrammatic.getOptions()` no longer has the options of `app.use()`.
+- [#4717](https://github.com/buefy/buefy/issues/4717) Add the plugin `BuefyOptions` for apps that import single components: `app.use(BuefyOptions, options)` sets the options without registering components. It also adds `$buefy.config` and `useConfigComponent()`. The separate files in `buefy/dist/components` don't see its options.
+- [#4213](https://github.com/buefy/buefy/issues/4213) Add the option `icons`, which says where icons come from: `pathIcons` for SVG paths such as those of `@mdi/js`, `componentIcons` for components such as those of Lucide or Tabler, or your own function, for example for an SVG sprite. With `buefyIcons`, Buefy's own icons need no icon font. Without the option, nothing changes. See the new page "Icon Sources".
+- [#4654](https://github.com/buefy/buefy/issues/4654) Add `dist/css/versions/buefy-only.css`, with only the rules of Buefy, for apps that load Bulma themselves.
+- [#4230](https://github.com/buefy/buefy/issues/4230) Add `dist/css/versions/buefy-no-reset-no-spacing.css` for apps that use Buefy next to Tailwind CSS. It leaves out Bulma's reset and its spacing helpers, whose names Tailwind has too. The new page "Buefy next to Tailwind" explains the setup.
+- Respect the system setting for less motion. For users who ask for it, overlays, menus, notices and slides change at once, and colors don't fade. Spinners still turn. The page "Change the Look" shows how to get the motion back.
+- Show what is chosen and what has the focus in high contrast modes, such as the contrast themes of Windows.
+- [#4661](https://github.com/buefy/buefy/issues/4661) Mark props that have no effect as deprecated in the types, such as `width` of `BDialog` and `locale` of `BInput`. Nothing is removed. The new page "Deprecations" says what to use instead.
+
+Form components
+
+- Make the borders of inputs, textareas, selects and radios stronger, with a contrast of 3:1 in light and dark mode. Pickers, autocompletes, tag inputs and number inputs have the same border. Change it with `--bulma-input-border-strength` or the Sass variable `$input-border-strength`: `0` is the old look, and more than `1` is stronger, which a colorful theme can need. If you set Bulma's `$input-border-l` or `$input-border-color` in Sass, your borders stay, except those of radios. Fields with a type, such as `is-warning`, get a darker or lighter shade of their color in Chrome 122, Firefox 135, Safari 18 and later.
+- [#4659](https://github.com/buefy/buefy/issues/4659) Add the `id-on-input` prop to the form components, and the option `defaultIdOnInput` for all of them. The `id` then goes to the native element, while `class` and `style` stay on the root element. It is off by default. `BSlider` and `BRate` don't have it.
+- [#4366](https://github.com/buefy/buefy/issues/4366) Add `BOtpinput`, a field for one-time codes with a box for each character. It accepts digits, or letters and digits with `mode="alphanumeric"`, pasted codes and codes that a phone suggests from a message, and sends `complete` when the code is full. By [@mouadTaoussi](https://github.com/mouadTaoussi) in [#4757](https://github.com/buefy/buefy/pull/4757)
+- Add the `render-on-open` prop to `BDropdown`, `BAutocomplete`, `BTaginput`, `BDatepicker`, `BTimepicker`, `BClockpicker`, `BDatetimepicker` and `BColorpicker`, and the option `defaultRenderOnOpen` for all of them. The content of a closed menu is then rendered when it opens for the first time, so a page with many of them loads much faster. It is off by default. Links in such a menu are not in the HTML of a server, code that looks into a closed menu finds nothing, and the first opening is slower.
+
+By component
+
+- [#4648](https://github.com/buefy/buefy/issues/4648) `BAutocomplete`, `BTaginput`: Tell screen readers about the suggestions. The input has the role `combobox`, the list `listbox` and the items `option`, and the highlighted item is announced. Name the input with a label or `aria-label`. Textareas and inputs with a type such as `number` keep their role, and so does an input with a `role` of your own.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BCarousel`: Pause the autoplay while the keyboard focus is in it, as with the mouse. Turn both off with `:pause-hover="false"`.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BCarouselList`: With `as-indicator`, make each slide a button for the keyboard. Its name is the `alt` of the item, or else its number. Don't put links or buttons in the `item` slot then.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BClockpicker`: Support the keyboard in the clock. Enter in the input opens the clock and moves the focus into it. The arrow keys, Page Up, Page Down, Home and End choose the time, and Enter confirms it. `hours-label` and `minutes-label` are also the names for screen readers.
+- [#4761](https://github.com/buefy/buefy/issues/4761) `BDropdown`: Support the arrow keys, Home, End and typing the first letters. Opening a menu with a key moves the focus to its first item, to the selected one with `aria-role="listbox"`, or to a search field at the start. The down and up arrow go from that field to the items and back. Menus with `aria-role="dialog"` and the pickers don't change. Turn it off with `:keyboard-navigation="false"` or `defaultDropdownKeyboardNavigation`.
+    - Enter pressed twice on the trigger now chooses the first item instead of closing the menu.
+    - A `@keyup.enter` on the first item or on the search field runs when Enter opens the menu. Use `@keydown.enter` instead.
+    - The Menu key and Shift+F10 move the focus into a menu with the `contextmenu` trigger. It returns when the menu closes.
+    - If the item with the focus is removed or hidden, the focus goes to the search field or the next item.
+- [#4761](https://github.com/buefy/buefy/issues/4761) `BDropdown`: Give the items the role that fits the `aria-role` of the menu, and let `aria-haspopup` on the trigger follow it. In a menu with `v-model`, the items have the role `menuitemradio` or `menuitemcheckbox` and say whether they are checked. An `aria-role` or `role` on an item wins. `aria-label` now names the menu and is no longer on the outer element, and a listbox without one is named like its trigger. Turn it off with `:automatic-roles="false"` or `defaultDropdownAutomaticRoles`.
+- `BDropdown`: Without `trap-focus`, close the menu when Tab leaves it.
+- [#4213](https://github.com/buefy/buefy/issues/4213) `BIcon`: Add the `meaning` prop. `<b-icon meaning="close" />` shows the close icon of whatever source the app uses. It needs `app.use(Buefy)` or `app.use(BuefyOptions)`.
+- [#4213](https://github.com/buefy/buefy/issues/4213) `BIcon`: Add `--bulma-icon-adapter-size`, and the same with `-small`, `-medium` and `-large`, for the size of SVG icons from the option `icons`. A medium one is 2rem, and 2.25rem with the icon font.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BInput`, and the components that use it: Make clickable icons buttons for the keyboard and screen readers. `icon-click` and `icon-right-click` also fire for the keyboard. Name the icons with the new props `aria-icon-label` and `aria-icon-right-label`, or they are named after the icon, such as "magnify". `BAutocomplete`, `BDatepicker` and `BDatetimepicker` have `aria-icon-right-label`.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BInput`, `BAutocomplete`: Name the button that reveals a password "Show password", and the `clearable` icon "Clear". Change this with `texts`, or with the props `aria-password-reveal-label` and `aria-clear-label`.
+- `BMenuItem`: Support the keyboard. Items without a link are buttons that Tab reaches, so don't put another button or link in their `label` slot. Items with a submenu have `aria-expanded`. Tab skips disabled items, also if they are links. Items with a key listener of your own stay as they were, and attributes that you set win.
+- [#4101](https://github.com/buefy/buefy/issues/4101) `BModal`: Add the option `container` to `$buefy.modal.open()`, a selector of the element that the modal covers instead of the whole page. The element needs a `position` such as `relative`. Close the modal before you remove or hide the element, or the page stays locked. It has no effect on a `BModal` in a template.
+- `BNavbar`: Support the keyboard for a `BNavbarItem` with a `@click` listener and no link. Space opens the burger menu and `BNavbarDropdown`, which has `aria-expanded`. Items with a key listener of your own stay as they were.
+- `BTable`: Name the checkboxes for screen readers. The one of a row is called "Select row" and what its first column shows, such as "Select row Jesse". A server uses the number of the row. Change the names with `texts` or the new props `aria-check-all-label` and `aria-check-row-label`. Set the second one if your own CSS hides the first cell. The table then contains hidden texts and ids, which `textContent` includes.
+- `BTable`: Let the keyboard scroll a wide table with `scrollable`. When nothing in the table takes the focus, the box around it does, and screen readers call it by the `caption`, or "Scrollable table" (`table.scrollArea` in `texts`). The loading overlay now covers the whole table instead of scrolling away.
+- [#4760](https://github.com/buefy/buefy/issues/4760) `BTable`: Render only the rows that change. With 5000 rows, selecting one takes about 16 ms instead of 580 ms in Chromium, and checking all takes 1 s instead of 2.6 s. Sorting text is about twice as fast. `$parent` in a cell has one more component between it and the table. If you change rows that aren't reactive and call `$forceUpdate()` in the same tick as `selected` or `checked-rows` change, call it after `nextTick()`.
+- [#4650](https://github.com/buefy/buefy/issues/4650) `BTabs`, `BSteps`: Render the buttons and the active item on a server. They were missing until the page had loaded.
+- [#4760](https://github.com/buefy/buefy/issues/4760) `BTree`: Open and update large trees faster. With 3000 nodes, expanding all takes about 0.3 s instead of 2.5 s in Chromium.
+
+### Fixes
+
+Whole app
+
+- [#4653](https://github.com/buefy/buefy/issues/4653) Follow the text direction in pages with `dir="rtl"`: spaces, borders and round corners of most components are on the other side. `direction` in CSS alone isn't enough. `BSelect`, and the side on which menus, tooltips, sidebars and notices open, don't follow it yet.
+- [#4753](https://github.com/buefy/buefy/issues/4753) Turn around icons that point to one side in right-to-left pages: the arrows of `BPagination`, `BDatepicker`, `BSteps` and the carousels, the icons that open a table row or a tree node, and the arrow of `BBreadcrumb`. Icons that your app already swapped, for example with `defaultIconPrev`, stay as they are. Browsers without `:dir()`, such as Chrome before version 120, don't turn around icons, sliders, carousels and sticky columns.
+- [#4753](https://github.com/buefy/buefy/issues/4753) Fix the left and right arrow keys going the wrong way in `BTabs`, `BDatepicker` and `BTree` in right-to-left pages.
+- [#4735](https://github.com/buefy/buefy/issues/4735) Fix variables that had no effect: `--bulma-rate-color`, `--bulma-notices-box-shadow` on `.notices`, and the Sass variables `$progress-value-color` and `$progress-value-color-invert`.
+- [#4652](https://github.com/buefy/buefy/issues/4652) Fix options that are `null` by default turning into an empty object when an app sets them to `null`. `defaultDialogConfirmText: null` showed `{}` on the button.
+- Fix the keyboard focus being hard or impossible to see on `BTree`, `BCheckbox`, `BCheckboxButton`, `BRadio`, `BRadioButton`, `BSwitch`, `BUpload` and the read-only fields of `BDatepicker` and `BClockpicker`. Change the outline with Bulma's `--bulma-focus-*` variables.
+
+Overlays: modals, dialogs, sidebars, loadings and menus
+
+- [#4645](https://github.com/buefy/buefy/issues/4645), [#4709](https://github.com/buefy/buefy/issues/4709) Fix Escape closing everything that is open. It closes only what was opened last, including dropdowns, pickers and autocompletes. If that is a modal, a dialog or a full page loading that can't be canceled, the ones below stay open too. Escape also closes a menu that is open by hovering, and does nothing while it belongs to an input method, such as one for Japanese.
+- [#4679](https://github.com/buefy/buefy/issues/4679) Fix the focus getting lost when a `BModal`, `BDialog` or `BSidebar` closes. It returns to the element that had it before, or to the trigger of the menu that element was in. If your app moves the focus itself, that wins.
+- [#4680](https://github.com/buefy/buefy/issues/4680) Fix Shift+Tab leaving a `BModal` or `BDialog` right after it opens, and a click on the text or background of a `BDialog` taking the focus out of it. The root element of a `BDialog` has `tabindex="-1"`, unless `trap-focus` is off.
+- Fix Tab in a modal or menu with `trap-focus` going to the first field from an element with `tabindex="-1"` in the middle, and leaving a menu that is the last thing in a modal. A Tab whose default was prevented is ignored.
+- [#4686](https://github.com/buefy/buefy/issues/4686) Fix `BDropdown`, `BAutocomplete` and `BTooltip` closing with a click on something inside that disappears with that click, such as a "more" link, and with clicks inside when Buefy runs in a custom element.
+- [#4711](https://github.com/buefy/buefy/issues/4711) Fix a menu, or a fixed `BSidebar`, closing with a click in a menu inside it that has `append-to-body`.
+- [#4708](https://github.com/buefy/buefy/issues/4708) Fix menus with `append-to-body` staying behind when a part of the page scrolls or their trigger changes its size.
+- Fix a menu, list or tooltip staying on the page with `append-to-body`, or being open again later, when your app closes the `BModal` or `BSidebar` around it. It closes with it and emits its usual events. A menu with `:can-close="false"`, or a tooltip with `:auto-close="false"`, only closes with `append-to-body`.
+- [#4647](https://github.com/buefy/buefy/issues/4647) Explain why dialogs, modals, loadings, notifications, snackbars and toasts can't be opened from code on a server. The error says to call it in the browser, for example in `onMounted()`. With `defaultProgrammaticPromise`, a dialog rejects its promise with it.
+
+By component
+
+- [#4707](https://github.com/buefy/buefy/issues/4707) `BAutocomplete`: Fix the list opening on the wrong side or in the wrong place. With `dropdown-position="auto"`, it opens upward only if it doesn't fit below and there is more room above, also when more items load.
+- [#4706](https://github.com/buefy/buefy/issues/4706) `BAutocomplete`, `BDropdown`: Fix the list staying open when the component is disabled. The list of a `BAutocomplete` also closes when its page is hidden by `<keep-alive>`.
+- [#4710](https://github.com/buefy/buefy/issues/4710) `BAutocomplete`: Fix selecting an item that isn't visible. The confirm keys and `select-on-click-outside` do nothing while the list is closed, so tests have to open it first. With `keep-first`, a new search scrolls back to the first item. In a `BTaginput` with `allow-new`, the typed text is added instead.
+- [#4741](https://github.com/buefy/buefy/issues/4741), [#4743](https://github.com/buefy/buefy/issues/4743) `BAutocomplete`: Fix `type="textarea"` throwing an error on focus and treating a click in it as one outside. Enter adds a new line if no item is highlighted, and Shift+Enter always does. The up and down arrow keys move the cursor while the list is closed.
+- [#4607](https://github.com/buefy/buefy/issues/4607) `BAutocomplete`: Fix `clearable` ignoring your own right icon while the field is empty. A click on it emits `icon-right-click`. The clear icon does nothing while the field is disabled.
+- `BAutocomplete`: Fix the highlighted item having no background if you set another `$cssvars-prefix` in Bulma.
+- `BButton`: Fix a button with `loading` reacting to the keyboard, so that Enter could send a form twice. It keeps the focus and has `aria-busy` and `aria-disabled`, so tools such as Playwright wait until it has loaded. Elements around it still get the click.
+- `BCarousel`: Fix a click on an arrow or an indicator starting autoplay again while the mouse is still over it.
+- [#4753](https://github.com/buefy/buefy/issues/4753) `BCarousel`, `BCarouselList`: Go from right to left in right-to-left pages, with the arrows and dragging. The items of `BCarouselList` moved out of view there.
+- `BCarouselList`: Fix `as-indicator` cutting off the active slide with fewer than three slides in view, or moving it out of view with `repeat`.
+- `BCheckbox`: Fix an empty `id` on the input without `input-id`, and `aria-labelledby` hiding the element that names a checkbox without text.
+- `BCheckbox`, `BCheckboxButton`, `BRadio`, `BRadioButton`, `BSwitch`: Fix `aria-label` landing on the element around the input. It now names the input, and wins over the text. Selectors such as `label[aria-label]` no longer match.
+- `BClockpicker`: Fix a disabled inline clock changing its time with the mouse or a finger, and the mouse choosing hours that `increment-hours` doesn't show.
+- `BClockpicker`: Fix the low contrast of AM and PM, and of the chosen button and the numbers in the dark theme.
+- `BColorpicker`: Fix the button ignoring `icon`, `icon-pack`, `loading`, `rounded` and `size`. The name of the color has the code font, as intended.
+- `BDatepicker`: Fix the focus getting lost after a date is chosen, or with Tab after typing one. It returns to the field or trigger, so an app gets one more `focus` event. After a touch, an editable field doesn't get it, so that the keyboard of the phone stays closed.
+- `BDatepicker`: Fix the calendar opening at today instead of `focused-date` after the date is cleared.
+- `BDatepicker`: Fix `range` with `editable` reading only the first date of a typed range.
+- `BDatepicker`, `BTimepicker`, `BClockpicker`, `BDatetimepicker`: Fix `editable` losing or changing dates and times in languages with other digits, hidden direction marks or another calendar, such as Arabic, Persian, Bengali and Thai. The year of the Buddhist, Persian, Islamic, Japanese and Taiwanese calendars is converted.
+- `BDatepicker`, `BDatetimepicker`: Fix calendars being cut off on narrow phones. The cells get less padding when there is too little room.
+- [#4651](https://github.com/buefy/buefy/issues/4651) Date pickers: Fix the wrong day being marked as today after server-side rendering, when the server is in another time zone.
+- [#4651](https://github.com/buefy/buefy/issues/4651) Pickers: Fix `mobile-native` staying broken on phones after server-side rendering.
+- Pickers: Fix the menu opening when Enter on another element moves the focus to the picker.
+- [#4733](https://github.com/buefy/buefy/issues/4733) `BTimepicker`, `BClockpicker`, `BColorpicker`, `BNumberinput`, `BTaginput`: Fix the message of the browser being shown instead of `validation-message`. In `BColorpicker`, this is about its native input.
+- [#4724](https://github.com/buefy/buefy/issues/4724), [#4728](https://github.com/buefy/buefy/issues/4728) `BDatetimepicker`: Fix the methods `focus()` and `checkHtml5Validity()`, and `use-html5-validation` and `validation-message` being ignored.
+- `BDatetimepicker`: Fix the text field ignoring `enableSeconds` and `hourFormat` of the `timepicker` prop when it starts with a value. It showed "1/2/2026, 3:04 PM" instead of "1/2/2026, 15:04:05".
+- `BDialog`: Fix a dialog in a template throwing an error, or closing another dialog, when `v-model` opens it again. It starts without the text and error of the last time.
+- `BDialog`: Fix long titles running out of the dialog, and an error when `container` is an empty text.
+- `BDialog`: Fix Enter in the field confirming again while the dialog is loading.
+- `BDialog`: Fix a warning and a TypeScript error when `custom-content-class` is an array or an object. Code that reads `customContentClass` as a `string` has to check the type first.
+- `BDialog`, `BSnackbar`, `BDropdown`, `BDatepicker`, `BDatetimepicker`, `BColorpicker`: Fix dialogs that had no name for screen readers: a `BDialog` with an `aria-role`, a `BSnackbar` with a button, and the menus with the role `dialog`.
+- `BDropdown`: Fix Enter and Space doing nothing with the `hover` trigger. They open and close the menu.
+- `BDropdown`: Fix the menu never showing for the mouse with the `hover` trigger and `append-to-body`.
+- `BDropdown`: Fix the menu opening off the screen in right-to-left pages with `append-to-body`.
+- `BDropdown`: Fix Tab going around forever in an inline menu, and in inline pickers. `trap-focus` has no effect with `inline` any more. In the menu of a `BDatetimepicker`, Shift+Tab goes back from the time to the day.
+- `BDropdown`: Fix the menu staying active, and keeping the page locked on phones, when `inline` is turned on while it is open.
+- `BDropdownItem`: Fix the link of a disabled item with `has-link` still being followed. Your own `@click` on the link still runs. Disabled items have `aria-disabled`, so `click()` of Playwright waits for them.
+- `BDropdownItem`: Fix separators in a menu with the role `list` or `listbox` being announced as items.
+- `BField`: Fix the border of a field running through its label with `label-position="on-border"`. If your fields have their own background, set the same color as `--bulma-input-background-color`.
+- `BField`: Fix `--bulma-label-weight` having a value that is not a font weight.
+- `BField`: Fix long texts running out of a group with `grouped` and `group-multiline`.
+- `BField`: Describe its controls once instead of twice when it changes.
+- [#4744](https://github.com/buefy/buefy/issues/4744) `BInput`: Fix icons covering the text with `type="textarea"`.
+- `BLoading`: Fix the background being light in dark mode. A `$loading-background` or `$scheme-main` that you set in Sass is used as it is.
+- `BMenuItem`: Fix an item with `v-model:expanded` not closing with a click. `update:expanded` sends `false` then. An item with only `expanded` stays open.
+- `BMessage`: Fix the `message` prop being ignored without a slot. It is shown as text, not as HTML.
+- `BNavbar`: Fix the menu staying open when a click removes the clicked item, such as "Log out" ([#4686](https://github.com/buefy/buefy/issues/4686)).
+- `BNavbar`: Fix Escape in the open mobile menu losing the focus, which goes to the burger. If a modal, dropdown or other overlay is open, Escape closes that first.
+- `BNavbarDropdown`: Fix Enter closing the menu right after opening it, if it is a link with `href`, a `router-link` or a button.
+- `BNumberinput`: Fix the keyboard focus getting lost when a button reaches `min` or `max`. The button has `aria-disabled` instead of `disabled` until the focus leaves it.
+- `BProgress`: Fix `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-valuetext` landing on the wrapper. They are on the `<progress>` element, unless the wrapper has a `role` or the `bar` slot is used.
+- [#4798](https://github.com/buefy/buefy/issues/4798) `BRate`: Fix a partly filled star showing as a small one with a component for icons, such as Font Awesome's. The class `is-half` is now on a box around the icon, so snapshots of a disabled rating can change, and your own styles for `.icon.is-half` need `.is-half .icon` instead.
+- `BRate`: Fix the stars keeping the vote instead of the new value when an app disables the rating under the pointer.
+- [#4719](https://github.com/buefy/buefy/issues/4719) `BSelect`: Fix the HTML of a server showing the first option instead of the selected one or the placeholder.
+- [#4681](https://github.com/buefy/buefy/issues/4681) `BSidebar`: Fix a click in a modal, dialog, loading or sidebar closing a fixed sidebar that was opened before it.
+- [#4753](https://github.com/buefy/buefy/issues/4753) `BSlider`: Start on the right in right-to-left pages, also for the mouse and the left and right arrow keys.
+- `BTable`: Fix the select on phones not showing `mobile-sort-placeholder`, and not showing the sorted column with `sort-multiple`, where its buttons failed. The buttons are disabled while no column is sorted.
+- `BTable`: Fix the arrow and `aria-sort` of the sorted column getting lost when `columns` are built again.
+- `BTable`: Fix the sort arrow covering the header text in a narrow column. Sortable columns keep room for it.
+- `BTable`: Fix a caption with `:show-caption="false"` being hidden from screen readers too. It has the class `is-caption-hidden` instead of `display: none`.
+- `BTable`: Fix rows that Vue can't make reactive, such as those of a frozen array, being checked again instead of unchecked.
+- `BTable`: Declare the props `pagination-simple` and `pagination-size`, which TypeScript refused.
+- [#4753](https://github.com/buefy/buefy/issues/4753) `BTable`: Fix sticky columns scrolling out of view in right-to-left pages.
+- `BTable`: Fix the first sticky column covering a part of the checkboxes with `sticky-checkbox`.
+- `BTabs`: Fix vertical tabs moving the focus when something inside them has already used the arrow key.
+- `BTaginput`: Fix the focus getting lost at `maxtags`. The box around the tags takes it, and the input gets it back when there is room.
+- [#4751](https://github.com/buefy/buefy/issues/4751) `BTimepicker`, `BClockpicker`: Fix the minutes being shown before the hours in right-to-left pages.
+- `BTooltip`: Fix automatic tooltips being cut off by the edge of the window. They choose the side where the most fits. Closed ones with `append-to-body` are no longer measured when the window changes size.
+- `BTree`: Fix the checkboxes with `lazy` ignoring children that are loaded later. They are checked and unchecked with their parent, and decide its state. Children that load below a checked node are checked too, so `update:checkedKeys` can fire when a node is opened. If some of them are already in `checked-keys`, nothing is added.
+- `BTree`: Fix an error when `checked-keys` or `expanded-keys` is set to `null`. It counts as empty.
+- `BTree`: Fix missing icons with Font Awesome. If you add icons one by one, add `faCaretRight`, `faCaretDown`, `faFolder`, `faFolderOpen`, `faFile`, `faSpinner` and `faExclamationCircle`. Custom icon packs can set other names in `internalIcons`.
+- `BTree`: Fix the tree taking Enter and Space from buttons, links and fields inside a node, and the arrow keys, Home and End from text fields and selects. A key on a button now clicks the button, and the node with it, as the mouse does. Use `@click.stop` to keep the node out of it.
+
+### Chores & Dependency Updates (docs)
+
+- [#4652](https://github.com/buefy/buefy/issues/4652), [#4753](https://github.com/buefy/buefy/issues/4753) Explain how to translate the texts, with a complete French file, and how right-to-left pages work.
+- [#4654](https://github.com/buefy/buefy/issues/4654) Explain which stylesheet fits an app, and how to load only some styles.
+- [#4761](https://github.com/buefy/buefy/issues/4761) List the keys and roles of `BDropdown`, and compare the components to choose a value with.
+- Correct the pages of `BClockpicker`, `BCollapse`, `BMenu`, `BSidebar` and `BSkeleton`.
+
+### Chores & Dependency Updates
+
+- Add `THIRD-PARTY-NOTICES.md` to the package. The SVG paths of Buefy's built-in icons are from Material Design Icons (Apache License 2.0).
+- [#4644](https://github.com/buefy/buefy/issues/4644), [#4646](https://github.com/buefy/buefy/issues/4646) Test how overlays behave together, and share their code for the scroll lock, the key listener and the position.
+- [#4760](https://github.com/buefy/buefy/issues/4760) Measure `BTable` and `BTree` with a lot of data.
+- Build the normal and the minified files in one run, and cache lint, format and type checks.
+
 ## [3.5.0](https://github.com/buefy/buefy/compare/v3.4.2...v3.5.0)
 
 **Security:** includes the fixes of 3.4.2 for `BCarouselList`, `BPagination` and `BSlider`, see below.
