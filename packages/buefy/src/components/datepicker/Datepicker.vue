@@ -324,9 +324,10 @@ const parseLocaleDate = (date: string, vm: IDatepicker): Date | null | undefined
  * @returns `null` if one of them can't be read, and `undefined` if the text isn't a range
  */
 const parseRange = (text: string, vm: IDatepicker): Date[] | null | undefined => {
-    const parts = text.trim().split(/\s+-\s+/)
+    // Not `\s+`, which takes seconds for a long row of spaces in a text that someone pastes
+    const parts = text.trim().split(/\s-\s/)
     if (parts.length === 1) return undefined
-    const dates = parts.map((part) => parseDate(part, vm))
+    const dates = parts.map((part) => parseDate(part.trim(), vm))
     const isRange = dates.length === 2 && dates.every((date) => date && !isNaN(+date))
     // like in the calendar, the order doesn't matter
     return isRange ? (dates as Date[]).sort((a, b) => +a - +b) : null
