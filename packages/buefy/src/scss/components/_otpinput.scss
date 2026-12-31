@@ -1,4 +1,5 @@
 @use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/initial-variables" as iv;
 
 .b-otpinput {
     position: relative;
@@ -64,7 +65,8 @@
     pointer-events: none;
 }
 
-.b-otpinput-cell {
+// With the class of Bulma, because the standalone stylesheet has Bulma's rules for it further down.
+.#{iv.$class-prefix}input.b-otpinput-cell {
     position: relative;
     flex: 0 1 cv.getVar("control-height");
     width: cv.getVar("control-height");
