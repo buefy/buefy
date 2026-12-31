@@ -409,15 +409,12 @@ describe('BOtpinput', () => {
             expect(wrapper.vm.emitted).toEqual([])
         })
 
-        it('goes back to the code that a server rendered, as the input does', async () => {
+        it('clears a code that is in the `value` attribute, from a server or Vue 3.5', async () => {
             const { wrapper, reset, state } = mountForm(`<form>${otpinput}</form>`)
-            const { element } = wrapper.get('input')
-            element.defaultValue = '123'
-            await wrapper.get('input').setValue('456')
-            // Vue keeps the attribute as long as there is a value
-            expect(element.defaultValue).toBe('123')
+            wrapper.get('input').element.defaultValue = '123'
             await reset()
-            expect(state()).toEqual(['123', '123', '123'])
+            expect(state()).toEqual(['', '', ''])
+            expect(wrapper.vm.emitted).toEqual([''])
         })
 
         it('follows the `form` attribute, and ignores other forms', async () => {

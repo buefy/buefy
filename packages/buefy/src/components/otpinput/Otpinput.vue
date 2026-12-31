@@ -268,10 +268,9 @@ export default defineComponent({
                     input.value = this.newValue
                     return
                 }
-                // empty, unless the input still has the `value` attribute of a server
-                const value = this.clean(input.defaultValue)
-                this.setValue(value)
-                if (value !== code) this.$emit('update:modelValue', value)
+                // Not to `input.defaultValue`: Vue 3.5 keeps the current code in it
+                this.setValue('')
+                if (code) this.$emit('update:modelValue', '')
             })
         },
         trackSelection(on: boolean) {
