@@ -1,6 +1,15 @@
 # Buefy Changelog
 
-## [3.6.0-rc.0](https://github.com/buefy/buefy/compare/v3.5.0...v3.6.0-rc.0)
+## [3.6.0-rc.1](https://github.com/buefy/buefy/compare/v3.5.0...v3.6.0-rc.1)
+
+### Changes since 3.6.0-rc.0
+
+- [#4801](https://github.com/buefy/buefy/issues/4801) Fix closed modals and dialogs staying in memory when several of them close without a key press or click in between.
+- [#4802](https://github.com/buefy/buefy/issues/4802) `BAutocomplete`: Make the arrow keys about 15% faster than in 3.6.0-rc.0 with 1,000 suggestions.
+- `BAutocomplete`: Fix two highlighted items with `keep-first` when the data changes while the header or footer is highlighted.
+- [#4803](https://github.com/buefy/buefy/issues/4803) Say below when to use `render-on-open`.
+
+Known problem: [#4834](https://github.com/buefy/buefy/issues/4834) Right-to-left pages are mirrored wrongly in apps built with Vite 8. Until it is fixed, set `build: { cssMinify: false }` in the Vite config.
 
 ### Before you upgrade
 
@@ -20,6 +29,7 @@ These are the changes that an app can notice without changing its code. The list
 - **Pages with `dir="rtl"` are mirrored.** If your app has its own CSS or code for this, check whether you still need it, or a part can turn twice.
 - **Options belong to one app.** If a second app on the page used the options of the first one, pass them to both.
 - **The bundle is larger.** All components together add about 30 kB of JavaScript and 7 kB of CSS (gzip).
+- **Pages with hundreds of `BDropdown`s load a bit slower,** because each one does more. Turn on `render-on-open` for them, or `defaultRenderOnOpen` for the whole app: a menu then renders its items when it opens for the first time. 200 dropdowns with 30 items each took about 60 ms instead of 260 ms in our test, and 230 ms in 3.5.0. The HTML from a server then has no items of closed menus, so search engines don't find links in them, and the first opening is slightly slower.
 - **Sortable columns of `BTable` can need up to 24px more,** because they keep room for the arrow. Short columns get wider, and a table with `:mobile-cards="false"` that just fitted on a phone can scroll sideways.
 - **Fields with addons have a `z-index`.** Inputs, selects and colored buttons in them have at least `1`. Give a sticky element of your own that should cover them `4` or more.
 - **Tests:** most snapshots change. `shallowMount(BTable)` needs `stubs: { BTableColumns: false, BTableContent: false, BTableRow: false }`, and `shallowMount(BTabs)` and `shallowMount(BSteps)` need `stubs: { BTabbedButtons: false }`. In Testing Library, find the input of an autocomplete with `getByRole('combobox')` and its items with `option`. A test that closes a menu and a modal with Escape has to press it twice, and one that opens a picker with `trigger('keyup.enter')` has to trigger `keydown.enter` first. `element.click()` and `trigger('click')` now open a `BDropdown` with the `hover` trigger. A focused button of `BNumberinput` at its limit has `aria-disabled` instead of `disabled`.
@@ -103,6 +113,7 @@ By component
 - [#4741](https://github.com/buefy/buefy/issues/4741), [#4743](https://github.com/buefy/buefy/issues/4743) `BAutocomplete`: Fix `type="textarea"` throwing an error on focus and treating a click in it as one outside. Enter adds a new line if no item is highlighted, and Shift+Enter always does. The up and down arrow keys move the cursor while the list is closed.
 - [#4607](https://github.com/buefy/buefy/issues/4607) `BAutocomplete`: Fix `clearable` ignoring your own right icon while the field is empty. A click on it emits `icon-right-click`. The clear icon does nothing while the field is disabled.
 - `BAutocomplete`: Fix the highlighted item having no background if you set another `$cssvars-prefix` in Bulma.
+- `BAutocomplete`: Fix two highlighted items with `keep-first` when the data changes while the header or footer is highlighted.
 - `BButton`: Fix a button with `loading` reacting to the keyboard, so that Enter could send a form twice. It keeps the focus and has `aria-busy` and `aria-disabled`, so tools such as Playwright wait until it has loaded. Elements around it still get the click.
 - `BCarousel`: Fix a click on an arrow or an indicator starting autoplay again while the mouse is still over it.
 - [#4753](https://github.com/buefy/buefy/issues/4753) `BCarousel`, `BCarouselList`: Go from right to left in right-to-left pages, with the arrows and dragging. The items of `BCarouselList` moved out of view there.
