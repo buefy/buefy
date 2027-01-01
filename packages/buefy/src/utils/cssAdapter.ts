@@ -88,7 +88,8 @@ export interface CssPartStates {
         grouped: boolean
         /** Attached to each other. */
         addons: boolean
-        multiline: boolean
+        /** They go on in the next line if there is no room. */
+        wrap: boolean
         position: 'centered' | 'right' | (string & {}) | undefined
     }
     'field.message': CssColor
@@ -239,7 +240,8 @@ export interface CssPartStates {
     }
     'dropdown.content': { scrollable: boolean }
     'dropdown.item': {
-        active: boolean
+        /** It is the value of the dropdown, or one of them. */
+        selected: boolean
         disabled: boolean
         paddingless: boolean
         /** Not something to choose, but for example a search field. */

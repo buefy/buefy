@@ -128,18 +128,18 @@ const two = '<b-input /><b-input />'
 when('field.group', `<b-field>${two}</b-field>`, {
     grouped: false,
     addons: true,
-    multiline: false,
+    wrap: false,
     position: undefined,
 })
 when('field.group', `<b-field grouped>${two}</b-field>`, {
     grouped: true,
     addons: false,
-    multiline: false,
+    wrap: false,
 })
 when('field.group', `<b-field group-multiline :addons="false">${two}</b-field>`, {
     grouped: false,
     addons: false,
-    multiline: true,
+    wrap: true,
 })
 when('field.group', `<b-field position="is-centered">${two}</b-field>`, { position: 'centered' })
 when('field.group', `<b-field><b-numberinput size="is-large" /><b-input /></b-field>`, {
@@ -399,7 +399,7 @@ oneByOne('dropdown.content', { scrollable: 'scrollable' }, dropdown)
 oneByOne(
     'dropdown.item',
     {
-        active: 'value="a"',
+        selected: 'value="a"',
         disabled: 'disabled',
         paddingless: 'paddingless',
         custom: 'custom',

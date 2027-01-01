@@ -80,7 +80,7 @@ export default defineComponent({
             const isAnchor = !this.custom && !this.hasLink
             const classes = isAnchor ? ['dropdown-item', this.anchorClasses] : this.itemClasses
             return this.buefyClass('dropdown.item', classes, () => ({
-                active: this.isActive,
+                selected: this.isActive,
                 disabled: !!this.ariaDisabled,
                 paddingless: this.paddingless,
                 custom: this.custom,

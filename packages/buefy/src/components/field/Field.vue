@@ -303,7 +303,7 @@ const Field = defineComponent({
             return getRootPartAttrs(this, 'field.group', this.innerFieldClasses, () => ({
                 grouped: this.grouped,
                 addons: !this.grouped && this.hasAddons(),
-                multiline: this.groupMultiline,
+                wrap: this.groupMultiline,
                 position: this.position?.split('-')[1],
             }))
         },

@@ -80,7 +80,7 @@ describe('the cssAdapter option', () => {
         expect(ask(`<b-field position="is-right" grouped />`, 'field.group').state).toMatchObject({
             grouped: true,
             addons: false,
-            multiline: false,
+            wrap: false,
             position: 'right',
         })
         expect(ask(`<b-dropdown position="is-auto-left" />`, 'dropdown.menu').state.position).toBe(
