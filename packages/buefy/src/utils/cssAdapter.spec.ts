@@ -1,0 +1,239 @@
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
+import { createApp, nextTick } from 'vue'
+
+import Buefy, { BuefyOptions } from '../index'
+import type { BuefyConfigOptions, CssAdapter, CssPart, CssPartName, CssPartStates } from '../index'
+import { buefyClass } from './cssAdapter'
+import { tailwindLikeAdapter } from '../../test-browser/example-adapter'
+
+let wrapper: VueWrapper | undefined
+afterEach(() => wrapper?.unmount())
+
+/** What an adapter gets for the first element of a part. */
+const ask = <Name extends CssPartName>(template: string, name: Name) => {
+    const parts: CssPart[] = []
+    const cssAdapter: CssAdapter = (part) => {
+        parts.push(part)
+        return undefined
+    }
+    wrapper = mount({ template }, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+    return parts.find((part) => part.name === name) as unknown as CssPart<Name>
+}
+
+const show = (template: string, cssAdapter: CssAdapter | null) => {
+    wrapper = mount({ template }, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+    return wrapper
+}
+
+describe('the cssAdapter option', () => {
+    it('gives the name, the state and the classes of a part', () => {
+        expect(
+            ask(`<b-button type="is-primary" size="is-small" loading class="own" />`, 'button'),
+        ).toEqual({
+            name: 'button',
+            state: {
+                type: 'primary',
+                tone: undefined,
+                size: 'small',
+                rounded: false,
+                loading: true,
+                outlined: false,
+                expanded: false,
+                inverted: false,
+                focused: false,
+                active: false,
+                hovered: false,
+                selected: false,
+            },
+            classes: ['button', 'is-small', 'is-primary', 'is-loading'],
+        })
+    })
+
+    it.each([
+        [`type="is-danger"`, 'danger', undefined],
+        [`type="is-primary is-light"`, 'primary', 'light'],
+        [`type="is-light is-primary"`, 'primary', 'light'],
+        [`type="is-link  is-dark"`, 'link', 'dark'],
+        [`type="is-light"`, 'light', undefined],
+        [`:type="{ 'is-info': true, 'is-danger': false }"`, 'info', undefined],
+        [`:type="{ 'is-info': true, 'is-light': true }"`, 'info', 'light'],
+        [`type="brand"`, 'brand', undefined],
+        [`type=""`, undefined, undefined],
+        ['', undefined, undefined],
+    ])('reads the color of %s', (attribute, type, tone) => {
+        expect(ask(`<b-button ${attribute} />`, 'button').state).toMatchObject({ type, tone })
+    })
+
+    it('tells what has no class', () => {
+        expect(
+            ask(`<b-radio model-value="a" native-value="a" />`, 'radio.check').state.checked,
+        ).toBe(true)
+        expect(ask(`<b-switch model-value="a" true-value="a" />`, 'switch').state.checked).toBe(
+            true,
+        )
+        expect(ask(`<b-checkbox-button type="is-info" />`, 'checkbox-button').state).toMatchObject({
+            type: 'info',
+            checked: false,
+        })
+        expect(ask(`<b-field position="is-right" grouped />`, 'field.group').state).toEqual({
+            grouped: true,
+            addons: false,
+            multiline: false,
+            position: 'right',
+        })
+        expect(ask(`<b-dropdown position="is-auto-left" />`, 'dropdown.menu').state.position).toBe(
+            'bottom-left',
+        )
+    })
+
+    it('asks again when the state changes', async () => {
+        const Page = {
+            props: { loading: Boolean },
+            template: `<b-button :loading="loading" />`,
+        }
+        const cssAdapter: CssAdapter = (part) =>
+            part.name === 'button' && part.state.loading ? 'busy' : 'idle'
+        const page = mount(Page, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+        expect(page.classes()).toEqual(['idle'])
+        await page.setProps({ loading: true })
+        expect(page.classes()).toEqual(['busy'])
+        page.unmount()
+    })
+
+    it.each([
+        ['a text', 'x y', 'x y own'],
+        ['a list with empty places', ['x', false, null, undefined, 'y'] as const, 'x y own'],
+        ['an empty text', '', 'own'],
+        ['nothing', undefined, 'button own is-small'],
+        ['null', null, 'button own is-small'],
+    ])('takes %s', (_, answer, expected) => {
+        const html = show(`<b-button size="is-small" class="own" />`, () => answer as string)
+        expect([...html.classes()].sort()).toEqual(expected.split(' ').sort())
+    })
+
+    it('keeps the classes that scripts need', () => {
+        const html = show(`<b-numberinput /><b-modal model-value />`, () => 'x').html()
+        expect(html).toContain('class="b-numberinput x"')
+        expect(html).toContain('class="animation-content x"')
+    })
+
+    it('belongs to an app, and can be changed and turned off', async () => {
+        const create = (options: BuefyConfigOptions) => {
+            const app = createApp({ template: `<b-button />` })
+            app.use(Buefy, options)
+            return { app, host: document.createElement('div') }
+        }
+        const one = create({ cssAdapter: () => 'one' })
+        const two = create({})
+        one.app.mount(one.host)
+        two.app.mount(two.host)
+        expect(one.host.querySelector('button')!.className).toBe('one')
+        expect(two.host.querySelector('button')!.className).toBe('button')
+        one.app.unmount()
+        two.app.unmount()
+
+        const three = create({ cssAdapter: () => 'one' })
+        three.app.config.globalProperties.$buefy.config.setOptions({ cssAdapter: null })
+        three.app.mount(three.host)
+        expect(three.host.querySelector('button')!.className).toBe('button')
+        three.app.unmount()
+    })
+
+    it('reaches what code opens', async () => {
+        const app = createApp({ template: '<i />' })
+        app.use(Buefy, { cssAdapter: ({ name }) => `part-${name}` })
+        app.mount(document.createElement('div'))
+        const modal = app.config.globalProperties.$buefy.modal.open('Text')
+        await nextTick()
+        expect(document.querySelector('.part-modal')).not.toBeNull()
+        modal.close()
+        app.unmount()
+    })
+})
+
+describe('an example adapter for a button and an input', () => {
+    it('gives all classes of a button', () => {
+        const html = show(
+            `<b-button type="is-danger" size="is-small" outlined expanded class="mt-4">Delete</b-button>`,
+            tailwindLikeAdapter,
+        )
+        expect(html.classes()).toEqual(
+            'inline-flex items-center border h-8 text-xs border-red-600 text-red-700 rounded-md w-full mt-4'.split(
+                ' ',
+            ),
+        )
+    })
+
+    it('gives the space for the icons of an input', () => {
+        const html = show(
+            `<b-field type="is-danger"><b-input icon="home" custom-class="font-mono" /></b-field>`,
+            tailwindLikeAdapter,
+        )
+        expect(html.find('input').classes()).toEqual(
+            'block w-full border px-3 h-10 text-base border-red-600 rounded-md font-mono'.split(
+                ' ',
+            ),
+        )
+        expect(html.find('input').element.parentElement!.className).toBe(
+            'relative [&>input]:ps-10 [&>input]:pe-10',
+        )
+        // the other components still have the classes of Buefy
+        expect(html.find('.field').exists()).toBe(true)
+    })
+})
+
+// Checked by `npm run type-check`
+describe('the types of the cssAdapter option', () => {
+    it('know the state of each part', () => {
+        const adapter: CssAdapter = ({ name, state }) => {
+            switch (name) {
+                case 'button':
+                    expectTypeOf(state).toEqualTypeOf<CssPartStates['button']>()
+                    // @ts-expect-error a button has no side
+                    return state.side
+                case 'input.icon':
+                    expectTypeOf(state.side).toEqualTypeOf<'left' | 'right'>()
+                    return state.side
+                // @ts-expect-error no such part
+                case 'buton':
+                    return ''
+            }
+        }
+        const options: BuefyConfigOptions = { cssAdapter: adapter }
+        // @ts-expect-error not a class
+        const wrong: CssAdapter = () => 1
+        expect([options, wrong, BuefyOptions]).toBeDefined()
+    })
+
+    it('allow a map with a function for each part', () => {
+        type PartMap = { [Name in CssPartName]?: (part: CssPart<Name>) => string }
+        const map: PartMap = {
+            button: ({ state }) => (state.loading ? 'busy' : ''),
+            // @ts-expect-error no such state
+            input: ({ state }) => state.side,
+            // @ts-expect-error no such part
+            inputs: () => '',
+        }
+        const look = <Name extends CssPartName>(part: CssPart<Name>) =>
+            map[part.name as Name]?.(part)
+        const adapter: CssAdapter = (part) => look(part)
+        expect(show('<b-button loading />', adapter).classes()).toEqual(['busy'])
+    })
+
+    it('find a state that Buefy itself forgot or misspelled', () => {
+        const vm = {
+            $: { appContext: createApp({}).use(Buefy, { cssAdapter: null })._context } as never,
+            buefyClass,
+        }
+        const left = { side: 'left', clickable: true }
+        expect(vm.buefyClass('input.icon', 'a', () => left)).toBe('a')
+        // @ts-expect-error `clickable` is missing
+        expect(vm.buefyClass('input.icon', 'a', () => ({ side: 'left' }))).toBe('a')
+        // @ts-expect-error not a boolean
+        expect(vm.buefyClass('input.icon', 'a', () => ({ side: '', clickable: '' }))).toBe('a')
+        // @ts-expect-error no such part
+        expect(vm.buefyClass('input.icn', 'a', () => left)).toBe('a')
+    })
+})

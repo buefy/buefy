@@ -213,13 +213,8 @@ describe('the parts of the cssAdapter option', () => {
         }
         const cases = adapterCases.filter((template) => template.includes('own'))
         expect(cases.length).toBeGreaterThan(100)
-        for (const template of cases) {
-            const before = count(template, null)
-            expect(
-                count(template, () => ''),
-                template,
-            ).toBe(before)
-        }
+        const lost = cases.filter((template) => count(template, () => '') !== count(template, null))
+        expect(lost).toEqual([])
     })
 
     it('cover a modal that code opens', async () => {
