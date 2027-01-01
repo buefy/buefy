@@ -54,6 +54,17 @@ describe('mergeLightColors', () => {
         expect(() => merge(':root { --a: 1 }')).toThrow('has no rule for')
     })
 
+    it('fails if the light theme would get something that it does not set', () => {
+        expect(() =>
+            merge(sheet('--a: 1; color-scheme: light', '--a: 1', '--a: 2', '--a: 1')),
+        ).toThrow('does not set color-scheme')
+    })
+
+    it('leaves a color that is important in one of the lists', () => {
+        const css = merge(sheet('--a: 1', '--a: 1 !important', '--b: 2', '--a: 1'))
+        expect(css).toContain('(prefers-color-scheme: light) { :root { --a: 1 !important')
+    })
+
     it('leaves one list in the stylesheet of Buefy, and every element gets the same', () => {
         const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url))
         const { css } = compile(path('./versions/buefy-bulma-bundle.scss'), {

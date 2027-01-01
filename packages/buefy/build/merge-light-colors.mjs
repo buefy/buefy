@@ -25,13 +25,18 @@ const isHost = (rule) => /:root|html|\[data-theme|\.theme-/.test(rule.selector)
 
 /** The values that count: the last one of each property. */
 const valuesOf = (rule) =>
-    new Map(rule.nodes.filter(({ type }) => type === 'decl').map((decl) => [decl.prop, decl.value]))
+    new Map(
+        rule.nodes
+            .filter(({ type }) => type === 'decl')
+            .map(({ prop, value, important }) => [prop, important ? `${value} !important` : value]),
+    )
 
 /**
  * Returns the PostCSS root without the repeated colors. What an element gets stays the same: a
  * color stays if a rule in between sets it too, because the later copy has to win there.
  *
- * @throws If a rule is missing. Then Bulma has changed, and this has to be checked again.
+ * @throws If a rule is missing, or the light theme doesn't set all that `:root` sets. Then Bulma has
+ * changed, and this has to be checked again.
  */
 export function mergeLightColors(root) {
     const hosts = []
@@ -48,6 +53,10 @@ export function mergeLightColors(root) {
     }
     const [base, system, light] = [ROOT, SYSTEM_LIGHT, LIGHT].map(find)
     const values = valuesOf(base)
+    const lightValues = valuesOf(light)
+    for (const prop of values.keys()) {
+        if (!lightValues.has(prop)) throw new Error(`The light theme does not set ${prop}`)
+    }
 
     for (const copy of [light, system]) {
         const between = hosts.slice(hosts.indexOf(base) + 1, hosts.indexOf(copy))
