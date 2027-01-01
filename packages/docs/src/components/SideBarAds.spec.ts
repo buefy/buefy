@@ -65,8 +65,7 @@ async function show(component: Component, props: object) {
 it('asks in the sidebar, and loads nothing before the answer', async () => {
     await show(TheSidebar, { data: menu.documentation })
     expect(slots()).toHaveLength(1)
-    expect(slots()[0].previousElementSibling!.classList).toContain('sidebar-search-button')
-    expect(slots()[0].nextElementSibling!.tagName).toBe('NAV')
+    expect(document.querySelector('.sidebar-menu')!.lastElementChild).toBe(slots()[0])
     expect(showAd).not.toHaveBeenCalled()
     await press('Allow ads')
     expect(showAd).toHaveBeenCalledOnce()

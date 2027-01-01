@@ -3,8 +3,8 @@
         <div v-if="!isEnd" class="sidebar-menu">
             <VersionMenu placement="sidebar" />
             <SidebarSearch />
-            <SidebarAds />
             <DocsMenu :menu="data" />
+            <SidebarAds />
         </div>
         <button type="button" class="sidebar-btt" @click="backToTop">
             <b-icon icon="arrow-expand-up" size="is-small" />
