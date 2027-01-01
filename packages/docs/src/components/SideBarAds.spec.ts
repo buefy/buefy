@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { AdConsent } from '@/composables/useAdConsent'
 import menu from '@/data/menu'
+import { removeAd } from '@/utils/carbonAd'
 import DocsBar from './DocsBar.vue'
 import TheSidebar from './TheSidebar.vue'
 
@@ -35,6 +36,7 @@ const click = async (selector: string) => {
 }
 
 beforeEach(() => {
+    removeAd()
     consent.value = null
     isTall.value = true
     Element.prototype.scrollIntoView = () => {}
@@ -50,16 +52,20 @@ async function show(component: Component, props: object) {
         routes: [{ path: '/:page(.*)*', component: { template: '<i />' } }],
     })
     await router.push('/documentation/table')
-    mount(component, {
+    const wrapper = mount(component, {
         attachTo: '#bar',
         props,
         global: { plugins: [router], stubs: { transition: true } },
     })
+    await flushPromises()
+    return wrapper
 }
 
 it('asks in the sidebar, and loads nothing before the answer', async () => {
     await show(TheSidebar, { data: menu.documentation })
     expect(slots()).toHaveLength(1)
+    expect(slots()[0].previousElementSibling!.classList).toContain('sidebar-search-button')
+    expect(slots()[0].nextElementSibling!.tagName).toBe('NAV')
     expect(script()).toBeNull()
     await press('Allow ads')
     expect(script()!.src).toContain('cdn.carbonads.com')
@@ -107,4 +113,37 @@ it('does not load in a phone menu that is too short to show it', async () => {
     await show(DocsBar, { menu: menu.documentation })
     await click('.docs-bar-button')
     expect(script()).toBeNull()
+})
+
+it('moves to the sidebar when the window gets wider, also while it loads', async () => {
+    consent.value = 'granted'
+    const bar = await show(DocsBar, { menu: menu.documentation })
+    await click('.docs-bar-button')
+    const first = script()
+    bar.unmount()
+    await show(TheSidebar, { data: menu.documentation })
+    expect(document.querySelectorAll('#_carbonads_js')).toHaveLength(1)
+    expect(script()).toBe(first)
+})
+
+it('keeps no room when the script brings no ad', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    consent.value = 'granted'
+    await show(TheSidebar, { data: menu.documentation })
+    script()!.dispatchEvent(new Event('load'))
+    vi.runAllTimers()
+    vi.useRealTimers()
+    await flushPromises()
+    expect(slots()).toHaveLength(0)
+})
+
+it('tries again after the script ran on a page without a place for it', async () => {
+    consent.value = 'granted'
+    const sidebar = await show(TheSidebar, { data: menu.documentation })
+    const first = script()!
+    sidebar.unmount()
+    first.dispatchEvent(new Event('error'))
+    await show(TheSidebar, { data: menu.documentation })
+    expect(slots()).toHaveLength(1)
+    expect(script()).not.toBe(first)
 })

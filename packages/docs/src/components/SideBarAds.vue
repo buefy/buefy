@@ -1,5 +1,8 @@
 <template>
-    <section v-if="consent !== 'denied' && !hasFailed" class="sidebar-ads" aria-label="Advertising">
+    <section
+        v-if="consent !== 'denied' && !isAdMissing"
+        class="sidebar-ads"
+        aria-label="Advertising">
         <div v-if="consent === 'granted'" ref="adContainer" class="carbon-ad-container" />
         <div v-else class="ad-consent">
             <p>
@@ -21,25 +24,18 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useAdConsent } from '@/composables/useAdConsent'
+import { isAdMissing, removeAd, showAd } from '@/utils/carbonAd'
 
 const { consent, setConsent } = useAdConsent()
 const adContainer = ref<HTMLElement | null>(null)
-/** An ad blocker or a network error: don't keep room for an ad that never comes. */
-const hasFailed = ref(false)
 
 // The ad script must never be requested before the visitor allows it.
 watch(
     consent,
     async (value) => {
-        if (value !== 'granted') return
+        if (value !== 'granted') return removeAd()
         await nextTick()
-        if (!adContainer.value) return
-        const script = document.createElement('script')
-        script.async = true
-        script.src = 'https://cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
-        script.id = '_carbonads_js'
-        script.onerror = () => (hasFailed.value = true)
-        adContainer.value.appendChild(script)
+        if (adContainer.value) showAd(adContainer.value)
     },
     { immediate: true, flush: 'post' },
 )
