@@ -62,6 +62,7 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import { modalTexts, textsOf } from '../../utils/texts'
 import type { ModalCancellableOption } from '../../utils/config'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
+import { findClosest, isKnown, trackElement } from '../../utils/knownElements'
 
 const MODAL_SCROLLS = ['clip', 'keep'] as const
 type ModalScroll = (typeof MODAL_SCROLLS)[number]
@@ -310,6 +311,7 @@ const Modal = defineComponent({
         },
     },
     created() {
+        trackElement(this, { kind: 'modal' })
         trackOverlay(
             this,
             () => this.isActive,
@@ -320,7 +322,9 @@ const Modal = defineComponent({
             () =>
                 !this.isInContainer ||
                 this.cancelOptions.indexOf('escape') >= 0 ||
-                !!this.$el.parentElement?.closest('.modal, .b-sidebar'),
+                !!findClosest(this.$el.parentElement, (parent) =>
+                    isKnown(parent, 'modal', '.modal, .b-sidebar'),
+                ),
         )
         closeMenusInside(this, () => this.isActive)
         returnFocusOnClose(this, () => this.isActive, {
