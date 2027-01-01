@@ -1,5 +1,5 @@
 <template>
-    <section v-if="consent !== 'denied'" class="sidebar-ads" aria-label="Advertising">
+    <section v-if="consent !== 'denied' && !hasFailed" class="sidebar-ads" aria-label="Advertising">
         <div v-if="consent === 'granted'" ref="adContainer" class="carbon-ad-container" />
         <div v-else class="ad-consent">
             <p>
@@ -24,6 +24,8 @@ import { useAdConsent } from '@/composables/useAdConsent'
 
 const { consent, setConsent } = useAdConsent()
 const adContainer = ref<HTMLElement | null>(null)
+/** An ad blocker or a network error: don't keep room for an ad that never comes. */
+const hasFailed = ref(false)
 
 // The ad script must never be requested before the visitor allows it.
 watch(
@@ -36,6 +38,7 @@ watch(
         script.async = true
         script.src = 'https://cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
         script.id = '_carbonads_js'
+        script.onerror = () => (hasFailed.value = true)
         adContainer.value.appendChild(script)
     },
     { immediate: true, flush: 'post' },
@@ -43,6 +46,15 @@ watch(
 </script>
 
 <style lang="scss">
+.sidebar-ads {
+    margin-block: 1rem 1.5rem;
+}
+
+// Room for the ad, so that the text below doesn't move when it arrives.
+.carbon-ad-container {
+    min-height: 14.25rem;
+}
+
 .ad-consent {
     padding: 0.75rem;
     border: 1px solid var(--color-border);

@@ -244,6 +244,8 @@ body:has(> #app[inert]) .customizer-toggle {
         margin: 0;
     }
     .sidebar-menu {
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: 1rem;
@@ -255,6 +257,25 @@ body:has(> #app[inert]) .customizer-toggle {
             &:hover {
                 color: var(--color-link-text);
             }
+        }
+    }
+    // Below the menu, which scrolls to the current page when it opens
+    .sidebar-ads {
+        flex-shrink: 0;
+        margin: 0;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid cv.getVar("border");
+
+        // The phone was turned on its side, and the menu needs the room
+        @media (max-height: 36.99rem) {
+            display: none;
+        }
+        // The picture next to the text, to leave more room for the menu
+        .carbon-ad-container {
+            min-height: 11rem;
+        }
+        #carbonads .carbon-text {
+            flex-basis: 6.5rem;
         }
     }
     a:focus-visible,

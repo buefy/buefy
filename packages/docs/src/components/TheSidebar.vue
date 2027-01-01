@@ -3,9 +3,9 @@
         <div v-if="!isEnd" class="sidebar-menu">
             <VersionMenu placement="sidebar" />
             <SidebarSearch />
+            <SidebarAds />
             <DocsMenu :menu="data" />
         </div>
-        <sidebar-ads />
         <button type="button" class="sidebar-btt" @click="backToTop">
             <b-icon icon="arrow-expand-up" size="is-small" />
             <span>Back to top</span>
@@ -34,7 +34,10 @@ export default defineComponent({
     },
     props: {
         data: { type: Array<PageTree>, required: true },
-        /** For small screens, where it comes after the page. The menu is in `DocsBar.vue` then. */
+        /**
+         * For small screens, where it comes after the page. The menu and the ad are in
+         * `DocsBar.vue` then.
+         */
         isEnd: Boolean,
     },
     methods: {
