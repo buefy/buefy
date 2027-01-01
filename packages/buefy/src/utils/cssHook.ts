@@ -1,4 +1,5 @@
-import type { CssAdapter, CssPartName, CssRootPart, PartComponent } from './cssAdapter'
+import type { CssRootPart, PartComponent } from './cssAdapter'
+import type { CssAdapter, CssPartName } from './cssParts'
 
 /**
  * The way from `buefyClass()` to the code that asks an adapter. Empty until something sets options,

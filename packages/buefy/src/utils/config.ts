@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 
 import Color from './color'
-import type { CssAdapter } from './cssAdapter'
+import type { CssAdapter } from './cssParts'
 import type { BuefyTextOptions } from './texts'
 import type { IconAdapter } from './iconAdapters'
 

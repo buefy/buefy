@@ -1,6 +1,6 @@
 import { normalizeClass, warn } from 'vue'
 
-import type { CssAdapter, CssPart } from './cssAdapter'
+import type { CssAdapter, CssPart } from './cssParts'
 import { cssHook } from './cssHook'
 
 /**

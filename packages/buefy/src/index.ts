@@ -52,4 +52,4 @@ export type {
     CssPartName,
     CssPartStates,
     CssSize,
-} from './utils/cssAdapter'
+} from './utils/cssParts'
