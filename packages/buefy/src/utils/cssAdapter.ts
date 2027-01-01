@@ -6,7 +6,10 @@ import { getConfig } from './appConfig'
 /** `string` is for a size of the app itself. */
 type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {})
 
-/** The color of a part. Names have no `is-`, so `type="is-primary"` is `primary`. */
+/**
+ * The color of a part. Names have no `is-`, so `type="is-primary"` is `primary`. Of several names,
+ * only the first one becomes `type`. The others are in `classes`.
+ */
 interface CssColor {
     type: string | undefined
     /** The second name of a type such as `is-primary is-light`. */
@@ -124,7 +127,12 @@ export interface CssPartStates {
     'checkbox.check': CssColor & { checked: boolean; indeterminate: boolean }
     'checkbox.label': { disabled: boolean }
 
+    /**
+     * `checked` follows `v-model`. Without it, `checked` stays `true` after people choose another
+     * radio of the group. In CSS, `:checked` of the native input is always right.
+     */
     radio: { size: CssSize | undefined; disabled: boolean; checked: boolean }
+    /** See `radio` for `checked`. */
     'radio.check': CssColor & { checked: boolean }
     'radio.label': { disabled: boolean }
 
@@ -154,7 +162,7 @@ export interface CssPartStates {
         checked: boolean
     }
     'radio-button.control': { expanded: boolean }
-    /** See `checkbox-button` for `type`. */
+    /** See `checkbox-button` for `type`, and `radio` for `checked`. */
     'radio-button': CssColor & {
         size: CssSize | undefined
         disabled: boolean
@@ -276,7 +284,7 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * Experimental: this can change in a minor version.
  *
  * It replaces the classes of Buefy. Those of the app, in `class` and in props such as
- * `custom-class`, always stay. So do the few that scripts need, such as `b-numberinput`.
+ * `custom-class`, always stay. So do the names of Buefy that start with `b-`.
  *
  * It runs for each element, and again when its state changes, also on a server. So it has to be
  * fast, and to give the same answer for the same state. Vue keeps the answer until then.
@@ -296,6 +304,8 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  *             return ['btn', `btn-${state.type ?? 'secondary'}`, state.size === 'small' && 'btn-sm']
  *         case 'input':
  *             return 'form-control'
+ *         default:
+ *             return undefined
  *     }
  * }
  * ```
@@ -311,9 +321,8 @@ type RawState<State> = {
 }
 
 /**
- * Scripts find these, so no adapter can take them away. `animation-content` is for Tooltip.
- * Components that get parts later need more: `tab-item`, `step-item`, `notices`, `table-wrapper`,
- * `checkbox-cell` with `is-sticky`, `chevron-cell`, and two of Colorpicker.
+ * No adapter can take these away: every name that starts with `b-`, which is Buefy's own, and
+ * `animation-content`, by which a Tooltip finds the modal around it.
  */
 const KEPT = /^(b-.+|animation-content)$/
 
