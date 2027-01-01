@@ -38,6 +38,7 @@ import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 import { trackElement } from '../../utils/knownElements'
@@ -97,21 +98,16 @@ export default defineComponent({
                 'control',
                 { 'is-expanded': this.expanded, 'has-icons-left': this.icon },
             ]
-            return this.buefyClass('select.control', classes, () => ({
-                expanded: this.expanded,
-                hasIconLeft: !!this.icon,
-            }))
+            return this.buefyClass('select.control', classes)
         },
         boxPartClass(): unknown {
-            return this.buefyClass('select.box', ['select', this.spanClasses], this.getSelectState)
+            return this.buefyClass('select.box', ['select', this.spanClasses])
         },
         selectPartClass(): unknown {
-            return this.buefyClass('select', undefined, this.getSelectState)
+            return this.buefyClass('select')
         },
         iconPartAttrs(): object {
-            return getRootPartAttrs(this, 'select.icon', 'is-left', () => ({
-                side: 'left',
-            }))
+            return getRootPartAttrs(this, 'select.icon', 'is-left', { side: 'left' })
         },
         computedValue: {
             get() {
@@ -157,8 +153,8 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** What both `select.box` and `select` tell an adapter. */
-        getSelectState() {
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'select'> {
             return {
                 type: this.statusType,
                 size: this.size,

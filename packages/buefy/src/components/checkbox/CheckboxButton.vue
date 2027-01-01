@@ -29,6 +29,7 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -50,15 +51,10 @@ export default defineComponent({
     computed: {
         controlPartClass(): unknown {
             const classes = ['control', { 'is-expanded': this.expanded }]
-            return this.buefyClass('checkbox-button.control', classes, () => ({
-                expanded: this.expanded,
-            }))
+            return this.buefyClass('checkbox-button.control', classes)
         },
         inputPartClass(): unknown {
-            return this.buefyClass('checkbox-button.input', undefined, () => ({
-                type: this.type,
-                size: this.size,
-            }))
+            return this.buefyClass('checkbox-button.input')
         },
         buttonPartClass(): unknown {
             const classes = [
@@ -67,18 +63,25 @@ export default defineComponent({
                 this.size,
                 { 'is-disabled': this.disabled, 'is-focused': this.isFocused },
             ]
-            return this.buefyClass('checkbox-button', classes, () => ({
-                type: this.type,
-                size: this.size,
-                focused: this.isFocused,
-                checked: this.checked,
-            }))
+            return this.buefyClass('checkbox-button', classes)
         },
         checked(): boolean {
             return isChecked(this.newValue, this.nativeValue)
         },
     },
-    methods: { buefyClass },
+    methods: {
+        buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'checkbox-button'> {
+            return {
+                type: this.type,
+                size: this.size,
+                expanded: this.expanded,
+                focused: this.isFocused,
+                checked: this.checked,
+            }
+        },
+    },
     created() {
         trackElement(this, { kind: 'control' })
     },

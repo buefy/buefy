@@ -94,6 +94,7 @@ import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BFieldInstance = InstanceType<typeof BField>
@@ -198,14 +199,7 @@ export default defineComponent({
     },
     computed: {
         rootPartClass(): unknown {
-            return this.buefyClass(
-                'numberinput',
-                ['b-numberinput field', this.fieldClasses],
-                () => ({
-                    expanded: this.expanded,
-                    compact: this.controlsPosition === 'compact',
-                }),
-            )
+            return this.buefyClass('numberinput', ['b-numberinput field', this.fieldClasses])
         },
         buefyTexts(): BuefyTexts['numberinput'] {
             return textsOf(getConfig(this.$.appContext), 'numberinput', numberinputTexts)
@@ -330,19 +324,24 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        getControlPartClass(operation: ControlOperation) {
-            return this.buefyClass('numberinput.control', ['control', operation], () => ({
-                operation,
-            }))
-        },
-        getButtonPartClass(control: ControlOperation) {
-            return this.buefyClass('numberinput.button', ['button', this.buttonClasses], () => ({
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'numberinput'> {
+            return {
                 type: this.type,
                 size: this.size,
                 rounded: this.controlsRounded,
+                expanded: this.expanded,
+                compact: this.controlsPosition === 'compact',
+            }
+        },
+        getControlPartClass(operation: ControlOperation) {
+            return this.buefyClass('numberinput.control', ['control', operation], { operation })
+        },
+        getButtonPartClass(control: ControlOperation) {
+            return this.buefyClass('numberinput.button', ['button', this.buttonClasses], {
                 operation: control,
                 disabled: this.isDisabled(control),
-            }))
+            })
         },
         isDisabled(control: ControlOperation) {
             return this.disabled || (control === 'plus' ? this.disabledMax : this.disabledMin)

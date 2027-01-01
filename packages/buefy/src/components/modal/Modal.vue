@@ -46,6 +46,7 @@ import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { closeMenusInside, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
@@ -192,17 +193,11 @@ const Modal = defineComponent({
                     'has-custom-container': this.isInContainer,
                 },
             ]
-            return this.buefyClass('modal', classes, () => ({
-                fullScreen: this.fullScreen,
-                inContainer: this.isInContainer,
-            }))
+            return this.buefyClass('modal', classes)
         },
         contentPartClass(): unknown {
             const classes = ['animation-content', { 'modal-content': !this.hasModalCard }]
-            return this.buefyClass('modal.content', classes, () => ({
-                fullScreen: this.fullScreen,
-                hasCard: this.hasModalCard,
-            }))
+            return this.buefyClass('modal.content', classes)
         },
         cancelOptions() {
             return typeof this.canCancel === 'boolean'
@@ -242,6 +237,14 @@ const Modal = defineComponent({
     },
     methods: {
         buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'modal'> {
+            return {
+                fullScreen: this.fullScreen,
+                inContainer: this.isInContainer,
+                hasCard: this.hasModalCard,
+            }
+        },
         handleScroll() {
             if (typeof window === 'undefined') return
 

@@ -98,6 +98,7 @@ import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
 import { trackElement } from '../../utils/knownElements'
 
@@ -167,46 +168,32 @@ export default defineComponent({
     },
     computed: {
         controlPartClass(): unknown {
-            return this.buefyClass('input.control', ['control', this.rootClasses], () => ({
-                size: this.size,
-                expanded: this.expanded,
-                loading: this.loading,
-                hasIconLeft: !!this.icon,
-                hasIconRight: !!this.hasIconRight,
-                hasMessage: this.hasMessage,
-            }))
+            return this.buefyClass('input.control', ['control', this.rootClasses])
         },
         inputPartClass(): unknown {
             const multiline = this.type === 'textarea'
             const classes = [multiline ? 'textarea' : 'input', this.inputClasses]
-            return this.buefyClass('input', classes, () => ({
-                type: this.statusType,
-                size: this.size,
-                rounded: this.rounded,
-                multiline,
-                hasIconLeft: !!this.icon,
-                hasIconRight: !!this.hasIconRight,
-            }))
+            return this.buefyClass('input', classes)
         },
         leftIconPartAttrs(): object {
             const clickable = this.iconClickable
             const classes = ['is-left', { 'is-clickable': clickable }]
-            return getRootPartAttrs(this, 'input.icon', classes, () => ({
+            return getRootPartAttrs(this, 'input.icon', classes, {
                 side: 'left',
                 clickable,
-            }))
+            })
         },
         rightIconPartAttrs(): object {
             const clickable = this.passwordReveal || this.iconRightClickable
             const classes = ['is-right', { 'is-clickable': clickable }]
-            return getRootPartAttrs(this, 'input.icon', classes, () => ({
+            return getRootPartAttrs(this, 'input.icon', classes, {
                 side: 'right',
                 clickable,
-            }))
+            })
         },
         counterPartClass(): unknown {
             const classes = ['help counter', { 'is-invisible': !this.isFocused }]
-            return this.buefyClass('input.counter', classes, () => ({ visible: !!this.isFocused }))
+            return this.buefyClass('input.counter', classes, { visible: !!this.isFocused })
         },
         computedValue: {
             get() {
@@ -340,6 +327,20 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'input'> {
+            return {
+                type: this.statusType,
+                size: this.size,
+                rounded: this.rounded,
+                multiline: this.type === 'textarea',
+                expanded: this.expanded,
+                loading: this.loading,
+                hasIconLeft: !!this.icon,
+                hasIconRight: !!this.hasIconRight,
+                hasMessage: this.hasMessage,
+            }
+        },
         /*
          * Toggle the visibility of a password-reveal input
          * by changing the type and focus the input right away.

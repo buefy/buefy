@@ -3,6 +3,7 @@ import { Comment, Fragment, Text, defineComponent, h as createElement, resolveCo
 import type { ComponentPublicInstance, VNode } from 'vue'
 
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 
 export default defineComponent({
     name: 'BFieldBody',
@@ -22,12 +23,16 @@ export default defineComponent({
     },
     computed: {
         bodyPartClass(): unknown {
-            return this.buefyClass('field.body', 'field-body', () => ({
-                horizontal: true,
-            }))
+            return this.buefyClass('field.body', 'field-body')
         },
     },
-    methods: { buefyClass },
+    methods: {
+        buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'field.body'> {
+            return { horizontal: true }
+        },
+    },
     render() {
         let first = true
         // wraps the default slot (children) with `b-field`.

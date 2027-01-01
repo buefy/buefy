@@ -30,6 +30,7 @@ import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { looseEqual } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -51,27 +52,13 @@ const RadioButon = defineComponent({
     computed: {
         controlPartClass(): unknown {
             const classes = ['control', { 'is-expanded': this.expanded }]
-            return this.buefyClass('radio-button.control', classes, () => ({
-                expanded: this.expanded,
-            }))
+            return this.buefyClass('radio-button.control', classes)
         },
         inputPartClass(): unknown {
-            return this.buefyClass('radio-button.input', undefined, () => ({
-                type: this.type,
-                size: this.size,
-            }))
+            return this.buefyClass('radio-button.input')
         },
         buttonPartClass(): unknown {
-            return this.buefyClass(
-                'radio-button',
-                ['b-radio radio button', this.labelClass],
-                () => ({
-                    type: this.type,
-                    size: this.size,
-                    focused: this.isFocused,
-                    checked: this.isSelected,
-                }),
-            )
+            return this.buefyClass('radio-button', ['b-radio radio button', this.labelClass])
         },
         isSelected() {
             return looseEqual(this.newValue, this.nativeValue)
@@ -88,7 +75,19 @@ const RadioButon = defineComponent({
             ]
         },
     },
-    methods: { buefyClass },
+    methods: {
+        buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'radio-button'> {
+            return {
+                type: this.type,
+                size: this.size,
+                expanded: this.expanded,
+                focused: this.isFocused,
+                checked: this.isSelected,
+            }
+        },
+    },
     created() {
         trackElement(this, { kind: 'control' })
     },

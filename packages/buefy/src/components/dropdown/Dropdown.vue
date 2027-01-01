@@ -66,6 +66,7 @@ import type { PropType } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
@@ -292,30 +293,16 @@ export default defineComponent({
             return this.getDropdownPartClass(['dropdown dropdown-menu-animation', this.rootClasses])
         },
         triggerPartClass(): unknown {
-            return this.buefyClass('dropdown.trigger', 'dropdown-trigger', () => ({
-                active: this.isActive,
-                disabled: this.disabled,
-            }))
+            return this.buefyClass('dropdown.trigger', 'dropdown-trigger')
         },
         backgroundPartClass(): unknown {
-            return this.buefyClass('dropdown.background', 'background', () => ({
-                active: this.isActive,
-            }))
+            return this.buefyClass('dropdown.background', 'background')
         },
         menuPartClass(): unknown {
-            return this.buefyClass('dropdown.menu', 'dropdown-menu', () => ({
-                active: this.isOpen || this.inline,
-                inline: this.inline,
-                expanded: this.expanded,
-                mobileModal: this.isMobileModal,
-                position: this.actualPosition,
-                inBody: this.isInBody,
-            }))
+            return this.buefyClass('dropdown.menu', 'dropdown-menu', { inBody: this.isInBody })
         },
         contentPartClass(): unknown {
-            return this.buefyClass('dropdown.content', 'dropdown-content', () => ({
-                scrollable: this.scrollable,
-            }))
+            return this.buefyClass('dropdown.content', 'dropdown-content')
         },
         // an inline menu is a part of the page
         isInBody() {
@@ -494,9 +481,9 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** Also for the element around a menu in the body, which has to look like the root. */
-        getDropdownPartClass(classes: unknown, inBody = false) {
-            return this.buefyClass('dropdown', classes, () => ({
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'dropdown.trigger'> {
+            return {
                 active: this.isOpen || this.inline,
                 disabled: this.disabled,
                 expanded: this.expanded,
@@ -504,9 +491,13 @@ export default defineComponent({
                 touchEnabled: this.isTouchEnabled,
                 inline: this.inline,
                 mobileModal: this.isMobileModal,
+                scrollable: this.scrollable,
                 position: this.actualPosition,
-                inBody,
-            }))
+            }
+        },
+        /** Also for the element around a menu in the body, which has to look like the root. */
+        getDropdownPartClass(classes: unknown, inBody = false) {
+            return this.buefyClass('dropdown', classes, { inBody })
         },
         moveToBody() {
             // Unmounted in the same flush that rendered it, Vue runs mounted() after

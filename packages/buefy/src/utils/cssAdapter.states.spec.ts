@@ -408,6 +408,8 @@ oneByOne(
     (attribute) => `<b-dropdown model-value="a"><b-dropdown-item ${attribute} /></b-dropdown>`,
 )
 when('dropdown.item', dropdown('disabled'), { disabled: true })
+// a separator also works outside of a dropdown
+when('dropdown.divider', `<b-dropdown-item separator />`, { selected: false, disabled: false })
 
 oneByOne('autocomplete', { expanded: 'expanded' }, (attribute) => `<b-autocomplete ${attribute} />`)
 when('autocomplete', `<b-autocomplete append-to-body />`, [{ inBody: false }, { inBody: true }])
@@ -449,15 +451,40 @@ oneByOne(
     (attribute) => `<b-modal model-value ${attribute} />`,
 )
 
-/** They come from the component that is the part, and Buefy never uses it like this there. */
-const never = [
-    'field.group horizontal: true',
-    'field.group expanded: true',
-    'field.group labelPosition: a text',
-    'select.icon type: a text',
-    'select.icon tone: a text',
-    'select.icon spinning: true',
-]
+/** The states that `getPartState()` of the component doesn't have, and a case has to show here. */
+const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
+    'field.label-column': ['size'],
+    'field.group': ['grouped', 'addons', 'wrap', 'position'],
+    'field.message': ['type', 'tone'],
+    'input.icon': ['side', 'clickable'],
+    'input.counter': ['visible'],
+    'select.icon': ['side'],
+    'numberinput.control': ['operation'],
+    'numberinput.button': ['operation', 'disabled'],
+    dropdown: ['inBody'],
+    'dropdown.menu': ['inBody'],
+    autocomplete: ['inBody'],
+    'autocomplete.menu': ['position', 'inBody'],
+    'autocomplete.header': ['hovered', 'selectable'],
+    'autocomplete.option': ['hovered'],
+    'autocomplete.footer': ['hovered', 'selectable'],
+}
+
+/** Where the other states of a part come from. One case for each of them is enough. */
+const sourceOf = (part: CssPartName) => {
+    if (part === 'input.icon' || part === 'select.icon') return 'icon'
+    if (part === 'dropdown.item' || part === 'dropdown.divider') return 'dropdown.item'
+    return part.split('.')[0]
+}
+
+/** A line for each value of each state that a case has to show. */
+const getLines = (part: CssPartName, state: object, both = false) =>
+    Object.entries(state).flatMap(([key, value]) => {
+        const isOwn = (ownStates[part] as string[] | undefined)?.includes(key)
+        const kinds =
+            typeof value !== 'boolean' ? [value && 'a text'] : both ? [true, false] : [value]
+        return kinds.map((kind) => `${isOwn ? part : sourceOf(part)} ${key}: ${kind}`)
+    })
 
 const states: { name: CssPartName; state: object }[] = []
 /** The class on each element leads to what the adapter was told last about it. */
@@ -506,21 +533,18 @@ describe('the states of the cssAdapter option', () => {
     })
 
     it('are all in the cases, with both values if they are yes or no', async () => {
-        const expected = new Set<string>()
-        for (const item of cases) {
-            for (const [key, value] of item.expected.flatMap((state) => Object.entries(state))) {
-                const kind = typeof value === 'boolean' ? value : value && 'a text'
-                expected.add(`${item.part} ${key}: ${kind}`)
-            }
-        }
+        const shown = new Set(
+            cases.flatMap(({ part, expected }) =>
+                expected.flatMap((state) => getLines(part, state)),
+            ),
+        )
         const needed = new Set<string>()
         for (const item of cases) {
-            for (const [key, value] of Object.entries((await show(item))[0])) {
-                const kinds = typeof value === 'boolean' ? [true, false] : ['a text']
-                for (const kind of kinds) needed.add(`${item.part} ${key}: ${kind}`)
+            for (const line of getLines(item.part, (await show(item))[0], true)) {
+                needed.add(line.replace(': undefined', ': a text'))
             }
             clean()
         }
-        expect([...needed].filter((line) => !expected.has(line))).toEqual(never)
+        expect([...needed].filter((line) => !shown.has(line))).toEqual([])
     })
 })

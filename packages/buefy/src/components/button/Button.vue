@@ -22,6 +22,7 @@ import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 // Allowed native types.
@@ -101,6 +102,22 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'button'> {
+            return {
+                type: this.type,
+                size: this.size,
+                rounded: this.rounded,
+                loading: this.loading,
+                outlined: this.outlined,
+                expanded: this.expanded,
+                inverted: this.inverted,
+                focused: this.focused,
+                active: this.active,
+                hovered: this.hovered,
+                selected: this.selected,
+            }
+        },
         /** A method, because `$attrs` isn't reactive. */
         getButtonRootAttrs() {
             // `class` also keeps its place as the first attribute
@@ -124,20 +141,7 @@ export default defineComponent({
                     'is-selected': this.selected,
                 },
             ]
-            const getState = () => ({
-                type: this.type,
-                size: this.size,
-                rounded: this.rounded,
-                loading: this.loading,
-                outlined: this.outlined,
-                expanded: this.expanded,
-                inverted: this.inverted,
-                focused: this.focused,
-                active: this.active,
-                hovered: this.hovered,
-                selected: this.selected,
-            })
-            attrs.class = this.buefyClass('button', classes, getState, attrs.class)
+            attrs.class = this.buefyClass('button', classes, undefined, attrs.class)
             return attrs
         },
         /**

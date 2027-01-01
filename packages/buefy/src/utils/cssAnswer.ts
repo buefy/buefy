@@ -11,10 +11,9 @@ const KEPT = /^(b-.+|animation-content)$/
 
 const isTone = (name: string) => name === 'light' || name === 'dark'
 
-function readState(raw: Record<string, unknown>) {
+function readState(raw: object) {
     const state: Record<string, unknown> = {}
-    for (const key in raw) {
-        const value = raw[key]
+    for (const [key, value] of Object.entries(raw)) {
         if (typeof value === 'boolean') {
             state[key] = value
             continue
@@ -45,13 +44,12 @@ const listOf: typeof cssHook.listOf = (cssAdapter) => {
     return adapters.length > 0 ? adapters : undefined
 }
 
-const answerFor: typeof cssHook.answer = (adapters, name, classes, getState, appClass) => {
+const answerFor: typeof cssHook.answer = (adapters, vm, name, classes, ownState, appClass) => {
     const part = typeof name === 'string' ? { name, classes: null, state: null } : name
     const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
-    const state = readState(Object.assign({}, getState?.(), part.state) as Record<string, unknown>)
     const request = {
         name: part.name,
-        state,
+        state: readState(Object.assign({}, vm.getPartState(), ownState, part.state)),
         classes: own,
     } as unknown as CssPart
     let answer: ReturnType<CssAdapter>

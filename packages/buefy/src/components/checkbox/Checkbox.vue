@@ -48,6 +48,7 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { resolveAlias } from '../../utils/iconAliases'
 import type { SvgIconAlias } from '../../utils/config'
@@ -86,23 +87,13 @@ export default defineComponent({
     computed: {
         rootPartClass(): unknown {
             const classes = ['b-checkbox checkbox', this.size, { 'is-disabled': this.disabled }]
-            return this.buefyClass('checkbox', classes, () => ({
-                size: this.size,
-                checked: this.isChecked,
-            }))
+            return this.buefyClass('checkbox', classes)
         },
         inputPartClass(): unknown {
-            return this.buefyClass('checkbox.input', undefined, () => ({
-                type: this.type,
-                size: this.size,
-            }))
+            return this.buefyClass('checkbox.input')
         },
         checkPartClass(): unknown {
-            return this.buefyClass('checkbox.check', ['check', this.type], () => ({
-                type: this.type,
-                checked: this.isChecked,
-                indeterminate: this.indeterminate,
-            }))
+            return this.buefyClass('checkbox.check', ['check', this.type])
         },
         isChecked(): boolean {
             return isChecked(this.computedValue, this.nativeValue, this.trueValue)
@@ -112,6 +103,17 @@ export default defineComponent({
             return resolveAlias(key, this.$.appContext) as SvgIconAlias
         },
     },
-    methods: { buefyClass },
+    methods: {
+        buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'checkbox'> {
+            return {
+                type: this.type,
+                size: this.size,
+                checked: this.isChecked,
+                indeterminate: this.indeterminate,
+            }
+        },
+    },
 })
 </script>

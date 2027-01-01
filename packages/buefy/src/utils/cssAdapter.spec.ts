@@ -14,6 +14,7 @@ import type {
     CssSize,
 } from '../index'
 import { buefyClass, getRootPartAttrs } from './cssAdapter'
+import type { PartState } from './cssAdapter'
 import { tailwindLikeAdapter } from '../../test-browser/example-adapter'
 
 let wrapper: VueWrapper | undefined
@@ -316,19 +317,28 @@ describe('the types of the cssAdapter option', () => {
         const vm = {
             $: { appContext: createApp({}).use(Buefy, { cssAdapter: null })._context } as never,
             buefyClass,
+            getPartState: (): PartState<'dropdown.content'> => {
+                throw new Error('nobody asked for it')
+            },
         }
-        const state = { expanded: true, compact: true }
-        expect(vm.buefyClass('numberinput', 'a', () => state)).toBe('a')
-        // @ts-expect-error `compact` is missing
-        expect(vm.buefyClass('numberinput', 'a', () => ({ expanded: true }))).toBe('a')
+        expect(vm.buefyClass('dropdown.content', 'a')).toBe('a')
+        expect(vm.buefyClass('dropdown.menu', 'a', { inBody: true })).toBe('a')
+        // @ts-expect-error `inBody` is missing, and isn't in `getPartState()`
+        expect(vm.buefyClass('dropdown.menu', 'a')).toBe('a')
         // @ts-expect-error not a boolean
-        expect(vm.buefyClass('numberinput', 'a', () => ({ expanded: '', compact: '' }))).toBe('a')
+        expect(vm.buefyClass('dropdown.menu', 'a', { inBody: '' })).toBe('a')
         // @ts-expect-error no such part
-        expect(vm.buefyClass('numberinptu', 'a', () => state)).toBe('a')
+        expect(vm.buefyClass('dropdown.mneu', 'a')).toBe('a')
+
+        const state = { expanded: true, rounded: true, type: '', size: '' }
+        const complete: PartState<'numberinput'> = { ...state, compact: true }
+        // @ts-expect-error `compact` is missing
+        const incomplete: PartState<'numberinput'> = state
+        expect(complete).toMatchObject(incomplete)
 
         const side = { side: 'left', clickable: true }
-        expect(getRootPartAttrs(vm, 'input.icon', 'a', () => side)).toEqual({ class: 'a' })
+        expect(getRootPartAttrs(vm, 'input.icon', 'a', side)).toEqual({ class: 'a' })
         // @ts-expect-error `clickable` is missing
-        getRootPartAttrs(vm, 'input.icon', 'a', () => ({ side: 'left' }))
+        getRootPartAttrs(vm, 'input.icon', 'a', { side: 'left' })
     })
 })

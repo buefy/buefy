@@ -1,4 +1,4 @@
-import type { CssAdapter, CssPartName, CssRootPart } from './cssAdapter'
+import type { CssAdapter, CssPartName, CssRootPart, PartComponent } from './cssAdapter'
 
 /**
  * The way from `buefyClass()` to the code that asks an adapter. Empty until something sets options,
@@ -14,9 +14,10 @@ export const cssHook: {
     /** What `buefyClass()` returns if there are adapters. */
     answer?: (
         adapters: CssAdapter[],
+        vm: PartComponent,
         name: CssPartName | CssRootPart,
         classes: unknown,
-        getState?: () => object,
+        ownState?: object,
         appClass?: unknown,
     ) => unknown
 } = {}

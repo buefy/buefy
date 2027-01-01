@@ -24,9 +24,6 @@ export interface CssColor {
 
 type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
 
-/** For a part that always looks the same. */
-type CssNoState = Record<never, never>
-
 /**
  * The parts that the `cssAdapter` option is asked for, and what it gets to know about each.
  *
@@ -39,6 +36,8 @@ type CssNoState = Record<never, never>
  * The name before the dot is the component. Alone, it is the root element, except for the ones with
  * a `.control` around them: `input` and `select` are the native control, and `checkbox-button` and
  * `radio-button` are the button.
+ *
+ * Each part gets what its component knows, and some get more that is only about them.
  *
  * There is no `disabled` if the component has a native control: in CSS, that is `:disabled`, or
  * `:has(:disabled)` for the elements around it. Buefy doesn't know about a disabled `<fieldset>`.
@@ -81,11 +80,11 @@ export interface CssPartStates {
         numberinputCompact: boolean
     }
     /** The column of a horizontal field that has the label. */
-    'field.label-column': {
+    'field.label-column': CssPartStates['field'] & {
         /** `normal` if the label is next to a control, and has to line up with its text. */
         size: CssSize | undefined
     }
-    'field.label': { horizontal: boolean }
+    'field.label': CssPartStates['field']
     /** Around the controls of a field that is horizontal or has several of them. */
     'field.body': { horizontal: boolean }
     /** The field that Buefy adds around several controls. It is this part in place of `field`. */
@@ -98,11 +97,14 @@ export interface CssPartStates {
         wrap: boolean
         position: 'centered' | 'right' | (string & {}) | undefined
     }
-    'field.message': CssColor
+    'field.message': CssPartStates['field'] & CssColor
 
-    /** Around the input and its icons. */
-    'input.control': {
+    /** `type` is the color of the field around it. The same for `select`. */
+    input: CssColor & {
         size: CssSize | undefined
+        rounded: boolean
+        /** It is a `<textarea>`. */
+        multiline: boolean
         expanded: boolean
         loading: boolean
         hasIconLeft: boolean
@@ -111,26 +113,14 @@ export interface CssPartStates {
         /** The field around it shows a message, which comes right below. */
         hasMessage: boolean
     }
-    /** `type` is the color of the field around it. The same for `select.box` and `select`. */
-    input: CssColor & {
-        size: CssSize | undefined
-        rounded: boolean
-        /** It is a `<textarea>`. */
-        multiline: boolean
-        /** The same as in `input.control`, for the space beside the text. */
-        hasIconLeft: boolean
-        hasIconRight: boolean
-    }
-    'input.icon': CssPartStates['icon'] & {
-        side: 'left' | 'right'
-        clickable: boolean
-    }
+    /** Around the input and its icons. */
+    'input.control': CssPartStates['input']
+    'input.icon': CssPartStates['icon'] & { side: 'left' | 'right'; clickable: boolean }
     /** How many characters are left. */
-    'input.counter': { visible: boolean }
+    'input.counter': CssPartStates['input'] & { visible: boolean }
 
-    'select.control': { expanded: boolean; hasIconLeft: boolean }
-    /** Right around the native `<select>`. It can show the arrow, which a `<select>` can't. */
-    'select.box': CssColor & {
+    /** The native `<select>`. It has no class without an adapter. */
+    select: CssColor & {
         size: CssSize | undefined
         expanded: boolean
         loading: boolean
@@ -139,82 +129,71 @@ export interface CssPartStates {
         empty: boolean
         hasIconLeft: boolean
     }
-    /** The native `<select>`. It has no class without an adapter. */
-    select: CssPartStates['select.box']
+    'select.control': CssPartStates['select']
+    /** Right around the native `<select>`. It can show the arrow, which a `<select>` can't. */
+    'select.box': CssPartStates['select']
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input. The same for radio and switch. */
-    checkbox: { size: CssSize | undefined; checked: boolean }
+    checkbox: CssColor & { size: CssSize | undefined; checked: boolean; indeterminate: boolean }
     /**
      * The native input. It has no class without an adapter. In CSS, `:checked` and `:indeterminate`
      * tell its state. The same for all parts that end in `.input`.
      */
-    'checkbox.input': CssColor & { size: CssSize | undefined }
+    'checkbox.input': CssPartStates['checkbox']
     /** What people see instead of the native input. */
-    'checkbox.check': CssColor & { checked: boolean; indeterminate: boolean }
-    'checkbox.label': CssNoState
+    'checkbox.check': CssPartStates['checkbox']
+    'checkbox.label': CssPartStates['checkbox']
 
     /**
      * `checked` follows `v-model`. Without it, `checked` stays `true` after people choose another
      * radio of the group. In CSS, `:checked` of the native input is always right.
      */
-    radio: { size: CssSize | undefined; checked: boolean }
-    'radio.input': CssColor & { size: CssSize | undefined }
-    /** See `radio` for `checked`. */
-    'radio.check': CssColor & { checked: boolean }
-    'radio.label': CssNoState
+    radio: CssColor & { size: CssSize | undefined; checked: boolean }
+    'radio.input': CssPartStates['radio']
+    'radio.check': CssPartStates['radio']
+    'radio.label': CssPartStates['radio']
 
-    switch: {
+    switch: CssColor & {
+        /** The color while it is off. */
+        passiveType: string | undefined
         size: CssSize | undefined
         rounded: boolean
         outlined: boolean
         /** The label is on the left. */
         leftLabel: boolean
         checked: boolean
-    }
-    'switch.input': CssColor & {
-        /** The color while it is off. */
-        passiveType: string | undefined
-        size: CssSize | undefined
-        rounded: boolean
-        outlined: boolean
-    }
-    'switch.check': CssColor & {
-        /** The same as in `switch.input`. */
-        passiveType: string | undefined
-        checked: boolean
         pressed: boolean
     }
-    'switch.label': CssNoState
+    'switch.input': CssPartStates['switch']
+    'switch.check': CssPartStates['switch']
+    'switch.label': CssPartStates['switch']
 
-    'checkbox-button.control': { expanded: boolean }
     /** `type` is also there while it isn't checked. Without an adapter, it has no color then. */
     'checkbox-button': CssColor & {
         size: CssSize | undefined
+        expanded: boolean
         focused: boolean
         checked: boolean
     }
-    'checkbox-button.input': CssColor & { size: CssSize | undefined }
-    'radio-button.control': { expanded: boolean }
+    'checkbox-button.control': CssPartStates['checkbox-button']
+    'checkbox-button.input': CssPartStates['checkbox-button']
     /** See `checkbox-button` for `type`, and `radio` for `checked`. */
-    'radio-button': CssColor & {
-        size: CssSize | undefined
-        focused: boolean
-        checked: boolean
-    }
-    'radio-button.input': CssColor & { size: CssSize | undefined }
+    'radio-button': CssPartStates['checkbox-button']
+    'radio-button.control': CssPartStates['radio-button']
+    'radio-button.input': CssPartStates['radio-button']
 
-    numberinput: {
+    numberinput: CssColor & {
+        size: CssSize | undefined
+        /** Its buttons are round. */
+        rounded: boolean
         expanded: boolean
         /** The buttons are attached to the input. */
         compact: boolean
     }
     /** Around a button. */
-    'numberinput.control': { operation: 'plus' | 'minus' }
-    'numberinput.button': CssColor & {
-        size: CssSize | undefined
-        rounded: boolean
-        operation: 'plus' | 'minus'
+    'numberinput.control': CssPartStates['numberinput'] & { operation: 'plus' | 'minus' }
+    'numberinput.button': CssPartStates['numberinput.control'] & {
         /**
          * At the limit, or because of the prop. The button can have only `aria-disabled` then, to
          * keep the focus. In a disabled `<fieldset>`, only `:disabled` says so.
@@ -222,8 +201,7 @@ export interface CssPartStates {
         disabled: boolean
     }
 
-    /** With `append-to-body`, also the element around the menu in the body. */
-    dropdown: {
+    'dropdown.trigger': {
         active: boolean
         disabled: boolean
         expanded: boolean
@@ -236,27 +214,23 @@ export interface CssPartStates {
          * put the look into a media query.
          */
         mobileModal: boolean
-        /** The same as in `dropdown.menu`. */
+        scrollable: boolean
+        /** Where it opens. Below the trigger and to the right if it is missing. */
         position: CssMenuPosition | undefined
+    }
+    /** With `append-to-body`, also the element around the menu in the body. */
+    dropdown: CssPartStates['dropdown.trigger'] & {
         /** It is the element around the menu in the body, and not the root. */
         inBody: boolean
     }
-    'dropdown.trigger': { active: boolean; disabled: boolean }
     /** Covers the page behind a menu, on phones. */
-    'dropdown.background': { active: boolean }
+    'dropdown.background': CssPartStates['dropdown.trigger']
     /** Buefy shows and hides it. It has its place in `style` with `append-to-body`. */
-    'dropdown.menu': {
-        active: boolean
-        inline: boolean
-        expanded: boolean
-        /** See `dropdown`. */
-        mobileModal: boolean
-        /** Where it opens. Below the trigger and to the right if it is missing. */
-        position: CssMenuPosition | undefined
+    'dropdown.menu': CssPartStates['dropdown.trigger'] & {
         /** Don't set `top`, `right`, `bottom` or `left` then, which Buefy does in `style`. */
         inBody: boolean
     }
-    'dropdown.content': { scrollable: boolean }
+    'dropdown.content': CssPartStates['dropdown.trigger']
     'dropdown.item': {
         /** It is the value of the dropdown, or one of them. */
         selected: boolean
@@ -267,7 +241,7 @@ export interface CssPartStates {
         /** A link inside gets the focus, and not the item. */
         hasLink: boolean
     }
-    'dropdown.divider': CssNoState
+    'dropdown.divider': CssPartStates['dropdown.item']
 
     /** With `append-to-body`, also the element around the list in the body. */
     autocomplete: {
@@ -276,28 +250,29 @@ export interface CssPartStates {
         inBody: boolean
     }
     /** Buefy shows and hides it. It has its place in `style` with `append-to-body`. */
-    'autocomplete.menu': { position: 'top' | 'bottom'; inBody: boolean }
+    'autocomplete.menu': CssPartStates['autocomplete'] & { position: 'top' | 'bottom' }
     /** The element that scrolls. It has to, and the items have to be positioned in it. */
-    'autocomplete.content': CssNoState
-    'autocomplete.header': { hovered: boolean; selectable: boolean }
-    'autocomplete.group': CssNoState
-    'autocomplete.group-label': CssNoState
-    'autocomplete.option': { hovered: boolean }
-    'autocomplete.empty': CssNoState
-    'autocomplete.footer': { hovered: boolean; selectable: boolean }
+    'autocomplete.content': { expanded: boolean }
+    'autocomplete.header': CssPartStates['autocomplete.content'] & {
+        hovered: boolean
+        selectable: boolean
+    }
+    'autocomplete.group': CssPartStates['autocomplete.content']
+    'autocomplete.group-label': CssPartStates['autocomplete.content']
+    'autocomplete.option': CssPartStates['autocomplete.content'] & { hovered: boolean }
+    'autocomplete.empty': CssPartStates['autocomplete.content']
+    'autocomplete.footer': CssPartStates['autocomplete.header']
 
     modal: {
         fullScreen: boolean
         /** It covers an element of the app, and not the page. */
         inContainer: boolean
-    }
-    'modal.background': CssNoState
-    'modal.content': {
-        fullScreen: boolean
         /** The app puts a card inside, which brings its own look. */
         hasCard: boolean
     }
-    'modal.close': CssNoState
+    'modal.background': CssPartStates['modal']
+    'modal.content': CssPartStates['modal']
+    'modal.close': CssPartStates['modal']
 }
 
 /**
@@ -368,16 +343,23 @@ type RawState<State> = {
     [Key in Exclude<keyof State, 'tone'>]: State[Key] extends boolean ? boolean : unknown
 }
 
+/** What `getPartState()` of a component returns. */
+export type PartState<Name extends CssPartName> = RawState<CssPartStates[Name]>
+
+/** A component that has parts. */
+export type PartComponent = Pick<ComponentPublicInstance, '$'> & { getPartState: () => object }
+
+/** The states of a part that are missing in `getPartState()`. */
+type OwnState<Name extends CssPartName, Vm extends PartComponent> = Omit<
+    PartState<Name>,
+    keyof ReturnType<Vm['getPartState']>
+>
+
 /** The adapters of the `cssAdapter` option, or `undefined` if there is none. */
 const getAdapters = ({ $ }: Pick<ComponentPublicInstance, '$'>): CssAdapter[] | undefined => {
     const { cssAdapter } = getConfig($.appContext)
     return cssAdapter ? cssHook.listOf?.(cssAdapter) : undefined
 }
-
-/** The parts that always look the same, so they have no state to tell. */
-type StatelessPartName = {
-    [Name in CssPartName]: keyof CssPartStates[Name] extends never ? Name : never
-}[CssPartName]
 
 /** The parts that are the root of another component, and what that root is otherwise. */
 interface InnerRoots {
@@ -398,17 +380,13 @@ export interface CssRootPart {
  * from another file wrong, which breaks the published types.
  */
 export interface BuefyClass {
-    <Name extends StatelessPartName>(
-        this: Pick<ComponentPublicInstance, '$'>,
-        name: Name,
-        classes: unknown,
-    ): unknown
-    <Name extends CssPartName>(
-        this: Pick<ComponentPublicInstance, '$'>,
+    <Name extends CssPartName, Vm extends PartComponent>(
+        this: Vm,
         name: Name | CssRootPart,
-        classes: unknown,
-        getState: () => RawState<CssPartStates[Name]>,
-        appClass?: unknown,
+        classes?: unknown,
+        ...rest: object extends OwnState<Name, Vm>
+            ? [ownState?: undefined, appClass?: unknown]
+            : [ownState: OwnState<Name, Vm>, appClass?: unknown]
     ): unknown
 }
 
@@ -418,7 +396,8 @@ export interface BuefyClass {
  *
  * @remarks
  * Only this file and `cssAnswer.ts` know about adapters. A component only names its parts, and says
- * which classes and which state they have.
+ * which classes they have. `getPartState()` of the component tells an adapter what the component
+ * knows, once for all its parts. Nothing calls it without one.
  *
  * A part is for one element, and every element with a class of Buefy needs one. Otherwise Bulma's
  * name stays there, without a style. Every class that depends on something needs a state that says
@@ -428,19 +407,19 @@ export interface BuefyClass {
  *
  * @param name - A component with a `cssPart` prop passes that for its root if it is set.
  * @param classes - Used as they are without an adapter.
- * @param getState - A function, because without an adapter nobody needs the state.
+ * @param ownState - What is only about this part, and not in `getPartState()`.
  * @param appClass - Only for a class of the app that has always come after the first one of Buefy.
  * It has to stay there, because apps have the HTML in snapshots. `classes` has to be a list then.
  */
 export const buefyClass: BuefyClass = function (
-    this: Pick<ComponentPublicInstance, '$'>,
+    this: PartComponent,
     name: CssPartName | CssRootPart,
-    classes: unknown,
-    getState?: () => object,
+    classes?: unknown,
+    ownState?: object,
     appClass?: unknown,
 ): unknown {
     const adapters = getAdapters(this)
-    if (adapters) return cssHook.answer!(adapters, name, classes, getState, appClass)
+    if (adapters) return cssHook.answer!(adapters, this, name, classes, ownState, appClass)
     if (!appClass) return classes
     const [first, ...rest] = classes as unknown[]
     return [first, appClass, rest]
@@ -454,15 +433,15 @@ export const buefyClass: BuefyClass = function (
  * An adapter is asked once for each element, because two answers could contradict each other. So the
  * component inside asks, with the name of this part, and adds its own state.
  *
- * @param getState - Only what the component inside doesn't know.
+ * @param state - Only what the component inside doesn't know.
  */
 export function getRootPartAttrs<Name extends keyof InnerRoots>(
     vm: Pick<ComponentPublicInstance, '$'>,
     name: Name,
     classes: unknown,
-    getState: () => RawState<Omit<CssPartStates[Name], keyof CssPartStates[InnerRoots[Name]]>>,
+    state: RawState<Omit<CssPartStates[Name], keyof CssPartStates[InnerRoots[Name]]>>,
 ): { class: unknown } | { cssPart: CssRootPart } {
-    return getAdapters(vm) ? { cssPart: { name, classes, state: getState() } } : { class: classes }
+    return getAdapters(vm) ? { cssPart: { name, classes, state } } : { class: classes }
 }
 
 /**

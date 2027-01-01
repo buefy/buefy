@@ -39,6 +39,7 @@ import type { PropType } from 'vue'
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
@@ -79,13 +80,7 @@ export default defineComponent({
         itemPartClass(): unknown {
             const isAnchor = !this.custom && !this.hasLink
             const classes = isAnchor ? ['dropdown-item', this.anchorClasses] : this.itemClasses
-            return this.buefyClass('dropdown.item', classes, () => ({
-                selected: this.isActive,
-                disabled: !!this.ariaDisabled,
-                paddingless: this.paddingless,
-                custom: this.custom,
-                hasLink: this.hasLink,
-            }))
+            return this.buefyClass('dropdown.item', classes)
         },
         anchorClasses() {
             return {
@@ -144,7 +139,9 @@ export default defineComponent({
         },
         /** Such an item keeps its tab stop, so a screen reader has to say that it does nothing. */
         ariaDisabled() {
-            return (this.parent as DropdownInstance).disabled || this.disabled ? true : undefined
+            return (this.parent as DropdownInstance | undefined)?.disabled || this.disabled
+                ? true
+                : undefined
         },
         /**
          * Keeps a disabled item from following its link. Enter clicks on the link too, and the middle
@@ -169,11 +166,11 @@ export default defineComponent({
             )
         },
         isActive() {
-            if ((this.parent as DropdownInstance).selected === null) return false
-            if ((this.parent as DropdownInstance).multiple) {
-                return (this.parent as DropdownInstance).selected.indexOf(this.value) >= 0
-            }
-            return this.value === (this.parent as DropdownInstance).selected
+            // a separator can be outside of a dropdown
+            const parent = this.parent as DropdownInstance | undefined
+            if (!parent || parent.selected === null) return false
+            if (parent.multiple) return parent.selected.indexOf(this.value) >= 0
+            return this.value === parent.selected
         },
         isFocusable() {
             return this.hasLink ? false : this.focusable
@@ -181,6 +178,16 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'dropdown.item'> {
+            return {
+                selected: this.isActive,
+                disabled: !!this.ariaDisabled,
+                paddingless: this.paddingless,
+                custom: this.custom,
+                hasLink: this.hasLink,
+            }
+        },
         /*
          * Click listener, select the item.
          */

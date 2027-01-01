@@ -40,6 +40,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { PartState } from '../../utils/cssAdapter'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isChecked } from '../../utils/looseEqual'
@@ -96,30 +97,13 @@ const Switch = defineComponent({
             return isChecked(this.newValue, this.nativeValue, this.trueValue)
         },
         rootPartClass(): unknown {
-            return this.buefyClass('switch', ['switch', this.newClass], () => ({
-                size: this.size,
-                rounded: this.rounded,
-                outlined: this.outlined,
-                leftLabel: this.leftLabel,
-                checked: this.isSwitchOn,
-            }))
+            return this.buefyClass('switch', ['switch', this.newClass])
         },
         inputPartClass(): unknown {
-            return this.buefyClass('switch.input', undefined, () => ({
-                type: this.type,
-                passiveType: this.passiveType,
-                size: this.size,
-                rounded: this.rounded,
-                outlined: this.outlined,
-            }))
+            return this.buefyClass('switch.input')
         },
         checkPartClass(): unknown {
-            return this.buefyClass('switch.check', ['check', this.checkClasses], () => ({
-                type: this.type,
-                passiveType: this.passiveType,
-                checked: this.isSwitchOn,
-                pressed: this.isMouseDown && !this.disabled,
-            }))
+            return this.buefyClass('switch.check', ['check', this.checkClasses])
         },
         computedValue: {
             get() {
@@ -169,6 +153,19 @@ const Switch = defineComponent({
     },
     methods: {
         buefyClass,
+        /** For the `cssAdapter` option. */
+        getPartState(): PartState<'switch'> {
+            return {
+                type: this.type,
+                passiveType: this.passiveType,
+                size: this.size,
+                rounded: this.rounded,
+                outlined: this.outlined,
+                leftLabel: this.leftLabel,
+                checked: this.isSwitchOn,
+                pressed: this.isMouseDown && !this.disabled,
+            }
+        },
         // from FieldControlMixin
         getDescribedElements(): HTMLElement[] {
             return [this.$refs.input as HTMLElement]
