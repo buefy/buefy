@@ -106,10 +106,12 @@ export interface CssPartStates {
         expanded: boolean
         loading: boolean
         hasIconLeft: boolean
+        /** Also for the icon of the status, and while it is loading, which shows in that place. */
         hasIconRight: boolean
         /** The field around it shows a message, which comes right below. */
         hasMessage: boolean
     }
+    /** `type` is the color of the field around it. The same for `select.box` and `select`. */
     input: CssColor & {
         size: CssSize | undefined
         rounded: boolean
@@ -225,6 +227,10 @@ export interface CssPartStates {
         /** A tap or a key opened a menu that is `hoverable`. The pointer does nothing then. */
         touchEnabled: boolean
         inline: boolean
+        /**
+         * On a phone, it opens as a modal. This is the setting and also `true` on a wide screen, so
+         * put the look into a media query.
+         */
         mobileModal: boolean
         /** The same as in `dropdown.menu`. */
         position: CssMenuPosition | undefined
@@ -239,9 +245,11 @@ export interface CssPartStates {
         active: boolean
         inline: boolean
         expanded: boolean
+        /** See `dropdown`. */
         mobileModal: boolean
         /** Where it opens. Below the trigger and to the right if it is missing. */
         position: CssMenuPosition | undefined
+        /** Don't set `top`, `right`, `bottom` or `left` then, which Buefy does in `style`. */
         inBody: boolean
     }
     'dropdown.content': { scrollable: boolean }
@@ -324,6 +332,10 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * Don't use `dropdown-menu`, `dropdown-trigger`, `dropdown-item`, `has-link` or `modal` for another
  * part than the one that has the class without an adapter. Scripts also find the elements of apps
  * by these names.
+ *
+ * Some classes never come here, and need CSS next to the adapter: `is-clipped` and
+ * `is-clipped-touch` on `<html>` and `is-noscroll` on `<body>`, which keep the page from scrolling,
+ * and the names of transitions, such as `fade-enter-active`.
  *
  * @returns Nothing for a part that it doesn't know, which keeps the classes of Buefy. An empty text
  * is for no classes.
