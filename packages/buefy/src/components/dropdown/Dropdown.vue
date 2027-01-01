@@ -1,15 +1,19 @@
 <template>
     <div
-        class="dropdown dropdown-menu-animation"
+        :class="getRootClass(['dropdown dropdown-menu-animation', rootClasses])"
         ref="dropdown"
-        :class="rootClasses"
         :aria-label="namesMenu ? undefined : ariaLabel"
         @mouseleave="onHoverEnd">
         <div
             v-if="!inline"
             :tabindex="disabled ? undefined : triggerTabindex"
             ref="trigger"
-            class="dropdown-trigger"
+            :class="
+                buefyClass('dropdown.trigger', 'dropdown-trigger', () => ({
+                    active: isActive,
+                    disabled,
+                }))
+            "
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
             @keydown="onTriggerArrow"
@@ -27,14 +31,25 @@
             <div
                 v-if="isMobileModal"
                 v-show="isActive"
-                class="background"
+                :class="
+                    buefyClass('dropdown.background', 'background', () => ({ active: isActive }))
+                "
                 :aria-hidden="!isActive" />
         </transition>
         <transition :name="animation">
             <div
                 v-show="isOpen || inline"
                 ref="dropdownMenu"
-                class="dropdown-menu"
+                :class="
+                    buefyClass('dropdown.menu', 'dropdown-menu', () => ({
+                        active: isOpen || inline,
+                        inline,
+                        expanded,
+                        mobileModal: isMobileModal,
+                        position: actualPosition,
+                        inBody: isInBody,
+                    }))
+                "
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapsFocus"
@@ -42,7 +57,9 @@
                 @focusin="onMenuFocusin"
                 @keydown="onMenuKeydown">
                 <div
-                    class="dropdown-content"
+                    :class="
+                        buefyClass('dropdown.content', 'dropdown-content', () => ({ scrollable }))
+                    "
                     :role="ariaRole"
                     :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :aria-multiselectable="isMultiselectable || undefined"
@@ -61,11 +78,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, markRaw } from 'vue'
+import { defineComponent, markRaw, normalizeClass } from 'vue'
 import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
@@ -464,6 +482,18 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        /** Also for the element around a menu in the body, which has to look like the root. */
+        getRootClass(classes: unknown) {
+            return this.buefyClass('dropdown', classes, () => ({
+                active: this.isOpen || this.inline,
+                disabled: this.disabled,
+                expanded: this.expanded,
+                hoverable: this.hoverable,
+                inline: this.inline,
+                mobileModal: this.isMobileModal,
+            }))
+        },
         moveToBody() {
             // Unmounted in the same flush that rendered it, Vue runs mounted() after
             // beforeUnmount(); creating _bodyEl then would leak it into the body
@@ -991,6 +1021,10 @@ export default defineComponent({
                         }
                     }
                 })
+                if (hasCssAdapter(this)) {
+                    const classes = this.getRootClass(dropdownWrapper.className)
+                    dropdownWrapper.className = normalizeClass(classes)
+                }
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl

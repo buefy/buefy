@@ -1,18 +1,23 @@
 <template>
     <div
-        class="field"
-        :class="rootClasses"
+        :class="
+            buefyClass('field', ['field', rootClasses], () => ({
+                horizontal,
+                expanded,
+                labelPosition: hasLabel && !horizontal ? labelPosition : undefined,
+                hasNumberinput: numberInputClasses.length > 0,
+            }))
+        "
         :role="labelId ? 'group' : undefined"
         :aria-labelledby="$attrs['aria-label'] ? undefined : labelId"
         :aria-describedby="labelId && isGroupDescribed ? messageId : undefined">
-        <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
+        <div v-if="horizontal" :class="getLabelColumnClass()">
             <label
                 v-if="hasLabel"
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="customClass"
-                class="label">
+                :class="[customClass, buefyClass('field.label', 'label', () => ({ horizontal }))]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -23,8 +28,7 @@
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="customClass"
-                class="label">
+                :class="[customClass, buefyClass('field.label', 'label', () => ({ horizontal }))]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -38,8 +42,20 @@
                 <slot name="message" :messages="formattedMessage" />
             </template>
         </b-field-body>
-        <div v-else-if="hasInnerField" class="field-body">
-            <b-field :addons="false" :type="type" :class="innerFieldClasses">
+        <div
+            v-else-if="hasInnerField"
+            :class="buefyClass('field.body', 'field-body', () => ({ horizontal }))">
+            <b-field
+                :addons="false"
+                :type="type"
+                :class="
+                    buefyClass('field.group', innerFieldClasses, () => ({
+                        grouped,
+                        addons: !grouped && hasAddons(),
+                        multiline: groupMultiline,
+                        position: position?.split('-')[1],
+                    }))
+                ">
                 <slot />
             </b-field>
         </div>
@@ -50,8 +66,7 @@
             v-if="hasMessage && !horizontal"
             ref="message"
             :id="getMessageId()"
-            class="help"
-            :class="newType">
+            :class="buefyClass('field.message', ['help', newType], () => ({ type: newType }))">
             <slot v-if="$slots.message" name="message" :messages="formattedMessage" />
             <template v-else>
                 <template v-for="(mess, i) in formattedMessage">
@@ -68,6 +83,7 @@ import { defineComponent, markRaw } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
 import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
@@ -428,6 +444,19 @@ const Field = defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getLabelColumnClass() {
+            const { customClass, fieldLabelSize: size } = this
+            return hasCssAdapter(this)
+                ? [
+                      this.buefyClass('field.label-column', ['field-label', size], () => ({
+                          size,
+                      })),
+                      customClass,
+                  ]
+                : // The order that the HTML has always had. Apps have it in snapshots.
+                  ['field-label', customClass, size]
+        },
         /*
          * Called by FieldControlMixin. A control in another scope, like the
          * search input in a dropdown, isn't labeled by this field.

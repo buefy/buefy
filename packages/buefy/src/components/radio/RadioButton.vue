@@ -1,9 +1,22 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
+    <div
+        :class="
+            buefyClass('radio-button.control', ['control', { 'is-expanded': expanded }], () => ({
+                expanded,
+            }))
+        "
+        v-bind="rootAttrs">
         <label
-            class="b-radio radio button"
+            :class="
+                buefyClass('radio-button', ['b-radio radio button', labelClass], () => ({
+                    type,
+                    size,
+                    disabled,
+                    focused: isFocused,
+                    checked: isSelected,
+                }))
+            "
             ref="label"
-            :class="labelClass"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
             @keydown.prevent.enter="($refs.label as HTMLElement).click()">
@@ -29,6 +42,7 @@
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import { looseEqual } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -63,6 +77,7 @@ const RadioButon = defineComponent({
             ]
         },
     },
+    methods: { buefyClass },
     created() {
         trackElement(this, { kind: 'control' })
     },

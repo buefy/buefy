@@ -1,5 +1,13 @@
 <template>
-    <span class="icon" :class="[newType, size, iconDrawn?.boxClasses]">
+    <span
+        :class="
+            buefyClass('icon', ['icon', newType, size, iconDrawn?.boxClasses], () => ({
+                type,
+                size,
+                stroke: !!iconDrawn?.stroke,
+                spinning: !!iconDrawn?.spinning,
+            }))
+        ">
         <component v-if="iconDrawn" :is="iconDrawn.render()" />
         <svg
             v-else-if="isSvgAlias"
@@ -30,6 +38,7 @@ import type { PropType } from 'vue'
 
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 import { iconHook } from '../../utils/iconHook'
@@ -178,6 +187,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Equivalent icon name of the MDI.
          */

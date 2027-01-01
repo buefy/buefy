@@ -7,9 +7,15 @@
         <div
             v-if="!destroyed"
             v-show="isActive"
-            class="modal is-active"
             :class="[
-                { 'is-full-screen': fullScreen, 'has-custom-container': isInContainer },
+                buefyClass(
+                    'modal',
+                    [
+                        'modal is-active',
+                        { 'is-full-screen': fullScreen, 'has-custom-container': isInContainer },
+                    ],
+                    () => ({ fullScreen, inContainer: isInContainer }),
+                ),
                 customClass,
             ]"
             v-trap-focus="trapFocus"
@@ -17,10 +23,18 @@
             :role="ariaRole"
             :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">
-            <div class="modal-background" @click="cancel('outside')" />
             <div
-                class="animation-content"
-                :class="[{ 'modal-content': !hasModalCard }, customContentClass]"
+                :class="buefyClass('modal.background', 'modal-background', () => ({}))"
+                @click="cancel('outside')" />
+            <div
+                :class="[
+                    buefyClass(
+                        'modal.content',
+                        ['animation-content', { 'modal-content': !hasModalCard }],
+                        () => ({ fullScreen, hasCard: hasModalCard }),
+                    ),
+                    customContentClass,
+                ]"
                 :style="customStyle">
                 <component
                     v-if="component"
@@ -38,7 +52,7 @@
             <button
                 v-if="showX"
                 v-show="!animating"
-                class="modal-close is-large"
+                :class="buefyClass('modal.close', 'modal-close is-large', () => ({}))"
                 :aria-label="closeButtonAriaLabel"
                 @click="cancel('x')" />
         </div>
@@ -50,6 +64,7 @@ import { defineComponent } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
+import { buefyClass } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { closeMenusInside, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
@@ -225,6 +240,7 @@ const Modal = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         handleScroll() {
             if (typeof window === 'undefined') return
 

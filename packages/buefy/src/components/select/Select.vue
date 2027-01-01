@@ -1,9 +1,25 @@
 <template>
     <div
-        class="control"
-        :class="{ 'is-expanded': expanded, 'has-icons-left': icon }"
+        :class="
+            buefyClass(
+                'select.control',
+                ['control', { 'is-expanded': expanded, 'has-icons-left': icon }],
+                () => ({ expanded, hasIconLeft: !!icon }),
+            )
+        "
         v-bind="rootAttrs">
-        <span class="select" :class="spanClasses">
+        <span
+            :class="
+                buefyClass('select', ['select', spanClasses], () => ({
+                    type: statusType,
+                    size,
+                    expanded,
+                    loading,
+                    multiple,
+                    rounded,
+                    empty: selected === null,
+                }))
+            ">
             <select
                 v-model="computedValue"
                 ref="select"
@@ -30,7 +46,12 @@
             </select>
         </span>
 
-        <b-icon v-if="icon" class="is-left" :icon="icon" :pack="iconPack" :size="iconSize" />
+        <b-icon
+            v-if="icon"
+            :class="buefyClass('select.icon', 'is-left', () => ({ side: 'left' }))"
+            :icon="icon"
+            :pack="iconPack"
+            :size="iconSize" />
     </div>
 </template>
 
@@ -40,6 +61,7 @@ import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 import { trackElement } from '../../utils/knownElements'
@@ -137,6 +159,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Vue removes the value attribute of an option bound to null, so its value
          * falls back to its text and a required select takes the placeholder as a

@@ -2,6 +2,8 @@
 import { Comment, Fragment, Text, defineComponent, h as createElement, resolveComponent } from 'vue'
 import type { ComponentPublicInstance, VNode } from 'vue'
 
+import { buefyClass } from '../../utils/cssAdapter'
+
 export default defineComponent({
     name: 'BFieldBody',
     inject: {
@@ -30,7 +32,11 @@ export default defineComponent({
         }
         return createElement(
             'div',
-            { class: 'field-body' },
+            {
+                class: buefyClass.call(this, 'field.body', 'field-body', () => ({
+                    horizontal: true,
+                })),
+            },
             {
                 default: () => {
                     return (

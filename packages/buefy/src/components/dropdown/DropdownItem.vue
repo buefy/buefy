@@ -1,9 +1,11 @@
 <template>
-    <hr v-if="separator" class="dropdown-divider" :role="separatorRole" />
+    <hr
+        v-if="separator"
+        :class="buefyClass('dropdown.divider', 'dropdown-divider', () => ({}))"
+        :role="separatorRole" />
     <a
         v-else-if="!custom && !hasLink"
-        class="dropdown-item"
-        :class="anchorClasses"
+        :class="getItemClass(['dropdown-item', anchorClasses])"
         @click="selectItem"
         @keydown.enter.self="onKeydown"
         @keydown.space.self="onKeydown"
@@ -16,7 +18,7 @@
     </a>
     <div
         v-else
-        :class="itemClasses"
+        :class="getItemClass(itemClasses)"
         @click="selectItem"
         v-on="linkListeners"
         @keydown.enter.self="onKeydown"
@@ -36,6 +38,7 @@ import type { PropType } from 'vue'
 
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
+import { buefyClass } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
@@ -166,6 +169,16 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getItemClass(classes: unknown) {
+            return this.buefyClass('dropdown.item', classes, () => ({
+                active: this.isActive,
+                disabled: !!this.ariaDisabled,
+                paddingless: this.paddingless,
+                custom: this.custom,
+                hasLink: this.hasLink,
+            }))
+        },
         /*
          * Click listener, select the item.
          */

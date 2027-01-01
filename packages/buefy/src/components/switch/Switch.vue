@@ -1,7 +1,15 @@
 <template>
     <label
-        class="switch"
-        :class="newClass"
+        :class="
+            buefyClass('switch', ['switch', newClass], () => ({
+                size,
+                disabled,
+                rounded,
+                outlined,
+                leftLabel,
+                checked: isOn(),
+            }))
+        "
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -25,8 +33,19 @@
             :true-value="trueValue"
             :false-value="falseValue"
             :aria-labelledby="ariaLabelledby" />
-        <span class="check" :class="checkClasses" />
-        <span v-if="showControlLabel" :id="ariaLabelledby" class="control-label">
+        <span
+            :class="
+                buefyClass('switch.check', ['check', checkClasses], () => ({
+                    type,
+                    passiveType,
+                    checked: isOn(),
+                    pressed: isMouseDown && !disabled,
+                }))
+            " />
+        <span
+            v-if="showControlLabel"
+            :id="ariaLabelledby"
+            :class="buefyClass('switch.label', 'control-label', () => ({ disabled }))">
             <slot />
         </span>
     </label>
@@ -36,8 +55,10 @@
 import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
+import { isChecked } from '../../utils/looseEqual'
 
 /**
  * A click focuses the input by script, because Firefox and Safari on macOS don't do it.
@@ -134,6 +155,10 @@ const Switch = defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        isOn(): boolean {
+            return isChecked(this.newValue, this.nativeValue, this.trueValue)
+        },
         // from FieldControlMixin
         getDescribedElements(): HTMLElement[] {
             return [this.$refs.input as HTMLElement]

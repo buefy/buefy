@@ -1,16 +1,28 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
+    <div
+        :class="
+            buefyClass('checkbox-button.control', ['control', { 'is-expanded': expanded }], () => ({
+                expanded,
+            }))
+        "
+        v-bind="rootAttrs">
         <label
-            class="b-checkbox checkbox button"
+            :class="
+                buefyClass(
+                    'checkbox-button',
+                    [
+                        'b-checkbox checkbox button',
+                        checked ? type : null,
+                        size,
+                        {
+                            'is-disabled': disabled,
+                            'is-focused': isFocused,
+                        },
+                    ],
+                    () => ({ type, size, disabled, focused: isFocused, checked }),
+                )
+            "
             ref="label"
-            :class="[
-                checked ? type : null,
-                size,
-                {
-                    'is-disabled': disabled,
-                    'is-focused': isFocused,
-                },
-            ]"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
             @keydown.prevent.enter="($refs.label as HTMLElement).click()">
@@ -35,7 +47,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
-import { looseEqual } from '../../utils/looseEqual'
+import { buefyClass } from '../../utils/cssAdapter'
+import { isChecked } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
 export default defineComponent({
@@ -55,14 +68,10 @@ export default defineComponent({
     },
     computed: {
         checked() {
-            const val = this.newValue
-            if (Array.isArray(val)) {
-                return val.some((item) => looseEqual(item, this.nativeValue))
-            }
-            if (val instanceof Set) return val.has(this.nativeValue)
-            return looseEqual(val, true)
+            return isChecked(this.newValue, this.nativeValue)
         },
     },
+    methods: { buefyClass },
     created() {
         trackElement(this, { kind: 'control' })
     },

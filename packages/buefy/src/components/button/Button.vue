@@ -1,27 +1,11 @@
 <template>
     <component
         :is="computedTag"
-        class="button"
-        v-bind="loading ? withoutClicks($attrs) : $attrs"
+        v-bind="getAttrs()"
         :type="isNativeControl ? nativeType : undefined"
         :disabled="isNativeControl ? $attrs.disabled : undefined"
         :aria-busy="loading || $attrs['aria-busy']"
-        :aria-disabled="loading || $attrs['aria-disabled']"
-        :class="[
-            size,
-            type,
-            {
-                'is-rounded': rounded,
-                'is-loading': loading,
-                'is-outlined': outlined,
-                'is-fullwidth': expanded,
-                'is-inverted': inverted,
-                'is-focused': focused,
-                'is-active': active,
-                'is-hovered': hovered,
-                'is-selected': selected,
-            },
-        ]">
+        :aria-disabled="loading || $attrs['aria-disabled']">
         <b-icon v-if="iconLeft" :pack="iconPack" :icon="iconLeft" :size="iconSize" />
         <span v-if="label">{{ label }}</span>
         <span v-else-if="$slots.default">
@@ -37,6 +21,7 @@ import type { PropType } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
+import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 // Allowed native types.
@@ -115,6 +100,51 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        /** A method, because `$attrs` isn't reactive. */
+        getAttrs() {
+            const { size, type } = this
+            const classes = [
+                size,
+                type,
+                {
+                    'is-rounded': this.rounded,
+                    'is-loading': this.loading,
+                    'is-outlined': this.outlined,
+                    'is-fullwidth': this.expanded,
+                    'is-inverted': this.inverted,
+                    'is-focused': this.focused,
+                    'is-active': this.active,
+                    'is-hovered': this.hovered,
+                    'is-selected': this.selected,
+                },
+            ]
+            const attrs: Record<string, unknown> = {
+                // also keeps its place as the first attribute
+                class: undefined,
+                ...(this.loading ? this.withoutClicks(this.$attrs) : this.$attrs),
+            }
+            attrs.class = hasCssAdapter(this)
+                ? [
+                      this.buefyClass('button', ['button', classes], () => ({
+                          type,
+                          size,
+                          rounded: this.rounded,
+                          loading: this.loading,
+                          outlined: this.outlined,
+                          expanded: this.expanded,
+                          inverted: this.inverted,
+                          focused: this.focused,
+                          active: this.active,
+                          hovered: this.hovered,
+                          selected: this.selected,
+                      })),
+                      attrs.class,
+                  ]
+                : // The order that the HTML has always had. Apps have it in snapshots.
+                  ['button', attrs.class, classes]
+            return attrs
+        },
         /**
          * The attributes for a button that is loading. Bulma's `is-loading` only
          * stops the mouse, so Enter or Space would send a form a second time. The

@@ -1,17 +1,27 @@
 <template>
-    <div class="b-numberinput field" :class="fieldClasses" v-bind="rootAttrs">
+    <div
+        :class="
+            buefyClass('numberinput', ['b-numberinput field', fieldClasses], () => ({
+                expanded,
+                compact: controlsPosition === 'compact',
+            }))
+        "
+        v-bind="rootAttrs">
         <p
             v-for="control in controlsLeft"
             :key="control"
-            :class="['control', control]"
+            :class="
+                buefyClass('numberinput.control', ['control', control], () => ({
+                    operation: control,
+                }))
+            "
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                class="button"
-                :class="buttonClasses"
+                :class="getButtonClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -56,15 +66,18 @@
         <p
             v-for="control in controlsRight"
             :key="control"
-            :class="['control', control]"
+            :class="
+                buefyClass('numberinput.control', ['control', control], () => ({
+                    operation: control,
+                }))
+            "
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                class="button"
-                :class="buttonClasses"
+                :class="getButtonClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -95,6 +108,7 @@ import BField from '../field/Field.vue'
 import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BFieldInstance = InstanceType<typeof BField>
@@ -320,6 +334,16 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getButtonClass(control: ControlOperation) {
+            return this.buefyClass('numberinput.button', ['button', this.buttonClasses], () => ({
+                type: this.type,
+                size: this.size,
+                rounded: this.controlsRounded,
+                operation: control,
+                disabled: this.isDisabled(control),
+            }))
+        },
         isDisabled(control: ControlOperation) {
             return this.disabled || (control === 'plus' ? this.disabledMax : this.disabledMin)
         },

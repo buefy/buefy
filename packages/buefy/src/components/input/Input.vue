@@ -1,11 +1,20 @@
 <template>
-    <div class="control" :class="rootClasses" v-bind="rootAttrs">
+    <div
+        :class="
+            buefyClass('input.control', ['control', rootClasses], () => ({
+                size,
+                expanded,
+                loading,
+                hasIconLeft: !!icon,
+                hasIconRight: !!hasIconRight,
+            }))
+        "
+        v-bind="rootAttrs">
         <template v-if="lazy">
             <input
                 v-if="type !== 'textarea'"
                 ref="input"
-                class="input"
-                :class="[inputClasses, customClass]"
+                :class="[getInputClass('input'), customClass]"
                 :type="newType"
                 :autocomplete="newAutocomplete"
                 :maxlength="maxlength"
@@ -19,8 +28,7 @@
             <textarea
                 v-else
                 ref="textarea"
-                class="textarea"
-                :class="[inputClasses, customClass]"
+                :class="[getInputClass('textarea'), customClass]"
                 :maxlength="maxlength"
                 v-model.lazy="computedValue"
                 v-bind="fallthroughAttrs"
@@ -33,8 +41,7 @@
             <input
                 v-if="type !== 'textarea'"
                 ref="input"
-                class="input"
-                :class="[inputClasses, customClass]"
+                :class="[getInputClass('input'), customClass]"
                 :type="newType"
                 :autocomplete="newAutocomplete"
                 :maxlength="maxlength"
@@ -48,8 +55,7 @@
             <textarea
                 v-else
                 ref="textarea"
-                class="textarea"
-                :class="[inputClasses, customClass]"
+                :class="[getInputClass('textarea'), customClass]"
                 :maxlength="maxlength"
                 v-model="computedValue"
                 v-bind="fallthroughAttrs"
@@ -61,8 +67,12 @@
 
         <b-icon
             v-if="icon"
-            class="is-left"
-            :class="{ 'is-clickable': iconClickable }"
+            :class="
+                buefyClass('input.icon', ['is-left', { 'is-clickable': iconClickable }], () => ({
+                    side: 'left',
+                    clickable: iconClickable,
+                }))
+            "
             :icon="icon"
             :pack="iconPack"
             :size="iconSize"
@@ -74,8 +84,13 @@
 
         <b-icon
             v-if="!loading && hasIconRight && rightIcon"
-            class="is-right"
-            :class="{ 'is-clickable': passwordReveal || iconRightClickable }"
+            :class="
+                buefyClass(
+                    'input.icon',
+                    ['is-right', { 'is-clickable': passwordReveal || iconRightClickable }],
+                    () => ({ side: 'right', clickable: passwordReveal || iconRightClickable }),
+                )
+            "
             :icon="rightIcon"
             :pack="iconPack"
             :size="iconSize"
@@ -89,8 +104,13 @@
 
         <small
             v-if="maxlength && hasCounter && type !== 'number'"
-            class="help counter"
-            :class="{ 'is-invisible': !isFocused }">
+            :class="
+                buefyClass(
+                    'input.counter',
+                    ['help counter', { 'is-invisible': !isFocused }],
+                    () => ({ visible: !!isFocused }),
+                )
+            ">
             {{ valueLength }} / {{ maxlength }}
         </small>
     </div>
@@ -105,6 +125,7 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
 import { trackElement } from '../../utils/knownElements'
 
@@ -304,6 +325,16 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getInputClass(name: 'input' | 'textarea') {
+            return this.buefyClass('input', [name, this.inputClasses], () => ({
+                type: this.statusType,
+                size: this.size,
+                rounded: this.rounded,
+                multiline: name === 'textarea',
+            }))
+        },
+
         /*
          * Toggle the visibility of a password-reveal input
          * by changing the type and focus the input right away.
