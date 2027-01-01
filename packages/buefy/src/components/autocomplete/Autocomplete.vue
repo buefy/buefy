@@ -45,7 +45,7 @@
                 :style="style"
                 v-show="isActive && (!isEmpty || hasEmptySlot || hasHeaderSlot || hasFooterSlot)"
                 ref="dropdown">
-                <div class="dropdown-content" v-show="isActive" :style="contentStyle">
+                <div ref="content" class="dropdown-content" v-show="isActive" :style="contentStyle">
                     <div
                         v-if="hasHeaderSlot && !selectableHeader"
                         class="dropdown-item dropdown-header"
@@ -116,6 +116,7 @@
                         </div>
                         <div
                             v-if="hasFooterSlot && selectableFooter"
+                            ref="footer"
                             :id="$data._listId && `${$data._listId}-footer`"
                             class="dropdown-item dropdown-footer"
                             role="option"
@@ -133,6 +134,7 @@
                     </div>
                     <div
                         v-if="hasFooterSlot && !selectableFooter"
+                        ref="footer"
                         class="dropdown-item dropdown-footer"
                         role="button"
                         tabindex="0"
@@ -154,6 +156,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { getTargetInside } from '../../utils/getTargetInside'
+import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
 import {
     getValueByPath,
@@ -206,10 +209,40 @@ const scrollToItem = (list: Element, element: HTMLElement) => {
     }
 }
 
+type WithRefs = Pick<ComponentPublicInstance, '$refs'>
+
+/**
+ * The element that scrolls. The class comes first, because a component that extends Autocomplete can
+ * have a template of its own, where this `ref` is missing or means something else.
+ */
+const getScrollBox = ({ $refs }: WithRefs) =>
+    ($refs.dropdown as Element | undefined)?.querySelector('.dropdown-content') ??
+    ($refs.content as Element | undefined)
+
+/**
+ * What the arrow keys go through, in the order of the page.
+ *
+ * @remarks
+ * The classes come first, because such a template may have no roles. The roles are for a page where
+ * the classes have other names.
+ *
+ * @param withHeader - Whether the header can be selected too. The same for `withFooter`.
+ */
+const getOptions = (list: Element, withHeader = false, withFooter = false) => {
+    let selector = 'a.dropdown-item:not(.is-disabled)'
+    if (withHeader) selector += ',div.dropdown-header'
+    if (withFooter) selector += ',div.dropdown-footer'
+    const options = list.querySelectorAll<HTMLElement>(selector)
+    return options.length > 0 ? options : list.querySelectorAll<HTMLElement>('[role="option"]')
+}
+
 /** Shows the first item of a list that is still scrolled down. */
-const scrollToFirstItem = (dropdown: Element | undefined) => {
-    const list = dropdown?.querySelector('.dropdown-content')
-    const element = list?.querySelector<HTMLElement>('a.dropdown-item')
+const scrollToFirstItem = (autocomplete: WithRefs) => {
+    const list = getScrollBox(autocomplete)
+    const element =
+        list &&
+        (list.querySelector<HTMLElement>('a.dropdown-item') ??
+            list.querySelector<HTMLElement>('a[role="option"]'))
     if (!list || !element) return
     // up to the header and the name of the group, if there is room for them
     list.scrollTop = 0
@@ -629,8 +662,7 @@ export default defineComponent({
          * When checkInfiniteScroll property changes scroll event should be removed or added
          */
         checkInfiniteScroll(checkInfiniteScroll) {
-            if (!this.$refs.dropdown) return
-            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')
+            const list = getScrollBox(this)
             if (!list) return
 
             if (checkInfiniteScroll === true) {
@@ -692,7 +724,7 @@ export default defineComponent({
                     if (this.isActive) {
                         this.selectFirstOption(this.computedData)
                         if (isNewSearch) {
-                            scrollToFirstItem(this.$refs.dropdown as Element | undefined)
+                            scrollToFirstItem(this)
                         }
                     } else {
                         this.setHovered(null)
@@ -948,10 +980,11 @@ export default defineComponent({
          * reached it's end.
          */
         checkIfReachedTheEndOfScroll() {
-            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
-            const footerHeight = this.hasFooterSlot
-                ? list.querySelectorAll('div.dropdown-footer')[0].clientHeight
-                : 0
+            const list = getScrollBox(this)!
+            const footer =
+                list.querySelector('div.dropdown-footer') ??
+                (this.$refs.footer as Element | undefined)
+            const footerHeight = this.hasFooterSlot && footer ? footer.clientHeight : 0
             if (
                 list.clientHeight !== list.scrollHeight &&
                 list.scrollTop + list.parentElement!.clientHeight + footerHeight >=
@@ -1033,17 +1066,12 @@ export default defineComponent({
                     this.headerHovered = true
                 }
 
-                const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
-                let querySelectorText = 'a.dropdown-item:not(.is-disabled)'
-                if (this.hasHeaderSlot && this.selectableHeader) {
-                    querySelectorText += ',div.dropdown-header'
-                }
-                if (this.hasFooterSlot && this.selectableFooter) {
-                    querySelectorText += ',div.dropdown-footer'
-                }
-                const element = list.querySelectorAll(querySelectorText)[
-                    index
-                ] as HTMLElement | null
+                const list = getScrollBox(this)!
+                const element = getOptions(
+                    list,
+                    this.hasHeaderSlot && this.selectableHeader,
+                    this.hasFooterSlot && this.selectableFooter,
+                )[index] as HTMLElement | undefined
 
                 if (!element) return
 
@@ -1156,6 +1184,7 @@ export default defineComponent({
             },
             { immediate: true },
         )
+        trackElement(this, { kind: 'menu' }, () => this.$refs.dropdown)
         trackOverlay(
             this,
             () => this.isActive,
@@ -1182,13 +1211,8 @@ export default defineComponent({
     mounted() {
         // already unmounting: rendered and removed in the same flush (#4402)
         if (isUnmounting(this)) return
-        if (
-            this.checkInfiniteScroll &&
-            this.$refs.dropdown &&
-            (this.$refs.dropdown as Element).querySelector('.dropdown-content')
-        ) {
-            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
-            list.addEventListener('scroll', this.checkIfReachedTheEndOfScroll)
+        if (this.checkInfiniteScroll) {
+            getScrollBox(this)?.addEventListener('scroll', this.checkIfReachedTheEndOfScroll)
         }
         if (this.appendToBody) {
             this.$data._bodyEl = createAbsoluteElement(this.$refs.dropdown as Element)
@@ -1214,13 +1238,8 @@ export default defineComponent({
         if (typeof window !== 'undefined') {
             document.removeEventListener('click', this.clickedOutside)
         }
-        if (
-            this.checkInfiniteScroll &&
-            this.$refs.dropdown &&
-            (this.$refs.dropdown as Element).querySelector('.dropdown-content')
-        ) {
-            const list = (this.$refs.dropdown as Element).querySelector('.dropdown-content')!
-            list.removeEventListener('scroll', this.checkIfReachedTheEndOfScroll)
+        if (this.checkInfiniteScroll) {
+            getScrollBox(this)?.removeEventListener('scroll', this.checkIfReachedTheEndOfScroll)
         }
         if (this.appendToBody && this.$data._bodyEl) {
             removeElement(this.$data._bodyEl)
