@@ -68,7 +68,6 @@ const RadioButon = defineComponent({
                 () => ({
                     type: this.type,
                     size: this.size,
-                    disabled: this.disabled,
                     focused: this.isFocused,
                     checked: this.isSelected,
                 }),

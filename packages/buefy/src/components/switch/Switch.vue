@@ -26,7 +26,10 @@
             :false-value="falseValue"
             :aria-labelledby="ariaLabelledby" />
         <span :class="checkPartClass" />
-        <span v-if="showControlLabel" :id="ariaLabelledby" :class="labelPartClass">
+        <span
+            v-if="showControlLabel"
+            :id="ariaLabelledby"
+            :class="buefyClass('switch.label', 'control-label')">
             <slot />
         </span>
     </label>
@@ -95,7 +98,6 @@ const Switch = defineComponent({
         rootPartClass(): unknown {
             return this.buefyClass('switch', ['switch', this.newClass], () => ({
                 size: this.size,
-                disabled: this.disabled,
                 rounded: this.rounded,
                 outlined: this.outlined,
                 leftLabel: this.leftLabel,
@@ -117,11 +119,6 @@ const Switch = defineComponent({
                 passiveType: this.passiveType,
                 checked: this.isSwitchOn,
                 pressed: this.isMouseDown && !this.disabled,
-            }))
-        },
-        labelPartClass(): unknown {
-            return this.buefyClass('switch.label', 'control-label', () => ({
-                disabled: this.disabled,
             }))
         },
         computedValue: {

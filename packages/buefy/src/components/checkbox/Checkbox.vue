@@ -38,7 +38,7 @@
         </span>
         <span
             :id="$slots.default && !/\s/.test(ariaLabelledby ?? '') ? ariaLabelledby : undefined"
-            :class="labelPartClass"
+            :class="buefyClass('checkbox.label', 'control-label')"
             ><slot
         /></span>
     </label>
@@ -88,7 +88,6 @@ export default defineComponent({
             const classes = ['b-checkbox checkbox', this.size, { 'is-disabled': this.disabled }]
             return this.buefyClass('checkbox', classes, () => ({
                 size: this.size,
-                disabled: this.disabled,
                 checked: this.isChecked,
             }))
         },
@@ -103,11 +102,6 @@ export default defineComponent({
                 type: this.type,
                 checked: this.isChecked,
                 indeterminate: this.indeterminate,
-            }))
-        },
-        labelPartClass(): unknown {
-            return this.buefyClass('checkbox.label', 'control-label', () => ({
-                disabled: this.disabled,
             }))
         },
         isChecked(): boolean {

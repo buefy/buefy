@@ -120,6 +120,9 @@ const notOnParts = [
     'is-clipped-touch',
 ]
 
+/** Parts of a component with a native control, where `:disabled` says it. */
+const nativelyDisabled = /^(checkbox|radio|switch)/
+
 const seen = new Set<string>()
 /** The classes that came with each state of each part. */
 const classesOf = new Map<string, Set<string>>()
@@ -128,7 +131,8 @@ const mark: CssAdapter = ({ name, state, classes }) => {
     // `undefined` matters too
     const key = `${name} ${JSON.stringify(state, (_, value) => value ?? null)}`
     if (!classesOf.has(key)) classesOf.set(key, new Set())
-    classesOf.get(key)!.add([...classes].sort().join(' '))
+    const told = classes.filter((item) => item !== 'is-disabled' || !nativelyDisabled.test(name))
+    classesOf.get(key)!.add(told.sort().join(' '))
     return `part:${name}`
 }
 

@@ -245,7 +245,7 @@ when('select.icon', `<b-select icon="shape" />`, { stroke: false })
 
 oneByOne(
     'checkbox',
-    { disabled: 'disabled', checked: ':model-value="true"' },
+    { checked: ':model-value="true"' },
     (attribute) => `<b-checkbox ${attribute} />`,
 )
 when('checkbox', `<b-checkbox size="is-small" />`, { size: 'small' })
@@ -256,13 +256,8 @@ oneByOne(
 )
 when('checkbox.check', `<b-checkbox type="is-info is-light" />`, { type: 'info', tone: 'light' })
 oneByOne(
-    'checkbox.label',
-    { disabled: 'disabled' },
-    (attribute) => `<b-checkbox ${attribute}>A</b-checkbox>`,
-)
-oneByOne(
     'radio',
-    { disabled: 'disabled', checked: 'model-value="a"' },
+    { checked: 'model-value="a"' },
     (attribute) => `<b-radio native-value="a" ${attribute} />`,
 )
 when('radio', `<b-radio size="is-small" />`, { size: 'small' })
@@ -272,16 +267,10 @@ oneByOne(
     (attribute) => `<b-radio native-value="a" ${attribute} />`,
 )
 when('radio.check', `<b-radio type="is-info is-light" />`, { type: 'info', tone: 'light' })
-oneByOne(
-    'radio.label',
-    { disabled: 'disabled' },
-    (attribute) => `<b-radio ${attribute}>A</b-radio>`,
-)
 
 oneByOne(
     'switch',
     {
-        disabled: 'disabled',
         rounded: 'rounded',
         outlined: 'outlined',
         leftLabel: 'left-label',
@@ -304,11 +293,6 @@ when('switch.check', `<b-switch type="is-info is-light" passive-type="is-danger"
 const hold = send('label', new MouseEvent('mousedown'))
 when('switch.check', `<b-switch />`, { checked: false, pressed: true }, hold)
 when('switch.check', `<b-switch disabled />`, { pressed: false }, hold)
-oneByOne(
-    'switch.label',
-    { disabled: 'disabled' },
-    (attribute) => `<b-switch ${attribute}>A</b-switch>`,
-)
 
 oneByOne(
     'switch.input',
@@ -343,7 +327,6 @@ for (const name of ['checkbox-button', 'radio-button'] as const) {
     oneByOne(
         name,
         {
-            disabled: 'disabled',
             checked: name === 'radio-button' ? 'model-value="a"' : `:model-value="['a']"`,
         },
         getTemplate,

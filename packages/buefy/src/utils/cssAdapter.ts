@@ -34,8 +34,8 @@ type CssNoState = Record<never, never>
  * a `.control` around them: `input` and `select` are the native control, and `checkbox-button` and
  * `radio-button` are the button.
  *
- * There is no `disabled` for a part with a native control, which has `:disabled` in CSS. That also
- * knows about a disabled `<fieldset>`.
+ * There is no `disabled` if the component has a native control: in CSS, that is `:disabled`, or
+ * `:has(:disabled)` for the elements around it. Buefy doesn't know about a disabled `<fieldset>`.
  *
  * @public
  */
@@ -131,7 +131,7 @@ export interface CssPartStates {
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input. The same for radio and switch. */
-    checkbox: { size: CssSize | undefined; disabled: boolean; checked: boolean }
+    checkbox: { size: CssSize | undefined; checked: boolean }
     /**
      * The native input. It has no class without an adapter. In CSS, `:checked` and `:indeterminate`
      * tell its state. The same for all parts that end in `.input`.
@@ -139,21 +139,20 @@ export interface CssPartStates {
     'checkbox.input': CssColor & { size: CssSize | undefined }
     /** What people see instead of the native input. */
     'checkbox.check': CssColor & { checked: boolean; indeterminate: boolean }
-    'checkbox.label': { disabled: boolean }
+    'checkbox.label': CssNoState
 
     /**
      * `checked` follows `v-model`. Without it, `checked` stays `true` after people choose another
      * radio of the group. In CSS, `:checked` of the native input is always right.
      */
-    radio: { size: CssSize | undefined; disabled: boolean; checked: boolean }
+    radio: { size: CssSize | undefined; checked: boolean }
     'radio.input': CssColor & { size: CssSize | undefined }
     /** See `radio` for `checked`. */
     'radio.check': CssColor & { checked: boolean }
-    'radio.label': { disabled: boolean }
+    'radio.label': CssNoState
 
     switch: {
         size: CssSize | undefined
-        disabled: boolean
         rounded: boolean
         outlined: boolean
         /** The label is on the left. */
@@ -173,13 +172,12 @@ export interface CssPartStates {
         checked: boolean
         pressed: boolean
     }
-    'switch.label': { disabled: boolean }
+    'switch.label': CssNoState
 
     'checkbox-button.control': { expanded: boolean }
     /** `type` is also there while it isn't checked. Without an adapter, it has no color then. */
     'checkbox-button': CssColor & {
         size: CssSize | undefined
-        disabled: boolean
         focused: boolean
         checked: boolean
     }
@@ -188,7 +186,6 @@ export interface CssPartStates {
     /** See `checkbox-button` for `type`, and `radio` for `checked`. */
     'radio-button': CssColor & {
         size: CssSize | undefined
-        disabled: boolean
         focused: boolean
         checked: boolean
     }
@@ -205,7 +202,10 @@ export interface CssPartStates {
         size: CssSize | undefined
         rounded: boolean
         operation: 'plus' | 'minus'
-        /** Also while the button only has `aria-disabled`, to keep the focus. */
+        /**
+         * At the limit, or because of the prop. The button can have only `aria-disabled` then, to
+         * keep the focus. In a disabled `<fieldset>`, only `:disabled` says so.
+         */
         disabled: boolean
     }
 

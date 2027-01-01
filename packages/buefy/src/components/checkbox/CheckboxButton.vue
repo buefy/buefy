@@ -70,7 +70,6 @@ export default defineComponent({
             return this.buefyClass('checkbox-button', classes, () => ({
                 type: this.type,
                 size: this.size,
-                disabled: this.disabled,
                 focused: this.isFocused,
                 checked: this.checked,
             }))

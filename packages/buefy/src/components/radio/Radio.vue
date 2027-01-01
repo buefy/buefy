@@ -19,7 +19,7 @@
             :name="name"
             :value="nativeValue" />
         <span :class="checkPartClass" />
-        <span :class="labelPartClass"><slot /></span>
+        <span :class="buefyClass('radio.label', 'control-label')"><slot /></span>
     </label>
 </template>
 
@@ -40,7 +40,6 @@ const Radio = defineComponent({
             const classes = ['b-radio radio', this.size, { 'is-disabled': this.disabled }]
             return this.buefyClass('radio', classes, () => ({
                 size: this.size,
-                disabled: this.disabled,
                 checked: this.isRadioChecked,
             }))
         },
@@ -54,11 +53,6 @@ const Radio = defineComponent({
             return this.buefyClass('radio.check', ['check', this.type], () => ({
                 type: this.type,
                 checked: this.isRadioChecked,
-            }))
-        },
-        labelPartClass(): unknown {
-            return this.buefyClass('radio.label', 'control-label', () => ({
-                disabled: this.disabled,
             }))
         },
     },
