@@ -11,7 +11,7 @@
         @update:model-value="$emit('update:modelValue', $event)"
         @run="$emit('run')" />
     <div v-else class="editor-pane">
-        <div class="editor-pane-code" tabindex="0" role="region" :aria-label="label">
+        <div ref="text" class="editor-pane-code" tabindex="0" role="region" :aria-label="label">
             <pre
                 :key="`${file}:${modelValue}`"
                 v-memo="[file, modelValue]"
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 
 import type CodeEditor from './CodeEditor.vue'
 import { vHighlight } from './docs'
@@ -55,6 +55,7 @@ defineOptions({ inheritAttrs: false })
 
 const editor = shallowRef<typeof CodeEditor>()
 const instance = ref<InstanceType<typeof CodeEditor>>()
+const text = ref<HTMLElement>()
 const hasFailed = ref(false)
 const language = computed(() => {
     const ending = props.file.slice(props.file.lastIndexOf('.') + 1)
@@ -64,7 +65,12 @@ const language = computed(() => {
 async function load() {
     hasFailed.value = false
     try {
-        editor.value = (await import('./CodeEditor.vue')).default
+        const loaded = (await import('./CodeEditor.vue')).default
+        const hasFocus = !!text.value && text.value === document.activeElement
+        editor.value = loaded
+        await nextTick()
+        // Otherwise the focus goes with the text
+        if (hasFocus) instance.value?.focus()
     } catch (error) {
         console.error(error)
         hasFailed.value = true
@@ -78,7 +84,7 @@ watch(
 
 defineExpose({
     goToLine: (line: number) => instance.value?.goToLine(line),
-    focus: () => instance.value?.focus(),
+    focus: () => (instance.value ?? text.value)?.focus(),
 })
 </script>
 

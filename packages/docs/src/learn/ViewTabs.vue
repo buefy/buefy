@@ -74,7 +74,17 @@ function onKeydown(event: KeyboardEvent) {
     border-bottom: 1px solid var(--bulma-border-weak);
     background: var(--bulma-scheme-main);
 }
+/* It would cut the line around the tab that has the focus */
+.view-tabs .tabs {
+    overflow: visible;
+}
+.view-tabs button:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--color-link-text);
+    outline-offset: 2px;
+}
 .view-tabs button {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -95,6 +105,14 @@ function onKeydown(event: KeyboardEvent) {
     border-color: var(--color-brand);
     color: #fff;
     background: var(--color-brand);
+}
+@media (forced-colors: active) {
+    .view-tabs .is-active button {
+        border-color: Highlight;
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
 }
 .view-tabs-dot {
     width: 0.5rem;

@@ -1,4 +1,7 @@
 <template>
+    <a class="skip-link" href="#code-view" @click.prevent="workbench?.focusCode()">
+        Skip to the code
+    </a>
     <LessonBar :lesson="lesson" />
     <LearnWorkbench
         v-if="content"

@@ -3,6 +3,7 @@ import { chromium, firefox } from 'playwright'
 import type { Browser, Page } from 'playwright'
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it } from 'vitest'
 
+import announcement from '@/data/announcement'
 import routes from '@/data/routes.json'
 import index from '@/search/buildIndex'
 import { entriesOf } from '@/components/search/searchPages'
@@ -766,5 +767,147 @@ describe.each([PHONE, TABLET])('the docs menu at $width px', (viewport) => {
         await waitForFocus('.docs-drawer [aria-current=page]')
         await page.locator('.docs-drawer nav a').nth(3).hover()
         expect(await findFaults('.docs-drawer')).toEqual([])
+    })
+})
+
+describe('a lesson', () => {
+    const LESSON = '/learn/first-steps/first-component'
+
+    /** Whether the line around an element with the focus is inside each parent that cuts it off. */
+    const isFocusLineVisible = () =>
+        page.evaluate(() => {
+            const element = document.activeElement!
+            const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(element)
+            const size = parseFloat(outlineWidth) + parseFloat(outlineOffset)
+            if (outlineStyle === 'none' || size <= 0) return false
+            const box = element.getBoundingClientRect()
+            for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+                if (getComputedStyle(parent).overflow === 'visible') continue
+                if (parent === document.body || parent === document.documentElement) break
+                const edge = parent.getBoundingClientRect()
+                if (box.top - size < edge.top || box.bottom + size > edge.bottom) return false
+                if (box.left - size < edge.left || box.right + size > edge.right) return false
+            }
+            return true
+        })
+
+    it.each([PHONE, DESKTOP])(
+        'starts with the task, in view at $width x $height',
+        async (viewport) => {
+            await open(LESSON, viewport)
+            const step = page.locator('.lesson ol > li').first()
+            await step.waitFor()
+            const { y } = (await step.boundingBox())!
+            expect(y).toBeLessThan(viewport.height * 0.6)
+        },
+    )
+
+    it.runIf(announcement.enabled)('has no announcement, unlike the list', async () => {
+        await open(LESSON)
+        await page.clock.setFixedTime(announcement.startsAt)
+        await page.reload()
+        await page.locator('.lesson ol').waitFor()
+        expect(await page.locator('.site-announcement').count()).toBe(0)
+        await page.goto(new URL('learn', inject('url')).href)
+        await expect.poll(() => page.locator('.site-announcement').isVisible()).toBe(true)
+    })
+
+    it.each([PHONE, DESKTOP])('has a short way to the code at $width px', async (viewport) => {
+        await open(LESSON, viewport)
+        await page.locator('.lesson ol').waitFor()
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Enter')
+        await page.keyboard.press('Tab')
+        await waitForFocus('[href="#code-view"]')
+        await page.keyboard.press('Enter')
+        const code = page.locator('.cm-content')
+        await expect
+            .poll(() => code.evaluateAll(([e]) => !!e && e === document.activeElement))
+            .toBe(true)
+    })
+
+    it('lets Tab leave the code after Esc, however long that takes', async () => {
+        await open(LESSON)
+        const code = page.locator('.cm-content')
+        await code.click()
+        const before = await code.innerText()
+        await page.keyboard.press('Escape')
+        await page.waitForTimeout(2500)
+        await page.keyboard.press('Tab')
+        expect(await page.evaluate(() => !!document.activeElement?.closest('.cm-editor'))).toBe(
+            false,
+        )
+        expect(await code.innerText()).toBe(before)
+
+        // Back in the code, and after any other key, it indents again
+        await code.focus()
+        await page.keyboard.press('Tab')
+        expect(await code.innerText()).not.toBe(before)
+        await page.keyboard.press('Escape')
+        await page.keyboard.press('ArrowRight')
+        await page.keyboard.press('Tab')
+        await waitForFocus('.cm-content')
+
+        // CodeMirror's own switch stays on while the reader goes on with the code
+        const isMac = await page.evaluate(() => /Mac/.test(navigator.platform))
+        const switchTab = isMac ? 'Shift+Alt+KeyM' : 'Control+KeyM'
+        await page.keyboard.press(switchTab)
+        await page.keyboard.press('ArrowRight')
+        const indented = await code.innerText()
+        await page.keyboard.press('Tab')
+        expect(await page.evaluate(() => !!document.activeElement?.closest('.cm-editor'))).toBe(
+            false,
+        )
+        expect(await code.innerText()).toBe(indented)
+        await code.focus()
+        await page.keyboard.press(switchTab)
+        await page.keyboard.press('Tab')
+        await waitForFocus('.cm-content')
+        expect(await code.innerText()).not.toBe(indented)
+    })
+
+    it('shows the focus on the track and on the tabs of a phone', async () => {
+        await open(LESSON, PHONE)
+        await page.locator('.lesson ol').waitFor()
+        await page.locator('.navbar-burger').focus()
+        await page.locator('.lesson-bar .breadcrumb li:last-child a').focus()
+        await page.keyboard.press('Shift+Tab')
+        await page.keyboard.press('Tab')
+        await waitForFocus('.lesson-bar .breadcrumb a')
+        expect(await isFocusLineVisible()).toBe(true)
+        await page.locator('.view-tabs [aria-selected="true"]').focus()
+        for (let i = 0; i < 3; i++) {
+            await page.keyboard.press('ArrowRight')
+            expect(await isFocusLineVisible()).toBe(true)
+        }
+    })
+
+    it('says whether the list of lessons is open', async () => {
+        await open(LESSON)
+        const button = page.getByRole('button', { name: /^Lesson 1 of/ })
+        expect(await button.getAttribute('aria-expanded')).toBe('false')
+        await button.click()
+        await expect.poll(() => button.getAttribute('aria-expanded')).toBe('true')
+    })
+
+    it.each([
+        ['at 320 px', 320, 16],
+        ['with text twice as large', 375, 32],
+    ])('has a bar that fits %s', async (_name, width, size) => {
+        await open('/learn/from-vue-2/v-model', { width, height: 800 })
+        await page.addStyleTag({ content: `html { font-size: ${size}px !important }` })
+        await page.locator('.lesson-bar').waitFor()
+        const cut = await page.$$eval('.lesson-bar, .lesson-bar *', (elements) =>
+            elements
+                .filter((e) => e.checkVisibility() && !e.closest('.is-sr-only, .dropdown-menu'))
+                .filter((e) => {
+                    const isCut =
+                        getComputedStyle(e).overflowX !== 'visible' &&
+                        e.scrollWidth > e.clientWidth + 1
+                    return isCut || e.getBoundingClientRect().right > innerWidth
+                })
+                .map((e) => e.outerHTML.slice(0, 80)),
+        )
+        expect(cut).toEqual([])
     })
 })

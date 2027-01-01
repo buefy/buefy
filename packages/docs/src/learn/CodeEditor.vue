@@ -98,13 +98,30 @@ function language() {
     return [vueFile, flatBlocks]
 }
 
+let hasPressedEsc = false
+
 /**
- * CodeMirror does this too, but not while text is selected or a list is open. The line under
- * the editor promises it always.
+ * CodeMirror does this too, but for two seconds only, and not while text is selected or a list is
+ * open. The line under the editor promises it always, and people who listen to the page or press
+ * one key after the other need more time.
  */
 function letTabLeave(view: EditorView) {
-    view.setTabFocusMode(2000)
+    hasPressedEsc = true
+    view.setTabFocusMode(true)
     return false
+}
+
+const KEYS_BEFORE_TAB = ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta']
+
+/**
+ * After Esc, Tab indents again as soon as the reader goes on with the code. Ctrl+M, or Shift+Alt+M
+ * on a Mac, is CodeMirror's own switch for Tab, and stays on until the reader turns it off.
+ */
+function letTabIndent(event: Event, view: EditorView) {
+    if (!hasPressedEsc) return
+    if (event instanceof KeyboardEvent && KEYS_BEFORE_TAB.includes(event.key)) return
+    hasPressedEsc = false
+    view.setTabFocusMode(false)
 }
 
 const createState = (doc: string) =>
@@ -120,6 +137,11 @@ const createState = (doc: string) =>
                 ]),
             ),
             changing.of(changingExtensions()),
+            EditorView.domEventObservers({
+                blur: letTabIndent,
+                keydown: letTabIndent,
+                mousedown: letTabIndent,
+            }),
             basics,
             keymap.of([indentWithTab]),
             indentUnit.of('    '),
