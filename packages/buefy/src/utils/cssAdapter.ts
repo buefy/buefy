@@ -1,7 +1,7 @@
-import { normalizeClass, warn } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
+import { cssHook } from './cssHook'
 
 /**
  * The size of a part. Names have no `is-`, and `string` is for a size of the app itself.
@@ -121,7 +121,10 @@ export interface CssPartStates {
         hasIconLeft: boolean
         hasIconRight: boolean
     }
-    'input.icon': CssPartStates['icon'] & { side: 'left' | 'right'; clickable: boolean }
+    'input.icon': CssPartStates['icon'] & {
+        side: 'left' | 'right'
+        clickable: boolean
+    }
     /** How many characters are left. */
     'input.counter': { visible: boolean }
 
@@ -365,49 +368,10 @@ type RawState<State> = {
     [Key in Exclude<keyof State, 'tone'>]: State[Key] extends boolean ? boolean : unknown
 }
 
-/**
- * No adapter can take these away: every name that starts with `b-`, which is Buefy's own, and
- * `animation-content`, by which a Tooltip finds the modal around it.
- */
-const KEPT = /^(b-.+|animation-content)$/
-
-const isTone = (name: string) => name === 'light' || name === 'dark'
-
-function readState(raw: Record<string, unknown>) {
-    const state: Record<string, unknown> = {}
-    for (const key in raw) {
-        const value = raw[key]
-        if (typeof value === 'boolean') {
-            state[key] = value
-            continue
-        }
-        const names = normalizeClass(value)
-            .split(/\s+/)
-            .map((name) => name.replace(/^is-/, ''))
-        // `is-light` alone is a color too
-        const main = names.find((name) => !isTone(name)) ?? names[0]
-        state[key] = main || undefined
-        if (key === 'type') state.tone = names.find((name) => isTone(name) && name !== main)
-    }
-    return state
-}
-
-/** Not for each app, because a server makes one for each request. */
-let hasWarned = false
-
 /** The adapters of the `cssAdapter` option, or `undefined` if there is none. */
 const getAdapters = ({ $ }: Pick<ComponentPublicInstance, '$'>): CssAdapter[] | undefined => {
     const { cssAdapter } = getConfig($.appContext)
-    if (!cssAdapter) return undefined
-    // a list may have empty places, as `[dark && darkAdapter, adapter]` has
-    const list = (Array.isArray(cssAdapter) ? cssAdapter : [cssAdapter]).filter(Boolean)
-    const adapters = list.filter((adapter) => typeof adapter === 'function')
-    if (adapters.length < list.length && !hasWarned) {
-        hasWarned = true
-        // Vue only prints this in development
-        warn('The `cssAdapter` option has to be a function or a list of functions.')
-    }
-    return adapters.length > 0 ? adapters : undefined
+    return cssAdapter ? cssHook.listOf?.(cssAdapter) : undefined
 }
 
 /** The parts that always look the same, so they have no state to tell. */
@@ -453,7 +417,7 @@ export interface BuefyClass {
  * `methods` of a component, and call it in a computed property for each part.
  *
  * @remarks
- * This file is the only place that knows about adapters. A component only names its parts, and says
+ * Only this file and `cssAnswer.ts` know about adapters. A component only names its parts, and says
  * which classes and which state they have.
  *
  * A part is for one element, and every element with a class of Buefy needs one. Otherwise Bulma's
@@ -476,23 +440,10 @@ export const buefyClass: BuefyClass = function (
     appClass?: unknown,
 ): unknown {
     const adapters = getAdapters(this)
-    if (!adapters) {
-        if (!appClass) return classes
-        const [first, ...rest] = classes as unknown[]
-        return [first, appClass, rest]
-    }
-    const part = typeof name === 'string' ? { name, classes: null, state: null } : name
-    const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
-    const state = readState(Object.assign({}, getState?.(), part.state) as Record<string, unknown>)
-    const request = { name: part.name, state, classes: own } as unknown as CssPart
-    let answer: ReturnType<CssAdapter>
-    for (const adapter of adapters) {
-        answer = adapter(request)
-        if (answer != null) break
-    }
-    // an element that never had a class gets no empty `class` either
-    if (answer == null && !classes) return appClass
-    return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
+    if (adapters) return cssHook.answer!(adapters, name, classes, getState, appClass)
+    if (!appClass) return classes
+    const [first, ...rest] = classes as unknown[]
+    return [first, appClass, rest]
 }
 
 /**
