@@ -200,24 +200,10 @@ html.no-transition *::after {
 
 export const nuxtConfig = `
 // nuxt.config.ts
-const themeScript = \`
-try {
-    var theme = localStorage.getItem('theme')
-    if (['light', 'dark', 'ocean', 'night'].indexOf(theme) >= 0) {
-        document.documentElement.setAttribute('data-theme', theme)
-    }
-} catch (e) {
-    // Storage is blocked: follow the system
-}
-\`
-
 export default defineNuxtConfig({
-    // Makes the server render Buefy's components in a production build
-    build: { transpile: ['buefy'] },
-    app: {
-        head: {
-            script: [{ innerHTML: themeScript }],
-        },
+    modules: ['@buefy/nuxt'],
+    buefy: {
+        theme: { themes: ['light', 'dark', 'ocean', 'night'] },
     },
 })
 `

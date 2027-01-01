@@ -180,23 +180,17 @@ const count = ref(0)
 
 export const nuxtCreateProject = `npm create nuxt@latest my-app`
 
-export const nuxtPluginTs = `
-// app/plugins/buefy.ts
-import Buefy from 'buefy'
-import 'buefy/dist/css/buefy.css'
-
-export default defineNuxtPlugin((nuxtApp) => {
-    nuxtApp.vueApp.use(Buefy)
-})
+/** Installs the packages of the new project too. */
+export const nuxtInstallDeps = `
+cd my-app
+npm install buefy @buefy/nuxt @mdi/font
 `
 
 export const nuxtConfigTs = `
 // nuxt.config.ts
 export default defineNuxtConfig({
-    css: [
-        '@mdi/font/css/materialdesignicons.min.css',
-        '@fortawesome/fontawesome-free/css/all.css'
-    ],
+    modules: ['@buefy/nuxt'],
+    css: ['@mdi/font/css/materialdesignicons.min.css'],
     compatibilityDate: '2025-07-15'
 })
 `

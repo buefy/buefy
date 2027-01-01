@@ -183,7 +183,9 @@
                 <p>
                     With the
                     <a href="https://github.com/buefy/nuxt" target="_blank">@buefy/nuxt</a> module,
-                    set the options in <code>buefy.options</code>. The module is not on npm yet.
+                    set the options in <code>buefy.options</code>. See the Nuxt tab of
+                    <router-link to="/documentation/start">Start</router-link> for how to install
+                    it.
                 </p>
             </div>
             <CodeView :code="preformat(nuxtOptions)" lang="javascript" expanded />

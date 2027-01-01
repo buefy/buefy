@@ -251,8 +251,11 @@
                     <router-link to="#avoid-a-flash-of-the-wrong-theme"
                         >Avoid a flash of the wrong theme</router-link
                     >
-                    still sets the theme of the page in time. In Nuxt, add it in
-                    <code>nuxt.config.ts</code>:
+                    still sets the theme of the page in time. In Nuxt, the module
+                    <a href="https://github.com/buefy/nuxt" target="_blank">@buefy/nuxt</a> can add
+                    it for you. Turn on <code>theme</code> in <code>nuxt.config.ts</code>, and name
+                    the themes of your app. For only light and dark, <code>theme: true</code> is
+                    enough:
                 </p>
             </div>
             <CodeView :code="preformat(nuxtConfig)" lang="typescript" expanded />

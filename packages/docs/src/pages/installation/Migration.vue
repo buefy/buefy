@@ -153,9 +153,14 @@
             <CodeView :code="preformat(mainAfter)" lang="javascript" expanded />
             <div class="content">
                 <p>
-                    The <code>nuxt-buefy</code> module installs Buefy 0.9, so remove it. In current
-                    versions of Nuxt, a small plugin replaces it: see the Nuxt tab of
-                    <router-link to="/documentation/start">Start</router-link>.
+                    The <code>nuxt-buefy</code> module is for Nuxt 2 and installs Buefy 0.9. In Nuxt
+                    3.21 or later, the module <code>@buefy/nuxt</code> replaces it. Its
+                    <a
+                        href="https://github.com/buefy/nuxt/blob/main/MIGRATION.md#from-nuxt-buefy"
+                        target="_blank"
+                        >migration guide</a
+                    >
+                    shows what changes.
                 </p>
             </div>
             <hr class="is-medium" />
