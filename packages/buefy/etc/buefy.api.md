@@ -115,6 +115,10 @@ _listLabel: {
 _hasRenderedOptions: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 }, {
+rootPartClass(): unknown;
+menuPartClass(): unknown;
+headerPartClass(): unknown;
+footerPartClass(): unknown;
 computedData(): DataItem[];
 isEmpty(): boolean;
 whiteList(): any[];
@@ -132,6 +136,9 @@ contentStyle(): {
 maxHeight: string | undefined;
 };
 }, {
+buefyClass: typeof buefyClass;
+getAutocompletePartClass(inBody: boolean): unknown;
+getOptionPartClass(option: any): unknown;
 syncWindowListeners(): void;
 setHovered(option: any): void;
 isHovered(option: any): boolean;
@@ -257,6 +264,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -268,6 +279,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -284,6 +301,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -332,14 +350,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -377,6 +395,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -388,6 +410,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -404,6 +432,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -427,14 +456,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -789,6 +818,8 @@ computedTag(): string | Record<string, any>;
 isNativeControl(): boolean;
 iconSize(): string;
 }, {
+buefyClass: typeof buefyClass;
+getButtonRootAttrs(): Record<string, unknown>;
 withoutClicks(attrs: Record<string, unknown>): {
 onClickCapture: (event: Event) => void;
 };
@@ -822,8 +853,8 @@ default: string;
 validator: (value: unknown) => boolean;
 };
 }>>, {
-tag: string | Record<string, any>;
 loading: boolean;
+tag: string | Record<string, any>;
 rounded: boolean;
 outlined: boolean;
 expanded: boolean;
@@ -1358,9 +1389,14 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+rootPartClass(): unknown;
+checkPartClass(): unknown;
+labelPartClass(): unknown;
 isChecked(): boolean;
 checkmarkAlias(): SvgIconAlias;
-}, {}, DefineComponent<    {
+}, {
+buefyClass: typeof buefyClass;
+}, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 type: StringConstructor;
@@ -1414,8 +1450,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 indeterminate: BooleanConstructor;
 ariaLabelledby: StringConstructor;
@@ -1453,8 +1489,12 @@ expanded: BooleanConstructor;
 }, unknown, {
 isFocused: boolean;
 }, {
+controlPartClass(): unknown;
+buttonPartClass(): unknown;
 checked(): boolean;
-}, {}, DefineComponent<    {
+}, {
+buefyClass: typeof buefyClass;
+}, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 type: StringConstructor;
@@ -1508,8 +1548,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor;
@@ -1908,6 +1948,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -1919,6 +1963,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -1935,6 +1985,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -1983,14 +2034,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -2028,6 +2079,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -2039,6 +2094,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -2055,6 +2116,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -2078,14 +2140,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -2243,10 +2305,10 @@ default: boolean;
 }, {
 disabled: boolean;
 inline: boolean;
+mobileModal: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
 renderOnOpen: boolean;
-mobileModal: boolean;
 focusable: boolean;
 editable: boolean;
 incrementHours: number;
@@ -2354,9 +2416,9 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((_value: boolean) => any) | undefined;
 onOpen?: (() => any) | undefined;
 }, {
+position: "is-top" | "is-bottom";
 modelValue: boolean;
 animation: string;
-position: "is-top" | "is-bottom";
 ariaId: string;
 }, {}>;
 
@@ -2575,6 +2637,10 @@ default: () => boolean;
     newMessage: FieldMessageProp | null;
     fieldLabelSize: string | null;
     numberInputClasses: string[];
+    _numberinput: {
+    controlsPosition?: string;
+    size?: string;
+    } | undefined;
     controls: Raw<Set<unknown>>;
     controlId: string | undefined;
     labelId: string | undefined;
@@ -2586,6 +2652,12 @@ default: () => boolean;
     messageRequests: number;
     _isField: boolean;
     }, {
+    fieldPartClass(): unknown;
+    labelColumnPartClass(): unknown;
+    labelPartClass(): unknown;
+    bodyPartClass(): unknown;
+    groupPartClass(): unknown;
+    messagePartClass(): unknown;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
     'is-horizontal': boolean;
@@ -2602,6 +2674,7 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
+    buefyClass: buefyClass;
     registerControl(control: unknown): void;
     unregisterControl(control: unknown): void;
     updateControl(control: unknown): void;
@@ -2650,14 +2723,14 @@ default: () => boolean;
     default: () => FieldLabelPosition | null | undefined;
     };
     }>>, {
-    message: FieldMessageProp;
     type: FieldTypeProp;
+    message: FieldMessageProp;
     expanded: boolean;
     horizontal: boolean;
-    grouped: boolean;
-    groupMultiline: boolean;
-    addons: boolean;
     labelPosition: string;
+    grouped: boolean;
+    addons: boolean;
+    groupMultiline: boolean;
     }, true, {}, {}, {
     P: {};
     B: {};
@@ -2695,6 +2768,10 @@ default: () => boolean;
     newMessage: FieldMessageProp | null;
     fieldLabelSize: string | null;
     numberInputClasses: string[];
+    _numberinput: {
+    controlsPosition?: string;
+    size?: string;
+    } | undefined;
     controls: Raw<Set<unknown>>;
     controlId: string | undefined;
     labelId: string | undefined;
@@ -2706,6 +2783,12 @@ default: () => boolean;
     messageRequests: number;
     _isField: boolean;
     }, {
+    fieldPartClass(): unknown;
+    labelColumnPartClass(): unknown;
+    labelPartClass(): unknown;
+    bodyPartClass(): unknown;
+    groupPartClass(): unknown;
+    messagePartClass(): unknown;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
     'is-horizontal': boolean;
@@ -2722,6 +2805,7 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
+    buefyClass: buefyClass;
     registerControl(control: unknown): void;
     unregisterControl(control: unknown): void;
     updateControl(control: unknown): void;
@@ -2745,14 +2829,14 @@ default: () => boolean;
     size?: string;
     }): void;
     }, {
-    message: FieldMessageProp;
     type: FieldTypeProp;
+    message: FieldMessageProp;
     expanded: boolean;
     horizontal: boolean;
-    grouped: boolean;
-    groupMultiline: boolean;
-    addons: boolean;
     labelPosition: string;
+    grouped: boolean;
+    addons: boolean;
+    groupMultiline: boolean;
     }> | undefined;
     statusType(): string | undefined;
     statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -2902,15 +2986,15 @@ default: () => boolean;
     "onActive-change"?: ((_active: boolean) => any) | undefined;
 }, {
     alpha: boolean;
-    trapFocus: boolean;
-    disabled: boolean;
     expanded: boolean;
-    locale: string | string[];
+    disabled: boolean;
     inline: boolean;
+    mobileModal: boolean;
+    trapFocus: boolean;
+    locale: string | string[];
     appendToBody: boolean;
     openOnFocus: boolean;
     renderOnOpen: boolean;
-    mobileModal: boolean;
     closeOnClick: boolean;
     focusable: boolean;
     mobileNative: boolean;
@@ -3361,6 +3445,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -3372,6 +3460,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -3388,6 +3482,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -3436,14 +3531,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -3481,6 +3576,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -3492,6 +3591,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -3508,6 +3613,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -3531,14 +3637,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -3778,10 +3884,11 @@ ariaPreviousLabel: StringConstructor;
 "onChange-month"?: ((_month: number) => any) | undefined;
 "onChange-year"?: ((_year: number) => any) | undefined;
 }, {
-trapFocus: boolean;
-disabled: boolean;
 multiple: boolean;
+disabled: boolean;
 inline: boolean;
+mobileModal: boolean;
+trapFocus: boolean;
 range: boolean;
 iconRightClickable: boolean;
 appendToBody: boolean;
@@ -3790,7 +3897,6 @@ renderOnOpen: boolean;
 iconPrev: string;
 iconNext: string;
 indicators: string;
-mobileModal: boolean;
 closeOnClick: boolean;
 focusable: boolean;
 editable: boolean;
@@ -3987,6 +4093,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -3998,6 +4108,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -4014,6 +4130,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -4062,14 +4179,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -4107,6 +4224,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -4118,6 +4239,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -4134,6 +4261,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -4157,14 +4285,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -4506,6 +4634,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
+rootPartClass(): unknown;
+contentPartClass(): unknown;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -4513,6 +4643,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
+buefyClass: buefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -4603,6 +4734,7 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+fullScreen: boolean;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
@@ -4612,7 +4744,6 @@ hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
 cancelCallback: (method: ModalCancellableOption) => void;
-fullScreen: boolean;
 autoFocus: boolean;
 ariaModal: boolean;
 closeButtonAriaLabel: string;
@@ -4711,12 +4842,12 @@ onClose?: (() => any) | undefined;
 onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
+fullScreen: boolean;
 customClass: string;
 container: string;
 events: Record<string, any>;
 width: string | number;
 hasModalCard: boolean;
-fullScreen: boolean;
 autoFocus: boolean;
 customContentClass: string | unknown[] | Record<string, any>;
 closeButtonAriaLabel: string;
@@ -4831,6 +4962,11 @@ _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
+rootPartClass(): unknown;
+triggerPartClass(): unknown;
+backgroundPartClass(): unknown;
+menuPartClass(): unknown;
+contentPartClass(): unknown;
 isInBody(): boolean;
 trapsFocus(): boolean;
 hasMenuKeys(): boolean;
@@ -4851,6 +4987,8 @@ overflow: string | undefined;
 };
 hoverable(): boolean;
 }, {
+buefyClass: typeof buefyClass;
+getDropdownPartClass(classes: unknown, inBody?: boolean): unknown;
 moveToBody(): void;
 moveFromBody(): void;
 handleScroll(): void;
@@ -4974,20 +5112,20 @@ onChange?: ((_selected: any) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
 "onActive-change"?: ((_isActive: boolean) => any) | undefined;
 }, {
+expanded: boolean;
+multiple: boolean;
+disabled: boolean;
+inline: boolean;
+mobileModal: boolean;
+scrollable: boolean;
 trapFocus: boolean;
 modelValue: any;
 animation: string;
 ariaRole: string;
-disabled: boolean;
-expanded: boolean;
-multiple: boolean;
 maxHeight: string | number;
-inline: boolean;
 appendToBody: boolean;
 renderOnOpen: boolean;
 triggers: ("click" | "contextmenu" | "focus" | "hover")[];
-scrollable: boolean;
-mobileModal: boolean;
 automaticRoles: boolean;
 closeOnClick: boolean;
 canClose: boolean | unknown[];
@@ -5016,6 +5154,7 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+itemPartClass(): unknown;
 anchorClasses(): {
 'is-disabled': boolean;
 'is-paddingless': boolean;
@@ -5039,6 +5178,7 @@ isClickable(): boolean;
 isActive(): boolean;
 isFocusable(): boolean;
 }, {
+buefyClass: typeof buefyClass;
 selectItem(): void;
 onKeydown(event: KeyboardEvent): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
@@ -5065,13 +5205,13 @@ default: string;
 onClick?: (() => any) | undefined;
 }, {
 value: any;
-ariaRole: string;
 disabled: boolean;
-separator: boolean;
-custom: boolean;
-focusable: boolean;
 paddingless: boolean;
+custom: boolean;
 hasLink: boolean;
+ariaRole: string;
+separator: boolean;
+focusable: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -5105,6 +5245,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -5116,6 +5260,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -5132,6 +5282,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -5180,14 +5331,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -5207,6 +5358,7 @@ customSize: StringConstructor;
 customClass: StringConstructor;
 both: BooleanConstructor;
 }, unknown, unknown, {
+iconPartClass(): unknown;
 iconDrawn(): DrawnIcon | undefined;
 iconMeaningName(): string;
 resolvedAlias(): IconAlias | null;
@@ -5224,6 +5376,7 @@ newCustomSize(): string | null;
 customSizeByPack(): string | null;
 useIconComponent(): string | null | undefined;
 }, {
+buefyClass: typeof buefyClass;
 getEquivalentIconOf(value: string): string;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: (StringConstructor | ObjectConstructor)[];
@@ -5432,6 +5585,11 @@ isPasswordVisible: boolean;
 isIconKeyDown: boolean;
 _elementRef: string;
 }, {
+controlPartClass(): unknown;
+inputPartClass(): unknown;
+leftIconPartClass(): unknown;
+rightIconPartClass(): unknown;
+counterPartClass(): unknown;
 computedValue: {
 get(): string | number | null | undefined;
 set(value: string | number | undefined): void;
@@ -5453,6 +5611,7 @@ hasMessage(): boolean;
 passwordVisibleIcon(): "eye" | "eye-off";
 valueLength(): number;
 }, {
+buefyClass: typeof buefyClass;
 togglePasswordVisibility(): void;
 focusUnlessOnIcon(): void;
 getButtonAttrs(name: string | undefined): {
@@ -5573,6 +5732,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -5584,6 +5747,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -5600,6 +5769,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -5648,14 +5818,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -5693,6 +5863,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -5704,6 +5878,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -5720,6 +5900,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -5743,14 +5924,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -6088,13 +6269,13 @@ default: string;
 "onUpdate:modelValue"?: ((_isActive: boolean) => any) | undefined;
 "onUpdate:expanded"?: ((_isExpanded: boolean) => any) | undefined;
 }, {
-tag: string | Record<string, any>;
 size: string;
+tag: string | Record<string, any>;
+expanded: boolean;
+disabled: boolean;
 modelValue: boolean;
 animation: string;
 ariaRole: string;
-disabled: boolean;
-expanded: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -6298,6 +6479,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
+rootPartClass(): unknown;
+contentPartClass(): unknown;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -6305,6 +6488,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
+buefyClass: typeof buefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -6395,6 +6579,7 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+fullScreen: boolean;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
@@ -6404,7 +6589,6 @@ hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
 cancelCallback: (method: ModalCancellableOption) => void;
-fullScreen: boolean;
 autoFocus: boolean;
 ariaModal: boolean;
 closeButtonAriaLabel: string;
@@ -6529,11 +6713,11 @@ shadow: BooleanConstructor;
 "onUpdate:modelValue"?: ((_value: boolean) => any) | undefined;
 }, {
 transparent: boolean;
+centered: boolean;
 modelValue: boolean;
 closeOnClick: boolean;
 fixedTop: boolean;
 fixedBottom: boolean;
-centered: boolean;
 mobileBurger: boolean;
 spaced: boolean;
 shadow: boolean;
@@ -6622,11 +6806,11 @@ default: string;
 }>> & {
 "onActive-change"?: ((_active: boolean) => any) | undefined;
 }, {
-tag: string | Record<string, any>;
 right: boolean;
+tag: string | Record<string, any>;
 active: boolean;
-closeOnClick: boolean;
 hoverable: boolean;
+closeOnClick: boolean;
 arrowless: boolean;
 boxed: boolean;
 collapsible: boolean;
@@ -6841,6 +7025,7 @@ focusedControl: ControlOperation | null;
 _elementRef: string;
 _$intervalRef: ReturnType<typeof setTimeout> | undefined;
 }, {
+rootPartClass(): unknown;
 buefyTexts(): BuefyTexts["numberinput"];
 computedValue: {
 get(): number | string | null | undefined;
@@ -6873,6 +7058,9 @@ disabledMax(): boolean;
 stepDecimals(): number;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: typeof buefyClass;
+getControlPartClass(operation: ControlOperation): unknown;
+getButtonPartClass(control: ControlOperation): unknown;
 isDisabled(control: ControlOperation): boolean;
 keepsFocus(control: ControlOperation): boolean;
 decrement(): void;
@@ -6984,6 +7172,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -6995,6 +7187,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7011,6 +7209,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7059,14 +7258,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -7104,6 +7303,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -7115,6 +7318,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7131,6 +7340,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7154,14 +7364,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -7491,6 +7701,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -7502,6 +7716,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7518,6 +7738,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7566,14 +7787,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -7611,6 +7832,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -7622,6 +7847,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7638,6 +7869,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7661,14 +7893,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -7789,9 +8021,9 @@ onComplete?: ((value: string) => any) | undefined;
 }, {
 length: number;
 mode: "numeric" | "alphanumeric";
+disabled: boolean;
 readonly: boolean;
 modelValue: string | null;
-disabled: boolean;
 locale: string | string[];
 statusIcon: boolean;
 }, {}>;
@@ -7945,9 +8177,9 @@ onChange?: ((_num: number) => any) | undefined;
 "onUpdate:modelValue"?: ((_num: number) => any) | undefined;
 }, {
 pageInput: boolean;
+rounded: boolean;
 modelValue: string | number;
 ariaLabel: string;
-rounded: boolean;
 iconPrev: string;
 iconNext: string;
 ariaNextLabel: string;
@@ -8173,7 +8405,14 @@ showValue: boolean;
 }, {}>;
 
 // @public (undocumented)
-const __VLS_Radio: DefineComponent<    {}, {}, {}, {}, {}, DefineComponent<    {
+const __VLS_Radio: DefineComponent<    {}, {}, {}, {
+isRadioChecked(): boolean;
+rootPartClass(): unknown;
+checkPartClass(): unknown;
+labelPartClass(): unknown;
+}, {
+buefyClass: typeof buefyClass;
+}, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 type: StringConstructor;
@@ -8227,8 +8466,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>;
 
 // @public (undocumented)
@@ -8241,13 +8480,17 @@ expanded: BooleanConstructor;
 }, unknown, {
 isFocused: boolean;
 }, {
+controlPartClass(): unknown;
+buttonPartClass(): unknown;
 isSelected(): boolean;
 labelClass(): (string | {
 'is-selected': boolean;
 'is-disabled': boolean;
 'is-focused': boolean;
 } | null | undefined)[];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: typeof buefyClass;
+}, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 type: StringConstructor;
@@ -8301,8 +8544,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor;
@@ -8454,8 +8697,8 @@ onChange?: ((newValue: number) => any) | undefined;
 }, {
 max: number;
 icon: string;
-modelValue: number;
 disabled: boolean;
+modelValue: number;
 locale: string | string[];
 rtl: boolean;
 spaced: boolean;
@@ -8498,6 +8741,9 @@ nativeSize: (NumberConstructor | StringConstructor)[];
 selected: any;
 _elementRef: string;
 }, {
+controlPartClass(): unknown;
+selectPartClass(): unknown;
+iconPartClass(): unknown;
 computedValue: {
 get(): any;
 set(value: ModelValue): void;
@@ -8511,6 +8757,7 @@ spanClasses(): (string | {
 'is-empty': boolean;
 } | undefined)[];
 }, {
+buefyClass: typeof buefyClass;
 clearPlaceholderValue(input: VNode): void;
 }, DefineComponent<    {
 compatFallthrough: {
@@ -8614,6 +8861,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -8625,6 +8876,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -8641,6 +8898,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -8689,14 +8947,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -8734,6 +8992,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -8745,6 +9007,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -8761,6 +9029,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: typeof buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -8784,14 +9053,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -8901,8 +9170,8 @@ onBlur?: ((_event: FocusEvent) => any) | undefined;
 onFocus?: ((_event: FocusEvent) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
 }, {
-modelValue: any;
 multiple: boolean;
+modelValue: any;
 locale: string | string[];
 statusIcon: boolean;
 }, {}>;
@@ -9046,9 +9315,9 @@ scroll: ModalScrollOption;
 reduce: boolean;
 right: boolean;
 onCancel: CancelHandler;
+position: "absolute" | "fixed" | "static";
 modelValue: boolean;
 canCancel: boolean | string[];
-position: "fixed" | "absolute" | "static";
 overlay: boolean;
 delay: number | null;
 fullheight: boolean;
@@ -9336,9 +9605,9 @@ onDragging?: ((_value: number | [number, number]) => any) | undefined;
 min: number;
 max: number;
 type: string;
-modelValue: number | number[];
-disabled: boolean;
 rounded: boolean;
+disabled: boolean;
+modelValue: number | number[];
 step: number;
 format: "raw" | "percent";
 locale: string | string[];
@@ -9477,8 +9746,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClose?: (() => any) | undefined;
 onClick?: (() => any) | undefined;
+onClose?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -9749,8 +10018,8 @@ mobileMode: "compact" | "minimalist";
 
 // @public (undocumented)
 const __VLS_Switch: DefineComponent<    {
-modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
-nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
 type: PropType<string | null>;
 passiveType: PropType<string | null>;
@@ -9759,11 +10028,11 @@ required: BooleanConstructor;
 size: StringConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 falseValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 rounded: {
@@ -9782,6 +10051,10 @@ default: boolean;
 newValue: string | number | boolean | Function | unknown[] | Date | Record<string, any> | undefined;
 isMouseDown: boolean;
 }, {
+isSwitchOn(): boolean;
+rootPartClass(): unknown;
+checkPartClass(): unknown;
+labelPartClass(): unknown;
 computedValue: {
 get(): string | number | boolean | Function | unknown[] | Record<string, any> | {
 toString: () => string;
@@ -9860,6 +10133,7 @@ checkClasses(): (string | {
 showControlLabel(): boolean;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: typeof buefyClass;
 getDescribedElements(): HTMLElement[];
 focus(): void;
 }, DefineComponent<    {}, {}, {}, {}, {
@@ -9884,8 +10158,8 @@ default: () => boolean;
 }>>, {
 idOnInput: boolean;
 }, {}>, ComponentOptionsMixin, "update:modelValue"[], "update:modelValue", PublicProps, Readonly<ExtractPropTypes<    {
-modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
-nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
+nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 disabled: BooleanConstructor;
 type: PropType<string | null>;
 passiveType: PropType<string | null>;
@@ -9894,11 +10168,11 @@ required: BooleanConstructor;
 size: StringConstructor;
 ariaLabelledby: StringConstructor;
 trueValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 falseValue: {
-type: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | DateConstructor | BooleanConstructor | FunctionConstructor)[];
+type: (ArrayConstructor | NumberConstructor | StringConstructor | DateConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 default: boolean;
 };
 rounded: {
@@ -9916,13 +10190,13 @@ default: boolean;
 }>> & {
 "onUpdate:modelValue"?: ((...args: any[]) => any) | undefined;
 }, {
-required: boolean;
-disabled: boolean;
 rounded: boolean;
 outlined: boolean;
+disabled: boolean;
+leftLabel: boolean;
+required: boolean;
 trueValue: string | number | boolean | Function | unknown[] | Date | Record<string, any>;
 falseValue: string | number | boolean | Function | unknown[] | Date | Record<string, any>;
-leftLabel: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -10122,10 +10396,10 @@ meta?: any;
 field?: string | undefined;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
 numeric?: boolean | undefined;
+centered?: boolean | undefined;
+visible?: boolean | undefined;
 width?: string | number | undefined;
 sticky?: boolean | undefined;
-visible?: boolean | undefined;
-centered?: boolean | undefined;
 headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
@@ -10162,10 +10436,10 @@ meta?: any;
 field?: string | undefined;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
 numeric?: boolean | undefined;
+centered?: boolean | undefined;
+visible?: boolean | undefined;
 width?: string | number | undefined;
 sticky?: boolean | undefined;
-visible?: boolean | undefined;
-centered?: boolean | undefined;
 headerClass?: string | undefined;
 customKey?: string | number | undefined;
 searchable?: boolean | undefined;
@@ -10784,12 +11058,12 @@ onCellclick?: ((_row: any, _column: ITableColumn, _rowIndex: number, _colIndex: 
 "onUpdate:selected"?: ((_row: any) => any) | undefined;
 }, {
 data: any[];
-pageInput: boolean;
 loading: boolean;
+pageInput: boolean;
+hoverable: boolean;
+scrollable: boolean;
 columns: TableColumnProps[];
 total: string | number;
-scrollable: boolean;
-hoverable: boolean;
 focusable: boolean;
 perPage: string | number;
 currentPage: number;
@@ -10889,9 +11163,9 @@ default: () => {};
 };
 }>>, {
 numeric: boolean;
-sticky: boolean;
-visible: boolean;
 centered: boolean;
+visible: boolean;
+sticky: boolean;
 thAttrs: (column: ITableColumn) => Record<string, any> | null;
 tdAttrs: (row: TableRow, column: ITableColumn) => Record<string, any> | null;
 searchable: boolean;
@@ -11010,8 +11284,8 @@ multiline: BooleanConstructor;
 }>>, {
 type: string | Record<string, any>;
 expanded: boolean;
-animated: boolean;
 multiline: boolean;
+animated: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -11065,11 +11339,11 @@ closeIcon: StringConstructor;
 closeIconPack: StringConstructor;
 closeIconType: StringConstructor;
 }>> & {
-onClose?: ((_: Event) => any) | undefined;
 onClick?: ((_: Event) => any) | undefined;
+onClose?: ((_: Event) => any) | undefined;
 }, {
-disabled: boolean;
 rounded: boolean;
+disabled: boolean;
 closable: boolean;
 ellipsis: boolean;
 attached: boolean;
@@ -11319,6 +11593,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -11330,6 +11608,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -11346,6 +11630,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -11394,14 +11679,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -11439,6 +11724,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -11450,6 +11739,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -11466,6 +11761,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -11489,14 +11785,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -11673,10 +11969,10 @@ onRemove?: ((tag: any) => any) | undefined;
 onAdd?: ((tag: any) => any) | undefined;
 }, {
 data: any[];
-autocomplete: boolean;
 field: string;
-modelValue: any[];
+autocomplete: boolean;
 disabled: boolean;
+modelValue: any[];
 locale: string | string[];
 closable: boolean;
 ellipsis: boolean;
@@ -11802,7 +12098,7 @@ onChange?: ((value: string) => any) | undefined;
 label: string;
 disabled: boolean;
 themes: (string | ThemeSwitcherTheme)[];
-variant: "toggle" | "icons" | "dropdown" | "buttons" | "radio" | "swap";
+variant: "toggle" | "dropdown" | "icons" | "radio" | "buttons" | "swap";
 storageKey: string;
 }, {}>;
 
@@ -12137,6 +12433,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -12148,6 +12448,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -12164,6 +12470,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -12212,14 +12519,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -12257,6 +12564,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -12268,6 +12579,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -12284,6 +12601,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -12307,14 +12625,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -12472,10 +12790,10 @@ default: boolean;
 }, {
 disabled: boolean;
 inline: boolean;
+mobileModal: boolean;
 appendToBody: boolean;
 openOnFocus: boolean;
 renderOnOpen: boolean;
-mobileModal: boolean;
 focusable: boolean;
 editable: boolean;
 incrementHours: number;
@@ -12584,8 +12902,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClose?: (() => any) | undefined;
 onClick?: (() => any) | undefined;
+onClose?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -12763,10 +13081,10 @@ onOpen?: (() => any) | undefined;
 }, {
 size: string;
 type: string;
-animation: string;
 active: boolean;
-autoClose: boolean | ("escape" | "outside" | "inside")[];
 position: "is-top" | "is-bottom" | "is-left" | "is-right" | "is-auto";
+animation: string;
+autoClose: boolean | ("escape" | "outside" | "inside")[];
 dashed: boolean;
 always: boolean;
 square: boolean;
@@ -12931,8 +13249,8 @@ onCollapse?: ((...args: any[]) => any) | undefined;
 filter: string | ((node: TreeNodeData) => boolean);
 load: (node: TreeNodeData) => Promise<TreeNodeData[]>;
 size: string;
-ariaLabel: string;
 selected: string | number | unknown[] | null;
+ariaLabel: string;
 lazy: boolean;
 fields: Partial<TreeFieldMapping>;
 expandedKeys: unknown[];
@@ -13105,6 +13423,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -13116,6 +13438,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -13132,6 +13460,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -13180,14 +13509,14 @@ type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
 };
 }>>, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }, true, {}, {}, {
 P: {};
 B: {};
@@ -13225,6 +13554,10 @@ newType: FieldTypeProp | null;
 newMessage: FieldMessageProp | null;
 fieldLabelSize: string | null;
 numberInputClasses: string[];
+_numberinput: {
+controlsPosition?: string;
+size?: string;
+} | undefined;
 controls: Raw<Set<unknown>>;
 controlId: string | undefined;
 labelId: string | undefined;
@@ -13236,6 +13569,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
+fieldPartClass(): unknown;
+labelColumnPartClass(): unknown;
+labelPartClass(): unknown;
+bodyPartClass(): unknown;
+groupPartClass(): unknown;
+messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -13252,6 +13591,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
+buefyClass: buefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -13275,14 +13615,14 @@ controlsPosition?: string;
 size?: string;
 }): void;
 }, {
-message: FieldMessageProp;
 type: FieldTypeProp;
+message: FieldMessageProp;
 expanded: boolean;
 horizontal: boolean;
-grouped: boolean;
-groupMultiline: boolean;
-addons: boolean;
 labelPosition: string;
+grouped: boolean;
+addons: boolean;
+groupMultiline: boolean;
 }> | undefined;
 statusType(): string | undefined;
 statusMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
@@ -13410,10 +13750,10 @@ onInvalid?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((newValue: File | File[] | null) => any) | undefined;
 }, {
 type: string;
-disabled: boolean;
 rounded: boolean;
 expanded: boolean;
 multiple: boolean;
+disabled: boolean;
 locale: string | string[];
 statusIcon: boolean;
 dragDrop: boolean;
@@ -13879,8 +14219,15 @@ const Buefy: {
 };
 export default Buefy;
 
+// @public
+function buefyClass<Name extends StatelessPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown): unknown;
+
+// @public (undocumented)
+function buefyClass<Name extends CssPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown, getState: () => RawState<CssPartStates[Name]>, appClass?: unknown): unknown;
+
 // @public (undocumented)
 export interface BuefyConfig {
+    cssAdapter?: CssAdapter | null;
     // (undocumented)
     customIconPacks?: Record<string, IconPack> | null;
     // (undocumented)
@@ -14385,12 +14732,296 @@ export function createAbsoluteElement(el: Element): HTMLElement;
 // @public
 export function createNewEvent(eventName: string): Event;
 
+// @public
+export type CssAdapter = (part: CssPart) => string | (string | false | null | undefined)[] | null | undefined;
+
+// @public
+interface CssColor {
+    tone: 'light' | 'dark' | undefined;
+    // (undocumented)
+    type: string | undefined;
+}
+
 // @public (undocumented)
 export type CssIconAlias = {
     type: 'css';
     pack: string;
     icon: string;
 };
+
+// @public (undocumented)
+type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
+
+// @public
+type CssNoState = Record<never, never>;
+
+// @public
+export type CssPart<Name extends CssPartName = CssPartName> = {
+    [N in Name]: {
+        name: N;
+        state: CssPartStates[N];
+        classes: string[];
+    };
+}[Name];
+
+// @public
+export type CssPartName = keyof CssPartStates;
+
+// @public
+export interface CssPartStates {
+    'autocomplete.content': CssNoState;
+    // (undocumented)
+    'autocomplete.empty': CssNoState;
+    // (undocumented)
+    'autocomplete.footer': {
+        hovered: boolean;
+        selectable: boolean;
+    };
+    // (undocumented)
+    'autocomplete.group': CssNoState;
+    // (undocumented)
+    'autocomplete.group-label': CssNoState;
+    // (undocumented)
+    'autocomplete.header': {
+        hovered: boolean;
+        selectable: boolean;
+    };
+    'autocomplete.menu': {
+        position: 'top' | 'bottom';
+        inBody: boolean;
+    };
+    // (undocumented)
+    'autocomplete.option': {
+        hovered: boolean;
+    };
+    'checkbox-button': CssColor & {
+        size: CssSize | undefined;
+        disabled: boolean;
+        focused: boolean;
+        checked: boolean;
+    };
+    // (undocumented)
+    'checkbox-button.control': {
+        expanded: boolean;
+    };
+    'checkbox.check': CssColor & {
+        checked: boolean;
+        indeterminate: boolean;
+    };
+    // (undocumented)
+    'checkbox.label': {
+        disabled: boolean;
+    };
+    'dropdown.background': {
+        active: boolean;
+    };
+    // (undocumented)
+    'dropdown.content': {
+        scrollable: boolean;
+    };
+    // (undocumented)
+    'dropdown.divider': CssNoState;
+    // (undocumented)
+    'dropdown.item': {
+        active: boolean;
+        disabled: boolean;
+        paddingless: boolean;
+        custom: boolean;
+        hasLink: boolean;
+    };
+    'dropdown.menu': {
+        active: boolean;
+        inline: boolean;
+        expanded: boolean;
+        mobileModal: boolean;
+        position: CssMenuPosition | undefined;
+        inBody: boolean;
+    };
+    // (undocumented)
+    'dropdown.trigger': {
+        active: boolean;
+        disabled: boolean;
+    };
+    'field.body': {
+        horizontal: boolean;
+    };
+    'field.group': {
+        grouped: boolean;
+        addons: boolean;
+        multiline: boolean;
+        position: 'centered' | 'right' | (string & {}) | undefined;
+    };
+    // (undocumented)
+    'field.label': {
+        horizontal: boolean;
+    };
+    'field.label-column': {
+        size: CssSize | undefined;
+    };
+    // (undocumented)
+    'field.message': CssColor;
+    'input.control': {
+        size: CssSize | undefined;
+        expanded: boolean;
+        loading: boolean;
+        hasIconLeft: boolean;
+        hasIconRight: boolean;
+        hasMessage: boolean;
+    };
+    'input.counter': {
+        visible: boolean;
+    };
+    // (undocumented)
+    'input.icon': {
+        side: 'left' | 'right';
+        clickable: boolean;
+    };
+    // (undocumented)
+    'modal.background': CssNoState;
+    // (undocumented)
+    'modal.close': CssNoState;
+    // (undocumented)
+    'modal.content': {
+        fullScreen: boolean;
+        hasCard: boolean;
+    };
+    // (undocumented)
+    'numberinput.button': CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        operation: 'plus' | 'minus';
+        disabled: boolean;
+    };
+    'numberinput.control': {
+        operation: 'plus' | 'minus';
+    };
+    'radio-button': CssColor & {
+        size: CssSize | undefined;
+        disabled: boolean;
+        focused: boolean;
+        checked: boolean;
+    };
+    // (undocumented)
+    'radio-button.control': {
+        expanded: boolean;
+    };
+    // (undocumented)
+    'radio.check': CssColor & {
+        checked: boolean;
+    };
+    // (undocumented)
+    'radio.label': {
+        disabled: boolean;
+    };
+    // (undocumented)
+    'select.control': {
+        expanded: boolean;
+        hasIconLeft: boolean;
+    };
+    // (undocumented)
+    'select.icon': {
+        side: 'left';
+    };
+    // (undocumented)
+    'switch.check': CssColor & {
+        passiveType: string | undefined;
+        checked: boolean;
+        pressed: boolean;
+    };
+    // (undocumented)
+    'switch.label': {
+        disabled: boolean;
+    };
+    autocomplete: {
+        expanded: boolean;
+        inBody: boolean;
+    };
+    // (undocumented)
+    button: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        loading: boolean;
+        outlined: boolean;
+        expanded: boolean;
+        inverted: boolean;
+        focused: boolean;
+        active: boolean;
+        hovered: boolean;
+        selected: boolean;
+    };
+    checkbox: {
+        size: CssSize | undefined;
+        disabled: boolean;
+        checked: boolean;
+    };
+    dropdown: {
+        active: boolean;
+        disabled: boolean;
+        expanded: boolean;
+        hoverable: boolean;
+        touchEnabled: boolean;
+        inline: boolean;
+        mobileModal: boolean;
+        position: CssMenuPosition | undefined;
+        inBody: boolean;
+    };
+    // (undocumented)
+    field: {
+        horizontal: boolean;
+        expanded: boolean;
+        labelPosition: 'inside' | 'on-border' | undefined;
+        hasNumberinput: boolean;
+        numberinputSize: CssSize | undefined;
+        numberinputCompact: boolean;
+    };
+    icon: CssColor & {
+        size: CssSize | undefined;
+        stroke: boolean;
+        spinning: boolean;
+    };
+    // (undocumented)
+    input: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        multiline: boolean;
+    };
+    // (undocumented)
+    modal: {
+        fullScreen: boolean;
+        inContainer: boolean;
+    };
+    // (undocumented)
+    numberinput: {
+        expanded: boolean;
+        compact: boolean;
+    };
+    // (undocumented)
+    radio: {
+        size: CssSize | undefined;
+        disabled: boolean;
+        checked: boolean;
+    };
+    select: CssColor & {
+        size: CssSize | undefined;
+        expanded: boolean;
+        loading: boolean;
+        multiple: boolean;
+        rounded: boolean;
+        empty: boolean;
+    };
+    // (undocumented)
+    switch: {
+        size: CssSize | undefined;
+        disabled: boolean;
+        rounded: boolean;
+        outlined: boolean;
+        leftLabel: boolean;
+        checked: boolean;
+    };
+}
+
+// @public
+type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {});
 
 // @public (undocumented)
 type CustomFormatter = (value: number) => string;
@@ -14633,6 +15264,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
+rootPartClass(): unknown;
+contentPartClass(): unknown;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -14640,6 +15273,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
+buefyClass: buefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -14730,6 +15364,7 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+fullScreen: boolean;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
@@ -14739,7 +15374,6 @@ hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
 cancelCallback: (method: ModalCancellableOption) => void;
-fullScreen: boolean;
 autoFocus: boolean;
 ariaModal: boolean;
 closeButtonAriaLabel: string;
@@ -14838,12 +15472,12 @@ onClose?: (() => any) | undefined;
 onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
+fullScreen: boolean;
 customClass: string;
 container: string;
 events: Record<string, any>;
 width: string | number;
 hasModalCard: boolean;
-fullScreen: boolean;
 autoFocus: boolean;
 customContentClass: string | unknown[] | Record<string, any>;
 closeButtonAriaLabel: string;
@@ -14901,6 +15535,8 @@ type DisplayFormat = (typeof DISPLAY_FORMATS)[number];
 interface DrawnIcon {
     boxClasses: unknown[];
     render: () => VNode;
+    spinning: boolean;
+    stroke: boolean;
 }
 
 // @public (undocumented)
@@ -15534,6 +16170,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
+rootPartClass(): unknown;
+contentPartClass(): unknown;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -15541,6 +16179,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
+buefyClass: typeof buefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -15631,6 +16270,7 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+fullScreen: boolean;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
@@ -15640,7 +16280,6 @@ hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
 cancelCallback: (method: ModalCancellableOption) => void;
-fullScreen: boolean;
 autoFocus: boolean;
 ariaModal: boolean;
 closeButtonAriaLabel: string;
@@ -15955,8 +16594,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClose?: (() => any) | undefined;
 onClick?: (() => any) | undefined;
+onClose?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -16097,6 +16736,11 @@ export const Radio: {
 // @public (undocumented)
 export const Rate: {
     install(Vue: App): void;
+};
+
+// @public
+type RawState<State> = {
+    [Key in Exclude<keyof State, 'tone'>]: State[Key] extends boolean ? boolean : unknown;
 };
 
 // @public
@@ -16293,8 +16937,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClose?: (() => any) | undefined;
 onClick?: (() => any) | undefined;
+onClose?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
@@ -16360,6 +17004,11 @@ type SrcsetFormatter = (src: string, size: number, vm: {
 
 // @public
 function startEnter(input: KeyboardEvent): void;
+
+// @public
+type StatelessPartName = {
+    [Name in CssPartName]: keyof CssPartStates[Name] extends never ? Name : never;
+}[CssPartName];
 
 // @public (undocumented)
 export const Steps: {
@@ -16659,8 +17308,8 @@ validator(value: unknown): value is NoticePosition;
 };
 container: StringConstructor;
 }>> & {
-onClose?: (() => any) | undefined;
 onClick?: (() => any) | undefined;
+onClose?: (() => any) | undefined;
 }, {
 type: string;
 position: "is-top-right" | "is-top" | "is-top-left" | "is-bottom-right" | "is-bottom" | "is-bottom-left";
