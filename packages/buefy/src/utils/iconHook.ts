@@ -17,6 +17,10 @@ export interface IconProps {
 export interface DrawnIcon {
     /** For the box around the icon. */
     boxClasses: unknown[]
+    /** Drawn with lines. */
+    stroke: boolean
+    /** Turns, because something is loading. */
+    spinning: boolean
     /** Makes the icon itself. Call it while rendering, and each time, as Vue needs new nodes. */
     render: () => VNode
 }

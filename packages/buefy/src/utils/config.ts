@@ -1,6 +1,7 @@
 import type { App } from 'vue'
 
 import Color from './color'
+import type { CssAdapter } from './cssAdapter'
 import type { BuefyTextOptions } from './texts'
 import type { IconAdapter } from './iconAdapters'
 
@@ -720,6 +721,18 @@ export interface BuefyConfig {
      * English by default. The names of days and months follow `defaultLocale`.
      */
     texts?: BuefyTextOptions | null
+    /**
+     * A function that gives the classes of each part, so that another CSS framework can give the
+     * look in place of Bulma.
+     *
+     * @remarks
+     * Experimental: this can change in a minor version. Only some components ask it for now, see
+     * `CssPartStates`. Without it, Buefy uses the classes of Bulma.
+     *
+     * Set it before the app is mounted. Components that are already on the page only ask the new one
+     * when they render again.
+     */
+    cssAdapter?: CssAdapter | null
 }
 
 let config: BuefyConfig = {
@@ -823,6 +836,7 @@ let config: BuefyConfig = {
     iconAliases: null,
     icons: null,
     texts: null,
+    cssAdapter: null,
 }
 
 /*
