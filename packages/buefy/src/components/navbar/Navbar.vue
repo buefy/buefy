@@ -197,6 +197,11 @@ export default defineComponent({
          */
         canFold() {
             const menu = this.$refs.menu as HTMLElement
+            // without this class to try it with, the burger tells: it is only there to fold the menu
+            if (!menu.classList.contains('is-active')) {
+                const burger = burgers.get(this.$)
+                return !!burger && getElements(burger).some((el) => el.getClientRects().length > 0)
+            }
             menu.classList.remove('is-active')
             const isHidden = menu.getClientRects().length === 0
             menu.classList.add('is-active')
