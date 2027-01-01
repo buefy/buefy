@@ -323,7 +323,7 @@ export default defineComponent({
             // in a custom element, the document only knows that the focus is somewhere in there
             const { activeElement } = this.$el.getRootNode() as Document | ShadowRoot
             const isOnIcon =
-                activeElement?.classList.contains('is-clickable') &&
+                activeElement?.matches('[role="button"], .is-clickable') &&
                 this.$el.contains(activeElement)
             if (!isOnIcon) this.focus()
         },
