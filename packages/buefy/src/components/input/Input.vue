@@ -184,6 +184,8 @@ export default defineComponent({
                 size: this.size,
                 rounded: this.rounded,
                 multiline,
+                hasIconLeft: !!this.icon,
+                hasIconRight: !!this.hasIconRight,
             }))
         },
         leftIconPartAttrs(): object {

@@ -106,7 +106,10 @@ export default defineComponent({
             return this.buefyClass('select.box', ['select', this.spanClasses], this.getSelectState)
         },
         selectPartClass(): unknown {
-            return this.buefyClass('select', undefined, this.getSelectState)
+            return this.buefyClass('select', undefined, () => ({
+                ...this.getSelectState(),
+                hasIconLeft: !!this.icon,
+            }))
         },
         iconPartAttrs(): object {
             return getRootPartAttrs(this, 'select.icon', 'is-left', () => ({

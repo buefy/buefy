@@ -176,7 +176,12 @@ when('input.control', `<b-field message="Hint"><b-input /></b-field>`, {
 })
 oneByOne(
     'input',
-    { rounded: 'rounded', multiline: 'type="textarea"' },
+    {
+        rounded: 'rounded',
+        multiline: 'type="textarea"',
+        hasIconLeft: 'icon="home"',
+        hasIconRight: 'icon-right="home"',
+    },
     (attribute) => `<b-input ${attribute} />`,
 )
 when('input', `<b-field type="is-danger is-light"><b-input size="is-small" /></b-field>`, {
@@ -229,6 +234,7 @@ for (const name of ['select.box', 'select'] as const) {
         size: 'small',
     })
 }
+oneByOne('select', { hasIconLeft: 'icon="home"' }, (attribute) => `<b-select ${attribute} />`)
 when('select.icon', `<b-select icon="lines" size="is-large" />`, {
     side: 'left',
     size: 'medium',

@@ -197,12 +197,9 @@ describe('an example adapter for a button and an input', () => {
             tailwindLikeAdapter,
         )
         expect(html.find('input').classes()).toEqual(
-            'block w-full border px-3 h-10 text-base border-red-600 rounded-md font-mono'.split(
+            'block w-full border ps-10 pe-10 h-10 text-base border-red-600 rounded-md font-mono'.split(
                 ' ',
             ),
-        )
-        expect(html.find('input').element.parentElement!.className).toBe(
-            'relative [&>input]:ps-10 [&>input]:pe-10',
         )
         // the other components still have the classes of Buefy
         expect(html.find('.field').exists()).toBe(true)

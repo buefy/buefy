@@ -37,15 +37,12 @@ export const tailwindLikeAdapter: CssAdapter = ({ name, state }) => {
                 state.loading && 'animate-pulse pointer-events-none',
             ]
         case 'input.control':
-            return [
-                'relative',
-                state.expanded && 'grow',
-                state.hasIconLeft && '[&>input]:ps-10',
-                state.hasIconRight && '[&>input]:pe-10',
-            ]
+            return ['relative', state.expanded && 'grow']
         case 'input':
             return [
-                'block w-full border px-3',
+                'block w-full border',
+                state.hasIconLeft ? 'ps-10' : 'ps-3',
+                state.hasIconRight ? 'pe-10' : 'pe-3',
                 state.multiline ? 'min-h-24 py-2' : sizes[state.size ?? 'normal'],
                 state.type === 'danger' ? 'border-red-600' : 'border-gray-400',
                 state.rounded ? 'rounded-full' : 'rounded-md',

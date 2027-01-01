@@ -108,6 +108,9 @@ export interface CssPartStates {
         rounded: boolean
         /** It is a `<textarea>`. */
         multiline: boolean
+        /** The same as in `input.control`, for the space beside the text. */
+        hasIconLeft: boolean
+        hasIconRight: boolean
     }
     'input.icon': CssPartStates['icon'] & { side: 'left' | 'right'; clickable: boolean }
     /** How many characters are left. */
@@ -124,7 +127,7 @@ export interface CssPartStates {
         empty: boolean
     }
     /** The native `<select>`. It has no class without an adapter. */
-    select: CssPartStates['select.box']
+    select: CssPartStates['select.box'] & { hasIconLeft: boolean }
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input, which has no class. The same for radio and switch. */
