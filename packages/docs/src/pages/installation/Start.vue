@@ -363,10 +363,19 @@
                     </b-button>
                 </div>
 
+                <div class="content">
+                    <p>
+                        The official module
+                        <a href="https://github.com/buefy/nuxt" target="_blank">@buefy/nuxt</a> sets
+                        up Buefy for you. It is a public preview, so its options can still change
+                        before version 1.0.
+                    </p>
+                </div>
+
                 <b-message type="is-info">
                     These steps are for Nuxt 4, which keeps your code in the folder
-                    <code>app/</code>. In a Nuxt 3 project, leave out <code>app/</code>: use
-                    <code>plugins/buefy.ts</code> and <code>app.vue</code>.
+                    <code>app/</code>. In a Nuxt 3 project, use <code>app.vue</code> instead of
+                    <code>app/app.vue</code>. The module needs Nuxt 3.21 or later.
                 </b-message>
 
                 <div class="media mb-5">
@@ -387,8 +396,8 @@
                         <span class="tag is-primary is-medium is-rounded">2</span>
                     </div>
                     <div class="media-content">
-                        <h3 class="title is-5">Install Buefy and icon packs</h3>
-                        <InstallCommand :code="tutorialInstallDeps" version-note />
+                        <h3 class="title is-5">Install Buefy, its module and an icon pack</h3>
+                        <InstallCommand :code="nuxtInstallDeps" version-note />
                         <p class="content">
                             With pnpm, this can end with <code>ERR_PNPM_IGNORED_BUILDS</code>. The
                             packages are installed, so you can go on.
@@ -401,21 +410,10 @@
                         <span class="tag is-primary is-medium is-rounded">3</span>
                     </div>
                     <div class="media-content">
-                        <h3 class="title is-5">Create <code>app/plugins/buefy.ts</code></h3>
-                        <p class="content">Nuxt loads the plugins in this folder by itself.</p>
-                        <CodeView :code="preformat(nuxtPluginTs)" lang="javascript" expanded />
-                    </div>
-                </div>
-
-                <div class="media mb-5">
-                    <div class="media-left">
-                        <span class="tag is-primary is-medium is-rounded">4</span>
-                    </div>
-                    <div class="media-content">
                         <h3 class="title is-5">Configure <code>nuxt.config.ts</code></h3>
                         <p class="content">
-                            Add <code>css</code> with the stylesheets of the two icon packs, and
-                            keep your other settings.
+                            Add the module, and the stylesheet of the icon pack. Keep your other
+                            settings. The module loads the CSS of Buefy itself.
                         </p>
                         <CodeView :code="preformat(nuxtConfigTs)" lang="javascript" expanded />
                     </div>
@@ -423,7 +421,7 @@
 
                 <div class="media mb-5">
                     <div class="media-left">
-                        <span class="tag is-primary is-medium is-rounded">5</span>
+                        <span class="tag is-primary is-medium is-rounded">4</span>
                     </div>
                     <div class="media-content">
                         <h3 class="title is-5">Use a component in <code>app/app.vue</code></h3>
@@ -434,7 +432,7 @@
 
                 <div class="media mb-5">
                     <div class="media-left">
-                        <span class="tag is-primary is-medium is-rounded">6</span>
+                        <span class="tag is-primary is-medium is-rounded">5</span>
                     </div>
                     <div class="media-content">
                         <h3 class="title is-5">Start the dev server</h3>
@@ -445,6 +443,37 @@
                             see a Buefy button that counts your clicks.
                         </b-message>
                     </div>
+                </div>
+
+                <div class="content">
+                    <p>
+                        All components of Buefy now work in every page without imports, and so do
+                        <code>useToast()</code>, <code>useDialog()</code> and the others that open
+                        something from code. Components that you don't use stay out of the
+                        JavaScript of your app.
+                    </p>
+                    <ul>
+                        <li>
+                            <router-link to="/documentation/better-defaults#nuxt"
+                                >Set the options of Buefy</router-link
+                            >
+                            in <code>nuxt.config.ts</code> and <code>app.config.ts</code>.
+                        </li>
+                        <li>
+                            <a href="https://github.com/buefy/nuxt#readme" target="_blank"
+                                >Read about the module</a
+                            >: your own Sass, themes, and what needs care when a server renders your
+                            pages.
+                        </li>
+                        <li>
+                            <a
+                                href="https://github.com/buefy/nuxt/blob/main/MIGRATION.md"
+                                target="_blank"
+                                >Move an app to the module</a
+                            >
+                            that adds Buefy with its own plugin, or with <code>nuxt-buefy</code>.
+                        </li>
+                    </ul>
                 </div>
             </b-tab-item>
         </b-tabs>
@@ -575,7 +604,7 @@ import {
     materialIcons,
     nuxtConfigTs,
     nuxtCreateProject,
-    nuxtPluginTs,
+    nuxtInstallDeps,
     stackblitzIndividualExample,
     stackblitzNpmExample,
     viteCreateProject,
@@ -619,7 +648,7 @@ export default defineComponent({
             viteMainTs,
             firstComponent,
             nuxtCreateProject,
-            nuxtPluginTs,
+            nuxtInstallDeps,
             nuxtConfigTs,
         }
     },

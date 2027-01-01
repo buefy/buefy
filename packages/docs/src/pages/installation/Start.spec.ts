@@ -49,9 +49,11 @@ describe('the tutorials', () => {
         expect(install).toMatch(/^cd my-app\nnpm install buefy /)
     })
 
-    it('puts the plugin where Nuxt 4 looks for it', () => {
-        const plugin = stepsOf('Nuxt').find(([, code]) => code.includes('defineNuxtPlugin'))!
-        expect(plugin[0]).toContain('app/plugins/buefy.ts')
+    it('adds the module that it installs to Nuxt', () => {
+        const [, [, install], [file, config]] = stepsOf('Nuxt')
+        expect(install).toContain(' @buefy/nuxt ')
+        expect(file).toContain('nuxt.config.ts')
+        expect(config).toContain("modules: ['@buefy/nuxt']")
     })
 })
 
