@@ -27,8 +27,12 @@ type CssNoState = Record<never, never>
  * @remarks
  * Experimental, like the option: a minor version can add, change and remove parts and states.
  *
- * A part is an element that has a class without an adapter. The part before the dot is the
- * component. Components that aren't here keep Buefy's classes for now.
+ * A part is an element that has a class without an adapter, or a native control. Components that
+ * aren't here keep Buefy's classes for now.
+ *
+ * The name before the dot is the component. Alone, it is the root element, except for the ones with
+ * a `.control` around them: `input` and `select` are the native control, and `checkbox-button` and
+ * `radio-button` are the button.
  *
  * There is no `disabled` for a part with a native control, which has `:disabled` in CSS. That also
  * knows about a disabled `<fieldset>`.
@@ -110,8 +114,8 @@ export interface CssPartStates {
     'input.counter': { visible: boolean }
 
     'select.control': { expanded: boolean; hasIconLeft: boolean }
-    /** Around the native `<select>`, which has no class. */
-    select: CssColor & {
+    /** Right around the native `<select>`. It can show the arrow, which a `<select>` can't. */
+    'select.box': CssColor & {
         size: CssSize | undefined
         expanded: boolean
         loading: boolean
@@ -119,6 +123,8 @@ export interface CssPartStates {
         rounded: boolean
         empty: boolean
     }
+    /** The native `<select>`. It has no class without an adapter. */
+    select: CssPartStates['select.box']
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input, which has no class. The same for radio and switch. */
@@ -422,6 +428,8 @@ export const buefyClass: BuefyClass = function (
     const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
     const state = readState({ ...getState?.(), ...part.state })
     const answer = cssAdapter({ name: part.name, state, classes: own } as unknown as CssPart)
+    // an element that never had a class gets no empty `class` either
+    if (answer == null && !classes) return appClass
     return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
 }
 

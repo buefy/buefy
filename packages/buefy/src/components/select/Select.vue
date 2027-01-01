@@ -1,12 +1,12 @@
 <template>
     <div :class="controlPartClass" v-bind="rootAttrs">
-        <span :class="selectPartClass">
+        <span :class="boxPartClass">
             <select
                 v-model="computedValue"
                 ref="select"
                 :multiple="multiple"
                 :size="nativeSize"
-                v-bind="fallthroughAttrs"
+                v-bind="getSelectAttrs()"
                 @blur="onBlur"
                 @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
@@ -32,7 +32,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
@@ -102,16 +102,11 @@ export default defineComponent({
                 hasIconLeft: !!this.icon,
             }))
         },
+        boxPartClass(): unknown {
+            return this.buefyClass('select.box', ['select', this.spanClasses], this.getSelectState)
+        },
         selectPartClass(): unknown {
-            return this.buefyClass('select', ['select', this.spanClasses], () => ({
-                type: this.statusType,
-                size: this.size,
-                expanded: this.expanded,
-                loading: this.loading,
-                multiple: this.multiple,
-                rounded: this.rounded,
-                empty: this.selected === null,
-            }))
+            return this.buefyClass('select', undefined, this.getSelectState)
         },
         iconPartAttrs(): object {
             return getRootPartAttrs(this, 'select.icon', 'is-left', () => ({
@@ -162,6 +157,22 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
+        /** What both `select.box` and `select` tell an adapter. */
+        getSelectState() {
+            return {
+                type: this.statusType,
+                size: this.size,
+                expanded: this.expanded,
+                loading: this.loading,
+                multiple: this.multiple,
+                rounded: this.rounded,
+                empty: this.selected === null,
+            }
+        },
+        /** Not a computed property, because Vue changes `$attrs` in place. */
+        getSelectAttrs() {
+            return mergeProps(this.fallthroughAttrs, { class: this.selectPartClass })
+        },
         /*
          * Vue removes the value attribute of an option bound to null, so its value
          * falls back to its text and a required select takes the placeholder as a

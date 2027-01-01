@@ -119,6 +119,31 @@ describe('the cssAdapter option', () => {
         expect(html).toContain('class="animation-content x"')
     })
 
+    it.each(['select'] as CssPartName[])(
+        'gives the native control of %s no empty class',
+        async (part) => {
+            const tag = part === 'select' ? 'select' : 'input'
+            const template = `<b-${part.replace('.input', '')} />`
+            for (const answer of [null, () => undefined]) {
+                expect(show(template, answer).get(tag).attributes()).not.toHaveProperty('class')
+                wrapper!.unmount()
+            }
+            const html = show(template, ({ name }) => (name === part ? 'x' : undefined))
+            expect(html.get(tag).classes()).toEqual(['x'])
+        },
+    )
+
+    it('keeps a class of the app on a native select', async () => {
+        const template = `<b-select :compat-fallthrough="false" class="own" />`
+        expect(show(template, null).get('select').classes()).toEqual(['own'])
+        wrapper!.unmount()
+        expect(
+            show(template, () => 'x')
+                .get('select')
+                .classes(),
+        ).toEqual(['own', 'x'])
+    })
+
     it('belongs to an app, and can be changed and turned off', async () => {
         const create = (options: BuefyConfigOptions) => {
             const app = createApp({ template: `<b-button />` })

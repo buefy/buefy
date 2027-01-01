@@ -210,23 +210,25 @@ oneByOne(
     { expanded: 'expanded', hasIconLeft: 'icon="home"' },
     (attribute) => `<b-select ${attribute} />`,
 )
-oneByOne(
-    'select',
-    {
-        expanded: 'expanded',
-        loading: 'loading',
-        rounded: 'rounded',
-        multiple: 'multiple :model-value="[]"',
-        empty: ':model-value="null"',
-    },
-    (attribute) =>
-        `<b-select ${attribute} ${attribute.includes('model') ? '' : ':model-value="1"'} />`,
-)
-when('select', `<b-field type="is-danger is-light"><b-select size="is-small" /></b-field>`, {
-    type: 'danger',
-    tone: 'light',
-    size: 'small',
-})
+for (const name of ['select.box', 'select'] as const) {
+    oneByOne(
+        name,
+        {
+            expanded: 'expanded',
+            loading: 'loading',
+            rounded: 'rounded',
+            multiple: 'multiple :model-value="[]"',
+            empty: ':model-value="null"',
+        },
+        (attribute) =>
+            `<b-select ${attribute} ${attribute.includes('model') ? '' : ':model-value="1"'} />`,
+    )
+    when(name, `<b-field type="is-danger is-light"><b-select size="is-small" /></b-field>`, {
+        type: 'danger',
+        tone: 'light',
+        size: 'small',
+    })
+}
 when('select.icon', `<b-select icon="lines" size="is-large" />`, {
     side: 'left',
     size: 'medium',

@@ -59,6 +59,7 @@ const allParts: Record<CssPartName, true> = {
     'input.icon': true,
     'input.counter': true,
     'select.control': true,
+    'select.box': true,
     select: true,
     'select.icon': true,
     checkbox: true,
