@@ -21,6 +21,11 @@
                 <code>fixed-bottom</code> pin the navbar, and the <code>burger</code> slot replaces
                 the burger.
             </p>
+            <p>
+                To color the navbar, use <code>type</code>, for example <code>type="is-dark"</code>.
+                A helper such as <code>has-background-dark</code> changes only the background, so
+                the texts keep the color for the page and can be unreadable.
+            </p>
         </div>
 
         <Example :component="ExSimple" :code="ExSimpleCode" />

@@ -1180,7 +1180,7 @@ A responsive horizontal navbar that can support images, links, buttons, and drop
 | fixed-bottom | Boolean | — | `false` | Fixes the navbar to the bottom of the page |
 | v-model | Boolean | — | `false` | To control the behaviour of the mobile menu programmatically |
 | centered | Boolean | — | `false` | To center the navbar-start slot |
-| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the background, optional |
+| type | String, Object | `is-white`, `is-black`, `is-light`, `is-dark`, `is-primary`, `is-info`, `is-success`, `is-warning`, `is-danger`, and any other colors you've added with `$custom-colors` in Sass | — | Type (color) of the background, optional. The texts, the burger and the dropdowns get colors that fit |
 | wrapper-class | String, Array, Object | — | — | To wrap the navbar content into an div with the provided class |
 | close-on-click | Boolean | `true`, `false` | `true` | Control the behavior of the mobile menu by clicking on a link or outside the menu |
 | mobile-burger | Boolean | `true`, `false` | `true` | Use to display or not the burger on mobile resolution. |

@@ -39,7 +39,8 @@ export default [
             },
             {
                 name: '<code>type</code>',
-                description: 'Type (color) of the background, optional',
+                description:
+                    'Type (color) of the background, optional. The texts, the burger and the dropdowns get colors that fit',
                 type: 'String, Object',
                 values: `<code>is-white</code>, <code>is-black</code>, <code>is-light</code>,
                   <code>is-dark</code>, <code>is-primary</code>, <code>is-info</code>, <code>is-success</code>,

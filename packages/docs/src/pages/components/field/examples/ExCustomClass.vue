@@ -9,7 +9,7 @@
 
         <b-field
             label="Danger"
-            custom-class="has-text-danger"
+            custom-class="has-text-danger-on-scheme"
             type="is-danger"
             message="This email is invalid">
             <b-input type="email" model-value="john@" maxlength="30"> </b-input>
@@ -17,7 +17,7 @@
 
         <b-field
             label="Multiple (small and success)"
-            custom-class="is-small has-text-success"
+            custom-class="is-small has-text-success-on-scheme"
             type="is-success">
             <b-input model-value="johnsilver" maxlength="30" size="is-small"></b-input>
         </b-field>
@@ -39,7 +39,7 @@ export default defineComponent({
     },
     data() {
         return {
-            firstClass: 'has-text-primary',
+            firstClass: 'has-text-primary-on-scheme',
             secondClass: 'is-medium',
         }
     },

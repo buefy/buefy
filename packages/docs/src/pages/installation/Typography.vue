@@ -147,6 +147,18 @@
                     respect Bulma's CSS variable system so a theme change at <code>:root</code>
                     automatically propagates.
                 </p>
+                <p class="content">
+                    Not all of them are readable as text. On the background of the page, use the
+                    ones that end with <code>-on-scheme</code>, such as
+                    <code>.has-text-danger-on-scheme</code>: they are darker in the light theme and
+                    lighter in the dark one. Without this ending, most colors are too light for a
+                    light page, and the link color and <code>.has-text-grey</code> are too dark for
+                    a dark one. On a colored background, use the ending <code>-invert</code>, such
+                    as <code>.has-text-primary-invert</code> on
+                    <code>.has-background-primary</code>. If you change a color with CSS variables,
+                    set its lightness for the page as well, such as
+                    <code>--bulma-primary-on-scheme-l</code>.
+                </p>
 
                 <Example
                     :level="3"

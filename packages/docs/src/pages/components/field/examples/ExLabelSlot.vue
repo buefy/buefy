@@ -13,7 +13,7 @@
         <b-field>
             <template #label>
                 Label with custom
-                <span class="has-text-primary is-italic">style</span>
+                <span class="has-text-primary-on-scheme is-italic">style</span>
             </template>
             <b-input></b-input>
         </b-field>
