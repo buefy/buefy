@@ -353,6 +353,47 @@ describe('files', () => {
         assert.ok(size < 40, `it is ${size.toFixed(1)} KB`)
     })
 
+    it('compiles a palette of Realtime Colors, as in the docs', () => {
+        const palette = {
+            'primary.hex': '#2f27ce',
+            'accent.hex': '#433bff',
+            'secondary.hex': '#dedcff',
+            'secondaryFg.hex': '#050315',
+            'bgL.hex': '#fbfbfe',
+            'textL.hex': '#050315',
+            'bgD.hex': '#010104',
+            'textD.hex': '#ebe9fc',
+        }
+        // the website does the same
+        const code = readFileSync(join(root, 'src/realtime-colors.txt'), 'utf-8').replace(
+            /\$\{(.+?)\}/g,
+            (text, name) => palette[name] ?? text,
+        )
+        const { css } = sass.compileString(code, {
+            loadPaths: [join(root, 'node_modules')],
+            quietDeps: true,
+        })
+        for (const text of ['.button.is-primary', '.button.is-secondary', '--bulma-link-h: 242']) {
+            assert.ok(css.includes(text), text)
+        }
+        // the light and dark colors come last, and a theme of the app wins over the system
+        const themes = css.matchAll(/([^{}]+) \{\s+--bulma-scheme-main: (#\w+);/g)
+        assert.deepEqual(
+            Array.from(themes, ([, selector, color]) => [selector.trim(), color]),
+            [
+                [':root', '#fbfbfe'],
+                [':root', '#010104'],
+                ['[data-theme=light]', '#fbfbfe'],
+                ['[data-theme=dark]', '#010104'],
+            ],
+        )
+        assert.match(
+            css,
+            /@media \(prefers-color-scheme: dark\) \{\s+:root \{\s+--bulma-scheme-main: #/,
+        )
+        assert.ok(!css.includes('${'))
+    })
+
     it('shows what is deprecated, and nothing else, in editors', () => {
         assert.deepEqual(deprecatedProps(), DEPRECATED_PROPS)
     })

@@ -1,0 +1,22 @@
+@use "bulma/sass" with (
+  $primary: ${primary.hex},
+  $link: ${accent.hex},
+  $custom-colors: ("secondary": (${secondary.hex}, ${secondaryFg.hex}))
+);
+@use "buefy/src/scss/buefy";
+
+@mixin light {
+  --bulma-scheme-main: ${bgL.hex};
+  --bulma-text: ${textL.hex};
+  --bulma-text-strong: ${textL.hex};
+}
+@mixin dark {
+  --bulma-scheme-main: ${bgD.hex};
+  --bulma-text: ${textD.hex};
+  --bulma-text-strong: ${textD.hex};
+}
+
+:root { @include light; }
+@media (prefers-color-scheme: dark) { :root { @include dark; } }
+[data-theme="light"] { @include light; }
+[data-theme="dark"] { @include dark; }

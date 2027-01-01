@@ -40,6 +40,14 @@
                             </td>
                         </tr>
                         <tr>
+                            <td>Try colors on a sample website first</td>
+                            <td>
+                                A palette from
+                                <router-link to="#realtime-colors">Realtime Colors</router-link>.
+                                You need Sass in your build.
+                            </td>
+                        </tr>
+                        <tr>
                             <td>Change the look while the app runs</td>
                             <td>
                                 <router-link to="#while-the-app-runs">CSS variables</router-link>
@@ -114,6 +122,59 @@
                     <router-link to="/documentation/css-variables">CSS Variables</router-link>. The
                     pages of most components list their variables.
                 </p>
+            </div>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <SectionTitle id="realtime-colors" class="title is-4">
+                A palette from Realtime Colors
+            </SectionTitle>
+            <div class="content">
+                <p>
+                    <a
+                        href="https://www.realtimecolors.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Realtime Colors</a
+                    >
+                    is a free website that shows your colors on a sample page. To use them in Buefy:
+                </p>
+                <ol>
+                    <li>Choose your colors there, and open <strong>Export</strong>.</li>
+                    <li>
+                        On the <strong>Custom Code</strong> tab, replace the text in the field with
+                        the template below.
+                    </li>
+                    <li>
+                        Copy the result into your Sass file. It replaces the two
+                        <code>@use</code> rules from the
+                        <router-link to="/documentation/sass">Sass page</router-link>.
+                    </li>
+                </ol>
+            </div>
+            <CodeView :code="preformat(realtimeColors)" lang="scss" expanded />
+            <div class="content mt-4">
+                <ul>
+                    <li>
+                        Primary and secondary become <code>is-primary</code> and
+                        <code>is-secondary</code>. The accent color is for links and
+                        <code>is-link</code>.
+                    </li>
+                    <li>
+                        Text and background have a light and a dark version. The other colors are
+                        the same in both, as they are on the sample page when you copy them.
+                    </li>
+                    <li>
+                        Inputs, buttons without a color, and borders keep the shades of Bulma, so
+                        they don't take on your background color.
+                    </li>
+                    <li>
+                        Check the contrast in both modes. Outlined buttons use your color for their
+                        text, so a light color is hard to read on a light page, and a dark one on a
+                        dark page.
+                    </li>
+                </ul>
             </div>
             <hr class="is-medium" />
         </section>
@@ -360,6 +421,8 @@ import {
     setAtRuntime,
     withSwitcher,
 } from './usage/changeLook'
+// the package test compiles this file
+import realtimeColors from '../../../../buefy/test-package/src/realtime-colors.txt?raw'
 
 export default defineComponent({
     components: { CodeView, InstallCommand, SectionTitle },
@@ -375,6 +438,7 @@ export default defineComponent({
             lookAfter,
             lookBefore,
             oneTheme,
+            realtimeColors,
             setAtRuntime,
             withSwitcher,
         }
