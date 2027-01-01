@@ -166,6 +166,10 @@
                         the same in both, as they are on the sample page when you copy them.
                     </li>
                     <li>
+                        Inputs, buttons without a color, and borders keep the shades of Bulma, so
+                        they don't take on your background color.
+                    </li>
+                    <li>
                         Check the contrast in both modes. Outlined buttons use your color for their
                         text, so a light color is hard to read on a light page, and a dark one on a
                         dark page.

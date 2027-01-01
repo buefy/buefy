@@ -373,9 +373,24 @@ describe('files', () => {
             loadPaths: [join(root, 'node_modules')],
             quietDeps: true,
         })
-        for (const text of ['.button.is-secondary', '--bulma-scheme-main: #010104']) {
+        for (const text of ['.button.is-primary', '.button.is-secondary', '--bulma-link-h: 242']) {
             assert.ok(css.includes(text), text)
         }
+        // the light and dark colors come last, and a theme of the app wins over the system
+        const themes = css.matchAll(/([^{}]+) \{\s+--bulma-scheme-main: (#\w+);/g)
+        assert.deepEqual(
+            Array.from(themes, ([, selector, color]) => [selector.trim(), color]),
+            [
+                [':root', '#fbfbfe'],
+                [':root', '#010104'],
+                ['[data-theme=light]', '#fbfbfe'],
+                ['[data-theme=dark]', '#010104'],
+            ],
+        )
+        assert.match(
+            css,
+            /@media \(prefers-color-scheme: dark\) \{\s+:root \{\s+--bulma-scheme-main: #/,
+        )
         assert.ok(!css.includes('${'))
     })
 
