@@ -80,7 +80,6 @@ const allowed: Record<string, string> = {
     'BUpload prop modelValue type': 'Object and Function are not values that users pass',
     'BTable event filters-event-[filters-event]':
         'The event name comes from the filters-event prop',
-    'option cssAdapter': 'Experimental, it gets its own page when it is ready',
 }
 
 /** Listeners of these reach an element, so a component doesn't declare them. */

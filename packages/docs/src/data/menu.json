@@ -17,7 +17,8 @@
                         "documentation/css-variables",
                         "documentation/theme-switching",
                         "documentation/icon-sources",
-                        "documentation/tailwind"
+                        "documentation/tailwind",
+                        "documentation/css-adapters"
                     ]
                 },
                 "documentation/constructor-options",
