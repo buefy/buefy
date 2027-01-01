@@ -78,13 +78,15 @@
 
         <h2>Calendar or keyboard</h2>
         <p>
-            A click opens the calendar, and after that, <kbd>Tab</kbd> loses the focus in Buefy 3.5.
-            For people who come with <kbd>Tab</kbd> it stays closed, and the next
-            <kbd>Tab</kbd> moves to “Until”. On a phone, the phone's own calendar opens.
+            A click opens the calendar, and <kbd>Tab</kbd> then goes into it. <kbd>Esc</kbd> closes
+            it and brings people back to “From”. For those who come with <kbd>Tab</kbd> it stays
+            closed, and the next <kbd>Tab</kbd> moves to “Until”. On a phone, the phone's own
+            calendar opens.
         </p>
         <p>
             <code>BDatepicker</code> can also hold both days in one calendar, with
-            <code>range</code>. But a range can't be typed in.
+            <code>range</code>. People can type that too, but they have to write both days into one
+            field, with “ - ” between them.
         </p>
     </div>
 </template>

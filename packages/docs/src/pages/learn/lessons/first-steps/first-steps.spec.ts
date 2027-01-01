@@ -100,7 +100,7 @@ testTrack('first-steps', steps, {
                 expect(button(page, 'Send feedback').classes()).toContain('is-loading')
                 expect(button(page, 'Start over').element.disabled).toBe(true)
 
-                // One timer: Enter on the button while sending must not send again
+                // One timer: the button doesn't answer while it is loading
                 await press(page, 'Send feedback')
                 expect(vi.getTimerCount()).toBe(1)
                 await vi.advanceTimersByTimeAsync(100)

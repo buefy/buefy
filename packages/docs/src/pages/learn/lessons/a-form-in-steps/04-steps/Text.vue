@@ -40,8 +40,8 @@
             </li>
             <li>
                 <p>
-                    Two arrows appeared below the fields. They are easy to miss, and have no name
-                    for screen readers. Replace them with your own buttons. Put this above
+                    Two arrows appeared below the fields. They are easy to miss, and don't say where
+                    they lead. Replace them with your own buttons. Put this above
                     <code>&lt;/b-steps&gt;</code>:
                 </p>
                 <CodeView :code="navigationCode" expanded />

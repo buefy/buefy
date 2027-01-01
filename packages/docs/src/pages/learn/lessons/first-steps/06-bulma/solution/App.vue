@@ -35,8 +35,6 @@ function startOver() {
 const isSent = ref(false)
 
 function send() {
-    if (isSending.value) return
-
     isSending.value = true
     isSent.value = false
     // Your request to the server goes here.

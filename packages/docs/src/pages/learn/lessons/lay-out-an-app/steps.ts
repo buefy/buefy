@@ -12,20 +12,26 @@ export const steps: Steps = {
     ],
 
     '02-user-menu': [
-        (code, { shown }) => replace(code, /import .* from 'buefy'/, shown(0)),
         (code, { shown }) =>
-            insertAfter(code, /<b-navbar-item tag="div">[\s\S]*?<\/b-navbar-item>/, shown(0)),
-        (code, { shown }) => toScript(code, shown(0)),
-        (code, { inline }) => {
-            const menu = replace(
-                code,
-                inline('<div class="navbar-item">'),
-                `<div class="navbar-item" ${inline('@keyup.esc="closeMenu"')}>`,
+            insertAfter(
+                replace(code, /import .* from 'buefy'/, shown(0)),
+                /<b-navbar-item tag="div">[\s\S]*?<\/b-navbar-item>/,
+                shown(1),
+            ),
+        (code, { shown, inline }) => {
+            const clicks = {
+                Profile: inline(`@click="toast.open('This is your profile.')"`),
+                'Sign out': inline(`@click="toast.open('You are signed out.')"`),
+            }
+            return Object.entries(clicks).reduce(
+                (code, [item, click]) =>
+                    replace(code, `<b-dropdown-item>${item}`, `<b-dropdown-item ${click}>${item}`),
+                insertAfter(
+                    replace(code, 'BNavbarItem,\n}', `BNavbarItem,\n${inline('useToast')},\n}`),
+                    "from 'buefy'",
+                    shown(0),
+                ),
             )
-            const [before, trigger] = addTo(menu, '<b-dropdown>', inline('ref="menu"')).split(
-                /(?=<template #trigger)/,
-            )
-            return before + addTo(trigger, inline('<b-button>'), inline('ref="trigger"'))
         },
     ],
 

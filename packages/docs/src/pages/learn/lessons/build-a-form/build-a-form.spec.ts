@@ -14,11 +14,9 @@ async function submit(page: VueWrapper) {
     await nextTick()
 }
 
-/** The message that a screen reader gets with the email, which is linked by its id. */
-function emailMessage(page: VueWrapper) {
-    const id = control(page, 'Email (required)').attributes('aria-describedby')
-    return page.get(`#${id}[role="status"]`).text()
-}
+/** The message below the email, which a screen reader says when it appears. */
+const emailMessage = (page: VueWrapper) =>
+    page.get('.field:has(#email) .help [role="status"]').text()
 
 async function leaveEmail(page: VueWrapper, value: string) {
     const input = control(page, 'Email (required)')
@@ -100,7 +98,13 @@ testTrack('build-a-form', steps, {
                 expect(emailMessage(page)).toBe('')
                 await leaveEmail(page, '')
                 expect(emailMessage(page)).toBe('Enter an address like kofi@example.com.')
-                expect(control(page, 'Email (required)').classes()).toContain('is-danger')
+                const input = control(page, 'Email (required)')
+                expect(input.classes()).toContain('is-danger')
+
+                // Buefy links the message, so the lesson doesn't have to
+                expect(input.attributes('aria-invalid')).toBe('true')
+                const message = page.get(`#${input.attributes('aria-describedby')}`)
+                expect(message.text()).toBe('Enter an address like kofi@example.com.')
             },
         'Type kofi@example.com in it. The message and the red go away.': async (page) => {
             const input = control(page, 'Email (required)')
@@ -136,7 +140,7 @@ testTrack('build-a-form', steps, {
 
                 await vi.advanceTimersByTimeAsync(1500)
                 await submit(page)
-                // One timer: a second submit while sending must not send again
+                // One timer: the button doesn't answer while it is loading
                 expect(vi.getTimerCount()).toBe(1)
                 await vi.advanceTimersByTimeAsync(500)
                 expect(button.classes()).not.toContain('is-loading')

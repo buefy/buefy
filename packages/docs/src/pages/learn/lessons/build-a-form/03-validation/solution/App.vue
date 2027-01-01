@@ -24,13 +24,10 @@ const form = reactive({
                 v-model="form.email"
                 autocomplete="email"
                 type="email"
-                required
                 validation-message="Enter an address like kofi@example.com."
-                aria-describedby="email-message" />
+                required />
             <template #message="{ messages }">
-                <span id="email-message" role="status">
-                    {{ messages[0] }}
-                </span>
+                <span role="status">{{ messages[0] }}</span>
             </template>
         </b-field>
 

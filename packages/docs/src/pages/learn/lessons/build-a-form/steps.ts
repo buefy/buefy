@@ -42,9 +42,7 @@ export const steps: Steps = {
         (code, { inline }) =>
             replace(code, 'label="Email"', `label="${inline('Email (required)')}"`),
         (code, { shown }) => replace(code, emailInput, `${shown(0)} />`),
-        (code, { shown }) => insertAfter(code, /kofi@example\.com\." \/>/, shown(0)),
-        (code, { inline }) =>
-            insertAfter(code, 'kofi@example.com."', inline('aria-describedby="email-message"')),
+        (code, { shown }) => insertAfter(code, 'required />', shown(0)),
     ],
 
     '04-submit-and-loading': [

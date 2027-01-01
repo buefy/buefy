@@ -11,8 +11,6 @@ const form = reactive({
 const isSending = ref(false)
 
 async function subscribe() {
-    if (isSending.value) return
-
     isSending.value = true
     // Your request to the server goes here. This only waits two seconds.
     await new Promise((resolve) => setTimeout(resolve, 2000))
@@ -35,13 +33,10 @@ async function subscribe() {
                     v-model="form.email"
                     autocomplete="email"
                     type="email"
-                    required
                     validation-message="Enter an address like kofi@example.com."
-                    aria-describedby="email-message" />
+                    required />
                 <template #message="{ messages }">
-                    <span id="email-message" role="status">
-                        {{ messages[0] }}
-                    </span>
+                    <span role="status">{{ messages[0] }}</span>
                 </template>
             </b-field>
 

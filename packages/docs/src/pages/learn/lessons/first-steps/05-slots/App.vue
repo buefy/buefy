@@ -23,8 +23,6 @@ function startOver() {
 }
 
 function send() {
-    if (isSending.value) return
-
     isSending.value = true
     // Your request to the server goes here.
     // This only waits two seconds.

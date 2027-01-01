@@ -24,29 +24,23 @@
                 <CodeView :code="rulesCode" expanded />
                 <p>
                     <code>type="email"</code> accepts only email addresses, and
-                    <code>required</code> refuses an empty field. The third line is what the form
-                    says in both cases, in place of the browser's own words. Try it now: click in
-                    the email field, then press <kbd>Tab</kbd>.
+                    <code>required</code> refuses an empty field. <code>validation-message</code> is
+                    what the form says in both cases, in place of the browser's own words. Try it
+                    now: click in the email field, then press <kbd>Tab</kbd>.
                 </p>
             </li>
             <li>
                 <p>
-                    You can see the message, but a screen reader can't tell that it belongs to the
-                    field. For that the message needs an <code>id</code>. Put this inside the
+                    Buefy links the message to the field, so a screen reader reads both when
+                    somebody is in the field. But the message appears when they have just left it.
+                    To have it read at that moment, put this inside the
                     <code>&lt;b-field&gt;</code>, below the input:
                 </p>
                 <CodeView :code="messageCode" expanded />
                 <p>
                     This is a slot: a place in a component that you fill yourself. Buefy gives you
                     the current messages as a list. <code>role="status"</code> asks screen readers
-                    to read a new message aloud.
-                </p>
-            </li>
-            <li>
-                <p>
-                    Point from the input to the message: add
-                    <code>aria-describedby="email-message"</code>. Nothing changes on the screen.
-                    Someone who listens to the page now hears the message together with the field.
+                    to read a new message aloud. Nothing changes on the screen.
                 </p>
             </li>
         </ol>
@@ -90,17 +84,15 @@ import { CodeView } from '@/learn/docs'
 import { LearnCheck, LearnChecks } from '@/learn/checks'
 
 const rulesCode = `type="email"
-required
-validation-message="Enter an address like kofi@example.com."`
+validation-message="Enter an address like kofi@example.com."
+required`
 
 const messageCode = `<template #message="{ messages }">
-    <span id="email-message" role="status">
-        {{ messages[0] }}
-    </span>
+    <span role="status">{{ messages[0] }}</span>
 </template>`
 
 const hintCode = `<b-field label="Email (required)" label-for="email">
-    <b-input id="email" ... aria-describedby="email-message" />
+    <b-input id="email" ... required />
     <template #message="{ messages }">...</template>
 </b-field>`
 </script>

@@ -45,12 +45,13 @@
             </li>
             <li>
                 <p>
-                    When a dialog closes, the focus is lost, and people who use a keyboard start
-                    again at the top of the page. Send it back to the table. Replace the
+                    When a dialog closes, Buefy puts the focus back on the button that opened it.
+                    After “Delete” that button is gone, and people who use a keyboard start again at
+                    the top of the page. So send the focus to the table. Replace the
                     <code>onConfirm</code> line:
                 </p>
                 <CodeView :code="focusCode" lang="typescript" expanded />
-                <p>If the row is gone, <code>focusRow</code> takes the next one.</p>
+                <p>The row is gone, so <code>focusRow</code> takes the next one.</p>
             </li>
         </ol>
 
@@ -73,7 +74,7 @@
         <details class="learn-hint">
             <summary>Hint</summary>
             <p>
-                If the row goes but the focus doesn't come back, look for
+                If the row goes and the focus goes with it, look for
                 <code>ref="table"</code> on the table. It connects the table with
                 <code>const table</code>.
             </p>
@@ -128,6 +129,5 @@ const tableCode = `<throwback-table ref="table" :records="records">
 const focusCode = `onConfirm: () => {
     remove(row)
     table.value?.focusRow(row.id)
-},
-onCancel: () => table.value?.focusRow(row.id),`
+},`
 </script>

@@ -66,8 +66,7 @@
         <LearnChecks>
             <LearnCheck>
                 Click “Next” while the day is empty. The step stays open, and the day is red and has
-                the cursor. With the keyboard, the calendar opens too, and <kbd>Esc</kbd> closes it.
-                Then empty the seats and click “Next”: they turn red too.
+                the cursor. Then empty the seats and click “Next”: they turn red too.
             </LearnCheck>
             <LearnCheck>
                 Choose a day and click “Next”. In the second step, click into the name and press
