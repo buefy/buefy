@@ -1,5 +1,13 @@
 <template>
     <section>
+        <!-- A CDN failure must not prevent the lazy-loaded Icon page from rendering. -->
+        <link
+            rel="stylesheet"
+            href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" />
+        <link
+            rel="stylesheet"
+            href="https://unicons.iconscout.com/release/v2.1.11/css/unicons.css" />
+
         <div class="block">
             <p>
                 <a href="https://ionicons.com" target="_blank">ionicons</a>
@@ -162,8 +170,3 @@ export default defineComponent({
     },
 })
 </script>
-
-<style scoped>
-@import 'https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css';
-@import 'https://unicons.iconscout.com/release/v2.1.11/css/unicons.css';
-</style>
