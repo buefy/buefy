@@ -1,5 +1,5 @@
 <template>
-    <div :class="getRootClass()" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <b-input
             v-model="newValue"
             ref="input"
@@ -40,30 +40,18 @@
 
         <transition name="fade">
             <div
-                :class="
-                    buefyClass(
-                        'autocomplete.menu',
-                        [
-                            'dropdown dropdown-menu',
-                            { 'is-opened-top': isOpenedTop && !appendToBody },
-                        ],
-                        () => ({
-                            position: isOpenedTop ? 'top' : 'bottom',
-                            inBody: appendToBody,
-                        }),
-                    )
-                "
+                :class="menuPartClass"
                 :style="style"
                 v-show="isActive && (!isEmpty || hasEmptySlot || hasHeaderSlot || hasFooterSlot)"
                 ref="dropdown">
                 <div
                     ref="content"
-                    :class="buefyClass('autocomplete.content', 'dropdown-content', () => ({}))"
+                    :class="buefyClass('autocomplete.content', 'dropdown-content')"
                     v-show="isActive"
                     :style="contentStyle">
                     <div
                         v-if="hasHeaderSlot && !selectableHeader"
-                        :class="getEdgeClass('header', !!headerHovered)"
+                        :class="headerPartClass"
                         role="button"
                         tabindex="0"
                         @click="selectHeaderOrFoterByClick($event, 'header')">
@@ -73,7 +61,7 @@
                         <div
                             v-if="hasHeaderSlot && selectableHeader"
                             :id="$data._listId && `${$data._listId}-header`"
-                            :class="getEdgeClass('header', !!headerHovered)"
+                            :class="headerPartClass"
                             role="option"
                             tabindex="0"
                             :aria-selected="headerHovered ? 'true' : 'false'"
@@ -96,9 +84,7 @@
                             <div
                                 v-if="element.group"
                                 :id="$data._listId && `${$data._listId}-${groupindex}`"
-                                :class="
-                                    buefyClass('autocomplete.group', 'dropdown-item', () => ({}))
-                                ">
+                                :class="buefyClass('autocomplete.group', 'dropdown-item')">
                                 <slot
                                     v-if="hasGroupSlot"
                                     name="group"
@@ -110,7 +96,6 @@
                                         buefyClass(
                                             'autocomplete.group-label',
                                             'has-text-weight-bold',
-                                            () => ({}),
                                         )
                                     ">
                                     {{ element.group }}
@@ -120,13 +105,7 @@
                                 v-for="(option, index) in element.items"
                                 :key="index"
                                 :id="$data._listId && `${$data._listId}-${groupindex}-${index}`"
-                                :class="
-                                    buefyClass(
-                                        'autocomplete.option',
-                                        ['dropdown-item', { 'is-hovered': isHovered(option) }],
-                                        () => ({ hovered: isHovered(option) }),
-                                    )
-                                "
+                                :class="getOptionPartClass(option)"
                                 role="option"
                                 tabindex="0"
                                 :aria-selected="isHovered(option) ? 'true' : 'false'"
@@ -139,20 +118,14 @@
                         </div>
                         <div
                             v-if="isEmpty && hasEmptySlot && hasFooterSlot && selectableFooter"
-                            :class="
-                                buefyClass(
-                                    'autocomplete.empty',
-                                    'dropdown-item is-disabled',
-                                    () => ({}),
-                                )
-                            ">
+                            :class="buefyClass('autocomplete.empty', 'dropdown-item is-disabled')">
                             <slot name="empty" />
                         </div>
                         <div
                             v-if="hasFooterSlot && selectableFooter"
                             ref="footer"
                             :id="$data._listId && `${$data._listId}-footer`"
-                            :class="getEdgeClass('footer', !!footerHovered)"
+                            :class="footerPartClass"
                             role="option"
                             tabindex="0"
                             :aria-selected="footerHovered ? 'true' : 'false'"
@@ -162,19 +135,13 @@
                     </div>
                     <div
                         v-if="isEmpty && hasEmptySlot && !(hasFooterSlot && selectableFooter)"
-                        :class="
-                            buefyClass(
-                                'autocomplete.empty',
-                                'dropdown-item is-disabled',
-                                () => ({}),
-                            )
-                        ">
+                        :class="buefyClass('autocomplete.empty', 'dropdown-item is-disabled')">
                         <slot name="empty" />
                     </div>
                     <div
                         v-if="hasFooterSlot && !selectableFooter"
                         ref="footer"
-                        :class="getEdgeClass('footer', !!footerHovered)"
+                        :class="footerPartClass"
                         role="button"
                         tabindex="0"
                         @click="selectHeaderOrFoterByClick($event, 'footer')">
@@ -193,7 +160,7 @@ import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
-import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
+import { buefyClass, findParts } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
@@ -263,8 +230,7 @@ const getScrollBox = ({ $refs }: WithRefs) =>
  *
  * @remarks
  * The classes come first, because such a template may have no roles. The roles are for a page where
- * the classes have other names. They come first with an adapter, because Bootstrap also has a
- * `dropdown-item` and a `dropdown-header`, which can be on other elements.
+ * the classes have other names, see `findParts()`.
  *
  * @param withHeader - Whether the header can be selected too. The same for `withFooter`.
  */
@@ -274,21 +240,16 @@ const getOptions = (
     withHeader = false,
     withFooter = false,
 ) => {
-    const byRole = list.querySelectorAll<HTMLElement>('[role="option"]')
-    if (hasCssAdapter(autocomplete) && byRole.length > 0) return byRole
     let selector = 'a.dropdown-item:not(.is-disabled)'
     if (withHeader) selector += ',div.dropdown-header'
     if (withFooter) selector += ',div.dropdown-footer'
-    const options = list.querySelectorAll<HTMLElement>(selector)
-    return options.length > 0 ? options : byRole
+    return findParts(autocomplete, list, selector, '[role="option"]')
 }
 
 /** Shows the first item of a list that is still scrolled down. */
 const scrollToFirstItem = (autocomplete: WithRefs) => {
     const list = getScrollBox(autocomplete)
-    const byRole = list?.querySelector<HTMLElement>('a[role="option"]')
-    const byClass = list?.querySelector<HTMLElement>('a.dropdown-item')
-    const element = hasCssAdapter(autocomplete) ? (byRole ?? byClass) : (byClass ?? byRole)
+    const element = list && findParts(autocomplete, list, 'a.dropdown-item', 'a[role="option"]')[0]
     if (!list || !element) return
     // up to the header and the name of the group, if there is room for them
     list.scrollTop = 0
@@ -495,6 +456,35 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): unknown {
+            return this.getAutocompletePartClass(false)
+        },
+        menuPartClass(): unknown {
+            const classes = [
+                'dropdown dropdown-menu',
+                { 'is-opened-top': this.isOpenedTop && !this.appendToBody },
+            ]
+            return this.buefyClass('autocomplete.menu', classes, () => ({
+                position: this.isOpenedTop ? 'top' : 'bottom',
+                inBody: this.appendToBody,
+            }))
+        },
+        headerPartClass(): unknown {
+            const hovered = !!this.headerHovered
+            const classes = ['dropdown-item dropdown-header', { 'is-hovered': hovered }]
+            return this.buefyClass('autocomplete.header', classes, () => ({
+                hovered,
+                selectable: this.selectableHeader,
+            }))
+        },
+        footerPartClass(): unknown {
+            const hovered = !!this.footerHovered
+            const classes = ['dropdown-item dropdown-footer', { 'is-hovered': hovered }]
+            return this.buefyClass('autocomplete.footer', classes, () => ({
+                hovered,
+                selectable: this.selectableFooter,
+            }))
+        },
         computedData(): DataItem[] {
             const { groupField, groupOptions } = this
             if (groupField) {
@@ -821,22 +811,18 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** Also for the element around a list in the body, which has to look like the root. */
-        getRootClass(inBody = false) {
+        getAutocompletePartClass(inBody: boolean) {
             return this.buefyClass(
                 'autocomplete',
                 ['autocomplete control', { 'is-expanded': this.expanded }],
                 () => ({ expanded: this.expanded, inBody }),
             )
         },
-        getEdgeClass(edge: 'header' | 'footer', hovered: boolean) {
-            return this.buefyClass(
-                `autocomplete.${edge}`,
-                [`dropdown-item dropdown-${edge}`, { 'is-hovered': hovered }],
-                () => ({
-                    hovered,
-                    selectable: edge === 'header' ? this.selectableHeader : this.selectableFooter,
-                }),
-            )
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        getOptionPartClass(option: any) {
+            const hovered = this.isHovered(option)
+            const classes = ['dropdown-item', { 'is-hovered': hovered }]
+            return this.buefyClass('autocomplete.option', classes, () => ({ hovered }))
         },
         /*
          * Listens only while the list is open (#4708), and to what the current props need, so
@@ -1224,7 +1210,7 @@ export default defineComponent({
                 }
                 // update wrapper dropdown
                 const root = this.$data._bodyEl!
-                root.className = normalizeClass(this.getRootClass(true))
+                root.className = normalizeClass(this.getAutocompletePartClass(true))
                 this.style = reuseStyle(this.style, {
                     ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,

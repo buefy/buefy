@@ -278,8 +278,8 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * It replaces the classes of Buefy. Those of the app, in `class` and in props such as
  * `custom-class`, always stay. So do the few that scripts need, such as `b-numberinput`.
  *
- * It runs for each element of each render, also on a server. So it has to be fast, and to give the
- * same answer for the same part.
+ * It runs for each element, and again when its state changes, also on a server. So it has to be
+ * fast, and to give the same answer for the same state. Vue keeps the answer until then.
  *
  * Don't use `dropdown-menu`, `dropdown-trigger`, `dropdown-item`, `has-link` or `modal` for another
  * part than the one that has the class without an adapter. Scripts also find the elements of apps
@@ -338,32 +338,75 @@ function readState(raw: Record<string, unknown>) {
     return state
 }
 
-/** Whether the classes on the page can have other meanings than those of Buefy. */
-export const hasCssAdapter = ({ $ }: Pick<ComponentPublicInstance, '$'>) =>
-    !!getConfig($.appContext).cssAdapter
+/** The parts that always look the same, so they have no state to tell. */
+type StatelessPartName = {
+    [Name in CssPartName]: keyof CssPartStates[Name] extends never ? Name : never
+}[CssPartName]
 
 /**
  * The classes of a part: those of the adapter, or else what Buefy has always used. Put it into the
- * `methods` of a component.
+ * `methods` of a component, and call it in a computed property for each part.
  *
  * @remarks
+ * This file is the only place that knows about adapters. A component only names its parts, and says
+ * which classes and which state they have.
+ *
  * A part is for one element, and every element with a class of Buefy needs one. Otherwise Bulma's
- * name stays there, without a style (`cssAdapter.parts.spec.ts` finds it). Leave classes that come
- * from the app out, and put them next to the call.
+ * name stays there, without a style. Every class that depends on something needs a state that says
+ * the same. `cssAdapter.parts.spec.ts` checks both.
+ *
+ * Leave classes that come from the app out of `classes`, and put them next to the result.
  *
  * @param classes - Used as they are without an adapter.
  * @param getState - A function, because without an adapter nobody needs the state.
+ * @param appClass - Only for a class of the app that has always come after the first one of Buefy.
+ * It has to stay there, because apps have the HTML in snapshots. `classes` has to be a list then.
  */
+export function buefyClass<Name extends StatelessPartName>(
+    this: Pick<ComponentPublicInstance, '$'>,
+    name: Name,
+    classes: unknown,
+): unknown
 export function buefyClass<Name extends CssPartName>(
     this: Pick<ComponentPublicInstance, '$'>,
     name: Name,
     classes: unknown,
     getState: () => RawState<CssPartStates[Name]>,
+    appClass?: unknown,
+): unknown
+export function buefyClass(
+    this: Pick<ComponentPublicInstance, '$'>,
+    name: CssPartName,
+    classes: unknown,
+    getState?: () => object,
+    appClass?: unknown,
 ): unknown {
     const { cssAdapter } = getConfig(this.$.appContext)
-    if (!cssAdapter) return classes
+    if (!cssAdapter) {
+        if (!appClass) return classes
+        const [first, ...rest] = classes as unknown[]
+        return [first, appClass, rest]
+    }
     const own = normalizeClass(classes).split(/\s+/).filter(Boolean)
-    const part = { name, state: readState(getState()), classes: own } as unknown as CssPart
-    const answer = cssAdapter(part)
-    return answer == null ? own : [own.filter((item) => KEPT.test(item)), answer]
+    const state = readState((getState?.() ?? {}) as Record<string, unknown>)
+    const answer = cssAdapter({ name, state, classes: own } as unknown as CssPart)
+    return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
+}
+
+/**
+ * The elements that a class of Buefy stands for, or else another selector, such as a role.
+ *
+ * @remarks
+ * With an adapter, the other selector comes first, because the class can then be on another
+ * element: Bootstrap also has a `dropdown-item` and a `dropdown-header`.
+ */
+export function findParts(
+    { $ }: Pick<ComponentPublicInstance, '$'>,
+    root: Element,
+    byClass: string,
+    other: string,
+): NodeListOf<HTMLElement> {
+    const isLook = !!getConfig($.appContext).cssAdapter
+    const found = root.querySelectorAll<HTMLElement>(isLook ? other : byClass)
+    return found.length > 0 ? found : root.querySelectorAll(isLook ? byClass : other)
 }

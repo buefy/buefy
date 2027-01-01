@@ -1,12 +1,6 @@
 <template>
     <label
-        :class="
-            buefyClass('radio', ['b-radio radio', size, { 'is-disabled': disabled }], () => ({
-                size,
-                disabled,
-                checked: isSelected(),
-            }))
-        "
+        :class="rootPartClass"
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -23,13 +17,8 @@
             :required="requiredOrUndefined"
             :name="name"
             :value="nativeValue" />
-        <span
-            :class="
-                buefyClass('radio.check', ['check', type], () => ({ type, checked: isSelected() }))
-            " />
-        <span :class="buefyClass('radio.label', 'control-label', () => ({ disabled }))"
-            ><slot
-        /></span>
+        <span :class="checkPartClass" />
+        <span :class="labelPartClass"><slot /></span>
     </label>
 </template>
 
@@ -42,12 +31,31 @@ import { looseEqual } from '../../utils/looseEqual'
 const Radio = defineComponent({
     name: 'BRadio',
     mixins: [CheckRadioMixin],
-    methods: {
-        buefyClass,
-        isSelected(): boolean {
+    computed: {
+        isRadioChecked(): boolean {
             return looseEqual(this.newValue, this.nativeValue)
         },
+        rootPartClass(): unknown {
+            const classes = ['b-radio radio', this.size, { 'is-disabled': this.disabled }]
+            return this.buefyClass('radio', classes, () => ({
+                size: this.size,
+                disabled: this.disabled,
+                checked: this.isRadioChecked,
+            }))
+        },
+        checkPartClass(): unknown {
+            return this.buefyClass('radio.check', ['check', this.type], () => ({
+                type: this.type,
+                checked: this.isRadioChecked,
+            }))
+        },
+        labelPartClass(): unknown {
+            return this.buefyClass('radio.label', 'control-label', () => ({
+                disabled: this.disabled,
+            }))
+        },
     },
+    methods: { buefyClass },
 })
 
 export default Radio

@@ -20,6 +20,14 @@ export default defineComponent({
             type: [String, Object],
         },
     },
+    computed: {
+        bodyPartClass(): unknown {
+            return this.buefyClass('field.body', 'field-body', () => ({
+                horizontal: true,
+            }))
+        },
+    },
+    methods: { buefyClass },
     render() {
         let first = true
         // wraps the default slot (children) with `b-field`.
@@ -32,11 +40,7 @@ export default defineComponent({
         }
         return createElement(
             'div',
-            {
-                class: buefyClass.call(this, 'field.body', 'field-body', () => ({
-                    horizontal: true,
-                })),
-            },
+            { class: this.bodyPartClass },
             {
                 default: () => {
                     return (

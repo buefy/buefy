@@ -1,27 +1,16 @@
 <template>
-    <div
-        :class="
-            buefyClass('numberinput', ['b-numberinput field', fieldClasses], () => ({
-                expanded,
-                compact: controlsPosition === 'compact',
-            }))
-        "
-        v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <p
             v-for="control in controlsLeft"
             :key="control"
-            :class="
-                buefyClass('numberinput.control', ['control', control], () => ({
-                    operation: control,
-                }))
-            "
+            :class="getControlPartClass(control)"
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                :class="getButtonClass(control)"
+                :class="getButtonPartClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -66,18 +55,14 @@
         <p
             v-for="control in controlsRight"
             :key="control"
-            :class="
-                buefyClass('numberinput.control', ['control', control], () => ({
-                    operation: control,
-                }))
-            "
+            :class="getControlPartClass(control)"
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                :class="getButtonClass(control)"
+                :class="getButtonPartClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -212,6 +197,16 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): unknown {
+            return this.buefyClass(
+                'numberinput',
+                ['b-numberinput field', this.fieldClasses],
+                () => ({
+                    expanded: this.expanded,
+                    compact: this.controlsPosition === 'compact',
+                }),
+            )
+        },
         buefyTexts(): BuefyTexts['numberinput'] {
             return textsOf(getConfig(this.$.appContext), 'numberinput', numberinputTexts)
         },
@@ -335,7 +330,12 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        getButtonClass(control: ControlOperation) {
+        getControlPartClass(operation: ControlOperation) {
+            return this.buefyClass('numberinput.control', ['control', operation], () => ({
+                operation,
+            }))
+        },
+        getButtonPartClass(control: ControlOperation) {
             return this.buefyClass('numberinput.button', ['button', this.buttonClasses], () => ({
                 type: this.type,
                 size: this.size,

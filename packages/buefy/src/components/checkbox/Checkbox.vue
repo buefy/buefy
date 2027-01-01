@@ -1,12 +1,6 @@
 <template>
     <label
-        :class="
-            buefyClass(
-                'checkbox',
-                ['b-checkbox checkbox', size, { 'is-disabled': disabled }],
-                () => ({ size, disabled, checked: isChecked }),
-            )
-        "
+        :class="rootPartClass"
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -32,14 +26,7 @@
             :false-value="falseValue"
             :aria-label="ariaLabelForInput"
             :aria-labelledby="ariaLabelledby" />
-        <span
-            :class="
-                buefyClass('checkbox.check', ['check', type], () => ({
-                    type,
-                    checked: isChecked,
-                    indeterminate,
-                }))
-            ">
+        <span :class="checkPartClass">
             <svg
                 v-if="isChecked || indeterminate"
                 :viewBox="checkmarkAlias.viewBox || '0 0 1 1'"
@@ -50,7 +37,7 @@
         </span>
         <span
             :id="$slots.default && !/\s/.test(ariaLabelledby ?? '') ? ariaLabelledby : undefined"
-            :class="buefyClass('checkbox.label', 'control-label', () => ({ disabled }))"
+            :class="labelPartClass"
             ><slot
         /></span>
     </label>
@@ -96,6 +83,26 @@ export default defineComponent({
         },
     },
     computed: {
+        rootPartClass(): unknown {
+            const classes = ['b-checkbox checkbox', this.size, { 'is-disabled': this.disabled }]
+            return this.buefyClass('checkbox', classes, () => ({
+                size: this.size,
+                disabled: this.disabled,
+                checked: this.isChecked,
+            }))
+        },
+        checkPartClass(): unknown {
+            return this.buefyClass('checkbox.check', ['check', this.type], () => ({
+                type: this.type,
+                checked: this.isChecked,
+                indeterminate: this.indeterminate,
+            }))
+        },
+        labelPartClass(): unknown {
+            return this.buefyClass('checkbox.label', 'control-label', () => ({
+                disabled: this.disabled,
+            }))
+        },
         isChecked(): boolean {
             return isChecked(this.computedValue, this.nativeValue, this.trueValue)
         },

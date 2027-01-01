@@ -1,25 +1,16 @@
 <template>
     <div
-        :class="
-            buefyClass('field', ['field', rootClasses], () => ({
-                horizontal,
-                expanded,
-                labelPosition: hasLabel && !horizontal ? labelPosition : undefined,
-                hasNumberinput: !!$data._numberinput,
-                numberinputSize: $data._numberinput?.size,
-                numberinputCompact: $data._numberinput?.controlsPosition === 'compact',
-            }))
-        "
+        :class="fieldPartClass"
         :role="labelId ? 'group' : undefined"
         :aria-labelledby="$attrs['aria-label'] ? undefined : labelId"
         :aria-describedby="labelId && isGroupDescribed ? messageId : undefined">
-        <div v-if="horizontal" :class="getLabelColumnClass()">
+        <div v-if="horizontal" :class="labelColumnPartClass">
             <label
                 v-if="hasLabel"
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="[customClass, buefyClass('field.label', 'label', () => ({ horizontal }))]">
+                :class="[customClass, labelPartClass]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -30,7 +21,7 @@
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="[customClass, buefyClass('field.label', 'label', () => ({ horizontal }))]">
+                :class="[customClass, labelPartClass]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -44,20 +35,8 @@
                 <slot name="message" :messages="formattedMessage" />
             </template>
         </b-field-body>
-        <div
-            v-else-if="hasInnerField"
-            :class="buefyClass('field.body', 'field-body', () => ({ horizontal }))">
-            <b-field
-                :addons="false"
-                :type="type"
-                :class="
-                    buefyClass('field.group', innerFieldClasses, () => ({
-                        grouped,
-                        addons: !grouped && hasAddons(),
-                        multiline: groupMultiline,
-                        position: position?.split('-')[1],
-                    }))
-                ">
+        <div v-else-if="hasInnerField" :class="bodyPartClass">
+            <b-field :addons="false" :type="type" :class="groupPartClass">
                 <slot />
             </b-field>
         </div>
@@ -68,7 +47,7 @@
             v-if="hasMessage && !horizontal"
             ref="message"
             :id="getMessageId()"
-            :class="buefyClass('field.message', ['help', newType], () => ({ type: newType }))">
+            :class="messagePartClass">
             <slot v-if="$slots.message" name="message" :messages="formattedMessage" />
             <template v-else>
                 <template v-for="(mess, i) in formattedMessage">
@@ -85,7 +64,7 @@ import { defineComponent, markRaw } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
-import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
+import { buefyClass } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
 import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
@@ -289,6 +268,47 @@ const Field = defineComponent({
         }
     },
     computed: {
+        fieldPartClass(): unknown {
+            return this.buefyClass('field', ['field', this.rootClasses], () => ({
+                horizontal: this.horizontal,
+                expanded: this.expanded,
+                labelPosition: this.hasLabel && !this.horizontal ? this.labelPosition : undefined,
+                hasNumberinput: !!this.$data._numberinput,
+                numberinputSize: this.$data._numberinput?.size,
+                numberinputCompact: this.$data._numberinput?.controlsPosition === 'compact',
+            }))
+        },
+        labelColumnPartClass(): unknown {
+            return this.buefyClass(
+                'field.label-column',
+                ['field-label', this.fieldLabelSize],
+                () => ({ size: this.fieldLabelSize }),
+                this.customClass,
+            )
+        },
+        labelPartClass(): unknown {
+            return this.buefyClass('field.label', 'label', () => ({
+                horizontal: this.horizontal,
+            }))
+        },
+        bodyPartClass(): unknown {
+            return this.buefyClass('field.body', 'field-body', () => ({
+                horizontal: this.horizontal,
+            }))
+        },
+        groupPartClass(): unknown {
+            return this.buefyClass('field.group', this.innerFieldClasses, () => ({
+                grouped: this.grouped,
+                addons: !this.grouped && this.hasAddons(),
+                multiline: this.groupMultiline,
+                position: this.position?.split('-')[1],
+            }))
+        },
+        messagePartClass(): unknown {
+            return this.buefyClass('field.message', ['help', this.newType], () => ({
+                type: this.newType,
+            }))
+        },
         rootClasses() {
             return [
                 {
@@ -449,18 +469,6 @@ const Field = defineComponent({
     },
     methods: {
         buefyClass,
-        getLabelColumnClass() {
-            const { customClass, fieldLabelSize: size } = this
-            return hasCssAdapter(this)
-                ? [
-                      this.buefyClass('field.label-column', ['field-label', size], () => ({
-                          size,
-                      })),
-                      customClass,
-                  ]
-                : // The order that the HTML has always had. Apps have it in snapshots.
-                  ['field-label', customClass, size]
-        },
         /*
          * Called by FieldControlMixin. A control in another scope, like the
          * search input in a dropdown, isn't labeled by this field.

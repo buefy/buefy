@@ -729,8 +729,8 @@ export interface BuefyConfig {
      * Experimental: this can change in a minor version. Only some components ask it for now, see
      * `CssPartStates`. Without it, Buefy uses the classes of Bulma.
      *
-     * Set it before the app is mounted. Components that are already on the page only ask the new one
-     * when they render again.
+     * Set it before the app is mounted. A component that is already on the page keeps its classes
+     * until its own state changes.
      */
     cssAdapter?: CssAdapter | null
 }

@@ -1,6 +1,6 @@
 <template>
     <div
-        :class="getRootClass(['dropdown dropdown-menu-animation', rootClasses])"
+        :class="rootPartClass"
         ref="dropdown"
         :aria-label="namesMenu ? undefined : ariaLabel"
         @mouseleave="onHoverEnd">
@@ -8,12 +8,7 @@
             v-if="!inline"
             :tabindex="disabled ? undefined : triggerTabindex"
             ref="trigger"
-            :class="
-                buefyClass('dropdown.trigger', 'dropdown-trigger', () => ({
-                    active: isActive,
-                    disabled,
-                }))
-            "
+            :class="triggerPartClass"
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
             @keydown="onTriggerArrow"
@@ -31,25 +26,14 @@
             <div
                 v-if="isMobileModal"
                 v-show="isActive"
-                :class="
-                    buefyClass('dropdown.background', 'background', () => ({ active: isActive }))
-                "
+                :class="backgroundPartClass"
                 :aria-hidden="!isActive" />
         </transition>
         <transition :name="animation">
             <div
                 v-show="isOpen || inline"
                 ref="dropdownMenu"
-                :class="
-                    buefyClass('dropdown.menu', 'dropdown-menu', () => ({
-                        active: isOpen || inline,
-                        inline,
-                        expanded,
-                        mobileModal: isMobileModal,
-                        position: actualPosition,
-                        inBody: isInBody,
-                    }))
-                "
+                :class="menuPartClass"
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapsFocus"
@@ -57,9 +41,7 @@
                 @focusin="onMenuFocusin"
                 @keydown="onMenuKeydown">
                 <div
-                    :class="
-                        buefyClass('dropdown.content', 'dropdown-content', () => ({ scrollable }))
-                    "
+                    :class="contentPartClass"
                     :role="ariaRole"
                     :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :aria-multiselectable="isMultiselectable || undefined"
@@ -83,7 +65,7 @@ import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
-import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
+import { buefyClass } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
@@ -306,6 +288,35 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): unknown {
+            return this.getDropdownPartClass(['dropdown dropdown-menu-animation', this.rootClasses])
+        },
+        triggerPartClass(): unknown {
+            return this.buefyClass('dropdown.trigger', 'dropdown-trigger', () => ({
+                active: this.isActive,
+                disabled: this.disabled,
+            }))
+        },
+        backgroundPartClass(): unknown {
+            return this.buefyClass('dropdown.background', 'background', () => ({
+                active: this.isActive,
+            }))
+        },
+        menuPartClass(): unknown {
+            return this.buefyClass('dropdown.menu', 'dropdown-menu', () => ({
+                active: this.isOpen || this.inline,
+                inline: this.inline,
+                expanded: this.expanded,
+                mobileModal: this.isMobileModal,
+                position: this.actualPosition,
+                inBody: this.isInBody,
+            }))
+        },
+        contentPartClass(): unknown {
+            return this.buefyClass('dropdown.content', 'dropdown-content', () => ({
+                scrollable: this.scrollable,
+            }))
+        },
         // an inline menu is a part of the page
         isInBody() {
             return this.appendToBody && !this.inline
@@ -484,7 +495,7 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** Also for the element around a menu in the body, which has to look like the root. */
-        getRootClass(classes: unknown, inBody = false) {
+        getDropdownPartClass(classes: unknown, inBody = false) {
             return this.buefyClass('dropdown', classes, () => ({
                 active: this.isOpen || this.inline,
                 disabled: this.disabled,
@@ -1024,10 +1035,9 @@ export default defineComponent({
                         }
                     }
                 })
-                if (hasCssAdapter(this)) {
-                    const classes = this.getRootClass(dropdownWrapper.className, true)
-                    dropdownWrapper.className = normalizeClass(classes)
-                }
+                dropdownWrapper.className = normalizeClass(
+                    this.getDropdownPartClass(dropdownWrapper.className, true),
+                )
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl

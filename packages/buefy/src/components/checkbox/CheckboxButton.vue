@@ -1,27 +1,7 @@
 <template>
-    <div
-        :class="
-            buefyClass('checkbox-button.control', ['control', { 'is-expanded': expanded }], () => ({
-                expanded,
-            }))
-        "
-        v-bind="rootAttrs">
+    <div :class="controlPartClass" v-bind="rootAttrs">
         <label
-            :class="
-                buefyClass(
-                    'checkbox-button',
-                    [
-                        'b-checkbox checkbox button',
-                        checked ? type : null,
-                        size,
-                        {
-                            'is-disabled': disabled,
-                            'is-focused': isFocused,
-                        },
-                    ],
-                    () => ({ type, size, disabled, focused: isFocused, checked }),
-                )
-            "
+            :class="buttonPartClass"
             ref="label"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -67,7 +47,28 @@ export default defineComponent({
         }
     },
     computed: {
-        checked() {
+        controlPartClass(): unknown {
+            const classes = ['control', { 'is-expanded': this.expanded }]
+            return this.buefyClass('checkbox-button.control', classes, () => ({
+                expanded: this.expanded,
+            }))
+        },
+        buttonPartClass(): unknown {
+            const classes = [
+                'b-checkbox checkbox button',
+                this.checked ? this.type : null,
+                this.size,
+                { 'is-disabled': this.disabled, 'is-focused': this.isFocused },
+            ]
+            return this.buefyClass('checkbox-button', classes, () => ({
+                type: this.type,
+                size: this.size,
+                disabled: this.disabled,
+                focused: this.isFocused,
+                checked: this.checked,
+            }))
+        },
+        checked(): boolean {
             return isChecked(this.newValue, this.nativeValue)
         },
     },

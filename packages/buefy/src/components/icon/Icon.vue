@@ -1,13 +1,5 @@
 <template>
-    <span
-        :class="
-            buefyClass('icon', ['icon', newType, size, iconDrawn?.boxClasses], () => ({
-                type,
-                size,
-                stroke: !!iconDrawn?.stroke,
-                spinning: !!iconDrawn?.spinning,
-            }))
-        ">
+    <span :class="iconPartClass">
         <component v-if="iconDrawn" :is="iconDrawn.render()" />
         <svg
             v-else-if="isSvgAlias"
@@ -80,6 +72,18 @@ export default defineComponent({
         both: Boolean, // This is used internally to show both MDI and FA icon
     },
     computed: {
+        iconPartClass(): unknown {
+            return this.buefyClass(
+                'icon',
+                ['icon', this.newType, this.size, this.iconDrawn?.boxClasses],
+                () => ({
+                    type: this.type,
+                    size: this.size,
+                    stroke: !!this.iconDrawn?.stroke,
+                    spinning: !!this.iconDrawn?.spinning,
+                }),
+            )
+        },
         /** What an adapter answered. Its name starts with `icon`, not to meet one of an app. */
         iconDrawn(): DrawnIcon | undefined {
             const { icons } = getConfig(this.$.appContext)

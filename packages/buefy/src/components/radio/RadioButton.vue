@@ -1,21 +1,7 @@
 <template>
-    <div
-        :class="
-            buefyClass('radio-button.control', ['control', { 'is-expanded': expanded }], () => ({
-                expanded,
-            }))
-        "
-        v-bind="rootAttrs">
+    <div :class="controlPartClass" v-bind="rootAttrs">
         <label
-            :class="
-                buefyClass('radio-button', ['b-radio radio button', labelClass], () => ({
-                    type,
-                    size,
-                    disabled,
-                    focused: isFocused,
-                    checked: isSelected,
-                }))
-            "
+            :class="buttonPartClass"
             ref="label"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -62,6 +48,25 @@ const RadioButon = defineComponent({
         }
     },
     computed: {
+        controlPartClass(): unknown {
+            const classes = ['control', { 'is-expanded': this.expanded }]
+            return this.buefyClass('radio-button.control', classes, () => ({
+                expanded: this.expanded,
+            }))
+        },
+        buttonPartClass(): unknown {
+            return this.buefyClass(
+                'radio-button',
+                ['b-radio radio button', this.labelClass],
+                () => ({
+                    type: this.type,
+                    size: this.size,
+                    disabled: this.disabled,
+                    focused: this.isFocused,
+                    checked: this.isSelected,
+                }),
+            )
+        },
         isSelected() {
             return looseEqual(this.newValue, this.nativeValue)
         },

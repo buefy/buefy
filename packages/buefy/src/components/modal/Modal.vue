@@ -7,35 +7,16 @@
         <div
             v-if="!destroyed"
             v-show="isActive"
-            :class="[
-                buefyClass(
-                    'modal',
-                    [
-                        'modal is-active',
-                        { 'is-full-screen': fullScreen, 'has-custom-container': isInContainer },
-                    ],
-                    () => ({ fullScreen, inContainer: isInContainer }),
-                ),
-                customClass,
-            ]"
+            :class="[rootPartClass, customClass]"
             v-trap-focus="trapFocus"
             tabindex="-1"
             :role="ariaRole"
             :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">
             <div
-                :class="buefyClass('modal.background', 'modal-background', () => ({}))"
+                :class="buefyClass('modal.background', 'modal-background')"
                 @click="cancel('outside')" />
-            <div
-                :class="[
-                    buefyClass(
-                        'modal.content',
-                        ['animation-content', { 'modal-content': !hasModalCard }],
-                        () => ({ fullScreen, hasCard: hasModalCard }),
-                    ),
-                    customContentClass,
-                ]"
-                :style="customStyle">
+            <div :class="[contentPartClass, customContentClass]" :style="customStyle">
                 <component
                     v-if="component"
                     v-bind="props"
@@ -52,7 +33,7 @@
             <button
                 v-if="showX"
                 v-show="!animating"
-                :class="buefyClass('modal.close', 'modal-close is-large', () => ({}))"
+                :class="buefyClass('modal.close', 'modal-close is-large')"
                 :aria-label="closeButtonAriaLabel"
                 @click="cancel('x')" />
         </div>
@@ -203,6 +184,26 @@ const Modal = defineComponent({
         }
     },
     computed: {
+        rootPartClass(): unknown {
+            const classes = [
+                'modal is-active',
+                {
+                    'is-full-screen': this.fullScreen,
+                    'has-custom-container': this.isInContainer,
+                },
+            ]
+            return this.buefyClass('modal', classes, () => ({
+                fullScreen: this.fullScreen,
+                inContainer: this.isInContainer,
+            }))
+        },
+        contentPartClass(): unknown {
+            const classes = ['animation-content', { 'modal-content': !this.hasModalCard }]
+            return this.buefyClass('modal.content', classes, () => ({
+                fullScreen: this.fullScreen,
+                hasCard: this.hasModalCard,
+            }))
+        },
         cancelOptions() {
             return typeof this.canCancel === 'boolean'
                 ? this.canCancel

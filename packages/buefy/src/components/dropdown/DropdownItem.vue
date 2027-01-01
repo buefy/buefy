@@ -1,11 +1,11 @@
 <template>
     <hr
         v-if="separator"
-        :class="buefyClass('dropdown.divider', 'dropdown-divider', () => ({}))"
+        :class="buefyClass('dropdown.divider', 'dropdown-divider')"
         :role="separatorRole" />
     <a
         v-else-if="!custom && !hasLink"
-        :class="getItemClass(['dropdown-item', anchorClasses])"
+        :class="itemPartClass"
         @click="selectItem"
         @keydown.enter.self="onKeydown"
         @keydown.space.self="onKeydown"
@@ -18,7 +18,7 @@
     </a>
     <div
         v-else
-        :class="getItemClass(itemClasses)"
+        :class="itemPartClass"
         @click="selectItem"
         v-on="linkListeners"
         @keydown.enter.self="onKeydown"
@@ -76,6 +76,17 @@ export default defineComponent({
         click: () => true,
     },
     computed: {
+        itemPartClass(): unknown {
+            const isAnchor = !this.custom && !this.hasLink
+            const classes = isAnchor ? ['dropdown-item', this.anchorClasses] : this.itemClasses
+            return this.buefyClass('dropdown.item', classes, () => ({
+                active: this.isActive,
+                disabled: !!this.ariaDisabled,
+                paddingless: this.paddingless,
+                custom: this.custom,
+                hasLink: this.hasLink,
+            }))
+        },
         anchorClasses() {
             return {
                 'is-disabled': (this.parent as DropdownInstance).disabled || this.disabled,
@@ -170,15 +181,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        getItemClass(classes: unknown) {
-            return this.buefyClass('dropdown.item', classes, () => ({
-                active: this.isActive,
-                disabled: !!this.ariaDisabled,
-                paddingless: this.paddingless,
-                custom: this.custom,
-                hasLink: this.hasLink,
-            }))
-        },
         /*
          * Click listener, select the item.
          */

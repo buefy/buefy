@@ -1,15 +1,6 @@
 <template>
     <label
-        :class="
-            buefyClass('switch', ['switch', newClass], () => ({
-                size,
-                disabled,
-                rounded,
-                outlined,
-                leftLabel,
-                checked: isOn(),
-            }))
-        "
+        :class="rootPartClass"
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -33,19 +24,8 @@
             :true-value="trueValue"
             :false-value="falseValue"
             :aria-labelledby="ariaLabelledby" />
-        <span
-            :class="
-                buefyClass('switch.check', ['check', checkClasses], () => ({
-                    type,
-                    passiveType,
-                    checked: isOn(),
-                    pressed: isMouseDown && !disabled,
-                }))
-            " />
-        <span
-            v-if="showControlLabel"
-            :id="ariaLabelledby"
-            :class="buefyClass('switch.label', 'control-label', () => ({ disabled }))">
+        <span :class="checkPartClass" />
+        <span v-if="showControlLabel" :id="ariaLabelledby" :class="labelPartClass">
             <slot />
         </span>
     </label>
@@ -108,6 +88,32 @@ const Switch = defineComponent({
         }
     },
     computed: {
+        isSwitchOn(): boolean {
+            return isChecked(this.newValue, this.nativeValue, this.trueValue)
+        },
+        rootPartClass(): unknown {
+            return this.buefyClass('switch', ['switch', this.newClass], () => ({
+                size: this.size,
+                disabled: this.disabled,
+                rounded: this.rounded,
+                outlined: this.outlined,
+                leftLabel: this.leftLabel,
+                checked: this.isSwitchOn,
+            }))
+        },
+        checkPartClass(): unknown {
+            return this.buefyClass('switch.check', ['check', this.checkClasses], () => ({
+                type: this.type,
+                passiveType: this.passiveType,
+                checked: this.isSwitchOn,
+                pressed: this.isMouseDown && !this.disabled,
+            }))
+        },
+        labelPartClass(): unknown {
+            return this.buefyClass('switch.label', 'control-label', () => ({
+                disabled: this.disabled,
+            }))
+        },
         computedValue: {
             get() {
                 return this.newValue
@@ -156,9 +162,6 @@ const Switch = defineComponent({
     },
     methods: {
         buefyClass,
-        isOn(): boolean {
-            return isChecked(this.newValue, this.nativeValue, this.trueValue)
-        },
         // from FieldControlMixin
         getDescribedElements(): HTMLElement[] {
             return [this.$refs.input as HTMLElement]

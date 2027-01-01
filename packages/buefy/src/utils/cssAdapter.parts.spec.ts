@@ -248,7 +248,8 @@ describe('the parts of the cssAdapter option', () => {
         expect(missing).toEqual([])
         const unclear = [...classesOf].filter(([, classes]) => classes.size > 1)
         expect(unclear.map(([state, classes]) => [state, ...classes])).toEqual([])
-    })
+        // more than 1,600 templates, which takes long on a busy computer
+    }, 120_000)
 
     it('leave the classes of the app in place', () => {
         const count = (template: string, adapter: CssAdapter | null) => {

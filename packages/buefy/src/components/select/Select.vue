@@ -1,25 +1,6 @@
 <template>
-    <div
-        :class="
-            buefyClass(
-                'select.control',
-                ['control', { 'is-expanded': expanded, 'has-icons-left': icon }],
-                () => ({ expanded, hasIconLeft: !!icon }),
-            )
-        "
-        v-bind="rootAttrs">
-        <span
-            :class="
-                buefyClass('select', ['select', spanClasses], () => ({
-                    type: statusType,
-                    size,
-                    expanded,
-                    loading,
-                    multiple,
-                    rounded,
-                    empty: selected === null,
-                }))
-            ">
+    <div :class="controlPartClass" v-bind="rootAttrs">
+        <span :class="selectPartClass">
             <select
                 v-model="computedValue"
                 ref="select"
@@ -46,12 +27,7 @@
             </select>
         </span>
 
-        <b-icon
-            v-if="icon"
-            :class="buefyClass('select.icon', 'is-left', () => ({ side: 'left' }))"
-            :icon="icon"
-            :pack="iconPack"
-            :size="iconSize" />
+        <b-icon v-if="icon" :class="iconPartClass" :icon="icon" :pack="iconPack" :size="iconSize" />
     </div>
 </template>
 
@@ -116,6 +92,32 @@ export default defineComponent({
         }
     },
     computed: {
+        controlPartClass(): unknown {
+            const classes = [
+                'control',
+                { 'is-expanded': this.expanded, 'has-icons-left': this.icon },
+            ]
+            return this.buefyClass('select.control', classes, () => ({
+                expanded: this.expanded,
+                hasIconLeft: !!this.icon,
+            }))
+        },
+        selectPartClass(): unknown {
+            return this.buefyClass('select', ['select', this.spanClasses], () => ({
+                type: this.statusType,
+                size: this.size,
+                expanded: this.expanded,
+                loading: this.loading,
+                multiple: this.multiple,
+                rounded: this.rounded,
+                empty: this.selected === null,
+            }))
+        },
+        iconPartClass(): unknown {
+            return this.buefyClass('select.icon', 'is-left', () => ({
+                side: 'left',
+            }))
+        },
         computedValue: {
             get() {
                 return this.selected

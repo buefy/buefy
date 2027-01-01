@@ -1,7 +1,7 @@
 <template>
     <component
         :is="computedTag"
-        v-bind="getAttrs()"
+        v-bind="getButtonRootAttrs()"
         :type="isNativeControl ? nativeType : undefined"
         :disabled="isNativeControl ? $attrs.disabled : undefined"
         :aria-busy="loading || $attrs['aria-busy']"
@@ -21,7 +21,7 @@ import type { PropType } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
-import { buefyClass, hasCssAdapter } from '../../utils/cssAdapter'
+import { buefyClass } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 // Allowed native types.
@@ -102,11 +102,16 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** A method, because `$attrs` isn't reactive. */
-        getAttrs() {
-            const { size, type } = this
+        getButtonRootAttrs() {
+            // `class` also keeps its place as the first attribute
+            const attrs: Record<string, unknown> = {
+                class: undefined,
+                ...(this.loading ? this.withoutClicks(this.$attrs) : this.$attrs),
+            }
             const classes = [
-                size,
-                type,
+                'button',
+                this.size,
+                this.type,
                 {
                     'is-rounded': this.rounded,
                     'is-loading': this.loading,
@@ -119,30 +124,20 @@ export default defineComponent({
                     'is-selected': this.selected,
                 },
             ]
-            const attrs: Record<string, unknown> = {
-                // also keeps its place as the first attribute
-                class: undefined,
-                ...(this.loading ? this.withoutClicks(this.$attrs) : this.$attrs),
-            }
-            attrs.class = hasCssAdapter(this)
-                ? [
-                      this.buefyClass('button', ['button', classes], () => ({
-                          type,
-                          size,
-                          rounded: this.rounded,
-                          loading: this.loading,
-                          outlined: this.outlined,
-                          expanded: this.expanded,
-                          inverted: this.inverted,
-                          focused: this.focused,
-                          active: this.active,
-                          hovered: this.hovered,
-                          selected: this.selected,
-                      })),
-                      attrs.class,
-                  ]
-                : // The order that the HTML has always had. Apps have it in snapshots.
-                  ['button', attrs.class, classes]
+            const getState = () => ({
+                type: this.type,
+                size: this.size,
+                rounded: this.rounded,
+                loading: this.loading,
+                outlined: this.outlined,
+                expanded: this.expanded,
+                inverted: this.inverted,
+                focused: this.focused,
+                active: this.active,
+                hovered: this.hovered,
+                selected: this.selected,
+            })
+            attrs.class = this.buefyClass('button', classes, getState, attrs.class)
             return attrs
         },
         /**
