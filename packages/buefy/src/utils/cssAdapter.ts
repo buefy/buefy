@@ -344,6 +344,25 @@ type StatelessPartName = {
 }[CssPartName]
 
 /**
+ * What {@link buefyClass} accepts. It has a name because API Extractor writes the type of a function
+ * from another file wrong, which breaks the published types.
+ */
+export interface BuefyClass {
+    <Name extends StatelessPartName>(
+        this: Pick<ComponentPublicInstance, '$'>,
+        name: Name,
+        classes: unknown,
+    ): unknown
+    <Name extends CssPartName>(
+        this: Pick<ComponentPublicInstance, '$'>,
+        name: Name,
+        classes: unknown,
+        getState: () => RawState<CssPartStates[Name]>,
+        appClass?: unknown,
+    ): unknown
+}
+
+/**
  * The classes of a part: those of the adapter, or else what Buefy has always used. Put it into the
  * `methods` of a component, and call it in a computed property for each part.
  *
@@ -362,19 +381,7 @@ type StatelessPartName = {
  * @param appClass - Only for a class of the app that has always come after the first one of Buefy.
  * It has to stay there, because apps have the HTML in snapshots. `classes` has to be a list then.
  */
-export function buefyClass<Name extends StatelessPartName>(
-    this: Pick<ComponentPublicInstance, '$'>,
-    name: Name,
-    classes: unknown,
-): unknown
-export function buefyClass<Name extends CssPartName>(
-    this: Pick<ComponentPublicInstance, '$'>,
-    name: Name,
-    classes: unknown,
-    getState: () => RawState<CssPartStates[Name]>,
-    appClass?: unknown,
-): unknown
-export function buefyClass(
+export const buefyClass: BuefyClass = function (
     this: Pick<ComponentPublicInstance, '$'>,
     name: CssPartName,
     classes: unknown,

@@ -136,7 +136,7 @@ contentStyle(): {
 maxHeight: string | undefined;
 };
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getAutocompletePartClass(inBody: boolean): unknown;
 getOptionPartClass(option: any): unknown;
 syncWindowListeners(): void;
@@ -301,7 +301,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -432,7 +432,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -818,7 +818,7 @@ computedTag(): string | Record<string, any>;
 isNativeControl(): boolean;
 iconSize(): string;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getButtonRootAttrs(): Record<string, unknown>;
 withoutClicks(attrs: Record<string, unknown>): {
 onClickCapture: (event: Event) => void;
@@ -1395,7 +1395,7 @@ labelPartClass(): unknown;
 isChecked(): boolean;
 checkmarkAlias(): SvgIconAlias;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 }, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1493,7 +1493,7 @@ controlPartClass(): unknown;
 buttonPartClass(): unknown;
 checked(): boolean;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 }, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -1985,7 +1985,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -2116,7 +2116,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -2674,7 +2674,7 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
-    buefyClass: buefyClass;
+    buefyClass: BuefyClass;
     registerControl(control: unknown): void;
     unregisterControl(control: unknown): void;
     updateControl(control: unknown): void;
@@ -2805,7 +2805,7 @@ default: () => boolean;
     hasLabel(): string | Slot<any> | undefined;
     hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
     }, {
-    buefyClass: buefyClass;
+    buefyClass: BuefyClass;
     registerControl(control: unknown): void;
     unregisterControl(control: unknown): void;
     updateControl(control: unknown): void;
@@ -3482,7 +3482,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -3613,7 +3613,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -4130,7 +4130,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -4261,7 +4261,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -4643,7 +4643,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -4987,7 +4987,7 @@ overflow: string | undefined;
 };
 hoverable(): boolean;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getDropdownPartClass(classes: unknown, inBody?: boolean): unknown;
 moveToBody(): void;
 moveFromBody(): void;
@@ -5178,7 +5178,7 @@ isClickable(): boolean;
 isActive(): boolean;
 isFocusable(): boolean;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 selectItem(): void;
 onKeydown(event: KeyboardEvent): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
@@ -5282,7 +5282,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -5376,7 +5376,7 @@ newCustomSize(): string | null;
 customSizeByPack(): string | null;
 useIconComponent(): string | null | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getEquivalentIconOf(value: string): string;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: (StringConstructor | ObjectConstructor)[];
@@ -5611,7 +5611,7 @@ hasMessage(): boolean;
 passwordVisibleIcon(): "eye" | "eye-off";
 valueLength(): number;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 togglePasswordVisibility(): void;
 focusUnlessOnIcon(): void;
 getButtonAttrs(name: string | undefined): {
@@ -5769,7 +5769,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -5900,7 +5900,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -6488,7 +6488,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -7058,7 +7058,7 @@ disabledMax(): boolean;
 stepDecimals(): number;
 disabledOrUndefined(): true | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getControlPartClass(operation: ControlOperation): unknown;
 getButtonPartClass(control: ControlOperation): unknown;
 isDisabled(control: ControlOperation): boolean;
@@ -7209,7 +7209,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7340,7 +7340,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7738,7 +7738,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -7869,7 +7869,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -8411,7 +8411,7 @@ rootPartClass(): unknown;
 checkPartClass(): unknown;
 labelPartClass(): unknown;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 }, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -8489,7 +8489,7 @@ labelClass(): (string | {
 'is-focused': boolean;
 } | null | undefined)[];
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 }, DefineComponent<    {
 modelValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
 nativeValue: (ArrayConstructor | NumberConstructor | StringConstructor | ObjectConstructor | BooleanConstructor | FunctionConstructor)[];
@@ -8757,7 +8757,7 @@ spanClasses(): (string | {
 'is-empty': boolean;
 } | undefined)[];
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 clearPlaceholderValue(input: VNode): void;
 }, DefineComponent<    {
 compatFallthrough: {
@@ -8898,7 +8898,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -9029,7 +9029,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -10133,7 +10133,7 @@ checkClasses(): (string | {
 showControlLabel(): boolean;
 disabledOrUndefined(): true | undefined;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 getDescribedElements(): HTMLElement[];
 focus(): void;
 }, DefineComponent<    {}, {}, {}, {}, {
@@ -11630,7 +11630,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -11761,7 +11761,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -12470,7 +12470,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -12601,7 +12601,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -13460,7 +13460,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -13591,7 +13591,7 @@ isInvalid(): boolean;
 hasLabel(): string | Slot<any> | undefined;
 hasMessage(): Slot<any> | FieldMessagePropItem | FieldMessagePropItem[] | undefined;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 registerControl(control: unknown): void;
 unregisterControl(control: unknown): void;
 updateControl(control: unknown): void;
@@ -14220,10 +14220,12 @@ const Buefy: {
 export default Buefy;
 
 // @public
-function buefyClass<Name extends StatelessPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown): unknown;
-
-// @public (undocumented)
-function buefyClass<Name extends CssPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown, getState: () => RawState<CssPartStates[Name]>, appClass?: unknown): unknown;
+interface BuefyClass {
+    // (undocumented)
+    <Name extends StatelessPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown): unknown;
+    // (undocumented)
+    <Name extends CssPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown, getState: () => RawState<CssPartStates[Name]>, appClass?: unknown): unknown;
+}
 
 // @public (undocumented)
 export interface BuefyConfig {
@@ -15273,7 +15275,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
-buefyClass: buefyClass;
+buefyClass: BuefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
@@ -16179,7 +16181,7 @@ customStyle(): {
 maxWidth: string;
 } | null;
 }, {
-buefyClass: typeof buefyClass;
+buefyClass: BuefyClass;
 handleScroll(): void;
 acquireScrollLock(): void;
 releaseScrollLock(): void;
