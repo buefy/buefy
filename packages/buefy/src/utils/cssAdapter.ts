@@ -1,4 +1,4 @@
-import { normalizeClass } from 'vue'
+import { normalizeClass, warn } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
@@ -337,8 +337,8 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * `is-clipped-touch` on `<html>` and `is-noscroll` on `<body>`, which keep the page from scrolling,
  * and the names of transitions, such as `fade-enter-active`.
  *
- * @returns Nothing for a part that it doesn't know, which keeps the classes of Buefy. An empty text
- * is for no classes.
+ * @returns Nothing for a part that it doesn't know. The next adapter of a list is asked then, and at
+ * the end the classes of Buefy stay. An empty text or list is for no classes.
  *
  * @example
  * ```ts
@@ -389,6 +389,24 @@ function readState(raw: Record<string, unknown>) {
         if (key === 'type') state.tone = names.find((name) => isTone(name) && name !== main)
     }
     return state
+}
+
+/** Not for each app, because a server makes one for each request. */
+let hasWarned = false
+
+/** The adapters of the `cssAdapter` option, or `undefined` if there is none. */
+const getAdapters = ({ $ }: Pick<ComponentPublicInstance, '$'>): CssAdapter[] | undefined => {
+    const { cssAdapter } = getConfig($.appContext)
+    if (!cssAdapter) return undefined
+    // a list may have empty places, as `[dark && darkAdapter, adapter]` has
+    const list = (Array.isArray(cssAdapter) ? cssAdapter : [cssAdapter]).filter(Boolean)
+    const adapters = list.filter((adapter) => typeof adapter === 'function')
+    if (adapters.length < list.length && !hasWarned) {
+        hasWarned = true
+        // Vue only prints this in development
+        warn('The `cssAdapter` option has to be a function or a list of functions.')
+    }
+    return adapters.length > 0 ? adapters : undefined
 }
 
 /** The parts that always look the same, so they have no state to tell. */
@@ -456,8 +474,8 @@ export const buefyClass: BuefyClass = function (
     getState?: () => object,
     appClass?: unknown,
 ): unknown {
-    const { cssAdapter } = getConfig(this.$.appContext)
-    if (!cssAdapter) {
+    const adapters = getAdapters(this)
+    if (!adapters) {
         if (!appClass) return classes
         const [first, ...rest] = classes as unknown[]
         return [first, appClass, rest]
@@ -465,14 +483,16 @@ export const buefyClass: BuefyClass = function (
     const part = typeof name === 'string' ? { name, classes: null, state: null } : name
     const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
     const state = readState({ ...getState?.(), ...part.state })
-    const answer = cssAdapter({ name: part.name, state, classes: own } as unknown as CssPart)
+    const request = { name: part.name, state, classes: own } as unknown as CssPart
+    let answer: ReturnType<CssAdapter>
+    for (const adapter of adapters) {
+        answer = adapter(request)
+        if (answer != null) break
+    }
     // an element that never had a class gets no empty `class` either
     if (answer == null && !classes) return appClass
     return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
 }
-
-const hasAdapter = ({ $ }: Pick<ComponentPublicInstance, '$'>) =>
-    !!getConfig($.appContext).cssAdapter
 
 /**
  * The attributes for a component of Buefy whose root is a part of the component around it, such as
@@ -490,7 +510,7 @@ export function getRootPartAttrs<Name extends keyof InnerRoots>(
     classes: unknown,
     getState: () => RawState<Omit<CssPartStates[Name], keyof CssPartStates[InnerRoots[Name]]>>,
 ): { class: unknown } | { cssPart: CssRootPart } {
-    return hasAdapter(vm) ? { cssPart: { name, classes, state: getState() } } : { class: classes }
+    return getAdapters(vm) ? { cssPart: { name, classes, state: getState() } } : { class: classes }
 }
 
 /**
@@ -506,7 +526,7 @@ export function findParts(
     byClass: string,
     other: string,
 ): NodeListOf<HTMLElement> {
-    const [first, second] = hasAdapter(vm) ? [other, byClass] : [byClass, other]
+    const [first, second] = getAdapters(vm) ? [other, byClass] : [byClass, other]
     const found = root.querySelectorAll<HTMLElement>(first)
     return found.length > 0 ? found : root.querySelectorAll(second)
 }
@@ -526,6 +546,6 @@ export function findPart(
     refName: string,
 ): Element | undefined {
     const byRef = vm.$refs[refName] as Element | undefined
-    if (byRef && hasAdapter(vm)) return byRef
+    if (byRef && getAdapters(vm)) return byRef
     return root?.querySelector(byClass) ?? byRef
 }

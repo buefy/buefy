@@ -723,7 +723,7 @@ export interface BuefyConfig {
     texts?: BuefyTextOptions | null
     /**
      * A function that gives the classes of each part, so that another CSS framework can give the
-     * look in place of Bulma.
+     * look in place of Bulma. Or a list of them: for each part, the first answer counts.
      *
      * @remarks
      * Experimental: this can change in a minor version. Only some components ask it for now, see
@@ -732,7 +732,7 @@ export interface BuefyConfig {
      * Set it before the app is mounted. A component that is already on the page keeps its classes
      * until its own state changes.
      */
-    cssAdapter?: CssAdapter | null
+    cssAdapter?: CssAdapter | CssAdapter[] | null
 }
 
 let config: BuefyConfig = {

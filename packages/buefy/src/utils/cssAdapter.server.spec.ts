@@ -6,7 +6,7 @@ import { renderToString } from 'vue/server-renderer'
 import Buefy from '../index'
 import type { CssAdapter } from '../index'
 
-const render = (template: string, cssAdapter?: CssAdapter) =>
+const render = (template: string, cssAdapter?: CssAdapter | CssAdapter[]) =>
     renderToString(createSSRApp({ template }).use(Buefy, { cssAdapter }))
 
 describe('the cssAdapter option on a server', () => {
@@ -22,6 +22,25 @@ describe('the cssAdapter option on a server', () => {
             'class="x-radio.input"',
             'class="x-radio.check"',
             'class="x-radio.label"',
+        ])
+    })
+
+    it('asks a list in order, which each app has for itself', async () => {
+        const icon: CssAdapter = ({ name }) => (name === 'icon' ? 'own-icon' : undefined)
+        const template = '<b-icon icon="home" /><b-button /><b-tag />'
+        const html = await Promise.all([
+            render(template, [icon, () => 'one']),
+            render(template, [() => 'two', icon]),
+            render(template, []),
+        ])
+        const classesOf = (text: string) => [
+            /<span class="(.*?)"/.exec(text)![1],
+            /<button class="(.*?)"/.exec(text)![1],
+        ]
+        expect(html.map(classesOf)).toEqual([
+            ['own-icon', 'one'],
+            ['two', 'two'],
+            ['icon', 'button'],
         ])
     })
 

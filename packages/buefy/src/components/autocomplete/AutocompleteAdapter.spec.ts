@@ -3,6 +3,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import Buefy, { BAutocomplete } from '../../index'
+import type { CssAdapter } from '../../index'
 
 /*
  * With an adapter, `dropdown-content` and `dropdown-footer` are not Buefy's. An app can have them in
@@ -17,12 +18,12 @@ describe('BAutocomplete with an adapter and its usual classes in a slot', () => 
         for (const name in sizes) Object.defineProperty(element, name, { value: sizes[name] })
     }
 
-    const show = (slots: Record<string, string>) => {
+    const show = (slots: Record<string, string>, cssAdapter: CssAdapter[] = [() => 'z']) => {
         wrapper = mount(BAutocomplete, {
             attachTo: document.body,
             props: { data: ['One', 'Two'], openOnFocus: true, checkInfiniteScroll: true },
             slots,
-            global: { plugins: [[Buefy, { cssAdapter: () => 'z' }]] },
+            global: { plugins: [[Buefy, { cssAdapter }]] },
         })
         const box = wrapper.get('[role="listbox"]').element.parentElement!
         return { box, mine: wrapper.get('#mine').element }
@@ -51,6 +52,16 @@ describe('BAutocomplete with an adapter and its usual classes in a slot', () => 
         setSize(mine, { clientHeight: 500 })
         expect(scrolls(box)).toBe(0)
         box.scrollTop = 200
+        expect(scrolls(box)).toBe(1)
+    })
+
+    // as always without an adapter, for components that extend this one
+    it('finds a footer by its class if the list of adapters is empty', () => {
+        const header = '<div class="dropdown-footer" id="mine" />'
+        const { box, mine } = show({ header, footer: 'Footer' }, [])
+        setSize(box, { clientHeight: 100, scrollHeight: 300 })
+        setSize(box.parentElement!, { clientHeight: 100 })
+        setSize(mine, { clientHeight: 500 })
         expect(scrolls(box)).toBe(1)
     })
 

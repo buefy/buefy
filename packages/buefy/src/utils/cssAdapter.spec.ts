@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, expectTypeOf, it } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { createApp, nextTick } from 'vue'
@@ -30,7 +30,7 @@ const ask = <Name extends CssPartName>(template: string, name: Name) => {
     return parts.find((part) => part.name === name) as unknown as CssPart<Name>
 }
 
-const show = (template: string, cssAdapter: CssAdapter | null) => {
+const show = (template: string, cssAdapter: CssAdapter | CssAdapter[] | null) => {
     wrapper = mount({ template }, { global: { plugins: [[Buefy, { cssAdapter }]] } })
     return wrapper
 }
@@ -176,6 +176,54 @@ describe('the cssAdapter option', () => {
         three.app.mount(three.host)
         expect(three.host.querySelector('button')!.className).toBe('button')
         three.app.unmount()
+    })
+
+    it('asks the adapters of a list until one has an answer', () => {
+        const asked: string[] = []
+        const answerWith =
+            (name: string, answer: ReturnType<CssAdapter>): CssAdapter =>
+            () => {
+                asked.push(name)
+                return answer
+            }
+        const none = [answerWith('a', undefined), answerWith('b', null)]
+        const classesWith = (...adapters: CssAdapter[]) => {
+            asked.length = 0
+            const html = show('<b-button />', adapters)
+            const { className } = html.element
+            html.unmount()
+            return className
+        }
+        expect(classesWith(...none, answerWith('c', 'x'), answerWith('d', 'y'))).toBe('x')
+        expect(asked).toEqual(['a', 'b', 'c'])
+        // these are answers too: no classes
+        expect(classesWith(answerWith('a', ''), answerWith('b', 'y'))).toBe('')
+        expect(classesWith(answerWith('a', []), answerWith('b', 'y'))).toBe('')
+        expect(asked).toEqual(['a'])
+        expect(classesWith(...none)).toBe('button')
+        expect(classesWith()).toBe('button')
+    })
+
+    it('allows empty places in a list', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const adapters = [undefined, false, () => 'x'] as CssAdapter[]
+        expect(show('<b-button />', adapters).classes()).toEqual(['x'])
+        expect(warn).not.toHaveBeenCalled()
+        warn.mockRestore()
+    })
+
+    it('warns once about something else than a function, and uses the classes of Buefy', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        for (const wrong of ['x', {}, true, 1, ['x'], [{}]]) {
+            const html = show('<b-button /><b-autocomplete />', wrong as unknown as CssAdapter)
+            expect(html.get('button').classes()).toEqual(['button'])
+            html.unmount()
+        }
+        const messages = warn.mock.calls.filter(([text]) => String(text).includes('`cssAdapter`'))
+        expect(messages).toHaveLength(1)
+        // one that is wrong doesn't take the others away
+        expect(show('<b-button />', ['x', () => 'y'] as CssAdapter[]).classes()).toEqual(['y'])
+        warn.mockRestore()
     })
 
     it('reaches what code opens', async () => {
