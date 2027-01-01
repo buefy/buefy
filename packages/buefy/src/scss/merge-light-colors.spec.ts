@@ -15,6 +15,8 @@ const sheet = (root: string, system: string, dark: string, light: string) =>
     `[data-theme=light], .theme-light { ${light} }`
 
 describe('mergeLightColors', () => {
+    // `} ` in front of a selector: the first list ends with the same selectors after the merge
+
     it('removes what both copies repeat', () => {
         expect(merge(sheet('--a: 1; --b: 2', '--a: 1; --b: 2', '--c: 3', '--a: 1; --b: 2'))).toBe(
             ':root, [data-theme=light], .theme-light { --a: 1; --b: 2 } ' +
@@ -24,20 +26,28 @@ describe('mergeLightColors', () => {
 
     it('leaves a color of the light theme that the dark system changes', () => {
         expect(merge(sheet('--a: 1; --b: 2', '--a: 1', '--a: 9', '--a: 1; --b: 2'))).toContain(
-            '[data-theme=light], .theme-light { --a: 1',
+            '} [data-theme=light], .theme-light { --a: 1',
         )
     })
 
     it('leaves a color with another value', () => {
         const css = merge(sheet('--a: 1', '--a: 2', '--b: 3', '--a: 1'))
         expect(css).toContain('(prefers-color-scheme: light) { :root { --a: 2')
-        expect(css).toContain('[data-theme=light], .theme-light { --a: 1')
+        expect(css).toContain('} [data-theme=light], .theme-light { --a: 1')
+    })
+
+    it('leaves a color that a rule for the root and something else changes', () => {
+        const css = sheet('--a: 1; --b: 2', '--b: 2', '--c: 3', '--a: 1; --b: 2')
+        const between = ':root, .other { --a: 9 } [data-theme=light]'
+        expect(merge(css.replace('[data-theme=light]', between))).toContain(
+            '} [data-theme=light], .theme-light { --a: 1',
+        )
     })
 
     it('goes by the last value of a color that is there twice', () => {
         const css = merge(sheet('--a: 1; --a: 2', '--a: 1; --a: 2', '--b: 3', '--a: 2; --a: 1'))
         expect(css).not.toContain('(prefers-color-scheme: light)')
-        expect(css).toContain('[data-theme=light], .theme-light { --a: 2; --a: 1')
+        expect(css).toContain('} [data-theme=light], .theme-light { --a: 2; --a: 1')
     })
 
     it('fails if Bulma does not have the three lists', () => {

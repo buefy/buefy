@@ -17,11 +17,11 @@ const ROOT = '|:root'
 const SYSTEM_LIGHT = '@media (prefers-color-scheme: light)|:root'
 const LIGHT = '|.theme-light|[data-theme=light]'
 
-/** Rules for an element that can hold the colors: the root, or a part with its own theme. */
-const isHost = (rule) =>
-    rule.selectors.every((selector) =>
-        /^(:root|html|\[data-theme[^\]]*\]|\.theme-\w+)+$/.test(selector),
-    )
+/**
+ * Rules that may be for an element that holds the colors: the root, or a part with its own theme.
+ * One too many only means that a repeated color stays.
+ */
+const isHost = (rule) => /:root|html|\[data-theme|\.theme-/.test(rule.selector)
 
 /** The values that count: the last one of each property. */
 const valuesOf = (rule) =>
