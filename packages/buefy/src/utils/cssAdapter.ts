@@ -25,15 +25,11 @@ export type DefinedCssAdapter = (
     detail: unknown,
 ) => unknown
 
-/** The adapters of the `cssAdapter` option, or `undefined` if there is none. */
-const getAdapters = ({ $ }: Pick<ComponentPublicInstance, '$'>) => {
-    const { cssAdapter } = getConfig($.appContext)
-    return cssAdapter
-        ? ([] as (DefinedCssAdapter | false | null | undefined)[])
-              .concat(cssAdapter)
-              .filter(Boolean)
-        : []
-}
+/** The adapters of the `cssAdapter` option. A list may have empty places. */
+const getAdapters = ({ $ }: Pick<ComponentPublicInstance, '$'>) =>
+    ([] as unknown[])
+        .concat(getConfig($.appContext).cssAdapter)
+        .filter((adapter): adapter is DefinedCssAdapter => typeof adapter === 'function')
 
 /** The classes of a part: those of the first adapter that knows it, or else those of Buefy. */
 export function buefyClass(
@@ -44,7 +40,7 @@ export function buefyClass(
     appClass?: unknown,
 ): unknown {
     for (const adapter of getAdapters(this)) {
-        const answer = (adapter as DefinedCssAdapter)(this, name, classes, detail)
+        const answer = adapter(this, name, classes, detail)
         if (answer) return [answer, appClass]
     }
     // a root that is a part of the component around it keeps that one's classes too

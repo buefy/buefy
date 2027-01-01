@@ -1,3 +1,4 @@
+import { defineCssAdapter } from '../src/utils/defineCssAdapter'
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -42,7 +43,7 @@ describe.each([
     const show = <T extends object>(template: string, data?: T) => {
         // the page has the CSS of Bulma, which hides them without `is-active`
         addStyle('.modal, .dropdown-menu { display: block }')
-        return mount(template, data ?? ({} as T), { cssAdapter })
+        return mount(template, data ?? ({} as T), { cssAdapter: defineCssAdapter(cssAdapter) })
     }
 
     it.each(['', 'append-to-body'])('the keys of a dropdown work %s', async (body) => {

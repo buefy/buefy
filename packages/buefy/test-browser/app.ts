@@ -1,3 +1,4 @@
+import { defineCssAdapter } from '../src/utils/defineCssAdapter'
 import { createSSRApp, defineAsyncComponent, h } from 'vue'
 
 import Buefy, {
@@ -96,6 +97,6 @@ export const createTestApp = (
     return app.use(Buefy, {
         defaultLocale,
         icons: withIcons ? testIcons : null,
-        cssAdapter: withAdapter ? testAdapter : null,
+        cssAdapter: withAdapter ? defineCssAdapter(testAdapter) : null,
     })
 }

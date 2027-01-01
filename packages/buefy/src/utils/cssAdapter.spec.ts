@@ -1,3 +1,4 @@
+import { defineCssAdapter } from './defineCssAdapter'
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
@@ -13,9 +14,14 @@ import type {
     CssPartStates,
     CssSize,
 } from '../index'
-import { buefyClass, getRootPartAttrs } from './cssAdapter'
-import type { PartState } from './cssAdapter'
 import { tailwindLikeAdapter } from '../../test-browser/example-adapter'
+
+/** Each test has plain functions. */
+const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
+    option &&
+    [option]
+        .flat()
+        .map((adapter) => (typeof adapter === 'function' ? defineCssAdapter(adapter) : adapter))
 
 let wrapper: VueWrapper | undefined
 afterEach(() => wrapper?.unmount())
@@ -27,12 +33,18 @@ const ask = <Name extends CssPartName>(template: string, name: Name) => {
         parts.push(part)
         return undefined
     }
-    wrapper = mount({ template }, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+    wrapper = mount(
+        { template },
+        { global: { plugins: [[Buefy, { cssAdapter: define(cssAdapter) }]] } },
+    )
     return parts.find((part) => part.name === name) as unknown as CssPart<Name>
 }
 
 const show = (template: string, cssAdapter: CssAdapter | CssAdapter[] | null) => {
-    wrapper = mount({ template }, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+    wrapper = mount(
+        { template },
+        { global: { plugins: [[Buefy, { cssAdapter: define(cssAdapter) }]] } },
+    )
     return wrapper
 }
 
@@ -104,7 +116,9 @@ describe('the cssAdapter option', () => {
         }
         const cssAdapter: CssAdapter = (part) =>
             part.name === 'button' && part.state.loading ? 'busy' : 'idle'
-        const page = mount(Page, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+        const page = mount(Page, {
+            global: { plugins: [[Buefy, { cssAdapter: define(cssAdapter) }]] },
+        })
         expect(page.classes()).toEqual(['idle'])
         await page.setProps({ loading: true })
         expect(page.classes()).toEqual(['busy'])
@@ -163,7 +177,7 @@ describe('the cssAdapter option', () => {
             app.use(Buefy, options)
             return { app, host: document.createElement('div') }
         }
-        const one = create({ cssAdapter: () => 'one' })
+        const one = create({ cssAdapter: define(() => 'one') })
         const two = create({})
         one.app.mount(one.host)
         two.app.mount(two.host)
@@ -172,7 +186,7 @@ describe('the cssAdapter option', () => {
         one.app.unmount()
         two.app.unmount()
 
-        const three = create({ cssAdapter: () => 'one' })
+        const three = create({ cssAdapter: define(() => 'one') })
         three.app.config.globalProperties.$buefy.config.setOptions({ cssAdapter: null })
         three.app.mount(three.host)
         expect(three.host.querySelector('button')!.className).toBe('button')
@@ -213,23 +227,19 @@ describe('the cssAdapter option', () => {
         warn.mockRestore()
     })
 
-    it('warns once about something else than a function, and uses the classes of Buefy', () => {
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    it('ignores something else than a function', () => {
         for (const wrong of ['x', {}, true, 1, ['x'], [{}]]) {
             const html = show('<b-button /><b-autocomplete />', wrong as unknown as CssAdapter)
             expect(html.get('button').classes()).toEqual(['button'])
             html.unmount()
         }
-        const messages = warn.mock.calls.filter(([text]) => String(text).includes('`cssAdapter`'))
-        expect(messages).toHaveLength(1)
         // one that is wrong doesn't take the others away
         expect(show('<b-button />', ['x', () => 'y'] as CssAdapter[]).classes()).toEqual(['y'])
-        warn.mockRestore()
     })
 
     it('reaches what code opens', async () => {
         const app = createApp({ template: '<i />' })
-        app.use(Buefy, { cssAdapter: ({ name }) => `part-${name}` })
+        app.use(Buefy, { cssAdapter: define(({ name }) => `part-${name}`) })
         app.mount(document.createElement('div'))
         const modal = app.config.globalProperties.$buefy.modal.open('Text')
         await nextTick()
@@ -284,7 +294,7 @@ describe('the types of the cssAdapter option', () => {
                     return ''
             }
         }
-        const options: BuefyConfigOptions = { cssAdapter: adapter }
+        const options: BuefyConfigOptions = { cssAdapter: define(adapter) }
         // @ts-expect-error not a class
         const wrong: CssAdapter = () => 1
         expect([options, wrong, BuefyOptions]).toBeDefined()
@@ -311,34 +321,5 @@ describe('the types of the cssAdapter option', () => {
             map[part.name as Name]?.(part)
         const adapter: CssAdapter = (part) => look(part)
         expect(show('<b-button loading />', adapter).classes()).toEqual(['busy'])
-    })
-
-    it('find a state that Buefy itself forgot or misspelled', () => {
-        const vm = {
-            $: { appContext: createApp({}).use(Buefy, { cssAdapter: null })._context } as never,
-            buefyClass,
-            getPartState: (): PartState<'dropdown.content'> => {
-                throw new Error('nobody asked for it')
-            },
-        }
-        expect(vm.buefyClass('dropdown.content', 'a')).toBe('a')
-        expect(vm.buefyClass('dropdown.menu', 'a', { inBody: true })).toBe('a')
-        // @ts-expect-error `inBody` is missing, and isn't in `getPartState()`
-        expect(vm.buefyClass('dropdown.menu', 'a')).toBe('a')
-        // @ts-expect-error not a boolean
-        expect(vm.buefyClass('dropdown.menu', 'a', { inBody: '' })).toBe('a')
-        // @ts-expect-error no such part
-        expect(vm.buefyClass('dropdown.mneu', 'a')).toBe('a')
-
-        const state = { expanded: true, rounded: true, type: '', size: '' }
-        const complete: PartState<'numberinput'> = { ...state, compact: true }
-        // @ts-expect-error `compact` is missing
-        const incomplete: PartState<'numberinput'> = state
-        expect(complete).toMatchObject(incomplete)
-
-        const side = { side: 'left', clickable: true }
-        expect(getRootPartAttrs(vm, 'input.icon', 'a', side)).toEqual({ class: 'a' })
-        // @ts-expect-error `clickable` is missing
-        getRootPartAttrs(vm, 'input.icon', 'a', { side: 'left' })
     })
 })

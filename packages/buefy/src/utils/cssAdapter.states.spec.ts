@@ -1,9 +1,14 @@
+import { defineCssAdapter } from './defineCssAdapter'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import type { App } from 'vue'
 
 import Buefy from '../index'
 import type { CssAdapter, CssPartName, CssPartStates, IconAdapter } from '../index'
+
+/** Each test has plain functions. */
+const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
+    option && [option].flat().map((adapter) => adapter && defineCssAdapter(adapter))
 
 /*
  * What an adapter is told about each part. `cssAdapter.parts.spec.ts` finds a class that no state
@@ -499,7 +504,7 @@ const icons: IconAdapter = ({ name, meaning }) =>
 const show = async ({ part, template, use }: Case) => {
     vi.useFakeTimers()
     app = createApp({ template })
-    app.use(Buefy, { cssAdapter: remember, icons })
+    app.use(Buefy, { cssAdapter: define(remember), icons })
     app.config.warnHandler = (message) => {
         throw new Error(message)
     }
