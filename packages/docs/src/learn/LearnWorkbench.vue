@@ -262,7 +262,7 @@ watch(shown, async (view, last) => {
 let observer: ResizeObserver | undefined
 onMounted(() => {
     measure()
-    // The page gets shorter when the announcement above is closed
+    // On an old release, the banner above appears when the list of versions has loaded
     observer = new ResizeObserver(measure)
     observer.observe(document.body)
     live.restart()

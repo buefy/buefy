@@ -18,7 +18,7 @@ interface Progress {
     done: string[]
     /** The day on which a lesson was done, as `2026-12-27`. Not known for all of them. */
     at: Record<string, string>
-    /** Whether the reader has closed the message that explains the page. */
+    /** Whether the docs of 3.5 leave out their message about how a lesson works. */
     knowsPage?: boolean
     /** Whether the list of files is open. Only there once the reader has opened or closed it. */
     explorer?: boolean
@@ -104,7 +104,6 @@ export function useLearnProgress() {
                 knowsPage: true,
             })
         },
-        dismissIntro: () => change({ knowsPage: true }),
         setExplorer: (explorer: boolean) => change({ explorer }),
         setWho: (who: string) => change({ who }),
         /** Stores the name for the certificate, or forgets it. */

@@ -1,23 +1,17 @@
 <template>
     <div class="content">
         <p>
-            Look at the result: a question, and a gray button that does nothing yet. At the end of
-            this track it's a feedback card with stars, a comment and a thank-you message. You need
-            to know some HTML and JavaScript, but you don't need to know Vue.
-        </p>
-        <p>
-            The button is plain HTML so far. A component is a tag of your own that brings its look
-            and its behavior with it, and Buefy is a collection of them.
+            Turn the gray button in the result into one of Buefy's, with a color and an icon. You
+            need some HTML and JavaScript for this track, but no Vue.
         </p>
 
         <h2>Your task</h2>
-        <p>
-            Replace the plain button with Buefy's. The code has two parts: the script at the top is
-            JavaScript, and the template below it is the HTML of the page.
-        </p>
         <ol>
             <li>
-                <p>Replace the line that starts with <code>//</code> with this:</p>
+                <p>
+                    The script at the top of the code is JavaScript. In it, replace the line that
+                    starts with <code>//</code> with this:
+                </p>
                 <CodeView :code="importCode" lang="typescript" expanded />
                 <p>
                     Now your file knows Buefy's button, <code>BButton</code>. Use it: replace the
@@ -25,8 +19,10 @@
                 </p>
                 <CodeView :code="buttonCode" expanded />
                 <p>
-                    In a template you write <code>BButton</code> as <code>&lt;b-button&gt;</code>.
-                    It looks the same as before, and in the page it's still a real
+                    The template below the script is the HTML of the page. In a template you write
+                    <code>BButton</code> as <code>&lt;b-button&gt;</code>. It's a component: a tag
+                    that brings its look and its behavior with it. Buefy is a collection of them.
+                    The button looks the same as before, and in the page it's still a real
                     <code>&lt;button&gt;</code>. So it works with the keyboard, and with screen
                     readers, the programs that read a page aloud.
                 </p>
@@ -42,6 +38,7 @@
                 <p>Add <code>icon-left="send"</code> after that. The button gets an icon.</p>
             </li>
         </ol>
+        <p>The result follows while you type.</p>
 
         <LearnChecks>
             <LearnCheck> The button has a color, and a paper plane before its text. </LearnCheck>
@@ -68,6 +65,10 @@
             <code>.use(Buefy)</code> also makes every component known, so nothing here complains
             about a forgotten import. Write the import anyway, because a project without
             <code>.use(Buefy)</code> needs it.
+        </p>
+        <p>
+            In the next lessons, this page becomes a feedback card with stars, a comment and a
+            thank-you message.
         </p>
     </div>
 </template>
