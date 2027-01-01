@@ -43,9 +43,9 @@
             <li>
                 <p>
                     Show a spinner while the form is on its way: give the button
-                    <code>:loading="isSending"</code>. A loading button ignores the mouse and the
-                    keyboard, and until it is done, <kbd>Enter</kbd> in a field does nothing either.
-                    So nobody sends the form twice.
+                    <code>:loading="isSending"</code>. Since Buefy 3.6, a loading button ignores the
+                    keyboard too, not only the mouse, and <kbd>Enter</kbd> in a field does nothing
+                    until it is done. So nobody sends the form twice.
                 </p>
             </li>
             <li>
