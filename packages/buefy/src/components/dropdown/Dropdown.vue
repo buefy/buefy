@@ -72,6 +72,7 @@ import {
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
 import type { MenuLabel } from '../../utils/menuLabel'
 import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
@@ -1037,6 +1038,8 @@ export default defineComponent({
             },
             { immediate: true },
         )
+        trackElement(this, { kind: 'menu' }, () => this.$refs.dropdownMenu)
+        trackElement(this, { kind: 'trigger' }, () => this.$refs.trigger)
         // One that Escape can't close must not keep a modal around it from closing
         trackOverlay(
             this,

@@ -36,6 +36,7 @@ import type { PropType } from 'vue'
 
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
+import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
 
@@ -187,6 +188,13 @@ export default defineComponent({
             this.selectItem()
             ;(this.parent as DropdownInstance).focusTrigger()
         },
+    },
+    created() {
+        trackElement(
+            this,
+            { kind: 'item', hasLink: () => this.hasLink, isActive: () => this.isActive },
+            () => (this.separator ? undefined : this.$el),
+        )
     },
 })
 </script>

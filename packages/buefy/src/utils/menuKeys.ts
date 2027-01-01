@@ -1,3 +1,5 @@
+import { findClosest, getKnown, isKnown } from './knownElements'
+
 /** What a key press can move the focus to when the focus isn't on an item yet. */
 export type MenuEdge = 'first' | 'last'
 
@@ -13,7 +15,14 @@ const TYPING_PAUSE = 500
 
 const SEARCH_TYPES = ['text', 'search', 'email', 'url', 'tel', 'password']
 
-const ITEM = '.dropdown-item, .has-link'
+const isItem = (element: Element) => isKnown(element, 'item', '.dropdown-item, .has-link')
+
+const isLinkItem = (element: Element) =>
+    !!getKnown(element, 'item')?.hasLink?.() || element.matches('.has-link')
+
+/** The menu that an element is in. An autocomplete has one too. */
+const getMenu = (element: Element) =>
+    findClosest(element, (parent) => isKnown(parent, 'menu', '.dropdown-menu'))
 
 /** The app can hide an item with `v-show`. jsdom and older browsers can't tell. */
 const isVisible = (element: Element) =>
@@ -26,13 +35,13 @@ const isVisible = (element: Element) =>
  * It reads the page, because the order in which items are created isn't the order in which they
  * are shown. Of an item with a link, it returns the link. A menu inside this one keeps its items.
  *
- * @param menu - The element with the class `dropdown-menu`.
+ * @param menu - What a dropdown opens, with the class `dropdown-menu`.
  */
 export function getMenuItems(menu: Element): HTMLElement[] {
-    return Array.from(menu.querySelectorAll(ITEM))
-        .filter((item) => item.closest('.dropdown-menu') === menu)
+    return Array.from(menu.querySelectorAll('*'))
+        .filter((element) => isItem(element) && getMenu(element) === menu)
         .map((item) =>
-            item.matches('.has-link')
+            isLinkItem(item)
                 ? item.querySelector<HTMLElement>('a[href], a[tabindex="0"]')
                 : (item as HTMLElement),
         )
@@ -78,10 +87,16 @@ export function isSearchField(element: Element, menu: Element): boolean {
     if (!element.matches('input:read-write') || element.matches('[tabindex="-1"]')) return false
     if (!SEARCH_TYPES.includes((element as HTMLInputElement).type)) return false
     if (element.matches('[list], [aria-autocomplete], [role]:not([role="searchbox"])')) return false
-    if (element.closest('.dropdown-menu') !== menu) return false
-    const trigger = element.closest('.dropdown-trigger')
+    if (getMenu(element) !== menu) return false
+    const trigger = findClosest(element, (parent) =>
+        isKnown(parent, 'trigger', '.dropdown-trigger'),
+    )
     if (trigger && menu.contains(trigger)) return false
-    return !element.closest('a.dropdown-item, .has-link') && isVisible(element)
+    const item = findClosest(
+        element,
+        (parent) => isLinkItem(parent) || (parent.matches('a') && isItem(parent)),
+    )
+    return !item && isVisible(element)
 }
 
 const isBefore = (element: Element, other: Element) =>
@@ -125,7 +140,7 @@ export function getFirstField(menu: Element, items: HTMLElement[]): HTMLElement 
     if (!field) return undefined
     if (items.every((item) => item.contains(field))) {
         const controls = Array.from(menu.querySelectorAll(CONTROL)).filter(isVisible)
-        const box = field.closest('.control')
+        const box = findClosest(field, (parent) => isKnown(parent, 'control', '.control'))
         // the whole menu can be in the box of another field
         const ownBox = box && menu.contains(box) ? box : field
         const isOther = (control: Element) => !control.contains(field) && !ownBox.contains(control)
@@ -235,7 +250,10 @@ export function watchFocusedItem(
 
 /** The first item that has the selected value. */
 export const getSelectedItem = (items: HTMLElement[]) =>
-    items.find((item) => item.closest(ITEM)?.matches('.is-active'))
+    items.find((element) => {
+        const item = findClosest(element, isItem)
+        return item && (getKnown(item, 'item')?.isActive?.() || item.matches('.is-active'))
+    })
 
 /** Whether a key types a letter or a digit, in any script. See {@link isTypingName} for Space. */
 export const isTypedCharacter = (key: string) => /^[\p{L}\p{M}\p{N}]$/u.test(key)
