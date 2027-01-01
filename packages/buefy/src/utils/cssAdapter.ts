@@ -134,9 +134,10 @@ export interface CssPartStates {
         multiple: boolean
         rounded: boolean
         empty: boolean
+        hasIconLeft: boolean
     }
     /** The native `<select>`. It has no class without an adapter. */
-    select: CssPartStates['select.box'] & { hasIconLeft: boolean }
+    select: CssPartStates['select.box']
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input. The same for radio and switch. */
@@ -482,7 +483,7 @@ export const buefyClass: BuefyClass = function (
     }
     const part = typeof name === 'string' ? { name, classes: null, state: null } : name
     const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
-    const state = readState({ ...getState?.(), ...part.state })
+    const state = readState(Object.assign({}, getState?.(), part.state) as Record<string, unknown>)
     const request = { name: part.name, state, classes: own } as unknown as CssPart
     let answer: ReturnType<CssAdapter>
     for (const adapter of adapters) {

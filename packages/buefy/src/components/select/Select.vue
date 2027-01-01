@@ -106,10 +106,7 @@ export default defineComponent({
             return this.buefyClass('select.box', ['select', this.spanClasses], this.getSelectState)
         },
         selectPartClass(): unknown {
-            return this.buefyClass('select', undefined, () => ({
-                ...this.getSelectState(),
-                hasIconLeft: !!this.icon,
-            }))
+            return this.buefyClass('select', undefined, this.getSelectState)
         },
         iconPartAttrs(): object {
             return getRootPartAttrs(this, 'select.icon', 'is-left', () => ({
@@ -170,6 +167,7 @@ export default defineComponent({
                 multiple: this.multiple,
                 rounded: this.rounded,
                 empty: this.selected === null,
+                hasIconLeft: !!this.icon,
             }
         },
         /** Not a computed property, because Vue changes `$attrs` in place. */

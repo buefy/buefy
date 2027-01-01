@@ -224,6 +224,7 @@ for (const name of ['select.box', 'select'] as const) {
             rounded: 'rounded',
             multiple: 'multiple :model-value="[]"',
             empty: ':model-value="null"',
+            hasIconLeft: 'icon="home"',
         },
         (attribute) =>
             `<b-select ${attribute} ${attribute.includes('model') ? '' : ':model-value="1"'} />`,
@@ -234,7 +235,6 @@ for (const name of ['select.box', 'select'] as const) {
         size: 'small',
     })
 }
-oneByOne('select', { hasIconLeft: 'icon="home"' }, (attribute) => `<b-select ${attribute} />`)
 when('select.icon', `<b-select icon="lines" size="is-large" />`, {
     side: 'left',
     size: 'medium',
