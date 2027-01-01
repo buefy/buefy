@@ -98,6 +98,47 @@ it.each(['', 'append-to-body'])(
     },
 )
 
+it('lets Escape reach the modal after an appended tooltip scrolls out of view', async () => {
+    const state = mount(
+        inModal(`
+            <div id="scroll" style="height: 100px; overflow: auto">
+                <b-tooltip label="Help" append-to-body :auto-close="['escape']">
+                    <button id="tip">Hover</button>
+                </b-tooltip>
+                <div style="height: 400px"></div>
+            </div>`),
+        data(),
+    )
+    await settle()
+    await userEvent.hover($('#tip'))
+    const visible = () => isVisible($('.tooltip-content'))
+    await expect.poll(visible).toBe(true)
+    $('#scroll').scrollTop = 350
+    await expect.poll(visible).toBe(false)
+    await escape()
+    expect(state.open).toBe(false)
+})
+
+it('lets a button in the content receive a click when the trigger blurs', async () => {
+    const state = mount(
+        `<b-tooltip :triggers="['click']">
+            <template #content><button id="action" @click="clicked = true">Action</button></template>
+            <button id="tip">Click</button>
+        </b-tooltip>`,
+        data({ clicked: false }),
+    )
+    await settle()
+    await click('#tip')
+    await expect.poll(() => isVisible($('#action'))).toBe(true)
+    await userEvent.hover($('#action'))
+    $('#tip').focus()
+    $('#action').focus()
+    await settle()
+    expect(isVisible($('#action'))).toBe(true)
+    await click('#action')
+    expect(state.clicked).toBe(true)
+})
+
 describe.each(cases)('$name $append', ({ name, template, trigger }) => {
     it('closes before the modal around it (B10)', async () => {
         const state = mount(inModal(template), data())

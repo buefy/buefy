@@ -23,7 +23,7 @@
             @contextmenu="onContextMenu"
             @mouseenter="onHover"
             @focus.capture="onFocus"
-            @blur.capture="close"
+            @blur.capture="onBlur"
             @mouseleave="onMouseLeave">
             <slot ref="slot" />
         </div>
@@ -487,9 +487,13 @@ export default defineComponent({
                 this.isActive = true
             }
         },
+        onBlur() {
+            // A press on the content blurs the trigger before the click reaches its target.
+            if (!(this.$refs.content as Element)?.matches(':hover')) this.close()
+        },
         onMouseLeave() {
             // Give the pointer time to cross the gap between the trigger and the text.
-            if (this.autoClose === true && this.isActive && !this.closeDelay) {
+            if (this.autoClose === true && this.isActive && this.closeDelay == null) {
                 clearTimeout(this.timer)
                 this.timer = setTimeout(() => this.close(), 150)
             } else {
@@ -584,6 +588,7 @@ export default defineComponent({
                 (this.autoClose === true ||
                     (Array.isArray(this.autoClose) && this.autoClose.includes('escape'))),
             {
+                getElement: () => this.$refs.content as Element,
                 isPartOfPage: () => true,
                 close: () => {
                     // The app keeps it open, and in its place it is hidden with the overlay

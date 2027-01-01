@@ -239,6 +239,16 @@ describe('BTooltip closing', () => {
     const mountTooltip = (props: object) =>
         shallowMount(BTooltip, { props: { label: 'tip', ...props } })
 
+    it('closes immediately when closeDelay is explicitly zero', async () => {
+        const wrapper = mountTooltip({ closeDelay: 0 })
+        const trigger = wrapper.get('.tooltip-trigger')
+        await trigger.trigger('mouseenter')
+        expect(wrapper.vm.isActive).toBe(true)
+        await trigger.trigger('mouseleave')
+        expect(wrapper.vm.isActive).toBe(false)
+        wrapper.unmount()
+    })
+
     it('allows the pointer to cross the gap to the text and back', async () => {
         const wrapper = mountTooltip({})
         const trigger = wrapper.get('.tooltip-trigger')
