@@ -16,6 +16,7 @@
             :indeterminate.prop="indeterminate"
             type="checkbox"
             ref="input"
+            v-bind="{ class: inputPartClass }"
             @click.stop
             :autocomplete="autocomplete"
             :disabled="disabledOrUndefined"
@@ -89,6 +90,12 @@ export default defineComponent({
                 size: this.size,
                 disabled: this.disabled,
                 checked: this.isChecked,
+            }))
+        },
+        inputPartClass(): unknown {
+            return this.buefyClass('checkbox.input', undefined, () => ({
+                type: this.type,
+                size: this.size,
             }))
         },
         checkPartClass(): unknown {

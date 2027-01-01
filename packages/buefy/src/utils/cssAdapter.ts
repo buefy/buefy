@@ -130,8 +130,13 @@ export interface CssPartStates {
     select: CssPartStates['select.box'] & { hasIconLeft: boolean }
     'select.icon': CssPartStates['icon'] & { side: 'left' }
 
-    /** The label around the native input, which has no class. The same for radio and switch. */
+    /** The label around the native input. The same for radio and switch. */
     checkbox: { size: CssSize | undefined; disabled: boolean; checked: boolean }
+    /**
+     * The native input. It has no class without an adapter. In CSS, `:checked` and `:indeterminate`
+     * tell its state. The same for all parts that end in `.input`.
+     */
+    'checkbox.input': CssColor & { size: CssSize | undefined }
     /** What people see instead of the native input. */
     'checkbox.check': CssColor & { checked: boolean; indeterminate: boolean }
     'checkbox.label': { disabled: boolean }
@@ -141,6 +146,7 @@ export interface CssPartStates {
      * radio of the group. In CSS, `:checked` of the native input is always right.
      */
     radio: { size: CssSize | undefined; disabled: boolean; checked: boolean }
+    'radio.input': CssColor & { size: CssSize | undefined }
     /** See `radio` for `checked`. */
     'radio.check': CssColor & { checked: boolean }
     'radio.label': { disabled: boolean }
@@ -154,8 +160,15 @@ export interface CssPartStates {
         leftLabel: boolean
         checked: boolean
     }
-    'switch.check': CssColor & {
+    'switch.input': CssColor & {
         /** The color while it is off. */
+        passiveType: string | undefined
+        size: CssSize | undefined
+        rounded: boolean
+        outlined: boolean
+    }
+    'switch.check': CssColor & {
+        /** The same as in `switch.input`. */
         passiveType: string | undefined
         checked: boolean
         pressed: boolean
@@ -170,6 +183,7 @@ export interface CssPartStates {
         focused: boolean
         checked: boolean
     }
+    'checkbox-button.input': CssColor & { size: CssSize | undefined }
     'radio-button.control': { expanded: boolean }
     /** See `checkbox-button` for `type`, and `radio` for `checked`. */
     'radio-button': CssColor & {
@@ -178,6 +192,7 @@ export interface CssPartStates {
         focused: boolean
         checked: boolean
     }
+    'radio-button.input': CssColor & { size: CssSize | undefined }
 
     numberinput: {
         expanded: boolean

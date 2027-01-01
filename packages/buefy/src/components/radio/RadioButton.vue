@@ -13,6 +13,7 @@
                 :aria-label="ariaLabelForInput"
                 type="radio"
                 ref="input"
+                v-bind="{ class: inputPartClass }"
                 @click.stop
                 :disabled="disabledOrUndefined"
                 :required="requiredOrUndefined"
@@ -52,6 +53,12 @@ const RadioButon = defineComponent({
             const classes = ['control', { 'is-expanded': this.expanded }]
             return this.buefyClass('radio-button.control', classes, () => ({
                 expanded: this.expanded,
+            }))
+        },
+        inputPartClass(): unknown {
+            return this.buefyClass('radio-button.input', undefined, () => ({
+                type: this.type,
+                size: this.size,
             }))
         },
         buttonPartClass(): unknown {

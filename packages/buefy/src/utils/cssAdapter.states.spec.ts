@@ -310,6 +310,29 @@ oneByOne(
     (attribute) => `<b-switch ${attribute}>A</b-switch>`,
 )
 
+oneByOne(
+    'switch.input',
+    { rounded: 'rounded', outlined: 'outlined' },
+    (attribute) => `<b-switch ${attribute} ${attribute === 'rounded' ? '' : ':rounded="false"'} />`,
+)
+when(
+    'switch.input',
+    `<b-switch type="is-info is-light" passive-type="is-danger" size="is-small" />`,
+    {
+        type: 'info',
+        tone: 'light',
+        passiveType: 'danger',
+        size: 'small',
+    },
+)
+for (const name of ['checkbox', 'radio', 'checkbox-button', 'radio-button'] as const) {
+    when(`${name}.input`, `<b-${name} type="is-info is-light" size="is-small" />`, {
+        type: 'info',
+        tone: 'light',
+        size: 'small',
+    })
+}
+
 for (const name of ['checkbox-button', 'radio-button'] as const) {
     const getTemplate = (attribute: string) =>
         `<b-${name} native-value="a" :model-value="[]" ${attribute} />`.replace(

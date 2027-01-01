@@ -19,6 +19,7 @@ describe('the cssAdapter option on a server', () => {
         expect(html.match(/class="[^"]*"/g)).toEqual([
             'class="x-button own"',
             'class="b-radio x-radio"',
+            'class="x-radio.input"',
             'class="x-radio.check"',
             'class="x-radio.label"',
         ])

@@ -13,6 +13,7 @@
                 :aria-label="ariaLabelForInput"
                 type="checkbox"
                 ref="input"
+                v-bind="{ class: inputPartClass }"
                 @click.stop
                 :disabled="disabledOrUndefined"
                 :required="requiredOrUndefined"
@@ -51,6 +52,12 @@ export default defineComponent({
             const classes = ['control', { 'is-expanded': this.expanded }]
             return this.buefyClass('checkbox-button.control', classes, () => ({
                 expanded: this.expanded,
+            }))
+        },
+        inputPartClass(): unknown {
+            return this.buefyClass('checkbox-button.input', undefined, () => ({
+                type: this.type,
+                size: this.size,
             }))
         },
         buttonPartClass(): unknown {

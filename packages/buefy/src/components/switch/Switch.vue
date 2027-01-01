@@ -16,6 +16,7 @@
             :aria-label="ariaLabelForInput"
             type="checkbox"
             ref="input"
+            v-bind="{ class: inputPartClass }"
             @click.stop
             :disabled="disabledOrUndefined"
             :name="name"
@@ -99,6 +100,15 @@ const Switch = defineComponent({
                 outlined: this.outlined,
                 leftLabel: this.leftLabel,
                 checked: this.isSwitchOn,
+            }))
+        },
+        inputPartClass(): unknown {
+            return this.buefyClass('switch.input', undefined, () => ({
+                type: this.type,
+                passiveType: this.passiveType,
+                size: this.size,
+                rounded: this.rounded,
+                outlined: this.outlined,
             }))
         },
         checkPartClass(): unknown {
