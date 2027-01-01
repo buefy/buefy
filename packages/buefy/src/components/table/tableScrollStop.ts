@@ -3,6 +3,9 @@ import type { ComponentPublicInstance } from 'vue'
 
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
+/** A component that extends BTable can have a template without the tag. */
+const TABLE = ':scope > table, :scope > .table'
+
 /** What can take the focus, before looking at `tabindex` and `disabled`. */
 const CONTROLS =
     'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]'
@@ -49,9 +52,7 @@ export function followOverflow(table: ScrollableTable) {
             : null
         const fieldsets = wrapper ? fieldsetsAround(wrapper) : []
         // the table can move into another fieldset
-        const next = wrapper
-            ? [wrapper, wrapper.querySelector(':scope > .table')!, ...fieldsets]
-            : []
+        const next = wrapper ? [wrapper, wrapper.querySelector(TABLE)!, ...fieldsets] : []
         if (next.length === observed.length && next.every((el, i) => el === observed[i])) return
         stopObserving()
         observed = next
@@ -95,7 +96,7 @@ function observeStop(
     // also calls it once at the start
     const resizeObserver = new ResizeObserver(check)
     resizeObserver.observe(wrapper)
-    resizeObserver.observe(wrapper.querySelector(':scope > .table')!)
+    resizeObserver.observe(wrapper.querySelector(TABLE)!)
 
     // Rows can change without a new size, and without an update of the table: another page, or a
     // button that is disabled. Once per frame, because each check looks at the layout.
