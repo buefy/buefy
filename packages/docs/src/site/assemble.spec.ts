@@ -5,6 +5,7 @@ import {
     buildManifest,
     collectVersions,
     headerRules,
+    learnFolder,
     learnRedirects,
     minorFile,
     parsePageRedirects,
@@ -230,7 +231,7 @@ describe('Learn from docs that are older than it', () => {
     // The script never stops watching, so one run serves all tests
     beforeAll(() => {
         const script = document.createElement('script')
-        script.dataset.learn = '/next/learn'
+        script.dataset.learn = '/v3.5/learn'
         const current = vi.spyOn(document, 'currentScript', 'get').mockReturnValue(script)
         new Function(learnLink)()
         current.mockRestore()
@@ -239,18 +240,32 @@ describe('Learn from docs that are older than it', () => {
         document.body.innerHTML = ''
     })
 
-    it('sends the address and those of the lessons to /next/, not for good', () => {
-        expect(learnRedirects('/learn')).toEqual([
-            '/learn  /next/learn  302',
-            '/learn/*  /next/learn/:splat  302',
+    it('comes from the newest release that has it, and until then from /next/', () => {
+        const release = (id: string, pages: string[]) => ({
+            id,
+            version: `${id}.0`,
+            pages,
+            hasPageFiles: true,
+        })
+        const older = release('3.4', ['/'])
+        const first = release('3.5', ['/', '/learn'])
+        expect(learnFolder([older], '/learn')).toBe('next')
+        expect(learnFolder([first, older], '/learn')).toBe('v3.5')
+        expect(learnFolder([release('3.6', ['/', '/learn']), first, older], '/learn')).toBe('v3.6')
+    })
+
+    it('sends the address and those of the lessons to that folder, not for good', () => {
+        expect(learnRedirects('/learn', 'v3.5')).toEqual([
+            '/learn  /v3.5/learn  302',
+            '/learn/*  /v3.5/learn/:splat  302',
         ])
     })
 
     it('puts the script on a page', () => {
         const page = '<html><head><title>x</title></head><body></body></html>'
-        expect(addLearnLink(page, '/learn')).toBe(
+        expect(addLearnLink(page, '/learn', 'v3.5')).toBe(
             '<html><head><title>x</title>' +
-                '<script defer src="/js/learn-link.js" data-learn="/next/learn"></script></head>' +
+                '<script defer src="/js/learn-link.js" data-learn="/v3.5/learn"></script></head>' +
                 '<body></body></html>',
         )
     })
@@ -262,7 +277,7 @@ describe('Learn from docs that are older than it', () => {
         await new Promise((resolve) => setTimeout(resolve))
         expect(labels()).toEqual(['Home', 'Documentation', 'Learn', 'Expo'])
         expect(document.querySelector('.navbar-end a:nth-child(3)')?.getAttribute('href')).toBe(
-            '/next/learn',
+            '/v3.5/learn',
         )
     })
 
