@@ -42,7 +42,7 @@ export interface CssRootPart {
 }
 
 /**
- * What {@link buefyClass} accepts. It has a name because API Extractor writes the type of a function
+ * What `buefyClass()` accepts. It has a name because API Extractor writes the type of a function
  * from another file wrong, which breaks the published types.
  */
 export interface BuefyClass {
