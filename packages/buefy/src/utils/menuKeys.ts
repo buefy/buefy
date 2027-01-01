@@ -20,13 +20,29 @@ const isItem = (element: Element) => isKnown(element, 'item', '.dropdown-item, .
 const isLinkItem = (element: Element) =>
     !!getKnown(element, 'item')?.hasLink?.() || element.matches('.has-link')
 
+const isMenu = (element: Element) => isKnown(element, 'menu', '.dropdown-menu')
+
 /** The menu that an element is in. An autocomplete has one too. */
-const getMenu = (element: Element) =>
-    findClosest(element, (parent) => isKnown(parent, 'menu', '.dropdown-menu'))
+const getMenu = (element: Element) => findClosest(element, isMenu)
 
 /** The app can hide an item with `v-show`. jsdom and older browsers can't tell. */
 const isVisible = (element: Element) =>
     element.checkVisibility?.({ visibilityProperty: true }) !== false
+
+/** Whether an element is an item of this menu, or the link of one. */
+function isStop(element: HTMLElement, menu: Element): boolean {
+    let isFound = isItem(element) && !isLinkItem(element)
+    let parent = element.parentElement
+    while (parent && parent !== menu) {
+        // what is inside belongs to that menu
+        if (isMenu(parent)) isFound = false
+        else if (!isFound && isLinkItem(parent)) {
+            isFound = parent.querySelector('a[href], a[tabindex="0"]') === element
+        }
+        parent = parent.parentElement
+    }
+    return isFound
+}
 
 /**
  * The items that the arrow keys reach, in the order of the page: those that Tab stops at.
@@ -38,14 +54,9 @@ const isVisible = (element: Element) =>
  * @param menu - What a dropdown opens, with the class `dropdown-menu`.
  */
 export function getMenuItems(menu: Element): HTMLElement[] {
-    return Array.from(menu.querySelectorAll('*'))
-        .filter((element) => isItem(element) && getMenu(element) === menu)
-        .map((item) =>
-            isLinkItem(item)
-                ? item.querySelector<HTMLElement>('a[href], a[tabindex="0"]')
-                : (item as HTMLElement),
-        )
-        .filter((item): item is HTMLElement => !!item && item.matches('[tabindex="0"], a[href]'))
+    // Not all elements: a menu can have thousands, and each key press asks for the items
+    return Array.from(menu.querySelectorAll<HTMLElement>('a[href], [tabindex="0"]'))
+        .filter((element) => isStop(element, menu))
         .filter(isVisible)
 }
 
