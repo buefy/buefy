@@ -1,5 +1,8 @@
 <template>
-    <section v-if="consent !== 'denied'" class="sidebar-ads" aria-label="Advertising">
+    <section
+        v-if="consent !== 'denied' && !isAdMissing"
+        class="sidebar-ads"
+        aria-label="Advertising">
         <div v-if="consent === 'granted'" ref="adContainer" class="carbon-ad-container" />
         <div v-else class="ad-consent">
             <p>
@@ -21,6 +24,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useAdConsent } from '@/composables/useAdConsent'
+import { isAdMissing, showAd } from '@/utils/carbonAd'
 
 const { consent, setConsent } = useAdConsent()
 const adContainer = ref<HTMLElement | null>(null)
@@ -31,18 +35,22 @@ watch(
     async (value) => {
         if (value !== 'granted') return
         await nextTick()
-        if (!adContainer.value) return
-        const script = document.createElement('script')
-        script.async = true
-        script.src = 'https://cdn.carbonads.com/carbon.js?serve=CWYITK77&placement=buefyorg'
-        script.id = '_carbonads_js'
-        adContainer.value.appendChild(script)
+        if (adContainer.value) showAd(adContainer.value)
     },
     { immediate: true, flush: 'post' },
 )
 </script>
 
 <style lang="scss">
+.sidebar-ads {
+    margin-block: 1rem 1.5rem;
+}
+
+// Room for the ad, so that the text below doesn't move when it arrives.
+.carbon-ad-container {
+    min-height: 14.25rem;
+}
+
 .ad-consent {
     padding: 0.75rem;
     border: 1px solid var(--color-border);

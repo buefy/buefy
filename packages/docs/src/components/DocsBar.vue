@@ -39,6 +39,7 @@
                 </div>
                 <div class="sidebar-menu" @click="onClick">
                     <DocsMenu :menu="menu" />
+                    <SideBarAds v-if="wasOpened" />
                 </div>
             </div>
         </b-sidebar>
@@ -51,7 +52,9 @@ import { useRouter } from 'vue-router'
 import { BIcon, BSidebar } from 'buefy'
 
 import DocsMenu from '@/components/DocsMenu.vue'
+import SideBarAds from '@/components/SideBarAds.vue'
 import SidebarSearch from '@/components/SidebarSearch.vue'
+import { useAdConsent } from '@/composables/useAdConsent'
 import { useSearch } from '@/composables/useSearch'
 import type { PageTree } from '@/data/menu'
 import { focusPageTitle } from '@/utils/focus'
@@ -64,6 +67,8 @@ defineProps<{ menu: PageTree[] }>()
 
 const router = useRouter()
 const isOpen = ref(false)
+/** No ad loads for a menu that nobody opens. */
+const wasOpened = ref(false)
 const button = ref<HTMLElement>()
 const drawer = ref<HTMLElement>()
 
@@ -77,6 +82,7 @@ function setInert(value: boolean) {
 
 async function open() {
     isOpen.value = true
+    wasOpened.value = true
     await nextTick()
     setInert(true)
     // The page that is shown, which also scrolls the menu to it
@@ -98,6 +104,11 @@ function close() {
 function keepFocus(event: MouseEvent) {
     if (!drawer.value?.contains(event.target as Node)) event.preventDefault()
 }
+
+// The button that was clicked is gone then, and the focus would leave the drawer
+watch(useAdConsent().consent, () => isOpen.value && drawer.value?.focus({ preventScroll: true }), {
+    flush: 'post',
+})
 
 onBeforeUnmount(async () => {
     if (!isOpen.value) return
