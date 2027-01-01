@@ -39,8 +39,8 @@
                 </div>
                 <div class="sidebar-menu" @click="onClick">
                     <DocsMenu :menu="menu" />
+                    <SideBarAds v-if="wasOpened" />
                 </div>
-                <SideBarAds v-if="hasAds" />
             </div>
         </b-sidebar>
     </div>
@@ -56,7 +56,6 @@ import SideBarAds from '@/components/SideBarAds.vue'
 import SidebarSearch from '@/components/SidebarSearch.vue'
 import { useAdConsent } from '@/composables/useAdConsent'
 import { useSearch } from '@/composables/useSearch'
-import { useTall } from '@/composables/useTouch'
 import type { PageTree } from '@/data/menu'
 import { focusPageTitle } from '@/utils/focus'
 
@@ -67,10 +66,9 @@ import { focusPageTitle } from '@/utils/focus'
 defineProps<{ menu: PageTree[] }>()
 
 const router = useRouter()
-const isTall = useTall()
 const isOpen = ref(false)
-/** From the first time that the menu opens: each opening would load another ad otherwise. */
-const hasAds = ref(false)
+/** No ad loads for a menu that nobody opens. */
+const wasOpened = ref(false)
 const button = ref<HTMLElement>()
 const drawer = ref<HTMLElement>()
 
@@ -84,7 +82,7 @@ function setInert(value: boolean) {
 
 async function open() {
     isOpen.value = true
-    if (isTall.value) hasAds.value = true
+    wasOpened.value = true
     await nextTick()
     setInert(true)
     // The page that is shown, which also scrolls the menu to it

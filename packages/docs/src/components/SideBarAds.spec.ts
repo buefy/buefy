@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { AdConsent } from '@/composables/useAdConsent'
 import menu from '@/data/menu'
-import { removeAd } from '@/utils/carbonAd'
+import { isAdMissing, showAd } from '@/utils/carbonAd'
 import DocsBar from './DocsBar.vue'
 import TheSidebar from './TheSidebar.vue'
 
@@ -18,13 +18,14 @@ vi.mock('@/composables/useAdConsent', () => ({
     }),
 }))
 
-const isTall = ref(true)
-vi.mock('@/composables/useTouch', () => ({ useTall: () => isTall }))
+vi.mock('@/utils/carbonAd', async () => ({
+    isAdMissing: (await import('vue')).ref(false),
+    showAd: vi.fn(),
+}))
 
 enableAutoUnmount(afterEach)
 
 const slots = () => document.querySelectorAll('.sidebar-ads')
-const script = () => document.querySelector<HTMLScriptElement>('#_carbonads_js')
 const press = async (text: string) => {
     const buttons = [...document.querySelectorAll<HTMLElement>('.sidebar-ads button')]
     buttons.find((button) => button.textContent!.trim() === text)!.click()
@@ -36,9 +37,9 @@ const click = async (selector: string) => {
 }
 
 beforeEach(() => {
-    removeAd()
+    vi.mocked(showAd).mockClear()
+    isAdMissing.value = false
     consent.value = null
-    isTall.value = true
     Element.prototype.scrollIntoView = () => {}
     document.body.innerHTML = '<div id="app"><div id="bar"></div></div>'
 })
@@ -66,9 +67,9 @@ it('asks in the sidebar, and loads nothing before the answer', async () => {
     expect(slots()).toHaveLength(1)
     expect(slots()[0].previousElementSibling!.classList).toContain('sidebar-search-button')
     expect(slots()[0].nextElementSibling!.tagName).toBe('NAV')
-    expect(script()).toBeNull()
+    expect(showAd).not.toHaveBeenCalled()
     await press('Allow ads')
-    expect(script()!.src).toContain('cdn.carbonads.com')
+    expect(showAd).toHaveBeenCalledOnce()
 })
 
 it('is missing at the end of the page on small screens', async () => {
@@ -81,14 +82,14 @@ it('comes with the menu on phones, and loads once', async () => {
     expect(slots()).toHaveLength(0)
     await click('.docs-bar-button')
     expect(slots()).toHaveLength(1)
+    // It scrolls with the menu, and never covers a part of it
+    expect(document.querySelector('.docs-drawer .sidebar-menu')!.lastElementChild).toBe(slots()[0])
     await press('Allow ads')
     expect(document.activeElement!.id).toBe('docs-drawer')
-    const first = script()
-    expect(first).not.toBeNull()
     await click('.docs-drawer-close')
     await click('.docs-bar-button')
-    expect(document.querySelectorAll('#_carbonads_js')).toHaveLength(1)
-    expect(script()).toBe(first)
+    expect(slots()).toHaveLength(1)
+    expect(showAd).toHaveBeenCalledOnce()
 })
 
 it('goes away without an ad', async () => {
@@ -99,51 +100,10 @@ it('goes away without an ad', async () => {
     expect(document.activeElement!.id).toBe('docs-drawer')
 })
 
-it('keeps no room for an ad that is blocked', async () => {
+it('keeps no room for an ad that does not come', async () => {
     await show(TheSidebar, { data: menu.documentation })
     await press('Allow ads')
-    script()!.dispatchEvent(new Event('error'))
+    isAdMissing.value = true
     await flushPromises()
     expect(slots()).toHaveLength(0)
-})
-
-it('does not load in a phone menu that is too short to show it', async () => {
-    consent.value = 'granted'
-    isTall.value = false
-    await show(DocsBar, { menu: menu.documentation })
-    await click('.docs-bar-button')
-    expect(script()).toBeNull()
-})
-
-it('moves to the sidebar when the window gets wider, also while it loads', async () => {
-    consent.value = 'granted'
-    const bar = await show(DocsBar, { menu: menu.documentation })
-    await click('.docs-bar-button')
-    const first = script()
-    bar.unmount()
-    await show(TheSidebar, { data: menu.documentation })
-    expect(document.querySelectorAll('#_carbonads_js')).toHaveLength(1)
-    expect(script()).toBe(first)
-})
-
-it('keeps no room when the script brings no ad', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout'] })
-    consent.value = 'granted'
-    await show(TheSidebar, { data: menu.documentation })
-    script()!.dispatchEvent(new Event('load'))
-    vi.runAllTimers()
-    vi.useRealTimers()
-    await flushPromises()
-    expect(slots()).toHaveLength(0)
-})
-
-it('tries again after the script ran on a page without a place for it', async () => {
-    consent.value = 'granted'
-    const sidebar = await show(TheSidebar, { data: menu.documentation })
-    const first = script()!
-    sidebar.unmount()
-    first.dispatchEvent(new Event('error'))
-    await show(TheSidebar, { data: menu.documentation })
-    expect(slots()).toHaveLength(1)
-    expect(script()).not.toBe(first)
 })

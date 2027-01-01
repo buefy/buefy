@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { useAdConsent } from '@/composables/useAdConsent'
-import { isAdMissing, removeAd, showAd } from '@/utils/carbonAd'
+import { isAdMissing, showAd } from '@/utils/carbonAd'
 
 const { consent, setConsent } = useAdConsent()
 const adContainer = ref<HTMLElement | null>(null)
@@ -33,7 +33,7 @@ const adContainer = ref<HTMLElement | null>(null)
 watch(
     consent,
     async (value) => {
-        if (value !== 'granted') return removeAd()
+        if (value !== 'granted') return
         await nextTick()
         if (adContainer.value) showAd(adContainer.value)
     },
