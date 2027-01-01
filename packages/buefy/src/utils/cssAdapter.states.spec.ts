@@ -1,0 +1,475 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createApp, nextTick } from 'vue'
+import type { App } from 'vue'
+
+import Buefy from '../index'
+import type { CssAdapter, CssPartName, CssPartStates, IconAdapter } from '../index'
+
+/*
+ * What an adapter is told about each part. `cssAdapter.parts.spec.ts` finds a class that no state
+ * stands for, but not a state that is wrong.
+ */
+
+interface Case {
+    part: CssPartName
+    template: string
+    /** One for each element that is this part, in the order of the page. Other keys don't matter. */
+    expected: object[]
+    /** What brings the components into a state that no prop has. */
+    use?: () => unknown
+}
+const cases: Case[] = []
+
+type Expected<Name extends CssPartName> = Partial<CssPartStates[Name]>
+const when = <Name extends CssPartName>(
+    part: Name,
+    template: string,
+    expected: Expected<Name> | Expected<Name>[],
+    use?: Case['use'],
+) => cases.push({ part, template, expected: Array.isArray(expected) ? expected : [expected], use })
+
+/**
+ * Each state with the attribute that turns it on. All others have to stay `false`, or one could
+ * have the value of another.
+ */
+const oneByOne = <Name extends CssPartName>(
+    part: Name,
+    attributes: Partial<Record<keyof CssPartStates[Name], string>>,
+    getTemplate: (attribute: string) => string,
+) => {
+    const names = Object.keys(attributes) as (keyof CssPartStates[Name])[]
+    for (const on of [undefined, ...names]) {
+        const expected = Object.fromEntries(names.map((name) => [name, name === on]))
+        when(part, getTemplate(on ? attributes[on]! : ''), expected as Expected<Name>)
+    }
+}
+
+const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
+const send = (selector: string, event: Event) => () => $(selector).dispatchEvent(event)
+const focus = () => $('input').focus()
+const click = () => $('[aria-haspopup]').click()
+/** Fires the events that a finger causes. */
+const tap = () => {
+    for (const name of ['touchstart', 'touchend']) {
+        $('[aria-haspopup]').dispatchEvent(new Event(name, { cancelable: true }))
+    }
+}
+const pressDown = (times: number) => async () => {
+    focus()
+    for (let i = 0; i < times; i++) {
+        await nextTick()
+        send('input', new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))()
+    }
+}
+
+const color = `type="is-primary is-light" size="is-small"`
+const colored = { type: 'primary', tone: 'light', size: 'small' } as const
+
+oneByOne(
+    'button',
+    {
+        rounded: 'rounded',
+        loading: 'loading',
+        outlined: 'outlined',
+        expanded: 'expanded',
+        inverted: 'inverted',
+        focused: 'focused',
+        active: 'active',
+        hovered: 'hovered',
+        selected: 'selected',
+    },
+    (attribute) => `<b-button ${attribute} />`,
+)
+when('button', `<b-button ${color} />`, colored)
+
+oneByOne(
+    'icon',
+    { stroke: 'icon="lines"', spinning: 'meaning="loading"' },
+    (attribute) => `<b-icon ${attribute || 'icon="shape"'} />`,
+)
+when('icon', `<b-icon icon="home" ${color} />`, { ...colored, stroke: false, spinning: false })
+
+oneByOne(
+    'field',
+    { horizontal: 'horizontal', expanded: 'expanded' },
+    (attribute) => `<b-field label="Name" ${attribute} />`,
+)
+when('field', `<b-field label="Name" />`, {
+    labelPosition: undefined,
+    hasNumberinput: false,
+    numberinputCompact: false,
+})
+when('field', `<b-field label="Name" label-position="inside" />`, { labelPosition: 'inside' })
+when('field', `<b-field label="Name" label-position="on-border" />`, { labelPosition: 'on-border' })
+when('field', `<b-field><b-numberinput size="is-large" /></b-field>`, {
+    hasNumberinput: true,
+    numberinputSize: 'large',
+    numberinputCompact: false,
+})
+when('field', `<b-field><b-numberinput controls-position="compact" /></b-field>`, {
+    hasNumberinput: true,
+    numberinputSize: undefined,
+    numberinputCompact: true,
+})
+when('field.label-column', `<b-field horizontal label="Name"><b-input /></b-field>`, {
+    size: 'normal',
+})
+oneByOne(
+    'field.label',
+    { horizontal: 'horizontal' },
+    (attribute) => `<b-field label="Name" ${attribute} />`,
+)
+oneByOne(
+    'field.body',
+    { horizontal: 'horizontal' },
+    (attribute) => `<b-field ${attribute || 'grouped'}><b-input /></b-field>`,
+)
+const two = '<b-input /><b-input />'
+when('field.group', `<b-field>${two}</b-field>`, {
+    grouped: false,
+    addons: true,
+    multiline: false,
+    position: undefined,
+})
+when('field.group', `<b-field grouped>${two}</b-field>`, {
+    grouped: true,
+    addons: false,
+    multiline: false,
+})
+when('field.group', `<b-field group-multiline :addons="false">${two}</b-field>`, {
+    grouped: false,
+    addons: false,
+    multiline: true,
+})
+when('field.group', `<b-field position="is-centered">${two}</b-field>`, { position: 'centered' })
+when('field.message', `<b-field type="is-danger is-light" message="Wrong" />`, {
+    type: 'danger',
+    tone: 'light',
+})
+
+oneByOne(
+    'input.control',
+    { expanded: 'expanded', hasIconLeft: 'icon="home"', hasIconRight: 'icon-right="home"' },
+    (attribute) => `<b-input ${attribute} size="is-small" />`,
+)
+when('input.control', `<b-input size="is-small" />`, {
+    size: 'small',
+    loading: false,
+    hasMessage: false,
+})
+// its place is the one of the right icon
+when('input.control', `<b-input loading />`, { loading: true, hasIconRight: true })
+when('input.control', `<b-field message="Hint"><b-input /></b-field>`, {
+    loading: false,
+    hasMessage: true,
+})
+oneByOne(
+    'input',
+    { rounded: 'rounded', multiline: 'type="textarea"' },
+    (attribute) => `<b-input ${attribute} />`,
+)
+when('input', `<b-field type="is-danger is-light"><b-input size="is-small" /></b-field>`, {
+    type: 'danger',
+    tone: 'light',
+    size: 'small',
+})
+when('input.icon', `<b-input icon="home" icon-right="home" icon-right-clickable />`, [
+    { side: 'left', clickable: false },
+    { side: 'right', clickable: true },
+])
+when('input.icon', `<b-input icon="home" icon-clickable icon-right="home" />`, [
+    { side: 'left', clickable: true },
+    { side: 'right', clickable: false },
+])
+when('input.counter', `<b-input maxlength="9" />`, { visible: false })
+when('input.counter', `<b-input maxlength="9" />`, { visible: true }, focus)
+
+oneByOne(
+    'select.control',
+    { expanded: 'expanded', hasIconLeft: 'icon="home"' },
+    (attribute) => `<b-select ${attribute} />`,
+)
+oneByOne(
+    'select',
+    {
+        expanded: 'expanded',
+        loading: 'loading',
+        rounded: 'rounded',
+        multiple: 'multiple :model-value="[]"',
+        empty: ':model-value="null"',
+    },
+    (attribute) =>
+        `<b-select ${attribute} ${attribute.includes('model') ? '' : ':model-value="1"'} />`,
+)
+when('select', `<b-field type="is-danger is-light"><b-select size="is-small" /></b-field>`, {
+    type: 'danger',
+    tone: 'light',
+    size: 'small',
+})
+when('select.icon', `<b-select icon="home" />`, { side: 'left' })
+
+oneByOne(
+    'checkbox',
+    { disabled: 'disabled', checked: ':model-value="true"' },
+    (attribute) => `<b-checkbox ${attribute} />`,
+)
+when('checkbox', `<b-checkbox size="is-small" />`, { size: 'small' })
+oneByOne(
+    'checkbox.check',
+    { checked: ':model-value="true"', indeterminate: 'indeterminate' },
+    (attribute) => `<b-checkbox ${attribute} />`,
+)
+when('checkbox.check', `<b-checkbox type="is-info is-light" />`, { type: 'info', tone: 'light' })
+oneByOne(
+    'checkbox.label',
+    { disabled: 'disabled' },
+    (attribute) => `<b-checkbox ${attribute}>A</b-checkbox>`,
+)
+oneByOne(
+    'radio',
+    { disabled: 'disabled', checked: 'model-value="a"' },
+    (attribute) => `<b-radio native-value="a" ${attribute} />`,
+)
+when('radio', `<b-radio size="is-small" />`, { size: 'small' })
+oneByOne(
+    'radio.check',
+    { checked: 'model-value="a"' },
+    (attribute) => `<b-radio native-value="a" ${attribute} />`,
+)
+when('radio.check', `<b-radio type="is-info is-light" />`, { type: 'info', tone: 'light' })
+oneByOne(
+    'radio.label',
+    { disabled: 'disabled' },
+    (attribute) => `<b-radio ${attribute}>A</b-radio>`,
+)
+
+oneByOne(
+    'switch',
+    {
+        disabled: 'disabled',
+        rounded: 'rounded',
+        outlined: 'outlined',
+        leftLabel: 'left-label',
+        checked: ':model-value="true"',
+    },
+    (attribute) => `<b-switch ${attribute} ${attribute === 'rounded' ? '' : ':rounded="false"'} />`,
+)
+when('switch', `<b-switch size="is-small" />`, { size: 'small' })
+oneByOne(
+    'switch.check',
+    { checked: ':model-value="true"' },
+    (attribute) => `<b-switch ${attribute} />`,
+)
+when('switch.check', `<b-switch type="is-info is-light" passive-type="is-danger" />`, {
+    type: 'info',
+    tone: 'light',
+    passiveType: 'danger',
+    pressed: false,
+})
+const hold = send('label', new MouseEvent('mousedown'))
+when('switch.check', `<b-switch />`, { checked: false, pressed: true }, hold)
+when('switch.check', `<b-switch disabled />`, { pressed: false }, hold)
+oneByOne(
+    'switch.label',
+    { disabled: 'disabled' },
+    (attribute) => `<b-switch ${attribute}>A</b-switch>`,
+)
+
+for (const name of ['checkbox-button', 'radio-button'] as const) {
+    const getTemplate = (attribute: string) =>
+        `<b-${name} native-value="a" :model-value="[]" ${attribute} />`.replace(
+            /:model-value="\[\]"(?=.*model)/,
+            '',
+        )
+    oneByOne(`${name}.control`, { expanded: 'expanded' }, getTemplate)
+    oneByOne(
+        name,
+        {
+            disabled: 'disabled',
+            checked: name === 'radio-button' ? 'model-value="a"' : `:model-value="['a']"`,
+        },
+        getTemplate,
+    )
+    when(name, getTemplate(`type="is-info is-light" size="is-small"`), {
+        type: 'info',
+        tone: 'light',
+        size: 'small',
+        focused: false,
+    })
+    when(name, getTemplate(''), { focused: true, checked: false }, focus)
+}
+
+oneByOne(
+    'numberinput',
+    { expanded: 'expanded', compact: 'controls-position="compact"' },
+    (attribute) => `<b-numberinput ${attribute} />`,
+)
+when('numberinput.control', `<b-numberinput />`, [{ operation: 'minus' }, { operation: 'plus' }])
+when('numberinput.button', `<b-numberinput :model-value="1" ${color} />`, [
+    { ...colored, operation: 'minus', rounded: false, disabled: false },
+    { ...colored, operation: 'plus', rounded: false, disabled: false },
+])
+when('numberinput.button', `<b-numberinput :model-value="1" :min="1" controls-rounded />`, [
+    { operation: 'minus', rounded: true, disabled: true },
+    { operation: 'plus', rounded: true, disabled: false },
+])
+
+const dropdown = (attributes: string) =>
+    `<b-dropdown :mobile-modal="false" ${attributes}><b-dropdown-item /></b-dropdown>`
+const closed = {
+    active: false,
+    touchEnabled: false,
+    inline: false,
+    mobileModal: false,
+    inBody: false,
+}
+oneByOne(
+    'dropdown',
+    { disabled: 'disabled', expanded: 'expanded', hoverable: `:triggers="['hover']"` },
+    dropdown,
+)
+when('dropdown', dropdown(''), { ...closed, position: undefined })
+when('dropdown', dropdown('position="is-top-left"'), { ...closed, position: 'top-left' })
+when('dropdown', `<b-dropdown mobile-modal />`, { ...closed, mobileModal: true })
+when('dropdown', dropdown('inline'), { ...closed, inline: true, active: true })
+when('dropdown', dropdown(''), { ...closed, active: true }, click)
+when('dropdown', dropdown(`:triggers="['hover']"`), { active: true, touchEnabled: true }, tap)
+when('dropdown', dropdown('append-to-body'), [closed, { ...closed, inBody: true }])
+oneByOne('dropdown.trigger', { disabled: 'disabled' }, dropdown)
+when('dropdown.trigger', dropdown(''), { active: false })
+when('dropdown.trigger', dropdown(''), { active: true }, click)
+when('dropdown.background', `<b-dropdown mobile-modal />`, { active: false })
+when('dropdown.background', `<b-dropdown mobile-modal />`, { active: true }, click)
+const closedMenu = {
+    active: false,
+    inline: false,
+    expanded: false,
+    mobileModal: false,
+    inBody: false,
+}
+when('dropdown.menu', dropdown(''), { ...closedMenu, position: undefined })
+when('dropdown.menu', dropdown(''), { ...closedMenu, active: true }, click)
+when('dropdown.menu', dropdown('inline'), { ...closedMenu, active: true, inline: true })
+when('dropdown.menu', dropdown('expanded'), { ...closedMenu, expanded: true })
+when('dropdown.menu', `<b-dropdown mobile-modal />`, { ...closedMenu, mobileModal: true })
+when('dropdown.menu', dropdown('append-to-body'), { ...closedMenu, inBody: true })
+when('dropdown.menu', dropdown('position="is-top-left"'), { position: 'top-left' })
+oneByOne('dropdown.content', { scrollable: 'scrollable' }, dropdown)
+oneByOne(
+    'dropdown.item',
+    {
+        active: 'value="a"',
+        disabled: 'disabled',
+        paddingless: 'paddingless',
+        custom: 'custom',
+        hasLink: 'has-link',
+    },
+    (attribute) => `<b-dropdown model-value="a"><b-dropdown-item ${attribute} /></b-dropdown>`,
+)
+when('dropdown.item', dropdown('disabled'), { disabled: true })
+
+oneByOne('autocomplete', { expanded: 'expanded' }, (attribute) => `<b-autocomplete ${attribute} />`)
+when('autocomplete', `<b-autocomplete append-to-body />`, [{ inBody: false }, { inBody: true }])
+oneByOne(
+    'autocomplete.menu',
+    { inBody: 'append-to-body' },
+    (attribute) => `<b-autocomplete ${attribute} />`,
+)
+when('autocomplete.menu', `<b-autocomplete />`, { position: 'bottom' })
+when('autocomplete.menu', `<b-autocomplete dropdown-position="top" />`, { position: 'top' })
+const list = (attributes: string) =>
+    `<b-autocomplete :data="['a', 'b']" open-on-focus ${attributes}>
+        <template #header>H</template><template #footer>F</template>
+    </b-autocomplete>`
+for (const name of ['header', 'footer'] as const) {
+    oneByOne(`autocomplete.${name}`, { selectable: `selectable-${name}` }, list)
+}
+const selectable = 'selectable-header selectable-footer'
+const [off, on] = [{ hovered: false }, { hovered: true }]
+when('autocomplete.header', list(selectable), off)
+when('autocomplete.header', list(selectable), on, pressDown(1))
+when('autocomplete.option', list(selectable), [off, off], pressDown(1))
+when('autocomplete.option', list(selectable), [off, on], pressDown(3))
+when('autocomplete.footer', list(selectable), off, pressDown(3))
+when('autocomplete.footer', list(selectable), on, pressDown(4))
+
+let app: App | undefined
+const open = (props: object) => () => app!.config.globalProperties.$buefy.modal.open(props)
+oneByOne(
+    'modal',
+    { fullScreen: 'full-screen' },
+    (attribute) => `<b-modal model-value ${attribute} />`,
+)
+when('modal', `<b-modal model-value />`, { inContainer: false })
+when('modal', `<div id="box" />`, { inContainer: true }, open({ content: 'A', container: '#box' }))
+oneByOne(
+    'modal.content',
+    { fullScreen: 'full-screen', hasCard: 'has-modal-card' },
+    (attribute) => `<b-modal model-value ${attribute} />`,
+)
+
+const states: { name: CssPartName; state: object }[] = []
+/** The class on each element leads to what the adapter was told last about it. */
+const remember: CssAdapter = ({ name, state }) => `state-${states.push({ name, state }) - 1}`
+
+/** Only for some icons, so that the others are drawn as without this option. */
+const icons: IconAdapter = ({ name, meaning }) =>
+    ['lines', 'shape'].includes(name) || meaning === 'loading'
+        ? { use: '#icon', stroke: name === 'lines' }
+        : undefined
+
+const show = async ({ part, template, use }: Case) => {
+    vi.useFakeTimers()
+    app = createApp({ template })
+    app.use(Buefy, { cssAdapter: remember, icons })
+    app.config.warnHandler = (message) => {
+        throw new Error(message)
+    }
+    app.mount(document.body.appendChild(document.createElement('div')))
+    await nextTick()
+    await use?.()
+    vi.runOnlyPendingTimers()
+    await nextTick()
+    await nextTick()
+    return Array.from(document.body.querySelectorAll('[class*="state-"]'), ({ classList }) =>
+        Array.from(classList, (name) => states[Number(name.replace('state-', ''))]),
+    )
+        .flat()
+        .filter((found) => found?.name === part)
+        .map(({ state }) => state)
+}
+
+const clean = () => {
+    app?.unmount()
+    app = undefined
+    states.length = 0
+    document.body.innerHTML = ''
+    vi.useRealTimers()
+}
+afterEach(clean)
+
+describe('the states of the cssAdapter option', () => {
+    it.each(cases)('$part: $template $expected', async (item) => {
+        const found = await show(item)
+        expect(found).toMatchObject(item.expected)
+    })
+
+    it('are all in the cases, with both values if they are yes or no', async () => {
+        const expected = new Set<string>()
+        for (const item of cases) {
+            for (const [key, value] of item.expected.flatMap((state) => Object.entries(state))) {
+                const kind = typeof value === 'boolean' ? value : value && 'a text'
+                expected.add(`${item.part} ${key}: ${kind}`)
+            }
+        }
+        const needed = new Set<string>()
+        for (const item of cases) {
+            for (const [key, value] of Object.entries((await show(item))[0])) {
+                const kinds = typeof value === 'boolean' ? [true, false] : ['a text']
+                for (const kind of kinds) needed.add(`${item.part} ${key}: ${kind}`)
+            }
+            clean()
+        }
+        expect([...needed].filter((line) => !expected.has(line))).toEqual([])
+    })
+})
