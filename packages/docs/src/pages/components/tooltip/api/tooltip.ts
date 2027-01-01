@@ -22,7 +22,7 @@ export default [
             {
                 name: '<code>auto-close</code>',
                 description:
-                    'The event(s) that should trigger the tooltip to close. With <code>true</code>, it closes when the pointer or the focus leaves. With <code>false</code>, it stays open.',
+                    'The event(s) that should trigger the tooltip to close. With <code>true</code>, the pointer can move onto the text. It closes when the pointer leaves both areas, focus leaves the trigger, or you press Escape. With <code>false</code>, it stays open.',
                 type: 'Boolean, Array',
                 values: `Boolean <code>true</code> or <code>false</code>, or an array containing any of <code>escape</code>, <code>outside</code>, <code>inside</code>`,
                 default: '<code>true</code>',

@@ -4,6 +4,8 @@
             <div
                 v-show="active && (isActive || always)"
                 ref="content"
+                @mouseenter="cancelClose"
+                @mouseleave="onMouseLeave"
                 :class="['tooltip-content', contentClass]">
                 <template v-if="label">
                     {{ label }}
@@ -22,7 +24,7 @@
             @mouseenter="onHover"
             @focus.capture="onFocus"
             @blur.capture="close"
-            @mouseleave="close">
+            @mouseleave="onMouseLeave">
             <slot ref="slot" />
         </div>
     </div>
@@ -36,7 +38,7 @@ import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
-import { trackOverlay } from '../../utils/openOverlays'
+import { isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
 import { openWithFocus } from '../../utils/overlayFocus'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -485,6 +487,15 @@ export default defineComponent({
                 this.isActive = true
             }
         },
+        onMouseLeave() {
+            // Give the pointer time to cross the gap between the trigger and the text.
+            if (this.autoClose === true && this.isActive && !this.closeDelay) {
+                clearTimeout(this.timer)
+                this.timer = setTimeout(() => this.close(), 150)
+            } else {
+                this.close()
+            }
+        },
         close() {
             // `false` keeps it open, and an array lists other ways to close it
             if (this.autoClose !== true) {
@@ -528,11 +539,11 @@ export default defineComponent({
         /*
          * Keypress event that is bound to the document
          */
-        keyPress({ key }: { key: KeyboardEvent['key'] }) {
-            if (this.isActive && (key === 'Escape' || key === 'Esc')) {
-                if (Array.isArray(this.autoClose)) {
-                    if (this.autoClose.indexOf('escape') >= 0) this.isActive = false
-                }
+        keyPress(event: { key: KeyboardEvent['key'] }) {
+            if (event.key !== 'Escape' && event.key !== 'Esc') return
+            if (this.isActive && isEscapeTarget(this, event)) {
+                clearTimeout(this.timer)
+                this.isActive = false
             }
         },
         /*
@@ -564,11 +575,14 @@ export default defineComponent({
         }
     },
     created() {
-        // It leaves Escape to what is below, and is only here to close with an overlay around it
         trackOverlay(
             this,
             () => this.isActive,
-            () => false,
+            () =>
+                this.active &&
+                !this.always &&
+                (this.autoClose === true ||
+                    (Array.isArray(this.autoClose) && this.autoClose.includes('escape'))),
             {
                 isPartOfPage: () => true,
                 close: () => {

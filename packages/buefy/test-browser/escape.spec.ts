@@ -74,6 +74,30 @@ const cases = components.flatMap(([name, tag, trigger]) =>
     }),
 )
 
+it.each(['', 'append-to-body'])(
+    'Escape closes the tooltip before its modal (%s)',
+    async (append) => {
+        const state = mount(
+            inModal(
+                `<b-tooltip label="Help" ${append}><button id="tip">Hover</button></b-tooltip>`,
+            ),
+            data(),
+        )
+        await settle()
+        await userEvent.hover($('#tip'))
+        const visible = () => isVisible($('.tooltip-content'))
+        await expect.poll(visible).toBe(true)
+        await userEvent.hover($('.tooltip-content'))
+        await new Promise((resolve) => setTimeout(resolve, 200))
+        expect(visible()).toBe(true)
+        await escape()
+        await expect.poll(visible).toBe(false)
+        expect(state.open).toBe(true)
+        await escape()
+        expect(state.open).toBe(false)
+    },
+)
+
 describe.each(cases)('$name $append', ({ name, template, trigger }) => {
     it('closes before the modal around it (B10)', async () => {
         const state = mount(inModal(template), data())

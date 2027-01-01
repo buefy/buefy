@@ -12686,9 +12686,10 @@ preventDefault: Event["preventDefault"];
 onFocus(): void;
 cancelClose(): void;
 open(): void;
+onMouseLeave(): void;
 close(): void;
 clickedOutside(event: MouseEvent): void;
-keyPress(input: {
+keyPress(event: {
 key: KeyboardEvent["key"];
 }): void;
 isInWhiteList(el: EventTarget | null): boolean;
