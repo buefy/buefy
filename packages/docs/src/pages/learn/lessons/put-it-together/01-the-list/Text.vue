@@ -44,7 +44,8 @@
                 >In your <code>timeZone</code>, change <code>UTC</code> to
                 <code>America/New_York</code>. Every date is a day early. Without a
                 <code>timeZone</code>, that's what people in New York would see. Then change it
-                back. Did you solve it another way? Then skip this check.</LearnCheck
+                back. Did you solve it another way? Then tick this check without trying
+                it.</LearnCheck
             >
             <LearnCheck
                 >Change <code>(crew)</code> to <code>([])</code>. Your text for an empty list
