@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { commands } from 'vitest/browser'
 
+import { adapterCases } from './adapter-cases'
 import { createTestApp } from './app'
 import { templates } from './templates'
 
@@ -69,13 +70,13 @@ const accessibility = (host: Element) =>
     ])
 
 /** Lets the browser take over what a server rendered, and returns what Vue complained about. */
-const takesOver = async (name: string, withIcons = false) => {
+const takesOver = async (template: string, withIcons = false, withAdapter = false) => {
     const host = document.createElement('div')
-    host.innerHTML = await commands.renderOnServer(cases[name], withIcons)
+    host.innerHTML = await commands.renderOnServer(template, withIcons, withAdapter)
     document.body.append(host)
 
     const problems: string[] = []
-    const app = createTestApp(cases[name], undefined, undefined, withIcons)
+    const app = createTestApp(template, undefined, undefined, withIcons, withAdapter)
     app.config.warnHandler = (message) => {
         problems.push(message)
     }
@@ -94,15 +95,47 @@ const takesOver = async (name: string, withIcons = false) => {
 }
 
 it.each(Object.keys(cases))('%s takes over the HTML of the server', async (name) => {
-    expect((await takesOver(name)).problems).toEqual([])
+    expect((await takesOver(cases[name])).problems).toEqual([])
 })
 
 // The adapters of the `icons` option run on the server and in the browser, and have to agree.
 it.each(Object.keys(cases))('%s takes over the icons of adapters', async (name) => {
-    const { host, problems } = await takesOver(name, true)
+    const { host, problems } = await takesOver(cases[name], true)
     expect(problems).toEqual([])
     // every icon in these templates is one that the adapters of the test have
     expect(host.querySelectorAll('.icon:not(.has-adapter-icon)')).toHaveLength(0)
+})
+
+// The `cssAdapter` option gets the state on both sides, and Vue compares the classes.
+it.each(Object.keys(cases))('%s takes over the classes of an adapter', async (name) => {
+    expect((await takesOver(cases[name], false, true)).problems).toEqual([])
+})
+
+// not one test for each, because there are so many
+it('components with an adapter take over the HTML of the server in every state', async () => {
+    const problems: Record<string, string[]> = {}
+    let count = 0
+    // one that is open covers the page, and there are only a few
+    const templates = adapterCases.filter((template) => !template.includes('<b-modal'))
+    for (const template of templates) {
+        const html = await commands.renderOnServer(template, false, true)
+        expect(html).toContain('x-')
+        const host = document.createElement('div')
+        host.innerHTML = html
+        document.body.append(host)
+        const app = createTestApp(template, undefined, undefined, false, true)
+        const found: string[] = []
+        app.config.warnHandler = (message) => found.push(message)
+        const log = vi.spyOn(console, 'error').mockImplementation((text) => found.push(`${text}`))
+        app.mount(host)
+        log.mockRestore()
+        app.unmount()
+        host.remove()
+        if (found.length) problems[template] = found
+        count++
+    }
+    expect(problems).toEqual({})
+    expect(count).toBeGreaterThan(1000)
 })
 
 /**

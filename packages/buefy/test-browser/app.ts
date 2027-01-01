@@ -10,6 +10,7 @@ import Buefy, {
     buefyIcons,
     componentIcons,
 } from '../src'
+import type { CssAdapter } from '../src'
 import { templateData } from './templates'
 
 const WrappedTab = {
@@ -53,6 +54,12 @@ export const testIcons = [
     buefyIcons,
 ]
 
+/** Puts the whole state into the classes, so that a server with another state is noticed. */
+export const testAdapter: CssAdapter = ({ name, state }) => [
+    `x-${name}`,
+    ...Object.entries(state).map(([key, value]) => `x-${key}-${value}`),
+]
+
 /** A parent of an app that starts open, also on a server. */
 const startOpen = (parent: object) => ({ extends: parent, data: () => ({ isActive: true }) })
 
@@ -64,6 +71,8 @@ export const createTestApp = (
     defaultLocale = 'en-US',
     /** With {@link testIcons}. Not the adapters themselves, because a server gets only data. */
     withIcons = false,
+    /** With {@link testAdapter}. */
+    withAdapter = false,
 ) => {
     const app = create({
         // the plugin doesn't register these two
@@ -84,5 +93,9 @@ export const createTestApp = (
         template,
         data: templateData,
     })
-    return app.use(Buefy, { defaultLocale, icons: withIcons ? testIcons : null })
+    return app.use(Buefy, {
+        defaultLocale,
+        icons: withIcons ? testIcons : null,
+        cssAdapter: withAdapter ? testAdapter : null,
+    })
 }

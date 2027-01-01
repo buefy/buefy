@@ -2,6 +2,7 @@ import { createApp, reactive, toRefs, type App } from 'vue'
 import { expect, onTestFinished } from 'vitest'
 
 import Buefy, { BSnackbar, BToast } from '../src'
+import type { BuefyConfigOptions } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
 
 /**
@@ -12,7 +13,11 @@ export const rendersOnOpen = import.meta.env.MODE === 'render-on-open'
 const options = rendersOnOpen ? { defaultRenderOnOpen: true } : undefined
 
 /** Mounts a template with all components on the page, and returns its data. */
-export const mount = <T extends object>(template: string, data = {} as T): T => {
+export const mount = <T extends object>(
+    template: string,
+    data = {} as T,
+    ownOptions?: BuefyConfigOptions,
+): T => {
     const state = reactive(data) as T
     const host = document.createElement('div')
     document.body.append(host)
@@ -22,7 +27,7 @@ export const mount = <T extends object>(template: string, data = {} as T): T => 
         template,
         setup: () => ({ state, ...toRefs(state) }),
     })
-    options ? app.use(Buefy, options) : app.use(Buefy)
+    options || ownOptions ? app.use(Buefy, { ...options, ...ownOptions }) : app.use(Buefy)
     const warnings: string[] = []
     app.config.warnHandler = (message) => {
         warnings.push(message)

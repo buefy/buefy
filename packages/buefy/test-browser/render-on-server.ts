@@ -29,16 +29,14 @@ const buildServer = async (): Promise<Server> => {
 }
 
 /** Renders a template in Node, where Buefy finds no `window`, like on a real server. */
-const renderOnServer: BrowserCommand<[template: string, withIcons?: boolean]> = async (
-    _context,
-    template,
-    withIcons,
-) => {
+const renderOnServer: BrowserCommand<
+    [template: string, withIcons?: boolean, withAdapter?: boolean]
+> = async (_context, template, withIcons, withAdapter) => {
     server ??= buildServer()
     const { render } = await server
     // a server has handled other requests before, so a counter doesn't start at 0
-    await render(template, undefined, withIcons)
-    return render(template, undefined, withIcons)
+    await render(template, undefined, withIcons, withAdapter)
+    return render(template, undefined, withIcons, withAdapter)
 }
 
 /** Where a server can differ from the browser. */
@@ -202,8 +200,15 @@ export const commands = { renderOnServer, renderOnServerIn }
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
-        /** @param withIcons - With the adapters of `testIcons` in `app.ts`. */
-        renderOnServer: (template: string, withIcons?: boolean) => Promise<string>
+        /**
+         * @param withIcons - With the adapters of `testIcons` in `app.ts`.
+         * @param withAdapter - With `testAdapter` in `app.ts`.
+         */
+        renderOnServer: (
+            template: string,
+            withIcons?: boolean,
+            withAdapter?: boolean,
+        ) => Promise<string>
         renderOnServerIn: (template: string, environment: ServerEnvironment) => Promise<string>
     }
 }
