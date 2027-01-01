@@ -255,6 +255,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -283,7 +284,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -345,6 +346,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -386,6 +388,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -414,7 +417,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -1390,8 +1393,8 @@ default: string;
 };
 }, unknown, unknown, {
 rootPartClass(): unknown;
+inputPartClass(): unknown;
 checkPartClass(): unknown;
-labelPartClass(): unknown;
 isChecked(): boolean;
 checkmarkAlias(): SvgIconAlias;
 }, {
@@ -1490,6 +1493,7 @@ expanded: BooleanConstructor;
 isFocused: boolean;
 }, {
 controlPartClass(): unknown;
+inputPartClass(): unknown;
 buttonPartClass(): unknown;
 checked(): boolean;
 }, {
@@ -1939,6 +1943,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -1967,7 +1972,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -2029,6 +2034,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -2070,6 +2076,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -2098,7 +2105,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -2628,6 +2635,7 @@ default: () => boolean;
     default: boolean;
     };
     customClass: StringConstructor;
+    cssPart: PropType<CssRootPart>;
     labelPosition: {
     type: StringConstructor;
     default: () => FieldLabelPosition | null | undefined;
@@ -2656,7 +2664,7 @@ default: () => boolean;
     labelColumnPartClass(): unknown;
     labelPartClass(): unknown;
     bodyPartClass(): unknown;
-    groupPartClass(): unknown;
+    groupPartAttrs(): object;
     messagePartClass(): unknown;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
@@ -2718,6 +2726,7 @@ default: () => boolean;
     default: boolean;
     };
     customClass: StringConstructor;
+    cssPart: PropType<CssRootPart>;
     labelPosition: {
     type: StringConstructor;
     default: () => FieldLabelPosition | null | undefined;
@@ -2759,6 +2768,7 @@ default: () => boolean;
     default: boolean;
     };
     customClass: StringConstructor;
+    cssPart: PropType<CssRootPart>;
     labelPosition: {
     type: StringConstructor;
     default: () => FieldLabelPosition | null | undefined;
@@ -2787,7 +2797,7 @@ default: () => boolean;
     labelColumnPartClass(): unknown;
     labelPartClass(): unknown;
     bodyPartClass(): unknown;
-    groupPartClass(): unknown;
+    groupPartAttrs(): object;
     messagePartClass(): unknown;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
@@ -3436,6 +3446,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -3464,7 +3475,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -3526,6 +3537,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -3567,6 +3579,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -3595,7 +3608,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -4084,6 +4097,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -4112,7 +4126,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -4174,6 +4188,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -4215,6 +4230,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -4243,7 +4259,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -5236,6 +5252,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -5264,7 +5281,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -5326,6 +5343,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -5357,6 +5375,7 @@ size: StringConstructor;
 customSize: StringConstructor;
 customClass: StringConstructor;
 both: BooleanConstructor;
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
 iconPartClass(): unknown;
 iconDrawn(): DrawnIcon | undefined;
@@ -5393,6 +5412,7 @@ size: StringConstructor;
 customSize: StringConstructor;
 customClass: StringConstructor;
 both: BooleanConstructor;
+cssPart: PropType<CssRootPart>;
 }>>, {
 icon: string;
 both: boolean;
@@ -5587,8 +5607,8 @@ _elementRef: string;
 }, {
 controlPartClass(): unknown;
 inputPartClass(): unknown;
-leftIconPartClass(): unknown;
-rightIconPartClass(): unknown;
+leftIconPartAttrs(): object;
+rightIconPartAttrs(): object;
 counterPartClass(): unknown;
 computedValue: {
 get(): string | number | null | undefined;
@@ -5723,6 +5743,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -5751,7 +5772,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -5813,6 +5834,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -5854,6 +5876,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -5882,7 +5905,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -7163,6 +7186,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7191,7 +7215,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -7253,6 +7277,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7294,6 +7319,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7322,7 +7348,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -7692,6 +7718,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7720,7 +7747,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -7782,6 +7809,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7823,6 +7851,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -7851,7 +7880,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -8408,8 +8437,8 @@ showValue: boolean;
 const __VLS_Radio: DefineComponent<    {}, {}, {}, {
 isRadioChecked(): boolean;
 rootPartClass(): unknown;
+inputPartClass(): unknown;
 checkPartClass(): unknown;
-labelPartClass(): unknown;
 }, {
 buefyClass: BuefyClass;
 }, DefineComponent<    {
@@ -8481,6 +8510,7 @@ expanded: BooleanConstructor;
 isFocused: boolean;
 }, {
 controlPartClass(): unknown;
+inputPartClass(): unknown;
 buttonPartClass(): unknown;
 isSelected(): boolean;
 labelClass(): (string | {
@@ -8742,8 +8772,9 @@ selected: any;
 _elementRef: string;
 }, {
 controlPartClass(): unknown;
+boxPartClass(): unknown;
 selectPartClass(): unknown;
-iconPartClass(): unknown;
+iconPartAttrs(): object;
 computedValue: {
 get(): any;
 set(value: ModelValue): void;
@@ -8758,6 +8789,18 @@ spanClasses(): (string | {
 } | undefined)[];
 }, {
 buefyClass: BuefyClass;
+getSelectState(): {
+type: string | undefined;
+size: string | undefined;
+expanded: boolean;
+loading: boolean;
+multiple: boolean;
+rounded: boolean;
+empty: boolean;
+};
+getSelectAttrs(): {
+[x: string]: unknown;
+};
 clearPlaceholderValue(input: VNode): void;
 }, DefineComponent<    {
 compatFallthrough: {
@@ -8852,6 +8895,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -8880,7 +8924,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -8942,6 +8986,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -8983,6 +9028,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -9011,7 +9057,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -10053,8 +10099,8 @@ isMouseDown: boolean;
 }, {
 isSwitchOn(): boolean;
 rootPartClass(): unknown;
+inputPartClass(): unknown;
 checkPartClass(): unknown;
-labelPartClass(): unknown;
 computedValue: {
 get(): string | number | boolean | Function | unknown[] | Record<string, any> | {
 toString: () => string;
@@ -10192,8 +10238,8 @@ default: boolean;
 }, {
 rounded: boolean;
 outlined: boolean;
-disabled: boolean;
 leftLabel: boolean;
+disabled: boolean;
 required: boolean;
 trueValue: string | number | boolean | Function | unknown[] | Date | Record<string, any>;
 falseValue: string | number | boolean | Function | unknown[] | Date | Record<string, any>;
@@ -11584,6 +11630,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -11612,7 +11659,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -11674,6 +11721,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -11715,6 +11763,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -11743,7 +11792,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -12424,6 +12473,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -12452,7 +12502,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -12514,6 +12564,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -12555,6 +12606,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -12583,7 +12635,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -13414,6 +13466,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -13442,7 +13495,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -13504,6 +13557,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -13545,6 +13599,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 customClass: StringConstructor;
+cssPart: PropType<CssRootPart>;
 labelPosition: {
 type: StringConstructor;
 default: () => FieldLabelPosition | null | undefined;
@@ -13573,7 +13628,7 @@ fieldPartClass(): unknown;
 labelColumnPartClass(): unknown;
 labelPartClass(): unknown;
 bodyPartClass(): unknown;
-groupPartClass(): unknown;
+groupPartAttrs(): object;
 messagePartClass(): unknown;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
@@ -14224,12 +14279,12 @@ interface BuefyClass {
     // (undocumented)
     <Name extends StatelessPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown): unknown;
     // (undocumented)
-    <Name extends CssPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name, classes: unknown, getState: () => RawState<CssPartStates[Name]>, appClass?: unknown): unknown;
+    <Name extends CssPartName>(this: Pick<ComponentPublicInstance, '$'>, name: Name | CssRootPart, classes: unknown, getState: () => RawState<CssPartStates[Name]>, appClass?: unknown): unknown;
 }
 
 // @public (undocumented)
 export interface BuefyConfig {
-    cssAdapter?: CssAdapter | null;
+    cssAdapter?: CssAdapter | CssAdapter[] | null;
     // (undocumented)
     customIconPacks?: Record<string, IconPack> | null;
     // (undocumented)
@@ -14738,7 +14793,7 @@ export function createNewEvent(eventName: string): Event;
 export type CssAdapter = (part: CssPart) => string | (string | false | null | undefined)[] | null | undefined;
 
 // @public
-interface CssColor {
+export interface CssColor {
     tone: 'light' | 'dark' | undefined;
     // (undocumented)
     type: string | undefined;
@@ -14798,7 +14853,6 @@ export interface CssPartStates {
     };
     'checkbox-button': CssColor & {
         size: CssSize | undefined;
-        disabled: boolean;
         focused: boolean;
         checked: boolean;
     };
@@ -14806,14 +14860,19 @@ export interface CssPartStates {
     'checkbox-button.control': {
         expanded: boolean;
     };
+    // (undocumented)
+    'checkbox-button.input': CssColor & {
+        size: CssSize | undefined;
+    };
     'checkbox.check': CssColor & {
         checked: boolean;
         indeterminate: boolean;
     };
-    // (undocumented)
-    'checkbox.label': {
-        disabled: boolean;
+    'checkbox.input': CssColor & {
+        size: CssSize | undefined;
     };
+    // (undocumented)
+    'checkbox.label': CssNoState;
     'dropdown.background': {
         active: boolean;
     };
@@ -14825,7 +14884,7 @@ export interface CssPartStates {
     'dropdown.divider': CssNoState;
     // (undocumented)
     'dropdown.item': {
-        active: boolean;
+        selected: boolean;
         disabled: boolean;
         paddingless: boolean;
         custom: boolean;
@@ -14847,10 +14906,10 @@ export interface CssPartStates {
     'field.body': {
         horizontal: boolean;
     };
-    'field.group': {
+    'field.group': CssPartStates['field'] & {
         grouped: boolean;
         addons: boolean;
-        multiline: boolean;
+        wrap: boolean;
         position: 'centered' | 'right' | (string & {}) | undefined;
     };
     // (undocumented)
@@ -14874,7 +14933,7 @@ export interface CssPartStates {
         visible: boolean;
     };
     // (undocumented)
-    'input.icon': {
+    'input.icon': CssPartStates['icon'] & {
         side: 'left' | 'right';
         clickable: boolean;
     };
@@ -14899,7 +14958,6 @@ export interface CssPartStates {
     };
     'radio-button': CssColor & {
         size: CssSize | undefined;
-        disabled: boolean;
         focused: boolean;
         checked: boolean;
     };
@@ -14908,12 +14966,25 @@ export interface CssPartStates {
         expanded: boolean;
     };
     // (undocumented)
+    'radio-button.input': CssColor & {
+        size: CssSize | undefined;
+    };
     'radio.check': CssColor & {
         checked: boolean;
     };
     // (undocumented)
-    'radio.label': {
-        disabled: boolean;
+    'radio.input': CssColor & {
+        size: CssSize | undefined;
+    };
+    // (undocumented)
+    'radio.label': CssNoState;
+    'select.box': CssColor & {
+        size: CssSize | undefined;
+        expanded: boolean;
+        loading: boolean;
+        multiple: boolean;
+        rounded: boolean;
+        empty: boolean;
     };
     // (undocumented)
     'select.control': {
@@ -14921,7 +14992,7 @@ export interface CssPartStates {
         hasIconLeft: boolean;
     };
     // (undocumented)
-    'select.icon': {
+    'select.icon': CssPartStates['icon'] & {
         side: 'left';
     };
     // (undocumented)
@@ -14931,9 +15002,14 @@ export interface CssPartStates {
         pressed: boolean;
     };
     // (undocumented)
-    'switch.label': {
-        disabled: boolean;
+    'switch.input': CssColor & {
+        passiveType: string | undefined;
+        size: CssSize | undefined;
+        rounded: boolean;
+        outlined: boolean;
     };
+    // (undocumented)
+    'switch.label': CssNoState;
     autocomplete: {
         expanded: boolean;
         inBody: boolean;
@@ -14953,7 +15029,6 @@ export interface CssPartStates {
     };
     checkbox: {
         size: CssSize | undefined;
-        disabled: boolean;
         checked: boolean;
     };
     dropdown: {
@@ -14981,11 +15056,12 @@ export interface CssPartStates {
         stroke: boolean;
         spinning: boolean;
     };
-    // (undocumented)
     input: CssColor & {
         size: CssSize | undefined;
         rounded: boolean;
         multiline: boolean;
+        hasIconLeft: boolean;
+        hasIconRight: boolean;
     };
     // (undocumented)
     modal: {
@@ -14997,24 +15073,16 @@ export interface CssPartStates {
         expanded: boolean;
         compact: boolean;
     };
-    // (undocumented)
     radio: {
         size: CssSize | undefined;
-        disabled: boolean;
         checked: boolean;
     };
-    select: CssColor & {
-        size: CssSize | undefined;
-        expanded: boolean;
-        loading: boolean;
-        multiple: boolean;
-        rounded: boolean;
-        empty: boolean;
+    select: CssPartStates['select.box'] & {
+        hasIconLeft: boolean;
     };
     // (undocumented)
     switch: {
         size: CssSize | undefined;
-        disabled: boolean;
         rounded: boolean;
         outlined: boolean;
         leftLabel: boolean;
@@ -15023,7 +15091,17 @@ export interface CssPartStates {
 }
 
 // @public
-type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {});
+interface CssRootPart {
+    // (undocumented)
+    classes: unknown;
+    // (undocumented)
+    name: keyof InnerRoots;
+    // (undocumented)
+    state: object;
+}
+
+// @public
+export type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {});
 
 // @public (undocumented)
 type CustomFormatter = (value: number) => string;
@@ -15832,6 +15910,16 @@ type InjectedChildMixinPropOptions<Flags extends FeatureFlags_2, IsSorted = Flag
 } & (IsSorted extends true ? {
     order: PropType<number>;
 } : {});
+
+// @public
+interface InnerRoots {
+    // (undocumented)
+    'field.group': 'field';
+    // (undocumented)
+    'input.icon': 'icon';
+    // (undocumented)
+    'select.icon': 'icon';
+}
 
 // @public (undocumented)
 export const Input: {
