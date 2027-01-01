@@ -111,7 +111,7 @@ it.each(Object.keys(cases))('%s takes over the classes of an adapter', async (na
     expect((await takesOver(cases[name], false, true)).problems).toEqual([])
 })
 
-// not one test for each, because there are so many
+// not one test for each, because there are so many, so it needs more time than others
 it('components with an adapter take over the HTML of the server in every state', async () => {
     const problems: Record<string, string[]> = {}
     let count = 0
@@ -136,7 +136,7 @@ it('components with an adapter take over the HTML of the server in every state',
     }
     expect(problems).toEqual({})
     expect(count).toBeGreaterThan(1000)
-})
+}, 120_000)
 
 /**
  * A server knows all items before it renders their buttons, but in the browser the buttons
