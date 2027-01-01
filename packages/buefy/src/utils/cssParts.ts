@@ -13,7 +13,10 @@ export type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {})
  */
 export interface CssColor {
     type: string | undefined
-    /** The second name of a type such as `is-primary is-light`. */
+    /**
+     * The second name of a type such as `is-primary is-light`. It is a lighter or darker variant of
+     * the color, and says nothing about dark mode, which an adapter is never told: do that in CSS.
+     */
     tone: 'light' | 'dark' | undefined
 }
 
