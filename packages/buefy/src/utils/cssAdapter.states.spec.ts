@@ -358,7 +358,7 @@ when('numberinput.button', `<b-numberinput :model-value="1" :min="1" controls-ro
 const dropdown = (attributes: string) =>
     `<b-dropdown :mobile-modal="false" ${attributes}><b-dropdown-item /></b-dropdown>`
 const closed = {
-    active: false,
+    open: false,
     touchEnabled: false,
     inline: false,
     mobileModal: false,
@@ -372,25 +372,25 @@ oneByOne(
 when('dropdown', dropdown(''), { ...closed, position: undefined })
 when('dropdown', dropdown('position="is-top-left"'), { ...closed, position: 'top-left' })
 when('dropdown', `<b-dropdown mobile-modal />`, { ...closed, mobileModal: true })
-when('dropdown', dropdown('inline'), { ...closed, inline: true, active: true })
-when('dropdown', dropdown(''), { ...closed, active: true }, click)
-when('dropdown', dropdown(`:triggers="['hover']"`), { active: true, touchEnabled: true }, tap)
+when('dropdown', dropdown('inline'), { ...closed, inline: true, open: true })
+when('dropdown', dropdown(''), { ...closed, open: true }, click)
+when('dropdown', dropdown(`:triggers="['hover']"`), { open: true, touchEnabled: true }, tap)
 when('dropdown', dropdown('append-to-body'), [closed, { ...closed, inBody: true }])
 oneByOne('dropdown.trigger', { disabled: 'disabled' }, dropdown)
-when('dropdown.trigger', dropdown(''), { active: false })
-when('dropdown.trigger', dropdown(''), { active: true }, click)
-when('dropdown.background', `<b-dropdown mobile-modal />`, { active: false })
-when('dropdown.background', `<b-dropdown mobile-modal />`, { active: true }, click)
+when('dropdown.trigger', dropdown(''), { open: false })
+when('dropdown.trigger', dropdown(''), { open: true }, click)
+when('dropdown.background', `<b-dropdown mobile-modal />`, { open: false })
+when('dropdown.background', `<b-dropdown mobile-modal />`, { open: true }, click)
 const closedMenu = {
-    active: false,
+    open: false,
     inline: false,
     expanded: false,
     mobileModal: false,
     inBody: false,
 }
 when('dropdown.menu', dropdown(''), { ...closedMenu, position: undefined })
-when('dropdown.menu', dropdown(''), { ...closedMenu, active: true }, click)
-when('dropdown.menu', dropdown('inline'), { ...closedMenu, active: true, inline: true })
+when('dropdown.menu', dropdown(''), { ...closedMenu, open: true }, click)
+when('dropdown.menu', dropdown('inline'), { ...closedMenu, open: true, inline: true })
 when('dropdown.menu', dropdown('expanded'), { ...closedMenu, expanded: true })
 when('dropdown.menu', `<b-dropdown mobile-modal />`, { ...closedMenu, mobileModal: true })
 when('dropdown.menu', dropdown('append-to-body'), { ...closedMenu, inBody: true })
@@ -428,7 +428,7 @@ for (const name of ['header', 'footer'] as const) {
     oneByOne(`autocomplete.${name}`, { selectable: `selectable-${name}` }, list)
 }
 const selectable = 'selectable-header selectable-footer'
-const [off, on] = [{ hovered: false }, { hovered: true }]
+const [off, on] = [{ highlighted: false }, { highlighted: true }]
 when('autocomplete.header', list(selectable), off)
 when('autocomplete.header', list(selectable), on, pressDown(1))
 when('autocomplete.option', list(selectable), [off, off], pressDown(1))
@@ -465,9 +465,9 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'dropdown.menu': ['inBody'],
     autocomplete: ['inBody'],
     'autocomplete.menu': ['position', 'inBody'],
-    'autocomplete.header': ['hovered', 'selectable'],
-    'autocomplete.option': ['hovered'],
-    'autocomplete.footer': ['hovered', 'selectable'],
+    'autocomplete.header': ['highlighted', 'selectable'],
+    'autocomplete.option': ['highlighted'],
+    'autocomplete.footer': ['highlighted', 'selectable'],
 }
 
 /** Where the other states of a part come from. One case for each of them is enough. */

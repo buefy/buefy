@@ -202,7 +202,8 @@ export interface CssPartStates {
     }
 
     'dropdown.trigger': {
-        active: boolean
+        /** The menu is there: it is open, or `inline`, which is always open. */
+        open: boolean
         disabled: boolean
         expanded: boolean
         hoverable: boolean
@@ -254,12 +255,13 @@ export interface CssPartStates {
     /** The element that scrolls. It has to, and the items have to be positioned in it. */
     'autocomplete.content': { expanded: boolean }
     'autocomplete.header': CssPartStates['autocomplete.content'] & {
-        hovered: boolean
+        /** With the arrow keys or the pointer. The focus stays in the input. */
+        highlighted: boolean
         selectable: boolean
     }
     'autocomplete.group': CssPartStates['autocomplete.content']
     'autocomplete.group-label': CssPartStates['autocomplete.content']
-    'autocomplete.option': CssPartStates['autocomplete.content'] & { hovered: boolean }
+    'autocomplete.option': CssPartStates['autocomplete.content'] & { highlighted: boolean }
     'autocomplete.empty': CssPartStates['autocomplete.content']
     'autocomplete.footer': CssPartStates['autocomplete.header']
 

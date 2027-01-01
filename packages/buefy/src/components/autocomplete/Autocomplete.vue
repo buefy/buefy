@@ -469,18 +469,18 @@ export default defineComponent({
             })
         },
         headerPartClass(): unknown {
-            const hovered = !!this.headerHovered
-            const classes = ['dropdown-item dropdown-header', { 'is-hovered': hovered }]
+            const highlighted = !!this.headerHovered
+            const classes = ['dropdown-item dropdown-header', { 'is-hovered': highlighted }]
             return this.buefyClass('autocomplete.header', classes, {
-                hovered,
+                highlighted,
                 selectable: this.selectableHeader,
             })
         },
         footerPartClass(): unknown {
-            const hovered = !!this.footerHovered
-            const classes = ['dropdown-item dropdown-footer', { 'is-hovered': hovered }]
+            const highlighted = !!this.footerHovered
+            const classes = ['dropdown-item dropdown-footer', { 'is-hovered': highlighted }]
             return this.buefyClass('autocomplete.footer', classes, {
-                hovered,
+                highlighted,
                 selectable: this.selectableFooter,
             })
         },
@@ -825,9 +825,9 @@ export default defineComponent({
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         getOptionPartClass(option: any) {
-            const hovered = this.isHovered(option)
-            const classes = ['dropdown-item', { 'is-hovered': hovered }]
-            return this.buefyClass('autocomplete.option', classes, { hovered })
+            const highlighted = this.isHovered(option)
+            const classes = ['dropdown-item', { 'is-hovered': highlighted }]
+            return this.buefyClass('autocomplete.option', classes, { highlighted })
         },
         /*
          * Listens only while the list is open (#4708), and to what the current props need, so

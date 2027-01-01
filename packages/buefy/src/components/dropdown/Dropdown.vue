@@ -484,7 +484,7 @@ export default defineComponent({
         /** For the `cssAdapter` option. */
         getPartState(): PartState<'dropdown.trigger'> {
             return {
-                active: this.isOpen || this.inline,
+                open: this.isOpen || this.inline,
                 disabled: this.disabled,
                 expanded: this.expanded,
                 hoverable: this.hoverable,
