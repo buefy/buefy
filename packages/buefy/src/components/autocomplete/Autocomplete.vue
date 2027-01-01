@@ -160,7 +160,7 @@ import type { ComponentPublicInstance, CSSProperties, PropType } from 'vue'
 import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
-import { buefyClass, findParts } from '../../utils/cssAdapter'
+import { buefyClass, findPart, findParts } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
@@ -217,20 +217,18 @@ const scrollToItem = (list: Element, element: HTMLElement) => {
 
 type WithRefs = Pick<ComponentPublicInstance, '$' | '$refs'>
 
-/**
- * The element that scrolls. The class comes first, because a component that extends Autocomplete can
- * have a template of its own, where this `ref` is missing or means something else.
- */
-const getScrollBox = ({ $refs }: WithRefs) =>
-    ($refs.dropdown as Element | undefined)?.querySelector('.dropdown-content') ??
-    ($refs.content as Element | undefined)
+/** The element that scrolls. */
+const getScrollBox = (autocomplete: WithRefs) => {
+    const menu = autocomplete.$refs.dropdown as Element | undefined
+    return findPart(autocomplete, menu, '.dropdown-content', 'content')
+}
 
 /**
  * What the arrow keys go through, in the order of the page.
  *
  * @remarks
- * The classes come first, because such a template may have no roles. The roles are for a page where
- * the classes have other names, see `findParts()`.
+ * The classes come first, because the template of a component that extends Autocomplete may have no
+ * roles. The roles are for a page where the classes have other names, see `findParts()`.
  *
  * @param withHeader - Whether the header can be selected too. The same for `withFooter`.
  */
@@ -1032,9 +1030,7 @@ export default defineComponent({
          */
         checkIfReachedTheEndOfScroll() {
             const list = getScrollBox(this)!
-            const footer =
-                list.querySelector('div.dropdown-footer') ??
-                (this.$refs.footer as Element | undefined)
+            const footer = findPart(this, list, 'div.dropdown-footer', 'footer')
             const footerHeight = this.hasFooterSlot && footer ? footer.clientHeight : 0
             if (
                 list.clientHeight !== list.scrollHeight &&

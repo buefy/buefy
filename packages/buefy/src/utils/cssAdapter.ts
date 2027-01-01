@@ -400,6 +400,9 @@ export const buefyClass: BuefyClass = function (
     return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
 }
 
+const hasAdapter = ({ $ }: Pick<ComponentPublicInstance, '$'>) =>
+    !!getConfig($.appContext).cssAdapter
+
 /**
  * The elements that a class of Buefy stands for, or else another selector, such as a role.
  *
@@ -408,12 +411,31 @@ export const buefyClass: BuefyClass = function (
  * element: Bootstrap also has a `dropdown-item` and a `dropdown-header`.
  */
 export function findParts(
-    { $ }: Pick<ComponentPublicInstance, '$'>,
+    vm: Pick<ComponentPublicInstance, '$'>,
     root: Element,
     byClass: string,
     other: string,
 ): NodeListOf<HTMLElement> {
-    const isLook = !!getConfig($.appContext).cssAdapter
-    const found = root.querySelectorAll<HTMLElement>(isLook ? other : byClass)
-    return found.length > 0 ? found : root.querySelectorAll(isLook ? byClass : other)
+    const [first, second] = hasAdapter(vm) ? [other, byClass] : [byClass, other]
+    const found = root.querySelectorAll<HTMLElement>(first)
+    return found.length > 0 ? found : root.querySelectorAll(second)
+}
+
+/**
+ * The one element that a class of Buefy stands for, or else the one of a `ref`.
+ *
+ * @remarks
+ * The class comes first, because a component that extends one of Buefy can have a template of its
+ * own, where the `ref` is missing or means something else. With an adapter, the `ref` comes first,
+ * because the class can then be on an element of the app, such as one in a slot.
+ */
+export function findPart(
+    vm: Pick<ComponentPublicInstance, '$' | '$refs'>,
+    root: Element | undefined,
+    byClass: string,
+    refName: string,
+): Element | undefined {
+    const byRef = vm.$refs[refName] as Element | undefined
+    if (byRef && hasAdapter(vm)) return byRef
+    return root?.querySelector(byClass) ?? byRef
 }
