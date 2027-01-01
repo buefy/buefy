@@ -42,6 +42,7 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
+import { trackElement } from '../../utils/knownElements'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ModelValue = any
@@ -147,6 +148,7 @@ export default defineComponent({
         },
     },
     created() {
+        trackElement(this, { kind: 'control' })
         const options = this.$slots.default
         if (!isSSR || !options) return
         // A server would send no selected option, and the page would show the first one until it is

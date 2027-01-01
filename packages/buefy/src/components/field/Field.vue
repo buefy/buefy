@@ -69,6 +69,7 @@ import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import { isFragment, isTag } from '../../utils/helpers'
+import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
 
 /*
@@ -631,10 +632,10 @@ const Field = defineComponent({
     mounted() {
         if (this.horizontal) {
             // Bulma docs: .is-normal for any .input or .button
-            const elements = this.$el.querySelectorAll(
-                '.input, .select, .button, .textarea, .b-slider',
+            const hasControl = Array.from<Element>(this.$el.querySelectorAll('*')).some((element) =>
+                isKnown(element, 'control', '.input, .select, .button, .textarea, .b-slider'),
             )
-            if (elements.length > 0) {
+            if (hasControl) {
                 this.fieldLabelSize = 'is-normal'
             }
         }

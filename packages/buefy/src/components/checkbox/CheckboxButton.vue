@@ -36,6 +36,7 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { looseEqual } from '../../utils/looseEqual'
+import { trackElement } from '../../utils/knownElements'
 
 export default defineComponent({
     name: 'BCheckboxButton',
@@ -61,6 +62,9 @@ export default defineComponent({
             if (val instanceof Set) return val.has(this.nativeValue)
             return looseEqual(val, true)
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 </script>

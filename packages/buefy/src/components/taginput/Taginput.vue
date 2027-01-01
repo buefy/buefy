@@ -105,6 +105,7 @@ import BAutocomplete from '../autocomplete/Autocomplete.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
+import { trackElement } from '../../utils/knownElements'
 
 type BAutocompleteInstance = InstanceType<typeof BAutocomplete>
 
@@ -527,6 +528,9 @@ export default defineComponent({
         this.keepFocus()
     },
 
+    created() {
+        trackElement(this, { kind: 'control' })
+    },
     beforeUnmount() {
         cancelAnimationFrame(this.requestID!)
     },

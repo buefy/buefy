@@ -37,6 +37,7 @@ import type { PropType } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
+import { trackElement } from '../../utils/knownElements'
 
 // Allowed native types.
 const NATIVE_TYPES = ['button', 'submit', 'reset'] as const
@@ -132,6 +133,9 @@ export default defineComponent({
                 onClickCapture: (event: Event) => event.preventDefault(),
             }
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 </script>

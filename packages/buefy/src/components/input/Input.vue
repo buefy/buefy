@@ -106,6 +106,7 @@ import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { findStatusColor } from '../../utils/helpers'
+import { trackElement } from '../../utils/knownElements'
 
 export default defineComponent({
     name: 'BInput',
@@ -413,6 +414,9 @@ export default defineComponent({
         revalidate() {
             !this.isValid && this.checkHtml5Validity()
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 </script>

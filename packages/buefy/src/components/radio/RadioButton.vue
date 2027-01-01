@@ -30,6 +30,7 @@ import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { looseEqual } from '../../utils/looseEqual'
+import { trackElement } from '../../utils/knownElements'
 
 const RadioButon = defineComponent({
     name: 'BRadioButton',
@@ -61,6 +62,9 @@ const RadioButon = defineComponent({
                 },
             ]
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 
