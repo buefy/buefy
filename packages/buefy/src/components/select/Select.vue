@@ -38,7 +38,6 @@ import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 import { trackElement } from '../../utils/knownElements'
@@ -107,7 +106,7 @@ export default defineComponent({
             return this.buefyClass('select')
         },
         iconPartAttrs(): object {
-            return getRootPartAttrs(this, 'select.icon', 'is-left', { side: 'left' })
+            return getRootPartAttrs(this, 'select.icon', 'is-left')
         },
         computedValue: {
             get() {
@@ -153,19 +152,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'select'> {
-            return {
-                type: this.statusType,
-                size: this.size,
-                expanded: this.expanded,
-                loading: this.loading,
-                multiple: this.multiple,
-                rounded: this.rounded,
-                empty: this.selected === null,
-                hasIconLeft: !!this.icon,
-            }
-        },
         /** Not a computed property, because Vue changes `$attrs` in place. */
         getSelectAttrs() {
             return mergeProps(this.fallthroughAttrs, { class: this.selectPartClass })

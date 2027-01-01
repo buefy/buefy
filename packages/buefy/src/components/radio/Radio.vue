@@ -27,16 +27,11 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
-import { looseEqual } from '../../utils/looseEqual'
 
 const Radio = defineComponent({
     name: 'BRadio',
     mixins: [CheckRadioMixin],
     computed: {
-        isRadioChecked(): boolean {
-            return looseEqual(this.newValue, this.nativeValue)
-        },
         rootPartClass(): unknown {
             const classes = ['b-radio radio', this.size, { 'is-disabled': this.disabled }]
             return this.buefyClass('radio', classes)
@@ -50,14 +45,6 @@ const Radio = defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'radio'> {
-            return {
-                type: this.type,
-                size: this.size,
-                checked: this.isRadioChecked,
-            }
-        },
     },
 })
 

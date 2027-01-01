@@ -1,7 +1,7 @@
 import type { App } from 'vue'
 
 import Color from './color'
-import type { CssAdapter } from './cssParts'
+import type { DefinedCssAdapter } from './cssAdapter'
 import type { BuefyTextOptions } from './texts'
 import type { IconAdapter } from './iconAdapters'
 
@@ -732,7 +732,7 @@ export interface BuefyConfig {
      * Set it before the app is mounted. A component that is already on the page keeps its classes
      * until its own state changes.
      */
-    cssAdapter?: CssAdapter | CssAdapter[] | null
+    cssAdapter?: DefinedCssAdapter | (DefinedCssAdapter | false | null | undefined)[] | null
 }
 
 let config: BuefyConfig = {

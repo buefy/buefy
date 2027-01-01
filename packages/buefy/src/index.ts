@@ -53,3 +53,5 @@ export type {
     CssPartStates,
     CssSize,
 } from './utils/cssParts'
+export { defineCssAdapter } from './utils/defineCssAdapter'
+export type { DefinedCssAdapter } from './utils/cssAdapter'

@@ -65,7 +65,7 @@ import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
-import type { CssRootPart, PartState } from '../../utils/cssAdapter'
+import type { CssRootPart } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
 import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
@@ -278,7 +278,7 @@ const Field = defineComponent({
             return this.buefyClass(
                 'field.label-column',
                 ['field-label', this.fieldLabelSize],
-                { size: this.fieldLabelSize },
+                undefined,
                 this.customClass,
             )
         },
@@ -289,15 +289,10 @@ const Field = defineComponent({
             return this.buefyClass('field.body', 'field-body')
         },
         groupPartAttrs(): object {
-            return getRootPartAttrs(this, 'field.group', this.innerFieldClasses, {
-                grouped: this.grouped,
-                addons: !this.grouped && this.hasAddons(),
-                wrap: this.groupMultiline,
-                position: this.position?.split('-')[1],
-            })
+            return getRootPartAttrs(this, 'field.group', this.innerFieldClasses)
         },
         messagePartClass(): unknown {
-            return this.buefyClass('field.message', ['help', this.newType], { type: this.newType })
+            return this.buefyClass('field.message', ['help', this.newType])
         },
         rootClasses() {
             return [
@@ -459,17 +454,6 @@ const Field = defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'field'> {
-            return {
-                horizontal: this.horizontal,
-                expanded: this.expanded,
-                labelPosition: this.hasLabel && !this.horizontal ? this.labelPosition : undefined,
-                hasNumberinput: !!this.$data._numberinput,
-                numberinputSize: this.$data._numberinput?.size,
-                numberinputCompact: this.$data._numberinput?.controlsPosition === 'compact',
-            }
-        },
         /*
          * Called by FieldControlMixin. A control in another scope, like the
          * search input in a dropdown, isn't labeled by this field.

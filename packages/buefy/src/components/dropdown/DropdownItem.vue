@@ -39,7 +39,6 @@ import type { PropType } from 'vue'
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
@@ -178,16 +177,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'dropdown.item'> {
-            return {
-                selected: this.isActive,
-                disabled: !!this.ariaDisabled,
-                paddingless: this.paddingless,
-                custom: this.custom,
-                hasLink: this.hasLink,
-            }
-        },
         /*
          * Click listener, select the item.
          */

@@ -98,7 +98,6 @@ import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
 import { trackElement } from '../../utils/knownElements'
 
@@ -178,22 +177,16 @@ export default defineComponent({
         leftIconPartAttrs(): object {
             const clickable = this.iconClickable
             const classes = ['is-left', { 'is-clickable': clickable }]
-            return getRootPartAttrs(this, 'input.icon', classes, {
-                side: 'left',
-                clickable,
-            })
+            return getRootPartAttrs(this, 'input.icon', classes, 'left')
         },
         rightIconPartAttrs(): object {
             const clickable = this.passwordReveal || this.iconRightClickable
             const classes = ['is-right', { 'is-clickable': clickable }]
-            return getRootPartAttrs(this, 'input.icon', classes, {
-                side: 'right',
-                clickable,
-            })
+            return getRootPartAttrs(this, 'input.icon', classes, 'right')
         },
         counterPartClass(): unknown {
             const classes = ['help counter', { 'is-invisible': !this.isFocused }]
-            return this.buefyClass('input.counter', classes, { visible: !!this.isFocused })
+            return this.buefyClass('input.counter', classes)
         },
         computedValue: {
             get() {
@@ -327,20 +320,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'input'> {
-            return {
-                type: this.statusType,
-                size: this.size,
-                rounded: this.rounded,
-                multiline: this.type === 'textarea',
-                expanded: this.expanded,
-                loading: this.loading,
-                hasIconLeft: !!this.icon,
-                hasIconRight: !!this.hasIconRight,
-                hasMessage: this.hasMessage,
-            }
-        },
         /*
          * Toggle the visibility of a password-reveal input
          * by changing the type and focus the input right away.

@@ -31,7 +31,7 @@ import type { PropType } from 'vue'
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { CssRootPart, PartState } from '../../utils/cssAdapter'
+import type { CssRootPart } from '../../utils/cssAdapter'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 import { iconHook } from '../../utils/iconHook'
@@ -191,15 +191,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'icon'> {
-            return {
-                type: this.type,
-                size: this.size,
-                stroke: !!this.iconDrawn?.stroke,
-                spinning: !!this.iconDrawn?.spinning,
-            }
-        },
         /*
          * Equivalent icon name of the MDI.
          */

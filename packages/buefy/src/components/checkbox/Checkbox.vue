@@ -48,7 +48,6 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { resolveAlias } from '../../utils/iconAliases'
 import type { SvgIconAlias } from '../../utils/config'
@@ -105,15 +104,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'checkbox'> {
-            return {
-                type: this.type,
-                size: this.size,
-                checked: this.isChecked,
-                indeterminate: this.indeterminate,
-            }
-        },
     },
 })
 </script>

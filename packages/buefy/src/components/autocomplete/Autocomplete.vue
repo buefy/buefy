@@ -161,7 +161,6 @@ import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { buefyClass, findPart, findParts } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
@@ -463,26 +462,17 @@ export default defineComponent({
                 'dropdown dropdown-menu',
                 { 'is-opened-top': this.isOpenedTop && !this.appendToBody },
             ]
-            return this.buefyClass('autocomplete.menu', classes, {
-                position: this.isOpenedTop ? 'top' : 'bottom',
-                inBody: this.appendToBody,
-            })
+            return this.buefyClass('autocomplete.menu', classes)
         },
         headerPartClass(): unknown {
             const highlighted = !!this.headerHovered
             const classes = ['dropdown-item dropdown-header', { 'is-hovered': highlighted }]
-            return this.buefyClass('autocomplete.header', classes, {
-                highlighted,
-                selectable: this.selectableHeader,
-            })
+            return this.buefyClass('autocomplete.header', classes)
         },
         footerPartClass(): unknown {
             const highlighted = !!this.footerHovered
             const classes = ['dropdown-item dropdown-footer', { 'is-hovered': highlighted }]
-            return this.buefyClass('autocomplete.footer', classes, {
-                highlighted,
-                selectable: this.selectableFooter,
-            })
+            return this.buefyClass('autocomplete.footer', classes)
         },
         computedData(): DataItem[] {
             const { groupField, groupOptions } = this
@@ -809,25 +799,19 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'autocomplete.content'> {
-            return {
-                expanded: this.expanded,
-            }
-        },
         /** Also for the element around a list in the body, which has to look like the root. */
         getAutocompletePartClass(inBody: boolean) {
             return this.buefyClass(
                 'autocomplete',
                 ['autocomplete control', { 'is-expanded': this.expanded }],
-                { inBody },
+                inBody,
             )
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         getOptionPartClass(option: any) {
             const highlighted = this.isHovered(option)
             const classes = ['dropdown-item', { 'is-hovered': highlighted }]
-            return this.buefyClass('autocomplete.option', classes, { highlighted })
+            return this.buefyClass('autocomplete.option', classes, highlighted)
         },
         /*
          * Listens only while the list is open (#4708), and to what the current props need, so

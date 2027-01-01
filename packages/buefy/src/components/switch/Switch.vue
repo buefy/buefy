@@ -40,10 +40,8 @@ import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
-import { isChecked } from '../../utils/looseEqual'
 
 /**
  * A click focuses the input by script, because Firefox and Safari on macOS don't do it.
@@ -93,9 +91,6 @@ const Switch = defineComponent({
         }
     },
     computed: {
-        isSwitchOn(): boolean {
-            return isChecked(this.newValue, this.nativeValue, this.trueValue)
-        },
         rootPartClass(): unknown {
             return this.buefyClass('switch', ['switch', this.newClass])
         },
@@ -153,19 +148,6 @@ const Switch = defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'switch'> {
-            return {
-                type: this.type,
-                passiveType: this.passiveType,
-                size: this.size,
-                rounded: this.rounded,
-                outlined: this.outlined,
-                leftLabel: this.leftLabel,
-                checked: this.isSwitchOn,
-                pressed: this.isMouseDown && !this.disabled,
-            }
-        },
         // from FieldControlMixin
         getDescribedElements(): HTMLElement[] {
             return [this.$refs.input as HTMLElement]

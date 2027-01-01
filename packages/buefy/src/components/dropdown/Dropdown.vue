@@ -66,7 +66,6 @@ import type { PropType } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
@@ -299,7 +298,7 @@ export default defineComponent({
             return this.buefyClass('dropdown.background', 'background')
         },
         menuPartClass(): unknown {
-            return this.buefyClass('dropdown.menu', 'dropdown-menu', { inBody: this.isInBody })
+            return this.buefyClass('dropdown.menu', 'dropdown-menu')
         },
         contentPartClass(): unknown {
             return this.buefyClass('dropdown.content', 'dropdown-content')
@@ -481,23 +480,9 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'dropdown.trigger'> {
-            return {
-                open: this.isOpen || this.inline,
-                disabled: this.disabled,
-                expanded: this.expanded,
-                hoverable: this.hoverable,
-                touchEnabled: this.isTouchEnabled,
-                inline: this.inline,
-                mobileModal: this.isMobileModal,
-                scrollable: this.scrollable,
-                position: this.actualPosition,
-            }
-        },
         /** Also for the element around a menu in the body, which has to look like the root. */
         getDropdownPartClass(classes: unknown, inBody = false) {
-            return this.buefyClass('dropdown', classes, { inBody })
+            return this.buefyClass('dropdown', classes, inBody)
         },
         moveToBody() {
             // Unmounted in the same flush that rendered it, Vue runs mounted() after

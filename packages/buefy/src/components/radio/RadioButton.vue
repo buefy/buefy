@@ -30,7 +30,6 @@ import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { looseEqual } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -77,16 +76,6 @@ const RadioButon = defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'radio-button'> {
-            return {
-                type: this.type,
-                size: this.size,
-                expanded: this.expanded,
-                focused: this.isFocused,
-                checked: this.isSelected,
-            }
-        },
     },
     created() {
         trackElement(this, { kind: 'control' })

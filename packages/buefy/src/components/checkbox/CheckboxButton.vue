@@ -29,7 +29,6 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { PartState } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -71,16 +70,6 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
-        /** For the `cssAdapter` option. */
-        getPartState(): PartState<'checkbox-button'> {
-            return {
-                type: this.type,
-                size: this.size,
-                expanded: this.expanded,
-                focused: this.isFocused,
-                checked: this.checked,
-            }
-        },
     },
     created() {
         trackElement(this, { kind: 'control' })
