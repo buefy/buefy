@@ -1,4 +1,3 @@
-import { defineCssAdapter } from './defineCssAdapter'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,10 +7,6 @@ import type { App } from 'vue'
 import Buefy, * as exported from '../index'
 import type { CssAdapter, CssPartName, ModalProgrammatic } from '../index'
 import { adapterCases } from '../../test-browser/adapter-cases'
-
-/** Each test has plain functions. */
-const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
-    option && [option].flat().map((adapter) => adapter && defineCssAdapter(adapter))
 
 /*
  * Finds elements that have a class of Buefy and are no part. With an adapter, they would have no
@@ -161,7 +156,7 @@ const show = (template: string, adapter: CssAdapter | null = mark) => {
     const host = document.createElement('div')
     document.body.append(host)
     app = createApp({ template })
-    app.use(Buefy, { cssAdapter: define(adapter) })
+    app.use(Buefy, { cssAdapter: adapter && exported.defineCssAdapter(adapter) })
     app.config.warnHandler = (message) => {
         throw new Error(message)
     }

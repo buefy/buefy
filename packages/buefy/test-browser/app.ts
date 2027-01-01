@@ -1,4 +1,3 @@
-import { defineCssAdapter } from '../src/utils/defineCssAdapter'
 import { createSSRApp, defineAsyncComponent, h } from 'vue'
 
 import Buefy, {
@@ -10,6 +9,7 @@ import Buefy, {
     BToast,
     buefyIcons,
     componentIcons,
+    defineCssAdapter,
 } from '../src'
 import type { CssAdapter } from '../src'
 import { templateData } from './templates'

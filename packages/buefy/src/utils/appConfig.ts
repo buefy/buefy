@@ -1,4 +1,4 @@
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, warn } from 'vue'
 import type { App, ComponentPublicInstance } from 'vue'
 
 import config, { setOptions } from './config'
@@ -112,6 +112,17 @@ export const withConfig = <Args extends unknown[], Result>(
     }
 
 /**
+ * Says so if the option isn't from `defineCssAdapter()`, as nothing would change then. It is here
+ * and not where the option is used, so that an app without options doesn't load it.
+ */
+const checkCssAdapter = ({ cssAdapter }: BuefyConfigOptions) => {
+    if ([cssAdapter].flat().some((adapter) => adapter && !adapter.isCssAdapter)) {
+        // Vue only prints this in development
+        warn('`cssAdapter` needs `defineCssAdapter()`.')
+    }
+}
+
+/**
  * Changes the options of one app: `app.use(Buefy, options)`, `app.use(BuefyOptions, options)`,
  * `$buefy.config` and `useConfigComponent()`.
  *
@@ -120,6 +131,7 @@ export const withConfig = <Args extends unknown[], Result>(
  */
 export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
     enableIconDrawing()
+    checkCssAdapter(options)
     const properties = app.config.globalProperties as GlobalProperties
     const own = properties[stateKey]
     const isOwn = own?.owner.properties === properties || own?.owner.config === app.config
@@ -147,6 +159,7 @@ export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
 /** Changes the options of every app, now and later: `ConfigProgrammatic.setOptions()`. */
 export const setSharedOptions = (options: BuefyConfigOptions) => {
     enableIconDrawing()
+    checkCssAdapter(options)
     const before = config
     const after = merge<BuefyConfig>(before, options, true)
     if (shared) shared = merge<BuefyConfig>(shared, options, true)

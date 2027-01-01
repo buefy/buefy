@@ -1,8 +1,8 @@
-import { defineCssAdapter } from '../src/utils/defineCssAdapter'
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { defineCssAdapter } from '../src'
 import type { CssAdapter, CssPartName } from '../src'
 import { mount } from './mount'
 import { addStyle } from './without-classes'

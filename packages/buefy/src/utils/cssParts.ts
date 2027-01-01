@@ -36,6 +36,7 @@ type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
  * `radio-button` are the button.
  *
  * Each part gets what its component knows, and some get more that is only about them.
+ * `cssStates.ts` says where the values come from.
  *
  * There is no `disabled` if the component has a native control: in CSS, that is `:disabled`, or
  * `:has(:disabled)` for the elements around it. Buefy doesn't know about a disabled `<fieldset>`.
@@ -297,7 +298,8 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
 }[Name]
 
 /**
- * Gives the classes of a part, for the look of another CSS framework.
+ * Gives the classes of a part, for the look of another CSS framework. Pass it to
+ * {@link defineCssAdapter}.
  *
  * @remarks
  * Experimental: this can change in a minor version.
@@ -318,20 +320,6 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  *
  * @returns Nothing for a part that it doesn't know. The next adapter of a list is asked then, and at
  * the end the classes of Buefy stay. An empty text or list is for no classes.
- *
- * @example
- * ```ts
- * const adapter: CssAdapter = ({ name, state }) => {
- *     switch (name) {
- *         case 'button':
- *             return ['btn', `btn-${state.type ?? 'secondary'}`, state.size === 'small' && 'btn-sm']
- *         case 'input':
- *             return 'form-control'
- *         default:
- *             return undefined
- *     }
- * }
- * ```
  * @public
  */
 export type CssAdapter = (

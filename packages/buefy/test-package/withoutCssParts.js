@@ -15,8 +15,8 @@ function walk(node, visit) {
 }
 
 /**
- * A plugin for Vite. It replaces each call for a part with the classes of Buefy, and removes the
- * lists of states. Nothing imports the code that asks an adapter then.
+ * A plugin for Vite. It replaces each call for a part with the classes of Buefy. Nothing imports
+ * the code that reads the option then.
  *
  * @param parts - A set that gets the names of the parts.
  */
@@ -24,16 +24,12 @@ export const withoutCssParts = (parts = new Set()) => ({
     name: 'without-css-parts',
     transform(code, id) {
         if (!id.includes('/buefy/dist/')) return undefined
-        // it fills the hook of the option
-        if (code.includes('cssHook.answer =')) {
-            return { code: code.replace(/cssHook\.(listOf|answer) = \w+;/g, ''), map: null }
-        }
         const edits = []
         const getText = ({ start, end }) => code.slice(start, end)
         const getName = ({ key, name, property }) => (key ?? property)?.name ?? name
         walk(this.parse(code), (node) => {
             if (node.type === 'Property') {
-                if (!['buefyClass', 'getPartState'].includes(getName(node))) return undefined
+                if (getName(node) !== 'buefyClass') return undefined
                 // with the comma
                 edits.push({ start: node.start, end: node.end + 1, text: '' })
                 return false

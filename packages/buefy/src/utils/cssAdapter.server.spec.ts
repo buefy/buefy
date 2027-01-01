@@ -1,18 +1,15 @@
 // @vitest-environment node
-import { defineCssAdapter } from './defineCssAdapter'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-import Buefy from '../index'
+import Buefy, { defineCssAdapter } from '../index'
 import type { CssAdapter } from '../index'
 
-/** Each test has plain functions. */
-const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
-    option && [option].flat().map((adapter) => adapter && defineCssAdapter(adapter))
-
-const render = (template: string, cssAdapter?: CssAdapter | CssAdapter[]) =>
-    renderToString(createSSRApp({ template }).use(Buefy, { cssAdapter: define(cssAdapter) }))
+const render = (template: string, ...adapters: CssAdapter[]) =>
+    renderToString(
+        createSSRApp({ template }).use(Buefy, { cssAdapter: adapters.map(defineCssAdapter) }),
+    )
 
 describe('the cssAdapter option on a server', () => {
     it('gives the classes, next to those of the app', async () => {
@@ -34,9 +31,9 @@ describe('the cssAdapter option on a server', () => {
         const icon: CssAdapter = ({ name }) => (name === 'icon' ? 'own-icon' : undefined)
         const template = '<b-icon icon="home" /><b-button /><b-tag />'
         const html = await Promise.all([
-            render(template, [icon, () => 'one']),
-            render(template, [() => 'two', icon]),
-            render(template, []),
+            render(template, icon, () => 'one'),
+            render(template, () => 'two', icon),
+            render(template),
         ])
         const classesOf = (text: string) => [
             /<span class="(.*?)"/.exec(text)![1],

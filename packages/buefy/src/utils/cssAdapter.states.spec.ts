@@ -1,14 +1,9 @@
-import { defineCssAdapter } from './defineCssAdapter'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import type { App } from 'vue'
 
-import Buefy from '../index'
+import Buefy, { defineCssAdapter } from '../index'
 import type { CssAdapter, CssPartName, CssPartStates, IconAdapter } from '../index'
-
-/** Each test has plain functions. */
-const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
-    option && [option].flat().map((adapter) => adapter && defineCssAdapter(adapter))
 
 /*
  * What an adapter is told about each part. `cssAdapter.parts.spec.ts` finds a class that no state
@@ -456,7 +451,7 @@ oneByOne(
     (attribute) => `<b-modal model-value ${attribute} />`,
 )
 
-/** The states that `getPartState()` of the component doesn't have, and a case has to show here. */
+/** The states that only some parts of a component have. A case has to show them for each part. */
 const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'field.label-column': ['size'],
     'field.group': ['grouped', 'addons', 'wrap', 'position'],
@@ -504,7 +499,7 @@ const icons: IconAdapter = ({ name, meaning }) =>
 const show = async ({ part, template, use }: Case) => {
     vi.useFakeTimers()
     app = createApp({ template })
-    app.use(Buefy, { cssAdapter: define(remember), icons })
+    app.use(Buefy, { cssAdapter: defineCssAdapter(remember), icons })
     app.config.warnHandler = (message) => {
         throw new Error(message)
     }

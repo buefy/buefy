@@ -1,14 +1,9 @@
-import { defineCssAdapter } from '../../utils/defineCssAdapter'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import Buefy, { BAutocomplete } from '../../index'
+import Buefy, { BAutocomplete, defineCssAdapter } from '../../index'
 import type { CssAdapter } from '../../index'
-
-/** Each test has plain functions. */
-const define = (option: CssAdapter | (CssAdapter | null)[] | null | undefined) =>
-    option && [option].flat().map((adapter) => adapter && defineCssAdapter(adapter))
 
 /*
  * With an adapter, `dropdown-content` and `dropdown-footer` are not Buefy's. An app can have them in
@@ -23,12 +18,12 @@ describe('BAutocomplete with an adapter and its usual classes in a slot', () => 
         for (const name in sizes) Object.defineProperty(element, name, { value: sizes[name] })
     }
 
-    const show = (slots: Record<string, string>, cssAdapter: CssAdapter[] = [() => 'z']) => {
+    const show = (slots: Record<string, string>, adapters: CssAdapter[] = [() => 'z']) => {
         wrapper = mount(BAutocomplete, {
             attachTo: document.body,
             props: { data: ['One', 'Two'], openOnFocus: true, checkInfiniteScroll: true },
             slots,
-            global: { plugins: [[Buefy, { cssAdapter: define(cssAdapter) }]] },
+            global: { plugins: [[Buefy, { cssAdapter: adapters.map(defineCssAdapter) }]] },
         })
         const box = wrapper.get('[role="listbox"]').element.parentElement!
         return { box, mine: wrapper.get('#mine').element }
