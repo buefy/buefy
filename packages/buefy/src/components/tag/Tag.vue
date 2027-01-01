@@ -7,6 +7,7 @@
             </span>
         </span>
         <a
+            ref="remove"
             class="tag"
             role="button"
             :aria-label="ariaCloseLabel ?? buefyTexts.remove"
@@ -38,6 +39,7 @@
 
         <a
             v-if="closable"
+            ref="remove"
             role="button"
             :aria-label="ariaCloseLabel ?? buefyTexts.remove"
             class="delete is-small"
@@ -55,6 +57,7 @@ import { defineComponent } from 'vue'
 import { getConfig } from '../../utils/appConfig'
 import { textsOf, tagTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
+import { trackElement } from '../../utils/knownElements'
 import BIcon from '../icon/Icon.vue'
 
 export default defineComponent({
@@ -115,6 +118,9 @@ export default defineComponent({
 
             this.$emit('click', event)
         },
+    },
+    created() {
+        trackElement(this, { kind: 'remove' }, () => this.$refs.remove)
     },
 })
 </script>

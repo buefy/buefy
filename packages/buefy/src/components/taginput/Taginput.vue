@@ -105,7 +105,7 @@ import BAutocomplete from '../autocomplete/Autocomplete.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
-import { trackElement } from '../../utils/knownElements'
+import { isKnown, trackElement } from '../../utils/knownElements'
 
 type BAutocompleteInstance = InstanceType<typeof BAutocomplete>
 
@@ -423,9 +423,9 @@ export default defineComponent({
         focusCloseButton(index: number) {
             const container = this.$refs.container as HTMLElement
             // not a button in the content of a tag
-            const buttons = container.querySelectorAll<HTMLElement>(
-                '.tag > .delete[role="button"], .tags > .tag[role="button"]',
-            )
+            const buttons = Array.from(
+                container.querySelectorAll<HTMLElement>('[role="button"]'),
+            ).filter((button) => isKnown(button, 'remove', '.tag > .delete, .tags > .tag'))
             buttons[Math.min(index, buttons.length - 1)]?.focus()
         },
 
@@ -454,7 +454,8 @@ export default defineComponent({
                 const isLost =
                     !focused.isConnected ||
                     (this.hasInput &&
-                        focused.matches('.taginput-container, [role="button"]:not([tabindex])'))
+                        (focused === container ||
+                            focused.matches('[role="button"]:not([tabindex])')))
                 if (isMoved || !isLost) return
                 if (this.hasInput) this.getElement()?.focus()
                 else container.focus()
