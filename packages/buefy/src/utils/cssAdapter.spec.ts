@@ -4,7 +4,15 @@ import type { VueWrapper } from '@vue/test-utils'
 import { createApp, nextTick } from 'vue'
 
 import Buefy, { BuefyOptions } from '../index'
-import type { BuefyConfigOptions, CssAdapter, CssPart, CssPartName, CssPartStates } from '../index'
+import type {
+    BuefyConfigOptions,
+    CssAdapter,
+    CssColor,
+    CssPart,
+    CssPartName,
+    CssPartStates,
+    CssSize,
+} from '../index'
 import { buefyClass, getRootPartAttrs } from './cssAdapter'
 import { tailwindLikeAdapter } from '../../test-browser/example-adapter'
 
@@ -231,6 +239,14 @@ describe('the types of the cssAdapter option', () => {
         // @ts-expect-error not a class
         const wrong: CssAdapter = () => 1
         expect([options, wrong, BuefyOptions]).toBeDefined()
+    })
+
+    it('have names for what many parts share', () => {
+        const getLook = ({ type = 'plain' }: CssColor, size: CssSize = 'normal') =>
+            `${type} ${size}`
+        const adapter: CssAdapter = ({ name, state }) =>
+            name === 'button' || name === 'input' ? getLook(state, state.size) : undefined
+        expect(show('<b-button type="is-info" />', adapter).classes()).toEqual(['info', 'normal'])
     })
 
     it('allow a map with a function for each part', () => {

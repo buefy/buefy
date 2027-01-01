@@ -3,14 +3,20 @@ import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
 
-/** `string` is for a size of the app itself. */
-type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {})
+/**
+ * The size of a part. Names have no `is-`, and `string` is for a size of the app itself.
+ *
+ * @public
+ */
+export type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {})
 
 /**
  * The color of a part. Names have no `is-`, so `type="is-primary"` is `primary`. Of several names,
  * only the first one becomes `type`. The others are in `classes`.
+ *
+ * @public
  */
-interface CssColor {
+export interface CssColor {
     type: string | undefined
     /** The second name of a type such as `is-primary is-light`. */
     tone: 'light' | 'dark' | undefined
