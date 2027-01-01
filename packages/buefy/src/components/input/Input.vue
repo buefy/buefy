@@ -7,6 +7,7 @@
                 loading,
                 hasIconLeft: !!icon,
                 hasIconRight: !!hasIconRight,
+                hasMessage,
             }))
         "
         v-bind="rootAttrs">

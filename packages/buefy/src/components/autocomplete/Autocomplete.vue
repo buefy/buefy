@@ -821,11 +821,11 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** Also for the element around a list in the body, which has to look like the root. */
-        getRootClass() {
+        getRootClass(inBody = false) {
             return this.buefyClass(
                 'autocomplete',
                 ['autocomplete control', { 'is-expanded': this.expanded }],
-                () => ({ expanded: this.expanded }),
+                () => ({ expanded: this.expanded, inBody }),
             )
         },
         getEdgeClass(edge: 'header' | 'footer', hovered: boolean) {
@@ -1224,7 +1224,7 @@ export default defineComponent({
                 }
                 // update wrapper dropdown
                 const root = this.$data._bodyEl!
-                root.className = normalizeClass(this.getRootClass())
+                root.className = normalizeClass(this.getRootClass(true))
                 this.style = reuseStyle(this.style, {
                     ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,

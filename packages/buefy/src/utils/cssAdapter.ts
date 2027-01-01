@@ -13,6 +13,8 @@ interface CssColor {
     tone: 'light' | 'dark' | undefined
 }
 
+type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
+
 /** For a part that always looks the same. */
 type CssNoState = Record<never, never>
 
@@ -60,6 +62,10 @@ export interface CssPartStates {
         labelPosition: 'inside' | 'on-border' | undefined
         /** There is a number input right inside. */
         hasNumberinput: boolean
+        /** Of that number input. Its first button moves a label that is on the border. */
+        numberinputSize: CssSize | undefined
+        /** The buttons of that number input are attached to it. */
+        numberinputCompact: boolean
     }
     /** The column of a horizontal field that has the label. */
     'field.label-column': {
@@ -87,6 +93,8 @@ export interface CssPartStates {
         loading: boolean
         hasIconLeft: boolean
         hasIconRight: boolean
+        /** The field around it shows a message, which comes right below. */
+        hasMessage: boolean
     }
     input: CssColor & {
         size: CssSize | undefined
@@ -175,8 +183,14 @@ export interface CssPartStates {
         disabled: boolean
         expanded: boolean
         hoverable: boolean
+        /** A tap or a key opened a menu that is `hoverable`. The pointer does nothing then. */
+        touchEnabled: boolean
         inline: boolean
         mobileModal: boolean
+        /** The same as in `dropdown.menu`. */
+        position: CssMenuPosition | undefined
+        /** It is the element around the menu in the body, and not the root. */
+        inBody: boolean
     }
     'dropdown.trigger': { active: boolean; disabled: boolean }
     /** Covers the page behind a menu, on phones. */
@@ -187,7 +201,8 @@ export interface CssPartStates {
         inline: boolean
         expanded: boolean
         mobileModal: boolean
-        position: 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right' | undefined
+        /** Where it opens. Below the trigger and to the right if it is missing. */
+        position: CssMenuPosition | undefined
         inBody: boolean
     }
     'dropdown.content': { scrollable: boolean }
@@ -203,7 +218,11 @@ export interface CssPartStates {
     'dropdown.divider': CssNoState
 
     /** With `append-to-body`, also the element around the list in the body. */
-    autocomplete: { expanded: boolean }
+    autocomplete: {
+        expanded: boolean
+        /** It is the element around the list in the body, and not the root. */
+        inBody: boolean
+    }
     /** Buefy shows and hides it. It has its place in `style` with `append-to-body`. */
     'autocomplete.menu': { position: 'top' | 'bottom'; inBody: boolean }
     /** The element that scrolls. It has to, and the items have to be positioned in it. */

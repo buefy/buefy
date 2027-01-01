@@ -5,7 +5,9 @@
                 horizontal,
                 expanded,
                 labelPosition: hasLabel && !horizontal ? labelPosition : undefined,
-                hasNumberinput: numberInputClasses.length > 0,
+                hasNumberinput: !!$data._numberinput,
+                numberinputSize: $data._numberinput?.size,
+                numberinputCompact: $data._numberinput?.controlsPosition === 'compact',
             }))
         "
         :role="labelId ? 'group' : undefined"
@@ -265,6 +267,8 @@ const Field = defineComponent({
             newMessage: this.message as FieldMessageProp | null,
             fieldLabelSize: null as string | null,
             numberInputClasses: [] as string[],
+            // the same as data, for the `cssAdapter` option
+            _numberinput: undefined as { controlsPosition?: string; size?: string } | undefined,
             // all form components inside, also those in nested fields
             controls: markRaw(new Set<unknown>()),
             // the element that the label points to without a `label-for`
@@ -651,6 +655,7 @@ const Field = defineComponent({
                 classes.push(`has-numberinput-${size}`)
             }
             this.numberInputClasses = classes
+            this.$data._numberinput = { controlsPosition, size }
         },
     },
     // The app can add or remove a slot. This runs before the template uses them.

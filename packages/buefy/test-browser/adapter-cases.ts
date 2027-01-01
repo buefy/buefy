@@ -86,6 +86,10 @@ add(
 adapterCases.push(
     `<b-field horizontal><template #label>Name</template><template #message>Wrong</template><b-select /></b-field>`,
     `<b-field><template #label>Name</template><template #message>Wrong</template><b-select /></b-field>`,
+    ...['is-small', 'is-medium', 'is-large'].flatMap((name) => [
+        `<b-field label="Name" label-position="on-border"><b-numberinput size="${name}" /></b-field>`,
+        `<b-field label="Name" label-position="on-border"><b-numberinput size="${name}" controls-position="compact" /></b-field>`,
+    ]),
 )
 
 for (const template of ['<b-input $ />', inField('<b-input $ />')]) {

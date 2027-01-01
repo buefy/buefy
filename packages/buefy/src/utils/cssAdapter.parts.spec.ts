@@ -99,9 +99,30 @@ const allParts: Record<CssPartName, true> = {
     'modal.close': true,
 }
 
+const readSource = (path: string) =>
+    readFileSync(join(import.meta.dirname, `../components/${path}.vue`), 'utf8')
+
+/** The names such as `is-rounded` that a component has in a text. */
+const getNames = (source: string) =>
+    Array.from(source.matchAll(/['"`\s]((?:is|has)-[a-z-]+)(?=['"`\s])/g), ([, name]) => name)
+
+/** They are in the source for something else than the class of a part. */
+const notOnParts = [
+    // values of props that scripts read, and the start of a longer name
+    ...['is-auto-right', 'is-auto-left', 'is-success', 'is-warning', 'is-grouped-', 'has-addons-'],
+    // the scroll lock, on the page itself
+    'is-clipped-touch',
+]
+
 const seen = new Set<string>()
-const mark: CssAdapter = ({ name }) => {
+/** The classes that came with each state of each part. */
+const classesOf = new Map<string, Set<string>>()
+const mark: CssAdapter = ({ name, state, classes }) => {
     seen.add(name)
+    // `undefined` matters too
+    const key = `${name} ${JSON.stringify(state, (_, value) => value ?? null)}`
+    if (!classesOf.has(key)) classesOf.set(key, new Set())
+    classesOf.get(key)!.add([...classes].sort().join(' '))
     return `part:${name}`
 }
 
@@ -159,6 +180,12 @@ const use = async () => {
         problems.push(...leftovers())
     }
     for (const trigger of all('[aria-haspopup]')) {
+        // a tap opens a menu that opens with the pointer
+        trigger.dispatchEvent(new Event('touchstart'))
+        trigger.dispatchEvent(new Event('touchend', { cancelable: true }))
+        vi.runOnlyPendingTimers()
+        await nextTick()
+        problems.push(...leftovers())
         trigger.dispatchEvent(new MouseEvent('mouseenter'))
         trigger.click()
         vi.runOnlyPendingTimers()
@@ -179,10 +206,7 @@ describe('the parts of the cssAdapter option', () => {
     it.each([...Object.values(done), 'field/FieldBody'])(
         '%s has no class outside of a part in its template',
         (path) => {
-            const source = readFileSync(
-                join(import.meta.dirname, `../components/${path}.vue`),
-                'utf8',
-            )
+            const source = readSource(path)
             expect(source).toContain('buefyClass')
             expect(source.match(/\sclass="[^"]*"/g)).toBeNull()
         },
@@ -200,7 +224,30 @@ describe('the parts of the cssAdapter option', () => {
             document.body.innerHTML = ''
         }
         expect(problems).toEqual({})
+
+        // only code can open a modal in a part of the page
+        show('<div id="box" />')
+        const { $buefy } = app!.config.globalProperties
+        const modal = $buefy.modal.open({ content: 'Text', container: '#box' })
+        await nextTick()
+        await nextTick()
+        expect(leftovers()).toEqual([])
+        modal.close()
+
         expect(Object.keys(allParts).filter((name) => !seen.has(name))).toEqual([])
+
+        // An adapter only reads the state. If the same one comes with other classes, it lacks what
+        // these classes say.
+        // First, whether the cases have all of them.
+        const used = new Set(
+            [...classesOf.values()].flatMap((set) => [...set].join(' ').split(' ')),
+        )
+        const written = Object.values(done).flatMap((path) => getNames(readSource(path)))
+        expect(written.length).toBeGreaterThan(50)
+        const missing = written.filter((name) => !used.has(name) && !notOnParts.includes(name))
+        expect(missing).toEqual([])
+        const unclear = [...classesOf].filter(([, classes]) => classes.size > 1)
+        expect(unclear.map(([state, classes]) => [state, ...classes])).toEqual([])
     })
 
     it('leave the classes of the app in place', () => {

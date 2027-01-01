@@ -484,14 +484,17 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** Also for the element around a menu in the body, which has to look like the root. */
-        getRootClass(classes: unknown) {
+        getRootClass(classes: unknown, inBody = false) {
             return this.buefyClass('dropdown', classes, () => ({
                 active: this.isOpen || this.inline,
                 disabled: this.disabled,
                 expanded: this.expanded,
                 hoverable: this.hoverable,
+                touchEnabled: this.isTouchEnabled,
                 inline: this.inline,
                 mobileModal: this.isMobileModal,
+                position: this.actualPosition,
+                inBody,
             }))
         },
         moveToBody() {
@@ -1022,7 +1025,7 @@ export default defineComponent({
                     }
                 })
                 if (hasCssAdapter(this)) {
-                    const classes = this.getRootClass(dropdownWrapper.className)
+                    const classes = this.getRootClass(dropdownWrapper.className, true)
                     dropdownWrapper.className = normalizeClass(classes)
                 }
                 if (this.appendToBodyCopyParent) {
