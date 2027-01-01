@@ -106,17 +106,18 @@ testTrack('search-and-filter', steps, {
                 expect(count(page)).toBe('4 of 60 throwbacks')
                 expect(document.activeElement).toBe(input.element)
             },
-        'Empty the field again, with the keyboard or its cross. All 60 are back.': async (page) => {
-            await type(page, 'Maintainer', '@c')
-            await type(page, 'Maintainer', '')
-            expect(count(page)).toBe(all)
-
-            await type(page, 'Maintainer', '@c')
-            await page.get('.autocomplete .icon.is-right').trigger('click')
-            await flushPromises()
-            expect(valueOf(page, 'Maintainer')).toBe('')
-            expect(count(page)).toBe(all)
-        },
+        'Press Tab to get to the cross, then Enter. The field is empty and has the focus, and all 60 are back.':
+            async (page) => {
+                await type(page, 'Maintainer', '@c')
+                const cross = page.get<HTMLElement>('.autocomplete .icon.is-right')
+                expect(cross.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
+                await press(cross, 'Enter')
+                await cross.trigger('keyup', { key: 'Enter' })
+                await flushPromises()
+                expect(valueOf(page, 'Maintainer')).toBe('')
+                expect(document.activeElement).toBe(control(page, 'Maintainer').element)
+                expect(count(page)).toBe(all)
+            },
     },
 
     '03-date-range': {

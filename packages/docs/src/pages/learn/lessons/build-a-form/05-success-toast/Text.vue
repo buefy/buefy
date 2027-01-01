@@ -92,8 +92,6 @@ const setupCode = `const hasFailed = ref(false)
 const toast = useToast()`
 
 const subscribeCode = `async function subscribe() {
-    if (isSending.value) return
-
     isSending.value = true
     hasFailed.value = false
     try {

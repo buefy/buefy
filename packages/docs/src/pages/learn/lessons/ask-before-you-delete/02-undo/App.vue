@@ -24,7 +24,6 @@ function askToDelete(row: Throwback) {
             remove(row)
             table.value?.focusRow(row.id)
         },
-        onCancel: () => table.value?.focusRow(row.id),
     })
 }
 

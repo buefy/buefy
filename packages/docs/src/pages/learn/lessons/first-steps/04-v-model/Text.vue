@@ -9,17 +9,15 @@
         <p>Add stars, a switch and a comment, and keep the answers in the script.</p>
         <ol>
             <li>
-                <p>
-                    Add <code>BField</code>, <code>BInput</code>, <code>BRate</code> and
-                    <code>BSwitch</code> to the import from <code>'buefy'</code>.
-                </p>
-            </li>
-            <li>
                 <p>Replace the function <code>startOver</code> with this:</p>
                 <CodeView :code="scriptCode" lang="typescript" expanded />
             </li>
             <li>
-                <p>Add the controls below the title:</p>
+                <p>
+                    Add <code>BField</code>, <code>BInput</code>, <code>BRate</code> and
+                    <code>BSwitch</code> to the import from <code>'buefy'</code>. Then add the
+                    controls below the title:
+                </p>
                 <CodeView :code="controlsCode" expanded />
                 <p>
                     Stars have no text, so <code>aria-label</code> gives them a name for screen

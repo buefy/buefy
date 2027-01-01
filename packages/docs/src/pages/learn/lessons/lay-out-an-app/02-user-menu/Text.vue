@@ -14,11 +14,9 @@
                     Open <code>src/components/AppNavbar.vue</code> and replace the import with this:
                 </p>
                 <CodeView :code="importCode" lang="typescript" expanded />
-            </li>
-            <li>
                 <p>
-                    In the <code>end</code> slot, after <code>&lt;/b-navbar-item&gt;</code>, add the
-                    menu:
+                    Then, in the <code>end</code> slot, add the menu after
+                    <code>&lt;/b-navbar-item&gt;</code>:
                 </p>
                 <CodeView :code="menuCode" expanded />
                 <p>
@@ -30,29 +28,20 @@
                 <p>
                     <code>BDropdown</code> puts the button inside an element that is a tab stop too.
                     <code>:trigger-tabindex="-1"</code> removes that stop, so <kbd>Tab</kbd> stops
-                    there only once.
+                    there only once. When <kbd>Esc</kbd> closes the menu, Buefy puts the focus back
+                    on “Selma”.
                 </p>
             </li>
             <li>
                 <p>
-                    When <kbd>Esc</kbd> closes the menu, the focus should be back on the button.
-                    Otherwise people without a mouse start again at the top of the page.
-                    <code>BDropdown</code> leaves that to you, so add a function at the end of the
-                    script:
+                    The menu opens, but its items do nothing yet. Add <code>useToast</code> to the
+                    import, and this below it:
                 </p>
-                <CodeView :code="closeCode" lang="typescript" expanded />
+                <CodeView :code="toastCode" lang="typescript" expanded />
                 <p>
-                    If the menu is closed already, the function does nothing, and
-                    <kbd>Esc</kbd> folds the navbar.
-                </p>
-            </li>
-            <li>
-                <p>
-                    Connect the function. The new <code>&lt;div class="navbar-item"&gt;</code> gets
-                    <code>@keyup.esc="closeMenu"</code>. Its <code>&lt;b-dropdown&gt;</code> gets
-                    <code>ref="menu"</code>, and the <code>&lt;b-button&gt;</code> in the trigger
-                    gets <code>ref="trigger"</code>. Through such a ref, the script reaches the
-                    component itself, with its <code>isActive</code> and its <code>toggle()</code>.
+                    Give “Sign out” <code>@click="toast.open('You are signed out.')"</code>, and
+                    “Profile” <code>@click="toast.open('This is your profile.')"</code>. A click
+                    also closes the menu.
                 </p>
             </li>
         </ol>
@@ -81,8 +70,8 @@
         <details class="learn-hint">
             <summary>Hint</summary>
             <p>
-                If <kbd>Esc</kbd> also folds the navbar, <code>stopPropagation()</code> is missing
-                in <code>closeMenu()</code>. If it does nothing, compare the start of the menu:
+                If the menu closes but no message appears, the <code>@click</code> is missing or in
+                the wrong place. It belongs on the item, before the <code>&gt;</code>:
             </p>
             <CodeView :code="hintCode" expanded />
         </details>
@@ -93,17 +82,13 @@
 import { CodeView } from '@/learn/docs'
 import { LearnCheck, LearnChecks } from '@/learn/checks'
 
-const importCode = `import { ref } from 'vue'
-import {
+const importCode = `import {
     BButton,
     BDropdown,
     BDropdownItem,
     BNavbar,
     BNavbarItem,
-    useToast,
-} from 'buefy'
-
-const toast = useToast()`
+} from 'buefy'`
 
 const menuCode = `<div class="navbar-item">
     <b-dropdown
@@ -118,31 +103,14 @@ const menuCode = `<div class="navbar-item">
                 Selma
             </b-button>
         </template>
-        <b-dropdown-item
-            aria-role="menuitem"
-            @click="toast.open('This is your profile.')">
-            Profile
-        </b-dropdown-item>
-        <b-dropdown-item
-            aria-role="menuitem"
-            @click="toast.open('You are signed out.')">
-            Sign out
-        </b-dropdown-item>
+        <b-dropdown-item>Profile</b-dropdown-item>
+        <b-dropdown-item>Sign out</b-dropdown-item>
     </b-dropdown>
 </div>`
 
-const closeCode = `const menu = ref<InstanceType<typeof BDropdown>>()
-const trigger = ref<InstanceType<typeof BButton>>()
+const toastCode = `const toast = useToast()`
 
-function closeMenu(event: KeyboardEvent) {
-    if (!menu.value?.isActive) return
-    event.stopPropagation()
-    menu.value.toggle()
-    trigger.value?.$el.focus()
-}`
-
-const hintCode = `<div class="navbar-item" @keyup.esc="closeMenu">
-    <b-dropdown
-        ref="menu"
-        ...`
+const hintCode = `<b-dropdown-item @click="toast.open('You are signed out.')">
+    Sign out
+</b-dropdown-item>`
 </script>

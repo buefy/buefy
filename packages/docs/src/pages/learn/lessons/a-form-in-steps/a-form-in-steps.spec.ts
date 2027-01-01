@@ -253,7 +253,7 @@ testTrack('a-form-in-steps', steps, {
     },
 
     '05-check-each-step': {
-        'Click “Next” while the day is empty. The step stays open, and the day is red and has the cursor. With the keyboard, the calendar opens too, and Esc closes it. Then empty the seats and click “Next”: they turn red too.':
+        'Click “Next” while the day is empty. The step stays open, and the day is red and has the cursor. Then empty the seats and click “Next”: they turn red too.':
             async (page) => {
                 await press(page, 'Next')
                 expect(openStep(page)).toBe('Ticket')

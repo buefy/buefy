@@ -27,13 +27,9 @@
             <li>
                 <p>
                     Open <code>src/components/ThrowbackTable.vue</code> and add
-                    <code>BTooltip</code> to the import from <code>'buefy'</code>.
-                </p>
-            </li>
-            <li>
-                <p>
-                    Replace everything from <code>&lt;b-button</code> to
-                    <code>&lt;/b-button&gt;</code> with this:
+                    <code>BTooltip</code> to the import from <code>'buefy'</code>. Then replace
+                    everything from <code>&lt;b-button</code> to <code>&lt;/b-button&gt;</code> with
+                    this:
                 </p>
                 <CodeView :code="deleteCode" expanded />
                 <p>

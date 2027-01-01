@@ -17,11 +17,7 @@
             <li>
                 <p>Replace <code>found</code>, so that both filters have to match:</p>
                 <CodeView :code="foundCode" lang="typescript" expanded />
-                <p>
-                    A part of a name is enough, so nobody has to choose from the list. That matters:
-                    screen readers don't say which suggestion is marked, but they do say the new
-                    count.
-                </p>
+                <p>A part of a name is enough, so nobody has to choose from the list.</p>
             </li>
             <li>
                 <p>Replace the <code>&lt;filter-bar&gt;</code>:</p>
@@ -46,8 +42,8 @@
                 <CodeView :code="fieldCode" expanded />
                 <p>
                     <code>open-on-focus</code> shows the names before anyone types.
-                    <code>clearable</code> adds a cross for the mouse. <kbd>Tab</kbd> doesn't stop
-                    there, so with a keyboard, people select the text and delete it.
+                    <code>clearable</code> adds a cross that empties the field. It works with the
+                    mouse and with the keyboard.
                 </p>
             </li>
         </ol>
@@ -63,7 +59,8 @@
                 then <kbd>Enter</kbd>. The name is in the field, and the table has four rows.
             </LearnCheck>
             <LearnCheck>
-                Empty the field again, with the keyboard or its cross. All 60 are back.
+                Press <kbd>Tab</kbd> to get to the cross, then <kbd>Enter</kbd>. The field is empty
+                and has the focus, and all 60 are back.
             </LearnCheck>
         </LearnChecks>
 

@@ -15,19 +15,16 @@
         <ol>
             <li>
                 <p>
-                    Add <code>BCheckbox</code> and <code>BSelect</code> to the import from
-                    <code>'buefy'</code>.
-                </p>
-            </li>
-            <li>
-                <p>
                     The form needs a place for the two answers, each with a value to start from.
                     Replace the line that starts with <code>const form</code>:
                 </p>
                 <CodeView :code="dataCode" lang="typescript" expanded />
             </li>
             <li>
-                <p>Add the select below the email field:</p>
+                <p>
+                    Add <code>BSelect</code> to the import from <code>'buefy'</code>, and the select
+                    below the email field:
+                </p>
                 <CodeView :code="selectCode" expanded />
                 <p>
                     The options are plain HTML. <code>value</code> is what your code gets, and the
@@ -36,8 +33,9 @@
             </li>
             <li>
                 <p>
-                    Below the select, add a <code>&lt;b-checkbox&gt;</code> with the text “Also tell
-                    me about events”, and connect it to <code>form.events</code>. Put a
+                    Import <code>BCheckbox</code> too. Below the select, add a
+                    <code>&lt;b-checkbox&gt;</code> with the text “Also tell me about events”, and
+                    connect it to <code>form.events</code>. Put a
                     <code>&lt;b-field&gt;</code> around it as well, so that it gets the same space
                     as the other fields. This field has no <code>label</code>, because a checkbox
                     brings its own: the text between its tags.

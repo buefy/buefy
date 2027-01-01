@@ -15,17 +15,17 @@
         <ol>
             <li>
                 <p>
-                    In <code>src/App.vue</code>, add <code>BCheckbox</code>,
-                    <code>BTabItem</code> and <code>BTabs</code> to the import from
-                    <code>'buefy'</code>.
+                    At the end of the script in <code>src/App.vue</code>, add the open tab and the
+                    setting:
                 </p>
-            </li>
-            <li>
-                <p>At the end of the script, add the open tab and the setting:</p>
                 <CodeView :code="stateCode" lang="typescript" expanded />
             </li>
             <li>
-                <p>Replace <code>&lt;ThrowbackTable /&gt;</code> with this:</p>
+                <p>
+                    Add <code>BCheckbox</code>, <code>BTabItem</code> and <code>BTabs</code> to the
+                    import from <code>'buefy'</code>. Then replace
+                    <code>&lt;ThrowbackTable /&gt;</code> with this:
+                </p>
                 <CodeView :code="tabsCode" expanded />
                 <p>
                     The last line is only there so that you can see the value. Buefy sets the roles

@@ -16,8 +16,8 @@ function expectIn(hint: string, ...parts: string[]) {
 
 export const steps: Steps = {
     '01-first-component': [
-        (code, { shown }) => replace(code, /\/\/ .*/, shown(0)),
-        (code, { shown }) => replace(code, /<button.*<\/button>/, shown(0)),
+        (code, { shown }) =>
+            replace(replace(code, /\/\/ .*/, shown(0)), /<button.*<\/button>/, shown(1)),
         (code, { inline }) =>
             replace(code, inline('<b-button'), `<b-button ${inline('type="is-primary"')}`),
         (code, { inline }) => insertAfter(code, 'type="is-primary"', inline('icon-left="send"')),
@@ -57,14 +57,17 @@ export const steps: Steps = {
     ],
 
     '04-v-model': [
-        (code, { inline }) =>
-            replace(
-                code,
-                '{ BButton,',
-                `{ BButton, ${['BField', 'BInput', 'BRate', 'BSwitch'].map(inline).join(', ')},`,
-            ),
         (code, { shown }) => replace(code, startOverFunction, shown(0)),
-        (code, { shown }) => insertAfter(code, /<h1.*/, shown(0)),
+        (code, { inline, shown }) =>
+            insertAfter(
+                replace(
+                    code,
+                    '{ BButton,',
+                    `{ BButton, ${['BField', 'BInput', 'BRate', 'BSwitch'].map(inline).join(', ')},`,
+                ),
+                /<h1.*/,
+                shown(0),
+            ),
         (code, { shown }) => insertBefore(code, endOfPage, shown(0)),
         (code, { inline }) =>
             replace(

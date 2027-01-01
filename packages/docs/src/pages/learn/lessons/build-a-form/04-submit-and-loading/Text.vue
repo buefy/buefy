@@ -43,9 +43,9 @@
             <li>
                 <p>
                     Show a spinner while the form is on its way: give the button
-                    <code>:loading="isSending"</code>. A loading button ignores the mouse but not
-                    the keyboard. That is why <code>subscribe</code> has its first line: without it,
-                    a second <kbd>Enter</kbd> would send the form twice.
+                    <code>:loading="isSending"</code>. A loading button ignores the mouse and the
+                    keyboard, and until it is done, <kbd>Enter</kbd> in a field does nothing either.
+                    So nobody sends the form twice.
                 </p>
             </li>
             <li>
@@ -90,8 +90,6 @@ import { LearnCheck, LearnChecks } from '@/learn/checks'
 const scriptCode = `const isSending = ref(false)
 
 async function subscribe() {
-    if (isSending.value) return
-
     isSending.value = true
     // Your request to the server goes here. This only waits two seconds.
     await new Promise((resolve) => setTimeout(resolve, 2000))

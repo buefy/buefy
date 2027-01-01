@@ -24,9 +24,7 @@
                     <code>src/main.ts</code> installs all of Buefy. With it, your editor knows the
                     props.
                 </p>
-            </li>
-            <li>
-                <p>Replace the <code>&lt;nav&gt;</code>, and all that is in it, with this:</p>
+                <p>Then replace the <code>&lt;nav&gt;</code>, and all that is in it, with this:</p>
                 <CodeView :code="navbarCode" expanded />
                 <p>
                     “Home” is <code>active</code>, which gives it a blue background. The class

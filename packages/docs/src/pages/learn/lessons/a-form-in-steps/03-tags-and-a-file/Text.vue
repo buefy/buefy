@@ -22,9 +22,9 @@
                 <CodeView :code="tagsCode" expanded />
                 <p>
                     Buefy calls <code>before-adding</code> for each new tag, and leaves the tag out
-                    if the answer is <code>false</code>. Don't use <code>maxtags</code> for this. It
-                    removes the text field after the last tag, and without a mouse people can't
-                    remove a tag then.
+                    if the answer is <code>false</code>. There is also <code>maxtags</code>, but it
+                    hides the text field after the last tag. Here the field stays, so people can
+                    still take a tag back with <kbd>Backspace</kbd>.
                 </p>
             </li>
             <li>

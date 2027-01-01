@@ -6,32 +6,41 @@ const toScript = (code: string, added: string) => insertBefore(code, '</script>'
 
 export const steps: Steps = {
     '01-navbar': [
-        (code, { shown }) => `${shown(0)}\n${code}`,
-        (code, { shown }) => replace(code, /<nav[\s\S]*<\/nav>/, shown(0)),
+        (code, { shown }) => replace(`${shown(0)}\n${code}`, /<nav[\s\S]*<\/nav>/, shown(1)),
         (code, { shown, inline }) => insertBefore(code, inline('</b-navbar>'), shown(0)),
     ],
 
     '02-user-menu': [
-        (code, { shown }) => replace(code, /import .* from 'buefy'/, shown(0)),
         (code, { shown }) =>
-            insertAfter(code, /<b-navbar-item tag="div">[\s\S]*?<\/b-navbar-item>/, shown(0)),
-        (code, { shown }) => toScript(code, shown(0)),
-        (code, { inline }) => {
-            const menu = replace(
-                code,
-                inline('<div class="navbar-item">'),
-                `<div class="navbar-item" ${inline('@keyup.esc="closeMenu"')}>`,
+            insertAfter(
+                replace(code, /import .* from 'buefy'/, shown(0)),
+                /<b-navbar-item tag="div">[\s\S]*?<\/b-navbar-item>/,
+                shown(1),
+            ),
+        (code, { shown, inline }) => {
+            const clicks = {
+                Profile: inline(`@click="toast.open('This is your profile.')"`),
+                'Sign out': inline(`@click="toast.open('You are signed out.')"`),
+            }
+            return Object.entries(clicks).reduce(
+                (code, [item, click]) =>
+                    replace(code, `<b-dropdown-item>${item}`, `<b-dropdown-item ${click}>${item}`),
+                insertAfter(
+                    replace(code, 'BNavbarItem,\n}', `BNavbarItem,\n${inline('useToast')},\n}`),
+                    "from 'buefy'",
+                    shown(0),
+                ),
             )
-            const [before, trigger] = addTo(menu, '<b-dropdown>', inline('ref="menu"')).split(
-                /(?=<template #trigger)/,
-            )
-            return before + addTo(trigger, inline('<b-button>'), inline('ref="trigger"'))
         },
     ],
 
     '03-side-menu': [
-        (code, { shown }) => insertAfter(code, '<script setup lang="ts">', shown(0)),
-        (code, { shown }) => replace(code, /<a\s[\s\S]*<\/a>/, shown(0)),
+        (code, { shown }) =>
+            replace(
+                insertAfter(code, '<script setup lang="ts">', shown(0)),
+                /<a\s[\s\S]*<\/a>/,
+                shown(1),
+            ),
         (code, { shown }) =>
             replace(code, /(?<=<script setup lang="ts">)[\s\S]*(?=<\/script>)/, `\n${shown(0)}\n`),
         (code, { shown }) => replace(code, /<h1[\s\S]*<ThrowbackTable \/>/, shown(0)),
@@ -52,14 +61,17 @@ export const steps: Steps = {
     ],
 
     '04-tabs': [
-        (code, { inline }) =>
-            replace(
-                code,
-                '{ BButton, BSidebar }',
-                `{ BButton, ${inline('BCheckbox')}, BSidebar, ${inline('BTabItem')}, ${inline('BTabs')} }`,
-            ),
         (code, { shown }) => toScript(code, shown(0)),
-        (code, { shown, inline }) => replace(code, inline('<ThrowbackTable />'), shown(0)),
+        (code, { shown, inline }) =>
+            replace(
+                replace(
+                    code,
+                    '{ BButton, BSidebar }',
+                    `{ BButton, ${inline('BCheckbox')}, BSidebar, ${inline('BTabItem')}, ${inline('BTabs')} }`,
+                ),
+                inline('<ThrowbackTable />'),
+                shown(0),
+            ),
     ],
 
     '05-fit-a-phone': [

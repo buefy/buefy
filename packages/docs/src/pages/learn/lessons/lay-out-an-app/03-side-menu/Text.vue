@@ -16,9 +16,7 @@
                     script:
                 </p>
                 <CodeView :code="importCode" lang="typescript" expanded />
-            </li>
-            <li>
-                <p>Replace the <code>&lt;a&gt;</code> with this menu:</p>
+                <p>Then replace the <code>&lt;a&gt;</code> with this menu:</p>
                 <CodeView :code="menuCode" expanded />
                 <p>
                     The <code>&lt;nav&gt;</code> that holds the menu has

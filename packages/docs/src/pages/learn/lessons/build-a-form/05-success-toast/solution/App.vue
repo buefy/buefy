@@ -13,8 +13,6 @@ const hasFailed = ref(false)
 const toast = useToast()
 
 async function subscribe() {
-    if (isSending.value) return
-
     isSending.value = true
     hasFailed.value = false
     try {
@@ -49,13 +47,10 @@ async function subscribe() {
                     v-model="form.email"
                     autocomplete="email"
                     type="email"
-                    required
                     validation-message="Enter an address like kofi@example.com."
-                    aria-describedby="email-message" />
+                    required />
                 <template #message="{ messages }">
-                    <span id="email-message" role="status">
-                        {{ messages[0] }}
-                    </span>
+                    <span role="status">{{ messages[0] }}</span>
                 </template>
             </b-field>
 

@@ -23,8 +23,6 @@
                     editor knows its props, and the code still works in an app that doesn't register
                     everything.
                 </p>
-            </li>
-            <li>
                 <p>Replace the name's <code>&lt;div&gt;</code>, and everything in it, with this:</p>
                 <CodeView :code="nameCode" expanded />
                 <p>

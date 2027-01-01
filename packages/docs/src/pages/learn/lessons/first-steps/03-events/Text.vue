@@ -27,9 +27,8 @@
                     <code>@click="startOver"</code> to “Start over”.
                 </p>
                 <p>
-                    Now look at the first line of <code>send</code>. A button with a spinner ignores
-                    the mouse, but it still answers <kbd>Enter</kbd>. So <code>send</code> has to
-                    check this itself, and stop if it's already sending.
+                    A button with a spinner ignores the mouse and the keyboard. So nobody can send
+                    the feedback twice.
                 </p>
             </li>
             <li>
@@ -99,8 +98,6 @@ function startOver() {
 }
 
 function send() {
-    if (isSending.value) return
-
     isSending.value = true
     // Your request to the server goes here.
     // This only waits two seconds.

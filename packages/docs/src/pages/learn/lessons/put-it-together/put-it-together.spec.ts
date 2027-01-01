@@ -128,7 +128,7 @@ testTrack('put-it-together', steps, {
                 await sortBy(page, 'Joined')
                 expect(names(page)).toEqual(CREW)
             },
-        "In your timeZone, change UTC to America/New_York. Every date is a day early. Without a timeZone, that's what people in New York would see. Then change it back. Did you solve it another way? Then skip this check.":
+        "In your timeZone, change UTC to America/New_York. Every date is a day early. Without a timeZone, that's what people in New York would see. Then change it back. Did you solve it another way? Then tick this check without trying it.":
             async (_page, edit) => {
                 const page = edit((code) => code.replace("'UTC'", "'America/New_York'"))
                 await settle()

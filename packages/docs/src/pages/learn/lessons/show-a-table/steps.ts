@@ -10,8 +10,12 @@ const asRating = (code: string) => code.replaceAll('year', 'rating').replaceAll(
 
 export const steps: Steps = {
     '01-columns': [
-        (code, { shown }) => insertAfter(code, '<script setup lang="ts">', shown(0)),
-        (code, { shown }) => replace(code, /<table>[\s\S]*<\/table>/, shown(0)),
+        (code, { shown }) =>
+            replace(
+                insertAfter(code, '<script setup lang="ts">', shown(0)),
+                /<table>[\s\S]*<\/table>/,
+                shown(1),
+            ),
         (code, { hint }) => insertBefore(code, '</b-table>', hint[0] + asRating(hint[0])),
     ],
 
@@ -56,28 +60,35 @@ export const steps: Steps = {
     ],
 
     '04-pages': [
-        (code, { inline }) =>
-            replace(
-                replace(code, 'BNotification,', `BNotification, ${inline('BSelect')},`),
-                'BButton,',
-                `BButton, ${inline('BField')},`,
-            ),
         (code, { shown }) => insertAfter(code, 'const hasFailed = ref(false)', shown(0)),
         (code, { shown, inline }) =>
             addTo(code, inline('<b-table>'), shown(0), ":default-sort=\"['rating', 'desc']\""),
-        (code, { shown }) => insertAfter(code, '</h1>', shown(0)),
+        (code, { shown, inline }) =>
+            insertAfter(
+                replace(
+                    replace(code, 'BNotification,', `BNotification, ${inline('BSelect')},`),
+                    'BButton,',
+                    `BButton, ${inline('BField')},`,
+                ),
+                '</h1>',
+                shown(0),
+            ),
         (code, { before }) => {
-            const option = /<option.*<\/option>/.exec(before[3].shown(0))![0]
+            const option = /<option.*<\/option>/.exec(before[2].shown(0))![0]
             const more = ['20', '50'].map((rows) => option.replaceAll('10', rows))
             return insertBefore(code, '</b-select>', more.join(''))
         },
     ],
 
     '05-cells': [
-        (code, { inline }) => replace(code, 'BTableColumn,', `BTableColumn, ${inline('BTag')},`),
-        (code, { inline }) => replace(code, 'year: number', inline('released: string')),
         (code, { shown }) => insertBefore(code, '</script>', shown(0)),
-        (code, { shown }) => replace(code, '{{ row.rating }}', shown(0)),
+        (code, { shown, inline }) =>
+            replace(
+                replace(code, 'BTableColumn,', `BTableColumn, ${inline('BTag')},`),
+                '{{ row.rating }}',
+                shown(0),
+            ),
+        (code, { inline }) => replace(code, 'year: number', inline('released: string')),
         (code, { shown }) => insertBefore(code, '</script>', shown(0)),
         (code, { shown }) => replace(code, column('Year'), shown(0)),
     ],
