@@ -142,6 +142,17 @@ when('field.group', `<b-field group-multiline :addons="false">${two}</b-field>`,
     multiline: true,
 })
 when('field.group', `<b-field position="is-centered">${two}</b-field>`, { position: 'centered' })
+when('field.group', `<b-field><b-numberinput size="is-large" /><b-input /></b-field>`, {
+    horizontal: false,
+    expanded: false,
+    hasNumberinput: true,
+    numberinputSize: 'large',
+    numberinputCompact: false,
+})
+when('field.group', `<b-field><b-numberinput controls-position="compact" /><b-input /></b-field>`, {
+    numberinputCompact: true,
+})
+when('field.group', `<b-field>${two}</b-field>`, { hasNumberinput: false })
 when('field.message', `<b-field type="is-danger is-light" message="Wrong" />`, {
     type: 'danger',
     tone: 'light',
@@ -181,6 +192,16 @@ when('input.icon', `<b-input icon="home" icon-clickable icon-right="home" />`, [
     { side: 'left', clickable: true },
     { side: 'right', clickable: false },
 ])
+when('input.icon', `<b-input icon="shape" icon-right="lines" size="is-large" />`, [
+    { side: 'left', stroke: false, size: 'medium' },
+    { side: 'right', stroke: true, size: 'medium' },
+])
+when('input.icon', `<b-input icon-right="loading" icon-right-type="is-info is-light" />`, {
+    spinning: true,
+    type: 'info',
+    tone: 'light',
+})
+when('input.icon', `<b-input icon-right="lines" />`, { spinning: false })
 when('input.counter', `<b-input maxlength="9" />`, { visible: false })
 when('input.counter', `<b-input maxlength="9" />`, { visible: true }, focus)
 
@@ -206,7 +227,13 @@ when('select', `<b-field type="is-danger is-light"><b-select size="is-small" /><
     tone: 'light',
     size: 'small',
 })
-when('select.icon', `<b-select icon="home" />`, { side: 'left' })
+when('select.icon', `<b-select icon="lines" size="is-large" />`, {
+    side: 'left',
+    size: 'medium',
+    stroke: true,
+    spinning: false,
+})
+when('select.icon', `<b-select icon="shape" />`, { stroke: false })
 
 oneByOne(
     'checkbox',
@@ -408,6 +435,16 @@ oneByOne(
     (attribute) => `<b-modal model-value ${attribute} />`,
 )
 
+/** They come from the component that is the part, and Buefy never uses it like this there. */
+const never = [
+    'field.group horizontal: true',
+    'field.group expanded: true',
+    'field.group labelPosition: a text',
+    'select.icon type: a text',
+    'select.icon tone: a text',
+    'select.icon spinning: true',
+]
+
 const states: { name: CssPartName; state: object }[] = []
 /** The class on each element leads to what the adapter was told last about it. */
 const remember: CssAdapter = ({ name, state }) => `state-${states.push({ name, state }) - 1}`
@@ -470,6 +507,6 @@ describe('the states of the cssAdapter option', () => {
             }
             clean()
         }
-        expect([...needed].filter((line) => !expected.has(line))).toEqual([])
+        expect([...needed].filter((line) => !expected.has(line))).toEqual(never)
     })
 })

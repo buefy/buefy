@@ -132,12 +132,14 @@ const mark: CssAdapter = ({ name, state, classes }) => {
  */
 const KNOWN = /^(part:.+|b-.+|animation-content|own|mdi|mdi-.+|.+-(enter|leave)-(from|active|to))$/
 
+/** Names without a style, and a second part: its classes could contradict those of the first. */
 const leftovers = () =>
-    Array.from(document.body.querySelectorAll('[class]'), (element) =>
-        [...element.classList]
-            .filter((name) => !KNOWN.test(name))
-            .map((name) => `${element.tagName.toLowerCase()}.${name}`),
-    ).flat()
+    Array.from(document.body.querySelectorAll('[class]'), ({ classList, tagName }) => {
+        const names = Array.from(classList)
+        const unknown = names.filter((name) => !KNOWN.test(name))
+        const parts = names.filter((name) => name.startsWith('part:'))
+        return [...unknown, ...parts.slice(1)].map((name) => `${tagName.toLowerCase()}.${name}`)
+    }).flat()
 
 let app: App | undefined
 const show = (template: string, adapter: CssAdapter | null = mark) => {

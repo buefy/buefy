@@ -27,7 +27,7 @@
             </select>
         </span>
 
-        <b-icon v-if="icon" :class="iconPartClass" :icon="icon" :pack="iconPack" :size="iconSize" />
+        <b-icon v-if="icon" v-bind="iconPartAttrs" :icon="icon" :pack="iconPack" :size="iconSize" />
     </div>
 </template>
 
@@ -37,7 +37,7 @@ import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
-import { buefyClass } from '../../utils/cssAdapter'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 import { trackElement } from '../../utils/knownElements'
@@ -113,8 +113,8 @@ export default defineComponent({
                 empty: this.selected === null,
             }))
         },
-        iconPartClass(): unknown {
-            return this.buefyClass('select.icon', 'is-left', () => ({
+        iconPartAttrs(): object {
+            return getRootPartAttrs(this, 'select.icon', 'is-left', () => ({
                 side: 'left',
             }))
         },

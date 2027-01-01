@@ -31,6 +31,7 @@ import type { PropType } from 'vue'
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssRootPart } from '../../utils/cssAdapter'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 import { iconHook } from '../../utils/iconHook'
@@ -70,11 +71,13 @@ export default defineComponent({
         customSize: String,
         customClass: String,
         both: Boolean, // This is used internally to show both MDI and FA icon
+        /** Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
         iconPartClass(): unknown {
             return this.buefyClass(
-                'icon',
+                this.cssPart ?? 'icon',
                 ['icon', this.newType, this.size, this.iconDrawn?.boxClasses],
                 () => ({
                     type: this.type,

@@ -36,7 +36,7 @@
             </template>
         </b-field-body>
         <div v-else-if="hasInnerField" :class="bodyPartClass">
-            <b-field :addons="false" :type="type" :class="groupPartClass">
+            <b-field :addons="false" :type="type" v-bind="groupPartAttrs">
                 <slot />
             </b-field>
         </div>
@@ -64,7 +64,8 @@ import { defineComponent, markRaw } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
-import { buefyClass } from '../../utils/cssAdapter'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssRootPart } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
 import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
@@ -233,6 +234,8 @@ const Field = defineComponent({
             default: true,
         },
         customClass: String,
+        /** Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
         labelPosition: {
             type: String,
             default: () => {
@@ -269,7 +272,7 @@ const Field = defineComponent({
     },
     computed: {
         fieldPartClass(): unknown {
-            return this.buefyClass('field', ['field', this.rootClasses], () => ({
+            return this.buefyClass(this.cssPart ?? 'field', ['field', this.rootClasses], () => ({
                 horizontal: this.horizontal,
                 expanded: this.expanded,
                 labelPosition: this.hasLabel && !this.horizontal ? this.labelPosition : undefined,
@@ -296,8 +299,8 @@ const Field = defineComponent({
                 horizontal: this.horizontal,
             }))
         },
-        groupPartClass(): unknown {
-            return this.buefyClass('field.group', this.innerFieldClasses, () => ({
+        groupPartAttrs(): object {
+            return getRootPartAttrs(this, 'field.group', this.innerFieldClasses, () => ({
                 grouped: this.grouped,
                 addons: !this.grouped && this.hasAddons(),
                 multiline: this.groupMultiline,

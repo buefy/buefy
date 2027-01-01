@@ -57,11 +57,13 @@
 
         <b-icon
             v-if="icon"
-            :class="leftIconPartClass"
             :icon="icon"
             :pack="iconPack"
             :size="iconSize"
-            v-bind="iconClickable ? getButtonAttrs(ariaIconLabel || getIconName(icon)) : {}"
+            v-bind="{
+                ...leftIconPartAttrs,
+                ...(iconClickable && getButtonAttrs(ariaIconLabel || getIconName(icon))),
+            }"
             @mousedown="keepFocus($event, iconClickable)"
             @keydown.enter.space="onIconKeydown"
             @keyup.enter.space="onIconKeyup"
@@ -69,13 +71,12 @@
 
         <b-icon
             v-if="!loading && hasIconRight && rightIcon"
-            :class="rightIconPartClass"
             :icon="rightIcon"
             :pack="iconPack"
             :size="iconSize"
             :type="rightIconType"
             both
-            v-bind="rightIconAttrs()"
+            v-bind="{ ...rightIconPartAttrs, ...rightIconAttrs() }"
             @mousedown="keepFocus($event, passwordReveal || iconRightClickable)"
             @keydown.enter.space="onIconKeydown"
             @keyup.enter.space="onIconKeyup"
@@ -96,7 +97,7 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
-import { buefyClass } from '../../utils/cssAdapter'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
 import { trackElement } from '../../utils/knownElements'
 
@@ -185,15 +186,21 @@ export default defineComponent({
                 multiline,
             }))
         },
-        leftIconPartClass(): unknown {
+        leftIconPartAttrs(): object {
             const clickable = this.iconClickable
             const classes = ['is-left', { 'is-clickable': clickable }]
-            return this.buefyClass('input.icon', classes, () => ({ side: 'left', clickable }))
+            return getRootPartAttrs(this, 'input.icon', classes, () => ({
+                side: 'left',
+                clickable,
+            }))
         },
-        rightIconPartClass(): unknown {
+        rightIconPartAttrs(): object {
             const clickable = this.passwordReveal || this.iconRightClickable
             const classes = ['is-right', { 'is-clickable': clickable }]
-            return this.buefyClass('input.icon', classes, () => ({ side: 'right', clickable }))
+            return getRootPartAttrs(this, 'input.icon', classes, () => ({
+                side: 'right',
+                clickable,
+            }))
         },
         counterPartClass(): unknown {
             const classes = ['help counter', { 'is-invisible': !this.isFocused }]

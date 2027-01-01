@@ -49,7 +49,7 @@ export interface CssPartStates {
         selected: boolean
     }
 
-    /** The box around an icon. The one in an input is also the part `input.icon`. */
+    /** The box around an icon, except for the ones that are `input.icon` or `select.icon`. */
     icon: CssColor & {
         size: CssSize | undefined
         /** The icon is drawn with lines, so it must not be filled. */
@@ -78,8 +78,8 @@ export interface CssPartStates {
     'field.label': { horizontal: boolean }
     /** Around the controls of a field that is horizontal or has several of them. */
     'field.body': { horizontal: boolean }
-    /** The field that Buefy adds around several controls. It is also the part `field`. */
-    'field.group': {
+    /** The field that Buefy adds around several controls. It is this part in place of `field`. */
+    'field.group': CssPartStates['field'] & {
         /** Next to each other with a gap. */
         grouped: boolean
         /** Attached to each other. */
@@ -105,7 +105,7 @@ export interface CssPartStates {
         /** It is a `<textarea>`. */
         multiline: boolean
     }
-    'input.icon': { side: 'left' | 'right'; clickable: boolean }
+    'input.icon': CssPartStates['icon'] & { side: 'left' | 'right'; clickable: boolean }
     /** How many characters are left. */
     'input.counter': { visible: boolean }
 
@@ -119,7 +119,7 @@ export interface CssPartStates {
         rounded: boolean
         empty: boolean
     }
-    'select.icon': { side: 'left' }
+    'select.icon': CssPartStates['icon'] & { side: 'left' }
 
     /** The label around the native input, which has no class. The same for radio and switch. */
     checkbox: { size: CssSize | undefined; disabled: boolean; checked: boolean }
@@ -352,6 +352,20 @@ type StatelessPartName = {
     [Name in CssPartName]: keyof CssPartStates[Name] extends never ? Name : never
 }[CssPartName]
 
+/** The parts that are the root of another component, and what that root is otherwise. */
+interface InnerRoots {
+    'field.group': 'field'
+    'input.icon': 'icon'
+    'select.icon': 'icon'
+}
+
+/** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */
+export interface CssRootPart {
+    name: keyof InnerRoots
+    classes: unknown
+    state: object
+}
+
 /**
  * What {@link buefyClass} accepts. It has a name because API Extractor writes the type of a function
  * from another file wrong, which breaks the published types.
@@ -364,7 +378,7 @@ export interface BuefyClass {
     ): unknown
     <Name extends CssPartName>(
         this: Pick<ComponentPublicInstance, '$'>,
-        name: Name,
+        name: Name | CssRootPart,
         classes: unknown,
         getState: () => RawState<CssPartStates[Name]>,
         appClass?: unknown,
@@ -385,6 +399,7 @@ export interface BuefyClass {
  *
  * Leave classes that come from the app out of `classes`, and put them next to the result.
  *
+ * @param name - A component with a `cssPart` prop passes that for its root if it is set.
  * @param classes - Used as they are without an adapter.
  * @param getState - A function, because without an adapter nobody needs the state.
  * @param appClass - Only for a class of the app that has always come after the first one of Buefy.
@@ -392,7 +407,7 @@ export interface BuefyClass {
  */
 export const buefyClass: BuefyClass = function (
     this: Pick<ComponentPublicInstance, '$'>,
-    name: CssPartName,
+    name: CssPartName | CssRootPart,
     classes: unknown,
     getState?: () => object,
     appClass?: unknown,
@@ -403,14 +418,34 @@ export const buefyClass: BuefyClass = function (
         const [first, ...rest] = classes as unknown[]
         return [first, appClass, rest]
     }
-    const own = normalizeClass(classes).split(/\s+/).filter(Boolean)
-    const state = readState((getState?.() ?? {}) as Record<string, unknown>)
-    const answer = cssAdapter({ name, state, classes: own } as unknown as CssPart)
+    const part = typeof name === 'string' ? { name, classes: null, state: null } : name
+    const own = normalizeClass([classes, part.classes]).split(/\s+/).filter(Boolean)
+    const state = readState({ ...getState?.(), ...part.state })
+    const answer = cssAdapter({ name: part.name, state, classes: own } as unknown as CssPart)
     return [answer == null ? own : [own.filter((item) => KEPT.test(item)), answer], appClass]
 }
 
 const hasAdapter = ({ $ }: Pick<ComponentPublicInstance, '$'>) =>
     !!getConfig($.appContext).cssAdapter
+
+/**
+ * The attributes for a component of Buefy whose root is a part of the component around it, such as
+ * the icon in an input. That component needs a `cssPart` prop.
+ *
+ * @remarks
+ * An adapter is asked once for each element, because two answers could contradict each other. So the
+ * component inside asks, with the name of this part, and adds its own state.
+ *
+ * @param getState - Only what the component inside doesn't know.
+ */
+export function getRootPartAttrs<Name extends keyof InnerRoots>(
+    vm: Pick<ComponentPublicInstance, '$'>,
+    name: Name,
+    classes: unknown,
+    getState: () => RawState<Omit<CssPartStates[Name], keyof CssPartStates[InnerRoots[Name]]>>,
+): { class: unknown } | { cssPart: CssRootPart } {
+    return hasAdapter(vm) ? { cssPart: { name, classes, state: getState() } } : { class: classes }
+}
 
 /**
  * The elements that a class of Buefy stands for, or else another selector, such as a role.
