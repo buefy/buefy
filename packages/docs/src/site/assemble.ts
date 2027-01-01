@@ -212,18 +212,27 @@ export function redirectRules(folders: SiteFolder[]): string[] {
 export const LEARN_LINK_PATH = '/js/learn-link.js'
 
 /**
- * Lines for `_redirects`, for a root that is older than Learn. `learn` is the address of Learn
- * in the docs of `main`. Not permanent, because the root gets its own Learn later.
+ * The folder with the Learn that a root from before Learn leads to: the newest release that has
+ * it, so that the lessons match what `npm install buefy` gives. `learn` is its address in the docs.
  */
-export const learnRedirects = (learn: string) => [
-    `${learn}  /next${learn}  302`,
-    `${learn}/*  /next${learn}/:splat  302`,
+export function learnFolder(packed: PackedVersion[], learn: string): string {
+    const release = packed.find(({ pages }) => pages.includes(learn))
+    return release ? `v${release.id}` : 'next'
+}
+
+/**
+ * Lines for `_redirects`, for a root that is older than Learn. Not permanent, because the folder
+ * changes with each minor and the root gets its own Learn later.
+ */
+export const learnRedirects = (learn: string, folder: string) => [
+    `${learn}  /${folder}${learn}  302`,
+    `${learn}/*  /${folder}${learn}/:splat  302`,
 ]
 
 /** Loads the script that adds Learn to the menu of such a page. */
-export function addLearnLink(html: string, learn: string): string {
+export function addLearnLink(html: string, learn: string, folder: string): string {
     // `defer`, because the script needs the body
-    const script = `<script defer src="${LEARN_LINK_PATH}" data-learn="/next${learn}"></script>`
+    const script = `<script defer src="${LEARN_LINK_PATH}" data-learn="/${folder}${learn}"></script>`
     return html.replace('</head>', `${script}</head>`)
 }
 
