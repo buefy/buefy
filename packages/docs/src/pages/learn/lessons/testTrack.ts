@@ -107,6 +107,19 @@ const paths = Object.values(routes).map(({ path }) => path)
 /** The packages that the live preview has. */
 const packages: Record<string, unknown> = { vue, buefy }
 
+/**
+ * The code without comments and without the components that it imports. The preview registers all
+ * of them, so importing one changes nothing that the reader can see.
+ */
+const withoutComponents = (code: string) =>
+    unformatted(
+        code
+            .replace(/^\/\/ .*/gm, '')
+            .replace(/import \{([^}]*)\} from 'buefy'/g, (_, names: string) =>
+                names.replace(/\bB[A-Z]\w*,?/g, '').trim(),
+            ),
+    ).replace('<script setup lang="ts"></script>', '')
+
 const NO_SCRIPT = '<script setup>/* empty */</script>'
 
 function compileVue(source: string, isOldApp: boolean): string {
@@ -302,7 +315,12 @@ export function testTrack(
             for (const [i, step] of steps[folder].entries()) {
                 const { file } = said[i]
                 expect(Object.keys(project)).toContain(file)
-                project[file] = step(project[file], said[i])
+                const before = project[file]
+                project[file] = step(before, said[i])
+                expect(
+                    withoutComponents(project[file]),
+                    `Step ${i + 1} only imports a component`,
+                ).not.toBe(withoutComponents(before))
                 // Readers see the result after each step, and a warning would look like a mistake
                 document.body.innerHTML = ''
                 open(project)

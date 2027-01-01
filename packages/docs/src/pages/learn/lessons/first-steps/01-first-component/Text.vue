@@ -19,10 +19,10 @@
             <li>
                 <p>Replace the line that starts with <code>//</code> with this:</p>
                 <CodeView :code="importCode" lang="typescript" expanded />
-                <p>Now your file knows Buefy's button, <code>BButton</code>.</p>
-            </li>
-            <li>
-                <p>Replace the <code>&lt;button&gt;</code> with this:</p>
+                <p>
+                    Now your file knows Buefy's button, <code>BButton</code>. Use it: replace the
+                    <code>&lt;button&gt;</code> with this:
+                </p>
                 <CodeView :code="buttonCode" expanded />
                 <p>
                     In a template you write <code>BButton</code> as <code>&lt;b-button&gt;</code>.

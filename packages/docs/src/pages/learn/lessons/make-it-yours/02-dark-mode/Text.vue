@@ -17,12 +17,8 @@
             <li>
                 <p>
                     Open <code>src/components/AppNavbar.vue</code> and add
-                    <code>BThemeSwitcher</code> to the import from <code>'buefy'</code>.
-                </p>
-            </li>
-            <li>
-                <p>
-                    In the <code>end</code> slot, add this before the
+                    <code>BThemeSwitcher</code> to the import from <code>'buefy'</code>. Then, in
+                    the <code>end</code> slot, add this before the
                     <code>&lt;b-navbar-item&gt;</code> that holds the button:
                 </p>
                 <CodeView :code="switchCode" expanded />

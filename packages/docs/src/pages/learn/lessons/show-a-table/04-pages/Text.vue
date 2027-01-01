@@ -9,12 +9,6 @@
         <p>Split the table into pages, and let people choose how long a page is.</p>
         <ol>
             <li>
-                <p>
-                    Add <code>BField</code> and <code>BSelect</code> to the import from
-                    <code>'buefy'</code>.
-                </p>
-            </li>
-            <li>
                 <p>Below <code>hasFailed</code>, add the number of rows:</p>
                 <CodeView :code="perPageCode" lang="typescript" expanded />
             </li>
@@ -28,7 +22,10 @@
                 </p>
             </li>
             <li>
-                <p>Below the page's title, add a select:</p>
+                <p>
+                    Add <code>BField</code> and <code>BSelect</code> to the import from
+                    <code>'buefy'</code>. Then add a select below the page's title:
+                </p>
                 <CodeView :code="selectCode" expanded />
                 <p>
                     The colon in <code>:value</code> makes 10 a number. Without it, it would be a

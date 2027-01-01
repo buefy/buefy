@@ -12,9 +12,12 @@ export const steps: Steps = {
     ],
 
     '02-dark-mode': [
-        (code, { inline }) =>
-            replace(code, 'BNavbarItem }', `BNavbarItem, ${inline('BThemeSwitcher')} }`),
-        (code, { shown }) => insertBefore(code, '<b-navbar-item tag="div">', shown(0)),
+        (code, { inline, shown }) =>
+            insertBefore(
+                replace(code, 'BNavbarItem }', `BNavbarItem, ${inline('BThemeSwitcher')} }`),
+                '<b-navbar-item tag="div">',
+                shown(0),
+            ),
         (code, { shown }) => `${code}\n${shown(0)}\n`,
     ],
 
@@ -39,8 +42,11 @@ export const steps: Steps = {
                 '@click="add"',
                 inline('icon-left="plus"'),
             ),
-        (code, { inline }) =>
-            replace(code, 'BTableColumn }', `BTableColumn, ${inline('BTooltip')} }`),
-        (code, { shown }) => replace(code, /<b-button[\s\S]*<\/b-button>/, shown(0)),
+        (code, { inline, shown }) =>
+            replace(
+                replace(code, 'BTableColumn }', `BTableColumn, ${inline('BTooltip')} }`),
+                /<b-button[\s\S]*<\/b-button>/,
+                shown(0),
+            ),
     ],
 }

@@ -7,14 +7,18 @@ const endOfForm = '</form>'
 
 export const steps: Steps = {
     '01-field-and-input': [
-        (code, { shown }) => insertAfter(code, "from 'vue'", shown(0)),
-        (code, { shown }) => replace(code, /<div>\s*<label for="name">[\s\S]*?<\/div>/, shown(0)),
+        (code, { shown }) =>
+            replace(
+                insertAfter(code, "from 'vue'", shown(0)),
+                /<div>\s*<label for="name">[\s\S]*?<\/div>/,
+                shown(1),
+            ),
         (code, { before }) =>
             replace(
                 code,
                 emailField,
-                before[1]
-                    .shown(0)
+                before[0]
+                    .shown(1)
                     .replace('Name', 'Email')
                     .replaceAll('"name"', '"email"')
                     .replace('form.name', 'form.email'),
@@ -22,17 +26,16 @@ export const steps: Steps = {
     ],
 
     '02-select-and-checkbox': [
-        (code, { inline }) =>
-            replace(
-                code,
-                '{ BField, BInput }',
-                `{ ${inline('BCheckbox')}, BField, BInput, ${inline('BSelect')} }`,
-            ),
         (code, { shown }) => replace(code, /const form = .*/, shown(0)),
-        (code, { shown }) => insertBefore(code, '<h2', shown(0)),
+        (code, { inline, shown }) =>
+            insertBefore(
+                replace(code, 'BInput }', `BInput, ${inline('BSelect')} }`),
+                '<h2',
+                shown(0),
+            ),
         (code, { inline, hint }) =>
             insertBefore(
-                code,
+                replace(code, '{ BField', `{ ${inline('BCheckbox')}, BField`),
                 '<h2',
                 `<b-field>${hint[0].replace('...', inline('form.events'))}</b-field>`,
             ),

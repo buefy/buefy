@@ -18,9 +18,7 @@
             <li>
                 <p>Import the components at the top of the script in <code>src/App.vue</code>:</p>
                 <CodeView :code="importCode" lang="typescript" expanded />
-            </li>
-            <li>
-                <p>Replace the <code>&lt;table&gt;</code>, and everything in it, with this:</p>
+                <p>Then replace the <code>&lt;table&gt;</code>, and everything in it, with this:</p>
                 <CodeView :code="tableCode" expanded />
                 <p>
                     <code>v-slot="{ row }"</code> gives you the record of the row that Buefy is

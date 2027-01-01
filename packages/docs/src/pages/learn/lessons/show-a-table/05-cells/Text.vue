@@ -13,7 +13,20 @@
         <p>Show the rating as a colored tag, and the full date where the year was.</p>
         <ol>
             <li>
-                <p>Add <code>BTag</code> to the import from <code>'buefy'</code>.</p>
+                <p>At the end of the script, add a function that picks the color:</p>
+                <CodeView :code="typeCode" lang="typescript" expanded />
+            </li>
+            <li>
+                <p>
+                    Add <code>BTag</code> to the import from <code>'buefy'</code>. Then, in the
+                    rating column, replace <code v-pre>{{ row.rating }}</code> with a tag:
+                </p>
+                <CodeView :code="tagCode" expanded />
+                <p>
+                    A rating from 7 up to 9 gets no type, so its tag stays gray. Notice that the
+                    number is still there. Some people can't tell green from yellow, so the color
+                    may only repeat what the cell already says.
+                </p>
             </li>
             <li>
                 <p>
@@ -21,21 +34,6 @@
                     <code>released: string</code>. This tells TypeScript, and so your editor, what a
                     record holds. <code>released</code> is the day the talk looks back to: the day
                     that its subject came out or happened.
-                </p>
-            </li>
-            <li>
-                <p>At the end of the script, add a function that picks the color:</p>
-                <CodeView :code="typeCode" lang="typescript" expanded />
-            </li>
-            <li>
-                <p>
-                    In the rating column, replace <code v-pre>{{ row.rating }}</code> with a tag:
-                </p>
-                <CodeView :code="tagCode" expanded />
-                <p>
-                    A rating from 7 up to 9 gets no type, so its tag stays gray. Notice that the
-                    number is still there. Some people can't tell green from yellow, so the color
-                    may only repeat what the cell already says.
                 </p>
             </li>
             <li>
