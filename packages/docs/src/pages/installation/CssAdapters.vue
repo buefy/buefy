@@ -2,8 +2,8 @@
     <div>
         <b-message type="is-warning">
             <strong>Experimental.</strong> The names of parts and states, and the option itself, can
-            change in any release, and only <a href="#parts">some components</a> have parts so far. The others
-            keep the classes of Buefy, and need its CSS.
+            change in any release, and only <a href="#parts">some components</a> have parts so far.
+            The others keep the classes of Buefy, and need its CSS.
         </b-message>
         <div class="content">
             <p>
@@ -57,9 +57,8 @@
                     </li>
                 </ul>
                 <p>
-                    Keep it fast, and always give the same answer for the same state. It also runs
-                    on a server, and the page would differ otherwise. In TypeScript, a
-                    <code>switch</code> over <code>name</code> tells which states there are.
+                    Keep it fast. In TypeScript, a <code>switch</code> over <code>name</code> tells
+                    which states there are.
                 </p>
             </div>
             <hr class="is-medium" />
@@ -74,11 +73,28 @@
                 </p>
             </div>
             <CodeView :code="preformat(list)" lang="javascript" expanded />
-            <div class="content mt-4">
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <SectionTitle id="server" class="title is-4">Server rendering and Nuxt</SectionTitle>
+            <div class="content">
                 <p>
-                    In Nuxt, set it in <code>app.config.ts</code>, because
-                    <code>nuxt.config.ts</code> can't pass functions to the app. Always use a list
-                    there: Nuxt joins the lists of several layers, but not two functions.
+                    Use the same adapter on the server and in the browser, and always give the same
+                    answer for the same part and state. So use nothing random, no time and no
+                    <code>window</code>. Otherwise Vue keeps the classes of the server, and changes
+                    them one part at a time.
+                </p>
+                <p>
+                    For an adapter that depends on the request, call
+                    <code>$buefy.config.setOptions()</code> before the page renders. A second
+                    <code>app.use(BuefyOptions)</code> does nothing.
+                </p>
+                <p>
+                    In Nuxt, set the option in <code>app.config.ts</code>, because
+                    <code>nuxt.config.ts</code> can't pass functions to the app. Import your adapter
+                    with <code>~/adapter</code>, not with <code>./adapter</code>. The adapters of
+                    layers are asked after the one of the app.
                 </p>
             </div>
             <CodeView :code="preformat(nuxt)" lang="javascript" expanded />

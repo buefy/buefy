@@ -40,12 +40,11 @@ app.use(Buefy, {
 
 export const nuxt = `
 // app.config.ts
-import { defineCssAdapter } from 'buefy'
+// adapter.ts exports what defineCssAdapter() made
+import { adapter } from '~/adapter'
 
 export default defineAppConfig({
-    buefy: {
-        cssAdapter: [defineCssAdapter(({ name }) => (name === 'button' ? 'btn' : undefined))],
-    },
+    buefy: { cssAdapter: adapter },
 })`
 
 export const neededCss = `
