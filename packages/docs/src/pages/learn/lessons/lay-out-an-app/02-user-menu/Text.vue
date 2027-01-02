@@ -28,8 +28,8 @@
                 <p>
                     <code>BDropdown</code> puts the button inside an element that is a tab stop too.
                     <code>:trigger-tabindex="-1"</code> removes that stop, so <kbd>Tab</kbd> stops
-                    there only once. When <kbd>Esc</kbd> closes the menu, Buefy puts the focus back
-                    on “Selma”.
+                    there only once. Since Buefy 3.6, the focus goes back to “Selma” when
+                    <kbd>Esc</kbd> closes the menu.
                 </p>
             </li>
             <li>

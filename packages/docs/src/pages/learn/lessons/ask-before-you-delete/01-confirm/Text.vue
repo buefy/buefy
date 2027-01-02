@@ -45,9 +45,9 @@
             </li>
             <li>
                 <p>
-                    When a dialog closes, Buefy puts the focus back on the button that opened it.
-                    After “Delete” that button is gone, and people who use a keyboard start again at
-                    the top of the page. So send the focus to the table. Replace the
+                    Since Buefy 3.6, the focus goes back to the button that opened a dialog when it
+                    closes. After “Delete” that button is gone, and people who use a keyboard start
+                    again at the top of the page. So send the focus to the table. Replace the
                     <code>onConfirm</code> line:
                 </p>
                 <CodeView :code="focusCode" lang="typescript" expanded />

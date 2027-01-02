@@ -27,8 +27,8 @@
                     <code>@click="startOver"</code> to “Start over”.
                 </p>
                 <p>
-                    A button with a spinner ignores the mouse and the keyboard. So nobody can send
-                    the feedback twice.
+                    Since Buefy 3.6, a button with a spinner ignores the keyboard too, not only the
+                    mouse. So nobody can send the feedback twice.
                 </p>
             </li>
             <li>
