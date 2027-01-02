@@ -21,8 +21,10 @@
             :trigger-tabindex="-1"
             position="is-bottom-left"
             @update:model-value="open">
-            <template #trigger>
+            <template #trigger="{ active }">
                 <b-button
+                    aria-haspopup="menu"
+                    :aria-expanded="active"
                     :size="buttonSize"
                     icon-right="menu-down"
                     :label="`Lesson ${lesson.number} of ${all.length}`"
@@ -121,17 +123,24 @@ const open = (name: string) => router.push({ name })
     display: flex;
     gap: 4px;
 }
+/* Borders, because forced colors take the backgrounds away */
 .lesson-bar-steps i {
     width: 1.5rem;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--bulma-border);
+    height: 6px;
+    border: 1px solid var(--color-text-muted);
+    border-radius: 3px;
 }
 .lesson-bar-steps .is-done {
-    background: var(--bulma-success);
+    border: 3px solid var(--bulma-success-on-scheme);
 }
 .lesson-bar-steps .is-now {
-    background: var(--color-brand);
+    border: 3px solid var(--color-link-text);
+}
+/* One color for all borders there, so the step of now is told apart by its shape */
+@media (forced-colors: active) {
+    .lesson-bar-steps .is-now {
+        border-style: double;
+    }
 }
 .lesson-bar-item {
     display: flex;
@@ -153,8 +162,14 @@ const open = (name: string) => router.push({ name })
 }
 @media (max-width: 768px) {
     .lesson-bar {
+        flex-wrap: wrap;
         gap: 0.5rem;
         padding: 0.375rem 0.75rem;
+    }
+    /* With large text, the title of the track gets a line of its own */
+    .lesson-bar .breadcrumb {
+        flex-basis: 6rem;
+        white-space: normal;
     }
     .lesson-bar .is-learn,
     .lesson-bar-steps,
@@ -164,9 +179,13 @@ const open = (name: string) => router.push({ name })
     .lesson-bar .breadcrumb li:last-child,
     .lesson-bar .breadcrumb a {
         display: block;
-        overflow: hidden;
         padding-left: 0;
-        text-overflow: ellipsis;
+    }
+}
+/* Small phones, and larger ones with large text */
+@media (max-width: 22em) {
+    .lesson-bar .breadcrumb {
+        flex-basis: 100%;
     }
 }
 </style>

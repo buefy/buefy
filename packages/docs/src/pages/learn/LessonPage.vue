@@ -1,4 +1,7 @@
 <template>
+    <a class="skip-link" href="#code-view" @click.prevent="workbench?.focusCode()">
+        Skip to the code
+    </a>
     <LessonBar :lesson="lesson" />
     <LearnWorkbench
         v-if="content"
@@ -26,15 +29,6 @@
                         </template>
                     </span>
                 </p>
-                <b-message
-                    v-if="lesson.id === lessons[0].id && !progress.knowsPage"
-                    type="is-info"
-                    title="How this page works"
-                    aria-close-label="Close"
-                    @close="dismissIntro">
-                    Change the code in the editor. The result follows by itself. Tick each line
-                    under “Check that it works” when you have tried it.
-                </b-message>
                 <component :is="content.text" />
                 <DocsPager :menu="way" />
                 <p v-if="isEndOfWay" class="lesson-end">
@@ -98,7 +92,7 @@ const SOLUTION = 'solution/'
 
 const route = useRoute()
 const lesson = lessons.find(({ page }) => page === route.name)!
-const { progress, isDone, isTrackDone, isAllDone, finish, dismissIntro } = useLearnProgress()
+const { isDone, isTrackDone, isAllDone, finish } = useLearnProgress()
 
 const heading = ref<HTMLElement>()
 const workbench = ref<InstanceType<typeof LearnWorkbench>>()

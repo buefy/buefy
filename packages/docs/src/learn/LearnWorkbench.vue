@@ -262,7 +262,7 @@ watch(shown, async (view, last) => {
 let observer: ResizeObserver | undefined
 onMounted(() => {
     measure()
-    // The page gets shorter when the announcement above is closed
+    // On an old release, the banner above appears when the list of versions has loaded
     observer = new ResizeObserver(measure)
     observer.observe(document.body)
     live.restart()
@@ -278,7 +278,24 @@ onBeforeUnmount(() => {
     window.removeEventListener('pagehide', save)
 })
 
-defineExpose({ getFiles })
+/** More than it ever takes until the code can have the focus. */
+const MAX_FRAMES = 60
+
+/** Puts the cursor in the code, which is a tab of its own on a narrow screen. */
+async function focusCode() {
+    if (isNarrow.value) shown.value = 'code'
+    await nextTick()
+    const code = workbench.value?.querySelector('#code-view')
+    // With reduced motion, the site's short transitions show the tab one element per frame, from
+    // the outside in, and what is still hidden can't have the focus
+    for (let frame = 0; frame < MAX_FRAMES; frame++) {
+        codeWork.value?.focusEditor()
+        if (!code || code.contains(document.activeElement)) return
+        await new Promise(requestAnimationFrame)
+    }
+}
+
+defineExpose({ getFiles, focusCode })
 </script>
 
 <style scoped>

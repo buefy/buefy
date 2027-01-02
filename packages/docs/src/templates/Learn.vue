@@ -2,7 +2,7 @@
     <div class="learn-page">
         <SkipLink />
         <VersionBanner />
-        <SiteAnnouncement class="is-hidden-touch" />
+        <SiteAnnouncement v-if="!isLesson" class="is-hidden-touch" />
         <TheNavbar />
 
         <main id="main-content" tabindex="-1">
@@ -15,9 +15,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
 import { SiteAnnouncement, SkipLink, TheFooter, TheNavbar, VersionBanner } from '@/learn/docs'
 
-/** For pages that need the whole width. They have no sidebar, and write their own title. */
+// For pages that need the whole width. They have no sidebar, and write their own title.
+
+const route = useRoute()
+
+/** Readers of a lesson are in the middle of a task, and the announcement is on all other pages. */
+const isLesson = computed(() => /^learn\/.+\//.test(String(route.name)))
 </script>
 
 <style scoped>
