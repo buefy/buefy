@@ -160,12 +160,12 @@
                                     >
                                 </td>
                                 <td><code>buefy.min.css</code>, which has Bulma</td>
-                                <td>89 KB</td>
+                                <td>{{ sizes.styles }}</td>
                             </tr>
                             <tr>
                                 <td>Loads all of Bulma already, and that should stay</td>
                                 <td>Your Bulma, then <code>buefy-only.min.css</code></td>
-                                <td>26 KB, and 64 KB for Bulma</td>
+                                <td>{{ sizes.stylesOnly }}, and {{ sizes.bulma }} for Bulma</td>
                             </tr>
                             <tr>
                                 <td>Uses Tailwind</td>
@@ -175,12 +175,12 @@
                                         >Buefy next to Tailwind</router-link
                                     >
                                 </td>
-                                <td>88 KB</td>
+                                <td>{{ sizes.stylesForTailwind }}</td>
                             </tr>
                             <tr>
                                 <td>Sets Sass variables</td>
                                 <td>The Sass files of Bulma and Buefy, as in step 2</td>
-                                <td>89 KB</td>
+                                <td>{{ sizes.styles }}</td>
                             </tr>
                             <tr>
                                 <td>Uses only some components, and has Sass</td>
@@ -241,8 +241,9 @@
             <CodeView :code="partsCode" lang="scss" expanded />
             <div class="content mt-4">
                 <p>
-                    With gzip, this example is about 30 KB. The complete stylesheet is 89 KB (with
-                    Bulma 1.0.4). The themes of Bulma are the largest part that you can't leave out.
+                    With gzip, this example is about 30 KB. The complete stylesheet is
+                    {{ sizes.styles }} (with Bulma 1.0.4). The themes of Bulma are the largest part
+                    that you can't leave out.
                 </p>
                 <ul>
                     <li>
@@ -372,6 +373,7 @@ import { BMessage } from 'buefy'
 
 import CodeView from '@/components/CodeView.vue'
 import InstallCommand from '@/components/InstallCommand.vue'
+import sizes from '@/data/bundleSizes'
 import { preformat } from '@/utils'
 
 import {
@@ -403,6 +405,7 @@ export default defineComponent({
             ownBulma,
             packageJsonSetup,
             partsCode,
+            sizes,
             sassParts,
             viteConfig,
             webpackConfig,

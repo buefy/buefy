@@ -62,12 +62,14 @@
                 </SectionTitle>
                 <b-message type="is-success">
                     <div class="content">
-                        The full bundle is optimized and small:
+                        The full bundle has every component. Its minified files, with gzip:
                         <ul>
-                            <li><strong>script</strong> — <strong>48 KB</strong> min+gzip</li>
                             <li>
-                                <strong>style</strong> — <strong>39 KB</strong> min+gzip (Bulma
-                                included)
+                                <strong>script</strong> — <strong>{{ sizes.script }}</strong>
+                            </li>
+                            <li>
+                                <strong>style</strong> — <strong>{{ sizes.styles }}</strong>, with
+                                Bulma
                             </li>
                         </ul>
                     </div>
@@ -84,7 +86,8 @@
                     Individual components
                 </SectionTitle>
                 <p class="content">
-                    Register only the components you need — ideal for tree-shaking.
+                    Register only the components you need. Your bundler then leaves out the script
+                    of the others. The stylesheet stays the same.
                 </p>
 
                 <p class="has-text-weight-semibold mb-2">Register as Vue plugins (main.ts)</p>
@@ -585,6 +588,7 @@ import InstallCommand from '@/components/InstallCommand.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 import StackBlitzEdit from '@/components/StackBlitzEdit.vue'
 import { preformat } from '@/utils'
+import sizes from '@/data/bundleSizes'
 import { createCustomNuxtProject, createCustomVueProject } from '@/utils/stackBlitz'
 
 import {
@@ -628,6 +632,7 @@ export default defineComponent({
         return {
             activeTab: 0,
             frameworkTab: 0,
+            sizes,
             importingBundle,
             importingComponentsAsVuePlugins,
             importingIndividualComponents,
