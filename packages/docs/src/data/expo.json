@@ -3,7 +3,7 @@
         "title": "Robusta UI for Kubernetes Alerts",
         "date": "2022-01-08",
         "img": "robusta.webp",
-        "url": "https://home.robusta.dev/ui"
+        "url": "https://home.robusta.dev/"
     },
     {
         "title": "KodaDot",
@@ -85,12 +85,6 @@
         "date": "2019-09-04",
         "img": "kulap.webp",
         "url": "https://www.kulap.io"
-    },
-    {
-        "title": "JustBoil.me",
-        "date": "2019-08-20",
-        "img": "justboilme.webp",
-        "url": "https://justboil.me"
     },
     {
         "title": "Course Cosmos",

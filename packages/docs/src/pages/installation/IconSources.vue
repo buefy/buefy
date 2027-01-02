@@ -218,8 +218,8 @@
                         <strong>Size.</strong> An SVG is as large as the text if the icon is
                         <code>is-small</code>, and 1.5rem, 2rem and 3rem otherwise. The CSS
                         variables are in the
-                        <router-link to="/documentation/icon#variables">Icon</router-link> page. The
-                        icon font makes a medium icon 2.25rem: set
+                        <router-link to="/documentation/icon#variables-view">Icon</router-link>
+                        page. The icon font makes a medium icon 2.25rem: set
                         <code>--bulma-icon-adapter-size-medium</code> if you want that size. A font
                         that an adapter answers with keeps the size of its own classes.
                     </li>
