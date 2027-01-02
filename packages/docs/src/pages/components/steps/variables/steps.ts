@@ -43,7 +43,8 @@ export default [
     {
         sass: '<code>$steps-active-color</code>',
         css: '<code>--bulma-steps-active-color</code>',
-        description: 'The color for the active step',
+        description:
+            'The color for the active step. Its number and edge get a darker or lighter shade where this one would be hard to read',
         default: '<code>$primary</code>',
     },
     {

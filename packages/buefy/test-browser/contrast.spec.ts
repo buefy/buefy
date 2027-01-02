@@ -390,3 +390,40 @@ it('lets an app set the colors in a colored navbar', () => {
         expect(getComputedStyle(find(selector)).color).toBe('rgb(1, 2, 3)')
     }
 })
+
+describe.each(themesAndColors)('in the %s theme with the %s primary color', (theme, color) => {
+    const steps = `<b-steps :type="type" :model-value="0">
+        <b-step-item label="One" step="1" />
+        <b-step-item label="Two" step="2" />
+    </b-steps>`
+
+    it.each([undefined, ...types])('has readable steps of type %s', async (type) => {
+        useTheme(theme, primaryColors[color])
+        mount(steps, { type })
+        await nextTick()
+        const marker = find('.is-active .step-marker')
+        expect(getContrastBehind(marker)).toBeGreaterThan(4.5)
+        expect(getContrastBehind(marker, 'borderTopColor')).toBeGreaterThan(3)
+    })
+
+    it('has arrows in the datepicker that are easy to see', () => {
+        useTheme(theme, primaryColors[color])
+        mount('<b-datepicker inline />')
+        for (const arrow of ['.pagination-previous .icon', '.pagination-next .icon']) {
+            expect(getContrastBehind(find(arrow))).toBeGreaterThan(3)
+        }
+    })
+})
+
+it('makes the number of the active step from the color that an app sets', async () => {
+    addStyle('.b-steps { --bulma-steps-active-color: rgb(128, 0, 0) }')
+    mount('<b-steps :model-value="0"><b-step-item label="One" step="1" /></b-steps>')
+    await nextTick()
+    const context = document.createElement('canvas').getContext('2d')!
+    context.fillStyle = getComputedStyle(find('.is-active .step-marker')).color
+    context.fillRect(0, 0, 1, 1)
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data
+    // it is readable, so it stays, apart from rounding
+    expect(Math.abs(red - 128)).toBeLessThan(3)
+    expect(Math.max(green, blue)).toBeLessThan(3)
+})

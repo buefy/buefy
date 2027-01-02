@@ -62,8 +62,10 @@ $input-border-strength: 1 !default;
 //
 // `$delta` is the change of the lightness while the pointer is on it, which `$color` has already.
 // The limits above can hide it, so the border gets a bit of the color for titles as well.
-@function visible-color($color, $delta: 0%) {
-    $strength: -strength();
+//
+// `$strength` is for what is not a border of a field, so that it doesn't follow their variable: 1
+// gives an icon 3:1, and 1.25 gives a text 4.5:1.
+@function visible-color($color, $delta: 0%, $strength: -strength()) {
     $l: "max(0, 1 - 0.36 * #{$strength})";
     $on-light: "oklch(from #{$color} min(l, #{$l}) calc(c * min(1, #{$l} / l)) h)";
     $l: "min(1, 0.55 * #{$strength})";

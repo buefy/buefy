@@ -4,6 +4,7 @@
 @use "bulma/sass/utilities/controls" as controls;
 @use "bulma/sass/form/shared";
 @use "../utils/contrast";
+@use "../utils/input-border";
 
 $datepicker-background-color: cv.getVar("scheme-main") !default;
 $datepicker-radius: cv.getVar("radius") !default;
@@ -294,6 +295,16 @@ $-months-width: 17rem;
         .content-horizontal-timepicker {
             border-inline-end: 1px solid #dbdbdb;
         }
+    }
+}
+
+// The arrows have the class `has-text-primary`, which is hard to see on the page if the color is
+// light. `!important`, because Bulma's helper has it too.
+@include input-border.supports-color {
+    :where(.#{iv.$class-prefix}datepicker)
+        :where(.pagination-previous, .pagination-next)
+        .#{iv.$class-prefix}#{iv.$helpers-has-prefix}text-primary {
+        color: input-border.visible-color(cv.getVar("primary"), $strength: 1) !important;
     }
 }
 

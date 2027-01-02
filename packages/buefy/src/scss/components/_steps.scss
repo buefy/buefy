@@ -13,6 +13,7 @@ MIT (https://github.com/Wikiki/bulma-steps/blob/master/LICENSE)
 @use "../utils/functions" as fn;
 @use "../utils/contrast";
 @use "../utils/direction";
+@use "../utils/input-border";
 
 $steps-items-focused-outline: none !default;
 $steps-details-background-color: cv.getVar("body-background-color") !default;
@@ -605,6 +606,16 @@ $steps-colors: dv.$colors !default;
                 }
             }
         }
+    }
+}
+
+// The color is made for a fill or a line, and as a text it is often hard to read. The browser
+// calculates a readable shade from it, so that the variable of an app still has an effect.
+@include input-border.supports-color {
+    .#{iv.$class-prefix}b-steps .steps .step-items .step-item.is-active .step-marker {
+        $color: input-border.visible-color(cv.getVar("steps-active-color"), $strength: 1.25);
+        border-color: $color;
+        color: $color;
     }
 }
 
