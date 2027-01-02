@@ -56,6 +56,22 @@ export interface CssPartStates {
     /** The number, text or dot. */
     'badge.mark': CssPartStates['badge']
 
+    breadcrumb: {
+        position: 'left' | 'centered' | 'right' | (string & {}) | undefined
+        /** What is between two items. A slash if it is missing. */
+        separator: 'arrow' | 'bullet' | 'dot' | 'succeeds' | (string & {}) | undefined
+        size: CssSize | undefined
+    }
+    /** The `<ul>`. It has no class without an adapter. */
+    'breadcrumb.list': CssPartStates['breadcrumb']
+    /** It doesn't know the states of the breadcrumb. */
+    'breadcrumb.item': {
+        /** It is the current page. */
+        active: boolean
+    }
+    /** The link in an item, or what its `tag` says. It has no class without an adapter. */
+    'breadcrumb.link': CssPartStates['breadcrumb.item']
+
     button: CssColor & {
         size: CssSize | undefined
         rounded: boolean

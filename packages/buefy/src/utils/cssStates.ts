@@ -1,5 +1,7 @@
 import type BAutocomplete from '../components/autocomplete/Autocomplete.vue'
 import type BBadge from '../components/badge/Badge.vue'
+import type BBreadcrumb from '../components/breadcrumb/Breadcrumb.vue'
+import type BBreadcrumbItem from '../components/breadcrumb/BreadcrumbItem.vue'
 import type BButton from '../components/button/Button.vue'
 import type BCheckbox from '../components/checkbox/Checkbox.vue'
 import type BCheckboxButton from '../components/checkbox/CheckboxButton.vue'
@@ -38,6 +40,8 @@ type Values<
  * of `Values`, because its type would depend on itself otherwise.
  */
 type BadgeValues = Values<typeof BBadge, 'type' | 'size' | 'rounded' | 'dot' | 'position'>
+type BreadcrumbValues = Values<typeof BBreadcrumb, 'align' | 'separator' | 'size'>
+type BreadcrumbItemValues = Values<typeof BBreadcrumbItem, 'active'>
 type ButtonValues = Values<
     typeof BButton,
     | 'type'
@@ -153,6 +157,14 @@ const badge = (vm: BadgeValues) => ({
     dot: vm.dot,
     position: vm.position,
 })
+
+const breadcrumb = (vm: BreadcrumbValues) => ({
+    position: vm.align,
+    separator: vm.separator?.replace(/^has-(.+)-separator$/, '$1'),
+    size: vm.size,
+})
+
+const breadcrumbItem = (vm: BreadcrumbItemValues) => ({ active: vm.active })
 
 const button = (vm: ButtonValues) => ({
     type: vm.type,
@@ -309,6 +321,10 @@ type RawState<State> = {
 export const cssStates = {
     badge,
     'badge.mark': badge,
+    breadcrumb,
+    'breadcrumb.list': breadcrumb,
+    'breadcrumb.item': breadcrumbItem,
+    'breadcrumb.link': breadcrumbItem,
     button,
     icon,
     field,

@@ -48,6 +48,10 @@ const notDoneYet = [
 const allParts: Record<CssPartName, true> = {
     badge: true,
     'badge.mark': true,
+    breadcrumb: true,
+    'breadcrumb.list': true,
+    'breadcrumb.item': true,
+    'breadcrumb.link': true,
     button: true,
     icon: true,
     field: true,

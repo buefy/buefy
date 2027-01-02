@@ -1,16 +1,17 @@
 <template>
-    <li :class="{ 'is-active': active }" v-bind="rootAttrs">
-        <component :is="tag" v-bind="fallthroughAttrs">
+    <li :class="buefyClass('breadcrumb.item', { 'is-active': active })" v-bind="rootAttrs">
+        <component :is="tag" v-bind="getLinkAttrs()">
             <slot />
         </component>
     </li>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 
 export default defineComponent({
     name: 'BBreadcrumbItem',
@@ -26,6 +27,13 @@ export default defineComponent({
             },
         },
         active: Boolean,
+    },
+    methods: {
+        buefyClass,
+        /** Not a computed property, because Vue changes `$attrs` in place. */
+        getLinkAttrs() {
+            return mergeProps({ class: this.buefyClass('breadcrumb.link') }, this.fallthroughAttrs)
+        },
     },
 })
 </script>

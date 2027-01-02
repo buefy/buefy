@@ -8,6 +8,10 @@ import type { CssPartName, CssPartStates } from '../src'
 const bulmaParts: Record<CssPartName, string> = {
     badge: '.b-badge',
     'badge.mark': '.b-badge-badge',
+    breadcrumb: '.breadcrumb',
+    'breadcrumb.list': '.breadcrumb > ul',
+    'breadcrumb.item': '.breadcrumb > ul > li',
+    'breadcrumb.link': '.breadcrumb > ul > li > *',
     button: '.button',
     icon: '.icon',
     field: '.field',
@@ -69,6 +73,8 @@ const bulmaParts: Record<CssPartName, string> = {
 
 /** The classes of states that are not `is-` and the name or value of the state. */
 const bulmaStates: Record<string, string> = {
+    'breadcrumb separator:arrow': 'has-arrow-separator',
+    'breadcrumb separator:dot': 'has-dot-separator',
     'field labelPosition:on-border': 'is-floating-label',
     'field.group position:centered': 'is-grouped-centered',
     'icon type:primary': 'has-text-primary',
