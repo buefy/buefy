@@ -7,6 +7,7 @@ import ts from 'typescript'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import * as buefy from './index'
+import { part } from '../test-adapters/parts'
 
 // Runs the examples of SKILL.md that open components from code, as AI agents
 // copy them
@@ -21,7 +22,7 @@ const selectors = {
     Snackbar: '.snackbar',
     Dialog: '.dialog',
     Loading: '.loading-overlay',
-    Modal: '.modal',
+    Modal: part('modal'),
     Notification: '.notification',
 }
 type Name = keyof typeof selectors

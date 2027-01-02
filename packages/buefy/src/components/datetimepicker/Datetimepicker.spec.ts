@@ -8,6 +8,7 @@ import Field from '@components/field/Field.vue'
 import Datepicker from '@components/datepicker/Datepicker.vue'
 import Datetimepicker from '@components/datetimepicker/Datetimepicker.vue'
 import Timepicker from '@components/timepicker/Timepicker.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof Datetimepicker>>
 
@@ -572,7 +573,7 @@ describe('Datetimepicker', () => {
             expect(picker.vm.isValid).toBe(false)
             await picker.vm.$nextTick()
             await picker.vm.$nextTick()
-            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+            expect(wrapper.findAll(part('field.message')).map((help) => help.text())).toEqual([
                 input.element.validationMessage,
             ])
 
@@ -584,19 +585,19 @@ describe('Datetimepicker', () => {
             const { wrapper, picker, input } = mountInField('required')
             picker.vm.checkHtml5Validity()
             await flushPromises()
-            expect(wrapper.findAll('.help')).toHaveLength(1)
+            expect(wrapper.findAll(part('field.message'))).toHaveLength(1)
 
             await input.setValue(device === 'phone' ? '2026-01-15T10:30' : '1/15/2026, 10:30 AM')
             await input.trigger('change')
             await flushPromises()
-            expect(wrapper.find('.help').exists()).toBe(false)
+            expect(wrapper.find(part('field.message')).exists()).toBe(false)
         })
 
         it('shows no message for a missing value before it loses the focus', async () => {
             const { wrapper, picker } = mountInField('required')
             picker.vm.computedValue = null
             await flushPromises()
-            expect(wrapper.find('.help').exists()).toBe(false)
+            expect(wrapper.find(part('field.message')).exists()).toBe(false)
         })
 
         const leave = async (
@@ -613,7 +614,7 @@ describe('Datetimepicker', () => {
             const { wrapper, picker, input } = mountInField('required')
             await leave(picker, input)
             expect(picker.emitted('blur')).toHaveLength(1)
-            expect(wrapper.findAll('.help').map((help) => help.text())).toEqual([
+            expect(wrapper.findAll(part('field.message')).map((help) => help.text())).toEqual([
                 input.element.validationMessage,
             ])
         })
@@ -622,7 +623,7 @@ describe('Datetimepicker', () => {
         it('shows validation-message, and only that', async () => {
             const { wrapper, picker, input } = mountInField('required validation-message="Missing"')
             await leave(picker, input)
-            const messages = () => wrapper.findAll('.help').map((help) => help.text())
+            const messages = () => wrapper.findAll(part('field.message')).map((help) => help.text())
             expect(messages()).toEqual(['Missing'])
             picker.vm.checkHtml5Validity()
             await flushPromises()
@@ -636,7 +637,7 @@ describe('Datetimepicker', () => {
             expect(picker.vm.checkHtml5Validity()).toBe(false)
             await leave(picker, input)
             expect(picker.vm.isValid).toBe(true)
-            expect(wrapper.find('.help').exists()).toBe(false)
+            expect(wrapper.find(part('field.message')).exists()).toBe(false)
         })
     })
 
@@ -660,7 +661,7 @@ describe('Datetimepicker', () => {
         })
         wrapper.findComponent(Datepicker).vm.onActiveChange(false)
         await flushPromises()
-        expect(wrapper.find('.help').exists()).toBe(false)
+        expect(wrapper.find(part('field.message')).exists()).toBe(false)
     })
 
     it('validates if only the datepicker inside should', async () => {
@@ -673,7 +674,7 @@ describe('Datetimepicker', () => {
         expect(picker.vm.checkHtml5Validity()).toBe(false)
         await flushPromises()
         expect(picker.vm.isValid).toBe(false)
-        expect(wrapper.findAll('.help')).toHaveLength(1)
+        expect(wrapper.findAll(part('field.message'))).toHaveLength(1)
     })
 
     it('prefers the validation-message of the datepicker inside', async () => {
@@ -684,7 +685,7 @@ describe('Datetimepicker', () => {
         })
         wrapper.findComponent(Datepicker).vm.onActiveChange(false)
         await flushPromises()
-        expect(wrapper.findAll('.help').map((help) => help.text())).toEqual(['B'])
+        expect(wrapper.findAll(part('field.message')).map((help) => help.text())).toEqual(['B'])
     })
 
     it.each(['a check', 'blur'])('removes the message of %s when a time is chosen', async (by) => {
@@ -699,12 +700,12 @@ describe('Datetimepicker', () => {
         if (by === 'blur') wrapper.findComponent(Datepicker).vm.onActiveChange(false)
         else wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
         await flushPromises()
-        expect(wrapper.findAll('.help')).toHaveLength(1)
+        expect(wrapper.findAll(part('field.message'))).toHaveLength(1)
         const [hours, minutes] = wrapper.findAll('.timepicker select')
         await hours.setValue(11)
         await minutes.setValue(30)
         await flushPromises()
-        expect(wrapper.find('.help').exists()).toBe(false)
+        expect(wrapper.find(part('field.message')).exists()).toBe(false)
         wrapper.unmount()
     })
 

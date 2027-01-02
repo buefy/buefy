@@ -3,6 +3,7 @@ import { defineComponent, h, nextTick } from 'vue'
 import { enableAutoUnmount, mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDropdown from '@components/dropdown/Dropdown.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 // the page scroll lock is shared (#4407): a dropdown left open by one test
 // would keep holding it in the next
@@ -141,7 +142,7 @@ describe('BDropdown', () => {
         let el = wrapper.vm.$refs.dropdownMenu as Element
         expect(wrapper.vm.isInWhiteList(el)).toBeTruthy()
 
-        el = (wrapper.vm.$refs.dropdownMenu as Element).querySelector('.dropdown-content')!
+        el = (wrapper.vm.$refs.dropdownMenu as Element).querySelector(part('dropdown.content'))!
         expect(wrapper.vm.isInWhiteList(el)).toBeTruthy()
 
         el = wrapper.vm.$refs.trigger as Element
@@ -157,13 +158,13 @@ describe('BDropdown', () => {
     // #4534
     it('hides the menu from screen readers only when it is not visible', async () => {
         const wrapper = mount(BDropdown, { props: { triggers: ['hover'] } })
-        const menu = wrapper.get<HTMLElement>('.dropdown-menu')
+        const menu = wrapper.get<HTMLElement>(part('dropdown.menu'))
         const expectVisible = (visible: boolean) => {
             expect(menu.element.style.display).toBe(visible ? '' : 'none')
             expect(menu.attributes('aria-hidden')).toBe(`${!visible}`)
         }
         expectVisible(false)
-        await wrapper.get('.dropdown-trigger').trigger('mouseenter')
+        await wrapper.get(part('dropdown.trigger')).trigger('mouseenter')
         expectVisible(true)
         await wrapper.trigger('mouseleave')
         expectVisible(false)
@@ -243,7 +244,7 @@ describe('BDropdown', () => {
     it('does not open after it became disabled', async () => {
         vi.useFakeTimers()
         const dropdown = mount(BDropdown)
-        await dropdown.get('.dropdown-trigger').trigger('click') // opens later
+        await dropdown.get(part('dropdown.trigger')).trigger('click') // opens later
         await dropdown.setProps({ disabled: true })
         vi.runAllTimers()
         expect(dropdown.vm.isActive).toBe(false)
@@ -253,7 +254,7 @@ describe('BDropdown', () => {
 
     it('closes a menu that a hover opened when it becomes disabled', async () => {
         const dropdown = mount(BDropdown, { props: { triggers: ['hover'] } })
-        await dropdown.get('.dropdown-trigger').trigger('mouseenter')
+        await dropdown.get(part('dropdown.trigger')).trigger('mouseenter')
         expect(dropdown.vm.isOpen).toBe(true)
         await dropdown.setProps({ disabled: true })
         await dropdown.setProps({ disabled: false })
@@ -282,7 +283,7 @@ describe('BDropdown', () => {
     it('does not open after it became inline', async () => {
         vi.useFakeTimers()
         const dropdown = mount(BDropdown)
-        await dropdown.get('.dropdown-trigger').trigger('click') // opens later
+        await dropdown.get(part('dropdown.trigger')).trigger('click') // opens later
         await dropdown.setProps({ inline: true })
         vi.runAllTimers()
         expect(dropdown.vm.isActive).toBe(false)
@@ -292,7 +293,7 @@ describe('BDropdown', () => {
 
     it('closes a menu that a hover opened when it becomes inline', async () => {
         const dropdown = mount(BDropdown, { props: { triggers: ['hover'] } })
-        await dropdown.get('.dropdown-trigger').trigger('mouseenter')
+        await dropdown.get(part('dropdown.trigger')).trigger('mouseenter')
         await dropdown.setProps({ inline: true })
         await dropdown.setProps({ inline: false })
         expect(dropdown.vm.isOpen).toBe(false)
@@ -532,17 +533,17 @@ describe('BDropdown automatic position (#3037)', () => {
         ['down when it fits nowhere and there is more room below', 200, 1000, 'bottom'],
     ])('opens %s', async (_, top, height, side) => {
         const right = await open(top, height, { position: 'is-auto-right' })
-        expect(right.classes()).toContain(`is-${side}-right`)
+        expect(right.classes()).toContain(stateClass('dropdown', `position:${side}-right`))
         wrapper.unmount()
         const left = await open(top, height, { position: 'is-auto-left' })
-        expect(left.classes()).toContain(`is-${side}-left`)
-        expect(left.classes()).not.toContain('is-auto-left')
+        expect(left.classes()).toContain(stateClass('dropdown', `position:${side}-left`))
+        expect(left.classes()).not.toContain(stateClass('dropdown', 'position:auto-left'))
     })
 
-    it.each([undefined, 'is-bottom-left', 'is-top-right'])('leaves %s alone', async (position) => {
-        const { classes } = await open(500, 300, { position })
-        const sides = classes().filter((name) => /^is-(top|bottom)/.test(name))
-        expect(sides).toEqual(position ? [position] : [])
+    it.each([undefined, 'bottom-left', 'top-right'])('leaves %s alone', async (side) => {
+        const { classes } = await open(500, 300, { position: side && `is-${side}` })
+        const sides = classes().filter((name) => /^(is-|position:)(top|bottom)/.test(name))
+        expect(sides).toEqual(side ? [stateClass('dropdown', `position:${side}`)] : [])
     })
 
     it('places a menu appended to the body on the chosen side', async () => {
@@ -558,7 +559,7 @@ describe('BDropdown automatic position (#3037)', () => {
         resizeMenu()
         await nextTick()
         expect(menu.menuTop()).toBe('160px')
-        expect(menu.classes()).toContain('is-top-right')
+        expect(menu.classes()).toContain(stateClass('dropdown', 'position:top-right'))
     })
 
     it('chooses again when the window is resized, but only while open', async () => {
@@ -566,14 +567,14 @@ describe('BDropdown automatic position (#3037)', () => {
         menu.setTop(500)
         window.dispatchEvent(new Event('resize'))
         await nextTick()
-        expect(menu.classes()).toContain('is-top-right')
+        expect(menu.classes()).toContain(stateClass('dropdown', 'position:top-right'))
 
         wrapper.vm.isActive = false
         await nextTick()
         menu.setTop(100)
         window.dispatchEvent(new Event('resize'))
         await nextTick()
-        expect(menu.classes()).toContain('is-top-right')
+        expect(menu.classes()).toContain(stateClass('dropdown', 'position:top-right'))
     })
 
     it('stops listening when it is unmounted while open', async () => {
@@ -585,7 +586,7 @@ describe('BDropdown automatic position (#3037)', () => {
 
     it('is only modal as a dialog', async () => {
         const wrapper = shallowMount(BDropdown, { props: { ariaRole: 'dialog' } })
-        const content = wrapper.get('.dropdown-content')
+        const content = wrapper.get(part('dropdown.content'))
         expect(content.attributes('aria-modal')).toBe('true')
         await wrapper.setProps({ ariaRole: 'menu' })
         expect(content.attributes('aria-modal')).toBeUndefined()

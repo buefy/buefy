@@ -9,6 +9,7 @@ import BLoading from '@components/loading/Loading.vue'
 import BModal from '@components/modal/Modal.vue'
 import BSidebar from '@components/sidebar/Sidebar.vue'
 import BTaginput from '@components/taginput/Taginput.vue'
+import { part } from '../../test-adapters/parts'
 
 // <keep-alive> hides a page without unmounting it, for example when the route changes
 describe('Overlays on a page inside of <keep-alive>', () => {
@@ -50,7 +51,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         h(BSidebar, { modelValue: state.isOpen, overlay: true, onClose: closed }, () => 'Menu')
 
     it.each([
-        ['BModal', modal, '.modal'],
+        ['BModal', modal, part('modal')],
         ['BDialog', dialog, '.dialog'],
         ['BSidebar', sidebar, '.b-sidebar'],
     ])('hides and shows an open %s with the page', async (_name, render, selector) => {
@@ -114,7 +115,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
         await show(true)
         vi.runAllTimers()
         expect(isLocked()).toBe(false)
-        expect(document.body.querySelector('.modal, .b-sidebar')).toBeNull()
+        expect(document.body.querySelector(`${part('modal')}, .b-sidebar`)).toBeNull()
     })
 
     describe('BLoading', () => {
@@ -161,7 +162,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
     it('closes a dropdown', async () => {
         const changed = vi.fn()
         await mountPage(() => h(BDropdown, { appendToBody: true, onActiveChange: changed }))
-        await wrapper.get('.dropdown-trigger').trigger('click')
+        await wrapper.get(part('dropdown.trigger')).trigger('click')
         vi.runAllTimers()
         await nextTick()
         expect(changed).toHaveBeenLastCalledWith(true)
@@ -177,7 +178,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
     ])('closes the list of %s, with append-to-body %s', async (_name, appendToBody, component) => {
         const props = { data: ['Vue'], openOnFocus: true, autocomplete: true, appendToBody }
         await mountPage(() => h(component as typeof BTaginput, props))
-        const list = document.querySelector<HTMLElement>('.dropdown-menu')!
+        const list = document.querySelector<HTMLElement>(part('autocomplete.menu'))!
         await wrapper.get('input').trigger('focus')
         await nextTick()
         expect(list.style.display).toBe('')
@@ -195,7 +196,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
     it('keeps a dropdown closed when the click on it also hides the page', async () => {
         const changed = vi.fn()
         await mountPage(() => h(BDropdown, { onActiveChange: changed }))
-        void wrapper.get('.dropdown-trigger').trigger('click')
+        void wrapper.get(part('dropdown.trigger')).trigger('click')
         await show(false)
         vi.runAllTimers()
         await nextTick()

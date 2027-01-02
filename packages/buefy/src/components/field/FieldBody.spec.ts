@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import BFieldBody from '@components/field/FieldBody.vue'
 import BField from '@components/field/Field.vue'
 import BInput from '@components/input/Input.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 describe('BFieldBody', () => {
     it('is called', () => {
@@ -64,7 +65,9 @@ describe('BFieldBody', () => {
                     },
                 },
             })
-            expect(wrapper.findComponent(BField).find('input').classes()).toContain(type)
+            expect(wrapper.findComponent(BField).find('input').classes()).toContain(
+                stateClass('input', 'type:success'),
+            )
         })
 
         it('should render the message when message prop is passed', () => {
@@ -84,13 +87,15 @@ describe('BFieldBody', () => {
                     },
                 },
             })
-            expect(wrapper.find('p.help').classes()).toContain(type)
-            expect(wrapper.find('p.help').text()).toBe(message)
+            expect(wrapper.find(`p${part('field.message')}`).classes()).toContain(
+                stateClass('field.message', 'type:danger'),
+            )
+            expect(wrapper.find(`p${part('field.message')}`).text()).toBe(message)
         })
     })
 
     it('should be able to be instantiated without the default slot', () => {
         const wrapper = shallowMount(BFieldBody)
-        expect(wrapper.find('.field-body').exists()).toBe(true)
+        expect(wrapper.find(part('field.body')).exists()).toBe(true)
     })
 })

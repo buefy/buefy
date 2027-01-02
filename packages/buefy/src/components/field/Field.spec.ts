@@ -7,6 +7,7 @@ import BField from '@components/field/Field.vue'
 import type { FieldMessageProp } from '@components/field/Field.vue'
 import BFieldBody from '@components/field/FieldBody.vue'
 import BInput from '@components/input/Input.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 type BFieldInstance = InstanceType<typeof BField>
 
@@ -49,13 +50,13 @@ describe('BField', () => {
             },
         })
         await wrapper.setProps({ type })
-        expect(wrapper.find('.input').classes()).toContain(type)
+        expect(wrapper.find(part('input')).classes()).toContain(stateClass('input', 'type:danger'))
     })
 
     describe('class names for the root div.field', () => {
         it('contains "is-expanded" when prop "expanded" is set', () => {
             const wrapper = shallowMount(BField, { props: { expanded: true } })
-            expect(wrapper.find('.field').classes()).toContain('is-expanded')
+            expect(wrapper.find(part('field')).classes()).toContain(stateClass('field', 'expanded'))
         })
     })
 
@@ -84,7 +85,12 @@ describe('BField', () => {
             const message = 'Some string message'
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('.field').find('p.help').text()).toEqual(message)
+            expect(
+                wrapper
+                    .find(part('field'))
+                    .find(`p${part('field.message')}`)
+                    .text(),
+            ).toEqual(message)
         })
 
         it('changes the <p> element content in the root div.field when "message" prop is changed dynamically', async () => {
@@ -92,7 +98,12 @@ describe('BField', () => {
             const mountOptions = generateMountOptions({ message: 'initial message' })
             const wrapper = shallowMount(BField, mountOptions)
             await wrapper.setProps({ message })
-            expect(wrapper.find('.field').find('p.help').text()).toEqual(message)
+            expect(
+                wrapper
+                    .find(part('field'))
+                    .find(`p${part('field.message')}`)
+                    .text(),
+            ).toEqual(message)
         })
 
         it('given an array of string as message, it joins the messages with line breaks', () => {
@@ -105,7 +116,12 @@ describe('BField', () => {
             ]
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('p.help').html().split('<br>').length).toEqual(message.length)
+            expect(
+                wrapper
+                    .find(`p${part('field.message')}`)
+                    .html()
+                    .split('<br>').length,
+            ).toEqual(message.length)
         })
 
         it('given an object as message, it grabs the keys and joins them with line breaks', () => {
@@ -118,9 +134,12 @@ describe('BField', () => {
             }
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('p.help').html().split('<br>').length).toEqual(
-                Object.keys(message).length,
-            )
+            expect(
+                wrapper
+                    .find(`p${part('field.message')}`)
+                    .html()
+                    .split('<br>').length,
+            ).toEqual(Object.keys(message).length)
         })
 
         it(`given an array of string with an object as one of the elements as message, it grabs the
@@ -136,7 +155,12 @@ describe('BField', () => {
             ]
             const mountOptions = generateMountOptions({ message })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('p.help').html().split('<br>').length).toEqual(5)
+            expect(
+                wrapper
+                    .find(`p${part('field.message')}`)
+                    .html()
+                    .split('<br>').length,
+            ).toEqual(5)
         })
 
         it('messages are passed down to the message slot', () => {
@@ -144,7 +168,7 @@ describe('BField', () => {
             const slot = '<template #message="{ messages }">{{ messages.join("") }}</template>'
             const mountOptions = generateMountOptions({ message, slot })
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('p.help').text()).toEqual(message)
+            expect(wrapper.find(`p${part('field.message')}`).text()).toEqual(message)
         })
     })
 
@@ -163,8 +187,8 @@ describe('BField', () => {
 
         it('groups the children together in an inner field', () => {
             const wrapper = mount(BField, mountOptions)
-            const innerField = wrapper.find('.field-body').find('.field')
-            expect(innerField.classes()).toContain('is-grouped')
+            const innerField = wrapper.find(part('field.body')).find(part('field.group'))
+            expect(innerField.classes()).toContain(stateClass('field.group', 'grouped'))
         })
 
         it('appends the classname with value of position when "position" prop is passed', () => {
@@ -176,9 +200,9 @@ describe('BField', () => {
                     position: 'is-centered',
                 },
             })
-            const innerField = wrapper.find('.field-body').find('.field')
-            expect(innerField.classes()).toContain('is-grouped')
-            expect(innerField.classes()).toContain('is-grouped-centered')
+            const innerField = wrapper.find(part('field.body')).find(part('field.group'))
+            expect(innerField.classes()).toContain(stateClass('field.group', 'grouped'))
+            expect(innerField.classes()).toContain(stateClass('field.group', 'position:centered'))
         })
 
         it('contains "is-grouped-multiline" when prop "groupMultiline" is set', () => {
@@ -190,8 +214,8 @@ describe('BField', () => {
                     groupMultiline: true,
                 },
             })
-            const innerField = wrapper.find('.field-body').find('.field')
-            expect(innerField.classes()).toContain('is-grouped-multiline')
+            const innerField = wrapper.find(part('field.body')).find(part('field.group'))
+            expect(innerField.classes()).toContain(stateClass('field.group', 'wrap'))
         })
 
         it('adds a label element under the root div.field when "label" prop is passed', () => {
@@ -203,7 +227,7 @@ describe('BField', () => {
                     label: 'Some label',
                 },
             })
-            expect(wrapper.find('.field').find('label').isVisible()).toBe(true)
+            expect(wrapper.find(part('field')).find('label').isVisible()).toBe(true)
         })
 
         it('should reflect validation status of wrapped input unless type is specified', async () => {
@@ -255,27 +279,44 @@ describe('BField', () => {
         it('adds "is-horizontal" to root div.field', () => {
             const mountOptions = generateMountOptions()
             const wrapper = shallowMount(BField, mountOptions)
-            expect(wrapper.find('.field').classes()).toContain('is-horizontal')
+            expect(wrapper.find(part('field')).classes()).toContain(
+                stateClass('field', 'horizontal'),
+            )
         })
 
         it('produces a div.field-label + .field-body', () => {
             const mountOptions = generateMountOptions()
             const wrapper = mount(BField, mountOptions)
-            expect(wrapper.find('.field').find('.field-label').isVisible()).toBe(true)
-            expect(wrapper.find('.field').find('.field-label + .field-body').isVisible()).toBe(true)
+            expect(wrapper.find(part('field')).find(part('field.label-column')).isVisible()).toBe(
+                true,
+            )
+            expect(
+                wrapper
+                    .find(part('field'))
+                    .find(`${part('field.label-column')} + ${part('field.body')}`)
+                    .isVisible(),
+            ).toBe(true)
         })
 
         it('adds a label element under .field-label when "label" prop is passed', () => {
             const mountOptions = generateMountOptions({ label: 'Some label' })
             const wrapper = mount(BField, mountOptions)
-            expect(wrapper.find('.field-label').find('label.label').isVisible()).toBe(true)
+            expect(
+                wrapper
+                    .find(part('field.label-column'))
+                    .find(`label${part('field.label')}`)
+                    .isVisible(),
+            ).toBe(true)
         })
 
         it('adds a help <p> element in the div.field-body when "message" prop is passed', () => {
             const message = 'Some message'
             const mountOptions = generateMountOptions({ message })
             const wrapper = mount(BField, mountOptions)
-            const helpWrapper = wrapper.find('.field').find('.field-body').find('.help')
+            const helpWrapper = wrapper
+                .find(part('field'))
+                .find(part('field.body'))
+                .find(part('field.message'))
             expect(helpWrapper.isVisible()).toBe(true)
             expect(helpWrapper.text()).toEqual(message)
         })
@@ -296,7 +337,7 @@ describe('BField', () => {
                     <b-input />
                     <template #message="{ messages }">From the slot: {{ messages.join(', ') }}</template>
                 </b-field>`)
-            const helps = wrapper.findAll('.field-body .help')
+            const helps = wrapper.findAll(`${part('field.body')} ${part('field.message')}`)
             expect(helps.length).toBe(1)
             expect(helps[0].text()).toBe('From the slot: From the prop')
         })
@@ -307,7 +348,9 @@ describe('BField', () => {
                     <b-input />
                     <template #message>Only the slot</template>
                 </b-field>`)
-            expect(wrapper.find('.field-body .help').text()).toBe('Only the slot')
+            expect(wrapper.find(`${part('field.body')} ${part('field.message')}`).text()).toBe(
+                'Only the slot',
+            )
         })
 
         it('renders the "message" slot once, below the first control', () => {
@@ -317,10 +360,10 @@ describe('BField', () => {
                     <b-input />
                     <template #message>Slot message</template>
                 </b-field>`)
-            const innerFields = wrapper.findAll('.field-body > .field')
+            const innerFields = wrapper.findAll(`${part('field.body')} > ${part('field')}`)
             expect(innerFields.length).toBe(2)
-            expect(innerFields[0].find('.help').text()).toBe('Slot message')
-            expect(innerFields[1].find('.help').exists()).toBe(false)
+            expect(innerFields[0].find(part('field.message')).text()).toBe('Slot message')
+            expect(innerFields[1].find(part('field.message')).exists()).toBe(false)
         })
     })
 
@@ -334,7 +377,9 @@ describe('BField', () => {
                 { global: { components } },
             )
             expect(wrapper.findComponent(BField).vm.hasAddons()).toBe(true)
-            expect(wrapper.find('.field-body').find('.field').classes()).toContain('has-addons')
+            expect(wrapper.find(part('field.body')).find(part('field.group')).classes()).toContain(
+                stateClass('field.group', 'addons'),
+            )
         })
     })
 
@@ -363,21 +408,21 @@ describe('BField', () => {
         it.each([true, false])('clears the error once fixed (grouped: %s)', async (grouped) => {
             const wrapper = renderForm(grouped)
             const inputs = wrapper.findAll('input')
-            const innerFields = () => wrapper.findAll('.field-body > .field')
+            const innerFields = () => wrapper.findAll(`${part('field.body')} > ${part('field')}`)
 
             await inputs[0].setValue('')
             await inputs[0].trigger('blur')
             await settle()
-            expect(inputs[0].classes()).toContain('is-danger')
-            expect(innerFields()[0].find('.help').text()).toBe('Required')
+            expect(inputs[0].classes()).toContain(stateClass('input', 'type:danger'))
+            expect(innerFields()[0].find(part('field.message')).text()).toBe('Required')
             // the other control isn't marked invalid
-            expect(inputs[1].classes()).not.toContain('is-danger')
+            expect(inputs[1].classes()).not.toContain(stateClass('input', 'type:danger'))
 
             await inputs[0].setValue('Ada')
             await inputs[0].trigger('blur')
             await settle()
-            expect(inputs[0].classes()).not.toContain('is-danger')
-            expect(innerFields()[0].find('.help').exists()).toBe(false)
+            expect(inputs[0].classes()).not.toContain(stateClass('input', 'type:danger'))
+            expect(innerFields()[0].find(part('field.message')).exists()).toBe(false)
             wrapper.unmount()
         })
     })
@@ -456,7 +501,7 @@ describe('BField with a label and a message', () => {
     it('renders once more for the ids that it gets in the browser', async () => {
         const { wrapper, renders } = await mountField()
         expect(wrapper.find('input').attributes('aria-describedby')).toBe(
-            wrapper.find('.help').attributes('id'),
+            wrapper.find(part('field.message')).attributes('id'),
         )
         // this field and the one that it adds around several controls, and then only the first
         expect(renders.count).toBe(3)

@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 
 import { BCheckbox, BField, BInput } from '../..'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 describe('BField slots that the app adds and removes', () => {
     const render = (template: string, data: object) =>
@@ -27,7 +28,8 @@ describe('BField slots that the app adds and removes', () => {
     ])('shows the message slot: %s', async (_, template) => {
         const slot = '<template v-if="shown" #message>{{ text }}</template>'
         const wrapper = render(template.replace('SLOT', slot), { shown: false, text: 'Wrong' })
-        const messages = () => wrapper.findAll('p.help').map((help) => help.text())
+        const messages = () =>
+            wrapper.findAll(`p${part('field.message')}`).map((help) => help.text())
         expect(messages()).toEqual([])
         for (const shown of [true, false, true, false]) {
             await wrapper.setData({ shown })
@@ -44,11 +46,11 @@ describe('BField slots that the app adds and removes', () => {
             </b-field>`,
             { shown: true },
         )
-        expect(wrapper.get('p.help').text()).toBe('Slot')
+        expect(wrapper.get(`p${part('field.message')}`).text()).toBe('Slot')
         await wrapper.setData({ shown: false })
-        expect(wrapper.get('p.help').text()).toBe('Prop')
+        expect(wrapper.get(`p${part('field.message')}`).text()).toBe('Prop')
         await wrapper.setData({ shown: true })
-        expect(wrapper.get('p.help').text()).toBe('Slot')
+        expect(wrapper.get(`p${part('field.message')}`).text()).toBe('Slot')
         wrapper.unmount()
     })
 
@@ -74,20 +76,22 @@ describe('BField slots that the app adds and removes', () => {
             { shown: false },
         )
         await nextTick()
-        const field = wrapper.get('.field')
+        const field = wrapper.get(part('field'))
         for (const shown of [true, false, true, false]) {
             await wrapper.setData({ shown })
             await nextTick()
-            expect(wrapper.findAll('label.label').map((label) => label.text())).toEqual(
-                shown ? ['Name'] : [],
+            expect(
+                wrapper.findAll(`label${part('field.label')}`).map((label) => label.text()),
+            ).toEqual(shown ? ['Name'] : [])
+            expect(field.classes(stateClass('field', 'labelPosition:on-border'))).toBe(
+                shown && !props,
             )
-            expect(field.classes('is-floating-label')).toBe(shown && !props)
         }
         await wrapper.setData({ shown: true })
         await nextTick()
         const { id } = wrapper.get('input').element
         expect(id).not.toBe('')
-        expect(wrapper.get('label.label').attributes('for')).toBe(id)
+        expect(wrapper.get(`label${part('field.label')}`).attributes('for')).toBe(id)
         wrapper.unmount()
     })
 })

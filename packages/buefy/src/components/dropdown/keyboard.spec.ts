@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { h } from 'vue'
 import BDropdown from '@components/dropdown/Dropdown.vue'
 import BDropdownItem from '@components/dropdown/DropdownItem.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 enableAutoUnmount(afterEach)
 
@@ -37,9 +38,9 @@ describe('BDropdown with the keyboard', () => {
         await wrapper.vm.$nextTick()
     }
     const open = async () => {
-        await wrapper.find('.dropdown-trigger').trigger('click')
+        await wrapper.find(part('dropdown.trigger')).trigger('click')
         await settle()
-        expect(wrapper.classes()).toContain('is-active')
+        expect(wrapper.classes()).toContain(stateClass('dropdown', 'open'))
     }
     const press = async (selector: string, key: string, init: KeyboardEventInit = {}) => {
         const el = wrapper.find<HTMLElement>(selector).element
@@ -69,12 +70,12 @@ describe('BDropdown with the keyboard', () => {
             mountDropdown()
             await open()
 
-            const event = await press('.dropdown-item', key)
+            const event = await press(part('dropdown.item'), key)
 
             expect(event.defaultPrevented).toBe(true)
             expect(wrapper.emitted('update:modelValue')).toEqual([['a']])
             expect(onClick).toHaveBeenCalledTimes(1)
-            expect(wrapper.classes()).not.toContain('is-active')
+            expect(wrapper.classes()).not.toContain(stateClass('dropdown', 'open'))
             expect(document.activeElement).toBe(wrapper.find('button').element)
         },
     )
@@ -83,18 +84,18 @@ describe('BDropdown with the keyboard', () => {
         mountDropdown({ multiple: true, modelValue: [] })
         await open()
 
-        await press('.dropdown-item', ' ')
+        await press(part('dropdown.item'), ' ')
 
         expect(wrapper.emitted('update:modelValue')).toEqual([[['a']]])
-        expect(wrapper.classes()).toContain('is-active')
-        expect(document.activeElement).toBe(wrapper.find('.dropdown-item').element)
+        expect(wrapper.classes()).toContain(stateClass('dropdown', 'open'))
+        expect(document.activeElement).toBe(wrapper.find(part('dropdown.item')).element)
     })
 
     it('selects once while the key is held', async () => {
         mountDropdown({ multiple: true, modelValue: [] })
         await open()
 
-        const event = await press('.dropdown-item', ' ', { repeat: true })
+        const event = await press(part('dropdown.item'), ' ', { repeat: true })
 
         expect(event.defaultPrevented).toBe(true)
         expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -106,11 +107,11 @@ describe('BDropdown with the keyboard', () => {
             mountDropdown({}, itemProps)
             await open()
 
-            const event = await press('.dropdown-item', ' ')
+            const event = await press(part('dropdown.item'), ' ')
 
             expect(event.defaultPrevented).toBe(false)
             expect(wrapper.emitted('update:modelValue')).toBeUndefined()
-            expect(wrapper.classes()).toContain('is-active')
+            expect(wrapper.classes()).toContain(stateClass('dropdown', 'open'))
         },
     )
 
@@ -118,7 +119,7 @@ describe('BDropdown with the keyboard', () => {
         mountDropdown()
         await open()
 
-        const event = await press('.dropdown-item input', ' ')
+        const event = await press(`${part('dropdown.item')} input`, ' ')
 
         expect(event.defaultPrevented).toBe(false)
         expect(wrapper.emitted('update:modelValue')).toBeUndefined()
@@ -130,7 +131,7 @@ describe('BDropdown with the keyboard', () => {
         mountDropdown()
         await open()
 
-        await press('.dropdown-item', 'Enter')
+        await press(part('dropdown.item'), 'Enter')
 
         expect(document.activeElement).toBe(other)
         other.remove()
@@ -140,9 +141,9 @@ describe('BDropdown with the keyboard', () => {
         mountDropdown({ triggers: ['click', 'focus'] })
         await open()
 
-        await press('.dropdown-item', 'Enter')
+        await press(part('dropdown.item'), 'Enter')
 
-        expect(wrapper.classes()).not.toContain('is-active')
+        expect(wrapper.classes()).not.toContain(stateClass('dropdown', 'open'))
     })
 
     describe('on a trigger without a button', () => {
@@ -151,21 +152,21 @@ describe('BDropdown with the keyboard', () => {
         it.each(['Enter', ' '])('opens and closes the menu with "%s"', async (key) => {
             mountDropdown({}, {}, text)
 
-            const event = await press('.dropdown-trigger', key)
+            const event = await press(part('dropdown.trigger'), key)
             expect(event.defaultPrevented).toBe(true)
-            expect(wrapper.classes()).toContain('is-active')
+            expect(wrapper.classes()).toContain(stateClass('dropdown', 'open'))
 
-            await press('.dropdown-trigger', key)
-            expect(wrapper.classes()).not.toContain('is-active')
+            await press(part('dropdown.trigger'), key)
+            expect(wrapper.classes()).not.toContain(stateClass('dropdown', 'open'))
         })
 
         it('gets the focus back', async () => {
             mountDropdown({}, {}, text)
             await open()
 
-            await press('.dropdown-item', 'Enter')
+            await press(part('dropdown.item'), 'Enter')
 
-            expect(document.activeElement).toBe(wrapper.find('.dropdown-trigger').element)
+            expect(document.activeElement).toBe(wrapper.find(part('dropdown.trigger')).element)
         })
 
         it.each([{ disabled: true }, { triggers: ['contextmenu'] }])(
@@ -173,9 +174,9 @@ describe('BDropdown with the keyboard', () => {
             async (props) => {
                 mountDropdown(props, {}, text)
 
-                await press('.dropdown-trigger', 'Enter')
+                await press(part('dropdown.trigger'), 'Enter')
 
-                expect(wrapper.classes()).not.toContain('is-active')
+                expect(wrapper.classes()).not.toContain(stateClass('dropdown', 'open'))
             },
         )
     })
@@ -201,9 +202,9 @@ describe('BDropdown with the keyboard', () => {
         it.each(['Enter', ' '])('opens and closes the menu with "%s"', async (key) => {
             mountDropdown({ triggers: ['hover'] }, {}, text)
             for (const expected of [true, false]) {
-                const event = await press('.dropdown-trigger', key)
+                const event = await press(part('dropdown.trigger'), key)
                 expect(event.defaultPrevented).toBe(true)
-                await press('.dropdown-trigger', key, { repeat: true })
+                await press(part('dropdown.trigger'), key, { repeat: true })
                 expect(isOpen()).toBe(!expected)
                 await release('Tab') // of the press before
                 expect(isOpen()).toBe(!expected)
@@ -236,7 +237,7 @@ describe('BDropdown with the keyboard', () => {
 
         it('closes a menu that the mouse opened', async () => {
             mountDropdown({ triggers: ['hover'] })
-            await wrapper.find('.dropdown-trigger').trigger('mouseenter')
+            await wrapper.find(part('dropdown.trigger')).trigger('mouseenter')
             await click(1)
             expect(isOpen()).toBe(true)
             await click(0)
@@ -247,7 +248,7 @@ describe('BDropdown with the keyboard', () => {
         it('stays open when the mouse passes by', async () => {
             mountDropdown({ triggers: ['hover'] })
             await click(0)
-            await wrapper.find('.dropdown-trigger').trigger('mouseenter')
+            await wrapper.find(part('dropdown.trigger')).trigger('mouseenter')
             await wrapper.trigger('mouseleave')
             expect(isOpen()).toBe(true)
             expect(wrapper.emitted('active-change')).toEqual([[true]])
@@ -266,7 +267,7 @@ describe('BDropdown with the keyboard', () => {
             await settle()
             await wrapper.setProps({ disabled: false })
             expect(isOpen()).toBe(false)
-            await wrapper.find('.dropdown-trigger').trigger('mouseenter')
+            await wrapper.find(part('dropdown.trigger')).trigger('mouseenter')
             expect(isOpen()).toBe(true)
         })
 
@@ -274,7 +275,7 @@ describe('BDropdown with the keyboard', () => {
             mountDropdown({ triggers: ['hover'] }, {}, text)
             vm().isActive = !isActive
             await settle()
-            await press('.dropdown-trigger', 'Enter')
+            await press(part('dropdown.trigger'), 'Enter')
             vm().isActive = isActive
             await release('Enter')
             expect(isOpen()).toBe(isActive)
@@ -284,7 +285,7 @@ describe('BDropdown with the keyboard', () => {
             mountDropdown({ triggers: ['hover'] }, {}, text)
             vm().toggle()
             await settle()
-            await press('.dropdown-trigger', 'Enter')
+            await press(part('dropdown.trigger'), 'Enter')
             await release('Escape')
             expect(isOpen()).toBe(false)
             await release('Enter')
@@ -294,16 +295,16 @@ describe('BDropdown with the keyboard', () => {
         describe('if the keyup never arrives', () => {
             it('ends the press when the key goes down again elsewhere', async () => {
                 mountDropdown({ triggers: ['hover'] }, {}, text)
-                await press('.dropdown-trigger', 'Enter')
-                await press('.dropdown-item input', 'Enter', { repeat: true })
-                await press('.dropdown-item input', 'Enter')
+                await press(part('dropdown.trigger'), 'Enter')
+                await press(`${part('dropdown.item')} input`, 'Enter', { repeat: true })
+                await press(`${part('dropdown.item')} input`, 'Enter')
                 await release('Enter')
                 expect(isOpen()).toBe(false)
             })
 
             it('ends the press when the window loses the focus', async () => {
                 mountDropdown({ triggers: ['hover'] }, {}, text)
-                await press('.dropdown-trigger', 'Enter')
+                await press(part('dropdown.trigger'), 'Enter')
                 window.dispatchEvent(new Event('blur'))
                 await settle()
                 expect(isOpen()).toBe(true)
@@ -313,13 +314,13 @@ describe('BDropdown with the keyboard', () => {
 
             it('leaves later calls and presses alone', async () => {
                 mountDropdown({ triggers: ['hover'] }, {}, text)
-                await press('.dropdown-trigger', 'Enter')
+                await press(part('dropdown.trigger'), 'Enter')
                 for (const expected of [true, false]) {
                     vm().toggle()
                     await settle()
                     expect(isOpen()).toBe(expected)
                 }
-                await press('.dropdown-trigger', ' ')
+                await press(part('dropdown.trigger'), ' ')
                 await release(' ')
                 expect(isOpen()).toBe(true)
             })
@@ -341,7 +342,7 @@ describe('BDropdown with the keyboard', () => {
                 }
                 mountDropdown({ triggers: ['hover'] }, {}, text)
                 const before = active.size
-                await press('.dropdown-trigger', 'Enter')
+                await press(part('dropdown.trigger'), 'Enter')
                 // one for the next `keydown`, and one for the `keyup` and the `blur`
                 expect(active.size).toBe(before + 2)
                 wrapper.unmount()
@@ -352,7 +353,7 @@ describe('BDropdown with the keyboard', () => {
 
         it('still toggles once with a tap', async () => {
             mountDropdown({ triggers: ['hover'] })
-            const trigger = wrapper.find('.dropdown-trigger')
+            const trigger = wrapper.find(part('dropdown.trigger'))
             for (const expected of [true, false]) {
                 await trigger.trigger('touchstart')
                 await trigger.trigger('touchend')
@@ -368,6 +369,6 @@ describe('BDropdown with the keyboard', () => {
         const event = await press('button', 'Enter')
 
         expect(event.defaultPrevented).toBe(false)
-        expect(wrapper.classes()).not.toContain('is-active')
+        expect(wrapper.classes()).not.toContain(stateClass('dropdown', 'open'))
     })
 })

@@ -30,6 +30,7 @@ import {
     BTimepicker,
     BUpload,
 } from '../..'
+import { part } from '../../../test-adapters/parts'
 
 const components = {
     BAutocomplete,
@@ -68,7 +69,7 @@ describe('BField label', () => {
     }
     const label = (text = 'Name') =>
         [...document.querySelectorAll('label')].find(
-            (el) => el.classList.contains('label') && el.textContent!.trim() === text,
+            (el) => el.matches(part('field.label')) && el.textContent!.trim() === text,
         )!
     // what a click on the label focuses
     const target = (text?: string) => label(text).control
@@ -97,7 +98,7 @@ describe('BField label', () => {
         ['<b-datetimepicker />', 'input'],
     ])('points to the input of %s', async (control, selector) => {
         await render(`<b-field label="Name">${control}</b-field>`)
-        const input = document.querySelector(`.field ${selector}`)
+        const input = document.querySelector(`${part('field')} ${selector}`)
         expect(input).toBeTruthy()
         expect(target()).toBe(input)
         expect(group()).toEqual([])

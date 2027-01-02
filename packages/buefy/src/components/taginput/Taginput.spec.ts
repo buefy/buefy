@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
 import BTaginput from '@components/taginput/Taginput.vue'
 import BTag from '@components/tag/Tag.vue'
+import { part } from '../../../test-adapters/parts'
 
 describe('BTaginput', () => {
     it('is called', () => {
@@ -64,9 +65,9 @@ describe('BTaginput', () => {
         })
 
         const $input = wrapper.find('.taginput.control input')
-        const $iconRight = wrapper.find('.icon.is-right')
-        const $dropdownItemHeader = wrapper.find('.dropdown-item.dropdown-header')
-        const $dropdownItemFooter = wrapper.find('.dropdown-item.dropdown-footer')
+        const $iconRight = wrapper.find(part('input.icon', 'side:right'))
+        const $dropdownItemHeader = wrapper.find(part('autocomplete.header'))
+        const $dropdownItemFooter = wrapper.find(part('autocomplete.footer'))
 
         $input.trigger('focus')
         $input.setValue('Frank')

@@ -7,6 +7,7 @@ import Buefy from './index'
 import { BAutocomplete, BDatetimepicker, BDropdown } from './index'
 import type { BuefyConfigOptions } from './index'
 import { isMobile } from './utils/helpers'
+import { part, stateClass } from '../test-adapters/parts'
 
 const date = new Date(2026, 0, 15, 10, 30)
 
@@ -83,12 +84,12 @@ const getHtmlAround = (selector: string) => {
 
 /** Menus without an element in them, also the ones in the body. */
 const countEmptyMenus = () =>
-    Array.from(document.querySelectorAll('.dropdown-content')).filter(
+    Array.from(document.querySelectorAll(part('dropdown.content'))).filter(
         (content) => content.childElementCount === 0,
     ).length
 
 const clickTrigger = async (wrapper: Page) => {
-    await wrapper.get('.dropdown-trigger').trigger('click')
+    await wrapper.get(part('dropdown.trigger')).trigger('click')
     await wait()
     await nextTick()
 }
@@ -128,6 +129,9 @@ const closeList = async (wrapper: Page) => {
     await nextTick()
 }
 
+const findIn = (html: string, selector: string) =>
+    new DOMParser().parseFromString(html, 'text/html').querySelectorAll(selector)
+
 describe('render-on-open', () => {
     // a list that stays listens to the clicks of later tests
     enableAutoUnmount(afterEach)
@@ -138,7 +142,7 @@ describe('render-on-open', () => {
     })
 
     describe.each(Object.keys(menus))('of %s', (name) => {
-        const content = '.dropdown-content'
+        const content = part('dropdown.content')
 
         it('leaves out only the content of the closed menu', async () => {
             const eager = await record(
@@ -150,8 +154,8 @@ describe('render-on-open', () => {
             const lazy = await record(withProp(menus[name], true), clickTrigger, closeMenu, content)
             expect(lazy.closed.around).toBe(eager.closed.around)
             expect(lazy.closed.all.length).toBeLessThan(eager.closed.all.length)
-            expect(lazy.closed.all).toContain('class="dropdown-content"')
-            expect(lazy.closed.all).not.toContain('dropdown-item')
+            expect(findIn(lazy.closed.all, content)).not.toHaveLength(0)
+            expect(findIn(lazy.closed.all, part('dropdown.item'))).toHaveLength(0)
         })
 
         it('is the same as without it once the menu has opened, and after it closed', async () => {
@@ -162,7 +166,7 @@ describe('render-on-open', () => {
                 content,
             )
             const lazy = await record(withProp(menus[name], true), clickTrigger, closeMenu, content)
-            expect(eager.opened).toContain('is-active')
+            expect(eager.opened).toContain(stateClass('dropdown', 'open'))
             expect(lazy.opened).toBe(eager.opened)
             expect(lazy.closedAgain).toBe(eager.closedAgain)
         })
@@ -170,7 +174,7 @@ describe('render-on-open', () => {
         it('changes nothing in an inline menu', async () => {
             const inline = (isOn: boolean) => withProp(menus[name], isOn, 'inline')
             const eager = mountPage(inline(false))
-            expect(eager.find('.dropdown.is-inline').exists()).toBe(true)
+            expect(eager.find(part('dropdown', 'inline')).exists()).toBe(true)
             await nextTick()
             const expected = getHtml()
             eager.unmount()
@@ -209,7 +213,7 @@ describe('render-on-open', () => {
             const eager = mountPage(`<b-${name} />`)
             await nextTick()
             const expected = getHtml()
-            expect(eager.find('.dropdown-menu').exists()).toBe(false)
+            expect(eager.find(part('dropdown.menu')).exists()).toBe(false)
             eager.unmount()
             mountPage(`<b-${name} render-on-open />`)
             await nextTick()
@@ -226,7 +230,7 @@ describe('render-on-open', () => {
             const wrapper = mountPage(all)
             await nextTick()
             expect(countEmptyMenus()).toBe(0)
-            expect(wrapper.findAll('.autocomplete [role="option"]')).toHaveLength(6)
+            expect(wrapper.findAll(`${part('autocomplete')} [role="option"]`)).toHaveLength(6)
         })
 
         it('turns it on for all menus, pickers and lists', async () => {
@@ -234,8 +238,10 @@ describe('render-on-open', () => {
             await nextTick()
             const count = (selector: string) => document.querySelectorAll(selector).length
             expect(countEmptyMenus()).toBe(Object.keys(menus).length)
-            expect(count('.autocomplete [role="listbox"]')).toBe(Object.keys(lists).length)
-            expect(count('.autocomplete [role="option"]')).toBe(0)
+            expect(count(`${part('autocomplete')} [role="listbox"]`)).toBe(
+                Object.keys(lists).length,
+            )
+            expect(count(`${part('autocomplete')} [role="option"]`)).toBe(0)
             expect(wrapper.findAllComponents({ name: 'BDropdownItem' })).toHaveLength(0)
             expect(wrapper.findAllComponents({ name: 'BDatepickerTable' })).toHaveLength(0)
             expect(wrapper.findAllComponents({ name: 'BSelect' })).toHaveLength(0)
@@ -265,8 +271,9 @@ describe('render-on-open', () => {
             ]
             await nextTick()
             const count = (page: Page) =>
-                page.findAll('.dropdown-content').filter((el) => el.element.childElementCount > 0)
-                    .length
+                page
+                    .findAll(part('dropdown.content'))
+                    .filter((el) => el.element.childElementCount > 0).length
             expect(pages.map(count)).toEqual([0, 2, 0, 2])
             // also in what an app renders later
             for (const page of pages) await clickTrigger(page)
@@ -278,14 +285,16 @@ describe('render-on-open', () => {
                 defaultRenderOnOpen: true,
             })
             await nextTick()
-            expect(wrapper.findAll('.dropdown-content input[type="radio"]')).toHaveLength(3)
+            expect(wrapper.findAll(`${part('dropdown.content')} input[type="radio"]`)).toHaveLength(
+                3,
+            )
         })
     })
 
     describe('of a dropdown', () => {
         const mountMenu = (attributes = '', items = ITEMS) =>
             mountPage(`<b-dropdown render-on-open ${attributes}>${items}</b-dropdown>`)
-        const getItems = (wrapper: Page) => wrapper.findAll('.dropdown-item')
+        const getItems = (wrapper: Page) => wrapper.findAll(part('dropdown.item'))
 
         it.each(['', 'render-on-open'])(
             'gives the default slot no argument of its own (%s)',
@@ -297,7 +306,7 @@ describe('render-on-open', () => {
                 )
                 wrapper.getComponent({ name: 'BDropdown' }).vm.isActive = true
                 await nextTick()
-                expect(wrapper.get('.dropdown-item').text()).toBe('{}')
+                expect(wrapper.get(part('dropdown.item')).text()).toBe('{}')
             },
         )
 
@@ -310,9 +319,9 @@ describe('render-on-open', () => {
 
         it('renders the content when the pointer opens it', async () => {
             const wrapper = mountMenu(`:triggers="['hover']"`)
-            await wrapper.get('.dropdown-trigger').trigger('mouseenter')
+            await wrapper.get(part('dropdown.trigger')).trigger('mouseenter')
             expect(getItems(wrapper)).toHaveLength(2)
-            await wrapper.get('.dropdown').trigger('mouseleave')
+            await wrapper.get(part('dropdown')).trigger('mouseleave')
             expect(getItems(wrapper)).toHaveLength(2)
         })
 
@@ -326,7 +335,7 @@ describe('render-on-open', () => {
             const wrapper = mountMenu('v-model="choice"')
             await wrapper.setData({ choice: 'a' })
             await clickTrigger(wrapper)
-            expect(wrapper.get('.dropdown-item.is-active').text()).toBe('A')
+            expect(wrapper.get(part('dropdown.item', 'selected')).text()).toBe('A')
         })
 
         it('still selects a value with selectItem() while it is closed', async () => {
@@ -439,13 +448,13 @@ describe('render-on-open', () => {
                     { OwnDropdown },
                     `<own-dropdown ${attribute}>${ITEMS}</own-dropdown>`,
                 )
-                expect(wrapper.findAll('.dropdown-item')).toHaveLength(attribute ? 0 : 2)
-                await wrapper.get('.dropdown-trigger').trigger('click')
+                expect(wrapper.findAll(part('dropdown.item'))).toHaveLength(attribute ? 0 : 2)
+                await wrapper.get(part('dropdown.trigger')).trigger('click')
                 await wait()
-                expect(wrapper.findAll('.dropdown-item')).toHaveLength(2)
+                expect(wrapper.findAll(part('dropdown.item'))).toHaveLength(2)
                 wrapper.getComponent(OwnDropdown).vm.isActive = false
                 await nextTick()
-                expect(wrapper.findAll('.dropdown-item')).toHaveLength(2)
+                expect(wrapper.findAll(part('dropdown.item'))).toHaveLength(2)
             })
 
             it.each([
@@ -495,15 +504,15 @@ describe('render-on-open', () => {
                 { template, components },
                 { global: { plugins: [Buefy] }, attachTo: document.body },
             )
-            expect(wrapper.findAll('a.dropdown-item:not([role])')).toHaveLength(2)
+            expect(wrapper.findAll(`a${part('dropdown.item')}:not([role])`)).toHaveLength(2)
             expect(wrapper.findAll('[role="option"]')).toHaveLength(2)
             wrapper.getComponent(OpenDropdown).vm.isActive = false
             wrapper.getComponent(OpenAutocomplete).vm.isActive = false
             await nextTick()
-            expect(wrapper.findAll('a.dropdown-item:not([role])')).toHaveLength(2)
+            expect(wrapper.findAll(`a${part('dropdown.item')}:not([role])`)).toHaveLength(2)
             expect(wrapper.findAll('[role="option"]')).toHaveLength(2)
             await wait()
-            expect(wrapper.findAll('a.dropdown-item:not([role])')).toHaveLength(2)
+            expect(wrapper.findAll(`a${part('dropdown.item')}:not([role])`)).toHaveLength(2)
             expect(wrapper.findAll('[role="option"]')).toHaveLength(2)
         })
 
@@ -514,7 +523,8 @@ describe('render-on-open', () => {
             const html = await renderToString(
                 createSSRApp({ template, components }).use(Buefy, { defaultRenderOnOpen: true }),
             )
-            expect(html.match(/class="dropdown-item/g)).toHaveLength(4)
+            const items = [part('dropdown.item'), part('autocomplete.option')].join()
+            expect(findIn(html, items)).toHaveLength(4)
         })
     })
 
@@ -541,9 +551,11 @@ describe('render-on-open', () => {
                 { global: { plugins: [Buefy] }, attachTo: document.body },
             )
         const getFields = (wrapper: ReturnType<typeof mountForm>) =>
-            wrapper.findAll('.dropdown-trigger input, .autocomplete input').map((input) => {
-                return (input.element as HTMLInputElement).value
-            })
+            wrapper
+                .findAll(`${part('dropdown.trigger')} input, ${part('autocomplete')} input`)
+                .map((input) => {
+                    return (input.element as HTMLInputElement).value
+                })
 
         it('keeps the values of the app, as without it', async () => {
             const eager = mountForm(false)
@@ -573,12 +585,12 @@ describe('render-on-open', () => {
             const wrapper = mountForm(true)
             wrapper.get('form').element.reset()
             await nextTick()
-            for (const trigger of wrapper.findAll('.dropdown-trigger')) {
+            for (const trigger of wrapper.findAll(part('dropdown.trigger'))) {
                 await trigger.trigger('click')
             }
             await wait()
             await nextTick()
-            expect(wrapper.get('.dropdown-item.is-active').text()).toBe('B')
+            expect(wrapper.get(part('dropdown.item', 'selected')).text()).toBe('B')
             expect(wrapper.get('.datepicker-cell.is-selected').text()).toBe('15')
             const selects = wrapper.findAll('.timepicker select').map((select) => {
                 return (select.element as HTMLSelectElement).value
@@ -613,7 +625,7 @@ describe('render-on-open', () => {
                     const wrapper = mountPicker(isOn)
                     await wrapper.setData({ locale: 'ja-JP' })
                     texts.push(wrapper.get('input').element.value)
-                    await wrapper.get('.dropdown-trigger').trigger('click')
+                    await wrapper.get(part('dropdown.trigger')).trigger('click')
                     await wait()
                     await nextTick()
                     htmls.push(getHtml())
@@ -728,7 +740,7 @@ describe('render-on-open', () => {
             expect(await render(`<b-dropdown>${LINKS}</b-dropdown>`)).toContain('href="/about"')
             const html = await render(`<b-dropdown render-on-open>${LINKS}</b-dropdown>`)
             expect(html).not.toContain('href="/about"')
-            expect(html).toContain('<div class="dropdown-content"')
+            expect(findIn(html, part('dropdown.content'))).toHaveLength(1)
         })
 
         it('keeps the links of an inline menu', async () => {

@@ -14,6 +14,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
+import { part } from '../../../test-adapters/parts'
 
 const components = { BTable, BTableColumn }
 const createRows = () => [
@@ -93,7 +94,7 @@ describe('rows of BTable (#4760)', () => {
         it('renders only the row that is checked', async () => {
             const wrapper = mountTable()
             rendered = []
-            await rowAt(wrapper, 1).find('.checkbox').trigger('click')
+            await rowAt(wrapper, 1).find(part('checkbox')).trigger('click')
             expect(rendered).toEqual([2])
             expect(rowAt(wrapper, 1).classes()).toContain('is-checked')
             rendered = []

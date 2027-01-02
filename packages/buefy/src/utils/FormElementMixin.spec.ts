@@ -16,6 +16,7 @@ import BTimepicker from '@components/timepicker/Timepicker.vue'
 import config from '@utils/config'
 import FormElementMixin, { useFormElementMixin } from '@utils/FormElementMixin'
 import { isMobile } from '@utils/helpers'
+import { part } from '../../test-adapters/parts'
 
 describe('FormElementMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
@@ -118,7 +119,7 @@ describe('FormElementMixin', () => {
                 slots: { default: () => h(host, props) },
             })
         const statusIcons = (field: ReturnType<typeof mountInField>) =>
-            field.findAll('.icon.is-right').length
+            field.findAll(part('input.icon', 'side:right')).length
 
         afterEach(() => {
             vi.restoreAllMocks()

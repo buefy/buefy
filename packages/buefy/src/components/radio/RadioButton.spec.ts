@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BRadioButton from '@components/radio/RadioButton.vue'
+import { stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BRadioButton>>
 
@@ -45,7 +46,7 @@ describe('BRadioButton', () => {
     ])('is colored only if the input is checked: %s', (_, props) => {
         const w = shallowMount(BRadioButton, { props: props as object })
         const { checked } = w.get('input').element as HTMLInputElement
-        expect(w.get('label').classes('is-selected')).toBe(checked)
-        expect(w.get('label').classes('is-primary')).toBe(checked)
+        expect(w.get('label').classes(stateClass('radio-button', 'checked'))).toBe(checked)
+        expect(w.get('label').classes(stateClass('radio-button', 'type:primary'))).toBe(checked)
     })
 })

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNumberinput from '@components/numberinput/Numberinput.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BNumberinput>>
 
@@ -33,7 +34,7 @@ describe('BNumberinput', () => {
 
             expect(wrapper.find('input').exists()).toBeTruthy()
             expect(wrapper.find('button').exists()).toBeTruthy()
-            expect(wrapper.classes()).toContain('has-addons')
+            expect(wrapper.classes()).toContain(stateClass('numberinput', 'compact'))
         })
 
         it('increments/decrements on long pressing exponentially', async () => {
@@ -43,7 +44,9 @@ describe('BNumberinput', () => {
 
             await wrapper.setProps({ exponential: true, modelValue: 1, step: 1 })
 
-            wrapper.find('.control.plus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:plus')} button`)
+                .trigger('mousedown')
             expect(wrapper.vm.computedValue).toBe(2)
 
             for (let n = 1; n <= 10; ++n) {
@@ -57,14 +60,16 @@ describe('BNumberinput', () => {
                 expect(wrapper.vm.computedValue).toBe(n + 2)
             }
 
-            wrapper.find('.control.plus').trigger('mouseup')
+            wrapper.find(part('numberinput.control', 'operation:plus')).trigger('mouseup')
             vi.runAllTimers()
             await wrapper.vm.$nextTick()
             expect(wrapper.vm.computedValue).toBe(12)
 
             await wrapper.setProps({ exponential: 3, modelValue: 0, step: 1 })
 
-            wrapper.find('.control.plus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:plus')} button`)
+                .trigger('mousedown')
             expect(wrapper.vm.computedValue).toBe(1)
 
             for (let n = 1; n <= 20; ++n) {
@@ -78,7 +83,7 @@ describe('BNumberinput', () => {
                 expect(wrapper.vm.computedValue).toBe(n + 1)
             }
 
-            wrapper.find('.control.plus').trigger('mouseup')
+            wrapper.find(part('numberinput.control', 'operation:plus')).trigger('mouseup')
             vi.runAllTimers()
             await wrapper.vm.$nextTick()
             expect(wrapper.vm.computedValue).toBe(21)
@@ -90,7 +95,9 @@ describe('BNumberinput', () => {
             let val = 0
 
             // Increment
-            wrapper.find('.control.plus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:plus')} button`)
+                .trigger('mousedown')
             val++
 
             // await wait(2000)
@@ -99,20 +106,26 @@ describe('BNumberinput', () => {
             vi.runOnlyPendingTimers()
             val += 3
 
-            wrapper.find('.control.plus').trigger('mouseup')
+            wrapper.find(part('numberinput.control', 'operation:plus')).trigger('mouseup')
             expect(wrapper.vm.computedValue).toBe(val)
 
             // Decrement
-            wrapper.find('.control.minus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mousedown')
             val--
 
             vi.runOnlyPendingTimers()
             vi.runOnlyPendingTimers()
             val -= 2
 
-            wrapper.find('.control.minus button').trigger('mouseup')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mouseup')
             // Trigger it another time to check for unexpected browser behavior
-            wrapper.find('.control.minus button').trigger('mouseup')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mouseup')
 
             expect(wrapper.vm.computedValue).toBe(val)
         })
@@ -125,25 +138,33 @@ describe('BNumberinput', () => {
             wrapper.vm.computedValue = 0
 
             // Increment
-            wrapper.find('.control.plus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:plus')} button`)
+                .trigger('mousedown')
 
             // await wait(2000)
             vi.runOnlyPendingTimers()
             vi.runOnlyPendingTimers()
             vi.runOnlyPendingTimers()
 
-            wrapper.find('.control.plus').trigger('mouseup')
+            wrapper.find(part('numberinput.control', 'operation:plus')).trigger('mouseup')
             expect(wrapper.vm.computedValue).toBe(1)
 
             // Decrement
-            wrapper.find('.control.minus button').trigger('mousedown')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mousedown')
 
             vi.runOnlyPendingTimers()
             vi.runOnlyPendingTimers()
 
-            wrapper.find('.control.minus button').trigger('mouseup')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mouseup')
             // Trigger it another time to check for unexpected browser behavior
-            wrapper.find('.control.minus button').trigger('mouseup')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('mouseup')
 
             expect(wrapper.vm.computedValue).toBe(0)
         })
@@ -152,8 +173,10 @@ describe('BNumberinput', () => {
             await wrapper.setProps({ exponential: true, modelValue: 1, step: 1 })
             const BASE_VALUE = Math.floor(Math.random() * 10 + 1)
             wrapper.find('input').setValue(BASE_VALUE)
-            wrapper.find('.control.plus button').trigger('click')
-            wrapper.find('.control.minus button').trigger('click')
+            wrapper.find(`${part('numberinput.control', 'operation:plus')} button`).trigger('click')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('click')
 
             expect(wrapper.vm.computedValue).toEqual(BASE_VALUE)
         })
@@ -407,13 +430,15 @@ describe('BNumberinput', () => {
         it('increments/decrements on click', async () => {
             await wrapper.setProps({ modelValue: 5, step: 1 })
 
-            wrapper.find('.control.plus button').trigger('click')
+            wrapper.find(`${part('numberinput.control', 'operation:plus')} button`).trigger('click')
 
             await wrapper.vm.$nextTick()
 
             expect(wrapper.vm.computedValue).toBe(6)
 
-            wrapper.find('.control.minus button').trigger('click')
+            wrapper
+                .find(`${part('numberinput.control', 'operation:minus')} button`)
+                .trigger('click')
 
             await wrapper.vm.$nextTick()
 
@@ -449,7 +474,7 @@ describe('BNumberinput', () => {
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BNumberinput, { attrs })
 
-            const root = wrapper.find('div.b-numberinput')
+            const root = wrapper.find(`div${part('numberinput')}`)
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -468,7 +493,7 @@ describe('BNumberinput', () => {
                 },
             })
 
-            const root = wrapper.find('div.b-numberinput')
+            const root = wrapper.find(`div${part('numberinput')}`)
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()

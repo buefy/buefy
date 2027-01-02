@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BSwitch from '@components/switch/Switch.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BSwitch>>
 
@@ -25,7 +26,7 @@ describe('BSwitch', () => {
 
     it('renders input element by default', () => {
         expect(wrapper.find('input').exists()).toBeTruthy()
-        expect(wrapper.classes()).toContain('switch')
+        expect(wrapper.element.matches(part('switch'))).toBe(true)
     })
 
     it('updates internal value when v-model is changed', async () => {
@@ -53,20 +54,20 @@ describe('BSwitch', () => {
         const passiveType = 'is-danger'
         const modelValue = false
         await wrapper.setProps({ passiveType, modelValue })
-        const switchElement = wrapper.find('.check')
-        expect(switchElement.classes()).toContain('is-danger-passive')
+        const switchElement = wrapper.find(part('switch.check'))
+        expect(switchElement.classes()).toContain(stateClass('switch', 'passiveType:danger'))
     })
 
     it('does not have a label at left by default', async () => {
         const modelValue = false
         wrapper.setProps({ modelValue })
-        expect(wrapper.classes()).not.toContain('has-left-label')
+        expect(wrapper.classes()).not.toContain(stateClass('switch', 'leftLabel'))
     })
 
     it('has label at left is left-label prop has been sent', async () => {
         const leftLabel = true
         const modelValue = false
         await wrapper.setProps({ leftLabel, modelValue })
-        expect(wrapper.classes()).toContain('has-left-label')
+        expect(wrapper.classes()).toContain(stateClass('switch', 'leftLabel'))
     })
 })

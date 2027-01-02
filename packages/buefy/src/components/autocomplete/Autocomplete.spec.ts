@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
 import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BTaginput from '@components/taginput/Taginput.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 const findStringsStartingWith = (array: string[], value: string) =>
     array.filter((x) => x.startsWith(value))
@@ -22,7 +23,7 @@ const DATA_LIST = [
     'RxJS',
     'Vue.js',
 ]
-const dropdownMenu = '.dropdown-menu'
+const dropdownMenu = part('autocomplete.menu')
 let wrapper: VueWrapper<InstanceType<typeof BAutocomplete>>
 let $input: DOMWrapper<HTMLInputElement | HTMLTextAreaElement>
 let $dropdown: DOMWrapper<Element>
@@ -71,7 +72,9 @@ describe('BAutocomplete', () => {
     })
 
     it('has an input type', () => {
-        expect(wrapper.find('.control .input[type=text]').exists()).toBeTruthy()
+        expect(
+            wrapper.find(`${part('input.control')} ${part('input')}[type=text]`).exists(),
+        ).toBeTruthy()
     })
 
     it('has a dropdown menu hidden by default', () => {
@@ -109,7 +112,7 @@ describe('BAutocomplete', () => {
         await input.trigger('focus')
         expect(autocomplete.get(dropdownMenu).isVisible()).toBe(true)
         const orange = autocomplete
-            .findAll('.dropdown-item')
+            .findAll(part('autocomplete.option'))
             .find((item) => item.text() === 'Orange')!
 
         disabled.value = true
@@ -171,7 +174,7 @@ describe('BAutocomplete', () => {
         await $input.trigger('keydown', { key: 'Down' })
         await $input.trigger('keydown', { key: 'Enter' })
 
-        const $header = wrapper.find('.dropdown-item.dropdown-header')
+        const $header = wrapper.find(part('autocomplete.header'))
         await $header.trigger('click')
 
         const emitted = wrapper.emitted()
@@ -206,7 +209,7 @@ describe('BAutocomplete', () => {
         await $input.trigger('keydown', { key: 'Enter' })
         await $input.trigger('blur')
 
-        const $footer = wrapper.find('.dropdown-item.dropdown-footer')
+        const $footer = wrapper.find(part('autocomplete.footer'))
         await $footer.trigger('click')
 
         const emitted = wrapper.emitted()
@@ -398,7 +401,7 @@ describe('BAutocomplete', () => {
         await textarea.trigger('focus')
         expect(wrapper.get(dropdownMenu).isVisible()).toBe(true)
 
-        await wrapper.findAll('.dropdown-item')[0].trigger('click')
+        await wrapper.findAll(part('autocomplete.option'))[0].trigger('click')
         await textarea.trigger('blur')
         const select = vi.spyOn(textarea.element, 'select')
         await textarea.trigger('focus')
@@ -447,7 +450,7 @@ describe('BAutocomplete', () => {
             })
             autocomplete.find('input').element.focus()
             await autocomplete.setData({ isActive: false })
-            await autocomplete.find('.icon.is-right').trigger('click')
+            await autocomplete.find(part('input.icon', 'side:right')).trigger('click')
             await autocomplete.vm.$nextTick()
 
             expect(autocomplete.vm.isActive).toBe(openOnFocus)
@@ -463,7 +466,7 @@ describe('BAutocomplete', () => {
         autocomplete.find('input').element.focus()
         await autocomplete.setProps({ disabled: true } as object)
         await autocomplete.setData({ isActive: false })
-        await autocomplete.find('.icon.is-right').trigger('click')
+        await autocomplete.find(part('input.icon', 'side:right')).trigger('click')
         await autocomplete.vm.$nextTick()
 
         expect(autocomplete.vm.isActive).toBe(false)
@@ -474,9 +477,9 @@ describe('BAutocomplete', () => {
         const autocomplete = mount(BAutocomplete, {
             props: { modelValue: '', clearable: true, iconRight: 'magnify' },
         })
-        const icon = () => autocomplete.find('.icon.is-right')
+        const icon = () => autocomplete.find(part('input.icon', 'side:right'))
         expect(icon().attributes('role')).toBeUndefined()
-        expect(icon().classes()).not.toContain('is-clickable')
+        expect(icon().classes()).not.toContain(stateClass('input.icon', 'clickable'))
 
         await autocomplete.setProps({ iconRightClickable: true, ariaIconRightLabel: 'Search' })
         expect(icon().attributes('aria-label')).toBe('Search')
@@ -501,7 +504,7 @@ describe('BAutocomplete', () => {
                 template,
             }),
         )
-        const icon = root.find('.icon.is-right')
+        const icon = root.find(part('input.icon', 'side:right'))
         await icon.trigger('click')
         await icon.trigger('keydown', { key: 'Enter' })
         await icon.trigger('keyup', { key: 'Enter' })
@@ -601,7 +604,7 @@ describe('BAutocomplete', () => {
         it('binds class/style/id to root if compatFallthrough true', async () => {
             const wrapper = shallowMount(BAutocomplete, { attrs })
 
-            const root = wrapper.find('div.autocomplete.control')
+            const root = wrapper.find(`div${part('autocomplete')}`)
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -622,7 +625,7 @@ describe('BAutocomplete', () => {
             expect(input.attributes('style')).toBe(attrs.style)
             expect(input.attributes('id')).toBe(attrs.id)
 
-            const root = wrapper.find('div.autocomplete.control')
+            const root = wrapper.find(`div${part('autocomplete')}`)
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
@@ -1062,7 +1065,8 @@ describe('BAutocomplete arrow keys with raw object data', () => {
         })
         const wrapper = mount(Parent, { attachTo: document.body })
         const input = wrapper.find('input')
-        const hovered = () => wrapper.findAll('.dropdown-item.is-hovered').map((el) => el.text())
+        const hovered = () =>
+            wrapper.findAll(part('autocomplete.option', 'highlighted')).map((el) => el.text())
 
         await input.trigger('focus')
         await input.trigger('keydown.down')
@@ -1101,10 +1105,10 @@ describe('BAutocomplete arrow keys with raw object data', () => {
             })
             await wrapper.get('input').trigger('focus')
             await wrapper.get('input').trigger('keydown.down')
-            expect(wrapper.get('.is-hovered').text()).toBe('Leek')
+            expect(wrapper.get(part('autocomplete.option', 'highlighted')).text()).toBe('Leek')
 
             await wrapper.setProps({ data: [{ type: 'Fruit' }] })
-            expect(wrapper.find('.is-hovered').exists()).toBe(false)
+            expect(wrapper.find(part('autocomplete.option', 'highlighted')).exists()).toBe(false)
         })
     })
 })
@@ -1267,7 +1271,11 @@ describe('BAutocomplete as a combobox', () => {
             await input.setValue('V')
             await setData([...data])
             for (let i = 0; i <= data.length; i++) await press('Down')
-            const highlighted = () => wrapper.findAll('.is-hovered').map((item) => item.text())
+            const selector = [
+                part('autocomplete.option', 'highlighted'),
+                part('autocomplete.footer', 'highlighted'),
+            ].join()
+            const highlighted = () => wrapper.findAll(selector).map((item) => item.text())
             expect(highlighted()).toEqual(['Footer'])
             return { ...result, setData, highlighted }
         }
@@ -1341,7 +1349,7 @@ describe('BAutocomplete as a combobox', () => {
     ])('shows the empty slot before the footer with %o', async (props, text) => {
         const slots = { header: 'Header', footer: 'Footer', empty: 'None' }
         const { wrapper } = create({ slots, props: { ...props, data: [] } })
-        expect(wrapper.get('.dropdown-content').text()).toBe(text)
+        expect(wrapper.get(part('autocomplete.content')).text()).toBe(text)
     })
 
     it.each([

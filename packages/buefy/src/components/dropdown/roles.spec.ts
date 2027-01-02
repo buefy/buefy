@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 import Buefy, { BDropdown, BDropdownItem } from '../../index'
+import { part } from '../../../test-adapters/parts'
 
 const PLAIN = '<b-dropdown-item value="a">A</b-dropdown-item>'
 const LINK = '<b-dropdown-item has-link><a href="#">A</a></b-dropdown-item>'
@@ -20,7 +21,7 @@ const mountMenu = (attributes: string, items = PLAIN, trigger = '<button>Open</b
 
 /** The attributes of the first item that this is about. */
 const getItem = (wrapper: ReturnType<typeof mountMenu>) => {
-    const item = wrapper.get('.dropdown-content > *')
+    const item = wrapper.get(`${part('dropdown.content')} > *`)
     return ['role', 'aria-selected', 'aria-checked'].map((name) => item.attributes(name))
 }
 
@@ -57,7 +58,9 @@ describe('roles of BDropdown', () => {
 
     it('leaves a separator outside of a dropdown alone', () => {
         const wrapper = mount(BDropdownItem, { props: { separator: true } })
-        expect(wrapper.html()).toBe('<hr class="dropdown-divider">')
+        const { element } = wrapper
+        expect(element.matches(`hr${part('dropdown.divider')}`)).toBe(true)
+        expect(element.getAttributeNames()).toEqual(['class'])
     })
 
     it('keeps the role that the app set on an item', () => {
@@ -116,7 +119,7 @@ describe('roles of BDropdown', () => {
         ['aria-role="listbox"', 'listbox'],
         ['aria-role="dialog"', 'dialog'],
     ])('with %s, the trigger has the popup %s', (attributes, expected) => {
-        const trigger = mountMenu(attributes).get('.dropdown-trigger')
+        const trigger = mountMenu(attributes).get(part('dropdown.trigger'))
         expect(trigger.attributes('aria-haspopup')).toBe(expected)
     })
 
@@ -125,7 +128,7 @@ describe('roles of BDropdown', () => {
         ['aria-role="listbox"', undefined],
         ['aria-role="menu" multiple', undefined],
     ])('%s has aria-multiselectable %s', (attributes, expected) => {
-        const content = mountMenu(attributes).get('.dropdown-content')
+        const content = mountMenu(attributes).get(part('dropdown.content'))
         expect(content.attributes('aria-multiselectable')).toBe(expected)
     })
 
@@ -141,7 +144,7 @@ describe('roles of BDropdown', () => {
         }
         const nameOf = (wrapper: ReturnType<typeof mountMenu>) => [
             wrapper.attributes('aria-label'),
-            wrapper.get('.dropdown-content').attributes('aria-label'),
+            wrapper.get(part('dropdown.content')).attributes('aria-label'),
         ]
 
         it.each([
@@ -177,8 +180,8 @@ describe('roles of BDropdown', () => {
             const wrapper = mountMenu(attributes, PLAIN + SEPARATOR)
             expect(getItem(wrapper)).toEqual([undefined, undefined, undefined])
             expect(wrapper.get('hr').attributes('role')).toBeUndefined()
-            expect(wrapper.get('.dropdown-trigger').attributes('aria-haspopup')).toBe('true')
-            const content = wrapper.get('.dropdown-content')
+            expect(wrapper.get(part('dropdown.trigger')).attributes('aria-haspopup')).toBe('true')
+            const content = wrapper.get(part('dropdown.content'))
             expect(content.attributes('aria-multiselectable')).toBeUndefined()
         })
 
@@ -193,7 +196,7 @@ describe('roles of BDropdown', () => {
                 { template: `<b-dropdown aria-role="menu">${PLAIN}</b-dropdown>` },
                 { global: { plugins: [[Buefy, { defaultDropdownAutomaticRoles: false }]] } },
             )
-            expect(wrapper.get('.dropdown-item').attributes('role')).toBeUndefined()
+            expect(wrapper.get(part('dropdown.item')).attributes('role')).toBeUndefined()
         })
     })
 })

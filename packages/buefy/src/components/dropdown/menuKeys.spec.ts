@@ -3,6 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Buefy from '../../index'
 import BDropdown from './Dropdown.vue'
+import { part } from '../../../test-adapters/parts'
 
 enableAutoUnmount(afterEach)
 
@@ -43,7 +44,9 @@ describe('The menu keys of BDropdown', () => {
     const dropdown = () => wrapper.findComponent(BDropdown).vm
     const focused = () => document.activeElement?.textContent?.trim()
     const focus = (text: string) => {
-        const items = wrapper.findAll<HTMLElement>('.dropdown-item[tabindex], .has-link a')
+        const items = wrapper.findAll<HTMLElement>(
+            `${part('dropdown.item')}[tabindex], .has-link a`,
+        )
         items.find((item) => item.text() === text)!.element.focus()
         expect(focused()).toBe(text)
     }
@@ -346,7 +349,7 @@ describe('The menu keys of BDropdown', () => {
             const mountCities = async () => {
                 mountMenu('', { items: cities })
                 await open()
-                wrapper.find<HTMLElement>('.dropdown-item').element.focus()
+                wrapper.find<HTMLElement>(part('dropdown.item')).element.focus()
             }
 
             it('count Space as a part of the name', async () => {
@@ -441,7 +444,7 @@ describe('The menu keys of BDropdown', () => {
     describe('on the trigger', () => {
         const text = '<p>Open</p>'
         const focusTrigger = () => {
-            const trigger = wrapper.find<HTMLElement>('.dropdown-trigger').element
+            const trigger = wrapper.find<HTMLElement>(part('dropdown.trigger')).element
             const control = trigger.querySelector<HTMLElement>('button, input, textarea')
             ;(control ?? trigger).focus()
         }
@@ -553,7 +556,7 @@ describe('The menu keys of BDropdown', () => {
             focusTrigger()
             press('Enter')
             await settle()
-            expect(wrapper.find('.dropdown').exists()).toBe(false)
+            expect(wrapper.find(part('dropdown')).exists()).toBe(false)
             expect(document.activeElement).toBe(document.body)
         })
 
@@ -617,7 +620,7 @@ describe('The menu keys of BDropdown', () => {
                 press('Enter')
                 await settle()
                 expect(dropdown().isOpen).toBe(true)
-                expect(document.activeElement!.className).toBe('dropdown-trigger')
+                expect(document.activeElement!.matches(part('dropdown.trigger'))).toBe(true)
             },
         )
 
@@ -653,7 +656,7 @@ describe('The menu keys of BDropdown', () => {
             press('Enter')
             await settle()
             expect(dropdown().isOpen).toBe(true)
-            expect(document.activeElement!.className).toBe('dropdown-trigger')
+            expect(document.activeElement!.matches(part('dropdown.trigger'))).toBe(true)
             expect(press('ArrowDown')).toBe(true)
         })
     })

@@ -14,6 +14,7 @@ import {
     SnackbarProgrammatic,
     ToastProgrammatic,
 } from './index'
+import { part } from '../test-adapters/parts'
 
 type Open = (options: Record<string, unknown>) => { close: () => void }
 
@@ -30,7 +31,7 @@ type Name = keyof typeof open
 const selectors: Record<Name, string> = {
     dialog: '.dialog',
     loading: '.loading-overlay',
-    modal: '.modal',
+    modal: part('modal'),
     notification: '.notification',
     snackbar: '.snackbar',
     toast: '.toast',
@@ -49,7 +50,7 @@ const otherWays: [Name, string, () => unknown][] = [
     ['loading', 'Escape', pressEscape],
     ['loading', 'a click', () => click('.loading-background')],
     ['modal', 'Escape', pressEscape],
-    ['modal', 'the X', () => click('.modal-close')],
+    ['modal', 'the X', () => click(part('modal.close'))],
     ['notification', 'its duration', () => wait(1000)],
     ['notification', 'the X', () => click('.notification .delete')],
     ['snackbar', 'its duration', () => wait(1000)],
@@ -224,7 +225,7 @@ describe('closing what was opened from code', () => {
                 await wait(2000)
                 expect(closed).toHaveBeenCalledTimes(1)
                 expect((instance as unknown as ComponentPublicInstance).$.isUnmounted).toBe(true)
-                expect(document.querySelector('.modal')).toBeNull()
+                expect(document.querySelector(part('modal'))).toBeNull()
                 expect(warn).not.toHaveBeenCalled()
             },
         )
@@ -295,12 +296,12 @@ describe('closing what was opened from code', () => {
         await nextTick()
         options.modelValue = true
         await wait(2000)
-        expect(document.querySelector('.modal')).not.toBeNull()
+        expect(document.querySelector(part('modal'))).not.toBeNull()
 
         instance.close()
         await wait(2000)
         expect(closed).toHaveBeenCalledTimes(2)
-        expect(document.querySelector('.modal')).toBeNull()
+        expect(document.querySelector(part('modal'))).toBeNull()
     })
 
     it.each(['notification', 'snackbar', 'toast'] as const)(

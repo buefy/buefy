@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import BSelect from '@components/select/Select.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BSelect>>
 
@@ -41,7 +42,7 @@ describe('BSelect', () => {
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BSelect, { attrs })
 
-            const root = wrapper.find('div.control')
+            const root = wrapper.find(`div${part('select.control')}`)
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -60,7 +61,7 @@ describe('BSelect', () => {
                 },
             })
 
-            const root = wrapper.find('div.control')
+            const root = wrapper.find(`div${part('select.control')}`)
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
