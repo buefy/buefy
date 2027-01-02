@@ -40,6 +40,9 @@ describe('Color', () => {
     it.each(['336699', '0x336699', '#336699'])('parses the digits of "%s" as hex', (text) => {
         expect(Color.parse(text).toString('hexa')).toBe('#336699ff')
     })
+    it.each([' red ', ' #ff0000 ', ' rgb(255, 0, 0) '])('ignores spaces around "%s"', (text) => {
+        expect(Color.parse(text).$channels).toEqual(new Uint8Array([255, 0, 0, 255]))
+    })
     it('parses an empty string as transparent', () => {
         expect(Color.parse('').$channels).toEqual(new Uint8Array(4))
     })
