@@ -44,6 +44,18 @@ type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
  * @public
  */
 export interface CssPartStates {
+    /** Around what the badge belongs to. The badge has its place at a corner of it. */
+    badge: CssColor & {
+        size: CssSize | undefined
+        rounded: boolean
+        /** It is only a dot, without a text. */
+        dot: boolean
+        /** The corner. */
+        position: CssMenuPosition
+    }
+    /** The number, text or dot. */
+    'badge.mark': CssPartStates['badge']
+
     button: CssColor & {
         size: CssSize | undefined
         rounded: boolean

@@ -46,6 +46,8 @@ const notDoneYet = [
 
 /** An object and not a list, so that TypeScript reports a missing name. */
 const allParts: Record<CssPartName, true> = {
+    badge: true,
+    'badge.mark': true,
     button: true,
     icon: true,
     field: true,

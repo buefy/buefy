@@ -1,4 +1,5 @@
 import type BAutocomplete from '../components/autocomplete/Autocomplete.vue'
+import type BBadge from '../components/badge/Badge.vue'
 import type BButton from '../components/button/Button.vue'
 import type BCheckbox from '../components/checkbox/Checkbox.vue'
 import type BCheckboxButton from '../components/checkbox/CheckboxButton.vue'
@@ -36,6 +37,7 @@ type Values<
  * `setup()`: its instance doesn't have them then. Such a component needs an interface here in place
  * of `Values`, because its type would depend on itself otherwise.
  */
+type BadgeValues = Values<typeof BBadge, 'type' | 'size' | 'rounded' | 'dot' | 'position'>
 type ButtonValues = Values<
     typeof BButton,
     | 'type'
@@ -144,6 +146,13 @@ type AutocompleteValues = Values<
     | 'selectableFooter'
 >
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
+const badge = (vm: BadgeValues) => ({
+    type: vm.type,
+    size: vm.size,
+    rounded: vm.rounded,
+    dot: vm.dot,
+    position: vm.position,
+})
 
 const button = (vm: ButtonValues) => ({
     type: vm.type,
@@ -298,6 +307,8 @@ type RawState<State> = {
  * `cssAdapter.states.spec.ts` does.
  */
 export const cssStates = {
+    badge,
+    'badge.mark': badge,
     button,
     icon,
     field,

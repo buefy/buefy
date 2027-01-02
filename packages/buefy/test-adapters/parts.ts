@@ -6,6 +6,8 @@ import type { CssPartName, CssPartStates } from '../src'
 
 /** The class that each part has without an adapter. Two parts can have the same one. */
 const bulmaParts: Record<CssPartName, string> = {
+    badge: '.b-badge',
+    'badge.mark': '.b-badge-badge',
     button: '.button',
     icon: '.icon',
     field: '.field',

@@ -1,11 +1,8 @@
 <template>
-    <component :is="tag" class="b-badge">
+    <component :is="tag" :class="buefyClass('badge', 'b-badge')">
         <slot />
 
-        <span
-            v-if="isActive"
-            class="b-badge-badge tag"
-            :class="[type, size, position, { 'is-rounded': rounded, 'is-dot': dot }]">
+        <span v-if="isActive" :class="markPartClass">
             <slot v-if="!dot" name="badge">
                 {{ displayValue }}
             </slot>
@@ -15,6 +12,9 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue'
+
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 
 export type BadgePosition = 'is-top-right' | 'is-top-left' | 'is-bottom-right' | 'is-bottom-left'
 
@@ -49,6 +49,15 @@ export default defineComponent({
         },
     },
     computed: {
+        markPartClass(): CssClasses {
+            return this.buefyClass('badge.mark', [
+                'b-badge-badge tag',
+                this.type,
+                this.size,
+                this.position,
+                { 'is-rounded': this.rounded, 'is-dot': this.dot },
+            ])
+        },
         hasBadgeContent(): boolean {
             return (
                 (this.value !== undefined && this.value !== null && this.value !== '') ||
@@ -69,5 +78,6 @@ export default defineComponent({
             return this.value
         },
     },
+    methods: { buefyClass },
 })
 </script>
