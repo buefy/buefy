@@ -1,4 +1,3 @@
-/* eslint-disable vue/one-component-per-file */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createApp, defineComponent, h } from 'vue'

@@ -10,7 +10,6 @@ type BCarouselInstance = InstanceType<typeof BCarousel>
 
 let wrapper: VueWrapper<BCarouselInstance>
 
-// eslint-disable-next-line vue/one-component-per-file
 const mockCarouselItems = defineComponent({
     name: 'BCarouselItem',
     mixins: [InjectedChildMixin<typeof Sorted, BCarouselInstance>('carousel', Sorted)],
@@ -515,7 +514,6 @@ describe('BCarousel', () => {
     })
 
     it('preserves DOM order when an item is inserted via splice (v-for)', async () => {
-        // eslint-disable-next-line vue/one-component-per-file
         const WrapperComp = defineComponent({
             components: { BCarousel, BCarouselItem },
             data() {
@@ -544,7 +542,6 @@ describe('BCarousel', () => {
     describe('without items', () => {
         const mountWithItems = (items: number[], value = 0, repeat = true) =>
             mount(
-                // eslint-disable-next-line vue/one-component-per-file
                 defineComponent({
                     components: { BCarousel, BCarouselItem },
                     data: () => ({ items, value, repeat }),

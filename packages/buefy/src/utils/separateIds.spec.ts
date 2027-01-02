@@ -1,4 +1,3 @@
-/* eslint-disable vue/one-component-per-file */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as Vue from 'vue'
 import type { App, AppConfig, ComponentInternalInstance } from 'vue'
