@@ -31,7 +31,7 @@ npm install buefy
 - Keep your current Bulma theme / variables easily
 - Supports both [Material Design Icons](https://materialdesignicons.com/) and [FontAwesome](http://fontawesome.io/)
 - Very lightweight with none internal dependencies aside from Vue & Bulma
-- About 180KB min+gzip (with Bulma included)
+- All components: 135 KB of script and 93 KB of styles with gzip, Bulma included. Import only some of them for less script.
 - Semantic code output
 - Follows Bulma design and some of the [Material Design UX](https://material.io/)
 - Focus on usability and performance without _over-animating_ stuff

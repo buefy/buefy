@@ -5,8 +5,14 @@ import { gzipSync } from 'node:zlib'
 import type { BundleSizes } from '@/data/bundleSizes'
 
 /** Like `gzip -9`, in units of 1000 bytes, as npm and browsers count. */
-const sizeOf = (file: string) =>
-    `${Math.round(gzipSync(fs.readFileSync(file), { level: 9 }).length / 1000)} KB`
+function sizeOf(file: string) {
+    if (!fs.existsSync(file)) {
+        throw new Error(
+            `The docs show the size of ${file}, which doesn't exist. Build the library first: npm -w buefy run build`,
+        )
+    }
+    return `${Math.round(gzipSync(fs.readFileSync(file), { level: 9 }).length / 1000)} KB`
+}
 
 /**
  * Measures the files that `npm run build` made in the library, so that no page has an old number.
