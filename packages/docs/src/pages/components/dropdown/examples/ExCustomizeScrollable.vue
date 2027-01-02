@@ -10,6 +10,7 @@
                 <div class="control">
                     <b-slider
                         v-model="maxHeight"
+                        aria-label="Max height"
                         :min="50"
                         :max="250"
                         rounded

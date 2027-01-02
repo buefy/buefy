@@ -1,3 +1,5 @@
+import sizes from './bundleSizes'
+
 export interface HomeFeature {
     icon: string
     title: string
@@ -19,8 +21,7 @@ const features: HomeFeature[] = [
     {
         icon: 'lightning-bolt-outline',
         title: 'Lightweight',
-        description:
-            'About 180KB min+gzip including Bulma. Tree-shake individual components for even less.',
+        description: `All components: ${sizes.script} of script and ${sizes.styles} of styles with gzip, Bulma included. Import only some of them for less script.`,
     },
     {
         icon: 'check-circle-outline',

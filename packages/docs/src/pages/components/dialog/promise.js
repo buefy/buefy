@@ -1,5 +1,7 @@
 const { result, dialog } = await this.$buefy.dialog.confirm({
     message: 'Are you sure?',
+    ariaRole: 'alertdialog',
+    ariaModal: true,
     closeOnConfirm: false,
 })
 // `result` is `false` after a cancel, and `true` after a confirm

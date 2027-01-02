@@ -20,7 +20,7 @@
             </b-field>
         </div>
 
-        <b-carousel :progress="progress" :progress-type="progressType">
+        <b-carousel :autoplay="false" :progress="progress" :progress-type="progressType">
             <b-carousel-item v-for="(carousel, i) in carousels" :key="i">
                 <section :class="`hero is-medium is-${carousel.color}`">
                     <div class="hero-body has-text-centered">

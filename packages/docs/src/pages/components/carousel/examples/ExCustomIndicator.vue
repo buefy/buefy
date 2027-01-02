@@ -1,10 +1,14 @@
 <template>
-    <b-carousel :indicator-inside="false">
+    <b-carousel :autoplay="false" :indicator-inside="false">
         <b-carousel-item v-for="(item, i) in 6" :key="i">
-            <b-image class="image" :src="getImgUrl(i)"></b-image>
+            <b-image class="image" :src="getImgUrl(i)" :alt="`Photo ${i + 1}`"></b-image>
         </b-carousel-item>
         <template #indicators="props">
-            <b-image class="al image" :src="getImgUrl(props.i)" :title="props.i"></b-image>
+            <b-image
+                class="al image"
+                :src="getImgUrl(props.i)"
+                :alt="`Photo ${props.i + 1}`"
+                :title="props.i"></b-image>
         </template>
     </b-carousel>
 </template>

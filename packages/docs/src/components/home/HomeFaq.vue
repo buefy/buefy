@@ -24,7 +24,20 @@
                         </button>
                     </template>
                     <div class="faq-body">
-                        <p>{{ item.answer.replace('{install}', command) }}</p>
+                        <p>
+                            {{ item.answer.replace('{install}', command) }}
+                            <template v-if="item.page">
+                                See
+                                <router-link :to="item.page.path">{{
+                                    item.page.title
+                                }}</router-link>.
+                            </template>
+                        </p>
+                        <div v-if="item.code" class="code-block">
+                            <pre><code>{{ item.code }}</code></pre>
+                            <CopyButton :text="item.code" />
+                        </div>
+                        <p v-if="item.note">{{ item.note }}</p>
                     </div>
                 </b-collapse>
             </div>
@@ -35,12 +48,13 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { BCollapse, BIcon } from 'buefy'
+import CopyButton from '@/components/CopyButton.vue'
 import { usePackageManager } from '@/composables/usePackageManager'
 import faq from '@/data/homeFaq'
 
 export default defineComponent({
     name: 'HomeFaq',
-    components: { BCollapse, BIcon },
+    components: { BCollapse, BIcon, CopyButton },
     data() {
         return {
             faq,

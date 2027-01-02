@@ -32,6 +32,8 @@ export default defineComponent({
         confirm() {
             this.$buefy.dialog.confirm({
                 message: 'Continue on this task?',
+                ariaRole: 'alertdialog',
+                ariaModal: true,
                 onConfirm: () => this.$buefy.toast.open('User confirmed'),
             })
         },
@@ -61,6 +63,8 @@ export default defineComponent({
                 cancelText: 'Disagree',
                 confirmText: 'Agree',
                 type: 'is-success',
+                ariaRole: 'alertdialog',
+                ariaModal: true,
                 onConfirm: () => this.$buefy.toast.open('User agreed'),
             })
         },
@@ -72,6 +76,8 @@ export default defineComponent({
                 confirmText: 'Delete Account',
                 type: 'is-danger',
                 hasIcon: true,
+                ariaRole: 'alertdialog',
+                ariaModal: true,
                 onConfirm: () => this.$buefy.toast.open('Account deleted!'),
             })
         },

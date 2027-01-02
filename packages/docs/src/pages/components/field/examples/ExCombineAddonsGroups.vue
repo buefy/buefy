@@ -2,7 +2,7 @@
     <b-field grouped>
         <b-field label="Name" expanded>
             <b-field>
-                <b-select placeholder="Title">
+                <b-select placeholder="Title" aria-label="Title">
                     <option>Mr.</option>
                     <option>Ms.</option>
                 </b-select>

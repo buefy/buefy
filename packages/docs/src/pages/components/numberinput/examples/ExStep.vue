@@ -2,6 +2,7 @@
     <section>
         <b-field>
             <b-numberinput
+                aria-label="Quantity"
                 step="5"
                 aria-minus-label="Decrement by 5"
                 aria-plus-label="Increment by 5">

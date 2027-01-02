@@ -1,7 +1,7 @@
 <template>
     <section>
         <div class="layout">
-            <div class="has-background-light p-4">Sidebar</div>
+            <div class="side p-4">Sidebar</div>
             <div id="modal-container">
                 <div class="scroll-area p-4">
                     <b-button
@@ -38,6 +38,10 @@ export default defineComponent({
 .layout {
     display: flex;
     height: 300px;
+}
+
+.side {
+    background: var(--bulma-scheme-main-ter);
 }
 
 #modal-container {

@@ -29,7 +29,8 @@
                     <li>
                         <code>buefy-no-reset-no-spacing.min.css</code> has Buefy and Bulma, without
                         Bulma's reset and without its spacing helpers, such as <code>mt-4</code>.
-                        Tailwind has both. With gzip, the file is 88 KB.
+                        Tailwind has both. With gzip, the file is
+                        {{ bundleSizes.stylesForTailwind }}.
                     </li>
                     <li>
                         A
@@ -274,6 +275,7 @@ import { defineComponent } from 'vue'
 
 import CodeView from '@/components/CodeView.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
+import bundleSizes from '@/data/bundleSizes'
 import { preformat } from '@/utils'
 
 import { darkVariant, example, forms, mainCss, mainJs, prefix } from './usage/tailwind'
@@ -290,6 +292,7 @@ export default defineComponent({
     components: { CodeView, SectionTitle },
     data() {
         return {
+            bundleSizes,
             darkVariant,
             example,
             forms,

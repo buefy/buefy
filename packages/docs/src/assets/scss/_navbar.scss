@@ -63,6 +63,11 @@
         }
     }
 
+    // Like the icons next to it. Bulma gives it the color of links.
+    .navbar-burger {
+        color: cv.getVar("navbar-item-color");
+    }
+
     .docs-search-button {
         border: none;
         background: none;

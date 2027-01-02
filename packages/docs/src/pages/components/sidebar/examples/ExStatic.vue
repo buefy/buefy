@@ -115,8 +115,14 @@ export default defineComponent({
                     .menu-list {
                         li {
                             a {
+                                // Only hidden from view, because it names the item
                                 span:nth-child(2) {
-                                    display: none;
+                                    position: absolute;
+                                    width: 1px;
+                                    height: 1px;
+                                    overflow: hidden;
+                                    clip-path: inset(50%);
+                                    white-space: nowrap;
                                 }
                             }
                             ul {
@@ -146,8 +152,14 @@ export default defineComponent({
                     .menu-list {
                         li {
                             a {
+                                // Only hidden from view, because it names the item
                                 span:nth-child(2) {
-                                    display: none;
+                                    position: absolute;
+                                    width: 1px;
+                                    height: 1px;
+                                    overflow: hidden;
+                                    clip-path: inset(50%);
+                                    white-space: nowrap;
                                 }
                             }
                             ul {

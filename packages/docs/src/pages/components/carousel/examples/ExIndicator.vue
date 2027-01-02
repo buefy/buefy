@@ -63,6 +63,7 @@
         </div>
 
         <b-carousel
+            :autoplay="false"
             :indicator="indicator"
             :indicator-background="indicatorBackground"
             :indicator-inside="indicatorInside"

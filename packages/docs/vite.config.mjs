@@ -12,6 +12,7 @@ import { pagesPlugin } from './src/router/pagesPlugin'
 import { searchBudgetPlugin } from './src/search/budgetPlugin'
 import { searchIndexPlugin } from './src/search/indexPlugin'
 import { chooseRange, fetchPublished } from './src/utils/buefyRange'
+import { measureBundle } from './src/utils/measureBundle'
 import { supportersPlugin } from './src/supporters/vitePlugin'
 
 const readFile = util.promisify(fs.readFile)
@@ -29,6 +30,9 @@ export default defineConfig(async ({ command }) => ({
         __BUEFY_RANGE__: JSON.stringify(
             chooseRange(buefyVersion, command === 'build' ? await fetchPublished() : null),
         ),
+        ...(command === 'build' && {
+            __BUNDLE_SIZES__: JSON.stringify(measureBundle(path.resolve(__dirname, '..'))),
+        }),
     },
     plugins: [
         vue(),

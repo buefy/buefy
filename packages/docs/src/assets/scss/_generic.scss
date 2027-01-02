@@ -3,7 +3,7 @@
 
 ::selection {
     background: cv.getVar("primary-soft");
-    color: cv.getVar("primary-invert");
+    color: cv.getVar("primary-bold");
 }
 
 html.is-clipped-touch {
@@ -41,9 +41,13 @@ body {
     }
 }
 
-// Links inside running text need more than color to stand out
-.docs-main .content > :is(p, ul, ol, blockquote) a:not(.button) {
-    text-decoration: underline;
+// Links inside running text need more than color to stand out. An example looks as it does in an app.
+.docs-main {
+    :is(p, td) a:not(.button, .api-row-link, .example-component *),
+    .content > :is(ul, ol, blockquote) a:not(.button, .example-component *),
+    .content > a:not(.button, .example-component *) {
+        text-decoration: underline;
+    }
 }
 
 .docs-main .content > blockquote a {

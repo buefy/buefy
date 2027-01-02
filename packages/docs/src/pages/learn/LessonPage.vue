@@ -213,6 +213,10 @@ onMounted(async () => {
     color: var(--color-link-text);
     text-decoration: underline;
 }
+/* A long path, on a narrow phone */
+.lesson :deep(.content :not(pre) > code) {
+    overflow-wrap: anywhere;
+}
 .lesson :deep(.content pre) {
     white-space: pre-wrap;
     overflow-wrap: anywhere;

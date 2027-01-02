@@ -3,6 +3,8 @@
  * somebody looks for a word that the title and the headings of the page don't have.
  */
 const searchWords: Record<string, string[]> = {
+    changelog: ['release notes', 'releases', 'versions', 'what is new'],
+    contribute: ['contributing', 'pull request', 'report a bug'],
     'documentation/autocomplete': ['combobox', 'typeahead'],
     'documentation/breadcrumb': ['trail'],
     'documentation/change-the-look': ['theme', 'colors', 'branding'],
@@ -24,6 +26,7 @@ const searchWords: Record<string, string[]> = {
     'documentation/languages': ['translations', 'i18n', 'locale'],
     'documentation/loading': ['spinner', 'loader'],
     'documentation/message': ['alert', 'banner'],
+    'documentation/migration': ['upgrade', 'upgrade guide'],
     'documentation/modal': ['popup', 'lightbox'],
     'documentation/navbar': ['hamburger menu', 'topbar', 'header'],
     'documentation/numberinput': ['stepper', 'counter'],
@@ -43,7 +46,12 @@ const searchWords: Record<string, string[]> = {
     'documentation/toast': ['notification'],
     'documentation/tooltip': ['hint'],
     'documentation/upload': ['file', 'dropzone'],
+    enterprise: ['commercial', 'company', 'consulting'],
+    expo: ['showcase', 'built with buefy'],
     'extensions/cleavejs': ['input mask', 'currency', 'phone number', 'credit card'],
+    privacy: ['cookies', 'gdpr', 'tracking'],
+    sponsors: ['donate', 'sponsor', 'backer', 'open collective'],
+    support: ['support', 'help', 'community', 'discord', 'chat'],
 }
 
 export default searchWords

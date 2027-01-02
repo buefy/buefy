@@ -17,12 +17,12 @@
         <hr />
 
         <b-field>
-            <b-select placeholder="Currency">
+            <b-select placeholder="Currency" aria-label="Currency">
                 <option>$</option>
                 <option>£</option>
                 <option>€</option>
             </b-select>
-            <b-input type="number" placeholder="0,00"></b-input>
+            <b-input type="number" placeholder="0,00" aria-label="Amount"></b-input>
             <p class="control">
                 <b-button type="is-success" label="Transfer" />
             </p>
@@ -30,22 +30,22 @@
 
         <b-field>
             <p class="control">
-                <b-button icon-left="format-bold" />
+                <b-button icon-left="format-bold" aria-label="Bold" />
             </p>
             <p class="control">
-                <b-button icon-left="format-italic" />
+                <b-button icon-left="format-italic" aria-label="Italic" />
             </p>
             <p class="control">
-                <b-button icon-left="format-underline" />
+                <b-button icon-left="format-underline" aria-label="Underline" />
             </p>
             <p class="control">
-                <b-button icon-left="format-align-left" />
+                <b-button icon-left="format-align-left" aria-label="Align left" />
             </p>
             <p class="control">
-                <b-button icon-left="format-align-center" />
+                <b-button icon-left="format-align-center" aria-label="Align center" />
             </p>
             <p class="control">
-                <b-button icon-left="format-align-right" />
+                <b-button icon-left="format-align-right" aria-label="Align right" />
             </p>
             <b-input placeholder="Search..." type="search" icon="magnify"></b-input>
         </b-field>
@@ -57,7 +57,10 @@
             <p class="control">
                 <b-dropdown aria-role="menu">
                     <template #trigger>
-                        <b-button type="is-primary" icon-left="menu-down" />
+                        <b-button
+                            type="is-primary"
+                            icon-left="menu-down"
+                            aria-label="More actions" />
                     </template>
 
                     <b-dropdown-item aria-role="menuitem">Action</b-dropdown-item>

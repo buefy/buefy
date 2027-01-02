@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import axeCore from 'axe-core'
 import { chromium, firefox } from 'playwright'
 import type { Browser, Page } from 'playwright'
@@ -7,6 +9,7 @@ import announcement from '@/data/announcement'
 import routes from '@/data/routes.json'
 import index from '@/search/buildIndex'
 import { entriesOf } from '@/components/search/searchPages'
+import { measureBundle } from '@/utils/measureBundle'
 
 const themes = ['light', 'dark', 'ocean', 'night']
 const PHONE = { width: 390, height: 844 }
@@ -86,9 +89,13 @@ const nextFrame = () =>
 
 /** Without transitions, as the site does it, or axe would still see colors of the last theme. */
 const setTheme = (theme: string) =>
-    page.evaluate((name) => {
-        document.documentElement.classList.add('no-transition')
-        document.documentElement.setAttribute('data-theme', name)
+    page.evaluate(async (name) => {
+        const root = document.documentElement
+        root.classList.add('no-transition')
+        root.setAttribute('data-theme', name)
+        // The class is only for what is inside of <html>, whose own background fades to the new one
+        const fades = root.getAnimations().filter((fade) => fade instanceof CSSTransition)
+        await Promise.allSettled(fades.map(({ finished }) => finished))
     }, theme)
 
 /** Returns what axe finds in all themes, as `theme rule: element`. */
@@ -202,6 +209,230 @@ describe('the search', () => {
         await waitForFocus('h1')
         await expect.poll(isSearchOpen).toBe(false)
     })
+})
+
+describe('the code of an example', () => {
+    const inCode = () => page.evaluate(() => !!document.activeElement?.closest('.codeview'))
+
+    it.each([PHONE, DESKTOP])('can be copied with a click at $width px', async (viewport) => {
+        await open('/documentation/button', viewport)
+        // Firefox has no such permission, and needs none to write
+        const isFirefox = process.env.TEST_BROWSER === 'firefox'
+        if (!isFirefox) {
+            await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+        }
+        const example = page.locator('.example').first()
+        await example.getByRole('button', { name: 'Show code' }).click()
+        const copy = example.getByRole('button', { name: 'Copy' })
+        expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(24)
+        await copy.click()
+        await page.getByText('Copied to clipboard!').waitFor()
+        if (isFirefox) return
+        const copied = await page.evaluate(() => navigator.clipboard.readText())
+        expect(copied).toContain('<b-button @click="clickMe">')
+    })
+
+    it('has one Tab stop while it is hidden', async () => {
+        await open('/documentation/button')
+        const show = page.getByRole('button', { name: 'Show code' }).first()
+        await show.focus()
+        await page.keyboard.press('Shift+Tab')
+        expect(await inCode()).toBe(false)
+        await page.keyboard.press('Tab')
+        await waitForFocus('.codeview-showcode')
+        await page.keyboard.press('Tab')
+        expect(await inCode()).toBe(false)
+    })
+
+    it('can be shown, copied and hidden with the keyboard', async () => {
+        await open('/documentation/button')
+        await page.getByRole('button', { name: 'Show code' }).first().focus()
+        await page.keyboard.press('Enter')
+        await waitForFocus('.copy-code')
+        await page.keyboard.press('Enter')
+        await page.getByText('Copied to clipboard!').waitFor()
+        await page.keyboard.press('Tab')
+        await page.keyboard.press('Enter')
+        await waitForFocus('.codeview-showcode')
+        expect(await page.locator('.copy-code').count()).toBe(0)
+    })
+})
+
+describe('what has to stand out from its background', () => {
+    /**
+     * The contrast of a color with what is behind the element, at the worst place of a gradient.
+     *
+     * @param color - `outline` is the ring of the focus. It can be inside or around the element.
+     */
+    const contrastOf = (selector: string, color: 'outline' | 'text') =>
+        page.evaluate(
+            ([query, kind]) => {
+                const element = document.querySelector(query)!
+                const context = document.createElement('canvas').getContext('2d')!
+                const channels = (text: string) => {
+                    context.clearRect(0, 0, 1, 1)
+                    context.fillStyle = text
+                    context.fillRect(0, 0, 1, 1)
+                    return [...context.getImageData(0, 0, 1, 1).data]
+                }
+                const luminance = (text: string) => {
+                    const [r, g, b] = channels(text).map((value) => {
+                        const part = value / 255
+                        return part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4
+                    })
+                    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+                }
+                const style = getComputedStyle(element)
+                const isAround = kind === 'outline' && parseFloat(style.outlineOffset) >= 0
+                let box = isAround ? element.parentElement : element
+                let behind: string[] = []
+                for (; box && !behind.length; box = box.parentElement) {
+                    const { backgroundColor, backgroundImage } = getComputedStyle(box)
+                    behind = backgroundImage.match(/rgb\([^)]+\)/g) ?? []
+                    if (!behind.length && channels(backgroundColor)[3] === 255) {
+                        behind = [backgroundColor]
+                    }
+                }
+                if (kind === 'outline' && style.outlineStyle === 'none') return 1
+                const front = luminance(kind === 'outline' ? style.outlineColor : style.color)
+                return Math.min(
+                    ...behind.map((text) => {
+                        const back = luminance(text)
+                        return (Math.max(front, back) + 0.05) / (Math.min(front, back) + 0.05)
+                    }),
+                )
+            },
+            [selector, color] as const,
+        )
+
+    it.each(themes.flatMap((theme) => ['/', '/documentation/button'].map((path) => [theme, path])))(
+        'includes the focus in the %s theme on %s',
+        async (theme, path) => {
+            await open(path)
+            await setTheme(theme)
+            const weak: string[] = []
+            for (let stop = 0; stop < 130; stop++) {
+                await page.keyboard.press('Tab')
+                // The ring of a switch is around its picture, and examples look as in an app
+                const name = await page.evaluate(() => {
+                    const element = document.activeElement!
+                    const isChecked = element.matches(':is(a, button):not(.example-component *)')
+                    return isChecked ? element.outerHTML.slice(0, 120) : ''
+                })
+                if (name && (await contrastOf(':focus', 'outline')) < 3) weak.push(name)
+            }
+            expect(weak).toEqual([])
+        },
+    )
+
+    it('includes the burger in every theme', async () => {
+        await open('/', PHONE)
+        const weak: string[] = []
+        for (const isOpen of [false, true]) {
+            if (isOpen) await page.locator('.navbar-burger').click()
+            for (const theme of themes) {
+                await setTheme(theme)
+                await nextFrame()
+                const contrast = await contrastOf('.navbar-burger', 'text')
+                if (contrast < 3) weak.push(`${theme}: ${contrast}`)
+            }
+        }
+        expect(weak).toEqual([])
+    })
+
+    it.each(['/documentation/start', '/documentation/sass', '/documentation/icon'])(
+        'includes the links in the text of %s',
+        async (path) => {
+            await open(path)
+            const plain = await page.$$eval(
+                '.docs-main :is(p, td) a:not(.button, .api-row-link, .example-component *)',
+                (links) =>
+                    links
+                        .filter((link) => getComputedStyle(link).textDecorationLine === 'none')
+                        .map(({ outerHTML }) => outerHTML),
+            )
+            expect(plain).toEqual([])
+        },
+    )
+})
+
+describe('the components in an example', () => {
+    it.each(['light', 'night'])('get no ring from the site in the %s theme', async (theme) => {
+        await open('/documentation/button')
+        await setTheme(theme)
+        await page.getByRole('button', { name: 'Show code' }).first().focus()
+        await page.keyboard.press('Shift+Tab')
+        await waitForFocus('.example-component .button')
+        const styleOf = (selector: string) =>
+            page.$eval(selector, (element) => {
+                const style = getComputedStyle(element)
+                const partsOf = (name: string) =>
+                    ['h', 's', 'l'].map((part) => style.getPropertyValue(`--bulma-${name}-${part}`))
+                return {
+                    outline: style.outlineStyle,
+                    focus: partsOf('focus'),
+                    link: partsOf('link'),
+                }
+            })
+        const live = await styleOf(':focus')
+        expect(live.outline).toBe('none')
+        expect(live.focus).toEqual(live.link)
+        await page.keyboard.press('Tab')
+        expect((await styleOf(':focus')).outline).toBe('solid')
+    })
+
+    it('get no ring in a dialog either', async () => {
+        await open('/documentation/dialog')
+        await page.getByRole('button', { name: 'Launch confirm (default)' }).focus()
+        await page.keyboard.press('Enter')
+        await waitForFocus('.dialog .button')
+        expect(await page.$eval(':focus', (button) => getComputedStyle(button).outlineStyle)).toBe(
+            'none',
+        )
+    })
+
+    it('get no underline from the site', async () => {
+        await open('/documentation/collapse')
+        const lines = await page.$$eval('.example-component .content > a', (links) =>
+            links.map((link) => getComputedStyle(link).textDecorationLine),
+        )
+        expect(lines).toEqual(['none'])
+    })
+})
+
+it('only moves the slides of a carousel while its switch is on', async () => {
+    await open('/documentation/carousel')
+    const places = () =>
+        page.$$eval('.example-component .carousel .indicator-item', (items) =>
+            items.map((item) => item.getAttribute('aria-current')).join(),
+        )
+    const autoplay = page.locator('.example').getByLabel('Autoplay', { exact: true }).first()
+    const interval = 3000
+    const atStart = await places()
+    await page.waitForTimeout(2 * interval)
+    expect(await places()).toBe(atStart)
+    await autoplay.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(places, { timeout: 2 * interval }).not.toBe(atStart)
+    await page.keyboard.press('Space')
+    const atStop = await places()
+    await page.waitForTimeout(2 * interval)
+    expect(await places()).toBe(atStop)
+})
+
+it('gives the same size of Buefy on each page, as it is in the files', async () => {
+    const { script, styles } = measureBundle(fileURLToPath(new URL('../..', import.meta.url)))
+    await open('/')
+    const text = () => page.locator('main').innerText()
+    expect(await text()).toContain(`${script} of script and ${styles} of styles`)
+    for (const [path, sizes] of [
+        ['documentation/start', [script, styles]],
+        ['documentation/sass', [styles]],
+    ] as const) {
+        await page.goto(new URL(path, inject('url')).href)
+        await page.locator('main h1').first().waitFor()
+        for (const size of sizes) await expect.poll(text).toContain(size)
+    }
 })
 
 async function searchFor(term: string) {

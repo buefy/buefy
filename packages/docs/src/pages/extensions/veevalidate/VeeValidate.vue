@@ -1,18 +1,18 @@
 <template>
     <div>
         <div class="buttons">
-            <a class="button" href="https://vee-validate.logaretm.com/v4/" target="_blank">
-                Website
+            <a class="button" href="https://github.com/logaretm/vee-validate" target="_blank">
+                GitHub
             </a>
             <a
                 class="button"
-                href="https://vee-validate.logaretm.com/v4/guide/composition-api/getting-started/"
+                href="https://github.com/logaretm/vee-validate/blob/v4/docs/src/pages/guide/composition-api/getting-started.mdx"
                 target="_blank">
                 Docs
             </a>
             <a
                 class="button"
-                href="https://vee-validate.logaretm.com/v4/examples/ui-libraries/"
+                href="https://github.com/logaretm/vee-validate/blob/v4/docs/src/pages/examples/ui-libraries.mdx"
                 target="_blank">
                 Use with UI libraries
             </a>

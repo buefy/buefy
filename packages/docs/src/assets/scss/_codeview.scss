@@ -29,8 +29,7 @@
             padding: 0 0 0 8px;
             vertical-align: top;
             .button {
-                display: flex;
-                align-items: flex-end;
+                min-height: 1.5rem; // large enough for a finger
                 padding: 0;
                 text-decoration: underline;
                 &:not(:last-child) {
@@ -41,7 +40,7 @@
                 }
                 &:hover,
                 &:focus {
-                    color: cv.getVar("link");
+                    color: var(--color-link-text);
                     background: transparent;
                 }
             }

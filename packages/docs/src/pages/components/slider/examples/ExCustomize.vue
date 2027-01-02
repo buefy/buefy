@@ -1,23 +1,28 @@
 <template>
     <section>
         <b-field label="Tooltip type">
-            <b-slider v-model="sliderValue" :tooltip-type="sliderType"></b-slider>
+            <b-slider
+                aria-label="Tooltip type"
+                v-model="sliderValue"
+                :tooltip-type="sliderType"></b-slider>
         </b-field>
 
         <b-field label="Tooltip Always">
-            <b-slider tooltip-always></b-slider>
+            <b-slider aria-label="Tooltip Always" tooltip-always></b-slider>
         </b-field>
 
         <b-field label="Hide tooltip">
-            <b-slider :tooltip="false"></b-slider>
+            <b-slider aria-label="Hide tooltip" :tooltip="false"></b-slider>
         </b-field>
 
         <b-field label="Custom tooltip label">
-            <b-slider :custom-formatter="(val) => val + '%'"></b-slider>
+            <b-slider
+                aria-label="Custom tooltip label"
+                :custom-formatter="(val) => val + '%'"></b-slider>
         </b-field>
 
         <b-field label="Rounded thumb">
-            <b-slider rounded></b-slider>
+            <b-slider aria-label="Rounded thumb" rounded></b-slider>
         </b-field>
     </section>
 </template>

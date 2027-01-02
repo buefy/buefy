@@ -8,14 +8,6 @@
                     <b-icon pack="fa" custom-class="fa-brands" icon="x-twitter" />
                     <span>#MadeWithBuefy</span>
                 </button>
-                <a
-                    class="expo-action-btn"
-                    href="https://www.vuetelescope.com/explore?ui.slug=buefy&_sort=lastDetectedAt:desc"
-                    target="_blank"
-                    rel="noopener noreferrer">
-                    <b-icon icon="nuxt" />
-                    <span>Explore VueTelemetry</span>
-                </a>
             </div>
         </header>
 

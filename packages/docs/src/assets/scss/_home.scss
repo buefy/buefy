@@ -375,14 +375,14 @@
         font-weight: 500;
         margin-left: 4px;
 
+        text-decoration: underline;
+
         &.is-in-text {
             margin-left: 0;
-            text-decoration: underline;
         }
 
         &:hover {
             color: var(--color-brand-dark);
-            text-decoration: underline;
         }
     }
 }
@@ -584,8 +584,23 @@
         font-size: var(--text-body);
         color: var(--color-text-muted);
         line-height: 1.7;
-        white-space: pre-line;
         margin: 0;
+    }
+
+    a {
+        color: var(--color-link-text);
+        text-decoration: underline;
+    }
+
+    .code-block {
+        max-width: none;
+        margin: 1rem 0;
+        padding: 2.75rem 1rem 1.5rem; // the button is above the code, which is as wide as a phone
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
     }
 }
 
@@ -621,11 +636,10 @@
     color: var(--color-link-text);
     font-weight: 600;
     cursor: pointer;
-    text-decoration: none;
+    text-decoration: underline;
 
     &:hover {
         color: var(--color-brand-dark);
-        text-decoration: underline;
     }
 }
 

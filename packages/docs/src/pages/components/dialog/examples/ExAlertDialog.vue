@@ -30,13 +30,19 @@ export default defineComponent({
     components: { BButton },
     methods: {
         alert() {
-            this.$buefy.dialog.alert('Everything looks fine!')
+            this.$buefy.dialog.alert({
+                message: 'Everything looks fine!',
+                ariaRole: 'alertdialog',
+                ariaModal: true,
+            })
         },
         alertCustom() {
             this.$buefy.dialog.alert({
                 title: 'Title Alert',
                 message: 'I have a title, a custom button and <b>HTML</b>!',
                 confirmText: 'Cool!',
+                ariaRole: 'alertdialog',
+                ariaModal: true,
             })
         },
         alertCustomError() {

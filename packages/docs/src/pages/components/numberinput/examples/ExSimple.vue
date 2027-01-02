@@ -1,7 +1,7 @@
 <template>
     <section>
         <b-field>
-            <b-numberinput v-model="number"></b-numberinput>
+            <b-numberinput v-model="number" aria-label="Quantity"></b-numberinput>
         </b-field>
 
         <b-field label="Input with placeholder and min">

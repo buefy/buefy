@@ -1,6 +1,6 @@
 <template>
     <b-field grouped group-multiline>
-        <b-input></b-input>
+        <b-input aria-label="Name"></b-input>
         <p class="control">
             <b-button label="First" />
         </p>
