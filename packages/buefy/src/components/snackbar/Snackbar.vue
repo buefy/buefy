@@ -16,10 +16,7 @@
                 </template>
                 <template v-else>
                     <!-- eslint-disable-next-line vue/no-v-html -->
-                    <div
-                        :class="buefyClass('snackbar.text', 'text')"
-                        :id="getNameId()"
-                        v-html="message" />
+                    <div :class="textPartClass" :id="getNameId()" v-html="message" />
                 </template>
                 <div
                     v-if="cancelText"
@@ -85,6 +82,9 @@ const Snackbar = defineComponent({
     computed: {
         rootPartClass(): CssClasses {
             return this.buefyClass('snackbar', ['snackbar', this.type, this.position])
+        },
+        textPartClass(): CssClasses {
+            return this.buefyClass('snackbar.text', 'text')
         },
     },
     methods: {
