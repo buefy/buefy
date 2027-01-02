@@ -92,7 +92,7 @@ adapterCases.push(
     ]),
 )
 
-for (const template of ['<b-input $ />', inField('<b-input $ />')]) {
+for (const wrap of [(template: string) => template, inField]) {
     add(
         {
             ...control,
@@ -106,12 +106,10 @@ for (const template of ['<b-input $ />', inField('<b-input $ />')]) {
             ...on('lazy', 'icon-clickable'),
             fallthrough: [`:compat-fallthrough="false"`],
         },
-        (attributes) => template.replace('$', `model-value="a" ${attributes}`),
+        (attributes) => wrap(`<b-input model-value="a" ${attributes} />`),
     )
-}
-for (const template of ['<b-select $>', inField('<b-select $>')]) {
     add({ ...control, ...on('multiple'), value: [`model-value="a"`] }, (attributes) =>
-        template.replace('$>', `${attributes}><option value="a">A</option></b-select>`),
+        wrap(`<b-select ${attributes}><option value="a">A</option></b-select>`),
     )
 }
 
