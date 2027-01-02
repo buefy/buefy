@@ -47,7 +47,7 @@
                         :aria-label="buefyTexts.hue"
                         aria-valuemin="0"
                         :aria-valuenow="hue"
-                        aria-valuemax="360"
+                        aria-valuemax="359"
                         @click="clickHue"
                         @keydown="hueKeyPress"
                         @mousedown.prevent="startMouseCapture"

@@ -161,4 +161,14 @@ describe('Color', () => {
         expect(gray.hue).toBe(0)
         expect(gray.saturation).toBe(0)
     })
+
+    it.each(['#010000', '#070000', '#fffefe', '#fefefe', '#010100', '#fffffe'])(
+        'keeps saturation within [0, 1] for extreme dark and light color %s',
+        (hex) => {
+            const color = Color.parse(hex)
+            expect(Number.isFinite(color.saturation)).toBe(true)
+            expect(color.saturation).toBeGreaterThanOrEqual(0)
+            expect(color.saturation).toBeLessThanOrEqual(1)
+        },
+    )
 })

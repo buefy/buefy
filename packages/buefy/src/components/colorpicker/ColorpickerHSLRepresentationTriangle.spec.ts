@@ -272,4 +272,21 @@ describe('BColorpickerHSLRepresentationTriangle', () => {
         expect(wrapper.vm.hue).toBe(315)
         wrapper.unmount()
     })
+
+    it('exposes hue aria-valuemax of 359 and valid saturation ARIA values for extreme colors', () => {
+        for (const hex of ['#010000', '#070000', '#fffefe']) {
+            const wrapper = shallowMount(BColorpickerHSLRepresentationTriangle, {
+                props: { value: Color.parse(hex) },
+            })
+            const hueThumb = wrapper.find('.hue-range-thumb')
+            const slThumb = wrapper.find('.sl-range-thumb')
+            const saturationPercent = Number(slThumb.attributes('aria-valuenow'))
+
+            expect(hueThumb.attributes('aria-valuemax')).toBe('359')
+            expect(Number.isFinite(saturationPercent)).toBe(true)
+            expect(saturationPercent).toBeGreaterThanOrEqual(0)
+            expect(saturationPercent).toBeLessThanOrEqual(100)
+            expect(slThumb.attributes('aria-valuetext')).not.toContain('Infinity')
+        }
+    })
 })
