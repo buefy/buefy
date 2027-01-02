@@ -11,7 +11,7 @@ import Buefy, {
     componentIcons,
     defineCssAdapter,
 } from '../src'
-import type { CssAdapter } from '../src'
+import type { CssAdapterFunction } from '../src'
 import { templateData } from './templates'
 
 const WrappedTab = {
@@ -56,7 +56,7 @@ export const testIcons = [
 ]
 
 /** Puts the whole state into the classes, so that a server with another state is noticed. */
-export const testAdapter: CssAdapter = ({ name, state }) => [
+export const testAdapter: CssAdapterFunction = ({ name, state }) => [
     `x-${name}`,
     ...Object.entries(state).map(([key, value]) => `x-${key}-${value}`),
 ]

@@ -46,7 +46,7 @@ export type * from './utils/config'
 export { englishTexts } from './utils/texts'
 export type { BuefyTextOptions, BuefyTexts } from './utils/texts'
 export type {
-    CssAdapter,
+    CssAdapterFunction,
     CssColor,
     CssPart,
     CssPartName,
@@ -54,4 +54,4 @@ export type {
     CssSize,
 } from './utils/cssParts'
 export { defineCssAdapter } from './utils/defineCssAdapter'
-export type { DefinedCssAdapter } from './utils/cssAdapter'
+export type { CssAdapter } from './utils/cssAdapter'

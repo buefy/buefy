@@ -3,7 +3,7 @@ import { createApp, nextTick } from 'vue'
 import type { App } from 'vue'
 
 import Buefy, { defineCssAdapter } from '../index'
-import type { CssAdapter, CssPartName, CssPartStates, IconAdapter } from '../index'
+import type { CssAdapterFunction, CssPartName, CssPartStates, IconAdapter } from '../index'
 
 /*
  * What an adapter is told about each part. `cssAdapter.parts.spec.ts` finds a class that no state
@@ -488,7 +488,8 @@ const getLines = (part: CssPartName, state: object, both = false) =>
 
 const states: { name: CssPartName; state: object }[] = []
 /** The class on each element leads to what the adapter was told last about it. */
-const remember: CssAdapter = ({ name, state }) => `state-${states.push({ name, state }) - 1}`
+const remember: CssAdapterFunction = ({ name, state }) =>
+    `state-${states.push({ name, state }) - 1}`
 
 /** Only for some icons, so that the others are drawn as without this option. */
 const icons: IconAdapter = ({ name, meaning }) =>

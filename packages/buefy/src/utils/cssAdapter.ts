@@ -31,17 +31,20 @@ export interface CssRootPart {
     detail?: unknown
 }
 
+declare const onlyFromDefineCssAdapter: unique symbol
+
 /**
- * What `defineCssAdapter()` makes, for the `cssAdapter` option. Only Buefy reads what is in it.
+ * An adapter for the `cssAdapter` option. Only `defineCssAdapter()` makes one, and only Buefy reads
+ * what is in it.
  *
  * @public
  */
-export interface DefinedCssAdapter {
-    /** Only for TypeScript, so that nothing else works as the option, such as a plain function. */
-    isCssAdapter: true
+export interface CssAdapter {
+    /** Only for TypeScript, so that nothing else fits, such as a plain function. */
+    readonly [onlyFromDefineCssAdapter]: true
 }
 
-/** What is in a {@link DefinedCssAdapter}, and asks the function of the app. */
+/** What is in a {@link CssAdapter}, and asks the function of the app. */
 export interface CssAdapterRunner {
     (vm: object, part: CssPartName | CssRootPart, classes: unknown, detail: unknown): unknown
     isCssAdapter: true

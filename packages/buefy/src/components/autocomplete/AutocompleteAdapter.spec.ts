@@ -3,7 +3,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import Buefy, { BAutocomplete, defineCssAdapter } from '../../index'
-import type { CssAdapter } from '../../index'
+import type { CssAdapterFunction } from '../../index'
 
 /*
  * With an adapter, `dropdown-content` and `dropdown-footer` are not Buefy's. An app can have them in
@@ -18,7 +18,7 @@ describe('BAutocomplete with an adapter and its usual classes in a slot', () => 
         for (const name in sizes) Object.defineProperty(element, name, { value: sizes[name] })
     }
 
-    const show = (slots: Record<string, string>, adapters: CssAdapter[] = [() => 'z']) => {
+    const show = (slots: Record<string, string>, adapters: CssAdapterFunction[] = [() => 'z']) => {
         wrapper = mount(BAutocomplete, {
             attachTo: document.body,
             props: { data: ['One', 'Two'], openOnFocus: true, checkInfiniteScroll: true },

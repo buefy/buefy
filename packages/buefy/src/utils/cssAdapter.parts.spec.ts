@@ -5,7 +5,7 @@ import { createApp, nextTick } from 'vue'
 import type { App } from 'vue'
 
 import Buefy, * as exported from '../index'
-import type { CssAdapter, CssPartName, ModalProgrammatic } from '../index'
+import type { CssAdapterFunction, CssPartName, ModalProgrammatic } from '../index'
 import { adapterCases } from '../../test-browser/adapter-cases'
 
 /*
@@ -126,7 +126,7 @@ const nativelyDisabled = /^(checkbox|radio|switch)/
 const seen = new Set<string>()
 /** The classes that came with each state of each part. */
 const classesOf = new Map<string, Set<string>>()
-const mark: CssAdapter = ({ name, state, classes }) => {
+const mark: CssAdapterFunction = ({ name, state, classes }) => {
     seen.add(name)
     // `undefined` matters too
     const key = `${name} ${JSON.stringify(state, (_, value) => value ?? null)}`
@@ -152,7 +152,7 @@ const leftovers = () =>
     }).flat()
 
 let app: App | undefined
-const show = (template: string, adapter: CssAdapter | null = mark) => {
+const show = (template: string, adapter: CssAdapterFunction | null = mark) => {
     const host = document.createElement('div')
     document.body.append(host)
     app = createApp({ template })
@@ -264,7 +264,7 @@ describe('the parts of the cssAdapter option', () => {
     }, 120_000)
 
     it('leave the classes of the app in place', () => {
-        const count = (template: string, adapter: CssAdapter | null) => {
+        const count = (template: string, adapter: CssAdapterFunction | null) => {
             show(template, adapter)
             const found = document.body.querySelectorAll('.own').length
             app?.unmount()
@@ -291,7 +291,7 @@ describe('the parts of the cssAdapter option', () => {
     })
 
     it('replace nothing if the adapter has no answer', () => {
-        const html = (adapter: CssAdapter | null) => {
+        const html = (adapter: CssAdapterFunction | null) => {
             const host = show(`<b-input icon="home" /><b-modal model-value />`, adapter)
             const result = host.innerHTML
             app?.unmount()

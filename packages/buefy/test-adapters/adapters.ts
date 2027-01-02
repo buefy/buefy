@@ -1,4 +1,4 @@
-import type { CssAdapter } from '../src'
+import type { CssAdapterFunction } from '../src'
 
 /**
  * The adapters that the tests can run with, such as `TEST_ADAPTER=plain npm run unit`.
@@ -9,6 +9,6 @@ import type { CssAdapter } from '../src'
 export const adapters = {
     /** Gives no classes at all. It finds a script or a test that needs a class of Bulma. */
     plain: () => '',
-} satisfies Record<string, CssAdapter>
+} satisfies Record<string, CssAdapterFunction>
 
 export type AdapterName = keyof typeof adapters

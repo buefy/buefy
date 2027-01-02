@@ -1,7 +1,7 @@
 import { normalizeClass } from 'vue'
 
-import type { CssAdapterRunner, CssRootPart, DefinedCssAdapter } from './cssAdapter'
-import type { CssAdapter, CssPart, CssPartName } from './cssParts'
+import type { CssAdapterRunner, CssRootPart, CssAdapter } from './cssAdapter'
+import type { CssAdapterFunction, CssPart, CssPartName } from './cssParts'
 import { cssStates } from './cssStates'
 
 /**
@@ -56,7 +56,7 @@ function readState(raw: object) {
  * ```
  * @public
  */
-export function defineCssAdapter(adapter: CssAdapter): DefinedCssAdapter {
+export function defineCssAdapter(adapter: CssAdapterFunction): CssAdapter {
     const ask = (
         vm: object,
         part: CssPartName | CssRootPart,
@@ -79,5 +79,5 @@ export function defineCssAdapter(adapter: CssAdapter): DefinedCssAdapter {
      * Lists are joined then. Of two functions, one would be lost or called as if it gave the option.
      */
     const defined: CssAdapterRunner[] = [Object.assign(ask, { isCssAdapter: true as const })]
-    return defined as unknown as DefinedCssAdapter
+    return defined as unknown as CssAdapter
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { defineCssAdapter } from '../src'
-import type { CssAdapter, CssPartName } from '../src'
+import type { CssAdapterFunction, CssPartName } from '../src'
 import { mount } from './mount'
 import { addStyle } from './without-classes'
 import './no-animations.css'
@@ -20,7 +20,7 @@ const press = (...keys: string[]) =>
     userEvent.keyboard(keys.map((key) => (key.length > 1 ? `{${key}}` : key)).join(''))
 const settle = (ms = 100) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const nothing: CssAdapter = () => ''
+const nothing: CssAdapterFunction = () => ''
 
 /** Bootstrap has some of the names that Bulma has, for other elements. */
 const bootstrapNames: Partial<Record<CssPartName, string>> = {
@@ -34,7 +34,7 @@ const bootstrapNames: Partial<Record<CssPartName, string>> = {
     modal: 'modal',
     button: 'btn',
 }
-const bootstrapLike: CssAdapter = ({ name }) => bootstrapNames[name] ?? ''
+const bootstrapLike: CssAdapterFunction = ({ name }) => bootstrapNames[name] ?? ''
 
 describe.each([
     ['no classes', nothing],

@@ -3,7 +3,7 @@ import type { App, ComponentPublicInstance } from 'vue'
 
 import config, { setOptions } from './config'
 import type { BuefyConfig, BuefyConfigOptions } from './config'
-import type { DefinedCssAdapter } from './cssAdapter'
+import type { CssAdapter } from './cssAdapter'
 import { merge } from './helpers'
 import { enableIconDrawing } from './iconDrawing'
 import { isSSR } from './ssr'
@@ -123,8 +123,11 @@ export const withConfig = <Args extends unknown[], Result>(
 const readOptions = (options: BuefyConfigOptions): BuefyConfigOptions => {
     if (!options.cssAdapter) return options
     // a list may have empty places, as `[isDark && darkAdapter, adapter]` has
-    const all = [options.cssAdapter].flat(Infinity).filter(Boolean) as DefinedCssAdapter[]
-    const cssAdapter = all.filter((adapter) => adapter.isCssAdapter)
+    const all: unknown[] = [options.cssAdapter].flat(Infinity).filter(Boolean)
+    const cssAdapter = all.filter(
+        (adapter): adapter is CssAdapter =>
+            typeof adapter === 'function' && 'isCssAdapter' in adapter,
+    )
     // Vue only prints this in development
     if (cssAdapter.length < all.length) warn('`cssAdapter` needs `defineCssAdapter()`.')
     return { ...options, cssAdapter }

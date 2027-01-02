@@ -4,9 +4,9 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Buefy, { defineCssAdapter } from '../index'
-import type { CssAdapter } from '../index'
+import type { CssAdapterFunction } from '../index'
 
-const render = (template: string, ...adapters: CssAdapter[]) =>
+const render = (template: string, ...adapters: CssAdapterFunction[]) =>
     renderToString(
         createSSRApp({ template }).use(Buefy, { cssAdapter: adapters.map(defineCssAdapter) }),
     )
@@ -28,7 +28,7 @@ describe('the cssAdapter option on a server', () => {
     })
 
     it('asks a list in order, which each app has for itself', async () => {
-        const icon: CssAdapter = ({ name }) => (name === 'icon' ? 'own-icon' : undefined)
+        const icon: CssAdapterFunction = ({ name }) => (name === 'icon' ? 'own-icon' : undefined)
         const template = '<b-icon icon="home" /><b-button /><b-tag />'
         const html = await Promise.all([
             render(template, icon, () => 'one'),

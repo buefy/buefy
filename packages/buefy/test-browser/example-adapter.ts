@@ -1,4 +1,4 @@
-import type { CssAdapter, CssPartStates } from '../src'
+import type { CssAdapterFunction, CssPartStates } from '../src'
 
 /**
  * A small adapter for two components, to show that an adapter can be written with what it gets. It
@@ -25,7 +25,7 @@ const sizes: Record<string, string> = {
 const getColor = ({ type = '', outlined: isOutlined }: CssPartStates['button']) =>
     (isOutlined ? outlined : solid)[type] ?? neutral
 
-export const tailwindLikeAdapter: CssAdapter = ({ name, state }) => {
+export const tailwindLikeAdapter: CssAdapterFunction = ({ name, state }) => {
     switch (name) {
         case 'button':
             return [

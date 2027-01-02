@@ -322,6 +322,6 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * the end the classes of Buefy stay. An empty text or list is for no classes.
  * @public
  */
-export type CssAdapter = (
+export type CssAdapterFunction = (
     part: CssPart,
 ) => string | (string | false | null | undefined)[] | null | undefined

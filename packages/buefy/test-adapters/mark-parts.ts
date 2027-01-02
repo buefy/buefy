@@ -1,4 +1,4 @@
-import type { CssAdapter } from '../src'
+import type { CssAdapterFunction } from '../src'
 
 /**
  * Adds the name and the state of each part to what an adapter answers, as classes such as
@@ -9,7 +9,7 @@ import type { CssAdapter } from '../src'
  * say how something looks, and two parts can have the same ones.
  */
 export const markParts =
-    (adapter: CssAdapter): CssAdapter =>
+    (adapter: CssAdapterFunction): CssAdapterFunction =>
     (request) => {
         const { name, state, classes } = request
         const states = Object.entries(state).map(([key, value]) =>

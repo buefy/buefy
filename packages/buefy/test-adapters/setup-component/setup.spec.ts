@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-import type { CssAdapter } from '../../src'
+import type { CssAdapterFunction } from '../../src'
 import { setAppOptions } from '../../src/utils/appConfig'
 import type { BuefyConfigOptions } from '../../src/utils/config'
 import type { CheckboxButtonValues } from '../../src/utils/cssStates'
@@ -51,7 +51,7 @@ const load = async (ssr: boolean): Promise<Entry> => {
     return import(/* @vite-ignore */ pathToFileURL(`${folder}/${name}.mjs`).href)
 }
 
-const adapter: CssAdapter = ({ name, state }) => [
+const adapter: CssAdapterFunction = ({ name, state }) => [
     name,
     ...Object.entries(state).map(([key, value]) => `${key}:${value}`),
 ]
@@ -126,7 +126,7 @@ it('gives an adapter the state on a server, after hydration and after a change',
 })
 
 it('asks the adapter of its own app', async () => {
-    const html = (own?: CssAdapter) => renderToString(server.createTestApp(own))
+    const html = (own?: CssAdapterFunction) => renderToString(server.createTestApp(own))
     const [one, none, other] = await Promise.all([html(() => 'one'), html(), html(() => 'other')])
     expect(one).toContain('<label class="b-checkbox one">')
     expect(none).toContain('<label class="b-checkbox button">')

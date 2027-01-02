@@ -6,7 +6,7 @@ import { createApp, nextTick } from 'vue'
 import Buefy, { BButton, BuefyOptions, defineCssAdapter } from '../index'
 import type {
     BuefyConfigOptions,
-    CssAdapter,
+    CssAdapterFunction,
     CssColor,
     CssPart,
     CssPartName,
@@ -24,7 +24,7 @@ afterEach(() => wrapper?.unmount())
 /** What an adapter gets for the first element of a part. */
 const ask = <Name extends CssPartName>(template: string, name: Name) => {
     const parts: CssPart[] = []
-    const cssAdapter: CssAdapter = (part) => {
+    const cssAdapter: CssAdapterFunction = (part) => {
         parts.push(part)
         return undefined
     }
@@ -35,7 +35,7 @@ const ask = <Name extends CssPartName>(template: string, name: Name) => {
     return parts.find((part) => part.name === name) as unknown as CssPart<Name>
 }
 
-const show = (template: string, ...adapters: CssAdapter[]) => {
+const show = (template: string, ...adapters: CssAdapterFunction[]) => {
     wrapper = mount(
         { template },
         { global: { plugins: [[Buefy, { cssAdapter: adapters.map(defineCssAdapter) }]] } },
@@ -109,7 +109,7 @@ describe('the cssAdapter option', () => {
             props: { loading: Boolean },
             template: `<b-button :loading="loading" />`,
         }
-        const cssAdapter: CssAdapter = (part) =>
+        const cssAdapter: CssAdapterFunction = (part) =>
             part.name === 'button' && part.state.loading ? 'busy' : 'idle'
         const page = mount(Page, {
             global: { plugins: [[Buefy, { cssAdapter: defineCssAdapter(cssAdapter) }]] },
@@ -195,13 +195,13 @@ describe('the cssAdapter option', () => {
     it('asks the adapters of a list until one has an answer', () => {
         const asked: string[] = []
         const answerWith =
-            (name: string, answer: ReturnType<CssAdapter>): CssAdapter =>
+            (name: string, answer: ReturnType<CssAdapterFunction>): CssAdapterFunction =>
             () => {
                 asked.push(name)
                 return answer
             }
         const none = [answerWith('a', undefined), answerWith('b', null)]
-        const classesWith = (...adapters: CssAdapter[]) => {
+        const classesWith = (...adapters: CssAdapterFunction[]) => {
             asked.length = 0
             const html = show('<b-button />', ...adapters)
             const { className } = html.element
@@ -287,6 +287,7 @@ describe('the cssAdapter option', () => {
         ['a plain function', () => 'y'],
         ['a text', 'y'],
         ['an object', {}],
+        ['an object that looks like one', { isCssAdapter: true }],
         ['a list with a plain function', [() => 'y', adapterX]],
     ])('warns about %s, and does not use it', (_, wrong) => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -343,7 +344,7 @@ describe('an example adapter for a button and an input', () => {
 // Checked by `npm run type-check`
 describe('the types of the cssAdapter option', () => {
     it('know the state of each part', () => {
-        const adapter: CssAdapter = ({ name, state }) => {
+        const adapter: CssAdapterFunction = ({ name, state }) => {
             switch (name) {
                 case 'button':
                     expectTypeOf(state).toEqualTypeOf<CssPartStates['button']>()
@@ -361,14 +362,14 @@ describe('the types of the cssAdapter option', () => {
         // @ts-expect-error a plain function
         const plain: BuefyConfigOptions = { cssAdapter: adapter }
         // @ts-expect-error not a class
-        const wrong: CssAdapter = () => 1
+        const wrong: CssAdapterFunction = () => 1
         expect([options, plain, wrong, BuefyOptions]).toBeDefined()
     })
 
     it('have names for what many parts share', () => {
         const getLook = ({ type = 'plain' }: CssColor, size: CssSize = 'normal') =>
             `${type} ${size}`
-        const adapter: CssAdapter = ({ name, state }) =>
+        const adapter: CssAdapterFunction = ({ name, state }) =>
             name === 'button' || name === 'input' ? getLook(state, state.size) : undefined
         expect(show('<b-button type="is-info" />', adapter).classes()).toEqual(['info', 'normal'])
     })
@@ -384,7 +385,7 @@ describe('the types of the cssAdapter option', () => {
         }
         const look = <Name extends CssPartName>(part: CssPart<Name>) =>
             map[part.name as Name]?.(part)
-        const adapter: CssAdapter = (part) => look(part)
+        const adapter: CssAdapterFunction = (part) => look(part)
         expect(show('<b-button loading />', adapter).classes()).toEqual(['busy'])
     })
 })

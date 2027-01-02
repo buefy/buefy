@@ -14271,7 +14271,7 @@ interface BuefyClass {
 
 // @public (undocumented)
 export interface BuefyConfig {
-    cssAdapter?: DefinedCssAdapter | (DefinedCssAdapter | false | null | undefined)[] | null;
+    cssAdapter?: CssAdapter | (CssAdapter | false | null | undefined)[] | null;
     // (undocumented)
     customIconPacks?: Record<string, IconPack> | null;
     // (undocumented)
@@ -14777,7 +14777,12 @@ export function createAbsoluteElement(el: Element): HTMLElement;
 export function createNewEvent(eventName: string): Event;
 
 // @public
-export type CssAdapter = (part: CssPart) => string | (string | false | null | undefined)[] | null | undefined;
+export interface CssAdapter {
+    readonly [onlyFromDefineCssAdapter]: true;
+}
+
+// @public
+export type CssAdapterFunction = (part: CssPart) => string | (string | false | null | undefined)[] | null | undefined;
 
 // @public
 export interface CssColor {
@@ -15113,12 +15118,7 @@ type DeepPartial<T> = {
 };
 
 // @public
-export function defineCssAdapter(adapter: CssAdapter): DefinedCssAdapter;
-
-// @public
-export interface DefinedCssAdapter {
-    isCssAdapter: true;
-}
+export function defineCssAdapter(adapter: CssAdapterFunction): CssAdapter;
 
 // @public (undocumented)
 export const Dialog: {
@@ -16679,6 +16679,9 @@ type NotificationProps = ExtractComponentProps<typeof Notification_3>;
 export const Numberinput: {
     install(Vue: App): void;
 };
+
+// @public (undocumented)
+const onlyFromDefineCssAdapter: unique symbol;
 
 // @public (undocumented)
 const Optional = 2;
