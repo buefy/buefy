@@ -1,6 +1,6 @@
 import { normalizeClass } from 'vue'
 
-import type { CssRootPart, DefinedCssAdapter } from './cssAdapter'
+import type { CssAdapterRunner, CssRootPart, DefinedCssAdapter } from './cssAdapter'
 import type { CssAdapter, CssPart, CssPartName } from './cssParts'
 import { cssStates } from './cssStates'
 
@@ -74,5 +74,10 @@ export function defineCssAdapter(adapter: CssAdapter): DefinedCssAdapter {
         const answer = adapter({ name, state: readState(raw), classes: own } as unknown as CssPart)
         return answer == null ? undefined : [own.filter((item) => KEPT.test(item)), answer]
     }
-    return Object.assign(ask, { isCssAdapter: true as const })
+    /*
+     * In a list, because some tools merge the options of several places before Buefy gets them.
+     * Lists are joined then. Of two functions, one would be lost or called as if it gave the option.
+     */
+    const defined: CssAdapterRunner[] = [Object.assign(ask, { isCssAdapter: true as const })]
+    return defined as unknown as DefinedCssAdapter
 }

@@ -32,27 +32,26 @@ export interface CssRootPart {
 }
 
 /**
- * What `defineCssAdapter()` makes, for the `cssAdapter` option. Only Buefy calls it.
- *
- * @remarks
- * A function, because options that are objects are merged, and two adapters would mix.
+ * What `defineCssAdapter()` makes, for the `cssAdapter` option. Only Buefy reads what is in it.
  *
  * @public
  */
 export interface DefinedCssAdapter {
+    /** Only for TypeScript, so that nothing else works as the option, such as a plain function. */
+    isCssAdapter: true
+}
+
+/** What is in a {@link DefinedCssAdapter}, and asks the function of the app. */
+export interface CssAdapterRunner {
     (vm: object, part: CssPartName | CssRootPart, classes: unknown, detail: unknown): unknown
-    /** Nothing else works as the option, such as the function that an app passes to it. */
     isCssAdapter: true
 }
 
 type WithApp = Pick<ComponentPublicInstance, '$'>
 
-/** The adapters of the `cssAdapter` option. */
+/** The adapters of the `cssAdapter` option. `appConfig.ts` has made one list of them. */
 export const getAdapters = ({ $ }: WithApp) =>
-    ([] as unknown[])
-        .concat(getConfig($.appContext).cssAdapter)
-        // a list may have empty places, as `[isDark && darkAdapter, adapter]` has
-        .filter((item): item is DefinedCssAdapter => !!(item as DefinedCssAdapter)?.isCssAdapter)
+    (getConfig($.appContext).cssAdapter || []) as unknown as CssAdapterRunner[]
 
 /**
  * What `buefyClass()` accepts. A part with a detail can't leave it out.

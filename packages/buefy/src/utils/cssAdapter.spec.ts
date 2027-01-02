@@ -218,6 +218,60 @@ describe('the cssAdapter option', () => {
         expect(classesWith()).toBe('button')
     })
 
+    describe('from several places that a tool has merged', () => {
+        /** What `defuFn` of `defu` makes of an option, as Nuxt does for an app and its layers. */
+        const merge = (own: unknown, layer: unknown): unknown => {
+            if (typeof own === 'function') return own(layer)
+            return Array.isArray(own) && Array.isArray(layer) ? [...own, ...layer] : own
+        }
+
+        const asked: string[] = []
+        const named = (name: string) =>
+            defineCssAdapter(() => {
+                asked.push(name)
+                return undefined
+            })
+
+        it.each<[string, () => unknown[], string[]]>([
+            ['one and one', () => [named('app'), named('layer')], ['app', 'layer']],
+            [
+                'a list and one',
+                () => [[named('app'), named('app 2')], named('layer')],
+                ['app', 'app 2', 'layer'],
+            ],
+            [
+                'one and a list',
+                () => [named('app'), [named('layer'), named('layer 2')]],
+                ['app', 'layer', 'layer 2'],
+            ],
+            ['two lists', () => [[named('app')], [named('layer')]], ['app', 'layer']],
+            [
+                'three layers',
+                () => [named('app'), named('layer'), [named('base')]],
+                ['app', 'layer', 'base'],
+            ],
+        ])('asks all of them, the app first: %s', (_, places, expected) => {
+            asked.length = 0
+            const cssAdapter = places().reduce(merge) as BuefyConfigOptions['cssAdapter']
+            const page = mount(BButton, { global: { plugins: [[Buefy, { cssAdapter }]] } })
+            expect(asked).toEqual(expected)
+            expect(page.classes()).toEqual(['button'])
+            page.unmount()
+        })
+    })
+
+    it('makes one list of the option when it is set, and not for each element', () => {
+        const app = createApp({})
+        const nested = [[adapterX], [undefined, adapterX]] as unknown as typeof adapterX
+        app.use(Buefy, { cssAdapter: nested })
+        const { config } = app.config.globalProperties.$buefy
+        const adapters = config.getOptions().cssAdapter as unknown[]
+        expect(adapters.map((adapter) => typeof adapter)).toEqual(['function', 'function'])
+        // the result can be set again, as an app does that changes some of the options
+        config.setOptions(config.getOptions())
+        expect(config.getOptions().cssAdapter).toEqual(adapters)
+    })
+
     it('allows empty places in a list', () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
         const isDark = false as boolean

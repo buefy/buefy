@@ -15117,8 +15117,6 @@ export function defineCssAdapter(adapter: CssAdapter): DefinedCssAdapter;
 
 // @public
 export interface DefinedCssAdapter {
-    // (undocumented)
-    (vm: object, part: CssPartName | CssRootPart, classes: unknown, detail: unknown): unknown;
     isCssAdapter: true;
 }
 
