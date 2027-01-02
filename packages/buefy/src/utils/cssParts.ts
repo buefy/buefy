@@ -21,6 +21,7 @@ export interface CssColor {
 }
 
 type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
+type CssNoticePosition = CssMenuPosition | 'top' | 'bottom'
 
 /**
  * The parts that the `cssAdapter` option is asked for, and what it gets to know about each.
@@ -351,6 +352,36 @@ export interface CssPartStates {
     'modal.background': CssPartStates['modal']
     'modal.content': CssPartStates['modal']
     'modal.close': CssPartStates['modal']
+
+    /**
+     * The two elements that hold the toasts, snackbars and notifications which code opens. All apps
+     * on the page share them, so each adds its classes, and `notices`, `is-top` and `is-bottom`
+     * always stay. They cover the page, so they must let the pointer through.
+     */
+    notices: {
+        position: 'top' | 'bottom'
+        /** They are in an element of the app, and not in the body. */
+        inContainer: boolean
+    }
+
+    notification: CssColor & {
+        /** Only if code opened it: where it is on the page. */
+        position: CssNoticePosition | (string & {}) | undefined
+        closable: boolean
+    }
+    /** An empty `<button>`, so the cross comes from CSS. */
+    'notification.close': CssPartStates['notification']
+    /** The icon and the content next to each other. */
+    'notification.row': CssPartStates['notification']
+    'notification.icon-column': CssPartStates['notification']
+    /** `type` is the color of the notification. */
+    'notification.icon': CssPartStates['icon']
+    'notification.content': CssPartStates['notification']
+    /** The text of the `message` prop. */
+    'notification.text': CssPartStates['notification']
+    /** The root of the progress bar that shows when it closes. */
+    'notification.progress': CssPartStates['progress']
+
     progress: CssColor & {
         size: CssSize | undefined
         rounded: boolean

@@ -14,6 +14,7 @@ import type BImage from '../components/image/Image.vue'
 import type BInput from '../components/input/Input.vue'
 import type BLoading from '../components/loading/Loading.vue'
 import type BModal from '../components/modal/Modal.vue'
+import type BNotification from '../components/notification/Notification.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
 import type BProgress from '../components/progress/Progress.vue'
 import type BProgressBar from '../components/progress/ProgressBar.vue'
@@ -21,9 +22,11 @@ import type BRadio from '../components/radio/Radio.vue'
 import type BRadioButton from '../components/radio/RadioButton.vue'
 import type BSelect from '../components/select/Select.vue'
 import type { SkeletonProps } from '../components/skeleton/Skeleton.vue'
+import type BSnackbar from '../components/snackbar/Snackbar.vue'
 import type BSwitch from '../components/switch/Switch.vue'
 import type BTag from '../components/tag/Tag.vue'
 import type BTaglist from '../components/tag/Taglist.vue'
+import type BToast from '../components/toast/Toast.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
 import { isChecked, looseEqual } from './looseEqual'
@@ -162,12 +165,15 @@ type AutocompleteValues = Values<
 >
 type LoadingValues = Values<typeof BLoading, 'displayInFullPage'>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
+type NotificationValues = Values<typeof BNotification, 'type' | 'position' | 'closable'>
 type ProgressValues = Values<
     typeof BProgress,
     'type' | 'size' | 'rounded' | 'value' | 'max' | 'isNative'
 >
 type ProgressBarValues = Values<typeof BProgressBar, 'type' | 'parentProgress'>
 type SkeletonValues = Pick<SkeletonProps, 'size' | 'position' | 'animated' | 'rounded'>
+/** Notices that code opens as a notification have the container too. */
+type NoticeValues = Values<typeof BSnackbar | typeof BToast, 'type' | 'position' | 'newContainer'>
 type TagValues = Values<
     typeof BTag,
     | 'type'
@@ -340,6 +346,12 @@ const modal = (vm: ModalValues) => ({
     hasCard: vm.hasModalCard,
 })
 
+const notification = (vm: NotificationValues) => ({
+    type: vm.type,
+    position: vm.position,
+    closable: vm.closable,
+})
+
 const progress = (vm: ProgressValues) => ({
     type: vm.type,
     size: vm.size,
@@ -361,6 +373,8 @@ const skeleton = (vm: SkeletonValues) => ({
     rounded: vm.rounded,
 })
 
+const notice = (vm: NoticeValues) => ({ type: vm.type, position: vm.position })
+
 const tag = (vm: TagValues) => ({
     type: vm.type,
     size: vm.size,
@@ -371,6 +385,12 @@ const tag = (vm: TagValues) => ({
     attached: vm.isAttached,
     closeType: vm.closeType,
     hasCloseIcon: !!vm.closeIcon,
+})
+
+/** An icon in a message has no color of its own. */
+const noticeIcon = (vm: IconValues, _: undefined, outer: { type?: string }) => ({
+    ...icon(vm),
+    type: outer.type,
 })
 
 /** Values as the components have them: a text or an object of classes is still one. */
@@ -503,6 +523,15 @@ export const cssStates = {
     'modal.background': modal,
     'modal.content': modal,
     'modal.close': modal,
+    notices: (vm: NoticeValues, position) => ({ position, inContainer: !!vm.newContainer }),
+    notification,
+    'notification.close': notification,
+    'notification.row': notification,
+    'notification.icon-column': notification,
+    'notification.icon': noticeIcon,
+    'notification.content': notification,
+    'notification.text': notification,
+    'notification.progress': progress,
     progress,
     'progress.native': progress,
     'progress.value': progress,

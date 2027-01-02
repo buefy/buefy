@@ -1,6 +1,7 @@
-import { defineComponent } from 'vue'
+import { defineComponent, normalizeClass } from 'vue'
 import type { PropType } from 'vue'
 import { getConfig } from './appConfig'
+import { buefyClass, getAdapters } from './cssAdapter'
 import { NOTICE_POSITIONS } from './config'
 import type { NoticePosition } from './config'
 import { removeElement } from './helpers'
@@ -118,6 +119,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * The element to show in the notice container. Toast and Snackbar have a
          * Teleport to that container as their root, so `$el` isn't the notice
@@ -236,27 +238,37 @@ export default defineComponent({
                 (this.newContainer ? this.newContainer : 'body') + '>.notices.is-bottom',
             )
 
-            if (this.parentTop && this.parentBottom) return
+            const isNew = !this.parentTop || !this.parentBottom
+            // one of an app without an adapter has no classes of this app yet
+            if (!isNew && !getAdapters(this).length) return
 
             if (!this.parentTop) {
                 this.parentTop = document.createElement('div')
-                this.parentTop.className = 'notices is-top'
             }
 
             if (!this.parentBottom) {
                 this.parentBottom = document.createElement('div')
-                this.parentBottom.className = 'notices is-bottom'
             }
 
-            const container = document.querySelector(this.newContainer!) || document.body
-
-            container.appendChild(this.parentTop)
-            container.appendChild(this.parentBottom)
-
-            if (this.newContainer) {
-                this.parentTop.classList.add('has-custom-container')
-                this.parentBottom.classList.add('has-custom-container')
+            if (isNew) {
+                const container = document.querySelector(this.newContainer!) || document.body
+                container.appendChild(this.parentTop)
+                container.appendChild(this.parentBottom)
             }
+            this.addContainerClasses(this.parentTop, 'top')
+            this.addContainerClasses(this.parentBottom, 'bottom')
+        },
+
+        /**
+         * All apps and copies of Buefy on the page share the containers, and find them by `notices`
+         * and `is-top` or `is-bottom`. So these stay whatever the adapter says, and each app that
+         * opens a notice only adds its classes.
+         */
+        addContainerClasses(container: Element, side: 'top' | 'bottom') {
+            const found = ['notices', `is-${side}`]
+            const classes = [...found, { 'has-custom-container': !!this.newContainer }]
+            const names = normalizeClass([found, this.buefyClass('notices', classes, side)])
+            container.classList.add(...names.split(/\s+/))
         },
     },
     beforeMount() {

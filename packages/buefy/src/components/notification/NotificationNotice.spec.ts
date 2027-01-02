@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BNotificationNotice from '@components/notification/NotificationNotice.vue'
 import { NotificationProgrammatic } from '@components/notification'
+import { part } from '../../../test-adapters/parts'
 
 describe('BNotificationNotice', () => {
     beforeEach(() => {
@@ -60,7 +61,7 @@ describe('BNotificationNotice', () => {
     it('emits click once when the programmatic notification is clicked', () => {
         const onClick = vi.fn()
         new NotificationProgrammatic().open({ message: 'Hello', indefinite: true, onClick })
-        const article = document.querySelector<HTMLElement>('.notices .notification')!
+        const article = document.querySelector<HTMLElement>(`.notices ${part('notification')}`)!
         article.click()
         expect(onClick).toHaveBeenCalledTimes(1)
     })

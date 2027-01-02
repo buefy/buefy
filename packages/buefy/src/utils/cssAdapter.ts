@@ -10,7 +10,8 @@ import type { CssPartName } from './cssParts'
 export type CssClasses = string | false | null | undefined | Record<string, unknown> | CssClasses[]
 
 /** The parts that are the root of another component of Buefy. */
-export type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon'
+export type CssRootPartName =
+    'field.group' | 'input.icon' | 'select.icon' | 'notification.icon' | 'notification.progress'
 
 /**
  * What the component says about one of several elements that are the same part, and nothing else
@@ -26,6 +27,7 @@ export interface CssPartDetails {
     autocomplete: boolean
     /** Whether it is highlighted. */
     'autocomplete.option': boolean
+    notices: 'top' | 'bottom'
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */
