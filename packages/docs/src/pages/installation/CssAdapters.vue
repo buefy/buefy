@@ -96,7 +96,9 @@
                     In Nuxt, set the option in <code>app.config.ts</code>, because
                     <code>nuxt.config.ts</code> can't pass functions to the app. Import your adapter
                     with <code>~/adapter</code>. The adapters of layers are asked after the one of
-                    the app.
+                    the app. Don't forget <code>defineCssAdapter()</code>: if the app and a layer
+                    both set an adapter, Nuxt calls a plain function of the app itself, and both
+                    adapters are lost without a message.
                 </p>
             </div>
             <CodeView :code="preformat(nuxt)" lang="javascript" expanded />
