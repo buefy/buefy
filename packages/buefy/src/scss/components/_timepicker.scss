@@ -104,7 +104,11 @@ $-separator: ":is(.is-colon, .b-timepicker-separator)";
 :where(:has(> #{$-separator})) {
     direction: ltr;
 }
-:where(:has(> #{$-separator})#{direction.$rtl}) > :where(:last-child:nth-child(3n + 4)) {
+// AM or PM: the last one, after the minutes, or after the seconds and their separator. Found from the
+// separators, because `:has()` together with `:nth-child()` slows down every large page.
+$-end: ":last-child:not(#{$-separator})";
+:where(#{direction.$rtl} > #{$-separator} + * + #{$-end}),
+:where(#{direction.$rtl} > #{$-separator} + * + #{$-separator} + * + #{$-separator} + #{$-end}) {
     direction: rtl;
     order: -1;
 }

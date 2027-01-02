@@ -130,7 +130,7 @@ export const dataParts = {
         'A button',
         {
             action: '<code>confirm</code>, <code>cancel</code>',
-            dialogSize: 'The size of the dialog',
+            controlSize: 'The size of the dialog',
         },
     ],
     table: ['table', 'The whole table'],

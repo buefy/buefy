@@ -67,7 +67,7 @@ export interface CssPartStates {
     /** It doesn't know the states of the breadcrumb. */
     'breadcrumb.item': {
         /** It is the current page. */
-        active: boolean
+        selected: boolean
     }
     /** The link in an item, or what its `tag` says. It has no class without an adapter. */
     'breadcrumb.link': CssPartStates['breadcrumb.item']
@@ -666,7 +666,7 @@ export interface CssPartStates {
     'dialog.button': CssPartStates['button'] & {
         action: 'confirm' | 'cancel'
         /** The size of the dialog. `size` is the one of the button, which a dialog doesn't set. */
-        dialogSize: CssSize | undefined
+        controlSize: CssSize | undefined
     }
 
     modal: {
@@ -795,7 +795,7 @@ export interface CssPartStates {
         /** In right-to-left pages, Buefy's own styles move the `period` to the left of a flex row. */
         unit: 'hour' | 'minute' | 'second' | 'period'
         /** The size of the picker. `size` is the one of the select, which has none. */
-        timepickerSize: CssSize | undefined
+        controlSize: CssSize | undefined
     }
     /** The colon, or what the language has between the numbers. */
     'timepicker.separator': CssPartStates['timepicker']

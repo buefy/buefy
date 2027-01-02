@@ -119,7 +119,7 @@ const states: States = {
             '<code>arrow</code>, <code>bullet</code>, <code>dot</code>, <code>succeeds</code>, or nothing for a slash',
         size,
     },
-    'breadcrumb.item': { active: 'It is the current page' },
+    'breadcrumb.item': { selected: 'It is the current page' },
     image: {
         responsive: 'It is as wide as there is room',
         rounded: '',
@@ -697,7 +697,7 @@ const ownParts = {
         'Around one select',
         {
             unit: '<code>hour</code>, <code>minute</code>, <code>second</code>, <code>period</code>',
-            timepickerSize: 'The size of the timepicker',
+            controlSize: 'The size of the timepicker',
         },
     ],
     'timepicker.separator': ['timepicker', 'The colon between the numbers'],

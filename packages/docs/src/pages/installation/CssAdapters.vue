@@ -38,15 +38,16 @@
                     </li>
                     <li>
                         <strong>Oruga gives you finer control.</strong> Elements and their variants
-                        have a class setting each, for the whole app or for a single component, and
-                        there are
+                        have a class setting each, for the whole app or for a single component. It
+                        has
                         <a
                             href="https://oruga-ui.com/documentation/themes.html"
                             target="_blank"
                             rel="noopener"
                             >ready-made themes</a
-                        >. Choose it if you start without Bulma, or want to decide about every
-                        detail.
+                        >
+                        for Bulma, Bootstrap and Tailwind, and one of its own. Choose it if you want
+                        to decide about every detail, or start with your own design.
                     </li>
                 </ul>
             </div>
@@ -148,8 +149,9 @@
                         <code>class</code>, and in props such as <code>custom-class</code>.
                     </li>
                     <li>
-                        <strong>Names that start with <code>b-</code></strong> stay too, and
-                        <code>animation-content</code>. Buefy's scripts need them.
+                        <strong>Names that start with <code>b-</code></strong> stay too, and so do
+                        <code>animation-content</code> and <code>has-spinning-icon</code>. Buefy
+                        needs them.
                     </li>
                     <li>
                         <strong>The elements that hold notices</strong> always have

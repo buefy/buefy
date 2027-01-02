@@ -15316,7 +15316,7 @@ export interface CssPartStates {
     };
     'badge.mark': CssPartStates['badge'];
     'breadcrumb.item': {
-        active: boolean;
+        selected: boolean;
     };
     'breadcrumb.link': CssPartStates['breadcrumb.item'];
     'breadcrumb.list': CssPartStates['breadcrumb'];
@@ -15499,7 +15499,7 @@ export interface CssPartStates {
     // (undocumented)
     'dialog.button': CssPartStates['button'] & {
         action: 'confirm' | 'cancel';
-        dialogSize: CssSize | undefined;
+        controlSize: CssSize | undefined;
     };
     // (undocumented)
     'dialog.buttons': CssPartStates['dialog'];
@@ -15910,7 +15910,7 @@ export interface CssPartStates {
     'timepicker.panel': CssPartStates['dropdown.item'];
     'timepicker.select': CssPartStates['select'] & {
         unit: 'hour' | 'minute' | 'second' | 'period';
-        timepickerSize: CssSize | undefined;
+        controlSize: CssSize | undefined;
     };
     'timepicker.separator': CssPartStates['timepicker'];
     'tooltip.content': CssColor & {

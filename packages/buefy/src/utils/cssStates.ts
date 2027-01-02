@@ -324,7 +324,7 @@ const breadcrumb = (vm: BreadcrumbValues) => ({
     size: vm.size,
 })
 
-const breadcrumbItem = (vm: BreadcrumbItemValues) => ({ active: vm.active })
+const breadcrumbItem = (vm: BreadcrumbItemValues) => ({ selected: vm.active })
 type CarouselValues = Values<
     typeof BCarousel,
     | 'overlay'
@@ -1166,7 +1166,7 @@ export const cssStates = {
     'dialog.button': (vm: ButtonValues, action, outer: DialogValues) => ({
         ...button(vm),
         action,
-        dialogSize: outer.size,
+        controlSize: outer.size,
     }),
     otpinput,
     'otpinput.input': otpinput,
@@ -1281,7 +1281,7 @@ export const cssStates = {
     'timepicker.select': (vm: SelectValues, unit, outer: TimepickerValues) => ({
         ...select(vm),
         unit,
-        timepickerSize: outer.size,
+        controlSize: outer.size,
     }),
     'timepicker.separator': timepicker,
     'timepicker.footer': timepicker,

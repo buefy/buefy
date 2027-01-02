@@ -54,6 +54,7 @@ describe.each(adapters)('an adapter for %s', (_, adapter) => {
         ['rtl', '', ['period', 'hour', 'minute']],
         ['rtl', 'enable-seconds', ['period', 'hour', 'minute', 'second']],
         ['rtl', 'hour-format="24"', ['hour', 'minute']],
+        ['rtl', 'enable-seconds hour-format="24"', ['hour', 'minute', 'second']],
     ])('keeps the order of a time in a %s page %s', async (dir, attributes, order) => {
         await show(
             `<b-timepicker inline hour-format="12" :model-value="date" ${attributes} />`.replace(

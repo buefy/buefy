@@ -95,7 +95,7 @@ for (const part of ['breadcrumb', 'breadcrumb.list'] as const) {
     when(part, `<b-breadcrumb />`, { position: 'left', separator: undefined, size: 'medium' })
 }
 for (const part of ['breadcrumb.item', 'breadcrumb.link'] as const) {
-    oneByOne(part, { active: 'active' }, (attribute) => `<b-breadcrumb-item ${attribute} />`)
+    oneByOne(part, { selected: 'active' }, (attribute) => `<b-breadcrumb-item ${attribute} />`)
 }
 
 oneByOne(
@@ -794,10 +794,10 @@ const time = (attributes: string) =>
 oneByOne('timepicker', { expanded: 'expanded', inline: 'inline' }, time)
 when('timepicker', time('size="is-small"'), { size: 'small' })
 when('timepicker.select', time('size="is-small"'), [
-    { unit: 'hour', timepickerSize: 'small', size: undefined },
-    { unit: 'minute', timepickerSize: 'small' },
-    { unit: 'second', timepickerSize: 'small' },
-    { unit: 'period', timepickerSize: 'small' },
+    { unit: 'hour', controlSize: 'small', size: undefined },
+    { unit: 'minute', controlSize: 'small' },
+    { unit: 'second', controlSize: 'small' },
+    { unit: 'period', controlSize: 'small' },
 ])
 
 /*
@@ -1535,8 +1535,8 @@ when(
     () => $('footer button:last-of-type').click(),
 )
 when('dialog.button', `<b-dialog model-value type="is-info is-light" size="is-small" />`, [
-    { action: 'cancel', dialogSize: 'small', size: undefined, type: undefined },
-    { action: 'confirm', dialogSize: 'small', size: undefined, type: 'info', tone: 'light' },
+    { action: 'cancel', controlSize: 'small', size: undefined, type: undefined },
+    { action: 'confirm', controlSize: 'small', size: undefined, type: 'info', tone: 'light' },
 ])
 
 const otpinput = (attributes: string) => `<b-otpinput :length="3" ${attributes} />`
@@ -1848,7 +1848,7 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'datepicker.month': cellStates,
     'datepicker.event': ['type', 'tone', 'selected'],
     'datetimepicker.item': ['side'],
-    'timepicker.select': ['unit', 'timepickerSize'],
+    'timepicker.select': ['unit', 'controlSize'],
     'carousel.progress': ['type', 'tone'],
     'carousel.arrows': ['hoverable'],
     'carousel.arrow': ['direction', 'overlay', 'hoverable'],
@@ -1885,7 +1885,7 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'tree.toggle-icon': ownOfTreeIcon,
     'tree.icon': ownOfTreeIcon,
     'tree.error-icon': ownOfTreeIcon,
-    'dialog.button': ['action', 'dialogSize'],
+    'dialog.button': ['action', 'controlSize'],
     'otpinput.cell': ['filled', 'focused', 'selected', 'caretAfter'],
     'rate.item': ['filled', 'half'],
     'rate.icon': ['filled', 'half'],
