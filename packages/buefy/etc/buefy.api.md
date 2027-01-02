@@ -12686,6 +12686,7 @@ preventDefault: Event["preventDefault"];
 onFocus(): void;
 cancelClose(): void;
 open(): void;
+onBlur(): void;
 onMouseLeave(): void;
 close(): void;
 clickedOutside(event: MouseEvent): void;
