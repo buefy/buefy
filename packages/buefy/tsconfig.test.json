@@ -1,6 +1,6 @@
 {
     "extends": "./tsconfig.json",
-    "include": ["src/**/*", "src/**/*.vue", "test-browser/**/*"],
+    "include": ["src/**/*", "src/**/*.vue", "test-browser/**/*", "test-adapters/**/*"],
     "exclude": ["node_modules", "src/scss/*"],
     "compilerOptions": {
         "lib": [],

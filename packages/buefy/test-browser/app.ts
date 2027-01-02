@@ -97,6 +97,7 @@ export const createTestApp = (
     return app.use(Buefy, {
         defaultLocale,
         icons: withIcons ? testIcons : null,
-        cssAdapter: withAdapter ? defineCssAdapter(testAdapter) : null,
+        // without this, an app has the shared one of `TEST_ADAPTER`
+        ...(withAdapter && { cssAdapter: defineCssAdapter(testAdapter) }),
     })
 }

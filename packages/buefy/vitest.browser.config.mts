@@ -2,9 +2,10 @@ import { availableParallelism } from 'node:os'
 import { fileURLToPath, URL } from 'node:url'
 
 import { playwright } from '@vitest/browser-playwright'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+import { adapterExcludes, adapterOptions } from './test-adapters/vitest-options'
 import { emulateCommands } from './test-browser/emulate'
 import { commands } from './test-browser/render-on-server'
 import { stylesheetCommands } from './test-browser/stylesheets'
@@ -46,7 +47,9 @@ export default defineConfig({
         esbuildOptions: { target: 'esnext' },
     },
     test: {
+        ...adapterOptions,
         include: ['test-browser/**/*.spec.ts'],
+        exclude: [...configDefaults.exclude, ...adapterExcludes],
         // The first test of a run can take a second to open and close a modal, in WebKit on CI
         expect: { poll: { timeout: 3000 } },
         // One process serves the modules of all pages, so with more pages each one waits longer

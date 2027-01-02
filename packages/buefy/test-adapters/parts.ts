@@ -1,0 +1,120 @@
+import { inject } from 'vitest'
+
+import type { CssPartName, CssPartStates } from '../src'
+
+/** The class that each part has without an adapter. Two parts can have the same one. */
+const bulmaParts: Record<CssPartName, string> = {
+    button: '.button',
+    icon: '.icon',
+    field: '.field',
+    'field.label-column': '.field-label',
+    'field.label': '.label',
+    'field.body': '.field-body',
+    'field.group': '.field',
+    'field.message': '.help',
+    'input.control': '.control',
+    input: '.input',
+    'input.icon': '.icon',
+    'input.counter': '.counter',
+    'select.control': '.control',
+    'select.box': '.select',
+    select: 'select',
+    'select.icon': '.icon',
+    checkbox: '.checkbox',
+    'checkbox.input': 'input',
+    'checkbox.check': '.check',
+    'checkbox.label': '.control-label',
+    radio: '.radio',
+    'radio.input': 'input',
+    'radio.check': '.check',
+    'radio.label': '.control-label',
+    switch: '.switch',
+    'switch.input': 'input',
+    'switch.check': '.check',
+    'switch.label': '.control-label',
+    'checkbox-button.control': '.control',
+    'checkbox-button': '.b-checkbox',
+    'checkbox-button.input': 'input',
+    'radio-button.control': '.control',
+    'radio-button': '.b-radio',
+    'radio-button.input': 'input',
+    numberinput: '.b-numberinput',
+    'numberinput.control': '.control',
+    'numberinput.button': '.button',
+    dropdown: '.dropdown',
+    'dropdown.trigger': '.dropdown-trigger',
+    'dropdown.background': '.background',
+    'dropdown.menu': '.dropdown-menu',
+    'dropdown.content': '.dropdown-content',
+    'dropdown.item': '.dropdown-item',
+    'dropdown.divider': '.dropdown-divider',
+    autocomplete: '.autocomplete.control',
+    'autocomplete.menu': '.dropdown-menu',
+    'autocomplete.content': '.dropdown-content',
+    'autocomplete.header': '.dropdown-item.dropdown-header',
+    'autocomplete.group': '.dropdown-item',
+    'autocomplete.group-label': '.has-text-weight-bold',
+    'autocomplete.option': '.dropdown-item',
+    'autocomplete.empty': '.dropdown-item',
+    'autocomplete.footer': '.dropdown-item.dropdown-footer',
+    modal: '.modal',
+    'modal.background': '.modal-background',
+    'modal.content': '.modal-content',
+    'modal.close': '.modal-close',
+}
+
+/** The classes of states that are not `is-` and the name or value of the state. */
+const bulmaStates: Record<string, string> = {
+    'field labelPosition:on-border': 'is-floating-label',
+    'field.group position:centered': 'is-grouped-centered',
+    'icon type:primary': 'has-text-primary',
+    'radio-button checked': 'is-selected',
+    'switch passiveType:danger': 'is-danger-passive',
+    'dropdown open': 'is-active',
+    'dropdown.item selected': 'is-active',
+    'field.group addons': 'has-addons',
+    'field.group wrap': 'is-grouped-multiline',
+    'input multiline': 'textarea',
+    'modal inContainer': 'has-custom-container',
+    'numberinput compact': 'has-addons',
+    'numberinput.control operation:minus': 'minus',
+    'numberinput.control operation:plus': 'plus',
+    'switch leftLabel': 'has-left-label',
+    highlighted: 'is-hovered',
+}
+
+const hasAdapter = !!inject('cssAdapter')
+
+/** A state that is `true`, or one with its value: `size:small`. */
+type StateOf<State> = {
+    [Key in keyof State & string]: State[Key] extends boolean ? Key : `${Key}:${string}`
+}[keyof State & string]
+
+/**
+ * The class that a part has in a state, such as `stateClass('dropdown', 'open')`. Without an adapter
+ * it is the one of Bulma, such as `is-active`.
+ */
+export function stateClass<Name extends CssPartName>(
+    name: Name,
+    state: StateOf<CssPartStates[Name]>,
+): string {
+    if (hasAdapter) return state.includes(':') ? state : `is:${state}`
+    return bulmaStates[`${name} ${state}`] ?? bulmaStates[state] ?? `is-${state.split(':').pop()}`
+}
+
+/**
+ * A selector for the elements of a part, such as `part('dropdown.item', 'selected')`. Without an
+ * adapter it has the classes of Bulma, such as `.dropdown-item.is-active`.
+ *
+ * @remarks
+ * Use it only for what Buefy renders. An element in the template of a test has its class whatever
+ * the adapter says. A role or a label is better still, if the element has one.
+ */
+export function part<Name extends CssPartName>(
+    name: Name,
+    ...states: StateOf<CssPartStates[Name]>[]
+): string {
+    const classes = states.map((state) => stateClass(name, state))
+    if (!hasAdapter) return [bulmaParts[name], ...classes].join('.')
+    return [`part:${name}`, ...classes].map((mark) => `[class~="${mark}"]`).join('')
+}
