@@ -13,7 +13,11 @@ const KEPT = /^(b-.+|animation-content)$/
 const isTone = (name: string) => name === 'light' || name === 'dark'
 
 /** The states that are a color, and where the second name of each goes. */
-const TONES: Record<string, string> = { type: 'tone', passiveType: 'passiveTone' }
+const TONES: Record<string, string> = {
+    type: 'tone',
+    passiveType: 'passiveTone',
+    closeType: 'closeTone',
+}
 
 /** Takes the `is-` from names, and splits the two of a color. */
 function readState(raw: object) {

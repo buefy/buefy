@@ -122,6 +122,11 @@ const allParts: Record<CssPartName, true> = {
     'progress.bar-value': true,
     skeleton: true,
     'skeleton.item': true,
+    tag: true,
+    'tag.group': true,
+    'tag.text': true,
+    'tag.close': true,
+    taglist: true,
 }
 
 const readSource = (path: string) =>

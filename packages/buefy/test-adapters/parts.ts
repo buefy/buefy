@@ -82,6 +82,11 @@ const bulmaParts: Record<CssPartName, string> = {
     'progress.bar-value': '.progress-value',
     skeleton: '.b-skeleton',
     'skeleton.item': '.b-skeleton-item',
+    tag: '.tag:not([role])',
+    'tag.group': '.tags',
+    'tag.text': '.tag > span:not(.icon)',
+    'tag.close': ':is(.delete, .is-delete, .has-delete-icon)',
+    taglist: '.tags',
 }
 
 /** The classes of states that are not `is-` and the name or value of the state. */
@@ -104,6 +109,7 @@ const bulmaStates: Record<string, string> = {
     'numberinput compact': 'has-addons',
     'numberinput.control operation:minus': 'minus',
     'numberinput.control operation:plus': 'plus',
+    'tag.close hasCloseIcon': 'has-delete-icon',
     'switch leftLabel': 'has-left-label',
     highlighted: 'is-hovered',
 }

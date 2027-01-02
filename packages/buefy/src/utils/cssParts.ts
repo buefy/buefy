@@ -380,6 +380,33 @@ export interface CssPartStates {
     }
     /** One line. Buefy sets its width and height, and makes it round if it is a circle. */
     'skeleton.item': CssPartStates['skeleton']
+
+    tag: CssColor & {
+        size: CssSize | undefined
+        rounded: boolean
+        /** Its close button is a link, so `:disabled` doesn't say it. */
+        disabled: boolean
+        /** A long text is cut off. */
+        ellipsis: boolean
+        closable: boolean
+        /** The close button is next to the tag and looks like one, and isn't inside. */
+        attached: boolean
+        /** The color of the close button. */
+        closeType: string | undefined
+        /** What `tone` is to `type`. */
+        closeTone: CssColor['tone']
+        /** The app has set an icon for the close button. Without one, the cross comes from CSS. */
+        hasCloseIcon: boolean
+    }
+    /** Around the tag and its close button if they are `attached`. */
+    'tag.group': CssPartStates['tag']
+    'tag.text': CssPartStates['tag']
+    'tag.close': CssPartStates['tag']
+
+    taglist: {
+        /** The tags are attached to each other. */
+        attached: boolean
+    }
 }
 
 /**

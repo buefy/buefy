@@ -22,6 +22,8 @@ import type BRadioButton from '../components/radio/RadioButton.vue'
 import type BSelect from '../components/select/Select.vue'
 import type { SkeletonProps } from '../components/skeleton/Skeleton.vue'
 import type BSwitch from '../components/switch/Switch.vue'
+import type BTag from '../components/tag/Tag.vue'
+import type BTaglist from '../components/tag/Taglist.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
 import { isChecked, looseEqual } from './looseEqual'
@@ -166,6 +168,20 @@ type ProgressValues = Values<
 >
 type ProgressBarValues = Values<typeof BProgressBar, 'type' | 'parentProgress'>
 type SkeletonValues = Pick<SkeletonProps, 'size' | 'position' | 'animated' | 'rounded'>
+type TagValues = Values<
+    typeof BTag,
+    | 'type'
+    | 'size'
+    | 'rounded'
+    | 'disabled'
+    | 'ellipsis'
+    | 'closable'
+    | 'isAttached'
+    | 'closeType'
+    | 'closeIcon'
+>
+type TaglistValues = Values<typeof BTaglist, 'attached'>
+
 const badge = (vm: BadgeValues) => ({
     type: vm.type,
     size: vm.size,
@@ -345,9 +361,21 @@ const skeleton = (vm: SkeletonValues) => ({
     rounded: vm.rounded,
 })
 
+const tag = (vm: TagValues) => ({
+    type: vm.type,
+    size: vm.size,
+    rounded: vm.rounded,
+    disabled: vm.disabled,
+    ellipsis: vm.ellipsis,
+    closable: vm.closable,
+    attached: vm.isAttached,
+    closeType: vm.closeType,
+    hasCloseIcon: !!vm.closeIcon,
+})
+
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
-    [Key in Exclude<keyof State, 'tone' | 'passiveTone'>]: State[Key] extends boolean
+    [Key in Exclude<keyof State, 'tone' | 'passiveTone' | 'closeTone'>]: State[Key] extends boolean
         ? boolean
         : unknown
 }
@@ -482,6 +510,11 @@ export const cssStates = {
     'progress.bar-value': progressBar,
     skeleton,
     'skeleton.item': skeleton,
+    tag,
+    'tag.group': tag,
+    'tag.text': tag,
+    'tag.close': tag,
+    taglist: ({ attached }: TaglistValues) => ({ attached }),
 } satisfies {
     [Name in CssPartName]: (
         vm: never,
