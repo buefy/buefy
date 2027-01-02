@@ -71,6 +71,7 @@ const bulmaStates: Record<string, string> = {
     'radio-button checked': 'is-selected',
     'switch passiveType:danger': 'is-danger-passive',
     'dropdown open': 'is-active',
+    'dropdown mobileModal': 'is-mobile-modal',
     'dropdown.item selected': 'is-active',
     'field.group addons': 'has-addons',
     'field.group wrap': 'is-grouped-multiline',
