@@ -41,11 +41,11 @@
         @icon-right-click="$emit('icon-right-click')"
         @change-month="$emit('change-month', $event)"
         @change-year="$emit('change-year', $event)">
-        <nav class="level is-mobile">
-            <div class="level-item has-text-centered" v-if="$slots.left !== undefined">
+        <nav :class="buefyClass('datetimepicker.row', 'level is-mobile')">
+            <div :class="getItemPartClass('left')" v-if="$slots.left !== undefined">
                 <slot name="left" />
             </div>
-            <div class="level-item has-text-centered">
+            <div :class="getItemPartClass()">
                 <b-timepicker
                     ref="timepicker"
                     v-bind="timepicker"
@@ -60,7 +60,7 @@
                     :mobile-native="isMobileNative"
                     :locale="locale" />
             </div>
-            <div class="level-item has-text-centered" v-if="$slots.right !== undefined">
+            <div :class="getItemPartClass('right')" v-if="$slots.right !== undefined">
                 <slot name="right" />
             </div>
         </nav>
@@ -101,6 +101,7 @@ import { isMobile, matchWithGroups } from '../../utils/helpers'
 import { dateTimeFormat } from '../../utils/intl'
 import { getPlainParts, readableText, toUsualDate, withUsualYear } from '../../utils/localeText'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { endTakeover, isLikeServer, startTakeover, withBrowserSpaces } from '../../utils/ssr'
 import BInput from '../input/Input.vue'
 import BDatepicker from '../datepicker/Datepicker.vue'
@@ -472,6 +473,10 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getItemPartClass(side?: 'left' | 'right') {
+            return this.buefyClass('datetimepicker.item', 'level-item has-text-centered', side)
+        },
         // from FormElementMixin; `getElement` finds none here
         getLabelTarget() {
             const picker = (this.$refs.datepicker ?? this.$refs.input) as

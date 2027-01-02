@@ -397,7 +397,9 @@ describe('leaves the keys to', () => {
         await press('Enter')
         await expect.poll(isOpen).toBe(true)
         await settle()
-        const days = Array.from(document.querySelectorAll<HTMLElement>('a.datepicker-cell'))
+        const days = Array.from(
+            document.querySelectorAll<HTMLElement>(`${part('datepicker.day')}[role="button"]`),
+        )
         days.find(({ textContent }) => textContent?.trim() === '13')!.focus()
         await press('ArrowDown')
         await expect.poll(focused).toBe('20')

@@ -98,7 +98,6 @@ export const overrides: Override[] = [
             'test-browser/rtl-scripts.spec.ts > in a rtl page > CarouselList > has arrows that point outwards, and the previous one at the start',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points to the next item of a breadcrumb, unless an app decides',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Pagination',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Datepicker',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Steps',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-left',
@@ -173,6 +172,15 @@ export const overrides: Override[] = [
         ],
         expect: 'fails',
         reason: 'The card belongs to the app, and only the CSS for Bulma fits it into a small container.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/clockpicker.spec.ts > has readable switches in the light theme',
+            'test-browser/clockpicker.spec.ts > has readable switches in the dark theme',
+        ],
+        expect: 'skip',
+        reason: 'They check the contrast of the colors of Bulma.',
     },
     {
         adapter: 'plain',

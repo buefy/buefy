@@ -18,6 +18,13 @@ export type CssRootPartName =
     | 'message.progress'
     | 'notification.icon'
     | 'notification.progress'
+    | 'colorpicker.fields'
+    | 'colorpicker.panel'
+    | 'datepicker.navigation-icon'
+    | 'datepicker.panel'
+    | 'timepicker.fields'
+    | 'timepicker.panel'
+    | 'timepicker.select'
 
 /**
  * What the component says about one of several elements that are the same part, and nothing else
@@ -38,6 +45,19 @@ export interface CssPartDetails {
     'snackbar.action': boolean
     /** Whether it is the button that cancels. */
     'snackbar.button': boolean
+    'clockpicker.button': { unit: 'hour' | 'minute' | 'period'; selected: boolean }
+    /** The classes of its states. */
+    'clockpicker.number': { active: boolean; disabled: unknown }
+    /** With the classes of its states, so that nothing finds them out twice. */
+    'datepicker.day': { day: Date; classes: Record<string, unknown> }
+    'datepicker.navigation-button': 'previous' | 'next'
+    'datepicker.navigation-icon': 'previous' | 'next'
+    'datepicker.month': { classes: Record<string, unknown>; hasEvent: boolean }
+    /** An event, and the day or month that it is in. */
+    'datepicker.event': { type: string; day: Date }
+    /** Missing for the time. */
+    'datetimepicker.item': 'left' | 'right' | undefined
+    'timepicker.select': 'hour' | 'minute' | 'second' | 'period'
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */

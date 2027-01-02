@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDatepickerTableRow from '@components/datepicker/DatepickerTableRow.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 const newDate = (y?: number, m?: number, d?: number) => {
     // it used to create a date in UTC. but it is unnecessary,
@@ -52,27 +53,31 @@ describe('BDatepickerTableRow', () => {
         })
 
         it('should have is-selected class for all range of dates selected', function () {
-            expect(wrapper.findAll('.is-selected').length).toBe(5)
+            expect(wrapper.findAll(part('datepicker.day', 'selected')).length).toBe(5)
         })
 
         it('should have is-first-selected class for the first date selected within the range', function () {
-            const [firstSelectedCell] = wrapper.findAll('.is-selected')
-            expect(firstSelectedCell.classes()).toContain('is-first-selected')
+            const [firstSelectedCell] = wrapper.findAll(part('datepicker.day', 'selected'))
+            expect(firstSelectedCell.classes()).toContain(
+                stateClass('datepicker.day', 'rangeStart'),
+            )
         })
 
         it('should have is-within-selected class for the dates selected within the range', function () {
-            const withinSelectedRangeCells = wrapper.findAll('.is-selected.is-within-selected')
+            const withinSelectedRangeCells = wrapper.findAll(
+                part('datepicker.day', 'selected', 'rangeMiddle'),
+            )
             expect(withinSelectedRangeCells.length).toBe(3)
         })
 
         it('should have is-last-selected class for the last date selected within the range', function () {
             // wrappers should return 5 elements. Destructure to get the last one
-            const [, , , , lastSelectedCell] = wrapper.findAll('.is-selected')
-            expect(lastSelectedCell.classes()).toContain('is-last-selected')
+            const [, , , , lastSelectedCell] = wrapper.findAll(part('datepicker.day', 'selected'))
+            expect(lastSelectedCell.classes()).toContain(stateClass('datepicker.day', 'rangeEnd'))
         })
 
         it('should has is-selected class for all range of dates selected', function () {
-            expect(wrapper.findAll('.is-selected').length).toBe(5)
+            expect(wrapper.findAll(part('datepicker.day', 'selected')).length).toBe(5)
         })
 
         describe('hovered', function () {
@@ -83,29 +88,35 @@ describe('BDatepickerTableRow', () => {
             })
 
             it('should have is-within-hovered-range class for all range of dates hovered', function () {
-                expect(wrapper.findAll('.is-selected').length).toBe(5)
+                expect(wrapper.findAll(part('datepicker.day', 'selected')).length).toBe(5)
             })
 
             it('should have is-first-hovered class for the first date hovered within the range', function () {
-                const [firstHoveredCell] = wrapper.findAll('.is-within-hovered-range')
-                expect(firstHoveredCell.classes()).toContain('is-first-hovered')
+                const [firstHoveredCell] = wrapper.findAll(part('datepicker.day', 'hoveredRange'))
+                expect(firstHoveredCell.classes()).toContain(
+                    stateClass('datepicker.day', 'hoveredRangeStart'),
+                )
             })
 
             it('should have is-within-hovered class for the dates hovered within the range', function () {
                 const withinHoveredRangeCells = wrapper.findAll(
-                    '.is-within-hovered-range.is-within-hovered',
+                    part('datepicker.day', 'hoveredRange', 'hoveredRangeMiddle'),
                 )
                 expect(withinHoveredRangeCells.length).toBe(3)
             })
 
             it('should have is-last-hovered class for the last date hovered within the range', function () {
                 // wrappers should return 5 elements. Destructure to get the last one
-                const [, , , , lastHoveredCell] = wrapper.findAll('.is-within-hovered-range')
-                expect(lastHoveredCell.classes()).toContain('is-last-hovered')
+                const [, , , , lastHoveredCell] = wrapper.findAll(
+                    part('datepicker.day', 'hoveredRange'),
+                )
+                expect(lastHoveredCell.classes()).toContain(
+                    stateClass('datepicker.day', 'hoveredRangeEnd'),
+                )
             })
 
             it('should has is-within-hovered-range class for all range of dates hovered', function () {
-                expect(wrapper.findAll('.is-within-hovered-range').length).toBe(5)
+                expect(wrapper.findAll(part('datepicker.day', 'hoveredRange')).length).toBe(5)
             })
         })
     })
@@ -125,13 +136,17 @@ describe('BDatepickerTableRow', () => {
 
         it('should not have is-within-selected class for the last date selected within the range', function () {
             // wrappers should return 5 elements. Destructure to get the last one
-            const [, , , , lastSelectedCell] = wrapper.findAll('.is-selected')
-            expect(lastSelectedCell.classes()).toContain('is-last-selected')
-            expect(lastSelectedCell.classes()).not.toContain('is-within-selected')
+            const [, , , , lastSelectedCell] = wrapper.findAll(part('datepicker.day', 'selected'))
+            expect(lastSelectedCell.classes()).toContain(stateClass('datepicker.day', 'rangeEnd'))
+            expect(lastSelectedCell.classes()).not.toContain(
+                stateClass('datepicker.day', 'rangeMiddle'),
+            )
         })
 
         it('should have is-within-selected class for the dates strictly within the range', function () {
-            const withinSelectedRangeCells = wrapper.findAll('.is-selected.is-within-selected')
+            const withinSelectedRangeCells = wrapper.findAll(
+                part('datepicker.day', 'selected', 'rangeMiddle'),
+            )
             expect(withinSelectedRangeCells.length).toBe(3)
         })
     })
@@ -145,23 +160,29 @@ describe('BDatepickerTableRow', () => {
         })
 
         it('should have is-selected class for all dates selected', function () {
-            expect(wrapper.findAll('.is-selected').length).toBe(3)
+            expect(wrapper.findAll(part('datepicker.day', 'selected')).length).toBe(3)
         })
 
         it('should not have is-first-selected class for the first date selected within the range', function () {
-            const [firstSelectedCell] = wrapper.findAll('.is-selected')
-            expect(firstSelectedCell.classes()).not.toContain('is-first-selected')
+            const [firstSelectedCell] = wrapper.findAll(part('datepicker.day', 'selected'))
+            expect(firstSelectedCell.classes()).not.toContain(
+                stateClass('datepicker.day', 'rangeStart'),
+            )
         })
 
         it('should not have is-within-selected class for the dates selected within the range', function () {
-            const withinSelectedRangeCells = wrapper.findAll('.is-selected.is-within-selected')
+            const withinSelectedRangeCells = wrapper.findAll(
+                part('datepicker.day', 'selected', 'rangeMiddle'),
+            )
             expect(withinSelectedRangeCells.length).toBe(0)
         })
 
         it('should not have is-last-selected class for the last date selected within the range', function () {
             // wrappers should return 3 elements. Destructure to get the last one
-            const [, , lastSelectedCell] = wrapper.findAll('.is-selected')
-            expect(lastSelectedCell.classes()).not.toContain('is-last-selected')
+            const [, , lastSelectedCell] = wrapper.findAll(part('datepicker.day', 'selected'))
+            expect(lastSelectedCell.classes()).not.toContain(
+                stateClass('datepicker.day', 'rangeEnd'),
+            )
         })
     })
 
@@ -201,7 +222,7 @@ describe('BDatepickerTableRow', () => {
             },
         })
         const weekDate = props.week[6]
-        const $weekButton = wrapper.find('.is-week-number')
+        const $weekButton = wrapper.find(part('datepicker.week-number'))
         await $weekButton.trigger('click')
 
         expect(datepickerEmit).toHaveBeenCalledWith(

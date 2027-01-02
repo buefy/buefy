@@ -1,6 +1,7 @@
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/mixins" as mixins;
+@use "../utils/mirror";
 
 $icon-svg-width: 100% !default;
 $icon-svg-height: $icon-svg-width !default;
@@ -75,4 +76,13 @@ $icon-svg-height: $icon-svg-width !default;
     &.has-spinning-icon > * {
         animation: spinAround 0.5s infinite linear;
     }
+}
+
+// The arrows of components with an adapter of the `cssAdapter` option. Without one, the styles of each
+// component find them by its classes.
+.b-previous-icon {
+    @include mirror.icon("left");
+}
+.b-next-icon {
+    @include mirror.icon("right");
 }

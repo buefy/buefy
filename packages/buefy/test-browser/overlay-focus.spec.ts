@@ -853,7 +853,7 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
         ['timepicker', `<b-timepicker ${field} />`, 'input', menu],
         ['clockpicker', `<b-clockpicker ${field} />`, 'input', menu],
         ['datetimepicker', `<b-datetimepicker ${field} />`, 'input', menu],
-        ['colorpicker', '<b-colorpicker open-on-focus />', '.colorpicker button', menu],
+        ['colorpicker', '<b-colorpicker open-on-focus />', `${part('colorpicker')} button`, menu],
         ['dropdown', dropdown(`['focus']`, button), 'button', menu],
         ['dropdown that a click opens too', dropdown(`['focus', 'click']`, button), 'button', menu],
         [

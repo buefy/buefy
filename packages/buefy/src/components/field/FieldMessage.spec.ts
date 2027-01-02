@@ -469,7 +469,7 @@ describe('BField message', () => {
 
     it('describes the button of a colorpicker, which cannot be invalid', async () => {
         await render('<b-field message="Wrong" type="is-danger"><b-colorpicker /></b-field>')
-        expect(described('.colorpicker button')).toEqual(['Wrong'])
+        expect(described(`${part('colorpicker')} button`)).toEqual(['Wrong'])
         expect(document.querySelectorAll('[aria-describedby]').length).toBe(1)
         expect(document.querySelector('[aria-invalid]')).toBeNull()
     })

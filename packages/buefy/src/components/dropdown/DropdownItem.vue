@@ -39,7 +39,7 @@ import type { PropType } from 'vue'
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { CssClasses } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
@@ -72,6 +72,8 @@ export default defineComponent({
             type: String,
             default: '',
         },
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     emits: {
         click: () => true,
@@ -80,7 +82,7 @@ export default defineComponent({
         itemPartClass(): CssClasses {
             const isAnchor = !this.custom && !this.hasLink
             const classes = isAnchor ? ['dropdown-item', this.anchorClasses] : this.itemClasses
-            return this.buefyClass('dropdown.item', classes)
+            return this.buefyClass(this.cssPart ?? 'dropdown.item', classes)
         },
         anchorClasses() {
             return {

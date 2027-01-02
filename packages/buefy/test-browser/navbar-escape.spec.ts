@@ -175,7 +175,7 @@ describe('Escape with a navbar and an overlay', () => {
             `<b-autocomplete class="opener" open-on-focus :data="['a']" />`,
             part('autocomplete.option'),
         ],
-        ['datepicker', '<b-datepicker class="opener" />', '.datepicker-table'],
+        ['datepicker', '<b-datepicker class="opener" />', part('datepicker.table')],
     ]
 
     describe.each(overlays)('%s', (name, overlay, inside) => {

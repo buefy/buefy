@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BDatepicker from '@components/datepicker/Datepicker.vue'
+import { part } from '../../../test-adapters/parts'
 
 const APRIL = 3
 const day = (date: number, month = APRIL) => new Date(2020, month, date)
@@ -16,7 +17,9 @@ describe('Datepicker arrow keys', () => {
         })
     }
     const getTabStops = () =>
-        wrapper.findAll<HTMLElement>('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+        wrapper.findAll<HTMLElement>(
+            `${part('datepicker.body')} a[role="button"]:not([tabindex="-1"])`,
+        )
     // Presses the key on the focused day or month
     const press = async (key: string) => {
         getTabStops()[0].element.focus()
@@ -25,7 +28,7 @@ describe('Datepicker arrow keys', () => {
     }
     const getShown = () =>
         wrapper
-            .findAll<HTMLSelectElement>('.datepicker-header select')
+            .findAll<HTMLSelectElement>(`${part('datepicker.header')} select`)
             .map(({ element }) => Number(element.value))
     // The focused element must also be the only one that Tab can reach
     const getFocused = () => {
@@ -131,7 +134,9 @@ describe('An inline Datepicker', () => {
         await mountPicker({ focusedDate: day(28), selectableDates: [day(3), day(4)] })
 
         // so the day has changed
-        const stops = wrapper.findAll('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+        const stops = wrapper.findAll(
+            `${part('datepicker.body')} a[role="button"]:not([tabindex="-1"])`,
+        )
         expect(stops.map((stop) => stop.text())).toEqual(['3'])
         expect(document.activeElement).toBe(field)
     })
@@ -153,7 +158,7 @@ describe('An inline Datepicker', () => {
         await wrapper.setProps({ modelValue: day(30) })
         await flushPromises()
         const cell = wrapper.find<HTMLElement>(
-            '.datepicker-body a[role="button"]:not([tabindex="-1"])',
+            `${part('datepicker.body')} a[role="button"]:not([tabindex="-1"])`,
         )
         cell.element.focus()
         await cell.trigger('keydown', { key: 'ArrowRight' })
@@ -168,7 +173,7 @@ describe('An inline Datepicker', () => {
     it('keeps the focus on the month that the arrow keys move to', async () => {
         await mountPicker({ type: 'month', modelValue: day(1) })
         wrapper
-            .find<HTMLElement>('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+            .find<HTMLElement>(`${part('datepicker.body')} a[role="button"]:not([tabindex="-1"])`)
             .element.focus()
 
         for (const month of ['May', 'June']) {
@@ -183,14 +188,18 @@ describe('An inline Datepicker', () => {
     it('moves the focus to a day of the next month after a click on it', async () => {
         await mountPicker({ modelValue: day(10), nearbySelectableMonthDays: true })
         // the page always shows six weeks, so it ends with May 9
-        const last = wrapper.findAll<HTMLElement>('.datepicker-body a[role="button"]').slice(-1)[0]
+        const last = wrapper
+            .findAll<HTMLElement>(`${part('datepicker.body')} a[role="button"]`)
+            .slice(-1)[0]
         expect(last.text()).toBe('9')
         // as a real click does
         last.element.focus()
         await last.trigger('click')
         await flushPromises()
 
-        const stop = wrapper.find('.datepicker-body a[role="button"]:not([tabindex="-1"])')
+        const stop = wrapper.find(
+            `${part('datepicker.body')} a[role="button"]:not([tabindex="-1"])`,
+        )
         expect(stop.text()).toBe('9')
         expect(document.activeElement).toBe(stop.element)
     })

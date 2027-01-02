@@ -1,5 +1,5 @@
 <template>
-    <svg :viewBox="viewBox" class="b-colorpicker-triangle">
+    <svg :viewBox="viewBox" :class="buefyClass('colorpicker.triangle', 'b-colorpicker-triangle')">
         <defs>
             <linearGradient
                 :id="`cp-triangle-gradient-ligthness-${idSuffix}`"
@@ -23,7 +23,7 @@
                 <path :d="haloPath" />
             </clipPath>
         </defs>
-        <g class="colorpicker-triangle-slider-hue">
+        <g :class="buefyClass('colorpicker.hue-group', 'colorpicker-triangle-slider-hue')">
             <foreignObject
                 :x="0"
                 :y="0"
@@ -31,7 +31,7 @@
                 :height="size"
                 :clip-path="`url(#cp-triangle-clip-${idSuffix})`">
                 <div
-                    class="colorpicker-triangle-hue"
+                    :class="buefyClass('colorpicker.hue', 'colorpicker-triangle-hue')"
                     @click="clickHue"
                     @mousedown.prevent="startMouseCapture"
                     @touchstart.prevent="startMouseCapture" />
@@ -40,7 +40,7 @@
                 <foreignObject :x="size / 2 - 4" :y="0" width="8" :height="thickness + 4">
                     <div
                         ref="hueCursor"
-                        class="hue-range-thumb"
+                        :class="buefyClass('colorpicker.hue-thumb', 'hue-range-thumb')"
                         :style="`background-color: hsl(${hue}deg, 100%, 50%)`"
                         role="slider"
                         tabindex="0"
@@ -56,7 +56,8 @@
             </g>
         </g>
         <g
-            class="colorpicker-triangle-slider-sl"
+            ref="shade"
+            :class="buefyClass('colorpicker.shade', 'colorpicker-triangle-slider-sl')"
             :style="`transform: rotate(${hue}deg) translate(50%, 50%)`">
             <path :d="trianglePath" :fill="`url(#cp-triangle-gradient-ligthness-${idSuffix})`" />
             <path
@@ -73,7 +74,7 @@
                 height="12">
                 <div
                     ref="slCursor"
-                    class="sl-range-thumb"
+                    :class="buefyClass('colorpicker.shade-thumb', 'sl-range-thumb')"
                     :style="{
                         backgroundColor: `hsl(${hue}deg, ${saturation * 100}%, ${lightness * 100}%)`,
                     }"
@@ -98,6 +99,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import Color from '../../utils/color'
@@ -115,6 +117,10 @@ const createdIn = new WeakMap<object, number>()
 
 export default defineComponent({
     name: 'BColorpickerHSLRepresentationTriangle',
+    inject: {
+        // for the `cssAdapter` option
+        $colorpicker: { default: false },
+    },
     props: {
         value: {
             type: Object as PropType<Hsl>,
@@ -237,6 +243,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         increaseHue(value = 1) {
             this.hue = (this.hue + value) % 360
         },
@@ -407,7 +414,7 @@ export default defineComponent({
             event.stopPropagation()
 
             this.captureMouse = true
-            if ((event.target as HTMLElement).closest('.colorpicker-triangle-slider-sl') !== null) {
+            if ((this.$refs.shade as Element).contains(event.target as Element)) {
                 this.captureType = 'sl'
             } else {
                 this.captureType = 'hue'

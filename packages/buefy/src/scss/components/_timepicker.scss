@@ -43,6 +43,12 @@
             order: -1;
         }
     }
+    // The same look if an adapter of the `cssAdapter` option gives the selects other classes
+    :has(> .is-colon) select {
+        border: 0;
+        background-image: none;
+        width: auto;
+    }
     .timepicker-footer {
         padding: 0 0.5rem 0 0.5rem;
     }
@@ -90,4 +96,15 @@
     &.is-large {
         @include controls.control-large;
     }
+}
+
+// The direction of the time once more, for an adapter that replaces the classes of the field or of
+// the whole picker. `defineCssAdapter()` adds the second name. No weight, so that the adapter wins.
+$-separator: ":is(.is-colon, .b-timepicker-separator)";
+:where(:has(> #{$-separator})) {
+    direction: ltr;
+}
+:where(:has(> #{$-separator})#{direction.$rtl}) > :where(:last-child:nth-child(3n + 4)) {
+    direction: rtl;
+    order: -1;
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
-import { part } from '../test-adapters/parts'
+import { anyPart, part } from '../test-adapters/parts'
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const box = (selector: string) => find(selector).getBoundingClientRect()
@@ -320,6 +320,9 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         const names = { prev: 'chevron-left', next: 'chevron-right' }
         const swapped = { prev: 'chevron-right', next: 'chevron-left' }
         const icons = ':icon-prev="state.prev" :icon-next="state.next"'
+        // by name, which all three have: each button is another part
+        const [previous, next] = ['Previous', 'Next'].map((name) => `[aria-label^="${name}"]`)
+        const anyIcon = anyPart('icon', 'datepicker.navigation-icon')
         const components = [
             ['Pagination', `<b-pagination :total="50" :model-value="2" ${icons} />`],
             ['Datepicker', `<b-datepicker inline :focused-date="state.date" ${icons} />`],
@@ -335,10 +338,9 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                 date: new Date(2026, 5, 15),
             })
             await nextTick()
-            const previous = box('.pagination-previous')
-            expect(indent(previous, box('.pagination-next'))).toBeGreaterThan(0)
-            expect(side(`.pagination-previous ${part('icon')}`)).toBe(toStart)
-            expect(side(`.pagination-next ${part('icon')}`)).toBe(toEnd)
+            expect(indent(box(previous), box(next))).toBeGreaterThan(0)
+            expect(side(`${previous} ${anyIcon}`)).toBe(toStart)
+            expect(side(`${next} ${anyIcon}`)).toBe(toEnd)
         })
 
         it.each(components)(
@@ -349,8 +351,8 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                     date: new Date(2026, 5, 15),
                 })
                 await nextTick()
-                expect(side(`.pagination-previous ${part('icon')}`)).toBe('right')
-                expect(side(`.pagination-next ${part('icon')}`)).toBe('left')
+                expect(side(`${previous} ${anyIcon}`)).toBe('right')
+                expect(side(`${next} ${anyIcon}`)).toBe('left')
             },
         )
 
@@ -481,13 +483,13 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             // in the middle of a row of the calendar
             ['day', undefined, new Date(2026, 5, 17)],
             ['month', 'month', new Date(2026, 4, 1)],
-        ])('moves to the %s on that side', async (_name, type, date) => {
+        ] as const)('moves to the %s on that side', async (name, type, date) => {
             mount(`<b-datepicker inline :type="state.type" :model-value="state.date" />`, {
                 type,
                 date,
             })
             await nextTick()
-            find('.datepicker-cell.is-selected').focus()
+            find(part(`datepicker.${name}`, 'selected')).focus()
             const right = await press('ArrowRight')
             expect(right.x).toBeGreaterThan(0)
             expect(right.y).toBe(0)
@@ -508,9 +510,10 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         })
 
         // The colors are at the same place in both directions, and so are the keys
-        it.each(['.alpha-range-thumb', '.sl-range-thumb'])(
-            'moves %s of a colorpicker to that side',
-            async (thumb) => {
+        it.each(['alpha-thumb', 'shade-thumb'] as const)(
+            'moves the %s of a colorpicker to that side',
+            async (name) => {
+                const thumb = part(`colorpicker.${name}`)
                 mount(
                     `<b-colorpicker inline alpha representation="square" model-value="#33669980" />`,
                 )

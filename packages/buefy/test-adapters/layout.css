@@ -16,7 +16,8 @@
 }
 [class~='part:icon'],
 [class~='part:input.icon'],
-[class~='part:select.icon'] {
+[class~='part:select.icon'],
+[class~='part:datepicker.navigation-icon'] {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -175,6 +176,60 @@
         overflow-y: auto;
         transform: translate3d(-50%, -25%, 0);
     }
+}
+
+/* Pickers. The sides of the hues and shades come from the corners of their box. */
+[class~='part:datepicker.week'],
+[class~='part:datepicker.weekdays'],
+[class~='part:datepicker.months'],
+[class~='part:datepicker.navigation'],
+[class~='part:datepicker.selects'],
+[class~='part:clockpicker.face'] {
+    display: flex;
+}
+[class~='part:datepicker.months'] {
+    flex-wrap: wrap;
+    width: 18rem;
+}
+[class~='part:datepicker.day'],
+[class~='part:datepicker.weekday'],
+[class~='part:datepicker.week-number'] {
+    width: 2.5rem;
+}
+[class~='part:datepicker.month'] {
+    width: 6rem;
+}
+[class~='part:datepicker.day'],
+[class~='part:datepicker.month'] {
+    position: relative;
+    height: 2.5rem;
+}
+[class~='part:colorpicker.square'],
+[class~='part:colorpicker.alpha'] {
+    position: relative;
+}
+[class~='part:colorpicker.square'] {
+    aspect-ratio: 1;
+}
+[class~='part:colorpicker.alpha'] {
+    height: 1rem;
+}
+[class~='representation:square']:is(
+    [class~='part:colorpicker.hue'],
+    [class~='part:colorpicker.shade']
+) {
+    position: absolute;
+    inset: 0;
+}
+[class~='representation:square']:is(
+    [class~='part:colorpicker.hue-thumb'],
+    [class~='part:colorpicker.shade-thumb']
+),
+[class~='part:colorpicker.alpha-thumb'] {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%);
 }
 
 /* Modals */

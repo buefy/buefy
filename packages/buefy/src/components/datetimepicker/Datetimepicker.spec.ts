@@ -475,9 +475,9 @@ describe('Datetimepicker', () => {
         })
 
         expect(wrapper.find('input').attributes('name')).toBe('foo')
-        // id defaults to the root div.datepicker, matching Datepicker's own
+        // id defaults to the root of the datepicker, matching Datepicker's own
         // compatFallthrough default behavior
-        expect(wrapper.find('div.datepicker').attributes('id')).toBe('foo')
+        expect(wrapper.find(part('datepicker')).attributes('id')).toBe('foo')
     })
 
     it('lets the datepicker prop override a native attribute with the same name', () => {
@@ -509,10 +509,10 @@ describe('Datetimepicker', () => {
             const value = wrapper.props('modelValue') as Date
             return [value.getHours(), value.getMinutes()]
         }
-        await wrapper.find('a.datepicker-cell.is-selectable').trigger('click')
+        await wrapper.find(`${part('datepicker.day')}[role="button"]`).trigger('click')
         expect(time()).toEqual([0, 0])
 
-        const [hours, minutes] = wrapper.findAll('.timepicker select')
+        const [hours, minutes] = wrapper.findAll(`${part('timepicker')} select`)
         await hours.setValue(11)
         expect(time()).toEqual([11, 30])
 
@@ -701,7 +701,7 @@ describe('Datetimepicker', () => {
         else wrapper.findComponent(Datetimepicker).vm.checkHtml5Validity()
         await flushPromises()
         expect(wrapper.findAll(part('field.message'))).toHaveLength(1)
-        const [hours, minutes] = wrapper.findAll('.timepicker select')
+        const [hours, minutes] = wrapper.findAll(`${part('timepicker')} select`)
         await hours.setValue(11)
         await minutes.setValue(30)
         await flushPromises()

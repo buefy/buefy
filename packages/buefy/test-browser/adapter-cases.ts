@@ -13,12 +13,12 @@ const on = (...names: string[]): Props =>
     Object.fromEntries(names.map((name) => [name, [`:${name}="true"`]]))
 
 /** Each prop alone, each two of them together, and all at once. */
-const combine = (props: Props) => {
+const combine = (props: Props, withPairs: boolean) => {
     const names = Object.keys(props)
     const sets = [names]
     names.forEach((a, index) => {
         sets.push([a])
-        names.slice(index + 1).forEach((b) => sets.push([a, b]))
+        if (withPairs) names.slice(index + 1).forEach((b) => sets.push([a, b]))
     })
     return [
         '',
@@ -32,7 +32,11 @@ const combine = (props: Props) => {
 }
 
 const add = (props: Props, getTemplate: (attributes: string) => string) =>
-    adapterCases.push(...combine(props).map(getTemplate))
+    adapterCases.push(...combine(props, true).map(getTemplate))
+
+/** Without the pairs, which take too long with the many elements of a picker. */
+const addPicker = (props: Props, getTemplate: (attributes: string) => string) =>
+    adapterCases.push(...combine(props, false).map(getTemplate))
 
 const type = [`type="is-primary"`, `type="is-danger is-light"`]
 const size = ['is-small', 'is-medium', 'is-large'].map((name) => `size="${name}"`)
@@ -316,4 +320,87 @@ add(
 add(
     { own, ...on('attached') },
     (attributes) => `<b-taglist ${attributes}><b-tag>A</b-tag><b-tag>B</b-tag></b-taglist>`,
+)
+
+const day = (date: number, month = 8) => `new Date(2026, ${month}, ${date}, 10, 30)`
+/** What the pickers have in common. */
+const pickerProps: Props = {
+    size,
+    own,
+    icon: [`icon="home"`],
+    trigger: [`append-to-body`, `expanded`],
+    ...on('inline', 'disabled'),
+}
+const slot = '<p class="own">Slot</p>'
+
+// a fixed day is today, in the month that all of them show
+const calendar = `:date-creator="() => ${day(10)}" :focused-date="${day(1)}"`
+for (const type of ['', `type="month"`]) {
+    const events = `[${day(16)}, { date: ${day(17)}, type: 'is-info is-light' }]`
+    addPicker(
+        {
+            ...pickerProps,
+            value: [
+                `:model-value="${day(16)}"`,
+                `:model-value="[${day(14)}, ${day(18)}]" range`,
+                `:model-value="[${day(1, 2)}, ${day(18)}]" range`,
+                `:model-value="[${day(14)}, ${day(20)}]" multiple`,
+            ],
+            events: [`:events="${events}"`, `:events="${events}" indicators="bars"`],
+            limits: [
+                `:min-date="${day(12)}" :max-date="${day(25)}"`,
+                `:min-date="${day(1, 7)}" :unselectable-days-of-week="[3]"`,
+            ],
+            days: [
+                `nearby-month-days`,
+                `nearby-month-days nearby-selectable-month-days`,
+                `:nearby-month-days="false"`,
+                `:nearby-month-days="false" nearby-selectable-month-days`,
+            ],
+            week: [`show-week-number`, `show-week-number week-number-clickable`],
+            ...on('horizontal-time-picker'),
+        },
+        (attributes) => `<b-datepicker ${calendar} ${type} ${attributes}>${slot}</b-datepicker>`,
+    )
+}
+addPicker(
+    {
+        ...pickerProps,
+        value: [`:model-value="${day(16)}"`],
+        time: [`:timepicker="{ enableSeconds: true, hourFormat: '12' }"`],
+        ...on('horizontal-time-picker'),
+    },
+    (attributes) =>
+        `<b-datetimepicker ${calendar} ${attributes}>
+            <template #left>${slot}</template><template #right>${slot}</template>
+        </b-datetimepicker>`,
+)
+addPicker(
+    {
+        ...pickerProps,
+        value: [`:model-value="${day(16)}"`],
+        format: [`hour-format="12"`, `hour-format="24"`],
+        ...on('enable-seconds'),
+    },
+    (attributes) => `<b-timepicker ${attributes}>${slot}</b-timepicker>`,
+)
+addPicker(
+    {
+        ...pickerProps,
+        type,
+        value: [`:model-value="${day(16)}"`],
+        format: [`hour-format="12"`, `hour-format="24"`],
+        limit: [`:min-time="${day(16)}"`],
+    },
+    (attributes) => `<b-clockpicker ${attributes}>${slot}</b-clockpicker>`,
+)
+addPicker(
+    {
+        ...pickerProps,
+        value: [`model-value="#ff8800"`],
+        shape: [`representation="square"`],
+        ...on('alpha', 'horizontal-color-picker', 'loading'),
+    },
+    (attributes) =>
+        `<b-colorpicker ${attributes}><template #header>${slot}</template></b-colorpicker>`,
 )

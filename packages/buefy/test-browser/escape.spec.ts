@@ -55,11 +55,11 @@ const dropdown = (attributes = '', content = '') => `
 // how to open it, and what has the focus then
 const components: [name: string, tag: string, trigger: string][] = [
     ['dropdown', 'b-dropdown', '.trigger'],
-    ['datepicker', 'b-datepicker', '.datepicker input'],
-    ['timepicker', 'b-timepicker', '.timepicker input'],
+    ['datepicker', 'b-datepicker', `${part('datepicker')} input`],
+    ['timepicker', 'b-timepicker', `${part('timepicker')} input`],
     ['clockpicker', 'b-clockpicker', '.b-clockpicker input'],
-    ['datetimepicker', 'b-datetimepicker', '.datepicker input'],
-    ['colorpicker', 'b-colorpicker', '.colorpicker button'],
+    ['datetimepicker', 'b-datetimepicker', `${part('datepicker')} input`],
+    ['colorpicker', 'b-colorpicker', `${part('colorpicker')} button`],
     ['autocomplete', 'b-autocomplete', `${part('autocomplete')} input`],
     ['taginput', 'b-taginput', '.taginput input'],
 ]
@@ -144,9 +144,9 @@ describe.each(cases)('$name $append', ({ name, template, trigger }) => {
 })
 
 it.each([
-    ['datepicker', '<b-datepicker open-on-focus />', '.datepicker input', 'select'],
-    ['timepicker', '<b-timepicker open-on-focus />', '.timepicker input', 'select'],
-    ['colorpicker', '<b-colorpicker open-on-focus />', '.colorpicker button', 'input'],
+    ['datepicker', '<b-datepicker open-on-focus />', `${part('datepicker')} input`, 'select'],
+    ['timepicker', '<b-timepicker open-on-focus />', `${part('timepicker')} input`, 'select'],
+    ['colorpicker', '<b-colorpicker open-on-focus />', `${part('colorpicker')} button`, 'input'],
     ['dropdown', dropdown(`:triggers="['focus']"`), '.trigger', '.item'],
     ['dropdown', dropdown(`:triggers="['focus', 'click']"`), '.trigger', '.item'],
 ])(

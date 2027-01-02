@@ -591,8 +591,8 @@ describe('render-on-open', () => {
             await wait()
             await nextTick()
             expect(wrapper.get(part('dropdown.item', 'selected')).text()).toBe('B')
-            expect(wrapper.get('.datepicker-cell.is-selected').text()).toBe('15')
-            const selects = wrapper.findAll('.timepicker select').map((select) => {
+            expect(wrapper.get(part('datepicker.day', 'selected')).text()).toBe('15')
+            const selects = wrapper.findAll(`${part('timepicker')} select`).map((select) => {
                 return (select.element as HTMLSelectElement).value
             })
             expect(selects.slice(0, 3)).toEqual(['10', '30', 'AM'])
@@ -645,7 +645,7 @@ describe('render-on-open', () => {
             await wrapper.setData({ date: new Date(2027, 4, 20) })
             expect(wrapper.get('input').element.value).toBe('5/20/2027')
             await clickTrigger(wrapper)
-            expect(wrapper.get('.datepicker-cell.is-selected').text()).toBe('20')
+            expect(wrapper.get(part('datepicker.day', 'selected')).text()).toBe('20')
             const [month, year] = wrapper.findAll('select')
             expect([month.element.value, year.element.value]).toEqual(['4', '2027'])
         })
@@ -754,8 +754,9 @@ describe('render-on-open', () => {
                 <b-timepicker :model-value="date" locale="en-US" />`
             const eager = await render(pickers)
             const lazy = await render(pickers, { defaultRenderOnOpen: true })
-            expect(eager).toContain('datepicker-cell')
-            expect(lazy).not.toContain('datepicker-cell')
+            expect(eager).toContain('Previous month')
+            expect(eager).toContain('<select')
+            expect(lazy).not.toContain('Previous month')
             expect(lazy).not.toContain('<select')
             expect(lazy).toContain('value="1/15/2026"')
             expect(lazy.length).toBeLessThan(eager.length / 10)

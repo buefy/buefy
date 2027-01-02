@@ -10,6 +10,7 @@ import BTabs from '@components/tabs/Tabs.vue'
 import BTree from '@components/tree/Tree.vue'
 
 import { isMirrored } from './direction'
+import { part } from '../../test-adapters/parts'
 
 describe('isMirrored', () => {
     it('is false in a browser without the selector', () => {
@@ -123,7 +124,7 @@ describe('components in a right-to-left page', () => {
             },
             attachTo: document.body,
         })
-        focus('.datepicker-body [role="button"]:not([tabindex="-1"])')
+        focus(`${part('datepicker.body')} [role="button"]:not([tabindex="-1"])`)
         expect(focused()).toBe('April')
 
         await press('ArrowLeft')

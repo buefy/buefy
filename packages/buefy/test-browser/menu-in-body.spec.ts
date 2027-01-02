@@ -66,7 +66,7 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
                 setPage(dir, body)
                 const content = `<div style="padding: 1200px 300px 1500px; width: 1000px">${template}</div>`
                 mount(around ? `<b-modal :model-value="true">${content}</b-modal>` : content)
-                const trigger = $('.trigger, input, .colorpicker button')
+                const trigger = $(`.trigger, input, ${part('colorpicker')} button`)
                 trigger.scrollIntoView({ block: 'center' })
                 await settle()
                 await userEvent.click(trigger)

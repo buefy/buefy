@@ -6,6 +6,7 @@ import BDatepicker from '@components/datepicker/Datepicker.vue'
 import BDatepickerMonth from '@components/datepicker/DatepickerMonth.vue'
 
 import config, { setOptions } from '@utils/config'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 type BDatepickerMonthInstance = InstanceType<typeof BDatepickerMonth>
 
@@ -258,24 +259,24 @@ describe('BDatepickerMonth', () => {
         })
 
         it('should have is-selected class for all range of dates selected', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected').length).toBe(5)
+            expect(wrapper.findAll(part('datepicker.month', 'selected')).length).toBe(5)
         })
 
         it('should have is-first-selected class for the first date selected within the range', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected')[0].classes()).toContain(
-                'is-first-selected',
+            expect(wrapper.findAll(part('datepicker.month', 'selected'))[0].classes()).toContain(
+                stateClass('datepicker.month', 'rangeStart'),
             )
         })
 
         it('should have is-within-selected class for the dates selected within the range', () => {
             expect(
-                wrapper.findAll('section > div > div > .is-selected.is-within-selected').length,
+                wrapper.findAll(part('datepicker.month', 'selected', 'rangeMiddle')).length,
             ).toBe(3)
         })
 
         it('should have is-last-selected class for the last date selected within the range', () => {
-            expect(wrapper.findAll('section > div > div > .is-selected')[4].classes()).toContain(
-                'is-last-selected',
+            expect(wrapper.findAll(part('datepicker.month', 'selected'))[4].classes()).toContain(
+                stateClass('datepicker.month', 'rangeEnd'),
             )
         })
 
@@ -288,29 +289,26 @@ describe('BDatepickerMonth', () => {
             })
 
             it('should have is-within-hovered-range class for all range of dates hovered', () => {
-                expect(
-                    wrapper.findAll('section > div > div > .is-within-hovered-range').length,
-                ).toBe(4)
+                expect(wrapper.findAll(part('datepicker.month', 'hoveredRange')).length).toBe(4)
             })
 
             it('should have is-first-hovered class for the first date hovered within the range', () => {
                 expect(
-                    wrapper.findAll('section > div > div > .is-first-hovered')[0].classes(),
-                ).toContain('is-first-hovered')
+                    wrapper.findAll(part('datepicker.month', 'hoveredRangeStart'))[0].classes(),
+                ).toContain(stateClass('datepicker.month', 'hoveredRangeStart'))
             })
 
             it('should have is-within-hovered class for the dates hovered within the range', () => {
                 expect(
-                    wrapper.findAll(
-                        'section > div > div > .is-within-hovered-range.is-within-hovered',
-                    ).length,
+                    wrapper.findAll(part('datepicker.month', 'hoveredRange', 'hoveredRangeMiddle'))
+                        .length,
                 ).toBe(2)
             })
 
             it('should have is-last-hovered class for the last date hovered within the range', () => {
                 expect(
-                    wrapper.findAll('section > div > div > .is-within-hovered-range')[3].classes(),
-                ).toContain('is-last-hovered')
+                    wrapper.findAll(part('datepicker.month', 'hoveredRange'))[3].classes(),
+                ).toContain(stateClass('datepicker.month', 'hoveredRangeEnd'))
             })
         })
     })
@@ -354,7 +352,7 @@ describe('BDatepickerMonth', () => {
 
     describe('in a month picker', () => {
         const months = (picker: VueWrapper) =>
-            picker.findAll('.datepicker-months .is-selected').map((month) => month.text())
+            picker.findAll(part('datepicker.month', 'selected')).map((month) => month.text())
         const mountPicker = (props: object) =>
             mount(BDatepicker, {
                 props: { type: 'month', inline: true, locale: 'en-US', ...props },
@@ -383,7 +381,7 @@ describe('BDatepickerMonth', () => {
             await picker.vm.$nextTick()
             expect(months(picker)).toEqual(['April'])
 
-            await picker.findAll('.datepicker-months a')[6].trigger('click')
+            await picker.findAll(`${part('datepicker.month')}[role="button"]`)[6].trigger('click')
             expect(picker.emitted('update:modelValue')!.pop()).toEqual([
                 [new Date(2020, 3, 1), new Date(2020, 6, 1)],
             ])
@@ -401,7 +399,7 @@ describe('BDatepickerMonth', () => {
         it('should not change the given array', async () => {
             const modelValue = [new Date(2020, 1, 1)]
             const picker = mountPicker({ multiple: true, modelValue })
-            await picker.findAll('.datepicker-months a')[4].trigger('click')
+            await picker.findAll(`${part('datepicker.month')}[role="button"]`)[4].trigger('click')
 
             expect(modelValue).toEqual([new Date(2020, 1, 1)])
             expect(picker.emitted('update:modelValue')).toEqual([
@@ -415,7 +413,7 @@ describe('BDatepickerMonth', () => {
                 minDate: new Date(2020, 2, 15, 10, 30),
                 maxDate: new Date(2020, 5, 15),
             })
-            const selectable = picker.findAll('.datepicker-months a')
+            const selectable = picker.findAll(`${part('datepicker.month')}[role="button"]`)
             expect(selectable.map((month) => month.text())).toEqual([
                 'March',
                 'April',
@@ -440,11 +438,10 @@ describe('BDatepickerMonth', () => {
                     new Date(2020, 5, 2),
                 ],
             })
-            const events = picker.findAll('.datepicker-months .event')
-            expect(events.map((event) => event.classes())).toEqual([
-                ['event', 'is-info'],
-                ['event', 'is-primary'],
-            ])
+            const events = picker.findAll(part('datepicker.event'))
+            expect(events).toHaveLength(2)
+            expect(events[0].classes()).toContain(stateClass('datepicker.event', 'type:info'))
+            expect(events[1].classes()).toContain(stateClass('datepicker.event', 'type:primary'))
         })
     })
 })

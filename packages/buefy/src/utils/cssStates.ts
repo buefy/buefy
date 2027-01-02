@@ -5,6 +5,12 @@ import type BBreadcrumbItem from '../components/breadcrumb/BreadcrumbItem.vue'
 import type BButton from '../components/button/Button.vue'
 import type BCheckbox from '../components/checkbox/Checkbox.vue'
 import type BCheckboxButton from '../components/checkbox/CheckboxButton.vue'
+import type BClockpicker from '../components/clockpicker/Clockpicker.vue'
+import type BColorpicker from '../components/colorpicker/Colorpicker.vue'
+import type BDatepicker from '../components/datepicker/Datepicker.vue'
+import type BDatepickerMonth from '../components/datepicker/DatepickerMonth.vue'
+import type BDatepickerTableRow from '../components/datepicker/DatepickerTableRow.vue'
+import type BDatetimepicker from '../components/datetimepicker/Datetimepicker.vue'
 import type BDropdown from '../components/dropdown/Dropdown.vue'
 import type BDropdownItem from '../components/dropdown/DropdownItem.vue'
 import type BField from '../components/field/Field.vue'
@@ -28,6 +34,7 @@ import type BSwitch from '../components/switch/Switch.vue'
 import type BTag from '../components/tag/Tag.vue'
 import type BTaglist from '../components/tag/Taglist.vue'
 import type BToast from '../components/toast/Toast.vue'
+import type BTimepicker from '../components/timepicker/Timepicker.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
 import { isChecked, looseEqual } from './looseEqual'
@@ -166,6 +173,39 @@ type AutocompleteValues = Values<
 >
 type LoadingValues = Values<typeof BLoading, 'displayInFullPage'>
 type MessageValues = Values<typeof BMessage, 'type' | 'size' | 'closable'>
+type ClockpickerValues = Values<typeof BClockpicker, 'type' | 'size' | 'expanded' | 'inline'>
+/*
+ * The components inside of a picker have it injected, and its states are theirs too. Vue doesn't
+ * give the type of an injected value.
+ */
+interface ClockpickerFaceValues {
+    $clockpicker: unknown
+}
+type ColorpickerValues = Values<
+    typeof BColorpicker,
+    'size' | 'expanded' | 'inline' | 'horizontalColorPicker' | 'representation'
+>
+interface ColorpickerColorsValues {
+    $colorpicker: unknown
+}
+type DatepickerValues = Values<
+    typeof BDatepicker,
+    'size' | 'expanded' | 'inline' | 'horizontalTimePicker' | 'events' | 'indicators'
+>
+interface DatepickerTableValues {
+    $datepicker: unknown
+}
+type DatepickerRowValues = DatepickerTableValues &
+    Values<
+        typeof BDatepickerTableRow,
+        'month' | 'nearbySelectableMonthDays' | 'weekNumberClickable' | 'classObject'
+    >
+type DatepickerMonthValues = DatepickerTableValues & Values<typeof BDatepickerMonth, 'classObject'>
+type DatetimepickerValues = Values<
+    typeof BDatetimepicker,
+    'size' | 'expanded' | 'inline' | 'horizontalTimePicker'
+>
+type TimepickerValues = Values<typeof BTimepicker, 'size' | 'expanded' | 'inline'>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
 type NotificationValues = Values<typeof BNotification, 'type' | 'position' | 'closable'>
 type ProgressValues = Values<
@@ -316,7 +356,7 @@ const numberinput = (vm: NumberinputValues) => ({
 
 const dropdown = (vm: DropdownValues) => ({
     open: vm.isOpen || vm.inline,
-    disabled: vm.disabled,
+    disabled: !!vm.disabled,
     expanded: vm.expanded,
     hoverable: vm.hoverable,
     touchEnabled: vm.isTouchEnabled,
@@ -343,6 +383,63 @@ const autocomplete = (vm: AutocompleteValues) => ({
 const loading = (vm: LoadingValues) => ({ fullPage: vm.displayInFullPage })
 
 const message = (vm: MessageValues) => ({ type: vm.type, size: vm.size, closable: vm.closable })
+const clockpicker = (vm: ClockpickerValues) => ({
+    type: vm.type,
+    size: vm.size,
+    expanded: !!vm.expanded,
+    inline: !!vm.inline,
+})
+/** The picker around a component is missing in a test that mounts only that component. */
+const clockpickerFace = ({ $clockpicker }: ClockpickerFaceValues) =>
+    clockpicker(($clockpicker || {}) as ClockpickerValues)
+
+const colorpicker = (vm: ColorpickerValues) => ({
+    size: vm.size,
+    expanded: !!vm.expanded,
+    inline: !!vm.inline,
+    horizontal: !!vm.horizontalColorPicker,
+    representation: vm.representation,
+})
+const colorpickerColors = ({ $colorpicker }: ColorpickerColorsValues) =>
+    colorpicker(($colorpicker || {}) as ColorpickerValues)
+
+const datepicker = (vm: DatepickerValues) => ({
+    size: vm.size,
+    expanded: !!vm.expanded,
+    inline: !!vm.inline,
+    horizontal: !!vm.horizontalTimePicker,
+    hasEvents: !!vm.events?.length,
+    indicators: vm.indicators,
+})
+const datepickerTable = ({ $datepicker }: DatepickerTableValues) =>
+    datepicker(($datepicker || {}) as DatepickerValues)
+
+/** Of a day or month, from the classes that say the same. */
+const datepickerCell = (classes: Record<string, unknown>) => ({
+    selected: !!classes['is-selected'],
+    rangeStart: !!classes['is-first-selected'],
+    rangeMiddle: !!classes['is-within-selected'],
+    rangeEnd: !!classes['is-last-selected'],
+    hoveredRange: !!classes['is-within-hovered-range'],
+    hoveredRangeStart: !!classes['is-first-hovered'],
+    hoveredRangeMiddle: !!classes['is-within-hovered'],
+    hoveredRangeEnd: !!classes['is-last-hovered'],
+    today: !!classes['is-today'],
+    disabled: !!classes['is-unselectable'],
+})
+
+const datetimepicker = (vm: DatetimepickerValues) => ({
+    size: vm.size,
+    expanded: !!vm.expanded,
+    inline: !!vm.inline,
+    horizontal: !!vm.horizontalTimePicker,
+})
+
+const timepicker = (vm: TimepickerValues) => ({
+    size: vm.size,
+    expanded: !!vm.expanded,
+    inline: !!vm.inline,
+})
 
 const modal = (vm: ModalValues) => ({
     fullScreen: vm.fullScreen,
@@ -532,6 +629,98 @@ export const cssStates = {
     'message.icon': noticeIcon,
     'message.content': message,
     'message.progress': progress,
+    clockpicker,
+    'clockpicker.panel': clockpicker,
+    'clockpicker.header': clockpicker,
+    'clockpicker.title': clockpicker,
+    'clockpicker.time': clockpicker,
+    'clockpicker.period': clockpicker,
+    'clockpicker.button': (vm: ClockpickerValues, { unit, selected }) => ({
+        ...clockpicker(vm),
+        unit,
+        selected,
+    }),
+    'clockpicker.content': clockpicker,
+    'clockpicker.body': clockpicker,
+    'clockpicker.footer': clockpicker,
+    'clockpicker.face': clockpickerFace,
+    'clockpicker.slider': clockpickerFace,
+    'clockpicker.dial': clockpickerFace,
+    'clockpicker.hand': clockpickerFace,
+    'clockpicker.number': (vm: ClockpickerFaceValues, { active, disabled }) => ({
+        ...clockpickerFace(vm),
+        selected: active,
+        disabled: !!disabled,
+    }),
+    colorpicker,
+    'colorpicker.value': colorpicker,
+    'colorpicker.panel': (vm: DropdownItemValues, _, outer: ColorpickerValues) => ({
+        ...dropdownItem(vm),
+        horizontal: outer.horizontalColorPicker,
+    }),
+    'colorpicker.header': colorpicker,
+    'colorpicker.content': colorpicker,
+    'colorpicker.footer': colorpicker,
+    'colorpicker.fields': field,
+    'colorpicker.triangle': colorpickerColors,
+    'colorpicker.square': colorpickerColors,
+    'colorpicker.hue-group': colorpickerColors,
+    'colorpicker.hue': colorpickerColors,
+    'colorpicker.hue-thumb': colorpickerColors,
+    'colorpicker.shade': colorpickerColors,
+    'colorpicker.shade-thumb': colorpickerColors,
+    'colorpicker.alpha': colorpickerColors,
+    'colorpicker.alpha-thumb': colorpickerColors,
+    datepicker,
+    'datepicker.panel': (vm: DropdownItemValues, _, outer: DatepickerValues) => ({
+        ...dropdownItem(vm),
+        horizontal: outer.horizontalTimePicker,
+    }),
+    'datepicker.header': datepicker,
+    'datepicker.navigation': datepicker,
+    'datepicker.navigation-button': (vm: DatepickerValues, direction) => ({
+        ...datepicker(vm),
+        direction,
+    }),
+    'datepicker.navigation-icon': (vm: IconValues, direction, outer: DatepickerValues) => ({
+        ...icon(vm),
+        direction,
+        controlSize: outer.size,
+    }),
+    'datepicker.selects': datepicker,
+    'datepicker.content': datepicker,
+    'datepicker.footer': datepicker,
+    'datepicker.table': datepickerTable,
+    'datepicker.weekdays': datepickerTable,
+    'datepicker.weekday': datepickerTable,
+    'datepicker.body': datepickerTable,
+    'datepicker.week': datepickerTable,
+    'datepicker.week-number': (vm: DatepickerRowValues) => ({
+        ...datepickerTable(vm),
+        clickable: vm.weekNumberClickable,
+    }),
+    'datepicker.day': (vm: DatepickerRowValues, { day, classes }) => ({
+        ...datepickerTable(vm),
+        ...datepickerCell(classes),
+        hasEvent: !!classes['has-event'],
+        otherMonth: day.getMonth() !== vm.month,
+        visible: !classes['is-invisible'],
+        nearbySelectable: vm.nearbySelectableMonthDays,
+    }),
+    'datepicker.months': datepickerTable,
+    'datepicker.month': (vm: DatepickerMonthValues, { classes, hasEvent }) => ({
+        ...datepickerTable(vm),
+        ...datepickerCell(classes),
+        hasEvent,
+    }),
+    'datepicker.events': datepickerTable,
+    'datepicker.event': (vm: DatepickerRowValues | DatepickerMonthValues, { type, day }) => ({
+        ...datepickerTable(vm),
+        type,
+        selected: !!vm.classObject(day)['is-selected'],
+    }),
+    'datetimepicker.row': datetimepicker,
+    'datetimepicker.item': (vm: DatetimepickerValues, side) => ({ ...datetimepicker(vm), side }),
     modal,
     'modal.background': modal,
     'modal.content': modal,
@@ -562,6 +751,16 @@ export const cssStates = {
     'tag.close': tag,
     taglist: ({ attached }: TaglistValues) => ({ attached }),
     toast: notice,
+    timepicker,
+    'timepicker.panel': dropdownItem,
+    'timepicker.fields': field,
+    'timepicker.select': (vm: SelectValues, unit, outer: TimepickerValues) => ({
+        ...select(vm),
+        unit,
+        timepickerSize: outer.size,
+    }),
+    'timepicker.separator': timepicker,
+    'timepicker.footer': timepicker,
 } satisfies {
     [Name in CssPartName]: (
         vm: never,

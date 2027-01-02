@@ -1,7 +1,6 @@
 <template>
     <div
-        class="b-clockpicker control"
-        :class="[size, type, { 'is-expanded': expanded }]"
+        :class="rootPartClass"
         v-bind="rootAttrs"
         @click="onTriggerPress"
         @keydown.enter.space="onTriggerPress">
@@ -45,13 +44,21 @@
                         @blur="checkHtml5Validity()" />
                 </slot>
             </template>
-            <div class="card" :disabled="disabledOrUndefined" custom>
-                <header v-if="inline" class="card-header">
-                    <div class="b-clockpicker-header card-header-title">
-                        <div class="b-clockpicker-time">
+            <div
+                :class="buefyClass('clockpicker.panel', 'card')"
+                :disabled="disabledOrUndefined"
+                custom>
+                <header v-if="inline" :class="buefyClass('clockpicker.header', 'card-header')">
+                    <div
+                        :class="
+                            buefyClass(
+                                'clockpicker.title',
+                                'b-clockpicker-header card-header-title',
+                            )
+                        ">
+                        <div :class="timePartClass">
                             <span
-                                class="b-clockpicker-btn"
-                                :class="{ active: isSelectingHour }"
+                                :class="getButtonPartClass('hour', isSelectingHour)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isSelectingHour"
                                 :aria-label="getSwitchLabel(hoursLabel, hoursDisplay)"
@@ -61,8 +68,7 @@
                             >
                             <span>{{ hourLiteral }}</span>
                             <span
-                                class="b-clockpicker-btn"
-                                :class="{ active: !isSelectingHour }"
+                                :class="getButtonPartClass('minute', !isSelectingHour)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="!isSelectingHour"
                                 :aria-label="getSwitchLabel(minutesLabel, minutesDisplay)"
@@ -71,12 +77,9 @@
                                 >{{ minutesDisplay }}</span
                             >
                         </div>
-                        <div v-if="!isHourFormat24" class="b-clockpicker-period">
+                        <div v-if="!isHourFormat24" :class="periodPartClass">
                             <div
-                                class="b-clockpicker-btn"
-                                :class="{
-                                    active: isAmSelected,
-                                }"
+                                :class="getButtonPartClass('period', isAmSelected)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isAmSelected"
                                 @click="onMeridienClick(amString)"
@@ -84,10 +87,7 @@
                                 {{ amString }}
                             </div>
                             <div
-                                class="b-clockpicker-btn"
-                                :class="{
-                                    active: isPmSelected,
-                                }"
+                                :class="getButtonPartClass('period', isPmSelected)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isPmSelected"
                                 @click="onMeridienClick(pmString)"
@@ -97,14 +97,13 @@
                         </div>
                     </div>
                 </header>
-                <div class="card-content">
+                <div :class="buefyClass('clockpicker.content', 'card-content')">
                     <div
-                        class="b-clockpicker-body"
+                        :class="buefyClass('clockpicker.body', 'b-clockpicker-body')"
                         :style="{ width: faceSize + 'px', height: faceSize + 'px' }">
-                        <div v-if="!inline" class="b-clockpicker-time">
+                        <div v-if="!inline" :class="timePartClass">
                             <div
-                                class="b-clockpicker-btn"
-                                :class="{ active: isSelectingHour }"
+                                :class="getButtonPartClass('hour', isSelectingHour)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isSelectingHour"
                                 @click="isSelectingHour = true"
@@ -112,8 +111,7 @@
                                 {{ hoursLabel }}
                             </div>
                             <span
-                                class="b-clockpicker-btn"
-                                :class="{ active: !isSelectingHour }"
+                                :class="getButtonPartClass('minute', !isSelectingHour)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="!isSelectingHour"
                                 @click="isSelectingHour = false"
@@ -121,12 +119,9 @@
                                 >{{ minutesLabel }}</span
                             >
                         </div>
-                        <div v-if="!isHourFormat24 && !inline" class="b-clockpicker-period">
+                        <div v-if="!isHourFormat24 && !inline" :class="periodPartClass">
                             <div
-                                class="b-clockpicker-btn"
-                                :class="{
-                                    active: isAmSelected,
-                                }"
+                                :class="getButtonPartClass('period', isAmSelected)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isAmSelected"
                                 @click="onMeridienClick(amString)"
@@ -134,10 +129,7 @@
                                 {{ amString }}
                             </div>
                             <div
-                                class="b-clockpicker-btn"
-                                :class="{
-                                    active: isPmSelected,
-                                }"
+                                :class="getButtonPartClass('period', isPmSelected)"
                                 v-bind="buttonAttrs"
                                 :aria-pressed="isPmSelected"
                                 @click="onMeridienClick(pmString)"
@@ -168,7 +160,7 @@
                 </div>
                 <footer
                     v-if="$slots.default !== undefined && $slots.default([]).length"
-                    class="b-clockpicker-footer card-footer">
+                    :class="buefyClass('clockpicker.footer', 'b-clockpicker-footer card-footer')">
                     <slot />
                 </footer>
             </div>
@@ -208,6 +200,8 @@ import type { ComponentPublicInstance } from 'vue'
 
 import TimepickerMixin from '../../utils/TimepickerMixin'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { endEnter, startEnter } from '../../utils/enterKey'
 import { returnFocus } from '../../utils/returnFocus'
 import { clockpickerTexts, textsOf } from '../../utils/texts'
@@ -232,6 +226,11 @@ export default defineComponent({
         BDropdown,
     },
     mixins: [TimepickerMixin],
+    provide() {
+        return {
+            $clockpicker: this,
+        }
+    },
     props: {
         /** @deprecated Has no effect on this component. */
         maxlength: [Number, String],
@@ -292,6 +291,20 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('clockpicker', [
+                'b-clockpicker control',
+                this.size,
+                this.type,
+                { 'is-expanded': this.expanded },
+            ])
+        },
+        timePartClass(): CssClasses {
+            return this.buefyClass('clockpicker.time', 'b-clockpicker-time')
+        },
+        periodPartClass(): CssClasses {
+            return this.buefyClass('clockpicker.period', 'b-clockpicker-period')
+        },
         hoursDisplay() {
             if (this.hoursSelected == null) return '--'
             if (this.isHourFormat24) return this.pad(this.hoursSelected)
@@ -348,6 +361,11 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getButtonPartClass(unit: 'hour' | 'minute' | 'period', selected: boolean) {
+            const classes = ['b-clockpicker-btn', { active: selected }]
+            return this.buefyClass('clockpicker.button', classes, { unit, selected })
+        },
         onClockInput(value: number) {
             if (this.isSelectingHour) {
                 this.hoursSelected = value

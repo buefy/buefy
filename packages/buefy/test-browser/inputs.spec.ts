@@ -101,7 +101,7 @@ it('chooses a date with the arrow keys', async () => {
     const state = mount(`<b-datepicker v-model="state.date" inline />`, {
         date: new Date(2026, 0, 15),
     })
-    const selected = document.querySelector<HTMLElement>('.datepicker-cell.is-selected')!
+    const selected = document.querySelector<HTMLElement>(part('datepicker.day', 'selected'))!
     selected.focus()
     // from Thursday the 15th to Friday the 23rd
     await userEvent.keyboard('{ArrowRight}{ArrowDown}{Enter}')
@@ -189,7 +189,8 @@ it('keeps a timepicker with open-on-focus open after a click', async () => {
         `<button>Other</button>
         <b-field label="Start"><b-timepicker open-on-focus /></b-field>`,
     )
-    const menu = () => document.querySelector(`.timepicker ${part('dropdown')}`)!.classList
+    const menu = () =>
+        document.querySelector(`${part('timepicker')} ${part('dropdown')}`)!.classList
     for (const target of [page.getByText('Start'), page.getByRole('textbox')]) {
         await target.click()
         // longer than the closing took
@@ -240,7 +241,7 @@ it.each(['', 'is-large'])('leaves room for the color next to an icon: %s', (size
 
 it('shows only the spinner on a loading color picker', () => {
     mount('<b-colorpicker model-value="#223344" loading />')
-    const button = document.querySelector(`.colorpicker ${part('button')}`)!
+    const button = document.querySelector(`${part('colorpicker')} ${part('button')}`)!
     expect(getComputedStyle(button).color).toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(button).textShadow).toBe('none')
     expect(getComputedStyle(button, '::after').borderBottomColor).toBe('rgb(255, 255, 255)')

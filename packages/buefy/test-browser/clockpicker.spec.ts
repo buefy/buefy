@@ -5,7 +5,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { getContrast } from './get-contrast'
 import { mount } from './mount'
 import './no-animations.css'
-import { part } from '../test-adapters/parts'
+import { part, stateClass } from '../test-adapters/parts'
 
 const press = (keys: string) => userEvent.keyboard(keys)
 const slider = (name: string) => page.getByRole('slider', { name })
@@ -236,7 +236,7 @@ describe.each(['light', 'dark'])('has readable switches in the %s theme', (theme
             `<main><b-clockpicker v-model="date" locale="en-US" inline type="${type && `is-${type}`}" /></main>`,
             data(),
         )
-        const { violations, passes } = await axe.run('.card-header', {
+        const { violations, passes } = await axe.run(part('clockpicker.header'), {
             runOnly: ['color-contrast'],
         })
         const low = violations.flatMap(({ nodes }) => nodes.map(({ html }) => html))
@@ -257,7 +257,9 @@ describe.each(['light', 'dark'])('has readable switches in the %s theme', (theme
         await expect.poll(() => document.querySelector('[class*="-enter-"]')).toBeNull()
         const face = getComputedStyle(document.querySelector('.b-clockpicker-face')!)
         const number = getComputedStyle(
-            document.querySelector('.b-clockpicker-face-number:not(.active)')!,
+            document.querySelector(
+                `${part('clockpicker.number')}:not(.${CSS.escape(stateClass('clockpicker.number', 'selected'))})`,
+            )!,
         )
         const contrast = getContrast(number.color) / getContrast(face.backgroundColor)
         expect(contrast).toBeGreaterThan(4.5)

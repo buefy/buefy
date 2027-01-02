@@ -23,6 +23,10 @@ const done: Record<string, string> = {
     BButton: 'button/Button',
     BCheckbox: 'checkbox/Checkbox',
     BCheckboxButton: 'checkbox/CheckboxButton',
+    BClockpicker: 'clockpicker/Clockpicker',
+    BColorpicker: 'colorpicker/Colorpicker',
+    BDatepicker: 'datepicker/Datepicker',
+    BDatetimepicker: 'datetimepicker/Datetimepicker',
     BDropdown: 'dropdown/Dropdown',
     BDropdownItem: 'dropdown/DropdownItem',
     BField: 'field/Field',
@@ -45,16 +49,30 @@ const done: Record<string, string> = {
     BTag: 'tag/Tag',
     BTaglist: 'tag/Taglist',
     BToast: 'toast/Toast',
+    BTimepicker: 'timepicker/Timepicker',
 }
+
+/** Components that only Buefy uses, inside of the ones above. */
+const inner = [
+    'clockpicker/ClockpickerFace',
+    'colorpicker/ColorpickerAlphaSlider',
+    'colorpicker/ColorpickerHSLRepresentationSquare',
+    'colorpicker/ColorpickerHSLRepresentationTriangle',
+    'datepicker/DatepickerMonth',
+    'datepicker/DatepickerTable',
+    'datepicker/DatepickerTableRow',
+    'field/FieldBody',
+]
+const doneFiles = [...Object.values(done), ...inner]
 
 /** They keep the classes of Buefy, whatever the adapter says. Move one up with its parts. */
 const notDoneYet = [
-    ...['BCarousel', 'BCarouselItem', 'BCarouselList', 'BClockpicker', 'BCollapse'],
-    ...['BColorpicker', 'BDatepicker', 'BDatetimepicker', 'BDialog', 'BMenu', 'BMenuItem'],
-    ...['BMenuList', 'BNavbar', 'BNavbarDropdown', 'BNavbarItem', 'BOtpinput', 'BPagination'],
-    ...['BPaginationButton', 'BRate', 'BSidebar', 'BSlider', 'BSliderTick', 'BStepItem'],
-    ...['BSteps', 'BTabItem', 'BTable', 'BTableColumn', 'BTabs', 'BTaginput', 'BThemeSwitcher'],
-    ...['BTimepicker', 'BTooltip', 'BTree', 'BUpload'],
+    ...['BCarousel', 'BCarouselItem', 'BCarouselList', 'BCollapse', 'BDialog'],
+    ...['BMenu', 'BMenuItem', 'BMenuList', 'BNavbar', 'BNavbarDropdown'],
+    ...['BNavbarItem', 'BOtpinput', 'BPagination', 'BPaginationButton', 'BRate'],
+    ...['BSidebar', 'BSlider', 'BSliderTick', 'BStepItem', 'BSteps'],
+    ...['BTabItem', 'BTable', 'BTableColumn', 'BTabs', 'BTaginput'],
+    ...['BThemeSwitcher', 'BTooltip', 'BTree', 'BUpload'],
 ]
 
 /** An object and not a list, so that TypeScript reports a missing name. */
@@ -133,6 +151,59 @@ const allParts: Record<CssPartName, true> = {
     'message.icon': true,
     'message.content': true,
     'message.progress': true,
+    clockpicker: true,
+    'clockpicker.panel': true,
+    'clockpicker.header': true,
+    'clockpicker.title': true,
+    'clockpicker.time': true,
+    'clockpicker.period': true,
+    'clockpicker.button': true,
+    'clockpicker.content': true,
+    'clockpicker.body': true,
+    'clockpicker.footer': true,
+    'clockpicker.face': true,
+    'clockpicker.slider': true,
+    'clockpicker.dial': true,
+    'clockpicker.hand': true,
+    'clockpicker.number': true,
+    colorpicker: true,
+    'colorpicker.value': true,
+    'colorpicker.panel': true,
+    'colorpicker.header': true,
+    'colorpicker.content': true,
+    'colorpicker.footer': true,
+    'colorpicker.fields': true,
+    'colorpicker.triangle': true,
+    'colorpicker.square': true,
+    'colorpicker.hue-group': true,
+    'colorpicker.hue': true,
+    'colorpicker.hue-thumb': true,
+    'colorpicker.shade': true,
+    'colorpicker.shade-thumb': true,
+    'colorpicker.alpha': true,
+    'colorpicker.alpha-thumb': true,
+    datepicker: true,
+    'datepicker.panel': true,
+    'datepicker.header': true,
+    'datepicker.navigation': true,
+    'datepicker.navigation-button': true,
+    'datepicker.navigation-icon': true,
+    'datepicker.selects': true,
+    'datepicker.content': true,
+    'datepicker.footer': true,
+    'datepicker.table': true,
+    'datepicker.weekdays': true,
+    'datepicker.weekday': true,
+    'datepicker.body': true,
+    'datepicker.week': true,
+    'datepicker.week-number': true,
+    'datepicker.day': true,
+    'datepicker.months': true,
+    'datepicker.month': true,
+    'datepicker.events': true,
+    'datepicker.event': true,
+    'datetimepicker.row': true,
+    'datetimepicker.item': true,
     modal: true,
     'modal.background': true,
     'modal.content': true,
@@ -163,6 +234,12 @@ const allParts: Record<CssPartName, true> = {
     'tag.close': true,
     taglist: true,
     toast: true,
+    timepicker: true,
+    'timepicker.panel': true,
+    'timepicker.fields': true,
+    'timepicker.select': true,
+    'timepicker.separator': true,
+    'timepicker.footer': true,
 }
 
 const readSource = (path: string) =>
@@ -178,6 +255,8 @@ const notOnParts = [
     ...['is-auto-right', 'is-auto-left', 'is-success', 'is-warning', 'is-grouped-', 'has-addons-'],
     // the scroll lock, on the page itself
     'is-clipped-touch',
+    // the side of a tooltip
+    'is-top',
 ]
 
 /** Parts of a component with a native control, where `:disabled` says it. */
@@ -208,7 +287,10 @@ const FOR_NOTICES = ['notices', 'is-top', 'is-bottom']
 
 /** Names without a style, and a second part: its classes could contradict those of the first. */
 const leftovers = () =>
-    Array.from(document.body.querySelectorAll('[class]'), ({ classList, tagName }) => {
+    Array.from(document.body.querySelectorAll('[class]'), (element) => {
+        // the tooltip of a transparency has no parts yet
+        if (element.closest('.b-tooltip')) return []
+        const { classList, tagName } = element
         const names = Array.from(classList)
         const shared = names.includes('part:notices') ? FOR_NOTICES : []
         const unknown = names.filter((name) => !KNOWN.test(name) && !shared.includes(name))
@@ -270,6 +352,16 @@ const use = async () => {
         await nextTick()
         problems.push(...leftovers())
     }
+    // the days between the start of a new range and the pointer, which can also be before the start
+    const days = () => all('[class~="part:datepicker.day"][role], [class~="part:datepicker.month"]')
+    const middle = Math.floor(days().length / 2)
+    days()[middle]?.click()
+    for (const end of [middle - 4, middle + 4]) {
+        await nextTick()
+        days()[end]?.dispatchEvent(new MouseEvent('mouseenter'))
+        await nextTick()
+        problems.push(...leftovers())
+    }
     return problems
 }
 
@@ -280,14 +372,11 @@ describe('the parts of the cssAdapter option', () => {
     })
 
     // also in branches that the cases below don't reach
-    it.each([...Object.values(done), 'field/FieldBody'])(
-        '%s has no class outside of a part in its template',
-        (path) => {
-            const source = readSource(path)
-            expect(source).toContain('buefyClass')
-            expect(source.match(/\sclass="[^"]*"/g)).toBeNull()
-        },
-    )
+    it.each(doneFiles)('%s has no class outside of a part in its template', (path) => {
+        const source = readSource(path)
+        expect(source).toContain('buefyClass')
+        expect(source.match(/\sclass="[^"]*"/g)).toBeNull()
+    })
 
     it('cover every element with a class', async () => {
         vi.useFakeTimers()
@@ -339,7 +428,7 @@ describe('the parts of the cssAdapter option', () => {
         const used = new Set(
             [...classesOf.values()].flatMap((set) => [...set].join(' ').split(' ')),
         )
-        const written = Object.values(done).flatMap((path) => getNames(readSource(path)))
+        const written = doneFiles.flatMap((path) => getNames(readSource(path)))
         expect(written.length).toBeGreaterThan(50)
         const missing = written.filter((name) => !used.has(name) && !notOnParts.includes(name))
         expect(missing).toEqual([])

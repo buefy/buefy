@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
-import { part } from '../test-adapters/parts'
+import { anyPart, part } from '../test-adapters/parts'
 
 /* Picking a date closes the calendar, and the focus must not get lost with it. */
 
@@ -13,9 +13,11 @@ const isOpen = () => !!$(part('dropdown.menu'))?.checkVisibility()
 /** Longer than the transition, in which the calendar is still visible and can take the focus. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 250))
 const cell = (text: string) =>
-    [...document.querySelectorAll<HTMLElement>('a.datepicker-cell.is-selectable')].find(
-        (element) => element.textContent?.trim() === text,
-    )!
+    [
+        ...document.querySelectorAll<HTMLElement>(
+            `${anyPart('datepicker.day', 'datepicker.month')}[role="button"]`,
+        ),
+    ].find((element) => element.textContent?.trim() === text)!
 const open = async (trigger: string) => {
     await userEvent.click($(trigger))
     await expect.poll(isOpen).toBe(true)
@@ -128,7 +130,7 @@ it('leaves the focus where the app moves it', async () => {
         <input ref="next" class="next">`,
         data(),
     )
-    await open('.datepicker input')
+    await open(`${part('datepicker')} input`)
     await userEvent.click(cell('20'))
     await expectClosedWithFocusOn('.next')
     expect(state.date?.getDate()).toBe(20)
@@ -172,7 +174,7 @@ describe('after a touch, which would open the keyboard in a text field', () => {
     it('returns the focus to the field if a key picks the day', async () => {
         const state = mount('<b-datepicker v-model="date" editable />', data())
         await open('input')
-        press($('.datepicker-header'), 'touch')
+        press($(part('datepicker.header')), 'touch')
         cell('20').focus()
         await userEvent.keyboard('{Enter}')
         await expectClosedWithFocusOn('input')
@@ -184,8 +186,8 @@ describe('Tab after typing', () => {
     const fields = (attributes = '') => `
         <b-datepicker v-model="date" editable ${attributes} /><input class="next">`
     const type = async (text: string) => {
-        await open('.datepicker input')
-        await userEvent.fill($('.datepicker input'), text)
+        await open(`${part('datepicker')} input`)
+        await userEvent.fill($(`${part('datepicker')} input`), text)
         await userEvent.keyboard('{Tab}')
     }
 
@@ -203,7 +205,7 @@ describe('Tab after typing', () => {
 
     it('still goes into the calendar from a text that did not change', async () => {
         mount(fields(), data())
-        await open('.datepicker input')
+        await open(`${part('datepicker')} input`)
         await userEvent.keyboard('{Tab}')
         await settle()
         expect(isOpen()).toBe(true)
@@ -222,9 +224,9 @@ describe('Tab after typing', () => {
         const state = mount(fields(), data())
         await type('1/20/2026')
         await expectClosedWithFocusOn('.next')
-        await open('.datepicker input')
+        await open(`${part('datepicker')} input`)
         await userEvent.click(cell('21'))
-        await expectClosedWithFocusOn('.datepicker input')
+        await expectClosedWithFocusOn(`${part('datepicker')} input`)
         expect(state.date?.getDate()).toBe(21)
     })
 })

@@ -1,5 +1,5 @@
 <template>
-    <div class="timepicker control" :class="[size, { 'is-expanded': expanded }]" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -39,9 +39,14 @@
                 </slot>
             </template>
 
-            <b-dropdown-item :disabled="disabledOrUndefined" :focusable="focusable" custom>
-                <b-field grouped position="is-centered">
+            <b-dropdown-item
+                v-bind="panelPartAttrs"
+                :disabled="disabledOrUndefined"
+                :focusable="focusable"
+                custom>
+                <b-field v-bind="fieldsPartAttrs" grouped position="is-centered">
                     <b-select
+                        v-bind="getSelectPartAttrs('hour')"
                         v-model="hoursSelected"
                         :aria-label="buefyTexts.hours"
                         @change="onHoursChange($event.target.value)"
@@ -55,8 +60,9 @@
                             {{ hour.label }}
                         </option>
                     </b-select>
-                    <span class="control is-colon">{{ hourLiteral }}</span>
+                    <span :class="separatorPartClass">{{ hourLiteral }}</span>
                     <b-select
+                        v-bind="getSelectPartAttrs('minute')"
                         v-model="minutesSelected"
                         :aria-label="buefyTexts.minutes"
                         @change="onMinutesChange($event.target.value)"
@@ -71,8 +77,9 @@
                         </option>
                     </b-select>
                     <template v-if="enableSeconds">
-                        <span class="control is-colon">{{ minuteLiteral }}</span>
+                        <span :class="separatorPartClass">{{ minuteLiteral }}</span>
                         <b-select
+                            v-bind="getSelectPartAttrs('second')"
                             v-model="secondsSelected"
                             :aria-label="buefyTexts.seconds"
                             @change="onSecondsChange($event.target.value)"
@@ -86,9 +93,10 @@
                                 {{ second.label }}
                             </option>
                         </b-select>
-                        <span class="control is-colon">{{ secondLiteral }}</span>
+                        <span :class="separatorPartClass">{{ secondLiteral }}</span>
                     </template>
                     <b-select
+                        v-bind="getSelectPartAttrs('period')"
                         v-model="meridienSelected"
                         :aria-label="buefyTexts.period"
                         @change="onMeridienChange($event.target.value)"
@@ -100,7 +108,9 @@
                     </b-select>
                 </b-field>
 
-                <footer v-if="$slots.default !== undefined" class="timepicker-footer">
+                <footer
+                    v-if="$slots.default !== undefined"
+                    :class="buefyClass('timepicker.footer', 'timepicker-footer')">
                     <slot />
                 </footer>
             </b-dropdown-item>
@@ -138,6 +148,8 @@
 import { defineComponent } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, timepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
@@ -176,6 +188,19 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const classes = ['timepicker control', this.size, { 'is-expanded': this.expanded }]
+            return this.buefyClass('timepicker', classes)
+        },
+        panelPartAttrs(): object {
+            return getRootPartAttrs(this, 'timepicker.panel', undefined)
+        },
+        fieldsPartAttrs(): object {
+            return getRootPartAttrs(this, 'timepicker.fields', undefined)
+        },
+        separatorPartClass(): CssClasses {
+            return this.buefyClass('timepicker.separator', 'control is-colon')
+        },
         buefyTexts(): BuefyTexts['timepicker'] {
             return textsOf(getConfig(this.$.appContext), 'timepicker', timepickerTexts)
         },
@@ -188,6 +213,10 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getSelectPartAttrs(unit: 'hour' | 'minute' | 'second' | 'period'): object {
+            return getRootPartAttrs(this, 'timepicker.select', undefined, unit)
+        },
         startEnter,
         endEnter,
 

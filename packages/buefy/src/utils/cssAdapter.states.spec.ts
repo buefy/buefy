@@ -593,6 +593,212 @@ for (const [part, data] of [
 }
 when('autocomplete.option', list('expanded'), [{ expanded: true }, { expanded: true }])
 
+const date = (day: number, month = 8) => `new Date(2026, ${month}, ${day}, 10, 30)`
+/** All parts of a clockpicker. */
+const clock = (attributes: string) =>
+    `<b-clockpicker hour-format="12" :model-value="${date(16)}" ${attributes}><p /></b-clockpicker>`
+oneByOne('clockpicker', { expanded: 'expanded', inline: 'inline' }, clock)
+when('clockpicker', clock(color), colored)
+// for the parts that only an inline one has
+when('clockpicker.title', clock(`inline expanded ${color}`), { ...colored, inline: true })
+when('clockpicker.button', clock(''), [
+    { unit: 'hour', selected: true },
+    { unit: 'minute', selected: false },
+    { unit: 'period', selected: true },
+    { unit: 'period', selected: false },
+])
+const clock24 = `<b-clockpicker hour-format="24" :model-value="${date(16)}" :min-time="${date(16)}" />`
+when('clockpicker.number', clock24, [
+    // 12 hours outside and 12 inside, from midnight on
+    ...Array.from({ length: 24 }, (_, hour) => ({ selected: hour === 10, disabled: hour < 10 })),
+])
+
+const colors = (attributes: string) =>
+    `<b-colorpicker alpha ${attributes}>
+        <template #header>H</template>
+    </b-colorpicker>`
+oneByOne(
+    'colorpicker',
+    { expanded: 'expanded', inline: 'inline', horizontal: 'horizontal-color-picker' },
+    colors,
+)
+when('colorpicker', colors('size="is-small"'), { size: 'small', representation: 'triangle' })
+const square = 'representation="square"'
+when('colorpicker.square', colors(square), { representation: 'square' })
+when('colorpicker.square', colors(`${square} size="is-small" expanded horizontal-color-picker`), {
+    size: 'small',
+    expanded: true,
+    horizontal: true,
+})
+when('colorpicker.square', colors(`${square} inline`), { inline: true })
+oneByOne('colorpicker.panel', { horizontal: 'horizontal-color-picker' }, colors)
+
+const events = `:events="[{ date: ${date(16)}, type: 'is-info is-light' }]"`
+/** All parts of a datepicker, in a month that has each kind of day. */
+const calendar = (attributes: string) =>
+    `<b-datepicker :focused-date="${date(1)}" ${attributes}><p /></b-datepicker>`
+const months = (attributes: string) => calendar(`type="month" ${attributes}`)
+for (const getTemplate of [calendar, months]) {
+    const full = (attribute: string) => getTemplate(`show-week-number ${events} ${attribute}`)
+    oneByOne(
+        'datepicker',
+        { expanded: 'expanded', inline: 'inline', horizontal: 'horizontal-time-picker' },
+        full,
+    )
+    when('datepicker', full('size="is-small"'), { size: 'small', indicators: 'dots' })
+    when('datepicker', full('indicators="bars"'), { indicators: 'bars', hasEvents: true })
+    when('datepicker', getTemplate('show-week-number'), { hasEvents: false })
+}
+oneByOne('datepicker.panel', { horizontal: 'horizontal-time-picker' }, calendar)
+when('datepicker.navigation-button', calendar(''), [
+    { direction: 'previous' },
+    { direction: 'next' },
+])
+when('datepicker.navigation-icon', calendar('size="is-small"'), [
+    { direction: 'previous', controlSize: 'small', size: undefined },
+    { direction: 'next', controlSize: 'small', size: undefined },
+])
+when('datepicker.navigation-icon', calendar('icon-prev="lines"'), [
+    { stroke: true },
+    { stroke: false },
+])
+const weeks = Array.from({ length: 6 })
+when(
+    'datepicker.week-number',
+    calendar('show-week-number'),
+    weeks.map(() => ({ clickable: false })),
+)
+when(
+    'datepicker.week-number',
+    calendar('show-week-number week-number-clickable'),
+    weeks.map(() => ({ clickable: true })),
+)
+
+interface Cell {
+    /** The attributes of the datepicker. */
+    attributes: string
+    /** The state of each cell that isn't as all others. */
+    special: Record<number, Partial<CssPartStates['datepicker.month']>>
+    use?: Case['use']
+}
+const plainCell = {
+    selected: false,
+    rangeStart: false,
+    rangeMiddle: false,
+    rangeEnd: false,
+    hoveredRange: false,
+    hoveredRangeStart: false,
+    hoveredRangeMiddle: false,
+    hoveredRangeEnd: false,
+    today: false,
+    disabled: false,
+    hasEvent: false,
+}
+/** A date for a cell, which is a day of September or a month of 2026. */
+const cellTests = (getDate: (index: number) => string): Cell[] => {
+    // the arrows have no text
+    const cells = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('[role="button"]')).filter((element) =>
+            element.textContent.trim(),
+        )
+    const hover = (from: number, to: number) => async () => {
+        cells()[from].click()
+        await nextTick()
+        cells()[to].dispatchEvent(new MouseEvent('mouseenter'))
+    }
+    const hovered = {
+        3: { hoveredRange: true, hoveredRangeStart: true },
+        4: { hoveredRange: true, hoveredRangeMiddle: true },
+        5: { hoveredRange: true, hoveredRangeEnd: true },
+    }
+    return [
+        { attributes: `:model-value="${getDate(3)}"`, special: { 3: { selected: true } } },
+        {
+            attributes: `range :model-value="[${getDate(3)}, ${getDate(5)}]"`,
+            special: {
+                3: { selected: true, rangeStart: true },
+                4: { selected: true, rangeMiddle: true },
+                5: { selected: true, rangeEnd: true },
+            },
+        },
+        { attributes: 'range', special: hovered, use: hover(3, 5) },
+        { attributes: 'range', special: hovered, use: hover(5, 3) },
+        { attributes: `:date-creator="() => ${getDate(4)}"`, special: { 4: { today: true } } },
+        {
+            attributes: `:min-date="${getDate(2)}"`,
+            special: { 0: { disabled: true }, 1: { disabled: true } },
+        },
+        { attributes: `:events="[${getDate(4)}]"`, special: { 4: { hasEvent: true } } },
+    ]
+}
+// September 2026 starts on the third day of the first of six weeks
+const daysOf = (special: Cell['special']) =>
+    Array.from({ length: 42 }, (_, index) => {
+        const otherMonth = index < 2 || index > 31
+        return otherMonth
+            ? { otherMonth, visible: true }
+            : { ...plainCell, otherMonth, visible: true, ...special[index - 2] }
+    })
+for (const { attributes, special, use } of cellTests(
+    (index) => `new Date(2026, 8, ${index + 1})`,
+)) {
+    when('datepicker.day', calendar(attributes), daysOf(special), use)
+}
+for (const { attributes, special, use } of cellTests((index) => `new Date(2026, ${index}, 1)`)) {
+    when(
+        'datepicker.month',
+        months(attributes),
+        Array.from({ length: 12 }, (_, index) => ({ ...plainCell, ...special[index] })),
+        use,
+    )
+}
+
+const nearby = (state: Partial<CssPartStates['datepicker.day']>) =>
+    daysOf({}).map(({ otherMonth }) => ({ otherMonth, ...(otherMonth && state) }))
+when(
+    'datepicker.day',
+    calendar(':nearby-month-days="false"'),
+    nearby({ visible: false, nearbySelectable: false }),
+)
+when(
+    'datepicker.day',
+    calendar('nearby-selectable-month-days'),
+    nearby({ visible: true, nearbySelectable: true, disabled: false }),
+)
+for (const getTemplate of [calendar, months]) {
+    when('datepicker.event', getTemplate(events), { type: 'info', tone: 'light', selected: false })
+    when('datepicker.event', getTemplate(`${events} :model-value="${date(16)}"`), {
+        selected: true,
+    })
+}
+
+const dateAndTime = (attributes: string) =>
+    `<b-datetimepicker ${attributes}>
+        <template #left>L</template><template #right>R</template>
+    </b-datetimepicker>`
+oneByOne(
+    'datetimepicker.row',
+    { expanded: 'expanded', inline: 'inline', horizontal: 'horizontal-time-picker' },
+    dateAndTime,
+)
+when('datetimepicker.row', dateAndTime('size="is-small"'), { size: 'small' })
+when('datetimepicker.item', dateAndTime(''), [
+    { side: 'left' },
+    { side: undefined },
+    { side: 'right' },
+])
+
+const time = (attributes: string) =>
+    `<b-timepicker enable-seconds hour-format="12" ${attributes}><p /></b-timepicker>`
+oneByOne('timepicker', { expanded: 'expanded', inline: 'inline' }, time)
+when('timepicker', time('size="is-small"'), { size: 'small' })
+when('timepicker.select', time('size="is-small"'), [
+    { unit: 'hour', timepickerSize: 'small', size: undefined },
+    { unit: 'minute', timepickerSize: 'small' },
+    { unit: 'second', timepickerSize: 'small' },
+    { unit: 'period', timepickerSize: 'small' },
+])
+
 let app: App | undefined
 type Opener = 'loading' | 'modal' | 'notification' | 'snackbar' | 'toast'
 const openAs =
@@ -788,6 +994,7 @@ oneByOne(
     (attribute) => `<b-modal model-value ${attribute} />`,
 )
 
+const cellStates = Object.keys(plainCell) as (keyof typeof plainCell)[]
 /** The states that only some parts of a component have. A case has to show them for each part. */
 const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'field.label-column': ['size'],
@@ -810,15 +1017,30 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'autocomplete.header': ['highlighted', 'selectable'],
     'autocomplete.option': ['highlighted'],
     'autocomplete.footer': ['highlighted', 'selectable'],
+    'clockpicker.button': ['unit', 'selected'],
+    'clockpicker.number': ['selected', 'disabled'],
+    'colorpicker.panel': ['horizontal'],
+    'datepicker.panel': ['horizontal'],
+    'datepicker.navigation-button': ['direction'],
+    'datepicker.navigation-icon': ['direction', 'controlSize'],
+    'datepicker.week-number': ['clickable'],
+    'datepicker.day': [...cellStates, 'otherMonth', 'visible', 'nearbySelectable'],
+    'datepicker.month': cellStates,
+    'datepicker.event': ['type', 'tone', 'selected'],
+    'datetimepicker.item': ['side'],
+    'timepicker.select': ['unit', 'timepickerSize'],
 }
 
 /** Where the other states of a part come from. One case for each of them is enough. */
 const sourceOf = (part: CssPartName) => {
-    if (part.endsWith('.icon') && part !== 'loading.icon') return 'icon'
+    if (/[.-]icon$/.test(part) && part !== 'loading.icon') return 'icon'
     if (part === 'message.progress' || part === 'notification.progress') return 'progress'
     // these components don't know the states of the one around them
     if (part.startsWith('breadcrumb.') && part !== 'breadcrumb.list') return 'breadcrumb.item'
     if (part.startsWith('progress.bar')) return 'progress.bar'
+    if (part.endsWith('.panel') && part !== 'clockpicker.panel') return 'dropdown.item'
+    if (part === 'colorpicker.fields' || part === 'timepicker.fields') return 'field'
+    if (part === 'timepicker.select') return 'select'
     // a body has only one state
     if (part === 'dropdown.item' || part === 'field.body') return part
     return part.split('.')[0]
@@ -861,6 +1083,38 @@ const impossible: string[] = [
     'dropdown.trigger inline: true',
     'dropdown.background inline: true',
     'dropdown.background mobileModal: false',
+    'clockpicker.header inline: false',
+    'clockpicker.title inline: false',
+    'colorpicker.value inline: true',
+    'datepicker.events hasEvents: false',
+    'datepicker.event hasEvents: false',
+    // a picker sets no other prop of a component that is a part of it
+    ...['colorpicker', 'datepicker', 'timepicker'].flatMap((name) => [
+        `${name}.panel custom: false`,
+        `${name}.panel disabled: true`,
+        `${name}.panel hasLink: true`,
+        `${name}.panel paddingless: true`,
+        `${name}.panel selected: true`,
+    ]),
+    'datepicker.navigation-icon size: a text',
+    'datepicker.navigation-icon tone: a text',
+    'datepicker.navigation-icon spinning: true',
+    ...['colorpicker', 'timepicker'].flatMap((name) => [
+        `${name}.fields expanded: true`,
+        `${name}.fields horizontal: true`,
+        `${name}.fields labelPosition: a text`,
+        `${name}.fields hasNumberinput: true`,
+        `${name}.fields numberinputSize: a text`,
+        `${name}.fields numberinputCompact: true`,
+    ]),
+    'timepicker.select expanded: true',
+    'timepicker.select hasIconLeft: true',
+    'timepicker.select loading: true',
+    'timepicker.select multiple: true',
+    'timepicker.select rounded: true',
+    'timepicker.select size: a text',
+    'timepicker.select type: a text',
+    'timepicker.select tone: a text',
 ]
 
 /** A line for each value of each state that a case has to show. */

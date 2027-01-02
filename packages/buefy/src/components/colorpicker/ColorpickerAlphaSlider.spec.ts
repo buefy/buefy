@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import Color from '@utils/color'
 import BColorpickerAlphaSlider from '@components/colorpicker/ColorpickerAlphaSlider.vue'
+import { part } from '../../../test-adapters/parts'
 
 describe('BColorpickerAlphaSlider', () => {
     it.each([
@@ -14,7 +15,7 @@ describe('BColorpickerAlphaSlider', () => {
         const wrapper = mount(BColorpickerAlphaSlider, {
             props: { value: (1 - from / 100) * 255, color: '#123456' },
         })
-        const thumb = wrapper.find('.alpha-range-thumb')
+        const thumb = wrapper.find(part('colorpicker.alpha-thumb'))
 
         await thumb.trigger('keydown', { key })
 
@@ -45,7 +46,7 @@ describe('BColorpickerAlphaSlider', () => {
 
         let wrapper: ReturnType<typeof mountSlider>
 
-        const thumb = () => wrapper.find('.alpha-range-thumb')
+        const thumb = () => wrapper.find(part('colorpicker.alpha-thumb'))
         const percent = () => Number(thumb().attributes('aria-valuenow'))
         const lastValue = () => wrapper.emitted<number[]>().input?.slice(-1)[0][0]
         const pointer = async (type: string, clientX: number) => {

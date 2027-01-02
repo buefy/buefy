@@ -359,6 +359,178 @@ export interface CssPartStates {
     'message.content': CssPartStates['message']
     /** The root of the progress bar that shows when it closes. */
     'message.progress': CssPartStates['progress']
+    /** Its parts also keep their classes of Buefy, because these start with `b-`. */
+    clockpicker: CssColor & {
+        size: CssSize | undefined
+        expanded: boolean
+        /** It is always visible, and shows the time in a header above the clock. */
+        inline: boolean
+    }
+    /** Around everything in the menu. */
+    'clockpicker.panel': CssPartStates['clockpicker']
+    /** Above an `inline` clock. */
+    'clockpicker.header': CssPartStates['clockpicker']
+    /** The time in the header. */
+    'clockpicker.title': CssPartStates['clockpicker']
+    /**
+     * Around the buttons for the hour and the minute. They are in the title, or else in a corner of
+     * the clock. A time is written from left to right in right-to-left pages too.
+     */
+    'clockpicker.time': CssPartStates['clockpicker']
+    /** Around the buttons for AM and PM. */
+    'clockpicker.period': CssPartStates['clockpicker']
+    'clockpicker.button': CssPartStates['clockpicker'] & {
+        unit: 'hour' | 'minute' | 'period'
+        /** The clock shows this unit, or it is the half of the day. */
+        selected: boolean
+    }
+    'clockpicker.content': CssPartStates['clockpicker']
+    /** Around the clock and the buttons in its corners. Buefy sets its size in `style`. */
+    'clockpicker.body': CssPartStates['clockpicker']
+    'clockpicker.footer': CssPartStates['clockpicker']
+    /** The round face. The next ones are in it. */
+    'clockpicker.face': CssPartStates['clockpicker']
+    /**
+     * For the keyboard and screen readers. It lies over the face, and must let the pointer through.
+     */
+    'clockpicker.slider': CssPartStates['clockpicker']
+    /** Around the hand and the numbers. The middle of the clock has to be in its middle. */
+    'clockpicker.dial': CssPartStates['clockpicker']
+    /** Points to 12. Buefy turns it, so it needs its `transform-origin` in the middle of the dial. */
+    'clockpicker.hand': CssPartStates['clockpicker']
+    /** In the middle of the dial. Buefy moves it to its place with `transform`. */
+    'clockpicker.number': CssPartStates['clockpicker'] & { selected: boolean; disabled: boolean }
+
+    colorpicker: {
+        size: CssSize | undefined
+        expanded: boolean
+        /** It is always visible, without a button. */
+        inline: boolean
+        /** The footer is next to the colors, and not below them. */
+        horizontal: boolean
+        representation: 'triangle' | 'square'
+    }
+    /** The name of the color in the button. */
+    'colorpicker.value': CssPartStates['colorpicker']
+    /** Around everything in the menu. It is this part in place of `dropdown.item`. */
+    'colorpicker.panel': CssPartStates['dropdown.item'] & { horizontal: boolean }
+    'colorpicker.header': CssPartStates['colorpicker']
+    /** Around the triangle or the square. */
+    'colorpicker.content': CssPartStates['colorpicker']
+    'colorpicker.footer': CssPartStates['colorpicker']
+    /** The fields for red, green and blue. It is this part in place of `field`. */
+    'colorpicker.fields': CssPartStates['field']
+    /** An `<svg>`. What Buefy turns in it has its `transform-origin` in the middle already. */
+    'colorpicker.triangle': CssPartStates['colorpicker']
+    /** Buefy sets its width. The hues fill it, and the shades lie on them with a `margin`. */
+    'colorpicker.square': CssPartStates['colorpicker']
+    /** The `<g>` with the hues and their thumb. Only in the triangle. */
+    'colorpicker.hue-group': CssPartStates['colorpicker']
+    /** Shows all hues, as a ring or as a square. */
+    'colorpicker.hue': CssPartStates['colorpicker']
+    /** Buefy sets the place of the thumbs. In the square, it is the one of their middle. */
+    'colorpicker.hue-thumb': CssPartStates['colorpicker']
+    /** The saturation and lightness of the hue. It is a `<g>` in the triangle. */
+    'colorpicker.shade': CssPartStates['colorpicker']
+    'colorpicker.shade-thumb': CssPartStates['colorpicker']
+    /** Goes from the whole color to a transparent one. */
+    'colorpicker.alpha': CssPartStates['colorpicker']
+    /** Buefy sets the place of its middle. */
+    'colorpicker.alpha-thumb': CssPartStates['colorpicker']
+
+    datepicker: {
+        size: CssSize | undefined
+        expanded: boolean
+        /** It is always visible, without an input. */
+        inline: boolean
+        /** On a wide screen, the footer is next to the calendar, and not below it. */
+        horizontal: boolean
+        /** There are events, so that all days need room for them. */
+        hasEvents: boolean
+        /** How events look. */
+        indicators: 'dots' | 'bars' | (string & {}) | undefined
+    }
+    /** Around everything in the menu. It is this part in place of `dropdown.item`. */
+    'datepicker.panel': CssPartStates['dropdown.item'] & { horizontal: boolean }
+    'datepicker.header': CssPartStates['datepicker']
+    /** Around the arrows, and the month and year between them. The arrows come first. */
+    'datepicker.navigation': CssPartStates['datepicker']
+    /** A link around an icon. */
+    'datepicker.navigation-button': CssPartStates['datepicker'] & { direction: 'previous' | 'next' }
+    /** It is this part in place of `icon`. */
+    'datepicker.navigation-icon': CssPartStates['icon'] & {
+        /** Buefy's own styles turn a `left` or `right` arrow around in right-to-left pages. */
+        direction: 'previous' | 'next'
+        /** The size of the datepicker. `size` is the one of the icon, which has none. */
+        controlSize: CssSize | undefined
+    }
+    /** Around the month and the year. */
+    'datepicker.selects': CssPartStates['datepicker']
+    /** Around the table of the days. */
+    'datepicker.content': CssPartStates['datepicker']
+    'datepicker.footer': CssPartStates['datepicker']
+    /** The days of a month, or the months of a year. Its elements are no `<table>`. */
+    'datepicker.table': CssPartStates['datepicker']
+    'datepicker.weekdays': CssPartStates['datepicker']
+    /** Also the empty one above the numbers of the weeks. */
+    'datepicker.weekday': CssPartStates['datepicker']
+    /** Around the weeks, or around `datepicker.months`. */
+    'datepicker.body': CssPartStates['datepicker']
+    'datepicker.week': CssPartStates['datepicker']
+    'datepicker.week-number': CssPartStates['datepicker'] & { clickable: boolean }
+    'datepicker.day': CssPartStates['datepicker.month'] & {
+        /** It belongs to the month before or after. */
+        otherMonth: boolean
+        /** It keeps its place if it isn't. Only days of other months can be invisible. */
+        visible: boolean
+        /** The setting that lets people choose days of other months. */
+        nearbySelectable: boolean
+    }
+    'datepicker.months': CssPartStates['datepicker']
+    'datepicker.month': CssPartStates['datepicker'] & {
+        /** It is chosen, or in the chosen range. */
+        selected: boolean
+        /** The first of the chosen range. It can also be the last one. */
+        rangeStart: boolean
+        /** In the chosen range, but not one of its ends. */
+        rangeMiddle: boolean
+        rangeEnd: boolean
+        /** In the range that a click would choose, with its ends. */
+        hoveredRange: boolean
+        /** The first of that range. Also `true` for a start alone, before there is a range. */
+        hoveredRangeStart: boolean
+        hoveredRangeMiddle: boolean
+        hoveredRangeEnd: boolean
+        /** Always `false` on a server, which can't know the day of the visitor. */
+        today: boolean
+        /** It can't be chosen. */
+        disabled: boolean
+        /** It shows an event. */
+        hasEvent: boolean
+    }
+    /** Around the events of a day or month, which has to be positioned for it. */
+    'datepicker.events': CssPartStates['datepicker']
+    'datepicker.event': CssPartStates['datepicker'] &
+        CssColor & {
+            /** Its day or month is. */
+            selected: boolean
+        }
+
+    /**
+     * Around the time, and the slots next to it. The root of a datetimepicker is a `datepicker`, and
+     * this is in the footer of that.
+     */
+    'datetimepicker.row': {
+        size: CssSize | undefined
+        expanded: boolean
+        inline: boolean
+        /** On a wide screen, the time is next to the calendar, and not below it. */
+        horizontal: boolean
+    }
+    'datetimepicker.item': CssPartStates['datetimepicker.row'] & {
+        /** The slot that it is for. Missing for the time. */
+        side: 'left' | 'right' | undefined
+    }
 
     modal: {
         fullScreen: boolean
@@ -468,6 +640,29 @@ export interface CssPartStates {
     }
 
     toast: CssColor & { position: CssNoticePosition }
+    timepicker: {
+        size: CssSize | undefined
+        expanded: boolean
+        /** It is always visible, without an input. */
+        inline: boolean
+    }
+    /** Around everything in the menu. It is this part in place of `dropdown.item`. */
+    'timepicker.panel': CssPartStates['dropdown.item']
+    /**
+     * Around the selects. It is this part in place of `field`, and has a `field.group` in it. A time
+     * is written from left to right in right-to-left pages too, which Buefy's own styles see to.
+     */
+    'timepicker.fields': CssPartStates['field']
+    /** Around a `select.box`. It is this part in place of `select.control`. */
+    'timepicker.select': CssPartStates['select'] & {
+        /** In right-to-left pages, Buefy's own styles move the `period` to the left of a flex row. */
+        unit: 'hour' | 'minute' | 'second' | 'period'
+        /** The size of the picker. `size` is the one of the select, which has none. */
+        timepickerSize: CssSize | undefined
+    }
+    /** The colon, or what the language has between the numbers. */
+    'timepicker.separator': CssPartStates['timepicker']
+    'timepicker.footer': CssPartStates['timepicker']
 }
 
 /**

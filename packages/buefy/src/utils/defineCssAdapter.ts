@@ -10,6 +10,20 @@ import { cssStates } from './cssStates'
  */
 const KEPT = /^(b-.+|animation-content)$/
 
+/**
+ * Names that an element only gets with an adapter, because the styles for right-to-left pages find it
+ * by a class of Bulma otherwise. Without an adapter, they would change the HTML of every app.
+ */
+const ADDED: { [Name in CssPartName]?: string } = {
+    'timepicker.separator': 'b-timepicker-separator',
+}
+
+const getAdded = (name: CssPartName, { direction }: Record<string, unknown>) => [
+    ADDED[name],
+    // the styles turn what is right inside, so this is not for the button around an icon
+    direction && /(icon|arrow)$/.test(name) && `b-${direction}-icon`,
+]
+
 const isTone = (name: string) => name === 'light' || name === 'dark'
 
 /** The states that are a color, and where the second name of each goes. */
@@ -78,8 +92,10 @@ export function defineCssAdapter(adapter: CssAdapterFunction): CssAdapter {
             (root ? root.detail : detail) as never,
             root?.vm as never,
         )
-        const answer = adapter({ name, state: readState(raw), classes: own } as unknown as CssPart)
-        return answer == null ? undefined : [own.filter((item) => KEPT.test(item)), answer]
+        const state = readState(raw)
+        const answer = adapter({ name, state, classes: own } as unknown as CssPart)
+        if (answer == null) return undefined
+        return [own.filter((item) => KEPT.test(item)), getAdded(name, state), answer]
     }
     /*
      * In a list, because some tools merge the options of several places before Buefy gets them.
