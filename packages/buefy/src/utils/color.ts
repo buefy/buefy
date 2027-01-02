@@ -384,18 +384,20 @@ class Color {
                 return Color.parseIndex(index, index < 2 ** 24 ? 3 : 4)
             }
         } else if (typeof args[0] === 'string') {
-            if (args[0].trim() === '') {
+            // a color pasted into the picker can carry spaces around it
+            const text = args[0].trim()
+            if (text === '') {
                 return new Color()
             }
 
             let match: RegExpMatchArray | null
 
-            if (typeof colorsNammed[args[0].toLowerCase() as ColorName] === 'string') {
-                return Color.parseHex(colorsNammed[args[0].toLowerCase() as ColorName])
-            } else if ((match = args[0].match(/^(#|&h|0x)?(([a-f0-9]{3,4}){1,2})$/i)) !== null) {
+            if (typeof colorsNammed[text.toLowerCase() as ColorName] === 'string') {
+                return Color.parseHex(colorsNammed[text.toLowerCase() as ColorName])
+            } else if ((match = text.match(/^(#|&h|0x)?(([a-f0-9]{3,4}){1,2})$/i)) !== null) {
                 return Color.parseHex(match[2])
             } else if (
-                (match = args[0].match(
+                (match = text.match(
                     /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(\s*,\s*(\d+(?:\.\d+)?|\.\d+))?\s*\)$/i,
                 )) !== null
             ) {
@@ -407,7 +409,7 @@ class Color {
                 ]
 
                 return Color.fromRGB(...(channels.map((value) => Number(value)) as ChannelTuple))
-            } else if (args[0].match(/^(h(sl|wb)a?|lab|color|cmyk)\(/i)) {
+            } else if (text.match(/^(h(sl|wb)a?|lab|color|cmyk)\(/i)) {
                 throw new Error('Color expression not implemented yet')
             }
         }
