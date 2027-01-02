@@ -342,6 +342,24 @@ export interface CssPartStates {
     /** It has to turn. Not there if the app has its own in the slot. */
     'loading.icon': CssPartStates['loading']
 
+    message: CssColor & {
+        size: CssSize | undefined
+        /** It has a button to close it, if it has a header. */
+        closable: boolean
+    }
+    'message.header': CssPartStates['message']
+    /** An empty `<button>`, so the cross comes from CSS. */
+    'message.close': CssPartStates['message']
+    'message.body': CssPartStates['message']
+    /** The icon and the content next to each other. */
+    'message.row': CssPartStates['message']
+    'message.icon-column': CssPartStates['message']
+    /** `type` is the color of the message. */
+    'message.icon': CssPartStates['icon']
+    'message.content': CssPartStates['message']
+    /** The root of the progress bar that shows when it closes. */
+    'message.progress': CssPartStates['progress']
+
     modal: {
         fullScreen: boolean
         /** It covers an element of the app, and not the page. */

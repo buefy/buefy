@@ -2,6 +2,7 @@ import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BMessage from '@components/message/Message.vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BMessage>>
 
@@ -31,7 +32,7 @@ describe('BMessage', () => {
     describe('message prop', () => {
         const getBody = (props: object, slots = {}) =>
             shallowMount(BMessage, { props: { title: 'Title', ...props }, slots }).find(
-                '.message-body',
+                part('message.body'),
             )
 
         it('shows the text without a slot', () => {
@@ -46,7 +47,7 @@ describe('BMessage', () => {
 
         it('shows the icon next to it', () => {
             const body = getBody({ message: 'Hello', type: 'is-info', hasIcon: true })
-            expect(body.find('.media-left').exists()).toBe(true)
+            expect(body.find(part('message.icon-column')).exists()).toBe(true)
         })
 
         it('gives way to the default slot', () => {
@@ -59,9 +60,9 @@ describe('BMessage', () => {
                 data: () => ({ hasSlot: false }),
                 template: '<b-message message="Hello"><b v-if="hasSlot">Slot</b></b-message>',
             })
-            expect(wrapper.find('.message-body').text()).toBe('Hello')
+            expect(wrapper.find(part('message.body')).text()).toBe('Hello')
             await wrapper.setData({ hasSlot: true })
-            expect(wrapper.find('.message-body').text()).toBe('Slot')
+            expect(wrapper.find(part('message.body')).text()).toBe('Slot')
         })
 
         it('has no body without a text and a slot', () => {

@@ -11,7 +11,13 @@ export type CssClasses = string | false | null | undefined | Record<string, unkn
 
 /** The parts that are the root of another component of Buefy. */
 export type CssRootPartName =
-    'field.group' | 'input.icon' | 'select.icon' | 'notification.icon' | 'notification.progress'
+    | 'field.group'
+    | 'input.icon'
+    | 'select.icon'
+    | 'message.icon'
+    | 'message.progress'
+    | 'notification.icon'
+    | 'notification.progress'
 
 /**
  * What the component says about one of several elements that are the same part, and nothing else

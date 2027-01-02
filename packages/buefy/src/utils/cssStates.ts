@@ -13,6 +13,7 @@ import type BIcon from '../components/icon/Icon.vue'
 import type BImage from '../components/image/Image.vue'
 import type BInput from '../components/input/Input.vue'
 import type BLoading from '../components/loading/Loading.vue'
+import type BMessage from '../components/message/Message.vue'
 import type BModal from '../components/modal/Modal.vue'
 import type BNotification from '../components/notification/Notification.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
@@ -164,6 +165,7 @@ type AutocompleteValues = Values<
     | 'selectableFooter'
 >
 type LoadingValues = Values<typeof BLoading, 'displayInFullPage'>
+type MessageValues = Values<typeof BMessage, 'type' | 'size' | 'closable'>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
 type NotificationValues = Values<typeof BNotification, 'type' | 'position' | 'closable'>
 type ProgressValues = Values<
@@ -339,6 +341,8 @@ const autocomplete = (vm: AutocompleteValues) => ({
 })
 
 const loading = (vm: LoadingValues) => ({ fullPage: vm.displayInFullPage })
+
+const message = (vm: MessageValues) => ({ type: vm.type, size: vm.size, closable: vm.closable })
 
 const modal = (vm: ModalValues) => ({
     fullScreen: vm.fullScreen,
@@ -519,6 +523,15 @@ export const cssStates = {
     loading,
     'loading.background': loading,
     'loading.icon': loading,
+    message,
+    'message.header': message,
+    'message.close': message,
+    'message.body': message,
+    'message.row': message,
+    'message.icon-column': message,
+    'message.icon': noticeIcon,
+    'message.content': message,
+    'message.progress': progress,
     modal,
     'modal.background': modal,
     'modal.content': modal,
