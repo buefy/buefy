@@ -275,6 +275,24 @@ it('removes all old classes from a tooltip in the body', async () => {
     expect(classes()).not.toContain('is-small')
 })
 
+it('updates the classes of an autocomplete in the body', async () => {
+    const state = mount(
+        `<b-autocomplete placeholder="Find" append-to-body open-on-focus :data="['Item']" :expanded="expanded" />`,
+        { expanded: true },
+    )
+    await page.getByPlaceholder('Find').click()
+    const isExpanded = () =>
+        page
+            .getByText('Item')
+            .element()
+            .closest(part('autocomplete'))!
+            .matches(part('autocomplete', 'expanded'))
+    await expect.poll(isExpanded).toBe(true)
+    state.expanded = false
+    await userEvent.keyboard('{Escape}{ArrowDown}')
+    await expect.poll(isExpanded).toBe(false)
+})
+
 it('removes all old classes from an autocomplete in the body', async () => {
     const state = mount(
         `<b-autocomplete placeholder="Find" append-to-body open-on-focus :data="['Item']" :expanded="expanded" />`,

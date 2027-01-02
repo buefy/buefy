@@ -245,27 +245,20 @@ describe('Upload', () => {
 describe('Numberinput at its limit', () => {
     const buttons = () => all(`${part('numberinput')} button`) as HTMLButtonElement[]
 
-    it.each([
+    const limits: [name: string, index: number, other: number, limit: number][] = [
         ['maximum', 1, 0, 3],
         ['minimum', 0, 1, 1],
-    ])('keeps the focus on the button at the %s', async (_, index, other, limit) => {
+    ]
+
+    it.each(limits)('keeps the focus on the button at the %s', async (_, index, other, limit) => {
         const state = mount(`<b-numberinput v-model="value" :min="1" :max="3" />`, { value: 2 })
         const button = buttons()[index]
         button.focus()
-        await userEvent.keyboard('{Shift}') // so that the focus is one of the keyboard
-        await new Promise((resolve) => setTimeout(resolve, 400)) // the transition
-        const { boxShadow, borderColor } = getComputedStyle(button)
-        expect(boxShadow).toContain('3px')
         await userEvent.keyboard('{Enter}')
         await settle()
         expect(state.value).toBe(limit)
         expect(focused()).toBe(button)
         expect(button.getAttribute('aria-disabled')).toBe('true')
-        expect(getComputedStyle(button.firstElementChild!).opacity).toBe('0.5')
-
-        // the ring stays, and isn't faded
-        await new Promise((resolve) => setTimeout(resolve, 400))
-        expect(getComputedStyle(button)).toMatchObject({ boxShadow, borderColor, opacity: '1' })
 
         // the window loses the focus, but the button is still the active element
         button.dispatchEvent(new FocusEvent('blur'))
@@ -281,6 +274,23 @@ describe('Numberinput at its limit', () => {
         await settle()
         expect(button.disabled).toBe(true)
         expect(button.hasAttribute('aria-disabled')).toBe(false)
+    })
+
+    it.each(limits)('keeps the ring of the focus at the %s', async (_, index) => {
+        mount(`<b-numberinput :model-value="2" :min="1" :max="3" />`)
+        const button = buttons()[index]
+        button.focus()
+        await userEvent.keyboard('{Shift}') // so that the focus is one of the keyboard
+        await new Promise((resolve) => setTimeout(resolve, 400)) // the transition
+        const { boxShadow, borderColor } = getComputedStyle(button)
+        expect(boxShadow).toContain('3px')
+        await userEvent.keyboard('{Enter}')
+        await settle()
+        expect(getComputedStyle(button.firstElementChild!).opacity).toBe('0.5')
+
+        // the ring stays, and isn't faded
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        expect(getComputedStyle(button)).toMatchObject({ boxShadow, borderColor, opacity: '1' })
     })
 
     it('is disabled right after a click', async () => {

@@ -298,7 +298,15 @@ describe('BModal', () => {
                 },
             },
         })
-        expect(wrapper.find(`${part('modal')}.is-active`).exists()).toBeTruthy()
+        expect(wrapper.find(part('modal')).exists()).toBe(true)
+    })
+
+    it('has the class that makes a modal visible', () => {
+        const wrapper = shallowMount(BModal, {
+            props: { modelValue: false, renderOnMounted: true },
+            global: { stubs: { transition: false } },
+        })
+        expect(wrapper.find(`${part('modal')}.is-active`).exists()).toBe(true)
     })
 })
 

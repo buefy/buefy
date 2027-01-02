@@ -1,5 +1,7 @@
 import { inject } from 'vitest'
 
+import { withoutClasses } from './without-classes'
+
 import type { CssPartName, CssPartStates } from '../src'
 
 /** The class that each part has without an adapter. Two parts can have the same one. */
@@ -119,6 +121,13 @@ export function part<Name extends CssPartName>(
     if (!hasAdapter) return [bulmaParts[name], ...classes].join('.')
     return [`part:${name}`, ...classes].map((mark) => `[class~="${mark}"]`).join('')
 }
+
+/** HTML to compare with the one that Buefy has without an adapter. With one, it has no classes. */
+export const comparableHtml = (html: string) => (hasAdapter ? withoutClasses(html) : html)
+
+/** Whether an element has no other class than the one of its part. With an adapter, it may. */
+export const hasOnlyClassOf = (name: CssPartName, element: Element) =>
+    hasAdapter || element.className === part(name).slice(1)
 
 /** A selector for the elements of several parts, such as the menus of a dropdown and a taginput. */
 export const anyPart = (...names: CssPartName[]) => `:is(${names.map((name) => part(name)).join()})`

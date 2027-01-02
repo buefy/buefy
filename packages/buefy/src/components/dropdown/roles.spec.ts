@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 
 import Buefy, { BDropdown, BDropdownItem } from '../../index'
-import { part } from '../../../test-adapters/parts'
+import { hasOnlyClassOf, part } from '../../../test-adapters/parts'
 
 const PLAIN = '<b-dropdown-item value="a">A</b-dropdown-item>'
 const LINK = '<b-dropdown-item has-link><a href="#">A</a></b-dropdown-item>'
@@ -60,6 +60,7 @@ describe('roles of BDropdown', () => {
         const wrapper = mount(BDropdownItem, { props: { separator: true } })
         const { element } = wrapper
         expect(element.matches(`hr${part('dropdown.divider')}`)).toBe(true)
+        expect(hasOnlyClassOf('dropdown.divider', element)).toBe(true)
         expect(element.getAttributeNames()).toEqual(['class'])
     })
 

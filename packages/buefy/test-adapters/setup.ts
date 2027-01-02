@@ -15,10 +15,13 @@ expect.addSnapshotSerializer({
 
 const isIn = (test: string, group: string) => test === group || test.startsWith(`${group} > `)
 
-beforeEach(({ task, skip }) => {
-    const override = overrides.find(
-        (item) => item.adapter === adapter && item.tests.some((test) => isIn(task.fullName, test)),
+const getOverrides = (test: string) =>
+    overrides.filter(
+        (item) => item.adapter === adapter && item.tests.some((entry) => isIn(test, entry)),
     )
+
+beforeEach(({ task, skip }) => {
+    const [override] = getOverrides(task.fullName)
     if (override?.expect === 'skip') skip(override.reason)
     // the types say that it is read-only, but Vitest looks at it after the test
     if (override) Object.assign(task, { fails: true })
@@ -37,4 +40,6 @@ beforeAll(({}, { file }) => {
         .flatMap(({ tests }) => tests)
         .filter((test) => isIn(test, file.fullName) && !names.includes(test))
     expect(unknown, 'overrides of tests that do not exist').toEqual([])
+    const doubled = names.filter((name) => getOverrides(name).length > 1)
+    expect(doubled, 'tests with two overrides').toEqual([])
 })

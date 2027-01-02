@@ -24,6 +24,9 @@ describe('BNumberinput', () => {
         it('renders by default', () => {
             expect(wrapper.find('input').exists()).toBeTruthy()
             expect(wrapper.find('button').exists()).toBeTruthy()
+        })
+
+        it('has a gap around its buttons', () => {
             expect(wrapper.classes()).toContain('is-grouped')
         })
 

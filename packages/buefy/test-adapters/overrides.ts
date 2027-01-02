@@ -6,7 +6,8 @@ export interface Override {
     /** As Vitest prints them: `src/a.spec.ts > group > test`, or only the start for all tests in it. */
     tests: string[]
     /**
-     * - `fails`: they run, and have to fail. When one passes, the override is no longer needed.
+     * - `fails`: they run, and have to fail. When one passes, the override is no longer needed. The
+     *   first failed check hides all others, so use it only for a test that checks nothing else.
      * - `skip`: they don't run. Only for what has no meaning with the adapter, such as the look of
      *   Bulma.
      */
@@ -20,27 +21,12 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            `${ICONS} > without the icons option > renders the HTML of the icon packs, the component and the aliases`,
-            `${ICONS} > without the icons option > leaves the root of a component as the component made it`,
-            `${ICONS} > buefyIcons > draws the icons of Buefy, and leaves the icons of the app to the pack`,
-            `${ICONS} > buefyIcons > falls back to the icon pack for a meaning without an adapter`,
-            `${ICONS} > buefyIcons > draws the icons that come by alias the same as without it`,
+            `${ICONS} > buefyIcons > marks the box of an icon that comes by alias`,
             `${ICONS} > what BIcon adds to the answer of an adapter > spins the loading icon`,
-            `${ICONS} > what BIcon adds to the answer of an adapter > adds none of it without an adapter`,
-            `${ICONS} > what an adapter gets and answers > renders paths, with size, color and class from BIcon`,
-            `${ICONS} > what an adapter gets and answers > renders components, with their props`,
-            `${ICONS} > what an adapter gets and answers > renders a symbol of a sprite`,
-            `${ICONS} > what an adapter gets and answers > renders the classes and the text of a font`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with a component that its map does not have`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with a path that its map does not have`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with an empty address of a symbol`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with an empty object`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with a string`,
-            `${ICONS} > an adapter with a mistake > counts as no answer if it answers with true`,
-            `${ICONS} > several adapters > asks them in order, and then the icon pack`,
+            `${ICONS} > what an adapter gets and answers > has the size and color of BIcon`,
         ],
         expect: 'fails',
-        reason: 'They compare the whole HTML of an icon, which has the classes of Bulma.',
+        reason: 'They look for the classes of Buefy around an icon.',
     },
     {
         adapter: 'plain',
@@ -55,7 +41,7 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'src/components/modal/Modal.spec.ts > BModal > should be rendered on mounted if active is false but renderOnMounted is true',
+            'src/components/modal/Modal.spec.ts > BModal > has the class that makes a modal visible',
         ],
         expect: 'fails',
         reason: 'It looks for `is-active`, which every modal of Bulma needs to be visible.',
@@ -63,7 +49,7 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'src/components/numberinput/Numberinput.spec.ts > BNumberinput > Rendered > renders by default',
+            'src/components/numberinput/Numberinput.spec.ts > BNumberinput > Rendered > has a gap around its buttons',
         ],
         expect: 'fails',
         reason: 'It looks for `is-grouped`, which only says that the buttons are not compact.',
@@ -92,21 +78,21 @@ export const overrides: Override[] = [
         adapter: 'plain',
         tests: [
             'test-browser/direction.spec.ts > the direction of a component > slides a switch in a ltr page with a part in rtl',
-            'test-browser/direction.spec.ts > left-to-right text in dir="auto" > opens a node of a tree with the key towards its children',
+            'test-browser/direction.spec.ts > left-to-right text in dir="auto" > has the icon of a closed node of a tree as the styles have it',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Carousel > has the next arrow and the last indicator at the end',
-            'test-browser/rtl-scripts.spec.ts > in a ltr page > CarouselList > shows the chosen item at the start',
+            'test-browser/rtl-scripts.spec.ts > in a ltr page > CarouselList > has arrows that point outwards, and the previous one at the start',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-left',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with play',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Carousel > has the next arrow and the last indicator at the end',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > CarouselList > shows the chosen item at the start',
+            'test-browser/rtl-scripts.spec.ts > in a rtl page > CarouselList > has arrows that point outwards, and the previous one at the start',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Pagination',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Datepicker',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Steps',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-left',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with play',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Tree > opens and closes a node with the arrow key that points there',
+            'test-browser/rtl-scripts.spec.ts > in a rtl page > Tree > points to the children of a closed node',
         ],
         expect: 'fails',
         reason: 'Only the CSS for Bulma mirrors icons and moves arrows, and it finds them by class.',
@@ -142,9 +128,9 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the focus on the button at the maximum',
-            'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the focus on the button at the minimum',
-            'test-browser/input-icons.spec.ts > reveals a password with the keyboard, and stays at the button',
+            'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the maximum',
+            'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the minimum',
+            'test-browser/input-icons.spec.ts > shows the focus on the button that reveals a password',
             'test-browser/inputs.spec.ts > keeps the native color picker visible in a grouped field',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: ',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: is-large',

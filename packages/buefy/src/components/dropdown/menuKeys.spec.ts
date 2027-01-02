@@ -3,7 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import Buefy from '../../index'
 import BDropdown from './Dropdown.vue'
-import { part } from '../../../test-adapters/parts'
+import { hasOnlyClassOf, part } from '../../../test-adapters/parts'
 
 enableAutoUnmount(afterEach)
 
@@ -621,6 +621,7 @@ describe('The menu keys of BDropdown', () => {
                 await settle()
                 expect(dropdown().isOpen).toBe(true)
                 expect(document.activeElement!.matches(part('dropdown.trigger'))).toBe(true)
+                expect(hasOnlyClassOf('dropdown.trigger', document.activeElement!)).toBe(true)
             },
         )
 
@@ -657,6 +658,7 @@ describe('The menu keys of BDropdown', () => {
             await settle()
             expect(dropdown().isOpen).toBe(true)
             expect(document.activeElement!.matches(part('dropdown.trigger'))).toBe(true)
+            expect(hasOnlyClassOf('dropdown.trigger', document.activeElement!)).toBe(true)
             expect(press('ArrowDown')).toBe(true)
         })
     })

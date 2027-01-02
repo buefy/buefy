@@ -39,14 +39,20 @@ describe('BRadioButton', () => {
         expect((wrapper.vm.$refs.input as HTMLInputElement).focus).toHaveBeenCalled()
     })
 
-    it.each([
+    const values: [string, object][] = [
         ['an equal object', { modelValue: { id: 1 }, nativeValue: { id: 1 } }],
         ['another object', { modelValue: { id: 2 }, nativeValue: { id: 1 } }],
         ['a number written as text', { modelValue: '1', nativeValue: 1 }],
-    ])('is colored only if the input is checked: %s', (_, props) => {
-        const w = shallowMount(BRadioButton, { props: props as object })
+    ]
+    it.each(values)('looks checked only if the input is checked: %s', (_, props) => {
+        const w = shallowMount(BRadioButton, { props })
         const { checked } = w.get('input').element as HTMLInputElement
         expect(w.get('label').classes(stateClass('radio-button', 'checked'))).toBe(checked)
+    })
+
+    it.each(values)('is colored only if the input is checked: %s', (_, props) => {
+        const w = shallowMount(BRadioButton, { props })
+        const { checked } = w.get('input').element as HTMLInputElement
         expect(w.get('label').classes(stateClass('radio-button', 'type:primary'))).toBe(checked)
     })
 })

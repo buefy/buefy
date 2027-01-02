@@ -278,12 +278,17 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(slide(1)).toBeCloseTo(200, 0)
             state.value = 2
             await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
-            // before the last item, which hides the next arrow
-            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
-            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
             await userEvent.click(find('.carousel-arrow .has-icons-right'))
             expect(state.value).toBe(3)
             await expect.poll(() => slide(3)).toBeCloseTo(0, 0)
+        })
+
+        it('has arrows that point outwards, and the previous one at the start', async () => {
+            // not the last item, which hides the next arrow
+            mount(list, { value: 2, data })
+            await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
+            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
+            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
             const outer = box('.carousel-list')
             expect(indent(outer, box('.carousel-arrow .has-icons-left'))).toBeCloseTo(24, 0)
         })
@@ -398,13 +403,19 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
     })
 
     describe('Tree', () => {
+        it('points to the children of a closed node', () => {
+            mount(`<b-tree :data="state.nodes" />`, {
+                nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
+            })
+            expect(side(`.b-tree-node-toggle ${part('icon')}`)).toBe(toEnd)
+        })
+
         it('opens and closes a node with the arrow key that points there', async () => {
             mount(`<b-tree :data="state.nodes" />`, {
                 nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
             })
             const node = find('.b-tree-node')
             const [open, close] = dir === 'ltr' ? ['Right', 'Left'] : ['Left', 'Right']
-            expect(side(`.b-tree-node-toggle ${part('icon')}`)).toBe(toEnd)
             node.focus()
             await userEvent.keyboard(`{Arrow${close}}`)
             expect(node.getAttribute('aria-expanded')).toBe('false')

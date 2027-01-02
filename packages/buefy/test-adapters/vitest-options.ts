@@ -19,14 +19,14 @@ export const adapterOptions: TestOptions = adapter
     : {}
 
 /** These set an adapter themselves, or check what happens without one. */
-export const adapterExcludes = adapter
-    ? [
-          'src/utils/cssAdapter*.spec.ts',
-          'src/components/autocomplete/AutocompleteAdapter.spec.ts',
-          'test-browser/adapter-behavior.spec.ts',
-          'test-browser/without-classes.spec.ts',
-      ]
-    : []
+export const filesWithOwnAdapter = [
+    'src/utils/cssAdapter*.spec.ts',
+    'src/components/autocomplete/AutocompleteAdapter.spec.ts',
+    'test-browser/adapter-behavior.spec.ts',
+    'test-browser/without-classes.spec.ts',
+]
+
+export const adapterExcludes = adapter ? filesWithOwnAdapter : []
 
 declare module 'vitest' {
     interface ProvidedContext {

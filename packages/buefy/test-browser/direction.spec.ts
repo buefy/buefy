@@ -161,15 +161,20 @@ describe.each([
         expect(await press('ArrowLeft')).toBeLessThan(0)
     })
 
+    it('has the icon of a closed node of a tree as the styles have it', async () => {
+        await show(`<b-tree :data="state.nodes" />`, {
+            nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
+        })
+        const { transform } = getComputedStyle(inside(`.b-tree-node-toggle ${part('icon')} > *`))
+        expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
+    })
+
     it('opens a node of a tree with the key towards its children', async () => {
         await show(`<b-tree :data="state.nodes" />`, {
             nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
         })
         const [open, close] =
             direction === 'ltr' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']
-        // the icon of a closed node follows the styles
-        const { transform } = getComputedStyle(inside(`.b-tree-node-toggle ${part('icon')} > *`))
-        expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
         const node = inside('.b-tree-node')
         node.focus()
         await userEvent.keyboard(`{${close}}`)
