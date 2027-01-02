@@ -266,6 +266,15 @@ $carousel-overlay-z: 40 !default;
     }
 }
 
+// With an adapter of the `cssAdapter` option, which replaces the classes above. These two rules are no
+// look: the scripts count on them, as `CarouselList.vue` says.
+.b-carousel-slides#{direction.$rtl} {
+    transform: translateX(var(--b-carousel-list-shift)) !important;
+}
+.b-draggable {
+    touch-action: pan-y pinch-zoom;
+}
+
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`
 @media (forced-colors: active) {
     .#{iv.$class-prefix}carousel .indicator-item {

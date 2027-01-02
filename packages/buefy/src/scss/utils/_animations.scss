@@ -153,8 +153,10 @@
 }
 // Only for tabs, steps and carousels, which have the next item on the left in
 // right-to-left pages. The side of a sidebar doesn't change there.
-// `:where()` lets apps still change these with a single class.
-:where(#{direction.$rtl} > :where(.tab-item, .step-item, .carousel-item)) {
+// `:where()` lets apps still change these with a single class. The names with `b-` are there with an
+// adapter of the `cssAdapter` option, which replaces the others.
+$-sliding-items: ".tab-item, .step-item, .carousel-item, .b-tab-item, .b-step-item, .b-carousel-item";
+:where(#{direction.$rtl} > :where(#{$-sliding-items})) {
     &.slide-prev-leave-to,
     &.slide-next-enter-from {
         transform: translate3d(100%, 0, 0);

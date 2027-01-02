@@ -404,3 +404,217 @@ addPicker(
     (attributes) =>
         `<b-colorpicker ${attributes}><template #header>${slot}</template></b-colorpicker>`,
 )
+
+add(
+    { position: [`position="is-bottom"`], own, closed: [`:model-value="false"`] },
+    (attributes) =>
+        `<b-collapse ${attributes}><template #trigger>Open</template>Content</b-collapse>`,
+)
+
+add(
+    {
+        icon: [`icon="home"`],
+        size,
+        own,
+        link: [`href="#a"`, `:compat-fallthrough="false"`],
+        ...on('model-value', 'expanded', 'disabled'),
+    },
+    (attributes) =>
+        `<b-menu><b-menu-list label="Menu" ${attributes.includes('icon') ? 'icon="home"' : ''}>
+            <b-menu-item label="A" ${attributes}><b-menu-item label="B" /></b-menu-item>
+        </b-menu-list></b-menu>`,
+)
+adapterCases.push(
+    `<b-menu class="own"><b-menu-list><template #label>Menu</template><b-menu-item><template #label>A</template></b-menu-item></b-menu-list></b-menu>`,
+)
+
+const navbarItems = `
+    <template #brand><b-navbar-item class="own">Brand</b-navbar-item></template>
+    <template #start>
+        <b-navbar-item active>A</b-navbar-item>
+        <b-navbar-item tag="div" class="own"><b-button>B</b-button></b-navbar-item>
+    </template>`
+add(
+    {
+        type: [...type, `:type="{ 'is-info': true }"`],
+        own,
+        fixed: [`fixed-top`, `fixed-bottom`],
+        wrapper: [`wrapper-class="own"`],
+        burger: [`:mobile-burger="false"`],
+        ...on('transparent', 'model-value', 'centered', 'spaced', 'shadow'),
+    },
+    (attributes) => `<b-navbar ${attributes}>${navbarItems}</b-navbar>`,
+)
+add(
+    {
+        own,
+        fallthrough: [`:compat-fallthrough="false"`],
+        ...on('hoverable', 'active', 'right', 'arrowless', 'boxed', 'collapsible'),
+    },
+    (attributes) =>
+        `<b-navbar><template #end>
+            <b-navbar-dropdown label="More" ${attributes}><b-navbar-item>A</b-navbar-item></b-navbar-dropdown>
+        </template></b-navbar>`,
+)
+
+const pages = `
+    <template #previous="{ page }"><b-pagination-button :page="page" class="own">Back</b-pagination-button></template>
+    <template #default="{ page }"><b-pagination-button :page="page" tag="button" /></template>
+    <template #next="{ page }"><b-pagination-button :page="page" disabled>On</b-pagination-button></template>`
+for (const slots of ['', pages]) {
+    add(
+        {
+            size,
+            own,
+            order: [`order="is-centered"`, `order="is-right"`],
+            inputPosition: [
+                `page-input-position="is-input-left"`,
+                `page-input-position="is-input-right"`,
+            ],
+            page: [`:model-value="1"`, `:model-value="10"`],
+            ...on('simple', 'rounded', 'page-input'),
+        },
+        (attributes) =>
+            `<b-pagination :total="100" :per-page="10" ${attributes.includes('model') ? '' : ':model-value="5"'} ${attributes}>${slots}</b-pagination>`,
+    )
+}
+
+add(
+    {
+        type: [...type, `:type="{ 'is-info': true }"`],
+        own,
+        position: [`position="absolute"`, `position="static"`],
+        mobile: ['reduce', 'hide', 'fullwidth'].map((name) => `mobile="${name}"`),
+        delay: [`:delay="100"`],
+        ...on('overlay', 'fullheight', 'fullwidth', 'right', 'reduce'),
+        ...on('expand-on-hover', 'expand-on-hover-fixed'),
+    },
+    (attributes) => `<b-sidebar model-value ${attributes}>Content</b-sidebar>`,
+)
+
+add(
+    {
+        type: ['is-boxed', 'is-toggle', 'is-toggle-rounded'].map((name) => `type="${name}"`),
+        size,
+        own,
+        position: [`position="is-centered"`, `position="is-right"`],
+        destroy: [`destroy-on-hide`, `:animated="false"`],
+        ...on('expanded', 'vertical', 'multiline'),
+    },
+    (attributes) =>
+        `<b-tabs ${attributes}>
+            <b-tab-item label="A" icon="home" header-class="own">A</b-tab-item>
+            <b-tab-item disabled class="own"><template #header>B</template>B</b-tab-item>
+            <b-tab-item label="C" :visible="false">C</b-tab-item>
+        </b-tabs>`,
+)
+add(
+    {
+        type,
+        size,
+        own,
+        position: [`position="is-right"`],
+        label: [`label-position="right"`, `label-position="left"`],
+        mobile: [`mobile-mode="compact"`, `:mobile-mode="null"`],
+        plain: [`:rounded="false"`, `:animated="false"`],
+        navigation: [`:has-navigation="false"`],
+        ...on('vertical'),
+    },
+    (attributes) =>
+        `<b-steps :model-value="1" ${attributes}>
+            <b-step-item label="A" step="1" type="is-success" header-class="own">A</b-step-item>
+            <b-step-item label="B" icon="home" clickable>B</b-step-item>
+            <b-step-item label="C" class="own">C</b-step-item>
+        </b-steps>`,
+)
+
+const arrows = {
+    arrow: [`:arrow="false"`, `:arrow-hover="false"`],
+    iconSize: [`icon-size="is-large"`],
+}
+add(
+    {
+        ...arrows,
+        own,
+        position: [`indicator-position="is-top"`],
+        style: [`indicator-style="is-boxes"`, `indicator-style="is-lines"`],
+        custom: [`indicator-custom`, `indicator-custom indicator-custom-size="is-medium"`],
+        inside: [`:indicator-inside="false"`, `:indicator="false"`],
+        progress: [`progress`, `progress progress-type="is-danger"`],
+        animated: [`animated="fade"`],
+        ...on('overlay', 'indicator-background'),
+    },
+    (attributes) =>
+        `<b-carousel :autoplay="false" ${attributes}>
+            <b-carousel-item class="own">A</b-carousel-item><b-carousel-item>B</b-carousel-item>
+        </b-carousel>`,
+)
+adapterCases.push(
+    ...['', 'pause-info-type="is-danger is-light"'].map(
+        (attributes) =>
+            `<b-carousel ${attributes}><b-carousel-item>A</b-carousel-item><b-carousel-item>B</b-carousel-item></b-carousel>`,
+    ),
+)
+add(
+    {
+        ...arrows,
+        own,
+        value: [`:model-value="1"`],
+        drag: [`:has-drag="false"`],
+        ...on('has-grayscale', 'has-opacity', 'as-indicator', 'repeat'),
+    },
+    (attributes) =>
+        `<b-carousel-list :items-to-show="1" :data="[{}, {}, {}]" ${attributes}><template #item>A</template></b-carousel-list>`,
+)
+
+for (const slots of ['', '<template #icon>I</template>', '<template #default>A</template>']) {
+    add(
+        {
+            variant: ['toggle', 'swap', 'buttons', 'radio', 'dropdown'].map(
+                (name) => `variant="${name}"`,
+            ),
+            type,
+            size,
+            own,
+            ...on('disabled'),
+        },
+        (attributes) => `<b-theme-switcher ${attributes}>${slots}</b-theme-switcher>`,
+    )
+}
+
+add(
+    {
+        type,
+        size,
+        own,
+        position: ['is-top', 'is-bottom', 'is-left', 'is-right'].map(
+            (name) => `position="${name}"`,
+        ),
+        content: [`content-class="own"`],
+        ...on('always', 'square', 'dashed', 'multilined', 'append-to-body'),
+    },
+    // a copy in the body accepts only one name as the type
+    (attributes) =>
+        `<b-tooltip label="Help" ${attributes.replace(/ is-light(?=.*append)/, '')}>Text</b-tooltip>`,
+)
+
+const nodes = `[{ id: 1, label: 'A', children: [{ id: 2, label: 'B' }] }, { id: 3, label: 'C', disabled: true }]`
+add(
+    {
+        size,
+        own,
+        mode: [
+            `selection-mode="single" :selected="1"`,
+            `selection-mode="multiple" :selected="[1]"`,
+            `selection-mode="checkbox" :checked-keys="[2]"`,
+        ],
+        icon: [`lazy :load="() => ({ then() {} })"`],
+        ...on('default-expand-all'),
+    },
+    (attributes) => `<b-tree :data="${nodes}" ${attributes} />`,
+)
+adapterCases.push(
+    `<b-tree :data="[]" class="own" />`,
+    `<b-tree :data="${nodes}"><template #icon>I</template><template #default>A</template></b-tree>`,
+    `<b-tree :data="[{ id: 1, label: 'A' }]" lazy :load="() => { throw Error('No') }" />`,
+)

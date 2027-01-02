@@ -14,7 +14,7 @@ import {
     DEFAULT_FIELDS,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
-import { part } from '../../../test-adapters/parts'
+import { anyPart, part } from '../../../test-adapters/parts'
 
 const simpleData = [
     {
@@ -594,7 +594,13 @@ describe('BTree icons', () => {
         await wrapper.find('[data-node-key="loading"] .b-tree-node-toggle').trigger('click')
         await wrapper.find('[data-node-key="failed"] .b-tree-node-toggle').trigger('click')
         await flushPromises()
-        return [...new Set(wrapper.findAll(`${part('icon')} i`).map((icon) => icon.classes()[1]))]
+        return [
+            ...new Set(
+                wrapper
+                    .findAll(`${anyPart('tree.toggle-icon', 'tree.icon', 'tree.error-icon')} i`)
+                    .map((icon) => icon.classes()[1]),
+            ),
+        ]
     }
 
     it('keeps the names of Material Design Icons', async () => {

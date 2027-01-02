@@ -165,7 +165,7 @@ describe.each([
         await show(`<b-tree :data="state.nodes" />`, {
             nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
         })
-        const { transform } = getComputedStyle(inside(`.b-tree-node-toggle ${part('icon')} > *`))
+        const { transform } = getComputedStyle(inside(`${part('tree.toggle')} > * > *`))
         expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
     })
 

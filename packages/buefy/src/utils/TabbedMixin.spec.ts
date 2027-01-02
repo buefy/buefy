@@ -8,13 +8,14 @@ import BStepItem from '../components/steps/StepItem.vue'
 import BSteps from '../components/steps/Steps.vue'
 import BTabItem from '../components/tabs/TabItem.vue'
 import BTabs from '../components/tabs/Tabs.vue'
+import { part } from '../../test-adapters/parts'
 
 type Model = string | number | null | undefined
 
 describe.each([
-    ['BTabs', BTabs as Component, BTabItem as Component, '.tabs li'],
-    ['BSteps', BSteps as Component, BStepItem as Component, '.step-items li'],
-])('%s', (_, Parent, Item, buttons) => {
+    ['BTabs', BTabs as Component, BTabItem as Component, 'tabs.item'],
+    ['BSteps', BSteps as Component, BStepItem as Component, 'steps.item'],
+] as const)('%s', (_, Parent, Item, button) => {
     let wrapper: VueWrapper
 
     interface TestItem {
@@ -49,15 +50,15 @@ describe.each([
         return emitted
     }
 
-    const labels = () => wrapper.findAll(buttons).map((el) => el.text())
-    const active = () => wrapper.find(`${buttons}.is-active`).text()
+    const labels = () => wrapper.findAll(part(button)).map((el) => el.text())
+    const active = () => wrapper.find(part(button, 'selected')).text()
     const panel = () =>
         wrapper
             .findAll('.panel')
             .filter((el) => el.element.parentElement!.style.display !== 'none')
             .map((el) => el.text())
     const click = async (index: number) => {
-        await wrapper.findAll(`${buttons} > a`)[index].trigger('click')
+        await wrapper.findAll(`${part(button)} > a`)[index].trigger('click')
         await nextTick()
     }
 

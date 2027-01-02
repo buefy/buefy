@@ -4,6 +4,7 @@ import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import ThemeSwitcher from './ThemeSwitcher.vue'
+import { stateClass } from '../../../test-adapters/parts'
 
 describe('BThemeSwitcher on a server', () => {
     it('renders without `window`, `document` or `localStorage`', async () => {
@@ -24,7 +25,8 @@ describe('BThemeSwitcher on a server', () => {
 
     it.each(variants)('renders the %s variant with its icons', async (variant) => {
         const html = await renderToString(createSSRApp(ThemeSwitcher, { variant, themes }))
-        expect(html).toContain(`b-theme-switcher is-${variant}`)
+        expect(html).toContain('b-theme-switcher ')
+        expect(html).toContain(stateClass('theme-switcher', `variant:${variant}`))
         // The pair of `toggle` and `swap` is light and dark
         const hasAll = variant !== 'toggle' && variant !== 'swap'
         expect(html.includes('mdi-waves')).toBe(hasAll)

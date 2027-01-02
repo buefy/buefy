@@ -47,7 +47,7 @@ describe('the focus after an overlay closes', () => {
         ['dialog', '.dialog', '<b-dialog v-if="open" message="Text" />'],
         [
             'sidebar',
-            '.sidebar-content',
+            part('sidebar.content'),
             '<b-sidebar v-if="open" model-value><button>In</button></b-sidebar>',
         ],
     ])('returns if the app removes an open %s', async (_name, selector, template) => {
@@ -335,7 +335,7 @@ describe('the focus after a sidebar closes', () => {
             { open },
         )
         if (!open) await button('Open').click()
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         return state
     }
 
@@ -343,7 +343,7 @@ describe('the focus after a sidebar closes', () => {
         await mountSidebar('overlay')
         ;(button('Done').element() as HTMLElement).focus()
         await page.getByText('Outside').click({ force: true })
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expect.element(button('Open')).toHaveFocus()
     })
 
@@ -351,13 +351,13 @@ describe('the focus after a sidebar closes', () => {
         await mountSidebar()
         ;(button('Done').element() as HTMLElement).focus()
         await page.getByText('Outside').click({ position: { x: 2, y: 2 } })
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expectFocusOnPage()
 
         await button('Open').click()
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await page.getByLabelText('Name').click()
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expect.element(page.getByLabelText('Name')).toHaveFocus()
     })
 
@@ -365,7 +365,7 @@ describe('the focus after a sidebar closes', () => {
         const state = await mountSidebar('position="static"')
         await page.getByLabelText('Name').click()
         state.open = false
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expect.element(page.getByLabelText('Name')).toHaveFocus()
     })
 
@@ -373,7 +373,7 @@ describe('the focus after a sidebar closes', () => {
         const state = await mountSidebar('position="static"', true)
         expect(document.activeElement).toBe(document.body)
         await button('Done').click()
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         expect(state.open).toBe(false)
         await expectFocusOnPage()
     })
@@ -519,10 +519,10 @@ describe('the focus with two overlays that open at once', () => {
         ['a sidebar with an overlay', '<b-sidebar v-model="first" overlay>Below</b-sidebar>'],
         [
             'a modal without a trap',
-            '<b-modal v-model="first" :trap-focus="false" custom-class="sidebar-content">Below</b-modal>',
+            '<b-modal v-model="first" :trap-focus="false" custom-class="is-first">Below</b-modal>',
         ],
     ])('returns to the page above %s', async (_name, below) => {
-        await mountBoth(below, '.sidebar-content')
+        await mountBoth(below, `.is-first, ${part('sidebar.content')}`)
         await expect.element(button('Both')).toHaveFocus()
     })
 
@@ -866,7 +866,7 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
             'tooltip',
             `<b-tooltip label="Text" :triggers="['focus']">${button}</b-tooltip>`,
             'button',
-            '.tooltip-content',
+            part('tooltip.content'),
         ],
     ] as const
 
@@ -931,7 +931,7 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
         const element = find('.row :is(button, input)')!
         const isOpen = () =>
             find(
-                `.tooltip-content, ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+                anyPart('tooltip.content', 'dropdown.menu', 'autocomplete.menu'),
             )!.checkVisibility()
         element.focus()
         await expect.poll(isOpen).toBe(true)

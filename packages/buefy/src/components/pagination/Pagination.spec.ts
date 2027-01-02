@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import BPagination from '@components/pagination/Pagination.vue'
 import BTable from '@components/table/Table.vue'
 import config, { setOptions } from '@utils/config'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BPagination>>
 
@@ -132,10 +133,10 @@ describe('BPagination debounce-page-input change', () => {
     })
 
     describe('accessible names', () => {
+        const previous = part('pagination.button', 'direction:previous')
+        const next = part('pagination.button', 'direction:next')
         const names = (root: VueWrapper) =>
-            ['.pagination', '.pagination-previous', '.pagination-next'].map((selector) =>
-                root.find(selector).attributes('aria-label'),
-            )
+            ['nav', previous, next].map((selector) => root.find(selector).attributes('aria-label'))
         const defaults = { ...config }
 
         const setGlobalLabels = () =>
@@ -176,7 +177,9 @@ describe('BPagination debounce-page-input change', () => {
             expect(names(mount(BTable, { attrs }))).toEqual(['Seiten', 'Zurück', 'Weiter'])
 
             const table = mount(BTable, { attrs: { ...attrs, 'aria-pagination-label': 'Orders' } })
-            const labels = table.findAll('.pagination').map((nav) => nav.attributes('aria-label'))
+            const labels = table
+                .findAll(part('pagination'))
+                .map((nav) => nav.attributes('aria-label'))
             expect(labels).toEqual(['Orders', 'Orders'])
         })
     })
@@ -191,7 +194,7 @@ describe('BPagination debounce-page-input change', () => {
                     ariaCurrentLabel: 'Current',
                 },
             })
-            const current = pagination.findAll('.is-current')
+            const current = pagination.findAll(part('pagination.button', 'selected'))
             expect(current.map((page) => page.text())).toEqual(['2'])
             expect(current[0].attributes('aria-label')).toBe('Current, Page 2.')
         })

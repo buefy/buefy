@@ -13,7 +13,7 @@ import BTable from '@components/table/Table.vue'
 import BThemeSwitcher from '@components/themeswitcher/ThemeSwitcher.vue'
 import config from '@utils/config'
 import { enableIconDrawing } from '@utils/iconDrawing'
-import { comparableHtml } from '../../../test-adapters/parts'
+import { comparableHtml, part } from '../../../test-adapters/parts'
 
 // these tests change `config` itself, and not with a function that sets options
 enableIconDrawing()
@@ -423,7 +423,11 @@ describe('icon adapters', () => {
             const chosen = mount(BPagination, {
                 props: { total: 100, modelValue: 2, iconPrev: 'arrow-left' },
             })
-            expect(chosen.get('.pagination-previous path').attributes('d')).toBe('M5,5H6')
+            expect(
+                chosen
+                    .get(`${part('pagination.button', 'direction:previous')} path`)
+                    .attributes('d'),
+            ).toBe('M5,5H6')
         })
 
         it('follows a ref that the adapter reads', async () => {

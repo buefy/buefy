@@ -5,6 +5,7 @@ import { createSSRApp, defineAsyncComponent, defineComponent } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Buefy, { BStepItem, BSteps, BTabItem, BTabs } from '../index'
+import { part, stateClass } from '../../test-adapters/parts'
 
 const wrapped = (item: object) =>
     defineComponent({
@@ -36,10 +37,11 @@ const render = async (template: string, data = {}, components = {}) => {
 const text = (el: Element) => el.textContent!.trim()
 const isShown = (el: Element) => (el as HTMLElement).style.display !== 'none'
 
+const selected = [part('tabs.item', 'selected'), part('steps.item', 'selected')].join()
 /** The labels of the buttons, the active one, and the content that is shown. */
 const summary = (root: ParentNode) => ({
     buttons: Array.from(root.querySelectorAll('nav li'), text),
-    active: Array.from(root.querySelectorAll('nav li.is-active'), text),
+    active: Array.from(root.querySelectorAll(selected), text),
     shown: Array.from(root.querySelectorAll('section > div')).filter(isShown).map(text),
 })
 
@@ -133,7 +135,9 @@ describe('tabs on a server', () => {
             `<b-tabs><b-tab-item><template #header><b>Bold</b></template></b-tab-item><b-tab-item label="B" disabled /></b-tabs>`,
         )
         expect(html.querySelector('a[role=tab] b')!.textContent).toBe('Bold')
-        expect(html.querySelectorAll('li')[1].className).toContain('is-disabled')
+        expect(html.querySelectorAll('li')[1].className).toContain(
+            stateClass('tabs.item', 'disabled'),
+        )
     })
 
     it('only renders ids that are the same in the browser', async () => {
@@ -158,10 +162,12 @@ describe('steps on a server', () => {
     it('knows whether there is a previous and a next step', async () => {
         const steps = '<b-step-item label="A" /><b-step-item label="B" />'
         const html = await render(`<b-steps :model-value="1">${steps}</b-steps>`)
-        const disabled = (name: string) =>
-            html.querySelector(`.pagination-${name}`)!.getAttribute('aria-disabled')
+        const disabled = (name: 'previous' | 'next') =>
+            html
+                .querySelector(part('steps.navigation-button', `direction:${name}`))!
+                .getAttribute('aria-disabled')
         expect([disabled('previous'), disabled('next')]).toEqual([null, 'true'])
-        expect(html.querySelector('li')!.className).toContain('is-previous')
+        expect(html.querySelector('li')!.className).toContain(stateClass('steps.item', 'completed'))
     })
 })
 

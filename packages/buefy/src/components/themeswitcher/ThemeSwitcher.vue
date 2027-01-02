@@ -1,7 +1,6 @@
 <template>
     <div
-        class="b-theme-switcher"
-        :class="rootClasses"
+        :class="buefyClass('theme-switcher', ['b-theme-switcher', rootClasses])"
         :role="rootRole"
         :aria-label="rootRole ? label : undefined">
         <slot
@@ -12,10 +11,13 @@
             :disabled="disabled" />
 
         <template v-else-if="variant === 'icons'">
-            <span v-for="option in options" :key="option.value" class="b-theme-switcher-option">
+            <span
+                v-for="option in options"
+                :key="option.value"
+                :class="buefyClass('theme-switcher.option', 'b-theme-switcher-option')">
                 <input
                     v-model="checkedTheme"
-                    class="b-theme-switcher-input"
+                    :class="buefyClass('theme-switcher.input', 'b-theme-switcher-input')"
                     type="radio"
                     form=""
                     autocomplete="off"
@@ -27,12 +29,12 @@
                 <theme-switcher-icon
                     class="b-theme-switcher-icon"
                     :option="option"
-                    :content="$slots.icon" />
+                    v-bind="getIconAttrs()" />
             </span>
         </template>
 
         <template v-else-if="variant === 'toggle' && pair.length > 1">
-            <theme-switcher-icon :option="pair[0]" :content="$slots.icon" />
+            <theme-switcher-icon :option="pair[0]" v-bind="getIconAttrs()" />
             <b-switch
                 :model-value="shownInPair"
                 :false-value="pair[0].value"
@@ -42,8 +44,10 @@
                 :disabled="disabled"
                 :title="pair[1].label"
                 @update:model-value="pick">
-                <theme-switcher-icon :option="pair[1]" :content="$slots.icon" />
-                <span class="is-sr-only">{{ pair[1].label }}</span>
+                <theme-switcher-icon :option="pair[1]" v-bind="getIconAttrs()" />
+                <span :class="buefyClass('theme-switcher.hidden-label', 'is-sr-only')">{{
+                    pair[1].label
+                }}</span>
             </b-switch>
         </template>
 
@@ -56,10 +60,12 @@
             :aria-pressed="isSwapped ? 'true' : 'false'"
             :title="pair[1].label"
             @click="pick(pair[isSwapped ? 0 : 1].value)">
-            <theme-switcher-icon :option="pair[isSwapped ? 1 : 0]" :content="$slots.icon" />
+            <theme-switcher-icon :option="pair[isSwapped ? 1 : 0]" v-bind="getIconAttrs()" />
         </b-button>
 
-        <div v-else-if="variant === 'buttons'" class="field has-addons">
+        <div
+            v-else-if="variant === 'buttons'"
+            :class="buefyClass('theme-switcher.buttons', 'field has-addons')">
             <b-radio-button
                 v-for="option in options"
                 :key="option.value"
@@ -69,7 +75,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <theme-switcher-icon :option="option" :content="$slots.icon" />
+                <theme-switcher-icon :option="option" v-bind="getIconAttrs()" />
                 <span>{{ option.label }}</span>
             </b-radio-button>
         </div>
@@ -84,7 +90,7 @@
                 :type="type"
                 :size="size"
                 :disabled="disabled">
-                <theme-switcher-icon :option="option" :content="$slots.icon" />
+                <theme-switcher-icon :option="option" v-bind="getIconAttrs()" />
                 <span>{{ option.label }}</span>
             </b-radio>
         </template>
@@ -107,14 +113,14 @@
                     :disabled="disabled"
                     :aria-label="buefyTriggerLabel"
                     :aria-expanded="active ? 'true' : 'false'">
-                    <theme-switcher-icon :option="shownOption" :content="$slots.icon" />
+                    <theme-switcher-icon :option="shownOption" v-bind="getIconAttrs()" />
                     <span>{{ shownOption.label }}</span>
                     <b-icon alias="menuDown" size="is-small" aria-hidden="true" />
                 </b-button>
             </template>
             <div
                 ref="menu"
-                class="b-theme-switcher-menu"
+                :class="buefyClass('theme-switcher.menu', 'b-theme-switcher-menu')"
                 role="radiogroup"
                 :aria-label="label"
                 @click="closeOnClick"
@@ -128,7 +134,7 @@
                     :type="type"
                     :size="size"
                     :disabled="disabled">
-                    <theme-switcher-icon :option="option" :content="$slots.icon" />
+                    <theme-switcher-icon :option="option" v-bind="getIconAttrs()" />
                     <span>{{ option.label }}</span>
                 </b-radio>
             </div>
@@ -141,6 +147,7 @@ import { defineComponent, markRaw, type ComponentPublicInstance, type PropType }
 
 import { currentConfig, getConfig } from '../../utils/appConfig'
 import type { BuefyConfig, ThemeSwitcherTheme } from '../../utils/config'
+import { buefyClass } from '../../utils/cssAdapter'
 import { fillText, textsOf, themeSwitcherTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
@@ -341,6 +348,10 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getIconAttrs() {
+            return { content: this.$slots.icon, owner: this }
+        },
         isKnown(value: unknown): boolean {
             return value === SYSTEM || this.options.some((option) => option.value === value)
         },

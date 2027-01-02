@@ -220,7 +220,7 @@ describe.each(['b-dropdown', 'b-datepicker', 'b-tooltip'])('%s in the last row',
         await settle(300)
         const menu = [
             ...document.querySelectorAll(
-                `${anyPart('dropdown.menu', 'autocomplete.menu')}, .tooltip-content`,
+                anyPart('dropdown.menu', 'autocomplete.menu', 'tooltip.content'),
             ),
         ].find((element) => element.getBoundingClientRect().height > 0)!
         const isOnTop = () => {
@@ -261,14 +261,14 @@ describe('the tab stop when the controls change, but not the size', () => {
     it('comes with a page without buttons', async () => {
         await mountRows([...buttons, {}, {}], paged)
         expect(tabindex()).toBe(null)
-        find('.pagination-next').click()
+        find(part('pagination.button', 'direction:next')).click()
         await expect.poll(tabindex).toBe('0')
     })
 
     it('goes with a page with buttons', async () => {
         await mountRows([{}, {}, ...buttons], paged)
         expect(tabindex()).toBe('0')
-        find('.pagination-next').click()
+        find(part('pagination.button', 'direction:next')).click()
         await expect.poll(tabindex).toBe(null)
     })
 

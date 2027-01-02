@@ -2,6 +2,7 @@ import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
 import type { CssPartName } from './cssParts'
+import type { TabbedChild } from './TabbedTypes'
 
 /**
  * What `:class` takes. The same as `ClassValue` of Vue, which Vue only has since 3.5 and checks
@@ -25,6 +26,19 @@ export type CssRootPartName =
     | 'timepicker.fields'
     | 'timepicker.panel'
     | 'timepicker.select'
+    | 'carousel.arrow'
+    | 'carousel-list.arrow'
+    | 'navbar.burger'
+    | 'pagination.button'
+    | 'pagination.icon'
+    | 'steps.navigation-icon'
+    | 'theme-switcher.icon'
+    | 'tree.toggle-icon'
+    | 'tree.icon'
+    | 'tree.error-icon'
+
+type Direction = 'previous' | 'next'
+type StepChild = TabbedChild & { type?: unknown; clickable?: boolean }
 
 /**
  * What the component says about one of several elements that are the same part, and nothing else
@@ -58,6 +72,28 @@ export interface CssPartDetails {
     /** Missing for the time. */
     'datetimepicker.item': 'left' | 'right' | undefined
     'timepicker.select': 'hour' | 'minute' | 'second' | 'period'
+    'carousel.arrow': Direction
+    /** Whether it is the one of the item that shows. */
+    'carousel.indicator': boolean
+    'carousel.indicator-mark': boolean
+    'carousel-list.arrow': Direction
+    /** Whether it is selected. */
+    'carousel-list.slide': boolean
+    'pagination.button': Direction | undefined
+    'pagination.icon': Direction
+    /** The step. */
+    'steps.item': StepChild
+    'steps.link': StepChild
+    'steps.marker': StepChild
+    'steps.details': StepChild
+    'steps.title': StepChild
+    'steps.navigation-button': Direction
+    'steps.navigation-icon': Direction
+    /** The tab. */
+    'tabs.item': TabbedChild
+    'tabs.link': TabbedChild
+    /** Whether it is the element in the body. */
+    tooltip: boolean
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */

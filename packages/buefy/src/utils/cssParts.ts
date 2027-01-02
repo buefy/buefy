@@ -663,6 +663,334 @@ export interface CssPartStates {
     /** The colon, or what the language has between the numbers. */
     'timepicker.separator': CssPartStates['timepicker']
     'timepicker.footer': CssPartStates['timepicker']
+
+    carousel: {
+        /** It covers the page. */
+        overlay: boolean
+    }
+    /** The native `<progress>`, which shows how many items there are. */
+    'carousel.progress': CssPartStates['carousel'] & CssColor
+    /** Around the items and the arrows. It has to hide what is outside. */
+    'carousel.items': CssPartStates['carousel']
+    /** Buefy shows and hides it. */
+    'carousel.item': CssPartStates['carousel']
+    'carousel.arrows': CssPartStates['carousel'] & {
+        /** They are only there for the pointer, and for the focus of the keyboard. */
+        hoverable: boolean
+    }
+    /** A button. Buefy turns its icon around in right-to-left pages, where `previous` is right. */
+    'carousel.arrow': CssPartStates['icon'] &
+        CssPartStates['carousel.arrows'] & { direction: 'previous' | 'next' }
+    /** Says that the items don't change by themselves for now. */
+    'carousel.pause': CssPartStates['carousel']
+    'carousel.pause-label': CssPartStates['carousel'] & CssColor
+    'carousel.indicators': CssPartStates['carousel'] & {
+        background: boolean
+        /** The app puts something larger than a dot in the indicators, such as pictures. */
+        custom: boolean
+        /** How wide such an indicator is. */
+        size: CssSize | undefined
+        /** They lie on the items, and not below them. */
+        inside: boolean
+        /** Where they lie on the items. */
+        position: 'top' | 'bottom' | (string & {}) | undefined
+    }
+    'carousel.indicator': CssPartStates['carousel.indicators'] & { selected: boolean }
+    'carousel.indicator-mark': CssPartStates['carousel.indicator'] & {
+        shape: 'dots' | 'boxes' | 'lines' | (string & {}) | undefined
+    }
+
+    /** It has to hide what is outside. */
+    'carousel-list': {
+        /** There are slides in front of the ones it shows. */
+        scrolled: boolean
+        draggable: boolean
+        dragging: boolean
+        /** The images are gray, except for the one of the selected slide. */
+        grayscale: boolean
+        /** The images are see-through, except for the one of the selected slide. */
+        translucent: boolean
+        /** See `carousel.arrows`. */
+        hoverable: boolean
+    }
+    /** Buefy moves it with a `transform`. No transition while `dragging`. */
+    'carousel-list.slides': CssPartStates['carousel-list']
+    'carousel-list.slide': CssPartStates['carousel-list'] & { selected: boolean }
+    'carousel-list.arrows': CssPartStates['carousel-list']
+    /** See `carousel.arrow`. */
+    'carousel-list.arrow': CssPartStates['icon'] &
+        CssPartStates['carousel-list'] & { direction: 'previous' | 'next' }
+
+    collapse: {
+        open: boolean
+        /** Where the trigger is. */
+        position: 'top' | 'bottom'
+    }
+    'collapse.trigger': CssPartStates['collapse']
+    /** Buefy shows and hides it. */
+    'collapse.content': CssPartStates['collapse']
+
+    /** It has no states. */
+    menu: Record<never, never>
+    'menu.list': { hasIcon: boolean }
+    'menu.label': CssPartStates['menu.list']
+    /** Around a link and its submenu. It has no class without an adapter. */
+    'menu.item': {
+        /** Its submenu is there. Also changes with a click on an item that has none. */
+        open: boolean
+        selected: boolean
+        disabled: boolean
+        hasIcon: boolean
+        /** The size of the icon. */
+        size: CssSize | undefined
+    }
+    /** What people click. It can be a button. */
+    'menu.link': CssPartStates['menu.item']
+    /** Buefy shows and hides it. It has no class without an adapter. */
+    'menu.submenu': CssPartStates['menu.item']
+
+    /**
+     * Its type is the color of the whole bar. For a `fixed` one, Buefy sets `has-navbar-fixed-top` or
+     * `has-navbar-fixed-bottom` on `<body>`, and the same with `has-spaced-` if it is `spaced`.
+     */
+    navbar: CssColor & {
+        /** The menu is unfolded. Only matters where the screen is narrow. */
+        open: boolean
+        transparent: boolean
+        fixed: 'top' | 'bottom' | undefined
+        centered: boolean
+        spaced: boolean
+        shadow: boolean
+    }
+    'navbar.brand': CssPartStates['navbar']
+    /** The button that unfolds the menu on a narrow screen. It has four empty `<span>` inside. */
+    'navbar.burger': CssPartStates['navbar']
+    /** Show it on a wide screen, and only if it is `open` on a narrow one. */
+    'navbar.menu': CssPartStates['navbar']
+    'navbar.start': CssPartStates['navbar']
+    'navbar.end': CssPartStates['navbar']
+    'navbar.item': {
+        selected: boolean
+        /** It is in the menu of a dropdown. */
+        inDropdown: boolean
+    }
+    'navbar.dropdown': {
+        open: boolean
+        /** It opens with the pointer, which only CSS does: Buefy doesn't make it `open` then. */
+        hoverable: boolean
+        /** Which side of the link the menu lines up with. */
+        side: 'left' | 'right'
+        boxed: boolean
+        /** The link has no arrow. */
+        arrowless: boolean
+        /** On a narrow screen, the menu only shows while it is `open`. Otherwise it always does. */
+        collapsible: boolean
+    }
+    'navbar.dropdown-link': CssPartStates['navbar.dropdown']
+    /** Show it if it is `open`, or `hoverable` and under the pointer. Buefy doesn't hide it. */
+    'navbar.dropdown-menu': CssPartStates['navbar.dropdown']
+
+    pagination: {
+        size: CssSize | undefined
+        rounded: boolean
+        /** It says which items are shown, and has no buttons for pages. */
+        simple: boolean
+        position: 'centered' | 'right' | (string & {}) | undefined
+        /** People can type a page. */
+        hasInput: boolean
+        inputPosition: 'left' | 'right' | undefined
+    }
+    /** For a page, or for the previous or next one. Often a link, which has no `:disabled`. */
+    'pagination.button': CssPartStates['pagination'] & {
+        /** It is the one of the current page. */
+        selected: boolean
+        disabled: boolean
+        /** Missing for the button of a page. */
+        direction: 'previous' | 'next' | undefined
+    }
+    /** In the previous and the next button. Buefy turns it around in right-to-left pages. */
+    'pagination.icon': CssPartStates['icon'] & {
+        direction: 'previous' | 'next'
+        /** The size of the pagination. `size` is the one of the icon. */
+        controlSize: CssSize | undefined
+    }
+    /** Around the input. It is also there without one. */
+    'pagination.control': CssPartStates['pagination']
+    'pagination.input': CssPartStates['pagination']
+    'pagination.info': CssPartStates['pagination']
+    'pagination.list': CssPartStates['pagination']
+    'pagination.ellipsis': CssPartStates['pagination']
+
+    sidebar: CssColor & {
+        position: 'fixed' | 'absolute' | 'static'
+        side: 'left' | 'right'
+        fullHeight: boolean
+        fullWidth: boolean
+        /** It is narrow for now, and only has room for icons. */
+        reduced: boolean
+        /** A `reduced` one gets wide under the pointer, in CSS. */
+        expandOnHover: boolean
+        /** It lies above the page then. */
+        expandFixed: boolean
+        /** It waits before it gets wide, and isn't `reduced` any more then. Not with `:hover`. */
+        delayed: boolean
+        /** What happens on a phone. This is the setting, so put the look into a media query. */
+        mobile: 'reduce' | 'hide' | 'fullwidth' | (string & {}) | undefined
+    }
+    'sidebar.background': CssPartStates['sidebar']
+    /** The sidebar that people see. Buefy shows and hides it. */
+    'sidebar.content': CssPartStates['sidebar']
+    'sidebar.close': CssPartStates['sidebar']
+
+    steps: CssColor & {
+        size: CssSize | undefined
+        vertical: boolean
+        /** Only for `vertical` ones. */
+        position: 'right' | (string & {}) | undefined
+        /** Where the title of a step is, seen from its marker. */
+        labelPosition: 'bottom' | 'right' | 'left'
+        rounded: boolean
+        animated: boolean
+        /** What a phone shows: `minimalist` only the current step, `compact` only its title. */
+        mobileMode: 'minimalist' | 'compact' | undefined
+    }
+    'steps.nav': CssPartStates['steps']
+    'steps.list': CssPartStates['steps']
+    /** `type` is the one of the step, or else of all. The same for what is in it. */
+    'steps.item': CssPartStates['steps'] & {
+        selected: boolean
+        /** It is before the selected one. */
+        completed: boolean
+        clickable: boolean
+    }
+    'steps.link': CssPartStates['steps.item']
+    /** The number or icon of a step. */
+    'steps.marker': CssPartStates['steps.item']
+    'steps.details': CssPartStates['steps.item']
+    'steps.title': CssPartStates['steps.item']
+    /** Around the content of all steps. */
+    'steps.content': CssPartStates['steps'] & {
+        /** One content replaces another one. Hide what is outside then. */
+        transitioning: boolean
+    }
+    /** The content of one step. Buefy shows and hides it. */
+    'steps.panel': CssPartStates['steps']
+    'steps.navigation': CssPartStates['steps']
+    'steps.navigation-button': CssPartStates['steps'] & {
+        direction: 'previous' | 'next'
+        disabled: boolean
+    }
+    /** Buefy turns it around in right-to-left pages. */
+    'steps.navigation-icon': CssPartStates['icon'] & {
+        direction: 'previous' | 'next'
+        /** The size of the steps. `size` is the one of the icon. */
+        controlSize: CssSize | undefined
+    }
+
+    tabs: {
+        /** The look from the `type` prop, which isn't a color here. */
+        variant: 'boxed' | 'toggle' | 'toggle-rounded' | (string & {}) | undefined
+        size: CssSize | undefined
+        vertical: boolean
+        position: 'centered' | 'right' | (string & {}) | undefined
+        expanded: boolean
+        /** They go on in the next line if there is no room. */
+        multiline: boolean
+    }
+    /** Around the list of tabs, and what the app puts next to it. */
+    'tabs.nav': CssPartStates['tabs']
+    /** It has no class without an adapter. The same for `tabs.link`. */
+    'tabs.list': CssPartStates['tabs']
+    'tabs.item': CssPartStates['tabs'] & { selected: boolean; disabled: boolean }
+    /** What people click. */
+    'tabs.link': CssPartStates['tabs.item']
+    /** Around the content of all tabs. */
+    'tabs.content': CssPartStates['tabs'] & {
+        /** One content replaces another one. Hide what is outside then. */
+        transitioning: boolean
+    }
+    /** The content of one tab. Buefy shows and hides it. */
+    'tabs.panel': CssPartStates['tabs']
+
+    'theme-switcher': CssColor & {
+        size: CssSize | undefined
+        /** Missing if the app renders the choices itself. */
+        variant: 'icons' | 'toggle' | 'swap' | 'buttons' | 'radio' | 'dropdown' | undefined
+    }
+    /** Only for `icons`: around the input and the icon of a theme. */
+    'theme-switcher.option': CssPartStates['theme-switcher']
+    /** Only for `icons`. It has to cover the option without being seen, to get the clicks. */
+    'theme-switcher.input': CssPartStates['theme-switcher']
+    /** `type` is the one of the switcher. */
+    'theme-switcher.icon': CssPartStates['icon'] & {
+        variant: CssPartStates['theme-switcher']['variant']
+        /** The size of the switcher. `size` is the one of the icon, which is smaller. */
+        controlSize: CssSize | undefined
+    }
+    /** Only for screen readers, so it has to be out of sight, but not `display: none`. */
+    'theme-switcher.hidden-label': CssPartStates['theme-switcher']
+    /** Around the radio buttons, which are attached to each other. */
+    'theme-switcher.buttons': CssPartStates['theme-switcher']
+    /** In the dropdown, around the radios. */
+    'theme-switcher.menu': CssPartStates['theme-switcher']
+
+    /** With `append-to-body`, also the element around the content in the body. */
+    tooltip: CssPartStates['tooltip.content'] & {
+        /** It is the element around the content in the body, and not the root. */
+        inBody: boolean
+    }
+    /**
+     * Buefy shows and hides it. Give it `position: absolute`, and place it outside of `tooltip`, on
+     * the side that `position` says. Buefy measures the gap between them, to find the best side.
+     */
+    'tooltip.content': CssColor & {
+        size: CssSize | undefined
+        /** Missing until it opens for the first time. Place it on the top then. */
+        position: 'top' | 'bottom' | 'left' | 'right' | undefined
+        always: boolean
+        square: boolean
+        /** There is a dashed line below the trigger. */
+        dashed: boolean
+        /** The text can have several lines. Only then, `size` says how wide it is. */
+        multiline: boolean
+    }
+    'tooltip.trigger': CssPartStates['tooltip.content']
+
+    /** All parts of a tree also keep a name that starts with `b-tree`, and its styles. */
+    tree: {
+        size: CssSize | undefined
+        selectionMode: 'none' | 'single' | 'multiple' | 'checkbox'
+    }
+    /** What shows without any nodes. */
+    'tree.empty': CssPartStates['tree']
+    /** Around a node and its children. */
+    'tree.node': CssPartStates['tree'] & {
+        /** Its children are there, or still `loading`. */
+        open: boolean
+        selected: boolean
+        disabled: boolean
+        loading: boolean
+        /** Its children couldn't be loaded. */
+        failed: boolean
+        /** It can be opened. */
+        expandable: boolean
+    }
+    /** The line of a node. */
+    'tree.content': CssPartStates['tree.node']
+    /** Also there to keep the place. Hide it if the node is neither `expandable` nor `loading`. */
+    'tree.toggle': CssPartStates['tree.node']
+    /** Buefy turns it around in right-to-left pages, and lets it spin if nothing else does. */
+    'tree.toggle-icon': CssPartStates['icon'] &
+        Omit<CssPartStates['tree.node'], 'size'> & { controlSize: CssSize | undefined }
+    /** Around a checkbox, which is a `checkbox` with its own parts. */
+    'tree.checkbox': CssPartStates['tree.node']
+    'tree.icon': CssPartStates['icon'] &
+        Omit<CssPartStates['tree.node'], 'size'> & { controlSize: CssSize | undefined }
+    'tree.label': CssPartStates['tree.node']
+    'tree.error': CssPartStates['tree.node']
+    'tree.error-icon': CssPartStates['icon'] &
+        Omit<CssPartStates['tree.node'], 'size'> & { controlSize: CssSize | undefined }
+    'tree.children': CssPartStates['tree.node']
 }
 
 /**
@@ -705,7 +1033,8 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  *
  * Some classes never come here, and need CSS next to the adapter: `is-clipped` and
  * `is-clipped-touch` on `<html>` and `is-noscroll` on `<body>`, which keep the page from scrolling,
- * and the names of transitions, such as `fade-enter-active`.
+ * `has-navbar-fixed-top` and the like on `<body>`, which make room for a fixed navbar, and the names
+ * of transitions, such as `fade-enter-active`.
  *
  * @returns Nothing for a part that it doesn't know. The next adapter of a list is asked then, and at
  * the end the classes of Buefy stay. An empty text or list is for no classes.

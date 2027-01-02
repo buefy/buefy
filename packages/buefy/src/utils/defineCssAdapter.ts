@@ -5,23 +5,30 @@ import type { CssAdapterFunction, CssPart, CssPartName } from './cssParts'
 import { cssStates } from './cssStates'
 
 /**
- * No adapter can take these away: every name that starts with `b-`, which is Buefy's own, and
- * `animation-content`, by which a Tooltip finds the modal around it.
+ * No adapter can take these away: every name that starts with `b-`, which is Buefy's own,
+ * `animation-content`, by which a Tooltip finds the modal around it, and `has-spinning-icon`, which
+ * keeps the styles of a Tree from turning an icon that turns already.
  */
-const KEPT = /^(b-.+|animation-content)$/
+const KEPT = /^(b-.+|animation-content|has-spinning-icon)$/
 
 /**
- * Names that an element only gets with an adapter, because the styles for right-to-left pages find it
- * by a class of Bulma otherwise. Without an adapter, they would change the HTML of every app.
+ * Names that an element only gets with an adapter, because the scripts and the styles for
+ * right-to-left pages find it by a class of Bulma otherwise. Without an adapter, they would change
+ * the HTML of every app.
  */
 const ADDED: { [Name in CssPartName]?: string } = {
+    'carousel.item': 'b-carousel-item',
+    'carousel-list.slides': 'b-carousel-slides',
+    'steps.panel': 'b-step-item',
+    'tabs.panel': 'b-tab-item',
     'timepicker.separator': 'b-timepicker-separator',
 }
 
-const getAdded = (name: CssPartName, { direction }: Record<string, unknown>) => [
+const getAdded = (name: CssPartName, { direction, draggable }: Record<string, unknown>) => [
     ADDED[name],
     // the styles turn what is right inside, so this is not for the button around an icon
     direction && /(icon|arrow)$/.test(name) && `b-${direction}-icon`,
+    name === 'carousel-list' && draggable && 'b-draggable',
 ]
 
 const isTone = (name: string) => name === 'light' || name === 'dark'

@@ -404,7 +404,7 @@ describe('Sidebar', () => {
     const mountSidebar = async (props = {}) => {
         const state = mount(template, { open: false, props, canceled: [] as string[] })
         await button('Open').click()
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         return state
     }
 
@@ -415,7 +415,7 @@ describe('Sidebar', () => {
             'a click on the overlay',
             'outside',
             { overlay: true, right: true },
-            () => clickBackground('.sidebar-background'),
+            () => clickBackground(part('sidebar.background')),
         ],
         // it has no method of its own
         [
@@ -428,7 +428,7 @@ describe('Sidebar', () => {
         const state = await mountSidebar(props)
         expect(find('.b-sidebar')!.parentElement).toBe(document.body)
         await close()
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         expect(state.open).toBe(false)
         expect(state.canceled).toEqual([method])
     })
@@ -436,7 +436,7 @@ describe('Sidebar', () => {
     it('closes from code', async () => {
         const state = await mountSidebar()
         state.open = false
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         expect(state.canceled).toEqual([])
     })
 
@@ -453,7 +453,7 @@ describe('Sidebar', () => {
         const trigger = button('Open')
         ;(trigger.element() as HTMLElement).focus()
         await press('Enter')
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         expect(state.open).toBe(true)
         await expect.element(trigger).toHaveFocus()
         // it is at the end of the page
@@ -463,7 +463,7 @@ describe('Sidebar', () => {
         await expect.element(trigger).toHaveFocus()
         await userEvent.tab()
         await press('Escape')
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expect.element(trigger).toHaveFocus()
     })
 })
@@ -536,7 +536,7 @@ describe('scroll lock', () => {
         ],
         [
             'a sidebar with an overlay',
-            '.sidebar-content',
+            part('sidebar.content'),
             '<b-sidebar v-model="state.open" :scroll="state.scroll" overlay>Text</b-sidebar>',
         ],
     ]
@@ -582,7 +582,7 @@ describe('scroll lock', () => {
             scroll: '',
         })
         state.open = true
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         expect(isClipped()).toBe(false)
         expect(isKept()).toBe(false)
     })
@@ -601,7 +601,7 @@ describe('two overlays', () => {
         ['modals', '.is-second', second],
         [
             'a modal and a sidebar',
-            '.sidebar-content',
+            part('sidebar.content'),
             '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
         ],
         ['a modal and a loading', part('loading'), '<b-loading v-model="second" can-cancel />'],
@@ -772,7 +772,7 @@ describe('two overlays', () => {
             const state = sidebarAnd(
                 `<b-modal v-model="second" ${attrs}><div class="box">Above</div></b-modal>`,
             )
-            await opened('.sidebar-content')
+            await opened(part('sidebar.content'))
             state.second = true
             await opened(part('modal'))
             await click()
@@ -791,7 +791,7 @@ describe('two overlays', () => {
             </b-sidebar>`,
             { open: true },
         )
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await button('Ask').click()
         await opened('.dialog')
         await button('OK').click()
@@ -811,7 +811,7 @@ describe('two overlays', () => {
                     </b-dropdown>
                 </b-modal>`,
             )
-            await opened('.sidebar-content')
+            await opened(part('sidebar.content'))
             state.second = true
             await opened(part('modal'))
             await button('Menu').click()
@@ -824,7 +824,7 @@ describe('two overlays', () => {
 
     it('keeps a sidebar below another sidebar open', async () => {
         const state = sidebarAnd('<b-sidebar v-model="second" right>Above</b-sidebar>')
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         state.second = true
         await expect.element(page.getByText('Above')).toBeVisible()
         await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
@@ -849,7 +849,7 @@ describe('two overlays', () => {
         ],
     ])('closes a sidebar with a click on %s that opened later', async (_name, template) => {
         const state = sidebarAnd(template)
-        await opened('.b-sidebar .is-fixed')
+        await opened(part('sidebar.content', 'position:fixed'))
         state.second = true
         await expect.element(page.getByText('Part')).toBeVisible()
         await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
@@ -865,7 +865,7 @@ describe('two overlays', () => {
         )
         await opened(part('modal'))
         state.second = true
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await page.getByText('Below').click()
         expect(state).toEqual({ first: true, second: false })
     })
@@ -891,7 +891,11 @@ describe('two overlays', () => {
 describe('a page in keep-alive', () => {
     it.each([
         ['modal', part('modal'), '<b-modal v-model="state.open">Text</b-modal>'],
-        ['sidebar', '.sidebar-content', '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>'],
+        [
+            'sidebar',
+            part('sidebar.content'),
+            '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>',
+        ],
     ])('hides its %s and unlocks the page, until it returns', async (_name, selector, template) => {
         const state = mount(
             `<keep-alive><component :is="state.show ? state.page : 'p'" /></keep-alive>`,

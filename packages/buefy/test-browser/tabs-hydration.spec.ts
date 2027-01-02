@@ -3,6 +3,7 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import { commands, userEvent } from 'vitest/browser'
 
 import '../src/scss/versions/buefy-bulma-bundle.scss'
+import { part } from '../test-adapters/parts'
 import { createTestApp } from './app'
 
 const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -109,7 +110,7 @@ it('still animates the content with animate-initially', async () => {
     const server = structure(host)
     const problems = start(template, host)
     await nextTick()
-    expect(host.querySelector('.tab-item')!.className).toContain('v-enter-active')
+    expect(host.querySelector(part('tabs.panel'))!.className).toContain('v-enter-active')
     await vi.waitFor(() => expect(structure(host)).toEqual(server))
     expect(problems).toEqual([])
 })
@@ -140,9 +141,9 @@ it.each([
 /** The labels, with a star at the active one, and the contents that can be seen. */
 const visible = (host: Element) => [
     Array.from(host.querySelectorAll('li'), (el) =>
-        el.classList.contains('is-active') ? `${el.textContent}*` : el.textContent,
+        el.matches(part('tabs.item', 'selected')) ? `${el.textContent}*` : el.textContent,
     ).join(),
-    Array.from(host.querySelectorAll<HTMLElement>('.tab-item'))
+    Array.from(host.querySelectorAll<HTMLElement>(part('tabs.panel')))
         .filter((el) => el.offsetParent)
         .map((el) => el.textContent)
         .join(),

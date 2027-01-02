@@ -12,6 +12,7 @@ import BTablePagination from '@components/table/TablePagination.vue'
 import type { ITableColumn, ModifierKeys } from '@components/table/types'
 import { BuefyOptions } from '@utils/BuefyOptions'
 import buefyConfig, { setOptions } from '@utils/config'
+import { stateClass } from '../../../test-adapters/parts'
 
 const noModifiers: ModifierKeys = { shiftKey: false, altKey: false, ctrlKey: false }
 const shiftModifier: ModifierKeys = { shiftKey: true, altKey: false, ctrlKey: false }
@@ -1762,7 +1763,10 @@ describe('BTable', () => {
             for (const pagination of paginations) {
                 expect(pagination.props()).toMatchObject({ simple: true, size: 'is-small' })
                 expect(pagination.classes()).toEqual(
-                    expect.arrayContaining(['is-simple', 'is-small']),
+                    expect.arrayContaining([
+                        stateClass('pagination', 'simple'),
+                        stateClass('pagination', 'size:small'),
+                    ]),
                 )
             }
         })

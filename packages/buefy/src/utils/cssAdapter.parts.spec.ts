@@ -21,12 +21,16 @@ const done: Record<string, string> = {
     BBreadcrumb: 'breadcrumb/Breadcrumb',
     BBreadcrumbItem: 'breadcrumb/BreadcrumbItem',
     BButton: 'button/Button',
+    BCarousel: 'carousel/Carousel',
+    BCarouselItem: 'carousel/CarouselItem',
+    BCarouselList: 'carousel/CarouselList',
     BCheckbox: 'checkbox/Checkbox',
     BCheckboxButton: 'checkbox/CheckboxButton',
     BClockpicker: 'clockpicker/Clockpicker',
     BColorpicker: 'colorpicker/Colorpicker',
     BDatepicker: 'datepicker/Datepicker',
     BDatetimepicker: 'datetimepicker/Datetimepicker',
+    BCollapse: 'collapse/Collapse',
     BDropdown: 'dropdown/Dropdown',
     BDropdownItem: 'dropdown/DropdownItem',
     BField: 'field/Field',
@@ -35,21 +39,37 @@ const done: Record<string, string> = {
     BInput: 'input/Input',
     BLoading: 'loading/Loading',
     BMessage: 'message/Message',
+    BMenu: 'menu/Menu',
+    BMenuItem: 'menu/MenuItem',
+    BMenuList: 'menu/MenuList',
     BModal: 'modal/Modal',
     BNotification: 'notification/Notification',
+    BNavbar: 'navbar/Navbar',
+    BNavbarDropdown: 'navbar/NavbarDropdown',
+    BNavbarItem: 'navbar/NavbarItem',
     BNumberinput: 'numberinput/Numberinput',
     BProgress: 'progress/Progress',
     BProgressBar: 'progress/ProgressBar',
+    BPagination: 'pagination/Pagination',
+    BPaginationButton: 'pagination/PaginationButton',
     BRadio: 'radio/Radio',
     BRadioButton: 'radio/RadioButton',
     BSelect: 'select/Select',
     BSkeleton: 'skeleton/Skeleton',
     BSnackbar: 'snackbar/Snackbar',
+    BSidebar: 'sidebar/Sidebar',
+    BStepItem: '../utils/TabbedChildMixin.ts',
+    BSteps: 'steps/Steps',
     BSwitch: 'switch/Switch',
     BTag: 'tag/Tag',
     BTaglist: 'tag/Taglist',
     BToast: 'toast/Toast',
     BTimepicker: 'timepicker/Timepicker',
+    BTabItem: '../utils/TabbedChildMixin.ts',
+    BTabs: 'tabs/Tabs',
+    BThemeSwitcher: 'themeswitcher/ThemeSwitcher',
+    BTooltip: 'tooltip/Tooltip',
+    BTree: 'tree/Tree',
 }
 
 /** Components that only Buefy uses, inside of the ones above. */
@@ -62,17 +82,16 @@ const inner = [
     'datepicker/DatepickerTable',
     'datepicker/DatepickerTableRow',
     'field/FieldBody',
+    'navbar/NavbarBurger',
+    'themeswitcher/ThemeSwitcherIcon.ts',
+    'tree/TreeNode',
 ]
 const doneFiles = [...Object.values(done), ...inner]
 
 /** They keep the classes of Buefy, whatever the adapter says. Move one up with its parts. */
 const notDoneYet = [
-    ...['BCarousel', 'BCarouselItem', 'BCarouselList', 'BCollapse', 'BDialog'],
-    ...['BMenu', 'BMenuItem', 'BMenuList', 'BNavbar', 'BNavbarDropdown'],
-    ...['BNavbarItem', 'BOtpinput', 'BPagination', 'BPaginationButton', 'BRate'],
-    ...['BSidebar', 'BSlider', 'BSliderTick', 'BStepItem', 'BSteps'],
-    ...['BTabItem', 'BTable', 'BTableColumn', 'BTabs', 'BTaginput'],
-    ...['BThemeSwitcher', 'BTooltip', 'BTree', 'BUpload'],
+    ...['BDialog', 'BOtpinput', 'BRate', 'BSlider', 'BSliderTick'],
+    ...['BTable', 'BTableColumn', 'BTaginput', 'BUpload'],
 ]
 
 /** An object and not a list, so that TypeScript reports a missing name. */
@@ -240,10 +259,102 @@ const allParts: Record<CssPartName, true> = {
     'timepicker.select': true,
     'timepicker.separator': true,
     'timepicker.footer': true,
+    carousel: true,
+    'carousel.progress': true,
+    'carousel.items': true,
+    'carousel.item': true,
+    'carousel.arrows': true,
+    'carousel.arrow': true,
+    'carousel.pause': true,
+    'carousel.pause-label': true,
+    'carousel.indicators': true,
+    'carousel.indicator': true,
+    'carousel.indicator-mark': true,
+    'carousel-list': true,
+    'carousel-list.slides': true,
+    'carousel-list.slide': true,
+    'carousel-list.arrows': true,
+    'carousel-list.arrow': true,
+    collapse: true,
+    'collapse.trigger': true,
+    'collapse.content': true,
+    menu: true,
+    'menu.list': true,
+    'menu.label': true,
+    'menu.item': true,
+    'menu.link': true,
+    'menu.submenu': true,
+    navbar: true,
+    'navbar.brand': true,
+    'navbar.burger': true,
+    'navbar.menu': true,
+    'navbar.start': true,
+    'navbar.end': true,
+    'navbar.item': true,
+    'navbar.dropdown': true,
+    'navbar.dropdown-link': true,
+    'navbar.dropdown-menu': true,
+    pagination: true,
+    'pagination.button': true,
+    'pagination.icon': true,
+    'pagination.control': true,
+    'pagination.input': true,
+    'pagination.info': true,
+    'pagination.list': true,
+    'pagination.ellipsis': true,
+    sidebar: true,
+    'sidebar.background': true,
+    'sidebar.content': true,
+    'sidebar.close': true,
+    steps: true,
+    'steps.nav': true,
+    'steps.list': true,
+    'steps.item': true,
+    'steps.link': true,
+    'steps.marker': true,
+    'steps.details': true,
+    'steps.title': true,
+    'steps.content': true,
+    'steps.panel': true,
+    'steps.navigation': true,
+    'steps.navigation-button': true,
+    'steps.navigation-icon': true,
+    tabs: true,
+    'tabs.nav': true,
+    'tabs.list': true,
+    'tabs.item': true,
+    'tabs.link': true,
+    'tabs.content': true,
+    'tabs.panel': true,
+    'theme-switcher': true,
+    'theme-switcher.option': true,
+    'theme-switcher.input': true,
+    'theme-switcher.icon': true,
+    'theme-switcher.hidden-label': true,
+    'theme-switcher.buttons': true,
+    'theme-switcher.menu': true,
+    tooltip: true,
+    'tooltip.content': true,
+    'tooltip.trigger': true,
+    tree: true,
+    'tree.empty': true,
+    'tree.node': true,
+    'tree.content': true,
+    'tree.toggle': true,
+    'tree.toggle-icon': true,
+    'tree.checkbox': true,
+    'tree.icon': true,
+    'tree.label': true,
+    'tree.error': true,
+    'tree.error-icon': true,
+    'tree.children': true,
 }
 
 const readSource = (path: string) =>
-    readFileSync(join(import.meta.dirname, `../components/${path}.vue`), 'utf8')
+    readFileSync(
+        join(import.meta.dirname, `../components/${path.endsWith('.ts') ? path : `${path}.vue`}`),
+        'utf8',
+    )
 
 /** The names such as `is-rounded` that a component has in a text. */
 const getNames = (source: string) =>
@@ -252,15 +363,22 @@ const getNames = (source: string) =>
 /** They are in the source for something else than the class of a part. */
 const notOnParts = [
     // values of props that scripts read, and the start of a longer name
-    ...['is-auto-right', 'is-auto-left', 'is-success', 'is-warning', 'is-grouped-', 'has-addons-'],
-    // the scroll lock, on the page itself
-    'is-clipped-touch',
-    // the side of a tooltip
-    'is-top',
+    ...[
+        'is-auto',
+        'is-auto-right',
+        'is-auto-left',
+        'is-success',
+        'is-warning',
+        'is-grouped-',
+        'has-addons-',
+    ],
+    // on the page itself: the scroll lock, and the room for a fixed navbar
+    ...['is-clipped-touch', 'has-navbar-fixed-top', 'has-spaced-navbar-fixed-top'],
+    ...['has-navbar-fixed-bottom', 'has-spaced-navbar-fixed-bottom'],
 ]
 
 /** Parts of a component with a native control, where `:disabled` says it. */
-const nativelyDisabled = /^(checkbox|radio|switch)/
+const nativelyDisabled = /^(checkbox|radio|switch|theme-switcher)/
 
 const seen = new Set<string>()
 /** The classes that came with each state of each part. */
@@ -288,8 +406,6 @@ const FOR_NOTICES = ['notices', 'is-top', 'is-bottom']
 /** Names without a style, and a second part: its classes could contradict those of the first. */
 const leftovers = () =>
     Array.from(document.body.querySelectorAll('[class]'), (element) => {
-        // the tooltip of a transparency has no parts yet
-        if (element.closest('.b-tooltip')) return []
         const { classList, tagName } = element
         const names = Array.from(classList)
         const shared = names.includes('part:notices') ? FOR_NOTICES : []
@@ -362,6 +478,15 @@ const use = async () => {
         await nextTick()
         problems.push(...leftovers())
     }
+    const clicked = ['menu.link', 'navbar.burger', 'navbar.dropdown-link', 'tree.toggle']
+    send('[class~="part:carousel"]', new MouseEvent('mouseenter'))
+    send('[class~="part:carousel-list.slides"]', new MouseEvent('mousedown', { bubbles: true }))
+    for (const name of clicked) {
+        send(`[class~="part:${name}"]`, new MouseEvent('click', { bubbles: true }))
+    }
+    // a tree waits for the children that it loads
+    await vi.advanceTimersByTimeAsync(0)
+    problems.push(...leftovers())
     return problems
 }
 
@@ -375,7 +500,8 @@ describe('the parts of the cssAdapter option', () => {
     it.each(doneFiles)('%s has no class outside of a part in its template', (path) => {
         const source = readSource(path)
         expect(source).toContain('buefyClass')
-        expect(source.match(/\sclass="[^"]*"/g)).toBeNull()
+        // a name with `b-` stays, whatever the adapter says
+        expect(source.match(/\sclass="(?!b-[a-z-]+")[^"]*"/g)).toBeNull()
     })
 
     it('cover every element with a class', async () => {

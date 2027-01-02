@@ -1,10 +1,7 @@
 <template>
     <component
         :is="tag"
-        class="navbar-item"
-        :class="{
-            'is-active': active,
-        }"
+        :class="buefyClass('navbar.item', ['navbar-item', { 'is-active': active }])"
         :role="isButton ? 'button' : undefined"
         :tabindex="isButton ? 0 : undefined"
         v-bind="$attrs"
@@ -16,6 +13,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
+import { buefyClass } from '../../utils/cssAdapter'
 import {
     clickWithKey,
     hasClickListener,
@@ -68,6 +66,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         onKeydown(event: KeyboardEvent) {
             if (this.isButton) clickWithKey(event)
         },

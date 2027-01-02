@@ -1,3 +1,5 @@
+import type { ComponentPublicInstance } from 'vue'
+
 import type BAutocomplete from '../components/autocomplete/Autocomplete.vue'
 import type BBadge from '../components/badge/Badge.vue'
 import type BBreadcrumb from '../components/breadcrumb/Breadcrumb.vue'
@@ -35,6 +37,26 @@ import type BTag from '../components/tag/Tag.vue'
 import type BTaglist from '../components/tag/Taglist.vue'
 import type BToast from '../components/toast/Toast.vue'
 import type BTimepicker from '../components/timepicker/Timepicker.vue'
+import type BCarousel from '../components/carousel/Carousel.vue'
+import type BCarouselItem from '../components/carousel/CarouselItem.vue'
+import type BCarouselList from '../components/carousel/CarouselList.vue'
+import type BCollapse from '../components/collapse/Collapse.vue'
+import type BMenu from '../components/menu/Menu.vue'
+import type BMenuItem from '../components/menu/MenuItem.vue'
+import type BMenuList from '../components/menu/MenuList.vue'
+import type BNavbar from '../components/navbar/Navbar.vue'
+import type BNavbarDropdown from '../components/navbar/NavbarDropdown.vue'
+import type BNavbarItem from '../components/navbar/NavbarItem.vue'
+import type BPagination from '../components/pagination/Pagination.vue'
+import type BPaginationButton from '../components/pagination/PaginationButton.vue'
+import type BSidebar from '../components/sidebar/Sidebar.vue'
+import type BSteps from '../components/steps/Steps.vue'
+import type BTabItem from '../components/tabs/TabItem.vue'
+import type BTabs from '../components/tabs/Tabs.vue'
+import type BThemeSwitcher from '../components/themeswitcher/ThemeSwitcher.vue'
+import type BTooltip from '../components/tooltip/Tooltip.vue'
+import type BTree from '../components/tree/Tree.vue'
+import type BTreeNode from '../components/tree/TreeNode.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
 import { isChecked, looseEqual } from './looseEqual'
@@ -245,6 +267,94 @@ const breadcrumb = (vm: BreadcrumbValues) => ({
 })
 
 const breadcrumbItem = (vm: BreadcrumbItemValues) => ({ active: vm.active })
+type CarouselValues = Values<
+    typeof BCarousel,
+    | 'overlay'
+    | 'arrowHover'
+    | 'progressType'
+    | 'pauseInfoType'
+    | 'indicatorBackground'
+    | 'indicatorCustom'
+    | 'indicatorCustomSize'
+    | 'indicatorInside'
+    | 'indicatorPosition'
+    | 'indicatorStyle'
+>
+type CarouselItemValues = Values<typeof BCarouselItem, 'parent'>
+type CarouselListValues = Values<typeof BCarouselList, 'scrollIndex' | 'settings' | 'dragging'>
+type CollapseValues = Values<typeof BCollapse, 'isOpen' | 'position'>
+type MenuValues = Values<typeof BMenu, 'accordion'>
+type MenuListValues = Values<typeof BMenuList, 'label' | 'icon'>
+type MenuItemValues = Values<
+    typeof BMenuItem,
+    'newExpanded' | 'newActive' | 'disabled' | 'icon' | 'size'
+>
+type NavbarValues = Values<
+    typeof BNavbar,
+    'type' | 'isOpened' | 'transparent' | 'fixedTop' | 'fixedBottom' | 'centered' | 'spaced'
+> &
+    Values<typeof BNavbar, 'shadow'>
+type NavbarItemValues = Values<typeof BNavbarItem, 'active' | '$parent'>
+type NavbarDropdownValues = Values<
+    typeof BNavbarDropdown,
+    'newActive' | 'isHoverable' | 'right' | 'boxed' | 'arrowless' | 'collapsible'
+>
+type PaginationValues = Values<
+    typeof BPagination,
+    'size' | 'rounded' | 'simple' | 'order' | 'pageInput' | 'pageInputPosition'
+>
+type PaginationButtonValues = Values<typeof BPaginationButton, 'page' | 'isDisabled' | '$parent'>
+type SidebarValues = Values<
+    typeof BSidebar,
+    | 'type'
+    | 'position'
+    | 'right'
+    | 'fullheight'
+    | 'fullwidth'
+    | 'reduce'
+    | 'isDelayOver'
+    | 'expandOnHover'
+    | 'expandOnHoverFixed'
+    | 'delay'
+    | 'mobile'
+>
+type StepsValues = Values<
+    typeof BSteps,
+    | 'type'
+    | 'size'
+    | 'vertical'
+    | 'position'
+    | 'labelPosition'
+    | 'rounded'
+    | 'animated'
+    | 'mobileMode'
+    | 'isTransitioning'
+    | 'activeItem'
+    | 'isItemClickable'
+    | 'navigationProps'
+>
+type TabsValues = Values<
+    typeof BTabs,
+    'type' | 'size' | 'vertical' | 'position' | 'expanded' | 'multiline' | 'isTransitioning'
+>
+/** The content of a tab or a step. */
+type PanelValues = Values<typeof BTabItem, 'parent'>
+type ThemeSwitcherValues = Values<typeof BThemeSwitcher, 'type' | 'size' | 'variant' | '$slots'>
+type TooltipValues = Values<
+    typeof BTooltip,
+    'type' | 'size' | 'dynamicPosition' | 'always' | 'square' | 'dashed' | 'multilined'
+>
+type TreeValues = Values<typeof BTree, 'size' | 'selectionMode'>
+type TreeNodeValues = Values<
+    typeof BTreeNode,
+    | 'tree'
+    | 'isExpanded'
+    | 'isSelected'
+    | 'isDisabled'
+    | 'isLoading'
+    | 'hasLoadError'
+    | 'hasExpandToggle'
+>
 
 const button = (vm: ButtonValues) => ({
     type: vm.type,
@@ -493,6 +603,162 @@ const noticeIcon = (vm: IconValues, _: undefined, outer: { type?: string }) => (
     ...icon(vm),
     type: outer.type,
 })
+
+const carousel = (vm: Pick<CarouselValues, 'overlay'>) => ({ overlay: vm.overlay })
+
+const carouselArrows = (vm: CarouselValues) => ({ ...carousel(vm), hoverable: vm.arrowHover })
+
+const carouselIndicators = (vm: CarouselValues) => ({
+    ...carousel(vm),
+    background: vm.indicatorBackground,
+    custom: vm.indicatorCustom,
+    size: vm.indicatorCustomSize,
+    inside: vm.indicatorInside,
+    position: vm.indicatorPosition,
+})
+
+const carouselList = (vm: CarouselListValues) => ({
+    scrolled: vm.scrollIndex > 0,
+    draggable: !!vm.settings.hasDrag,
+    dragging: vm.dragging,
+    grayscale: !!vm.settings.hasGrayscale,
+    translucent: !!vm.settings.hasOpacity,
+    hoverable: !!vm.settings.arrowHover,
+})
+
+const collapse = (vm: CollapseValues) => ({ open: vm.isOpen, position: vm.position })
+
+const menuList = (vm: MenuListValues) => ({ hasIcon: !!(vm.label && vm.icon) })
+
+const menuItem = (vm: MenuItemValues) => ({
+    open: vm.newExpanded,
+    selected: vm.newActive,
+    disabled: vm.disabled,
+    hasIcon: !!vm.icon,
+    size: vm.size,
+})
+
+const navbar = (vm: NavbarValues) => ({
+    type: vm.type,
+    open: vm.isOpened,
+    transparent: vm.transparent,
+    fixed: vm.fixedTop ? 'top' : vm.fixedBottom ? 'bottom' : undefined,
+    centered: vm.centered,
+    spaced: vm.spaced,
+    shadow: vm.shadow,
+})
+
+const navbarDropdown = (vm: NavbarDropdownValues) => ({
+    open: vm.newActive,
+    hoverable: vm.isHoverable,
+    side: vm.right ? 'right' : 'left',
+    boxed: vm.boxed,
+    arrowless: vm.arrowless,
+    collapsible: vm.collapsible,
+})
+
+/** The component around one, with others of the app in between. */
+function findParent(
+    { $parent }: Pick<ComponentPublicInstance, '$parent'>,
+    isIt: (parent: ComponentPublicInstance) => unknown,
+) {
+    let parent = $parent
+    while (parent && !isIt(parent)) parent = parent.$parent
+    return parent
+}
+
+/** The values are missing for a button that an app uses outside of a pagination. */
+const pagination = (vm: Partial<PaginationValues>) => ({
+    size: vm.size,
+    rounded: !!vm.rounded,
+    simple: !!vm.simple,
+    position: vm.order,
+    hasInput: !!vm.pageInput,
+    inputPosition: vm.pageInputPosition?.replace(/^is-input-/, ''),
+})
+
+const sidebar = (vm: SidebarValues) => ({
+    type: vm.type,
+    position: vm.position,
+    side: vm.right ? 'right' : 'left',
+    fullHeight: vm.fullheight,
+    fullWidth: vm.fullwidth,
+    reduced: vm.reduce && !vm.isDelayOver,
+    expandOnHover: vm.expandOnHover || vm.isDelayOver,
+    expandFixed: (vm.expandOnHover && vm.expandOnHoverFixed) || vm.isDelayOver,
+    delayed: vm.delay !== null,
+    mobile: vm.mobile,
+})
+
+const steps = (vm: StepsValues) => ({
+    type: vm.type,
+    size: vm.size,
+    vertical: vm.vertical,
+    position: vm.position,
+    labelPosition: vm.labelPosition,
+    rounded: vm.rounded,
+    animated: vm.animated,
+    mobileMode: vm.mobileMode,
+})
+
+const step = (vm: StepsValues, item: CssPartDetails['steps.item']) => ({
+    ...steps(vm),
+    type: item.type || vm.type,
+    selected: item.isActive,
+    completed: vm.activeItem.index > item.index,
+    clickable: vm.isItemClickable(item as Parameters<StepsValues['isItemClickable']>[0]),
+})
+
+const tabs = (vm: TabsValues) => ({
+    variant: vm.type,
+    size: vm.size,
+    vertical: vm.vertical,
+    position: vm.position,
+    expanded: vm.expanded,
+    multiline: vm.multiline,
+})
+
+const tab = (vm: TabsValues, item: CssPartDetails['tabs.item']) => ({
+    ...tabs(vm),
+    selected: item.isActive,
+    disabled: !!item.disabled,
+})
+
+const themeSwitcher = (vm: ThemeSwitcherValues) => ({
+    type: vm.type,
+    size: vm.size,
+    variant: vm.$slots.default ? undefined : vm.variant,
+})
+
+const tooltip = (vm: TooltipValues) => ({
+    type: vm.type,
+    size: vm.size,
+    position: vm.dynamicPosition,
+    always: vm.always,
+    square: vm.square,
+    dashed: vm.dashed,
+    multiline: vm.multilined,
+})
+
+const tree = (vm: TreeValues | TreeNodeValues['tree']) => ({
+    size: vm.size,
+    selectionMode: vm.selectionMode,
+})
+
+const treeNode = (vm: TreeNodeValues) => ({
+    ...tree(vm.tree),
+    open: vm.isExpanded,
+    selected: vm.isSelected,
+    disabled: vm.isDisabled,
+    loading: vm.isLoading,
+    failed: vm.hasLoadError,
+    expandable: vm.hasExpandToggle,
+})
+
+const treeIcon = (vm: IconValues, _: unknown, outer: TreeNodeValues) => {
+    const { size: controlSize, ...node } = treeNode(outer)
+    return { ...icon(vm), ...node, controlSize }
+}
 
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
@@ -761,6 +1027,144 @@ export const cssStates = {
     }),
     'timepicker.separator': timepicker,
     'timepicker.footer': timepicker,
+    carousel,
+    'carousel.progress': (vm: CarouselValues) => ({ ...carousel(vm), type: vm.progressType }),
+    'carousel.items': carousel,
+    'carousel.item': (vm: CarouselItemValues) => carousel(vm.parent as unknown as CarouselValues),
+    'carousel.arrows': carouselArrows,
+    'carousel.arrow': (vm: IconValues, direction, outer: CarouselValues) => ({
+        ...icon(vm),
+        ...carouselArrows(outer),
+        direction,
+    }),
+    'carousel.pause': carousel,
+    'carousel.pause-label': (vm: CarouselValues) => ({ ...carousel(vm), type: vm.pauseInfoType }),
+    'carousel.indicators': carouselIndicators,
+    'carousel.indicator': (vm: CarouselValues, selected) => ({
+        ...carouselIndicators(vm),
+        selected,
+    }),
+    'carousel.indicator-mark': (vm: CarouselValues, selected) => ({
+        ...carouselIndicators(vm),
+        selected,
+        shape: vm.indicatorStyle,
+    }),
+    'carousel-list': carouselList,
+    'carousel-list.slides': carouselList,
+    'carousel-list.slide': (vm: CarouselListValues, selected) => ({
+        ...carouselList(vm),
+        selected,
+    }),
+    'carousel-list.arrows': carouselList,
+    'carousel-list.arrow': (vm: IconValues, direction, outer: CarouselListValues) => ({
+        ...icon(vm),
+        ...carouselList(outer),
+        direction,
+    }),
+    collapse,
+    'collapse.trigger': collapse,
+    'collapse.content': collapse,
+    menu: (() => ({})) as (vm: MenuValues) => object,
+    'menu.list': menuList,
+    'menu.label': menuList,
+    'menu.item': menuItem,
+    'menu.link': menuItem,
+    'menu.submenu': menuItem,
+    navbar,
+    'navbar.brand': navbar,
+    'navbar.burger': (_vm: object, _, outer: NavbarValues) => navbar(outer),
+    'navbar.menu': navbar,
+    'navbar.start': navbar,
+    'navbar.end': navbar,
+    'navbar.item': (vm: NavbarItemValues) => ({
+        selected: vm.active,
+        inDropdown: !!findParent(vm, ({ $data }) => '_isNavbarDropdown' in $data),
+    }),
+    'navbar.dropdown': navbarDropdown,
+    'navbar.dropdown-link': navbarDropdown,
+    'navbar.dropdown-menu': navbarDropdown,
+    pagination,
+    'pagination.button': (vm: PaginationButtonValues, direction, outer?: PaginationValues) => ({
+        ...pagination(
+            outer ??
+                (findParent(
+                    vm,
+                    ({ $options }) => $options.name === 'BPagination',
+                ) as PaginationValues | null) ??
+                {},
+        ),
+        selected: vm.page.isCurrent,
+        disabled: vm.isDisabled,
+        // the class is in what an app gets for the button in its slot
+        direction: direction ?? vm.page.class.replace('pagination-', ''),
+    }),
+    'pagination.icon': (vm: IconValues, direction, outer: PaginationValues) => ({
+        ...icon(vm),
+        direction,
+        controlSize: outer.size,
+    }),
+    'pagination.control': pagination,
+    'pagination.input': pagination,
+    'pagination.info': pagination,
+    'pagination.list': pagination,
+    'pagination.ellipsis': pagination,
+    sidebar,
+    'sidebar.background': sidebar,
+    'sidebar.content': sidebar,
+    'sidebar.close': sidebar,
+    steps,
+    'steps.nav': steps,
+    'steps.list': steps,
+    'steps.item': step,
+    'steps.link': step,
+    'steps.marker': step,
+    'steps.details': step,
+    'steps.title': step,
+    'steps.content': (vm: StepsValues) => ({ ...steps(vm), transitioning: vm.isTransitioning }),
+    'steps.panel': (vm: PanelValues) => steps(vm.parent as unknown as StepsValues),
+    'steps.navigation': steps,
+    'steps.navigation-button': (vm: StepsValues, direction) => ({
+        ...steps(vm),
+        direction,
+        disabled: vm.navigationProps[direction].disabled,
+    }),
+    'steps.navigation-icon': (vm: IconValues, direction, outer: StepsValues) => ({
+        ...icon(vm),
+        direction,
+        controlSize: outer.size,
+    }),
+    tabs,
+    'tabs.nav': tabs,
+    'tabs.list': tabs,
+    'tabs.item': tab,
+    'tabs.link': tab,
+    'tabs.content': (vm: TabsValues) => ({ ...tabs(vm), transitioning: vm.isTransitioning }),
+    'tabs.panel': (vm: PanelValues) => tabs(vm.parent as unknown as TabsValues),
+    'theme-switcher': themeSwitcher,
+    'theme-switcher.option': themeSwitcher,
+    'theme-switcher.input': themeSwitcher,
+    'theme-switcher.icon': (vm: IconValues, _, outer: ThemeSwitcherValues) => {
+        const { type, size: controlSize, variant } = themeSwitcher(outer)
+        return { ...icon(vm), type, controlSize, variant }
+    },
+    'theme-switcher.hidden-label': themeSwitcher,
+    'theme-switcher.buttons': themeSwitcher,
+    'theme-switcher.menu': themeSwitcher,
+    tooltip: (vm: TooltipValues, inBody) => ({ ...tooltip(vm), inBody }),
+    'tooltip.content': tooltip,
+    'tooltip.trigger': tooltip,
+    tree,
+    'tree.empty': tree,
+    'tree.node': treeNode,
+    'tree.content': treeNode,
+    'tree.toggle': treeNode,
+    'tree.toggle-icon': treeIcon,
+    'tree.checkbox': treeNode,
+    'tree.icon': treeIcon,
+    'tree.label': treeNode,
+    'tree.error': treeNode,
+    'tree.error-icon': treeIcon,
+    'tree.children': treeNode,
 } satisfies {
     [Name in CssPartName]: (
         vm: never,

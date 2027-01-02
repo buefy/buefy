@@ -799,6 +799,486 @@ when('timepicker.select', time('size="is-small"'), [
     { unit: 'period', timepickerSize: 'small' },
 ])
 
+/*
+ * Navigation. All parts of a component with the same states are in one page, where the first test
+ * compares them with each other.
+ */
+const collapseWith = (attributes: string) =>
+    `<b-collapse ${attributes}><template #trigger>A</template>B</b-collapse>`
+when('collapse', collapseWith(''), { open: true, position: 'top' })
+when('collapse', collapseWith(':model-value="false"'), { open: false })
+when('collapse', collapseWith('position="is-bottom"'), { position: 'bottom' })
+
+const menuWith = (attributes: string, listAttributes = '') =>
+    `<b-menu><b-menu-list label="A" ${listAttributes}>
+        <b-menu-item label="B" ${attributes}><i /></b-menu-item>
+    </b-menu-list></b-menu>`
+when('menu', menuWith(''), {})
+oneByOne('menu.list', { hasIcon: 'icon="home"' }, (attribute) => menuWith('', attribute))
+oneByOne(
+    'menu.item',
+    { open: 'expanded', selected: 'model-value', disabled: 'disabled', hasIcon: 'icon="home"' },
+    menuWith,
+)
+when('menu.item', menuWith('size="is-large"'), { size: 'large' })
+
+const navbarWith = (attributes: string) =>
+    `<b-navbar ${attributes}><template #brand>A</template><template #start>B</template></b-navbar>`
+for (const name of ['navbar', 'navbar.burger'] as const) {
+    oneByOne(
+        name,
+        {
+            open: 'model-value',
+            transparent: 'transparent',
+            centered: 'centered',
+            spaced: 'spaced',
+            shadow: 'shadow',
+        },
+        navbarWith,
+    )
+    when(name, navbarWith('type="is-dark is-light"'), { type: 'dark', tone: 'light' })
+    when(name, navbarWith(''), { fixed: undefined })
+    when(name, navbarWith('fixed-top'), { fixed: 'top' })
+    when(name, navbarWith('fixed-bottom'), { fixed: 'bottom' })
+}
+oneByOne('navbar.item', { selected: 'active' }, (attribute) => `<b-navbar-item ${attribute} />`)
+const navbarDropdown = (attributes: string) =>
+    `<b-navbar><template #end><b-navbar-dropdown label="A" ${attributes}>
+        <p><b-navbar-item>B</b-navbar-item></p>
+    </b-navbar-dropdown><b-navbar-item>C</b-navbar-item></template></b-navbar>`
+when('navbar.item', navbarDropdown(''), [{ inDropdown: true }, { inDropdown: false }])
+oneByOne(
+    'navbar.dropdown',
+    {
+        open: 'active',
+        hoverable: 'hoverable',
+        boxed: 'boxed',
+        arrowless: 'arrowless',
+        collapsible: 'collapsible',
+    },
+    navbarDropdown,
+)
+when('navbar.dropdown', navbarDropdown(''), { side: 'left' })
+when('navbar.dropdown', navbarDropdown('right'), { side: 'right' })
+
+const paginationWith = (attributes: string) =>
+    `<b-pagination :total="100" :per-page="10" :model-value="5" ${attributes} />`
+/** Only the previous and the next button. */
+const onePage = (attributes: string) =>
+    `<b-pagination :total="20" :per-page="10" ${attributes}><template #default /></b-pagination>`
+for (const attribute of ['', 'rounded', 'simple', 'page-input']) {
+    const expected = {
+        rounded: attribute === 'rounded',
+        simple: attribute === 'simple',
+        hasInput: attribute === 'page-input',
+    }
+    when('pagination', paginationWith(attribute), expected)
+    when('pagination.button', onePage(attribute), [expected, expected])
+}
+const look = 'size="is-small" order="is-centered" page-input-position="is-input-left"'
+const looks = { size: 'small', position: 'centered', inputPosition: 'left' } as const
+when('pagination', paginationWith(look), looks)
+when('pagination.button', onePage(look), [looks, looks])
+const [page, currentPage] = [{ selected: false }, { selected: true }]
+when('pagination.button', `<b-pagination :total="30" :per-page="10" />`, [
+    { selected: false, disabled: true, direction: 'previous' },
+    { selected: false, disabled: false, direction: 'next' },
+    ...[currentPage, page, page].map((item) => ({
+        ...item,
+        disabled: false,
+        direction: undefined,
+    })),
+])
+// the app renders the buttons, also inside of its own components
+when(
+    'pagination.button',
+    `<b-pagination :total="20" :per-page="10" size="is-large">
+        <template #previous="{ page }"><b-pagination-button :page="page" /></template>
+        <template #default="{ page }"><b-tooltip><b-pagination-button :page="page" /></b-tooltip></template>
+        <template #next="{ page }"><b-pagination-button :page="page" disabled /></template>
+    </b-pagination>`,
+    [
+        { size: 'large', direction: 'previous', disabled: true },
+        { size: 'large', direction: 'next', disabled: true },
+        { size: 'large', direction: undefined, selected: true },
+        { size: 'large', direction: undefined, selected: false },
+    ],
+)
+when('pagination.icon', paginationWith('icon-prev="lines" icon-next="shape" size="is-large"'), [
+    { direction: 'previous', stroke: true, controlSize: 'large' },
+    { direction: 'next', stroke: false, controlSize: 'large' },
+])
+
+const sidebarWith = (attributes: string) =>
+    `<b-sidebar model-value overlay ${attributes}>A</b-sidebar>`
+oneByOne(
+    'sidebar',
+    {
+        fullHeight: 'fullheight',
+        fullWidth: 'fullwidth',
+        reduced: 'reduce',
+        expandOnHover: 'expand-on-hover',
+        delayed: ':delay="9"',
+    },
+    sidebarWith,
+)
+when('sidebar', sidebarWith('type="is-info is-light"'), {
+    type: 'info',
+    tone: 'light',
+    position: 'fixed',
+    side: 'left',
+    mobile: undefined,
+})
+when('sidebar', sidebarWith('position="static" right mobile="hide"'), {
+    position: 'static',
+    side: 'right',
+    mobile: 'hide',
+})
+when('sidebar', sidebarWith('expand-on-hover-fixed'), { expandFixed: false })
+when('sidebar', sidebarWith('expand-on-hover expand-on-hover-fixed'), { expandFixed: true })
+const waiting = 'reduce :delay="9"'
+when('sidebar', sidebarWith(waiting), { reduced: true, expandOnHover: false })
+when('sidebar', sidebarWith(waiting), { reduced: false, expandOnHover: true }, () =>
+    document.querySelectorAll('.b-sidebar > *').forEach((element) => {
+        element.dispatchEvent(new MouseEvent('mouseenter'))
+    }),
+)
+
+const stepsWith = (attributes: string, itemAttributes = '') =>
+    `<b-steps :model-value="1" ${attributes}>
+        <b-step-item label="A" ${itemAttributes} /><b-step-item label="B" /><b-step-item label="C" />
+    </b-steps>`
+oneByOne('steps', { vertical: 'vertical', rounded: 'rounded', animated: 'animated' }, (attribute) =>
+    stepsWith(
+        ['rounded', 'animated']
+            .filter((name) => name !== attribute)
+            .map((name) => `:${name}="false"`)
+            .join(' ') + ` ${attribute}`,
+    ),
+)
+when('steps', stepsWith('type="is-info is-light" size="is-small" position="is-right"'), {
+    type: 'info',
+    tone: 'light',
+    size: 'small',
+    position: 'right',
+    labelPosition: 'bottom',
+    mobileMode: 'minimalist',
+})
+when('steps', stepsWith('label-position="left" mobile-mode="compact"'), {
+    labelPosition: 'left',
+    mobileMode: 'compact',
+})
+for (const name of ['item', 'link', 'marker', 'details', 'title'] as const) {
+    when(`steps.${name}`, stepsWith(''), [
+        { selected: false, completed: true, clickable: true },
+        { selected: true, completed: false, clickable: false },
+        { selected: false, completed: false, clickable: false },
+    ])
+    when(
+        `steps.${name}`,
+        stepsWith('type="is-info"', 'type="is-danger is-light" :clickable="false"'),
+        [
+            { type: 'danger', tone: 'light', clickable: false },
+            { type: 'info', tone: undefined },
+            { type: 'info', tone: undefined },
+        ],
+    )
+}
+when('steps.navigation-button', stepsWith(''), [
+    { direction: 'previous', disabled: false },
+    { direction: 'next', disabled: false },
+])
+when('steps.navigation-button', stepsWith(':model-value="0"').replace(':model-value="1"', ''), [
+    { direction: 'previous', disabled: true },
+    { direction: 'next', disabled: false },
+])
+when('steps.navigation-icon', stepsWith('icon-prev="lines" icon-next="shape" size="is-large"'), [
+    { direction: 'previous', stroke: true, controlSize: 'large' },
+    { direction: 'next', stroke: false, controlSize: 'large' },
+])
+
+const tabsWith = (attributes: string) =>
+    `<b-tabs ${attributes}>
+        <b-tab-item label="A" /><b-tab-item label="B" disabled /><b-tab-item label="C" />
+    </b-tabs>`
+oneByOne('tabs', { vertical: 'vertical', expanded: 'expanded', multiline: 'multiline' }, tabsWith)
+when('tabs', tabsWith('type="is-toggle-rounded" size="is-small" position="is-right"'), {
+    variant: 'toggle-rounded',
+    size: 'small',
+    position: 'right',
+})
+for (const name of ['tabs.item', 'tabs.link'] as const) {
+    when(name, tabsWith(''), [
+        { selected: true, disabled: false },
+        { selected: false, disabled: true },
+        { selected: false, disabled: false },
+    ])
+}
+for (const [name, template] of [
+    ['tabs', tabsWith('')],
+    ['steps', stepsWith(':model-value="0"').replace(':model-value="1"', '')],
+] as const) {
+    // the first content comes in, which takes until the next frames
+    when(`${name}.content`, template, { transitioning: true })
+    when(`${name}.content`, template, { transitioning: false }, async () => {
+        vi.runAllTimers()
+        await nextTick()
+    })
+}
+
+const carouselWith = (attributes: string) =>
+    `<b-carousel progress :interval="1e6" ${attributes}><b-carousel-item /><b-carousel-item /></b-carousel>`
+const enterCarousel = () =>
+    document
+        .querySelector('.b-carousel-item')!
+        .parentElement!.parentElement!.dispatchEvent(new MouseEvent('mouseenter'))
+oneByOne('carousel', { overlay: 'overlay' }, carouselWith)
+// while it is paused, all its parts are there
+when('carousel.pause', carouselWith(''), { overlay: false }, enterCarousel)
+when('carousel.pause', carouselWith('overlay'), { overlay: true }, enterCarousel)
+when('carousel.progress', carouselWith('progress-type="is-info is-light"'), {
+    type: 'info',
+    tone: 'light',
+})
+when(
+    'carousel.pause-label',
+    carouselWith('pause-info-type="is-info is-light"'),
+    { type: 'info', tone: 'light' },
+    enterCarousel,
+)
+when('carousel.arrows', carouselWith(''), { hoverable: true })
+when('carousel.arrows', carouselWith(':arrow-hover="false"'), { hoverable: false })
+when('carousel.arrow', carouselWith('overlay icon-prev="lines" icon-next="shape"'), [
+    { direction: 'previous', stroke: true, overlay: true, hoverable: true },
+    { direction: 'next', stroke: false, overlay: true, hoverable: true },
+])
+const still = { size: 'large', overlay: false, hoverable: false } as const
+when('carousel.arrow', carouselWith(':arrow-hover="false" icon-size="is-large"'), [still, still])
+oneByOne(
+    'carousel.indicators',
+    {
+        overlay: 'overlay',
+        background: 'indicator-background',
+        custom: 'indicator-custom',
+        inside: 'indicator-inside',
+    },
+    (attribute) =>
+        carouselWith(attribute || ':indicator-inside="false"').replace(
+            /(overlay|indicator-background|indicator-custom)>/,
+            '$1 :indicator-inside="false">',
+        ),
+)
+when('carousel.indicators', carouselWith('indicator-position="is-top"'), {
+    size: 'small',
+    position: 'top',
+})
+for (const name of ['carousel.indicator', 'carousel.indicator-mark'] as const) {
+    when(name, carouselWith(':autoplay="false"'), [{ selected: true }, { selected: false }])
+}
+when('carousel.indicator-mark', carouselWith('indicator-style="is-lines"'), [
+    { shape: 'lines' },
+    { shape: 'lines' },
+])
+
+const carouselListWith = (attributes: string) =>
+    `<b-carousel-list :data="[{}, {}, {}]" :items-to-show="1" ${attributes} />`
+for (const name of ['carousel-list', 'carousel-list.arrow'] as const) {
+    const isArrow = name === 'carousel-list.arrow'
+    const list = (...states: Expected<'carousel-list'>[]) => {
+        // both arrows have the same states
+        return isArrow ? states.flatMap((state) => [state, state]) : states
+    }
+    const still = { scrolled: false, dragging: false, grayscale: false, translucent: false }
+    when(name, carouselListWith(''), list({ ...still, draggable: true, hoverable: true }))
+    when(name, carouselListWith(':model-value="1"'), list({ ...still, scrolled: true }))
+    when(name, carouselListWith('has-grayscale'), list({ ...still, grayscale: true }))
+    when(name, carouselListWith('has-opacity'), list({ ...still, translucent: true }))
+    when(
+        name,
+        carouselListWith(':has-drag="false" :arrow-hover="false"'),
+        list({ ...still, draggable: false, hoverable: false }),
+    )
+    when(name, carouselListWith(''), list({ ...still, dragging: true }), () =>
+        $('.b-carousel-slides').dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+    )
+}
+when('carousel-list.slide', carouselListWith(':model-value="1"'), [
+    { selected: false },
+    { selected: true },
+    { selected: false },
+])
+when('carousel-list.arrow', carouselListWith('icon-prev="lines" icon-next="shape"'), [
+    { direction: 'previous', stroke: true },
+    { direction: 'next', stroke: false },
+])
+when('carousel-list.arrow', carouselListWith('icon-size="is-large"'), [
+    { size: 'large' },
+    { size: 'large' },
+])
+
+const themes = (attributes: string) =>
+    `<b-theme-switcher type="is-info is-light" size="is-small" ${attributes} />`
+const themeColor = { type: 'info', tone: 'light' } as const
+for (const variant of ['icons', 'toggle', 'swap', 'buttons', 'radio', 'dropdown'] as const) {
+    when('theme-switcher', themes(`variant="${variant}"`), {
+        ...themeColor,
+        size: 'small',
+        variant,
+    })
+}
+when('theme-switcher', `<b-theme-switcher>A</b-theme-switcher>`, { variant: undefined })
+const themeIcon = { ...themeColor, size: 'small', controlSize: 'large', variant: 'icons' } as const
+for (const slot of ['', '<template #icon>A</template>']) {
+    when(
+        'theme-switcher.icon',
+        `<b-theme-switcher type="is-info is-light" size="is-large">${slot}</b-theme-switcher>`,
+        [themeIcon, themeIcon, themeIcon],
+    )
+}
+
+const tooltipWith = (attributes: string) => `<b-tooltip label="A" ${attributes}>B</b-tooltip>`
+oneByOne(
+    'tooltip',
+    { always: 'always', square: 'square', dashed: 'dashed', multiline: 'multilined' },
+    tooltipWith,
+)
+// its position is known once it opens
+const point = () =>
+    document.querySelectorAll('[class*="state-"]').forEach((element) => {
+        element.dispatchEvent(new MouseEvent('mouseenter'))
+    })
+when(
+    'tooltip',
+    tooltipWith('type="is-info is-light" size="is-small" position="is-left"'),
+    { type: 'info', tone: 'light', size: 'small', position: 'left' },
+    point,
+)
+when(
+    'tooltip',
+    tooltipWith('append-to-body type="is-info" position="is-left"'),
+    [
+        { inBody: false, type: 'info', position: 'left' },
+        { inBody: true, type: 'info', position: 'left' },
+    ],
+    point,
+)
+
+const treeWith = (attributes: string, node = '') =>
+    `<b-tree :data="[{ id: 1, label: 'A', children: [{ id: 2, label: 'B' }], ${node} }]" ${attributes} />`
+when('tree', treeWith('size="is-small"'), { size: 'small', selectionMode: 'none' })
+when('tree', `<b-tree :data="[]" selection-mode="single" />`, { selectionMode: 'single' })
+const lazyTree = (load: string) =>
+    `<b-tree :data="[{ id: 1, label: 'A' }]" lazy :load="() => { ${load} }" />`
+/** It counts as open before its children are there. */
+const opening = (now: 'loading' | 'failed') => ({
+    open: true,
+    expandable: now === 'failed',
+    loading: now === 'loading',
+    failed: now === 'failed',
+})
+const openNode = () => $('.b-tree-node-toggle').click()
+for (const name of ['tree.node', 'tree.toggle-icon', 'tree.icon', 'tree.error-icon'] as const) {
+    const still = {
+        open: false,
+        selected: false,
+        disabled: false,
+        loading: false,
+        expandable: true,
+    }
+    if (name !== 'tree.error-icon') {
+        const shown = name === 'tree.node' ? [{}, {}] : name === 'tree.icon' ? [{}, {}] : [{}]
+        const first = (state: Expected<'tree.toggle-icon'>) =>
+            shown.map((_, i) => (i ? {} : state)) as Expected<typeof name>[]
+        when(name, treeWith(''), { ...still, failed: false, selectionMode: 'none' })
+        when(name, treeWith('default-expand-all'), first({ ...still, open: true }))
+        when(name, treeWith('selection-mode="single" :selected="1"'), {
+            ...still,
+            selected: true,
+            selectionMode: 'single',
+        })
+        when(name, treeWith('', 'disabled: true'), { ...still, disabled: true })
+        when(name, lazyTree('return { then() {} }'), opening('loading'), openNode)
+    }
+    when(name, lazyTree(`throw Error('No')`), opening('failed'), openNode)
+    if (name === 'tree.node') continue
+    when(
+        name,
+        lazyTree(`throw Error('No')`).replace('lazy', 'size="is-large" lazy'),
+        { controlSize: 'large' },
+        openNode,
+    )
+}
+when('tree.node', treeWith('size="is-small"'), { size: 'small' })
+for (const name of ['tree.node', 'tree.icon'] as const) {
+    when(name, `<b-tree :data="[{ id: 1, label: 'A' }]" />`, { expandable: false })
+}
+
+// what is only there together with something else
+when('pagination.input', paginationWith(`rounded page-input ${look}`), {
+    ...looks,
+    rounded: true,
+    hasInput: true,
+})
+when('pagination.info', paginationWith(`simple rounded page-input ${look}`), {
+    ...looks,
+    simple: true,
+    rounded: true,
+    hasInput: true,
+})
+const hovers = 'reduce expand-on-hover expand-on-hover-fixed :delay="9" mobile="hide"'
+when('sidebar.close', sidebarWith(`fullwidth fullheight type="is-info is-light" ${hovers}`), {
+    fullWidth: true,
+    reduced: true,
+})
+const spinning = 'icon-prev="loading" icon-next="shape"'
+for (const [name, template] of [
+    ['pagination.icon', paginationWith(spinning)],
+    ['steps.navigation-icon', stepsWith(spinning)],
+    ['carousel.arrow', carouselWith(spinning)],
+    ['carousel-list.arrow', carouselListWith(spinning)],
+] as const) {
+    when(name, template, [{ spinning: true }, { spinning: false }])
+}
+when(
+    'theme-switcher.icon',
+    `<b-theme-switcher :themes="['lines', 'shape'].map((icon) => ({ value: icon, label: icon, icon }))" />`,
+    [
+        { stroke: true, spinning: false },
+        { stroke: false, spinning: false },
+    ],
+)
+when('tree.empty', `<b-tree :data="[]" size="is-small" />`, { size: 'small' })
+const selectedNode = 'selection-mode="single" :selected="1" size="is-small"'
+when('tree.children', treeWith(`${selectedNode} default-expand-all`), { selected: true })
+when('tree.children', treeWith('default-expand-all', 'disabled: true'), { disabled: true })
+const failing = lazyTree(`throw Error('No')`)
+for (const name of ['tree.error', 'tree.error-icon'] as const) {
+    when(
+        name,
+        failing.replace('lazy', `${selectedNode} lazy`),
+        { selected: true, selectionMode: 'single' },
+        openNode,
+    )
+    when(name, failing, { open: false, selected: false, disabled: false }, async () => {
+        openNode()
+        await vi.advanceTimersByTimeAsync(0)
+        openNode()
+    })
+}
+const checkboxes = 'selection-mode="checkbox" size="is-small"'
+when('tree.checkbox', treeWith(checkboxes), { selectionMode: 'checkbox', open: false })
+when('tree.checkbox', treeWith(checkboxes, 'disabled: true'), { disabled: true })
+when('tree.checkbox', `<b-tree :data="[{ id: 1, label: 'A' }]" ${checkboxes} />`, {
+    expandable: false,
+})
+when('tree.checkbox', failing.replace('lazy', `${checkboxes} lazy`), { failed: true }, openNode)
+when(
+    'tree.checkbox',
+    lazyTree('return { then() {} }').replace('lazy', `${checkboxes} lazy`),
+    { loading: true },
+    openNode,
+)
+
 let app: App | undefined
 type Opener = 'loading' | 'modal' | 'notification' | 'snackbar' | 'toast'
 const openAs =
@@ -995,6 +1475,14 @@ oneByOne(
 )
 
 const cellStates = Object.keys(plainCell) as (keyof typeof plainCell)[]
+const ownOfStep: (keyof CssPartStates['steps.item'])[] = [
+    ...(['type', 'tone', 'selected', 'completed', 'clickable'] as const),
+]
+const ownOfTreeIcon: (keyof CssPartStates['tree.icon'])[] = [
+    ...(['controlSize', 'selectionMode', 'open', 'selected'] as const),
+    ...(['disabled', 'loading', 'failed', 'expandable'] as const),
+]
+
 /** The states that only some parts of a component have. A case has to show them for each part. */
 const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'field.label-column': ['size'],
@@ -1029,20 +1517,61 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'datepicker.event': ['type', 'tone', 'selected'],
     'datetimepicker.item': ['side'],
     'timepicker.select': ['unit', 'timepickerSize'],
+    'carousel.progress': ['type', 'tone'],
+    'carousel.arrows': ['hoverable'],
+    'carousel.arrow': ['direction', 'overlay', 'hoverable'],
+    'carousel.pause-label': ['type', 'tone'],
+    'carousel.indicator': ['selected'],
+    'carousel.indicator-mark': ['selected', 'shape'],
+    'carousel-list.slide': ['selected'],
+    'carousel-list.arrow': [
+        ...(['direction', 'scrolled', 'draggable', 'dragging'] as const),
+        ...(['grayscale', 'translucent', 'hoverable'] as const),
+    ],
+    'navbar.burger': [
+        ...(['type', 'tone', 'open', 'transparent', 'fixed'] as const),
+        ...(['centered', 'spaced', 'shadow'] as const),
+    ],
+    'pagination.button': [
+        ...(['selected', 'disabled', 'direction', 'size', 'rounded'] as const),
+        ...(['simple', 'position', 'hasInput', 'inputPosition'] as const),
+    ],
+    'pagination.icon': ['direction', 'controlSize'],
+    'steps.item': ownOfStep,
+    'steps.link': ownOfStep,
+    'steps.marker': ownOfStep,
+    'steps.details': ownOfStep,
+    'steps.title': ownOfStep,
+    'steps.content': ['transitioning'],
+    'steps.navigation-button': ['direction', 'disabled'],
+    'steps.navigation-icon': ['direction', 'controlSize'],
+    'tabs.item': ['selected', 'disabled'],
+    'tabs.link': ['selected', 'disabled'],
+    'tabs.content': ['transitioning'],
+    'theme-switcher.icon': ['controlSize', 'variant'],
+    tooltip: ['inBody'],
+    'tree.toggle-icon': ownOfTreeIcon,
+    'tree.icon': ownOfTreeIcon,
+    'tree.error-icon': ownOfTreeIcon,
 }
 
 /** Where the other states of a part come from. One case for each of them is enough. */
 const sourceOf = (part: CssPartName) => {
-    if (/[.-]icon$/.test(part) && part !== 'loading.icon') return 'icon'
+    if (/[.-](icon|arrow)$/.test(part) && part !== 'loading.icon') return 'icon'
     if (part === 'message.progress' || part === 'notification.progress') return 'progress'
     // these components don't know the states of the one around them
     if (part.startsWith('breadcrumb.') && part !== 'breadcrumb.list') return 'breadcrumb.item'
     if (part.startsWith('progress.bar')) return 'progress.bar'
-    if (part.endsWith('.panel') && part !== 'clockpicker.panel') return 'dropdown.item'
+    if (/^(colorpicker|datepicker|timepicker).panel$/.test(part)) return 'dropdown.item'
     if (part === 'colorpicker.fields' || part === 'timepicker.fields') return 'field'
     if (part === 'timepicker.select') return 'select'
     // a body has only one state
-    if (part === 'dropdown.item' || part === 'field.body') return part
+    if (['dropdown.item', 'field.body', 'navbar.item', 'menu'].includes(part)) return part
+    if (part === 'menu.label') return 'menu.list'
+    if (/^menu.(link|submenu)$/.test(part)) return 'menu.item'
+    if (part.startsWith('navbar.dropdown')) return 'navbar.dropdown'
+    if (part.startsWith('carousel.indicator')) return 'carousel.indicators'
+    if (/^tree.(?!empty)/.test(part)) return 'tree.node'
     return part.split('.')[0]
 }
 
@@ -1115,6 +1644,39 @@ const impossible: string[] = [
     'timepicker.select size: a text',
     'timepicker.select type: a text',
     'timepicker.select tone: a text',
+    'pagination.input hasInput: false',
+    'pagination.info simple: false',
+    'pagination.list simple: true',
+    'pagination.ellipsis simple: true',
+    'sidebar.close fullWidth: false',
+    ...['children open: false', 'children expandable: false'].map((line) => `tree.${line}`),
+    // these components give their icons no color, and most of them no size
+    ...['carousel.arrow', 'carousel-list.arrow', 'pagination.icon', 'steps.navigation-icon']
+        .concat('tree.toggle-icon', 'tree.icon')
+        .flatMap((name) => [`${name} type: a text`, `${name} tone: a text`]),
+    ...['pagination.icon', 'steps.navigation-icon', 'tree.toggle-icon', 'tree.icon'].map(
+        (name) => `${name} size: a text`,
+    ),
+    // an app can't choose these icons, and the switcher has none that loads
+    'theme-switcher.icon spinning: true',
+    'tree.toggle-icon stroke: true',
+    'tree.icon stroke: true',
+    'tree.icon spinning: true',
+    ...['tone: a text', 'size: a text', 'stroke: true', 'spinning: true'].map(
+        (line) => `tree.error-icon ${line}`,
+    ),
+    // it is checked instead
+    'tree.checkbox selected: true',
+    // only what people can open fails, and only until they try again
+    ...['tree.error', 'tree.error-icon'].flatMap((name) => [
+        `${name} disabled: true`,
+        `${name} expandable: false`,
+        `${name} failed: false`,
+        `${name} loading: true`,
+    ]),
+    // children that are there are loaded
+    'tree.children failed: true',
+    'tree.children loading: true',
 ]
 
 /** A line for each value of each state that a case has to show. */
@@ -1176,11 +1738,12 @@ const show = async ({ template, use }: Case) => {
 const statesOf = (found: Told[], part: CssPartName) =>
     found.filter(({ name }) => name === part).map(({ state }) => state)
 
-/** What all parts of a component have to be told the same. */
-const getShared = ({ name, state }: Told) =>
+/** What two parts of a component have to be told the same. */
+const getShared = ({ state }: Told, ...parts: CssPartName[]) =>
     Object.fromEntries(
         Object.entries(state).filter(
-            ([key]) => !(ownStates[name] as string[] | undefined)?.includes(key),
+            ([key]) =>
+                !parts.some((name) => (ownStates[name] as string[] | undefined)?.includes(key)),
         ),
     )
 
@@ -1202,7 +1765,9 @@ describe('the states of the cssAdapter option', () => {
                 ({ vm, name }) => vm === one.vm && sourceOf(name) === sourceOf(one.name),
             )
             for (const other of others) {
-                expect(getShared(one), `${one.name} and ${other.name}`).toEqual(getShared(other))
+                const names = [one.name, other.name] as const
+                const shared = getShared(other, ...names)
+                expect({ names, ...getShared(one, ...names) }).toEqual({ names, ...shared })
             }
         }
     })
@@ -1224,7 +1789,8 @@ describe('the states of the cssAdapter option', () => {
             }
             clean()
         }
-        expect([...needed].filter((line) => !shown.has(line))).toEqual([])
+        const missing = [...needed].filter((line) => !shown.has(line) && !impossible.includes(line))
+        expect(missing).toEqual([])
     })
 
     // the first test compares them, but only if they are on the page

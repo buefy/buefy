@@ -1,6 +1,6 @@
 <template>
     <section>
-        <div class="menu">
+        <div :class="buefyClass('menu', 'menu')">
             <slot />
         </div>
     </section>
@@ -9,6 +9,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 
+import { buefyClass } from '../../utils/cssAdapter'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
 
 export default defineComponent({
@@ -29,5 +30,6 @@ export default defineComponent({
             _isMenu: true, // Used by MenuItem
         }
     },
+    methods: { buefyClass },
 })
 </script>

@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { defineCustomElement } from 'vue'
 
 import * as Buefy from '../src'
+import { part, stateClass } from '../test-adapters/parts'
 import { mount } from './mount'
 
 /*
@@ -155,16 +156,16 @@ describe.each(places)('in %s', (place) => {
         ;(burger.element() as HTMLElement).click() // only visible on small screens
         press('Open')
         const dropdown = () => text('Open').element().parentElement!.className
-        const menu = () => text('Open').element().closest('.navbar-menu')!.className
-        await expect.poll(dropdown).toContain('is-active')
-        await expect.poll(menu).toContain('is-active')
+        const menu = () => text('Open').element().closest(part('navbar.menu'))!.className
+        await expect.poll(dropdown).toContain(stateClass('navbar.dropdown', 'open'))
+        await expect.poll(menu).toContain(stateClass('navbar.menu', 'open'))
         press('Inside')
         await new Promise((resolve) => setTimeout(resolve, 100))
-        expect(dropdown()).toContain('is-active')
-        expect(menu()).toContain('is-active')
+        expect(dropdown()).toContain(stateClass('navbar.dropdown', 'open'))
+        expect(menu()).toContain(stateClass('navbar.menu', 'open'))
         press('Outside')
-        await expect.poll(dropdown).not.toContain('is-active')
-        expect(menu()).not.toContain('is-active')
+        await expect.poll(dropdown).not.toContain(stateClass('navbar.dropdown', 'open'))
+        expect(menu()).not.toContain(stateClass('navbar.menu', 'open'))
     })
 
     it('returns the focus to the trigger of a dropdown', async () => {

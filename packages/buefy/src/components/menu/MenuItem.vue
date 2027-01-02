@@ -1,5 +1,5 @@
 <template>
-    <li :role="ariaRoleMenu" v-bind="rootAttrs">
+    <li :role="ariaRoleMenu" v-bind="getItemAttrs()">
         <component
             :is="tag"
             :role="isButton ? 'button' : undefined"
@@ -9,12 +9,14 @@
                 $slots.default && hasRole ? (newExpanded ? 'true' : 'false') : undefined
             "
             v-bind="fallthroughAttrs"
-            :class="{
-                'is-active': newActive,
-                'is-expanded': newExpanded,
-                'is-disabled': disabled,
-                'icon-text': icon,
-            }"
+            :class="
+                buefyClass('menu.link', {
+                    'is-active': newActive,
+                    'is-expanded': newExpanded,
+                    'is-disabled': disabled,
+                    'icon-text': icon,
+                })
+            "
             @click="onClick()"
             @keydown="onKeydown">
             <b-icon v-if="icon" :icon="icon" :pack="iconPack" :size="size" />
@@ -24,7 +26,7 @@
         <!-- sub menu items -->
         <template v-if="$slots.default">
             <transition :name="animation">
-                <ul v-show="newExpanded">
+                <ul v-show="newExpanded" v-bind="{ class: buefyClass('menu.submenu') }">
                     <slot />
                 </ul>
             </transition>
@@ -33,11 +35,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
 import config from '../../utils/config'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import BMenu from './Menu.vue'
 import MenuItemContainerMixin from './MenuItemContainerMixin'
 import type { IMenuItem, MenuItemContainer } from './MenuItemContainerMixin'
@@ -127,6 +130,10 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getItemAttrs() {
+            return mergeProps({ class: this.buefyClass('menu.item') }, this.rootAttrs)
+        },
         onClick() {
             if (this.disabled) return
             const menu = this.getMenu()

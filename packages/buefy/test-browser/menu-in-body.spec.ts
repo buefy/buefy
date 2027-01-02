@@ -109,9 +109,9 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
             $('.trigger').scrollIntoView({ block: 'center' })
             await settle()
             await userEvent.hover($('.trigger'))
-            await expect.poll(() => $('.tooltip-content').checkVisibility()).toBe(true)
+            await expect.poll(() => $(part('tooltip.content')).checkVisibility()).toBe(true)
             await settle()
-            const tooltip = $('.tooltip-content').getBoundingClientRect()
+            const tooltip = $(part('tooltip.content')).getBoundingClientRect()
             const trigger = $('.trigger').getBoundingClientRect()
             const gap = {
                 'is-top': trigger.top - tooltip.bottom,

@@ -4,8 +4,7 @@
         role="button"
         :href="href"
         :disabled="disabledOrUndefined"
-        class="pagination-link"
-        :class="{ 'is-current': page.isCurrent, [page.class]: true }"
+        :class="buttonPartClass"
         v-bind="$attrs"
         @click.prevent="page.click"
         :aria-label="page['aria-label']"
@@ -18,6 +17,8 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import config from '../../utils/config'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import type { PaginationPage } from './types'
 
 export default defineComponent({
@@ -44,8 +45,15 @@ export default defineComponent({
             type: Boolean,
             default: false,
         },
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
+        buttonPartClass(): CssClasses {
+            const { isCurrent, class: pageClass } = this.page
+            const classes = ['pagination-link', { 'is-current': isCurrent, [pageClass]: true }]
+            return this.buefyClass(this.cssPart ?? 'pagination.button', classes, undefined)
+        },
         href() {
             if (this.tag === 'a') {
                 return '#'
@@ -60,5 +68,6 @@ export default defineComponent({
             return this.isDisabled || undefined
         },
     },
+    methods: { buefyClass },
 })
 </script>

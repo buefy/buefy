@@ -236,27 +236,30 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         it('has the next arrow and the last indicator at the end', async () => {
             mount(carousel, { value: 1 })
             await nextTick()
-            const outer = box('.carousel')
-            expect(indent(outer, box('.carousel-arrow .has-icons-left'))).toBeCloseTo(24, 0)
-            const next = box('.carousel-arrow .has-icons-right')
+            const outer = box(part('carousel'))
+            expect(indent(outer, box(part('carousel.arrow', 'direction:previous')))).toBeCloseTo(
+                24,
+                0,
+            )
+            const next = box(part('carousel.arrow', 'direction:next'))
             expect(indent(outer, next) + next.width).toBeCloseTo(400 - 24, 0)
-            const first = box('.indicator-item:first-child')
-            const last = box('.indicator-item:last-child')
+            const first = box(`${part('carousel.indicator')}:first-child`)
+            const last = box(`${part('carousel.indicator')}:last-child`)
             expect(indent(first, last)).toBeGreaterThan(0)
-            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
-            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
+            expect(side(part('carousel.arrow', 'direction:previous'))).toBe(toStart)
+            expect(side(part('carousel.arrow', 'direction:next'))).toBe(toEnd)
         })
 
         it('goes to the item that is dragged in', async () => {
             const state = mount(carousel, { value: 1 })
             await nextTick()
             // only elements with `draggable` start a drag
-            find('.carousel-item:nth-child(2) > div').draggable = true
-            await drag('.carousel-item:nth-child(2) > div', -100)
+            find(`${part('carousel.item')}:nth-child(2) > div`).draggable = true
+            await drag(`${part('carousel.item')}:nth-child(2) > div`, -100)
             expect(state.value).toBe(1 + toRight(1))
             state.value = 1
             await nextTick()
-            await drag('.carousel-item:nth-child(2) > div', 100)
+            await drag(`${part('carousel.item')}:nth-child(2) > div`, 100)
             expect(state.value).toBe(1 - toRight(1))
         })
     })
@@ -270,7 +273,10 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         </div>`
         const data = ['A', 'B', 'C', 'D', 'E'].map((name) => ({ name }))
         const slide = (index: number) =>
-            indent(box('.carousel-list'), box(`.carousel-slide:nth-child(${index + 1})`))
+            indent(
+                box(part('carousel-list')),
+                box(`${part('carousel-list.slide')}:nth-child(${index + 1})`),
+            )
 
         it('shows the chosen item at the start', async () => {
             const state = mount(list, { value: 0, data })
@@ -278,7 +284,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             expect(slide(1)).toBeCloseTo(200, 0)
             state.value = 2
             await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
-            await userEvent.click(find('.carousel-arrow .has-icons-right'))
+            await userEvent.click(find(part('carousel-list.arrow', 'direction:next')))
             expect(state.value).toBe(3)
             await expect.poll(() => slide(3)).toBeCloseTo(0, 0)
         })
@@ -287,16 +293,18 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             // not the last item, which hides the next arrow
             mount(list, { value: 2, data })
             await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
-            expect(side('.carousel-arrow .has-icons-left')).toBe(toStart)
-            expect(side('.carousel-arrow .has-icons-right')).toBe(toEnd)
-            const outer = box('.carousel-list')
-            expect(indent(outer, box('.carousel-arrow .has-icons-left'))).toBeCloseTo(24, 0)
+            expect(side(part('carousel-list.arrow', 'direction:previous'))).toBe(toStart)
+            expect(side(part('carousel-list.arrow', 'direction:next'))).toBe(toEnd)
+            const outer = box(part('carousel-list'))
+            expect(
+                indent(outer, box(part('carousel-list.arrow', 'direction:previous'))),
+            ).toBeCloseTo(24, 0)
         })
 
         it('moves the items with the pointer', async () => {
             const state = mount(list, { value: 2, data })
             await expect.poll(() => slide(2)).toBeCloseTo(0, 0)
-            const item = find('.carousel-slide:nth-child(3)')
+            const item = find(`${part('carousel-list.slide')}:nth-child(3)`)
             const { left, top } = item.getBoundingClientRect()
             const at = { clientX: left + 100, clientY: top + 50, bubbles: true, cancelable: true }
             item.dispatchEvent(new MouseEvent('mousedown', at))
@@ -320,50 +328,69 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
         const names = { prev: 'chevron-left', next: 'chevron-right' }
         const swapped = { prev: 'chevron-right', next: 'chevron-left' }
         const icons = ':icon-prev="state.prev" :icon-next="state.next"'
-        // by name, which all three have: each button is another part
-        const [previous, next] = ['Previous', 'Next'].map((name) => `[aria-label^="${name}"]`)
-        const anyIcon = anyPart('icon', 'datepicker.navigation-icon')
+        type IconButton =
+            'pagination.button' | 'datepicker.navigation-button' | 'steps.navigation-button'
+        /** The icon in the button to one side. */
+        const iconIn = (button: IconButton) => {
+            const box = anyPart(
+                'pagination.icon',
+                'datepicker.navigation-icon',
+                'steps.navigation-icon',
+            )
+            return (to: 'previous' | 'next') => `${part(button, `direction:${to}`)} ${box}`
+        }
         const components = [
-            ['Pagination', `<b-pagination :total="50" :model-value="2" ${icons} />`],
-            ['Datepicker', `<b-datepicker inline :focused-date="state.date" ${icons} />`],
+            [
+                'Pagination',
+                iconIn('pagination.button'),
+                `<b-pagination :total="50" :model-value="2" ${icons} />`,
+            ],
+            [
+                'Datepicker',
+                iconIn('datepicker.navigation-button'),
+                `<b-datepicker inline :focused-date="state.date" ${icons} />`,
+            ],
             [
                 'Steps',
+                iconIn('steps.navigation-button'),
                 `<b-steps :model-value="1" ${icons}><b-step-item v-for="i in 3" :key="i" /></b-steps>`,
             ],
-        ]
+        ] as const
 
-        it.each(components)('points outwards on the buttons of %s', async (_name, template) => {
-            mount(template, {
-                ...names,
-                date: new Date(2026, 5, 15),
-            })
-            await nextTick()
-            expect(indent(box(previous), box(next))).toBeGreaterThan(0)
-            expect(side(`${previous} ${anyIcon}`)).toBe(toStart)
-            expect(side(`${next} ${anyIcon}`)).toBe(toEnd)
-        })
+        it.each(components)(
+            'points outwards on the buttons of %s',
+            async (_name, iconTo, template) => {
+                mount(template, {
+                    ...names,
+                    date: new Date(2026, 5, 15),
+                })
+                await nextTick()
+                expect(indent(box(iconTo('previous')), box(iconTo('next')))).toBeGreaterThan(0)
+                expect(side(iconTo('previous'))).toBe(toStart)
+                expect(side(iconTo('next'))).toBe(toEnd)
+            },
+        )
 
         it.each(components)(
             'keeps the icons that an app swapped, on %s',
-            async (_name, template) => {
+            async (_name, iconTo, template) => {
                 mount(template, {
                     ...swapped,
                     date: new Date(2026, 5, 15),
                 })
                 await nextTick()
-                expect(side(`${previous} ${anyIcon}`)).toBe('right')
-                expect(side(`${next} ${anyIcon}`)).toBe('left')
+                expect(side(iconTo('previous'))).toBe('right')
+                expect(side(iconTo('next'))).toBe('left')
             },
         )
 
         it('lets an app turn an icon itself', () => {
+            const icon = `${part('pagination.button', 'direction:previous')} i`
             mount(
-                `<component is="style">.pagination-previous i { transform: rotate(180deg) }</component>
+                `<component is="style">${icon} { transform: rotate(180deg) }</component>
                 <b-pagination :total="50" :model-value="2" />`,
             )
-            const { a, d } = new DOMMatrix(
-                getComputedStyle(find('.pagination-previous i')).transform,
-            )
+            const { a, d } = new DOMMatrix(getComputedStyle(find(icon)).transform)
             expect([a, d].map(Math.round)).toEqual([-1, -1])
         })
 
@@ -409,7 +436,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             mount(`<b-tree :data="state.nodes" />`, {
                 nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
             })
-            expect(side(`.b-tree-node-toggle ${part('icon')}`)).toBe(toEnd)
+            expect(side(`${part('tree.toggle')} > *`)).toBe(toEnd)
         })
 
         it('opens and closes a node with the arrow key that points there', async () => {

@@ -113,12 +113,12 @@ describe('with reduced motion', () => {
             await opened(part('modal'))
             await settled()
             await userEvent.click(find('.help-button')!)
-            await opened('.tooltip-content')
+            await opened(part('tooltip.content'))
             await settled()
-            const content = find('.tooltip-content')!.getBoundingClientRect()
+            const content = find(part('tooltip.content'))!.getBoundingClientRect()
             const trigger = find('.help-button')!.getBoundingClientRect()
             await userEvent.keyboard('{Escape}')
-            await closed('.tooltip-content')
+            await closed(part('tooltip.content'))
             await settled()
             state.open = false
             await closed(part('modal'))
@@ -141,10 +141,10 @@ describe('with reduced motion', () => {
             data(),
         )
         state.open = true
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await settled()
         await userEvent.keyboard('{Escape}')
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await settled()
         expect(state.open).toBe(false)
         expect(state.events).toEqual(['close'])
@@ -182,11 +182,11 @@ describe('with reduced motion', () => {
             [...document.querySelectorAll('.slide')]
                 .filter((slide) => slide.checkVisibility())
                 .map((slide) => slide.textContent)
-        await userEvent.click(find('.carousel-arrow .has-icons-right')!)
+        await userEvent.click(find(part('carousel.arrow', 'direction:next'))!)
         await expect.poll(visible).toEqual(['Slide 2'])
         await settled()
         expect(state.events).toEqual([1])
-        await userEvent.unhover(find('.carousel')!)
+        await userEvent.unhover(find(part('carousel'))!)
         state.autoplay = true
         await expect.poll(() => state.events.length).toBeGreaterThan(2)
         state.autoplay = false
@@ -204,11 +204,15 @@ describe('with reduced motion', () => {
             data(),
         )
         state.open = true
-        await opened('.carousel-list')
+        await opened(part('carousel-list'))
         await settled()
         const left = (selector: string) => find(selector)!.getBoundingClientRect().left
         await expect
-            .poll(() => left('.carousel-slide:nth-child(2)') - left('.carousel-list'))
+            .poll(
+                () =>
+                    left(`${part('carousel-list.slide')}:nth-child(2)`) -
+                    left(part('carousel-list')),
+            )
             .toBeCloseTo(0, 0)
     })
 
@@ -286,9 +290,12 @@ describe('with reduced motion', () => {
                 <template #start><b-navbar-dropdown label="More" boxed>
                     <b-navbar-item>Item</b-navbar-item>
                 </b-navbar-dropdown></template></b-navbar></div></div>`)
-            const durations = [part('button'), 'a', '.navbar-burger span', '.navbar-dropdown'].map(
-                (selector) => getComputedStyle(find(`.app ${selector}`)!).transitionDuration,
-            )
+            const durations = [
+                part('button'),
+                'a',
+                `${part('navbar.burger')} span`,
+                part('navbar.dropdown-menu'),
+            ].map((selector) => getComputedStyle(find(`.app ${selector}`)!).transitionDuration)
             expect(durations.map(parseFloat).filter((duration) => duration > 0.0001)).toEqual([])
         },
     )

@@ -2,6 +2,8 @@
 import { defineComponent, h as createElement, Transition, vShow, withDirectives } from 'vue'
 import type { PropType } from 'vue'
 
+import { buefyClass } from '../../utils/cssAdapter'
+
 export const COLLAPSE_POSITIONS = ['is-top', 'is-bottom'] as const
 export type CollapsePosition = (typeof COLLAPSE_POSITIONS)[number]
 
@@ -57,6 +59,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /** Also changes its own state, so that a collapse without `v-model` works. */
         toggle() {
             this.isOpen = !this.isOpen
@@ -68,7 +71,7 @@ export default defineComponent({
         const trigger = createElement(
             'div',
             {
-                class: 'collapse-trigger',
+                class: this.buefyClass('collapse.trigger', 'collapse-trigger'),
                 onClick: this.toggle,
             },
             this.$slots.trigger ? this.$slots.trigger({ open: this.isOpen }) : undefined,
@@ -78,7 +81,7 @@ export default defineComponent({
                 createElement(
                     'div',
                     {
-                        class: 'collapse-content',
+                        class: this.buefyClass('collapse.content', 'collapse-content'),
                         id: this.ariaId,
                     },
                     this.$slots,
@@ -88,7 +91,7 @@ export default defineComponent({
         )
         return createElement(
             'div',
-            { class: 'collapse' },
+            { class: this.buefyClass('collapse', 'collapse') },
             this.position === 'is-top' ? [trigger, content] : [content, trigger],
         )
     },

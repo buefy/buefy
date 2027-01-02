@@ -2,7 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { expect, it } from 'vitest'
 
 import { mount } from './mount'
-import { anyPart, part } from '../test-adapters/parts'
+import { anyPart, part, stateClass } from '../test-adapters/parts'
 
 it('keeps the focus in an open modal, and closes it with Escape', async () => {
     const state = mount(
@@ -265,14 +265,18 @@ it('removes all old classes from a tooltip in the body', async () => {
         </b-tooltip>`,
         { type: 'is-dark', size: 'is-small' },
     )
-    const classes = () => page.getByText('Hint').element().parentElement!.classList
-    expect(classes()).toContain('is-dark')
+    const has = (...states: Parameters<typeof stateClass<'tooltip'>>[1][]) =>
+        page
+            .getByText('Hint')
+            .element()
+            .parentElement!.matches(part('tooltip', ...states))
+    expect(has('type:dark', 'size:small')).toBe(true)
     state.type = 'is-danger'
     state.size = 'is-large'
     await userEvent.hover(page.getByText('Save'))
-    await expect.poll(() => [...classes()]).toContain('is-danger')
-    expect(classes()).not.toContain('is-dark')
-    expect(classes()).not.toContain('is-small')
+    await expect.poll(() => has('type:danger', 'size:large')).toBe(true)
+    expect(has('type:dark')).toBe(false)
+    expect(has('size:small')).toBe(false)
 })
 
 it('updates the classes of an autocomplete in the body', async () => {

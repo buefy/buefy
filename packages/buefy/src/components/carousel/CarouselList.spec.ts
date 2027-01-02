@@ -3,7 +3,7 @@ import { defineCustomElement, h } from 'vue'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
-import { stateClass } from '../../../test-adapters/parts'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BCarouselList>>
 const data = [
@@ -52,7 +52,7 @@ describe('BCarouselList', () => {
 
     it('names its arrows', () => {
         const arrows = mount(BCarouselList, { props: { data } }).findAll(
-            '.carousel-arrow > [role="button"]',
+            `${part('carousel-list.arrows')} > [role="button"]`,
         )
         expect(arrows.map((arrow) => arrow.attributes('aria-label'))).toEqual([
             'Previous slide',
@@ -171,7 +171,7 @@ describe('BCarouselList', () => {
         vi.spyOn(window, 'removeEventListener').mockImplementation((event, cb) => {
             map[event] = cb
         })
-        wrapper.find('.carousel-list').trigger('mousedown')
+        wrapper.find(part('carousel-list')).trigger('mousedown')
         wrapper.unmount()
 
         expect(map.resize).toBe(wrapper.vm.resized)
@@ -227,9 +227,9 @@ describe('BCarouselList', () => {
                         attachTo: document.body,
                         props: { data, asIndicator: true },
                     })
-                    await indicator.find('.carousel-list').trigger(start[0], start[1])
+                    await indicator.find(part('carousel-list')).trigger(start[0], start[1])
                     // bubbles from the slide to window, like a real click
-                    await indicator.find('.carousel-slide').trigger(end[0], end[1])
+                    await indicator.find(part('carousel-list.slide')).trigger(end[0], end[1])
                     indicator.unmount()
                 }
 
@@ -282,8 +282,8 @@ describe('BCarouselList press handling', () => {
             const list = shallowMount(BCarouselList, {
                 props: { data, asIndicator: true, hasDrag },
             })
-            await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
-            await list.findAll('.carousel-slide')[2].trigger('mouseup', { clientX: 204 })
+            await list.find(part('carousel-list')).trigger('mousedown', { button: 0, clientX: 200 })
+            await list.findAll(part('carousel-list.slide'))[2].trigger('mouseup', { clientX: 204 })
 
             expect(list.emitted('switch')).toEqual([[2]])
             list.unmount()
@@ -296,7 +296,7 @@ describe('BCarouselList press handling', () => {
 
         it.each(['Enter', ' '])('chooses a slide with "%s"', async (key) => {
             const list = mountList()
-            const slide = list.findAll('.carousel-slide')[2]
+            const slide = list.findAll(part('carousel-list.slide'))[2]
             expect(slide.attributes()).toMatchObject({ role: 'button', tabindex: '0' })
             expect(slide.attributes('aria-current')).toBeUndefined()
             await slide.trigger('keydown', { key })
@@ -307,7 +307,7 @@ describe('BCarouselList press handling', () => {
 
         it('chooses with a bare click, but not with one of a control in the slot', async () => {
             const list = mountList({}, { item: () => [h('b', 'Text'), h('button', 'More')] })
-            const slide = list.findAll('.carousel-slide')[2]
+            const slide = list.findAll(part('carousel-list.slide'))[2]
             await slide.trigger('click')
             await slide.find('b').trigger('click')
             expect(list.emitted('switch')).toEqual([[2], [2]])
@@ -331,7 +331,7 @@ describe('BCarouselList press handling', () => {
             ],
         ])('chooses once when a bare click follows %s', async (down, start, up, end) => {
             const list = mountList()
-            const slide = list.findAll('.carousel-slide')[2]
+            const slide = list.findAll(part('carousel-list.slide'))[2]
             await slide.trigger(down, start)
             await slide.trigger(up, end)
             await slide.trigger('click')
@@ -340,7 +340,9 @@ describe('BCarouselList press handling', () => {
 
         it('names the slides', () => {
             const names = (list: ReturnType<typeof mountList>) =>
-                list.findAll('.carousel-slide').map((slide) => slide.attributes('aria-label'))
+                list
+                    .findAll(part('carousel-list.slide'))
+                    .map((slide) => slide.attributes('aria-label'))
             const items = [{ image: '/a.png', alt: 'Harbor' }, { image: '/b.png' }]
             expect(names(mountList({ data: items }))).toEqual(['Harbor', '2'])
             const item = ({ list }: { list: { alt?: string } }) => h('p', list.alt)
@@ -361,7 +363,7 @@ describe('BCarouselList press handling', () => {
 
         it('shows a slide that gets the focus', async () => {
             const list = mountList()
-            const slides = list.findAll('.carousel-slide')
+            const slides = list.findAll(part('carousel-list.slide'))
             await slides[3].trigger('focusin')
             expect(list.vm.scrollIndex).toBe(0)
             await slides[5].trigger('focusin')
@@ -373,7 +375,7 @@ describe('BCarouselList press handling', () => {
 
         it('does nothing without as-indicator', async () => {
             const list = mountList({ asIndicator: false })
-            const slide = list.find('.carousel-slide')
+            const slide = list.find(part('carousel-list.slide'))
             expect(slide.attributes('role')).toBeUndefined()
             expect(slide.attributes('tabindex')).toBeUndefined()
             await slide.trigger('keydown', { key: 'Enter' })
@@ -385,9 +387,9 @@ describe('BCarouselList press handling', () => {
         const now = vi.spyOn(Date, 'now').mockReturnValue(1000)
         try {
             const list = shallowMount(BCarouselList, { props: { data, asIndicator: true } })
-            await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
+            await list.find(part('carousel-list')).trigger('mousedown', { button: 0, clientX: 200 })
             now.mockReturnValue(4000)
-            await list.findAll('.carousel-slide')[2].trigger('mouseup', { clientX: 200 })
+            await list.findAll(part('carousel-list.slide'))[2].trigger('mouseup', { clientX: 200 })
 
             expect(list.emitted('switch')).toBeUndefined()
             list.unmount()
@@ -398,7 +400,7 @@ describe('BCarouselList press handling', () => {
 
     it('resets the hold time after a drag', async () => {
         const list = shallowMount(BCarouselList, { props: { data } })
-        await list.find('.carousel-list').trigger('mousedown', { button: 0, clientX: 200 })
+        await list.find(part('carousel-list')).trigger('mousedown', { button: 0, clientX: 200 })
         windowEvent('mouseup')
 
         expect(list.vm.hold).toBe(0)
@@ -409,16 +411,18 @@ describe('BCarouselList press handling', () => {
     // during a touch drag, which holds back most touchmove events
     it('marks the list as draggable only while dragging is enabled', async () => {
         const list = shallowMount(BCarouselList, { props: { data } })
-        expect(list.classes()).toContain('has-drag')
+        expect(list.classes()).toContain(stateClass('carousel-list', 'draggable'))
 
         await list.setProps({ hasDrag: false })
-        expect(list.classes()).not.toContain('has-drag')
+        expect(list.classes()).not.toContain(stateClass('carousel-list', 'draggable'))
         list.unmount()
     })
 
     it('ends a touch drag on touchcancel', async () => {
         const list = shallowMount(BCarouselList, { props: { data } })
-        await list.find('.carousel-list').trigger('touchstart', { touches: [{ clientX: 200 }] })
+        await list
+            .find(part('carousel-list'))
+            .trigger('touchstart', { touches: [{ clientX: 200 }] })
         windowEvent('touchcancel', { touches: [], changedTouches: [{ clientX: 200 }] })
 
         expect(list.vm.dragging).toBe(false)
@@ -427,7 +431,9 @@ describe('BCarouselList press handling', () => {
 
     it('keeps dragging while another finger is still down', async () => {
         const list = shallowMount(BCarouselList, { props: { data } })
-        await list.find('.carousel-list').trigger('touchstart', { touches: [{ clientX: 200 }] })
+        await list
+            .find(part('carousel-list'))
+            .trigger('touchstart', { touches: [{ clientX: 200 }] })
         windowEvent('touchend', {
             touches: [{ clientX: 200 }],
             changedTouches: [{ clientX: 300 }],

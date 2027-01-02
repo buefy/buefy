@@ -17,7 +17,15 @@
 [class~='part:icon'],
 [class~='part:input.icon'],
 [class~='part:select.icon'],
-[class~='part:datepicker.navigation-icon'] {
+[class~='part:datepicker.navigation-icon'],
+[class~='part:carousel.arrow'],
+[class~='part:carousel-list.arrow'],
+[class~='part:pagination.icon'],
+[class~='part:steps.navigation-icon'],
+[class~='part:theme-switcher.icon'],
+[class~='part:tree.toggle-icon'],
+[class~='part:tree.icon'],
+[class~='part:tree.error-icon'] {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -301,4 +309,271 @@
     display: inline-block;
     min-width: 1rem;
     min-height: 1rem;
+}
+
+/* Navbars, which fold on a narrow screen */
+[class~='part:navbar'] {
+    position: relative;
+    min-height: 3.25rem;
+}
+[class~='part:navbar.brand'] {
+    display: flex;
+}
+[class~='part:navbar.burger'] {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 3.25rem;
+    margin-inline-start: auto;
+}
+[class~='part:navbar.item'],
+[class~='part:navbar.dropdown-link'] {
+    display: block;
+    padding: 0.5rem 0.75rem;
+}
+[class~='part:navbar.menu']:not([class~='is:open']),
+[class~='part:navbar.dropdown-menu'][class~='is:collapsible']:not([class~='is:open']) {
+    display: none;
+}
+@media (min-width: 1024px) {
+    [class~='part:navbar'],
+    [class~='part:navbar'] [class~='part:navbar.menu'],
+    [class~='part:navbar.start'],
+    [class~='part:navbar.end'] {
+        display: flex;
+    }
+    [class~='part:navbar.menu'] {
+        flex-grow: 1;
+    }
+    [class~='part:navbar.end'] {
+        margin-inline-start: auto;
+    }
+    [class~='part:navbar.burger'] {
+        display: none;
+    }
+    [class~='part:navbar.dropdown'] {
+        position: relative;
+    }
+    [class~='part:navbar.dropdown-menu'] {
+        position: absolute;
+        top: 100%;
+        z-index: 20;
+        min-width: 100%;
+    }
+    [class~='part:navbar.dropdown-menu']:not([class~='is:open']) {
+        display: none;
+    }
+    [class~='part:navbar.dropdown'][class~='is:hoverable']:hover
+        > [class~='part:navbar.dropdown-menu'] {
+        display: block;
+    }
+}
+
+/* Sidebars. They hide with `v-show`. */
+[class~='part:sidebar.background'] {
+    position: fixed;
+    inset: 0;
+    z-index: 38;
+}
+[class~='part:sidebar.content'] {
+    top: 0;
+    z-index: 39;
+    width: 260px;
+    background: white;
+}
+[class~='part:sidebar.content'][class~='position:fixed'] {
+    position: fixed;
+}
+[class~='part:sidebar.content'][class~='position:absolute'] {
+    position: absolute;
+}
+[class~='part:sidebar.content'][class~='is:fullHeight'] {
+    height: 100%;
+    overflow-y: auto;
+}
+[class~='part:sidebar.content'][class~='is:fullWidth'] {
+    width: 100%;
+}
+[class~='part:sidebar.close'] {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 32px;
+    height: 32px;
+}
+
+/* Tabs, steps and carousels, whose content slides */
+[class~='part:tabs'][class~='is:vertical'],
+[class~='part:tabs.list'],
+[class~='part:steps'][class~='is:vertical'],
+[class~='part:steps.list'],
+[class~='part:pagination'],
+[class~='part:pagination.list'] {
+    display: flex;
+}
+[class~='part:tabs.list'],
+[class~='part:steps.list'],
+[class~='part:pagination.list'],
+[class~='part:menu.list'],
+[class~='part:menu.submenu'] {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+[class~='is:vertical']:is([class~='part:tabs.list'], [class~='part:steps.list']) {
+    flex-direction: column;
+}
+[class~='part:tabs.link'] {
+    display: flex;
+    padding: 0.5em 1em;
+}
+[class~='part:steps.item'] {
+    flex: 1;
+}
+[class~='part:steps.link'] {
+    display: inline-block;
+}
+[class~='part:tabs.content'],
+[class~='part:steps.content'] {
+    display: flex;
+    position: relative;
+    flex-grow: 1;
+    flex-direction: column;
+    padding: 1rem;
+}
+[class~='is:transitioning']:is([class~='part:tabs.content'], [class~='part:steps.content']) {
+    overflow: hidden;
+}
+[class~='part:tabs.panel'],
+[class~='part:steps.panel'] {
+    flex-shrink: 0;
+}
+[class~='part:steps.navigation'] {
+    display: flex;
+}
+[class~='part:pagination.button'],
+[class~='part:steps.navigation-button'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5em;
+    height: 2.5em;
+}
+[class~='part:carousel'],
+[class~='part:carousel-list'],
+[class~='part:carousel.items'] {
+    position: relative;
+}
+[class~='part:carousel'] {
+    min-height: 120px;
+}
+[class~='part:carousel.items'],
+[class~='part:carousel-list.slides'] {
+    display: flex;
+    width: 100%;
+}
+[class~='part:carousel.items'],
+[class~='part:carousel-list'] {
+    overflow: hidden;
+}
+[class~='part:carousel.item'] {
+    flex-shrink: 0;
+    width: 100%;
+}
+[class~='part:carousel-list.slide'] {
+    flex-shrink: 0;
+}
+[class~='part:carousel-list.slides']:not([class~='is:dragging']) {
+    transition: transform 0.5s ease-out;
+}
+[class~='part:carousel.arrow'],
+[class~='part:carousel-list.arrow'] {
+    position: absolute;
+    top: calc(50% - 0.75rem);
+    z-index: 1;
+}
+[class~='direction:previous']:is(
+    [class~='part:carousel.arrow'],
+    [class~='part:carousel-list.arrow']
+) {
+    inset-inline-start: 1.5rem;
+}
+[class~='direction:next']:is([class~='part:carousel.arrow'], [class~='part:carousel-list.arrow']) {
+    inset-inline-end: 1.5rem;
+}
+[class~='part:carousel.pause'] {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+[class~='part:carousel.indicators'] {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+[class~='part:carousel.indicators'][class~='is:inside'] {
+    position: absolute;
+    bottom: 0;
+}
+[class~='part:carousel.indicators'][class~='position:top'] {
+    top: 0;
+    bottom: auto;
+}
+[class~='part:carousel.indicator-mark'] {
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: 0.25rem;
+    border: 1px solid;
+}
+
+/* Tooltips */
+[class~='part:tooltip'] {
+    display: inline-flex;
+    position: relative;
+}
+[class~='part:tooltip.trigger'] {
+    width: 100%;
+}
+[class~='part:tooltip.content'] {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    z-index: 38;
+    padding: 0.35rem 0.75rem;
+    background: white;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+[class~='part:tooltip.content'][class~='position:bottom'] {
+    top: calc(100% + 7px);
+    bottom: auto;
+}
+[class~='part:tooltip.content']:is([class~='position:left'], [class~='position:right']) {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+}
+[class~='part:tooltip.content'][class~='position:left'] {
+    right: calc(100% + 7px);
+    left: auto;
+}
+[class~='part:tooltip.content'][class~='position:right'] {
+    left: calc(100% + 7px);
+}
+[class~='part:tooltip.content'][class~='is:multiline'] {
+    width: 240px;
+    white-space: normal;
+}
+
+/* The radios of a theme switcher */
+[class~='part:theme-switcher.option'] {
+    display: inline-flex;
+    position: relative;
+}
+[class~='part:theme-switcher.input'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
 }

@@ -11,6 +11,7 @@ import {
 import type { PropType, StyleValue, VNode } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { textsOf, navbarTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { isInside } from '../../utils/menuTriggers'
@@ -147,6 +148,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         toggleActive() {
             this.internalIsActive = !this.internalIsActive
             this.emitUpdateParentEvent()
@@ -244,7 +246,7 @@ export default defineComponent({
             const vnode = createElement(
                 'nav',
                 {
-                    class: ['navbar', this.computedClasses],
+                    class: this.buefyClass('navbar', ['navbar', this.computedClasses]),
                     role: 'navigation',
                     'aria-label': this.buefyTexts.label,
                 },
@@ -257,11 +259,16 @@ export default defineComponent({
             const burger = createElement(Fragment, [this.genBurgerNode()])
             burgers.set(this.$, burger)
             const children = this.$slots.brand != null ? [this.$slots.brand(), burger] : [burger]
-            return createElement('div', { class: 'navbar-brand' }, children)
+            return createElement(
+                'div',
+                { class: this.buefyClass('navbar.brand', 'navbar-brand') },
+                children,
+            )
         },
         genBurgerNode() {
             if (this.mobileBurger) {
                 const defaultBurgerNode = createElement(resolveComponent('navbar-burger'), {
+                    ...getRootPartAttrs(this, 'navbar.burger', undefined),
                     isOpened: this.isOpened,
                     onClick: this.toggleActive,
                     onKeydown: (event: KeyboardEvent) => {
@@ -286,14 +293,20 @@ export default defineComponent({
         genNavbarSlotsNode() {
             return createElement(
                 'div',
-                { ref: 'menu', class: ['navbar-menu', { 'is-active': this.isOpened }] },
+                {
+                    ref: 'menu',
+                    class: this.buefyClass('navbar.menu', [
+                        'navbar-menu',
+                        { 'is-active': this.isOpened },
+                    ]),
+                },
                 [this.genMenuPosition('start'), this.genMenuPosition('end')],
             )
         },
         genMenuPosition(positionName: 'start' | 'end') {
             return createElement(
                 'div',
-                { class: `navbar-${positionName}` },
+                { class: this.buefyClass(`navbar.${positionName}`, `navbar-${positionName}`) },
                 this.$slots[positionName] != null ? this.$slots[positionName]!() : [],
             )
         },

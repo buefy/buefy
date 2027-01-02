@@ -1,20 +1,22 @@
 <template>
     <div
-        class="navbar-item has-dropdown"
-        :class="{
-            'is-hoverable': isHoverable,
-            'is-active': newActive,
-        }"
+        :class="
+            buefyClass('navbar.dropdown', [
+                'navbar-item has-dropdown',
+                { 'is-hoverable': isHoverable, 'is-active': newActive },
+            ])
+        "
         @mouseenter="checkHoverable"
         v-click-outside="closeMenu"
         v-bind="rootAttrs">
         <component
             :is="tag"
-            class="navbar-link"
-            :class="{
-                'is-arrowless': arrowless,
-                'is-active': newActive && collapsible,
-            }"
+            :class="
+                buefyClass('navbar.dropdown-link', [
+                    'navbar-link',
+                    { 'is-arrowless': arrowless, 'is-active': newActive && collapsible },
+                ])
+            "
             :role="isButton ? 'button' : undefined"
             :aria-expanded="hasRole ? (newActive ? 'true' : 'false') : undefined"
             v-bind="fallthroughAttrs"
@@ -30,12 +32,16 @@
             <slot v-else name="label" />
         </component>
         <div
-            class="navbar-dropdown"
-            :class="{
-                'is-right': right,
-                'is-boxed': boxed,
-                'is-hidden-touch': collapsible && !newActive,
-            }">
+            :class="
+                buefyClass('navbar.dropdown-menu', [
+                    'navbar-dropdown',
+                    {
+                        'is-right': right,
+                        'is-boxed': boxed,
+                        'is-hidden-touch': collapsible && !newActive,
+                    },
+                ])
+            ">
             <slot />
         </div>
     </div>
@@ -46,6 +52,7 @@ import { defineComponent } from 'vue'
 
 import clickOutside from '../../directives/clickOutside'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
 import { hasKeyListener, isAnchorWithoutHref } from '../../utils/keyboardClick'
 
 export default defineComponent({
@@ -113,6 +120,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         toggleMenu() {
             this.newActive = !this.newActive
         },

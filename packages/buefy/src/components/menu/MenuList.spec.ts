@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BMenuList from '@components/menu/MenuList.vue'
+import { part } from '../../../test-adapters/parts'
 
 const Menu = defineComponent({
     components: { BMenuList },
@@ -22,7 +23,7 @@ describe('BMenuList', () => {
     })
 
     it('is called', () => {
-        expect(wrapper.findAll('.menu-label')[0].text()).toBe('Test')
+        expect(wrapper.findAll(part('menu.label'))[0].text()).toBe('Test')
     })
 
     it('render correctly', () => {
@@ -30,6 +31,6 @@ describe('BMenuList', () => {
     })
 
     it('slot label', () => {
-        expect(wrapper.findAll('.menu-label')[0].text()).toBe('Test')
+        expect(wrapper.findAll(part('menu.label'))[0].text()).toBe('Test')
     })
 })

@@ -5,6 +5,7 @@ import { defineComponent } from 'vue'
 import BCarousel from '@components/carousel/Carousel.vue'
 import BCarouselItem from '@components/carousel/CarouselItem.vue'
 import InjectedChildMixin, { Sorted } from '../../utils/InjectedChildMixin'
+import { part } from '../../../test-adapters/parts'
 
 type BCarouselInstance = InstanceType<typeof BCarousel>
 
@@ -42,7 +43,7 @@ describe('BCarousel', () => {
     })
 
     it('names its arrows', () => {
-        const arrows = mount(BCarousel).findAll('.carousel-arrow > [role="button"]')
+        const arrows = mount(BCarousel).findAll(`${part('carousel.arrows')} > [role="button"]`)
         expect(arrows.map((arrow) => arrow.attributes('aria-label'))).toEqual([
             'Previous slide',
             'Next slide',
@@ -124,7 +125,7 @@ describe('BCarousel', () => {
             async (indicatorMode) => {
                 const carousel = mountCarousel({ indicatorMode })
                 await carousel.vm.$nextTick()
-                const indicators = carousel.findAll('.indicator-item')
+                const indicators = carousel.findAll(part('carousel.indicator'))
                 const current = () => indicators.map((item) => item.attributes('aria-current'))
                 expect(indicators.map((item) => item.attributes('aria-label'))).toEqual([
                     '1',
@@ -143,7 +144,9 @@ describe('BCarousel', () => {
         it('keeps the names of custom indicators', async () => {
             const carousel = mountCarousel({}, { indicators: '<img alt="A boat">' })
             await carousel.vm.$nextTick()
-            expect(carousel.get('.indicator-item').attributes('aria-label')).toBeUndefined()
+            expect(
+                carousel.get(part('carousel.indicator')).attributes('aria-label'),
+            ).toBeUndefined()
             carousel.unmount()
         })
     })
@@ -238,7 +241,7 @@ describe('BCarousel', () => {
     })
 
     it('manage interaction with indicators', async () => {
-        const indicator = wrapper.find('.indicator-item')
+        const indicator = wrapper.find(part('carousel.indicator'))
 
         const first = 0
         const last = 1
@@ -298,14 +301,14 @@ describe('BCarousel', () => {
         it('pauses until the focus leaves', async () => {
             const root = mountPlaying()
             const { vm } = root.findComponent(BCarousel)
-            const next = root.find<HTMLElement>('.has-icons-right')
+            const next = root.find<HTMLElement>(part('carousel.arrow', 'direction:next'))
             next.element.focus()
             vi.advanceTimersByTime(5000)
             expect(vm.activeChild).toBe(0)
 
             // using an arrow doesn't start it again
             await next.trigger('keydown', { key: 'Enter' })
-            root.find<HTMLElement>('.indicator-item').element.focus()
+            root.find<HTMLElement>(part('carousel.indicator')).element.focus()
             vi.advanceTimersByTime(5000)
             expect(vm.activeChild).toBe(1)
             expect(vm.isPause).toBe(true)
@@ -317,7 +320,7 @@ describe('BCarousel', () => {
 
         it('goes on without pause-hover', () => {
             const root = mountPlaying({ pauseHover: false })
-            root.find<HTMLElement>('.has-icons-right').element.focus()
+            root.find<HTMLElement>(part('carousel.arrow', 'direction:next')).element.focus()
             vi.advanceTimersByTime(1000)
             expect(root.findComponent(BCarousel).vm.activeChild).toBe(1)
             root.unmount()
@@ -327,8 +330,8 @@ describe('BCarousel', () => {
         it('does not start again when it is unmounted', () => {
             const root = mountPlaying()
             const { vm } = root.findComponent(BCarousel)
-            const { element } = root.find('.carousel')
-            root.find<HTMLElement>('.has-icons-right').element.focus()
+            const { element } = root.find(part('carousel'))
+            root.find<HTMLElement>(part('carousel.arrow', 'direction:next')).element.focus()
             root.unmount()
             element.dispatchEvent(new FocusEvent('focusout'))
             expect(vm.timer).toBeUndefined()
@@ -349,14 +352,14 @@ describe('BCarousel', () => {
 
         expect(wrapper.vm.activeChild).toBe(0)
 
-        await wrapper.find('.carousel').trigger('mouseenter')
+        await wrapper.find(part('carousel')).trigger('mouseenter')
 
         vi.runOnlyPendingTimers()
         await wrapper.vm.$nextTick()
 
         expect(wrapper.vm.activeChild).toBe(0)
 
-        await wrapper.find('.carousel').trigger('mouseleave')
+        await wrapper.find(part('carousel')).trigger('mouseleave')
         expect(wrapper.vm.activeChild).toBe(0)
 
         vi.runOnlyPendingTimers()
@@ -372,11 +375,11 @@ describe('BCarousel', () => {
     ])('%s', async (_, pointerType, expected) => {
         vi.useFakeTimers()
         await wrapper.setProps({ autoplay: true, pauseHover: true, repeat: true })
-        const carousel = wrapper.find('.carousel')
+        const carousel = wrapper.find(part('carousel'))
         await carousel.trigger('pointerenter', { pointerType })
         if (pointerType === 'touch') await carousel.trigger('pointerleave', { pointerType })
         await carousel.trigger('mouseenter')
-        await wrapper.findAll('.indicator-item')[1].trigger('click')
+        await wrapper.findAll(part('carousel.indicator'))[1].trigger('click')
         expect(wrapper.vm.activeChild).toBe(1)
 
         vi.runOnlyPendingTimers()

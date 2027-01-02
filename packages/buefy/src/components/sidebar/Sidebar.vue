@@ -1,19 +1,20 @@
 <template>
-    <div class="b-sidebar">
-        <div class="sidebar-background" v-if="overlay && isOpen" />
+    <div :class="buefyClass('sidebar', 'b-sidebar')">
+        <div
+            :class="buefyClass('sidebar.background', 'sidebar-background')"
+            v-if="overlay && isOpen" />
         <transition :name="transitionName" @before-enter="beforeEnter" @after-enter="afterEnter">
             <div
                 v-show="isOpen"
                 ref="sidebarContent"
-                class="sidebar-content navbar"
-                :class="rootClasses"
+                :class="buefyClass('sidebar.content', ['sidebar-content navbar', rootClasses])"
                 @mouseenter="onHover"
                 @mouseleave="onHoverLeave">
                 <button
                     type="button"
                     v-if="fullwidth"
                     @click="clickedCloseButton"
-                    class="modal-close is-large sidebar-close"
+                    :class="buefyClass('sidebar.close', 'modal-close is-large sidebar-close')"
                     :aria-label="buefyTexts.close" />
                 <slot />
             </div>
@@ -26,6 +27,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { textsOf, sidebarTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import type { ModalScrollOption, VueClassAttribute } from '../../utils/config'
@@ -178,6 +180,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /**
          * Bound to the document, so every open overlay gets each key press. Only the one that was
          * opened last closes with Escape (#4645).

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BCollapse from '@components/collapse/Collapse.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BCollapse>>
 
@@ -43,33 +44,33 @@ describe('BCollapse', () => {
         })
 
         it('call toggle method', async () => {
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(false)
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(false)
             wrapper.vm.toggle()
             await wrapper.vm.$nextTick()
             expect(wrapper.vm.isOpen).toBe(true)
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(true)
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(true)
         })
 
         it('emit a click event', async () => {
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(false)
-            wrapper.find('.collapse-trigger').trigger('click')
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(false)
+            wrapper.find(part('collapse.trigger')).trigger('click')
             await wrapper.vm.$nextTick()
             expect(wrapper.emitted()['update:modelValue']).toEqual([[true]])
             expect(wrapper.vm.isOpen).toBe(true)
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(true)
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(true)
         })
 
         it('should emit open event', async () => {
-            wrapper.find('.collapse-trigger').trigger('click')
+            wrapper.find(part('collapse.trigger')).trigger('click')
             await wrapper.vm.$nextTick()
             expect(wrapper.emitted().open).toBeTruthy()
         })
 
         it('update open prop', async () => {
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(false)
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(false)
             await wrapper.setProps({ modelValue: true })
             expect(wrapper.vm.isOpen).toBe(true)
-            expect(wrapper.find('.collapse-content').isVisible()).toBe(true)
+            expect(wrapper.find(part('collapse.content')).isVisible()).toBe(true)
         })
     })
 
@@ -80,7 +81,7 @@ describe('BCollapse', () => {
                 trigger: triggerSlot,
             },
         })
-        expect(wrapper.find('.collapse-trigger :first-child').html()).toBe(triggerSlot)
+        expect(wrapper.find(`${part('collapse.trigger')} :first-child`).html()).toBe(triggerSlot)
     })
 
     it('should have default slot', () => {
@@ -90,7 +91,7 @@ describe('BCollapse', () => {
                 default: slotDefault,
             },
         })
-        expect(wrapper.find('.collapse-content :first-child').html()).toBe(slotDefault)
+        expect(wrapper.find(`${part('collapse.content')} :first-child`).html()).toBe(slotDefault)
     })
 
     it('should emit close event', async () => {
@@ -99,7 +100,7 @@ describe('BCollapse', () => {
                 modelValue: true,
             },
         })
-        wrapper.find('.collapse-trigger').trigger('click')
+        wrapper.find(part('collapse.trigger')).trigger('click')
         await wrapper.vm.$nextTick()
         expect(wrapper.emitted().close).toBeTruthy()
     })

@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { shallowMount, mount } from '@vue/test-utils'
-import type { VueWrapper } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
+import BNavbar from '@components/navbar/Navbar.vue'
 import BNavbarBurger from '@components/navbar/NavbarBurger.vue'
 
+import { part, stateClass } from '../../../test-adapters/parts'
+
+/** Only a navbar has one. */
+const mountBurger = (props = {}) => mount(BNavbar, { props }).getComponent(BNavbarBurger)
+
 describe('BNavbarBurger', () => {
-    let wrapper: VueWrapper<InstanceType<typeof BNavbarBurger>>
+    let wrapper: ReturnType<typeof mountBurger>
     beforeEach(() => {
-        wrapper = shallowMount(BNavbarBurger)
+        wrapper = mountBurger()
     })
 
     it('is called', () => {
@@ -19,12 +24,11 @@ describe('BNavbarBurger', () => {
     })
 
     it('should be an anchor tag', () => {
-        expect(wrapper.find('a.navbar-burger').exists()).toBeTruthy()
+        expect(wrapper.element.matches(`a${part('navbar.burger')}`)).toBe(true)
     })
 
-    it('should have the is-active class when the prop isOpened is true', async () => {
-        const burgerWrapper = mount(BNavbarBurger)
-        await burgerWrapper.setProps({ isOpened: true })
-        expect(burgerWrapper.classes('is-active')).toBe(true)
+    it('should have the is-active class when the prop isOpened is true', () => {
+        const burgerWrapper = mountBurger({ modelValue: true })
+        expect(burgerWrapper.classes(stateClass('navbar.burger', 'open'))).toBe(true)
     })
 })
