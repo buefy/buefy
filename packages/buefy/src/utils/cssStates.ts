@@ -10,6 +10,7 @@ import type BDropdownItem from '../components/dropdown/DropdownItem.vue'
 import type BField from '../components/field/Field.vue'
 import type BFieldBody from '../components/field/FieldBody.vue'
 import type BIcon from '../components/icon/Icon.vue'
+import type BImage from '../components/image/Image.vue'
 import type BInput from '../components/input/Input.vue'
 import type BModal from '../components/modal/Modal.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
@@ -57,6 +58,10 @@ type ButtonValues = Values<
     | 'selected'
 >
 type IconValues = Values<typeof BIcon, 'type' | 'size' | 'iconDrawn'>
+type ImageValues = Values<
+    typeof BImage,
+    'responsive' | 'rounded' | 'ratio' | 'hasRatio' | 'figureStyles'
+>
 type FieldValues = Values<
     typeof BField,
     | 'horizontal'
@@ -185,6 +190,13 @@ const icon = (vm: IconValues) => ({
     size: vm.size,
     stroke: !!vm.iconDrawn?.stroke,
     spinning: !!vm.iconDrawn?.spinning,
+})
+
+const image = (vm: ImageValues) => ({
+    responsive: vm.responsive,
+    rounded: vm.rounded,
+    ratio: vm.hasRatio ? vm.ratio : undefined,
+    ratioInStyle: !!vm.figureStyles,
 })
 
 const field = (vm: FieldValues) => ({
@@ -327,6 +339,9 @@ export const cssStates = {
     'breadcrumb.link': breadcrumbItem,
     button,
     icon,
+    image,
+    'image.img': image,
+    'image.placeholder': image,
     field,
     'field.label-column': (vm: FieldValues) => ({ ...field(vm), size: vm.fieldLabelSize }),
     'field.label': field,

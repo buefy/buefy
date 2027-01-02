@@ -1,5 +1,5 @@
 <template>
-    <figure class="b-image-wrapper" :class="figureClasses" :style="figureStyles">
+    <figure :class="rootPartClass" :style="figureStyles">
         <figcaption v-if="isCaptionFirst">
             <slot name="caption" />
         </figcaption>
@@ -9,7 +9,7 @@
                 :srcset="computedSrcset"
                 :src="computedSrc"
                 :alt="alt"
-                :class="imgClasses"
+                :class="[imgPartClass, customClass]"
                 :width="computedWidth"
                 :sizes="computedSizes"
                 :loading="computedNativeLazy"
@@ -18,11 +18,7 @@
         </transition>
         <transition name="fade">
             <slot v-if="isPlaceholderDisplayed" name="placeholder">
-                <img
-                    :src="computedPlaceholder"
-                    :alt="alt"
-                    :class="imgClasses"
-                    class="placeholder" />
+                <img :src="computedPlaceholder" :alt="alt" :class="placeholderPartClass" />
             </slot>
         </transition>
         <figcaption v-if="isCaptionLast">
@@ -35,6 +31,8 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 import { currentConfig, withConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isWebpSupported } from '../../utils/helpers'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
@@ -159,6 +157,20 @@ export default defineComponent({
         hasRatio() {
             return this.ratio != null && this.ratioPattern.test(this.ratio)
         },
+        rootPartClass(): CssClasses {
+            return this.buefyClass('image', ['b-image-wrapper', this.figureClasses])
+        },
+        imgPartClass(): CssClasses {
+            return this.buefyClass('image.img', this.ownImgClasses)
+        },
+        placeholderPartClass(): CssClasses {
+            return this.buefyClass(
+                'image.placeholder',
+                [this.ownImgClasses, 'placeholder'],
+                undefined,
+                this.customClass,
+            )
+        },
         figureClasses() {
             const classes: Record<string, boolean> = { image: this.responsive }
             if (this.hasRatio && isBulmaKnownRatio(this.ratio)) {
@@ -175,10 +187,13 @@ export default defineComponent({
             }
             return undefined
         },
+        ownImgClasses(): Record<string, boolean> {
+            return { 'is-rounded': this.rounded, 'has-ratio': this.hasRatio }
+        },
+        /** Buefy doesn't use it. It is for components that extend this one with their own template. */
         imgClasses(): Record<string, boolean> {
             return {
-                'is-rounded': this.rounded,
-                'has-ratio': this.hasRatio,
+                ...this.ownImgClasses,
                 ...(this.customClass ? { [this.customClass]: !!this.customClass } : {}),
             }
         },
@@ -307,6 +322,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         verifyWebpSupport() {
             if (!this.needsWebpSupport || this.webpSupportVerified) return
             isWebpSupported().then((supported) => {

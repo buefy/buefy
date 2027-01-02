@@ -94,6 +94,23 @@ export interface CssPartStates {
         spinning: boolean
     }
 
+    /** The `<figure>`. */
+    image: {
+        /** It is as wide as there is room. */
+        responsive: boolean
+        rounded: boolean
+        /** Such as `16by9`. */
+        ratio: string | undefined
+        /**
+         * The `<figure>` has its height by `padding-top` in `style`, because Bulma has no class for
+         * the ratio. Don't set the ratio again then. The images have to cover it.
+         */
+        ratioInStyle: boolean
+    }
+    'image.img': CssPartStates['image']
+    /** The image of the `placeholder` prop. It lies over the other one until that is loaded. */
+    'image.placeholder': CssPartStates['image']
+
     field: {
         horizontal: boolean
         expanded: boolean
