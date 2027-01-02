@@ -3,7 +3,15 @@ import { createApp, nextTick } from 'vue'
 import type { App } from 'vue'
 
 import Buefy, { defineCssAdapter } from '../index'
-import type { CssAdapterFunction, CssPartName, CssPartStates, IconAdapter } from '../index'
+import type {
+    CssAdapter,
+    CssAdapterFunction,
+    CssPartName,
+    CssPartStates,
+    IconAdapter,
+} from '../index'
+import type { CssAdapterRunner } from './cssAdapter'
+import { cssStates } from './cssStates'
 
 /*
  * What an adapter is told about each part. `cssAdapter.parts.spec.ts` finds a class that no state
@@ -292,8 +300,9 @@ when('switch.check', `<b-switch type="is-info is-light" passive-type="is-danger 
     passiveTone: 'dark',
     pressed: false,
 })
-const hold = send('label', new MouseEvent('mousedown'))
-when('switch.check', `<b-switch />`, { checked: false, pressed: true }, hold)
+// a new event each time, because Vue ignores one that is older than the component
+const hold = () => $('label').dispatchEvent(new MouseEvent('mousedown'))
+when('switch.check', `<b-switch>On</b-switch>`, { checked: false, pressed: true }, hold)
 when('switch.check', `<b-switch disabled />`, { pressed: false }, hold)
 
 oneByOne(
@@ -464,6 +473,91 @@ when('autocomplete.option', list(selectable), [off, on], pressDown(3))
 when('autocomplete.footer', list(selectable), off, pressDown(3))
 when('autocomplete.footer', list(selectable), on, pressDown(4))
 
+/*
+ * More parts of a component at once, where the cases above don't show all of them in each state.
+ * One expected state is enough, because the others are compared with it.
+ */
+when(
+    'field.label',
+    `<b-field label="Name" label-position="inside" message="Hint" expanded>
+        <b-numberinput size="is-large" controls-position="compact" />
+    </b-field>`,
+    {
+        labelPosition: 'inside',
+        expanded: true,
+        hasNumberinput: true,
+        numberinputSize: 'large',
+        numberinputCompact: true,
+    },
+)
+when('field.label-column', `<b-field horizontal label="Name" expanded><b-input /></b-field>`, {
+    expanded: true,
+})
+oneByOne(
+    'input.counter',
+    {
+        rounded: 'rounded',
+        multiline: 'type="textarea"',
+        expanded: 'expanded',
+        loading: 'loading icon-right="home"',
+        hasIconLeft: 'icon="home"',
+    },
+    (attribute) => `<b-input maxlength="9" ${attribute} />`,
+)
+when(
+    'input.counter',
+    `<b-field type="is-danger is-light" message="Hint"><b-input maxlength="9" size="is-small" /></b-field>`,
+    { type: 'danger', tone: 'light', size: 'small', hasMessage: true, hasIconRight: true },
+)
+when('select.icon', `<b-field type="is-info is-light"><b-select icon="loading" /></b-field>`, {
+    spinning: false,
+})
+oneByOne(
+    'switch.label',
+    {
+        rounded: 'rounded',
+        outlined: 'outlined',
+        leftLabel: 'left-label',
+        checked: ':model-value="true"',
+    },
+    (attribute) =>
+        `<b-switch ${attribute} ${attribute === 'rounded' ? '' : ':rounded="false"'}>On</b-switch>`,
+)
+when(
+    'switch.label',
+    `<b-switch type="is-info is-light" passive-type="is-danger is-dark" size="is-small">On</b-switch>`,
+    { type: 'info', tone: 'light', passiveType: 'danger', passiveTone: 'dark', size: 'small' },
+)
+const phoneMenu = (attributes: string) => `<b-dropdown mobile-modal ${attributes} />`
+oneByOne(
+    'dropdown.background',
+    {
+        disabled: 'disabled',
+        expanded: 'expanded',
+        hoverable: `:triggers="['hover']"`,
+        scrollable: 'scrollable',
+    },
+    phoneMenu,
+)
+when('dropdown.background', phoneMenu('position="is-top-left"'), { position: 'top-left' })
+when('dropdown.background', phoneMenu(`:triggers="['hover']"`), { touchEnabled: true }, tap)
+const groups = `:data="[{ name: 'A', items: ['a'] }]" group-field="name" group-options="items"`
+for (const [part, data] of [
+    ['autocomplete.group', groups],
+    ['autocomplete.group-label', groups],
+    ['autocomplete.empty', ''],
+] as const) {
+    const getTemplate = (attribute: string) =>
+        `<b-autocomplete ${data} open-on-focus ${attribute}>
+            <template #header>H</template><template #footer>F</template>
+            <template #empty>Nothing</template>
+        </b-autocomplete>`
+    oneByOne(part, { expanded: 'expanded' }, getTemplate)
+    when(part, getTemplate(''), { open: false, position: 'bottom' })
+    when(part, getTemplate('dropdown-position="top"'), { open: true, position: 'top' }, focus)
+}
+when('autocomplete.option', list('expanded'), [{ expanded: true }, { expanded: true }])
+
 let app: App | undefined
 const open = (props: object) => () => app!.config.globalProperties.$buefy.modal.open(props)
 oneByOne(
@@ -501,9 +595,34 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
 /** Where the other states of a part come from. One case for each of them is enough. */
 const sourceOf = (part: CssPartName) => {
     if (part === 'input.icon' || part === 'select.icon') return 'icon'
-    if (part === 'dropdown.item') return part
+    // a body has only one state
+    if (part === 'dropdown.item' || part === 'field.body') return part
     return part.split('.')[0]
 }
+
+/** What no case can show for a part. */
+const impossible: string[] = [
+    // only a horizontal field has the column, and it passes its controls on to other fields
+    'field.label-column horizontal: false',
+    'field.label-column labelPosition: a text',
+    'field.label-column hasNumberinput: true',
+    'field.label-column numberinputSize: a text',
+    'field.label-column numberinputCompact: true',
+    // the field around it has these
+    'field.group horizontal: true',
+    'field.group expanded: true',
+    'field.group labelPosition: a text',
+    // the message of a horizontal field is in another field, next to its control
+    'field.message horizontal: true',
+    // a select gives its icon no color, and has no icon that loads
+    'select.icon type: a text',
+    'select.icon tone: a text',
+    'select.icon spinning: true',
+    // they aren't there then
+    'dropdown.trigger inline: true',
+    'dropdown.background inline: true',
+    'dropdown.background mobileModal: false',
+]
 
 /** A line for each value of each state that a case has to show. */
 const getLines = (part: CssPartName, state: object, both = false) =>
@@ -514,10 +633,26 @@ const getLines = (part: CssPartName, state: object, both = false) =>
         return kinds.map((kind) => `${isOwn ? part : sourceOf(part)} ${key}: ${kind}`)
     })
 
-const states: { name: CssPartName; state: object }[] = []
+interface Told {
+    /** The component that asked. */
+    vm: object
+    name: CssPartName
+    state: Record<string, unknown>
+}
+const told: Told[] = []
+let asking: object
 /** The class on each element leads to what the adapter was told last about it. */
 const remember: CssAdapterFunction = ({ name, state }) =>
-    `state-${states.push({ name, state }) - 1}`
+    `state-${told.push({ vm: asking, name, state: { ...state } }) - 1}`
+/** An adapter isn't told which component asks, so this looks before the adapter gets its part. */
+const [run] = defineCssAdapter(remember) as unknown as CssAdapterRunner[]
+const cssAdapter = Object.assign(
+    (...[vm, ...rest]: Parameters<CssAdapterRunner>) => {
+        asking = vm
+        return run(vm, ...rest)
+    },
+    { isCssAdapter: true },
+) as unknown as CssAdapter
 
 /** Only for some icons, so that the others are drawn as without this option. */
 const icons: IconAdapter = ({ name, meaning }) =>
@@ -525,10 +660,11 @@ const icons: IconAdapter = ({ name, meaning }) =>
         ? { use: '#icon', stroke: name === 'lines' }
         : undefined
 
-const show = async ({ part, template, use }: Case) => {
+/** Shows a case, and gives what the adapter was told about each element of the page. */
+const show = async ({ template, use }: Case) => {
     vi.useFakeTimers()
     app = createApp({ template })
-    app.use(Buefy, { cssAdapter: defineCssAdapter(remember), icons })
+    app.use(Buefy, { cssAdapter, icons })
     app.config.warnHandler = (message) => {
         throw new Error(message)
     }
@@ -539,17 +675,26 @@ const show = async ({ part, template, use }: Case) => {
     await nextTick()
     await nextTick()
     return Array.from(document.body.querySelectorAll('[class*="state-"]'), ({ classList }) =>
-        Array.from(classList, (name) => states[Number(name.replace('state-', ''))]),
+        Array.from(classList, (name) => told[Number(name.replace('state-', ''))]),
     )
         .flat()
-        .filter((found) => found?.name === part)
-        .map(({ state }) => state)
+        .filter(Boolean)
 }
+const statesOf = (found: Told[], part: CssPartName) =>
+    found.filter(({ name }) => name === part).map(({ state }) => state)
+
+/** What all parts of a component have to be told the same. */
+const getShared = ({ name, state }: Told) =>
+    Object.fromEntries(
+        Object.entries(state).filter(
+            ([key]) => !(ownStates[name] as string[] | undefined)?.includes(key),
+        ),
+    )
 
 const clean = () => {
     app?.unmount()
     app = undefined
-    states.length = 0
+    told.length = 0
     document.body.innerHTML = ''
     vi.useRealTimers()
 }
@@ -558,7 +703,15 @@ afterEach(clean)
 describe('the states of the cssAdapter option', () => {
     it.each(cases)('$part: $template $expected', async (item) => {
         const found = await show(item)
-        expect(found).toMatchObject(item.expected)
+        expect(statesOf(found, item.part)).toMatchObject(item.expected)
+        for (const one of found) {
+            const others = found.filter(
+                ({ vm, name }) => vm === one.vm && sourceOf(name) === sourceOf(one.name),
+            )
+            for (const other of others) {
+                expect(getShared(one), `${one.name} and ${other.name}`).toEqual(getShared(other))
+            }
+        }
     })
 
     it('are all in the cases, with both values if they are yes or no', async () => {
@@ -569,11 +722,37 @@ describe('the states of the cssAdapter option', () => {
         )
         const needed = new Set<string>()
         for (const item of cases) {
-            for (const line of getLines(item.part, (await show(item))[0], true)) {
+            for (const line of getLines(
+                item.part,
+                statesOf(await show(item), item.part)[0],
+                true,
+            )) {
                 needed.add(line.replace(': undefined', ': a text'))
             }
             clean()
         }
         expect([...needed].filter((line) => !shown.has(line))).toEqual([])
+    })
+
+    // the first test compares them, but only if they are on the page
+    it('are shown for each part, with both values if they are yes or no', async () => {
+        const shown = new Set<string>()
+        const needed = new Set<string>(Object.keys(cssStates))
+        for (const item of cases) {
+            for (const { name, state } of await show(item)) {
+                shown.add(name)
+                for (const [key, value] of Object.entries(state)) {
+                    const isText = typeof value !== 'boolean'
+                    if (!isText || value) shown.add(`${name} ${key}: ${isText ? 'a text' : value}`)
+                    for (const kind of isText ? ['a text'] : [true, false]) {
+                        needed.add(`${name} ${key}: ${kind}`)
+                    }
+                }
+            }
+            clean()
+        }
+        const missing = [...needed].filter((line) => !shown.has(line))
+        // equal, so that an entry goes once a part can show it after all
+        expect(missing.sort()).toEqual(impossible.sort())
     })
 })
