@@ -231,11 +231,18 @@
             </SectionTitle>
             <div class="content">
                 <p>
-                    No, and it isn't planned for Buefy 3.x. Buefy's components need the styles of
-                    Bulma, so this page is about using Tailwind next to them. If you want components
-                    that work with another framework or only with your own classes, look at
-                    <a href="https://oruga-ui.com" target="_blank" rel="noopener">Oruga</a>. To
-                    change how Buefy looks, see
+                    Yes, as an experiment: a
+                    <router-link to="/documentation/css-adapters">CSS adapter</router-link> gives
+                    Buefy's components the classes of Tailwind or another framework. Without one,
+                    they need the styles of Bulma, and this page is about using Tailwind next to
+                    them.
+                </p>
+                <p>
+                    If you want to set the classes of every detail yourself, look at
+                    <a href="https://oruga-ui.com" target="_blank" rel="noopener">Oruga</a>. See
+                    <router-link to="/documentation/css-adapters#buefy-or-oruga"
+                        >Buefy or Oruga?</router-link
+                    >. To change how Buefy looks, see
                     <router-link to="/documentation/change-the-look">Change the Look</router-link>.
                 </p>
             </div>
