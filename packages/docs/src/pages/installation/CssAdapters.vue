@@ -1,8 +1,8 @@
 <template>
     <div>
         <b-message type="is-warning">
-            <strong>Experimental.</strong> The names of parts and states can change in a minor
-            version, and only <a href="#parts">some components</a> have parts so far. The others
+            <strong>Experimental.</strong> The names of parts and states, and the option itself, can
+            change in any release, and only <a href="#parts">some components</a> have parts so far. The others
             keep the classes of Buefy, and need its CSS.
         </b-message>
         <div class="content">

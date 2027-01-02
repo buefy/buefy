@@ -80,7 +80,7 @@
         "githubPath": "pages/installation/CssAdapters.vue",
         "menu": "documentation",
         "breadcrumb": ["/", "documentation", "documentation/css-adapters"],
-        "newIn": "3.7"
+        "newIn": "3.6"
     },
     "documentation/sass": {
         "title": "With Sass",
