@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
+import { anyPart } from '../test-adapters/parts'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const wrapper = () => find('.table-wrapper')
@@ -217,9 +218,11 @@ describe.each(['b-dropdown', 'b-datepicker', 'b-tooltip'])('%s in the last row',
         const trigger = find('td button, td input')
         await userEvent[component === 'b-tooltip' ? 'hover' : 'click'](trigger)
         await settle(300)
-        const menu = [...document.querySelectorAll('.dropdown-menu, .tooltip-content')].find(
-            (element) => element.getBoundingClientRect().height > 0,
-        )!
+        const menu = [
+            ...document.querySelectorAll(
+                `${anyPart('dropdown.menu', 'autocomplete.menu')}, .tooltip-content`,
+            ),
+        ].find((element) => element.getBoundingClientRect().height > 0)!
         const isOnTop = () => {
             const { left, width, bottom } = menu.getBoundingClientRect()
             const top = document.elementFromPoint(left + width / 2, bottom - 14)

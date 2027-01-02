@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
+import { anyPart, part } from '../test-adapters/parts'
 
 /*
  * A menu with `append-to-body` lies next to its trigger, in both directions. The side on which it
@@ -70,12 +71,20 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
                 await settle()
                 await userEvent.click(trigger)
                 await expect
-                    .poll(() => $('body > div:last-child .dropdown-content').checkVisibility())
+                    .poll(() =>
+                        $(
+                            `body > div:last-child ${anyPart('dropdown.content', 'autocomplete.content')}`,
+                        ).checkVisibility(),
+                    )
                     .toBe(true)
                 await settle()
-                const menu = $('body > div:last-child .dropdown-menu').getBoundingClientRect()
+                const menu = $(
+                    `body > div:last-child ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+                ).getBoundingClientRect()
                 const { left, right, top, bottom } = (
-                    trigger.closest('.dropdown-trigger, .taginput, .control') ?? trigger
+                    trigger.closest(
+                        `${part('dropdown.trigger')}, .taginput, ${part('input.control')}`,
+                    ) ?? trigger
                 ).getBoundingClientRect()
                 const expected = { left, right }[edge]
                 expect(Math.abs(menu[edge] - expected)).toBeLessThan(2)

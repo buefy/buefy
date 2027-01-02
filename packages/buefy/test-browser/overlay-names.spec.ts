@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { DialogProgrammatic, SnackbarProgrammatic } from '../src'
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 /* The browser computes the names here, which is what screen readers announce. */
 
@@ -83,8 +84,8 @@ describe('a snackbar with a button', () => {
 
 describe('the popup of a picker', () => {
     const open = async () => {
-        await page.elementLocator(document.querySelector('.dropdown-trigger')!).click()
-        await expect.poll(() => document.querySelector('.dropdown.is-active')).not.toBeNull()
+        await page.elementLocator(document.querySelector(part('dropdown.trigger'))!).click()
+        await expect.poll(() => document.querySelector(part('dropdown', 'open'))).not.toBeNull()
     }
 
     it.each([
@@ -131,7 +132,7 @@ describe('the popup of a picker', () => {
     it.each(['b-timepicker', 'b-clockpicker'])('%s has no problem', async (tag) => {
         mount(`<b-field label="From"><${tag} /></b-field>`)
         await open()
-        expect(document.querySelector('.dropdown-content')!.hasAttribute('role')).toBe(false)
+        expect(document.querySelector(part('dropdown.content'))!.hasAttribute('role')).toBe(false)
         expect(await findNameProblems()).toEqual([])
     })
 })

@@ -452,6 +452,13 @@ export default [
                 default: '—',
             },
             {
+                name: '<code>cssAdapter</code>',
+                description: `Gives the components the classes of another CSS framework: one adapter or a list of them. Experimental: it can change in any release. Without it, Buefy uses the classes of Bulma. See <a href="/documentation/css-adapters">CSS Adapters</a>`,
+                type: 'CssAdapter, Array',
+                values: 'the result of <code>defineCssAdapter()</code>',
+                default: '—',
+            },
+            {
                 name: '<code>defaultClockpickerHoursLabel</code>',
                 description: `Default clockpicker <code>hours-label</code> attribute`,
                 type: 'String',

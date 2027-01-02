@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 
 import { isMirrored } from '../src/utils/direction'
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 const root = document.documentElement
 const language = root.lang
@@ -92,11 +93,11 @@ describe('the direction of a component', () => {
     it.each([
         ['rtl', 'ltr', false],
         ['ltr', 'rtl', true],
-    ])('slides a switch in a %s page with a part in %s', async (page, part, expected) => {
+    ])('slides a switch in a %s page with a part in %s', async (page, own, expected) => {
         root.dir = page
-        mount(`<div dir="${part}"><b-switch :model-value="true" /></div>`)
+        mount(`<div dir="${own}"><b-switch :model-value="true" /></div>`)
         await nextTick()
-        const { transform } = getComputedStyle(find('.switch .check'), '::before')
+        const { transform } = getComputedStyle(find(`${part('switch.check')}`), '::before')
         expect(new DOMMatrix(transform).e < 0).toBe(expected)
     })
 })
@@ -160,15 +161,20 @@ describe.each([
         expect(await press('ArrowLeft')).toBeLessThan(0)
     })
 
+    it('has the icon of a closed node of a tree as the styles have it', async () => {
+        await show(`<b-tree :data="state.nodes" />`, {
+            nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
+        })
+        const { transform } = getComputedStyle(inside(`.b-tree-node-toggle ${part('icon')} > *`))
+        expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
+    })
+
     it('opens a node of a tree with the key towards its children', async () => {
         await show(`<b-tree :data="state.nodes" />`, {
             nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
         })
         const [open, close] =
             direction === 'ltr' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']
-        // the icon of a closed node follows the styles
-        const { transform } = getComputedStyle(inside('.b-tree-node-toggle .icon > *'))
-        expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
         const node = inside('.b-tree-node')
         node.focus()
         await userEvent.keyboard(`{${close}}`)

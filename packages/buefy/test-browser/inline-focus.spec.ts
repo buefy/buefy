@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 const press = (keys: string) => userEvent.keyboard(keys)
 
@@ -24,10 +25,10 @@ it.each([
     mount(`<button>Before</button>${template}<button>After</button>`)
     await userEvent.click(page.getByText('Before'))
     await press('{Tab}')
-    expect(document.activeElement!.closest('.dropdown-menu')).not.toBeNull()
+    expect(document.activeElement!.closest(part('dropdown.menu'))).not.toBeNull()
     await expectToReach('After', '{Tab}')
     await press('{Shift>}{Tab}{/Shift}')
-    expect(document.activeElement!.closest('.dropdown-menu')).not.toBeNull()
+    expect(document.activeElement!.closest(part('dropdown.menu'))).not.toBeNull()
     await expectToReach('Before', '{Shift>}{Tab}{/Shift}')
 })
 
@@ -37,9 +38,9 @@ it('goes back from the time to the day in a menu, and stays in the menu', async 
     })
     await userEvent.click(document.querySelector('input')!)
     await expect
-        .poll(() => document.querySelector('.datepicker .dropdown.is-active'))
+        .poll(() => document.querySelector(`.datepicker ${part('dropdown', 'open')}`))
         .not.toBeNull()
-    const menu = document.querySelector('.datepicker .dropdown-menu')!
+    const menu = document.querySelector(`.datepicker ${part('dropdown.menu')}`)!
     const time = menu.querySelector('.timepicker')!
     time.querySelector('select')!.focus()
     const inTime = []

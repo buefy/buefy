@@ -1,5 +1,5 @@
 <template>
-    <span class="icon" :class="[newType, size, iconDrawn?.boxClasses]">
+    <span :class="iconPartClass">
         <component v-if="iconDrawn" :is="iconDrawn.render()" />
         <svg
             v-else-if="isSvgAlias"
@@ -30,6 +30,8 @@ import type { PropType } from 'vue'
 
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 import { iconHook } from '../../utils/iconHook'
@@ -69,8 +71,18 @@ export default defineComponent({
         customSize: String,
         customClass: String,
         both: Boolean, // This is used internally to show both MDI and FA icon
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
+        iconPartClass(): CssClasses {
+            return this.buefyClass(this.cssPart ?? 'icon', [
+                'icon',
+                this.newType,
+                this.size,
+                this.iconDrawn?.boxClasses,
+            ])
+        },
         /** What an adapter answered. Its name starts with `icon`, not to meet one of an app. */
         iconDrawn(): DrawnIcon | undefined {
             const { icons } = getConfig(this.$.appContext)
@@ -178,6 +190,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Equivalent icon name of the MDI.
          */

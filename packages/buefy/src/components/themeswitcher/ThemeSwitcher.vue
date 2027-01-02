@@ -406,7 +406,7 @@ export default defineComponent({
          * Arrow keys only click the input. `BRadio` stops that, so the menu stays open for them.
          */
         closeOnClick(event: MouseEvent) {
-            if ((event.target as Element).closest('.radio')) this.closeMenu()
+            if ((event.target as Element).closest('.b-radio, .radio')) this.closeMenu()
         },
         closeOnLeave(event: FocusEvent) {
             const next = event.relatedTarget as Node | null

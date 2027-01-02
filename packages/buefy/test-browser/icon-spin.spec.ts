@@ -3,6 +3,7 @@ import { expect, it, onTestFinished } from 'vitest'
 
 import Buefy, { buefyIcons, type BuefyConfigOptions } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
+import { part } from '../test-adapters/parts'
 
 // in a file of its own, because the other tests of the icons turn all animations off
 const show = (template: string, options?: BuefyConfigOptions) => {
@@ -26,7 +27,7 @@ it('spins the loading icon of an adapter, and no other', () => {
     const host = show(`<b-icon icon="loading" both /><b-icon icon="check" both />`, {
         icons: buefyIcons,
     })
-    const [loading, check] = host.querySelectorAll('.icon > svg')
+    const [loading, check] = host.querySelectorAll(`${part('icon')} > svg`)
     expect(getComputedStyle(loading).animationName).toBe('spinAround')
     expect(getComputedStyle(check).animationName).toBe('none')
     // the box stays, so that a component can still place it

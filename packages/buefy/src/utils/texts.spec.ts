@@ -10,6 +10,7 @@ import Buefy, * as exported from '../index'
 import type { BuefyConfigOptions, BuefyTextOptions, BuefyTexts } from '../index'
 import config from './config'
 import { englishTexts, fillText, textsOf } from './texts'
+import { part } from '../../test-adapters/parts'
 
 /** A copy, because installed apps change the options. */
 const defaults = { ...config }
@@ -157,7 +158,8 @@ describe('texts', () => {
         const confirmText = async (config: BuefyConfigOptions, props?: object) => {
             install(config, { render: () => BDialog(props) })
             await nextTick()
-            return Array.from(document.querySelectorAll('.dialog .button')).pop()!.textContent
+            return Array.from(document.querySelectorAll(`.dialog ${part('button')}`)).pop()!
+                .textContent
         }
         const texts = { dialog: { confirm: 'text' } }
 

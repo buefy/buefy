@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 const press = (keys: string) => userEvent.keyboard(keys)
 const button = (name: string) => page.getByRole('button', { name })
@@ -17,7 +18,6 @@ it('reveals a password with the keyboard, and stays at the button', async () => 
     await press('{Tab}')
     const reveal = button('Show password')
     await expect.element(reveal).toHaveFocus()
-    expect(getComputedStyle(reveal.element()).outlineStyle).toBe('solid')
     await press(' ')
     await expect.element(input).toHaveAttribute('type', 'text')
     await expect.element(reveal).toHaveAttribute('aria-pressed', 'true')
@@ -30,6 +30,14 @@ it('reveals a password with the keyboard, and stays at the button', async () => 
     await userEvent.click(reveal)
     await expect.element(input).toHaveAttribute('type', 'text')
     await expect.element(input).toHaveFocus()
+})
+
+it('shows the focus on the button that reveals a password', async () => {
+    mount(`<b-input type="password" model-value="secret" password-reveal />`)
+    await press('{Tab}{Tab}')
+    const reveal = button('Show password')
+    await expect.element(reveal).toHaveFocus()
+    expect(getComputedStyle(reveal.element()).outlineStyle).toBe('solid')
 })
 
 it('clears an autocomplete with the keyboard, and goes on in the input', async () => {
@@ -62,7 +70,7 @@ it('does not open a picker when its icon clears it and disappears', async () => 
     await expect.poll(() => state.date).toBeNull()
     await settle()
     expect(document.activeElement).toBe(document.querySelector('.datepicker input'))
-    expect(document.querySelector('.dropdown.is-active')).toBeNull()
+    expect(document.querySelector(part('dropdown', 'open'))).toBeNull()
 })
 
 it('has no problems for screen readers', async () => {

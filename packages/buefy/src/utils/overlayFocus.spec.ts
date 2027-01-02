@@ -6,6 +6,7 @@ import BAutocomplete from '@components/autocomplete/Autocomplete.vue'
 import BLoading from '@components/loading/Loading.vue'
 import BModal from '@components/modal/Modal.vue'
 import BSidebar from '@components/sidebar/Sidebar.vue'
+import { part } from '../../test-adapters/parts'
 
 describe('overlayFocus', () => {
     afterEach(() => {
@@ -89,7 +90,7 @@ describe('overlayFocus', () => {
         await wrapper.setProps({ removed: true })
         await wrapper.setProps({ dialog: false })
         await nextTick()
-        expect(document.activeElement).toBe(wrapper.getComponent(BModal).get('.modal').element)
+        expect(document.activeElement).toBe(wrapper.getComponent(BModal).get(part('modal')).element)
         wrapper.unmount()
     })
 })

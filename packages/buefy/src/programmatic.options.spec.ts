@@ -9,6 +9,7 @@ import {
     SnackbarProgrammatic,
     ToastProgrammatic,
 } from './index'
+import { part } from '../test-adapters/parts'
 
 type Options = Record<string, unknown>
 type Opened = { close: () => void }
@@ -21,7 +22,7 @@ const entryPoints: [string, string, string | undefined, (options: Options) => un
     ['dialog.confirm', '.dialog', 'message', (options) => dialogs.confirm(options)],
     ['dialog.prompt', '.dialog', 'message', (options) => dialogs.prompt(options)],
     ['loading.open', '.loading-overlay', undefined, (o) => new LoadingProgrammatic().open(o)],
-    ['modal.open', '.modal', 'content', (o) => new ModalProgrammatic().open(o)],
+    ['modal.open', part('modal'), 'content', (o) => new ModalProgrammatic().open(o)],
     [
         'notification.open',
         '.notification',
@@ -147,6 +148,6 @@ describe('the options of a component opened from code', () => {
         await show((o) => new ModalProgrammatic().open(o), options)
         options.content = 'text'
         await nextTick()
-        expect(text('.modal')).toEqual(['text'])
+        expect(text(part('modal'))).toEqual(['text'])
     })
 })

@@ -4,6 +4,7 @@ import BIcon from '@components/icon/Icon.vue'
 import type { ComponentIconAlias } from '@utils/config'
 import config from '@utils/config'
 import { getIconAliases, resolveAlias } from '@utils/iconAliases'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 describe('BIcon', () => {
     it('render correctly', () => {
@@ -24,7 +25,7 @@ describe('BIcon', () => {
             props: { icon: 'eye' },
         })
 
-        expect(wrapper.classes()).toContain('icon')
+        expect(wrapper.element.matches(part('icon'))).toBe(true)
         const classes = wrapper.find('i').classes()
         expect(classes).toContain('mdi')
         expect(classes).toContain('mdi-eye')
@@ -39,7 +40,7 @@ describe('BIcon', () => {
             },
         })
 
-        expect(wrapper.classes()).toContain('has-text-primary')
+        expect(wrapper.classes()).toContain(stateClass('icon', 'type:primary'))
     })
 
     it('returns correct color for newType when type is passed as an object', () => {
@@ -238,7 +239,8 @@ describe('BIcon', () => {
             const fa = shallowMount(BIcon, { props: { alias: 'themeDark', size: 'is-large' } })
             expect(fa.find('svg').exists()).toBe(false)
             expect(fa.get('i').classes()).toEqual(['fas', 'fa-moon', 'fa-2x'])
-            expect(fa.classes()).toEqual(['icon', 'is-large'])
+            expect(fa.element.matches(part('icon', 'size:large'))).toBe(true)
+            expect(fa.classes()).toHaveLength(2)
             const mdi = shallowMount(BIcon, { props: { alias: 'star' } })
             expect(mdi.get('i').classes()).toEqual(['mdi', 'mdi-star', 'mdi-24px'])
         })

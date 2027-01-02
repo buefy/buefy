@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import BDialog from '@components/dialog/Dialog.vue'
 import config, { setOptions } from '@utils/config'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BDialog>>
 
@@ -283,7 +284,10 @@ describe('BDialog in a template (#4533)', () => {
     })
 
     it.each([
-        ['its own button', () => document.querySelector<HTMLElement>('.dialog .button')!.click()],
+        [
+            'its own button',
+            () => document.querySelector<HTMLElement>(`.dialog ${part('button')}`)!.click(),
+        ],
         ['v-model', (wrapper: VueWrapper) => wrapper.setProps({ show: false })],
     ])('opens again after %s closed it', async (_, close) => {
         const wrapper = mount(

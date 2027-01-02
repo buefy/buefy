@@ -2,6 +2,7 @@ import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BCheckbox from '@components/checkbox/Checkbox.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BCheckbox>>
 
@@ -51,14 +52,14 @@ describe('BCheckbox', () => {
 
     it('renders no SVG when unchecked', () => {
         const w = shallowMount(BCheckbox)
-        expect(w.find('.check svg').exists()).toBe(false)
+        expect(w.find(`${part('checkbox.check')} svg`).exists()).toBe(false)
     })
 
     it('renders inline SVG checkmark when checked (boolean modelValue)', async () => {
         const w = shallowMount(BCheckbox, {
             props: { modelValue: true },
         })
-        const svg = w.find('.check svg')
+        const svg = w.find(`${part('checkbox.check')} svg`)
         expect(svg.exists()).toBe(true)
         const path = svg.find('path')
         expect(path.attributes('fill')).toBe('currentColor')
@@ -71,21 +72,21 @@ describe('BCheckbox', () => {
         const w = shallowMount(BCheckbox, {
             props: { modelValue: ['a', 'b'], nativeValue: 'a' },
         })
-        expect(w.find('.check svg').exists()).toBe(true)
+        expect(w.find(`${part('checkbox.check')} svg`).exists()).toBe(true)
     })
 
     it('renders no SVG when value not in array', () => {
         const w = shallowMount(BCheckbox, {
             props: { modelValue: ['b'], nativeValue: 'a' },
         })
-        expect(w.find('.check svg').exists()).toBe(false)
+        expect(w.find(`${part('checkbox.check')} svg`).exists()).toBe(false)
     })
 
     it('renders indeterminate SVG path when indeterminate prop is true', () => {
         const w = shallowMount(BCheckbox, {
             props: { indeterminate: true },
         })
-        const svg = w.find('.check svg')
+        const svg = w.find(`${part('checkbox.check')} svg`)
         expect(svg.exists()).toBe(true)
         // Indeterminate and checkmark paths are different
         const indeterminatePath = w.vm.checkmarkAlias.path
@@ -103,7 +104,7 @@ describe('BCheckbox', () => {
         // color could not be changed at runtime. Now SVG uses fill="currentColor"
         // so the CSS `color` property on the parent drives the icon color.
         const w = shallowMount(BCheckbox, { props: { modelValue: true } })
-        const path = w.find('.check svg path')
+        const path = w.find(`${part('checkbox.check')} svg path`)
         expect(path.attributes('fill')).toBe('currentColor')
         // No inline fill color embedded in the path data
         expect(path.attributes('d')).not.toContain('fill:')
@@ -123,7 +124,7 @@ describe('BCheckbox', () => {
     ])('shows the checkmark only if the input is checked: %s', (_, props) => {
         const w = shallowMount(BCheckbox, { props: props as object })
         const { checked } = w.get('input').element as HTMLInputElement
-        expect(w.find('.check svg').exists()).toBe(checked)
+        expect(w.find(`${part('checkbox.check')} svg`).exists()).toBe(checked)
     })
 
     describe('with aria-labelledby', () => {
@@ -136,20 +137,20 @@ describe('BCheckbox', () => {
         it('points to its own text', () => {
             const w = mountWith('terms', 'I agree')
             expect(w.get('input').attributes('aria-labelledby')).toBe('terms')
-            expect(w.get('.control-label').attributes('id')).toBe('terms')
+            expect(w.get(part('checkbox.label')).attributes('id')).toBe('terms')
         })
 
         // an empty element with that id would hide the one that the app means
         it('leaves the id to another element if it has no text', () => {
             const w = mountWith('terms')
             expect(w.get('input').attributes('aria-labelledby')).toBe('terms')
-            expect(w.get('.control-label').attributes()).not.toHaveProperty('id')
+            expect(w.get(part('checkbox.label')).attributes()).not.toHaveProperty('id')
         })
 
         it('has no id made of several ids', () => {
             const w = mountWith('title terms', 'I agree')
             expect(w.get('input').attributes('aria-labelledby')).toBe('title terms')
-            expect(w.get('.control-label').attributes()).not.toHaveProperty('id')
+            expect(w.get(part('checkbox.label')).attributes()).not.toHaveProperty('id')
         })
     })
 })

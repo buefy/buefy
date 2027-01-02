@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
+import { part } from '../test-adapters/parts'
 
 /* Picking a date closes the calendar, and the focus must not get lost with it. */
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
     document.querySelector<T>(selector)!
-const isOpen = () => !!$('.dropdown-menu')?.checkVisibility()
+const isOpen = () => !!$(part('dropdown.menu'))?.checkVisibility()
 /** Longer than the transition, in which the calendar is still visible and can take the focus. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 250))
 const cell = (text: string) =>
@@ -94,7 +95,7 @@ it('returns the focus after the end of a range, not after its start', async () =
     await userEvent.click(cell('10'))
     await settle()
     expect(isOpen()).toBe(true)
-    expect($('.dropdown-menu').contains(document.activeElement)).toBe(true)
+    expect($(part('dropdown.menu')).contains(document.activeElement)).toBe(true)
     await userEvent.click(cell('12'))
     await expectClosedWithFocusOn('input')
 })
@@ -118,7 +119,7 @@ it('leaves the focus in the calendar if that stays open', async () => {
     await userEvent.click(cell('20'))
     await settle()
     expect(isOpen()).toBe(true)
-    expect($('.dropdown-menu').contains(document.activeElement)).toBe(true)
+    expect($(part('dropdown.menu')).contains(document.activeElement)).toBe(true)
 })
 
 it('leaves the focus where the app moves it', async () => {
@@ -143,10 +144,10 @@ describe('after a touch, which would open the keyboard in a text field', () => {
     }
 
     it.each([
-        ['touch', 'editable', '.dropdown-trigger'],
-        ['pen', 'editable', '.dropdown-trigger'],
-        ['touch', 'editable append-to-body', '.dropdown-trigger'],
-        ['touch', 'editable open-on-focus', '.dropdown-trigger'],
+        ['touch', 'editable', part('dropdown.trigger')],
+        ['pen', 'editable', part('dropdown.trigger')],
+        ['touch', 'editable append-to-body', part('dropdown.trigger')],
+        ['touch', 'editable open-on-focus', part('dropdown.trigger')],
         ['mouse', 'editable', 'input'],
         ['touch', '', 'input'],
     ])('a %s with "%s" moves the focus to %s', async (pointerType, attributes, selector) => {
@@ -206,7 +207,7 @@ describe('Tab after typing', () => {
         await userEvent.keyboard('{Tab}')
         await settle()
         expect(isOpen()).toBe(true)
-        expect($('.dropdown-menu').contains(document.activeElement)).toBe(true)
+        expect($(part('dropdown.menu')).contains(document.activeElement)).toBe(true)
     })
 
     it('goes into a calendar that stays open', async () => {
@@ -214,7 +215,7 @@ describe('Tab after typing', () => {
         await type('1/20/2026')
         await settle()
         expect(isOpen()).toBe(true)
-        expect($('.dropdown-menu').contains(document.activeElement)).toBe(true)
+        expect($(part('dropdown.menu')).contains(document.activeElement)).toBe(true)
     })
 
     it('does not leave the calendar unusable', async () => {

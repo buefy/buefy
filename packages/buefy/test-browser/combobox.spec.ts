@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 /*
  * What a screen reader gets of the suggestions (#4648): the accessibility tree of Chrome, and axe
@@ -168,7 +169,9 @@ it.each([
     mount(`<main><b-autocomplete open-on-focus ${content}</b-autocomplete></main>`)
     await page.getByRole('combobox').click()
     await userEvent.keyboard('{ArrowDown}')
-    await expect.poll(() => document.querySelector('.dropdown-content')!.clientHeight).not.toBe(0)
+    await expect
+        .poll(() => document.querySelector(part('autocomplete.content'))!.clientHeight)
+        .not.toBe(0)
     expect(await findProblems()).toEqual([])
 })
 

@@ -1,8 +1,9 @@
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, warn } from 'vue'
 import type { App, ComponentPublicInstance } from 'vue'
 
 import config, { setOptions } from './config'
 import type { BuefyConfig, BuefyConfigOptions } from './config'
+import type { CssAdapter } from './cssAdapter'
 import { merge } from './helpers'
 import { enableIconDrawing } from './iconDrawing'
 import { isSSR } from './ssr'
@@ -112,14 +113,36 @@ export const withConfig = <Args extends unknown[], Result>(
     }
 
 /**
+ * Makes one list of the `cssAdapter` option, and says so if something in it isn't from
+ * `defineCssAdapter()`, as it would do nothing.
+ *
+ * @remarks
+ * It is here and not where the option is used, so that it runs once and not for each element, and
+ * an app without options doesn't load it.
+ */
+const readOptions = (options: BuefyConfigOptions): BuefyConfigOptions => {
+    if (!options.cssAdapter) return options
+    // a list may have empty places, as `[isDark && darkAdapter, adapter]` has
+    const all: unknown[] = [options.cssAdapter].flat(Infinity).filter(Boolean)
+    const cssAdapter = all.filter(
+        (adapter): adapter is CssAdapter =>
+            typeof adapter === 'function' && 'isCssAdapter' in adapter,
+    )
+    // Vue only prints this in development
+    if (cssAdapter.length < all.length) warn('`cssAdapter` needs `defineCssAdapter()`.')
+    return { ...options, cssAdapter }
+}
+
+/**
  * Changes the options of one app: `app.use(Buefy, options)`, `app.use(BuefyOptions, options)`,
  * `$buefy.config` and `useConfigComponent()`.
  *
  * @remarks
  * In a browser, also merges them into `config`, for code without an app. See {@link getConfig}.
  */
-export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
+export const setAppOptions = (app: AppLike, given: BuefyConfigOptions) => {
     enableIconDrawing()
+    const options = readOptions(given)
     const properties = app.config.globalProperties as GlobalProperties
     const own = properties[stateKey]
     const isOwn = own?.owner.properties === properties || own?.owner.config === app.config
@@ -145,8 +168,9 @@ export const setAppOptions = (app: AppLike, options: BuefyConfigOptions) => {
 }
 
 /** Changes the options of every app, now and later: `ConfigProgrammatic.setOptions()`. */
-export const setSharedOptions = (options: BuefyConfigOptions) => {
+export const setSharedOptions = (given: BuefyConfigOptions) => {
     enableIconDrawing()
+    const options = readOptions(given)
     const before = config
     const after = merge<BuefyConfig>(before, options, true)
     if (shared) shared = merge<BuefyConfig>(shared, options, true)

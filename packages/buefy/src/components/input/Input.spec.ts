@@ -9,6 +9,7 @@ import BField from '@components/field/Field.vue'
 import FormElementMixin from '@utils/FormElementMixin'
 import { BuefyOptions } from '@utils/BuefyOptions'
 import type { ExtractComponentData } from '@utils/helpers'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 type BInputInstance = InstanceType<typeof BInput>
 type FormElementMixinInstance = InstanceType<typeof FormElementMixin>
@@ -33,7 +34,7 @@ describe('BInput', () => {
 
     it('renders input element by default', () => {
         expect(wrapper.find('input').exists()).toBeTruthy()
-        expect(wrapper.classes()).toContain('control')
+        expect(wrapper.element.matches(part('input.control'))).toBe(true)
     })
 
     it('render textarea element when type is textarea', async () => {
@@ -41,7 +42,7 @@ describe('BInput', () => {
         const target = wrapper.find('textarea')
 
         expect(target.exists()).toBeTruthy()
-        expect(target.classes()).toContain('textarea')
+        expect(target.classes()).toContain(stateClass('input', 'multiline'))
     })
 
     it('displays the icon when the icon property is true', async () => {
@@ -56,7 +57,7 @@ describe('BInput', () => {
             modelValue: 'foo',
             maxlength: 100,
         })
-        const counter = wrapper.find('small.counter')
+        const counter = wrapper.find(`small${part('input.counter')}`)
 
         expect(counter.exists()).toBeTruthy()
         expect(counter.text()).toBe('3 / 100')
@@ -72,7 +73,7 @@ describe('BInput', () => {
             modelValue: '😀2',
             maxlength: 5,
         })
-        const counter = wrapper.find('small.counter')
+        const counter = wrapper.find(`small${part('input.counter')}`)
 
         expect(counter.exists()).toBeTruthy()
         expect(counter.text()).toBe('2 / 5')
@@ -80,10 +81,10 @@ describe('BInput', () => {
 
     it('no display counter when hasCounter property set for false', async () => {
         await wrapper.setProps({ maxlength: 100 })
-        expect(wrapper.find('small.counter').exists()).toBeTruthy()
+        expect(wrapper.find(`small${part('input.counter')}`).exists()).toBeTruthy()
 
         await wrapper.setProps({ hasCounter: false })
-        expect(wrapper.find('small.counter').exists()).toBeFalsy()
+        expect(wrapper.find(`small${part('input.counter')}`).exists()).toBeFalsy()
     })
 
     it('render field password when the type property is password', () => {
@@ -115,7 +116,7 @@ describe('BInput', () => {
         expect(wrapper.vm.isPasswordVisible).toBeFalsy()
         expect(wrapper.find('input').attributes().type).toBe('password')
 
-        const visibilityIcon = wrapper.find('.icon.is-clickable')
+        const visibilityIcon = wrapper.find(part('input.icon', 'clickable'))
         expect(visibilityIcon.exists()).toBeTruthy()
         visibilityIcon.trigger('click')
         await wrapper.setProps({ passwordReveal: false })
@@ -137,7 +138,7 @@ describe('BInput', () => {
     it('expands input when expanded property is passed', async () => {
         await wrapper.setProps({ expanded: true })
 
-        expect(wrapper.classes()).toContain('is-expanded')
+        expect(wrapper.classes()).toContain(stateClass('input.control', 'expanded'))
     })
 
     it('display loading icon when loading property passed', async () => {
@@ -146,7 +147,7 @@ describe('BInput', () => {
             icon: 'magnify',
         })
 
-        expect(wrapper.classes()).toContain('is-loading')
+        expect(wrapper.classes()).toContain(stateClass('input.control', 'loading'))
     })
 
     it('keep its value on blur', async () => {
@@ -207,7 +208,7 @@ describe('BInput', () => {
 
         expect(wrapper.find('input').exists()).toBeTruthy()
 
-        const visibilityIcon = wrapper.find('.icon.is-clickable')
+        const visibilityIcon = wrapper.find(part('input.icon', 'clickable'))
         expect(visibilityIcon.exists()).toBeTruthy()
         visibilityIcon.trigger('click')
 
@@ -345,7 +346,7 @@ describe('BInput', () => {
         it('should bind class, style, and id to the root div if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BInput, { attrs })
 
-            const root = wrapper.find('div.control')
+            const root = wrapper.find(`div${part('input.control')}`)
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -369,7 +370,7 @@ describe('BInput', () => {
             expect(input.attributes('style')).toBe(attrs.style)
             expect(input.attributes('id')).toBe(attrs.id)
 
-            const root = wrapper.find('div.control')
+            const root = wrapper.find(`div${part('input.control')}`)
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
@@ -389,7 +390,7 @@ describe('BInput', () => {
             expect(textarea.attributes('style')).toBe(attrs.style)
             expect(textarea.attributes('id')).toBe(attrs.id)
 
-            const root = wrapper.find('div.control')
+            const root = wrapper.find(`div${part('input.control')}`)
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
@@ -427,16 +428,16 @@ describe('BInput icon press', () => {
     }
 
     it.each([
-        ['.icon.is-left', { icon: 'magnify', iconClickable: true }],
-        ['.icon.is-right', { iconRight: 'close', iconRightClickable: true }],
-        ['.icon.is-right', { type: 'password', passwordReveal: true }],
+        [part('input.icon', 'side:left'), { icon: 'magnify', iconClickable: true }],
+        [part('input.icon', 'side:right'), { iconRight: 'close', iconRightClickable: true }],
+        [part('input.icon', 'side:right'), { type: 'password', passwordReveal: true }],
     ])('keeps the focus when %s is clickable: %o', (icon, props) => {
         expect(press(props, icon).defaultPrevented).toBe(true)
     })
 
     it.each([
-        ['.icon.is-left', { icon: 'magnify' }],
-        ['.icon.is-right', { iconRight: 'close' }],
+        [part('input.icon', 'side:left'), { icon: 'magnify' }],
+        [part('input.icon', 'side:right'), { iconRight: 'close' }],
     ])('leaves the press alone when %s is not clickable', (icon, props) => {
         expect(press(props, icon).defaultPrevented).toBe(false)
     })
@@ -450,7 +451,7 @@ describe('BInput icons with the keyboard', () => {
 
     it.each(['Enter', ' '])('reveals the password with "%s"', async (key) => {
         const wrapper = mount(BInput, { props: { type: 'password', passwordReveal: true } })
-        const button = wrapper.find('.icon.is-right')
+        const button = wrapper.find(part('input.icon', 'side:right'))
         expect(button.attributes()).toMatchObject({
             role: 'button',
             tabindex: '0',
@@ -464,8 +465,12 @@ describe('BInput icons with the keyboard', () => {
     })
 
     it.each([
-        ['icon-click', '.is-left', { icon: 'magnify', iconClickable: true }],
-        ['icon-right-click', '.is-right', { iconRight: 'close', iconRightClickable: true }],
+        ['icon-click', part('input.icon', 'side:left'), { icon: 'magnify', iconClickable: true }],
+        [
+            'icon-right-click',
+            part('input.icon', 'side:right'),
+            { iconRight: 'close', iconRightClickable: true },
+        ],
     ])('emits %s with a MouseEvent', async (event, icon, props) => {
         const wrapper = mount(BInput, { props })
         await press(wrapper.find(icon), 'Enter')
@@ -475,7 +480,7 @@ describe('BInput icons with the keyboard', () => {
 
     it('ignores a key that went down elsewhere', async () => {
         const wrapper = mount(BInput, { props: { icon: 'magnify', iconClickable: true } })
-        await wrapper.find('.is-left').trigger('keyup', { key: 'Enter' })
+        await wrapper.find(part('input.icon', 'side:left')).trigger('keyup', { key: 'Enter' })
         expect(wrapper.emitted('icon-click')).toBeUndefined()
     })
 
@@ -488,7 +493,8 @@ describe('BInput icons with the keyboard', () => {
                 iconRightClickable: true,
             },
         })
-        const names = () => wrapper.findAll('.icon').map((icon) => icon.attributes('aria-label'))
+        const names = () =>
+            wrapper.findAll(part('input.icon')).map((icon) => icon.attributes('aria-label'))
         expect(names()).toEqual(['magnify', 'close circle'])
         await wrapper.setProps({ ariaIconLabel: 'Search', ariaIconRightLabel: 'Clear' })
         expect(names()).toEqual(['Search', 'Clear'])
@@ -499,7 +505,7 @@ describe('BInput icons with the keyboard', () => {
             props: { type: 'is-danger' },
             slots: { default: () => h(BInput, { iconRightClickable: true }) },
         })
-        const icon = wrapper.find('.icon.is-right')
+        const icon = wrapper.find(part('input.icon', 'side:right'))
         expect(icon.exists()).toBe(true)
         expect(icon.attributes('role')).toBeUndefined()
         expect(icon.attributes('tabindex')).toBeUndefined()
@@ -514,7 +520,7 @@ describe('BInput icons with the keyboard', () => {
                 ],
             },
         })
-        expect(wrapper.find('.icon').attributes('aria-label')).toBe('Passwort anzeigen')
+        expect(wrapper.find(part('input.icon')).attributes('aria-label')).toBe('Passwort anzeigen')
     })
 
     it('adds no stops for other icons or in a disabled input', () => {

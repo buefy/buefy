@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { mount } from './mount'
 import './no-animations.css'
 import { templateData, templates } from './templates'
+import { part } from '../test-adapters/parts'
 
 /**
  * Problems to fix: the rules of axe (https://dequeuniversity.com/rules/axe/), with the number
@@ -43,7 +44,9 @@ it('has no problems in invalid fields with a message', async () => {
         (control) => `<b-field label="Name" message="Wrong" type="is-danger">${control}</b-field>`,
     )
     mount(`<main>${fields.join('')}</main>`)
-    await expect.poll(() => document.querySelectorAll('.help[id]').length).toBe(controls.length)
+    await expect
+        .poll(() => document.querySelectorAll(`${part('field.message')}[id]`).length)
+        .toBe(controls.length)
     const { violations } = await axe.run(document.body, {
         runOnly: { type: 'tag', values: ['cat.aria'] },
     })

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as allComponents from '..'
 import { BField, BInput, BSelect } from '../..'
 import FieldControlMixin from '../../utils/FieldControlMixin'
+import { part } from '../../../test-adapters/parts'
 
 const components = allComponents as unknown as Record<string, Component>
 
@@ -58,10 +59,10 @@ describe('BField message', () => {
         ['<b-slider />', '[role="slider"]'],
     ])('describes %s', async (control, selector) => {
         await render(`<b-field message="Wrong" type="is-danger">${control}</b-field>`)
-        const elements = document.querySelectorAll(`.field ${selector}`)
+        const elements = document.querySelectorAll(`${part('field')} ${selector}`)
         expect(elements.length).toBeGreaterThan(0)
         for (const element of elements) {
-            expect(element.getAttribute('aria-describedby')).toBe(find('.help').id)
+            expect(element.getAttribute('aria-describedby')).toBe(find(part('field.message')).id)
             expect(element.getAttribute('aria-invalid')).toBe('true')
         }
         expect(described(selector)).toEqual(['Wrong'])
@@ -84,7 +85,7 @@ describe('BField message', () => {
             const radios = [...document.querySelectorAll('input')]
             expect(radios.length).toBe(2)
             for (const el of radios) {
-                expect(el.getAttribute('aria-describedby')).toBe(find('.help').id)
+                expect(el.getAttribute('aria-describedby')).toBe(find(part('field.message')).id)
                 expect(el.hasAttribute('aria-invalid')).toBe(false)
             }
             expect(find('[role="group"]').hasAttribute('aria-describedby')).toBe(false)
@@ -142,7 +143,7 @@ describe('BField message', () => {
             const app = await render(
                 `<b-field ${props} ${message} type="is-danger">${controls}${content}</b-field>`,
             )
-            expect(document.querySelectorAll('.help').length).toBe(1)
+            expect(document.querySelectorAll(part('field.message')).length).toBe(1)
             for (const selector of ['.a input', '.b input']) {
                 expect(described(selector)).toEqual([text])
                 expect(invalid(selector)).toBe('true')
@@ -328,7 +329,7 @@ describe('BField message', () => {
             </b-field>`)
             expect(find('.inside input')).toBeTruthy()
             expect(document.querySelector('[aria-describedby], [aria-invalid]')).toBeNull()
-            expect(find('.help').id).toBe('')
+            expect(find(part('field.message')).id).toBe('')
         },
     )
 
@@ -340,7 +341,7 @@ describe('BField message', () => {
             </b-field>`,
             { first: false, second: false, type: 'text' },
         )
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
 
         await app.setData({ first: true, second: true })
         await settle()
@@ -358,7 +359,7 @@ describe('BField message', () => {
 
         await app.setData({ second: false })
         await settle()
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
     })
 
     it('follows a control in another component, which does not render the field again', async () => {
@@ -373,7 +374,7 @@ describe('BField message', () => {
             '<b-field message="Wrong" type="is-danger"><component :is="inner" /></b-field>',
             { inner: Inner },
         )
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
 
         state.shown = true
         await settle()
@@ -392,7 +393,7 @@ describe('BField message', () => {
 
         state.shown = false
         await settle()
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
     })
 
     it('describes a control that another component adds to a horizontal field', async () => {
@@ -406,7 +407,7 @@ describe('BField message', () => {
             '<b-field message="Wrong" horizontal><p>Text</p><component :is="inner" /></b-field>',
             { inner: Inner },
         )
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
         state.shown = true
         await settle()
         expect(described()).toEqual(['Wrong'])
@@ -446,7 +447,7 @@ describe('BField message', () => {
     ])('gives the message no id for %s', async (_, content) => {
         await render(`<b-field message="Wrong">${content}</b-field>`)
         expect(document.querySelector('input')).toBeTruthy()
-        expect(find('.help').id).toBe('')
+        expect(find(part('field.message')).id).toBe('')
     })
 
     it.each(['', 'horizontal', 'grouped'])('follows a message slot: %s', async (props) => {
@@ -640,7 +641,7 @@ describe('BField message', () => {
             attachTo: document.body,
         })
         await settle()
-        const ids = [...document.querySelectorAll('.help')].map(({ id }) => id)
+        const ids = [...document.querySelectorAll(part('field.message'))].map(({ id }) => id)
         expect(new Set(ids).size).toBe(2)
         expect(ids).not.toContain('')
         other.unmount()

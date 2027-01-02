@@ -1,15 +1,12 @@
 <template>
-    <div
-        class="control"
-        :class="{ 'is-expanded': expanded, 'has-icons-left': icon }"
-        v-bind="rootAttrs">
-        <span class="select" :class="spanClasses">
+    <div :class="controlPartClass" v-bind="rootAttrs">
+        <span :class="boxPartClass">
             <select
                 v-model="computedValue"
                 ref="select"
                 :multiple="multiple"
                 :size="nativeSize"
-                v-bind="fallthroughAttrs"
+                v-bind="getSelectAttrs()"
                 @blur="onBlur"
                 @focus="$emit('focus', $event)">
                 <template v-if="placeholder">
@@ -30,18 +27,21 @@
             </select>
         </span>
 
-        <b-icon v-if="icon" class="is-left" :icon="icon" :pack="iconPack" :size="iconSize" />
+        <b-icon v-if="icon" v-bind="iconPartAttrs" :icon="icon" :pack="iconPack" :size="iconSize" />
     </div>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 import type { PropType, VNode } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
+import { trackElement } from '../../utils/knownElements'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ModelValue = any
@@ -93,6 +93,22 @@ export default defineComponent({
         }
     },
     computed: {
+        controlPartClass(): CssClasses {
+            const classes = [
+                'control',
+                { 'is-expanded': this.expanded, 'has-icons-left': this.icon },
+            ]
+            return this.buefyClass('select.control', classes)
+        },
+        boxPartClass(): CssClasses {
+            return this.buefyClass('select.box', ['select', this.spanClasses])
+        },
+        selectPartClass(): CssClasses {
+            return this.buefyClass('select')
+        },
+        iconPartAttrs(): object {
+            return getRootPartAttrs(this, 'select.icon', 'is-left')
+        },
         computedValue: {
             get() {
                 return this.selected
@@ -136,6 +152,11 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        /** Not a computed property, because Vue changes `$attrs` in place. */
+        getSelectAttrs() {
+            return mergeProps(this.fallthroughAttrs, { class: this.selectPartClass })
+        },
         /*
          * Vue removes the value attribute of an option bound to null, so its value
          * falls back to its text and a required select takes the placeholder as a
@@ -147,6 +168,7 @@ export default defineComponent({
         },
     },
     created() {
+        trackElement(this, { kind: 'control' })
         const options = this.$slots.default
         if (!isSSR || !options) return
         // A server would send no selected option, and the page would show the first one until it is

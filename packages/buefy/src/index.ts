@@ -45,3 +45,13 @@ export * from './utils/helpers'
 export type * from './utils/config'
 export { englishTexts } from './utils/texts'
 export type { BuefyTextOptions, BuefyTexts } from './utils/texts'
+export type {
+    CssAdapterFunction,
+    CssColor,
+    CssPart,
+    CssPartName,
+    CssPartStates,
+    CssSize,
+} from './utils/cssParts'
+export { defineCssAdapter } from './utils/defineCssAdapter'
+export type { CssAdapter } from './utils/cssAdapter'

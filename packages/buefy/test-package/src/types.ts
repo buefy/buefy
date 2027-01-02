@@ -1,5 +1,12 @@
 import { createApp } from 'vue'
-import Buefy, { BButton, BuefyOptions, getIconAliases, resolveAlias, useToast } from 'buefy'
+import Buefy, {
+    BButton,
+    BuefyOptions,
+    defineCssAdapter,
+    getIconAliases,
+    resolveAlias,
+    useToast,
+} from 'buefy'
 import type { BTableProps, BuefyConfigOptions } from 'buefy'
 
 const options: BuefyConfigOptions = { defaultIconPack: 'fa' }
@@ -27,3 +34,11 @@ export const withOptions = createApp(BButton).use(BuefyOptions, options).use(Bue
 export const locale = withOptions.config.globalProperties.$buefy.config.getOptions().defaultLocale
 // @ts-expect-error - must be a string. Fails if the options are `any`.
 export const wrongOptions = () => BuefyOptions.install(app, { defaultIconPack: 1 })
+
+export const withAdapter: BuefyConfigOptions = {
+    cssAdapter: defineCssAdapter(({ name, state }) =>
+        name === 'button' ? [state.size, state.loading && 'busy'] : undefined,
+    ),
+}
+// @ts-expect-error - a plain function does nothing.
+export const wrongAdapter: BuefyConfigOptions = { cssAdapter: () => '' }

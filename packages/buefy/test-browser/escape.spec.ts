@@ -5,6 +5,7 @@ import { defineComponent, markRaw } from 'vue'
 import { BAutocomplete, BDropdown } from '../src'
 import { mount } from './mount'
 import './short-animations.css'
+import { anyPart, part } from '../test-adapters/parts'
 
 /*
  * One press of Escape closes one thing: the menu that was opened last, then the one around it, then
@@ -29,8 +30,8 @@ const click = async (target: string | Element) => {
 const isVisible = (element: Element | null) => !!element?.checkVisibility()
 /** How many menus the user sees. */
 const menus = () =>
-    [...document.querySelectorAll('.dropdown-menu')].filter(
-        (menu) => isVisible(menu) && !menu.closest('.is-inline'),
+    [...document.querySelectorAll(anyPart('dropdown.menu', 'autocomplete.menu'))].filter(
+        (menu) => isVisible(menu) && !menu.closest(part('dropdown', 'inline')),
     ).length
 const focused = () => document.activeElement
 
@@ -59,7 +60,7 @@ const components: [name: string, tag: string, trigger: string][] = [
     ['clockpicker', 'b-clockpicker', '.b-clockpicker input'],
     ['datetimepicker', 'b-datetimepicker', '.datepicker input'],
     ['colorpicker', 'b-colorpicker', '.colorpicker button'],
-    ['autocomplete', 'b-autocomplete', '.autocomplete input'],
+    ['autocomplete', 'b-autocomplete', `${part('autocomplete')} input`],
     ['taginput', 'b-taginput', '.taginput input'],
 ]
 const cases = components.flatMap(([name, tag, trigger]) =>
@@ -96,7 +97,9 @@ describe.each(cases)('$name $append', ({ name, template, trigger }) => {
         }[name]
         mount(slots ? template.replace(' />', `>${slots}</b-${name}>`) : template, data())
         await click(trigger)
-        const menu = [...document.querySelectorAll('.dropdown-menu')].find(isVisible)!
+        const menu = [
+            ...document.querySelectorAll(anyPart('dropdown.menu', 'autocomplete.menu')),
+        ].find(isVisible)!
         // `<a>` without `href`, but with a `tabindex`
         const target = menu.querySelector<HTMLElement>(
             'a[tabindex="0"], [role="button"][tabindex="0"], select, input, button, a',
@@ -153,7 +156,7 @@ it.each([
         $(trigger).focus()
         await settle()
         await expect.poll(menus).toBe(1)
-        $(`.dropdown-menu ${item}`).focus()
+        $(`${anyPart('dropdown.menu', 'autocomplete.menu')} ${item}`).focus()
         await escape()
         await expect.poll(menus).toBe(0)
         expect(focused()).toBe($(trigger))
@@ -170,11 +173,11 @@ it('closes nested menus one by one, from the last one', async () => {
     const state = mount(inModal(dropdown('', inner)), data())
     await settle()
     await click('.trigger')
-    await click('.autocomplete input')
+    await click(`${part('autocomplete')} input`)
     await expect.poll(menus).toBe(2)
     await escape()
     await expect.poll(menus).toBe(1)
-    expect(focused()).toBe($('.autocomplete input'))
+    expect(focused()).toBe($(`${part('autocomplete')} input`))
     $('.inner').focus()
     await press('Enter')
     await settle()
@@ -198,7 +201,11 @@ it('closes only the last of two open menus', async () => {
     await click('.two')
     await expect.poll(menus).toBe(2)
     await escape()
-    await expect.poll(() => isVisible($('.second .dropdown-menu')), { timeout: 1000 }).toBe(false)
+    await expect
+        .poll(() => isVisible($(`.second ${anyPart('dropdown.menu', 'autocomplete.menu')}`)), {
+            timeout: 1000,
+        })
+        .toBe(false)
     await expect.poll(menus).toBe(1)
     await escape()
     await expect.poll(menus).toBe(0)
@@ -210,7 +217,7 @@ it('counts a held key as one press', async () => {
         data(),
     )
     await settle()
-    await click('.autocomplete input')
+    await click(`${part('autocomplete')} input`)
     // the second one is a repeated keydown
     await userEvent.keyboard('{Escape>3/}')
     await settle()
@@ -351,7 +358,7 @@ describe('with listeners of the app', () => {
             data(),
         )
         await settle()
-        await click('.autocomplete input')
+        await click(`${part('autocomplete')} input`)
         await escape()
         await expect.poll(menus).toBe(0)
         expect(state.open).toBe(true)
@@ -398,7 +405,7 @@ describe('components that override a method', () => {
             data({ extended: markRaw(extended) }),
         )
         await settle()
-        await click('.autocomplete input')
+        await click(`${part('autocomplete')} input`)
         await escape()
         expect(state.open).toBe(false)
     })
@@ -406,7 +413,11 @@ describe('components that override a method', () => {
 
 it.each([
     ['dropdown', dropdown(), '.trigger'],
-    ['autocomplete', '<b-autocomplete :data="items" open-on-focus />', '.autocomplete input'],
+    [
+        'autocomplete',
+        '<b-autocomplete :data="items" open-on-focus />',
+        `${part('autocomplete')} input`,
+    ],
 ])('forgets a %s that is removed or hidden while open', async (_name, template, trigger) => {
     for (const wrap of [
         (content: string) => `<div v-if="shown">${content}</div>`,
@@ -437,7 +448,7 @@ it('closes the open list of another autocomplete first', async () => {
     await settle()
     await click('.b input')
     await click('.hb')
-    const input = document.querySelectorAll('.autocomplete input')[1]
+    const input = document.querySelectorAll(`${part('autocomplete')} input`)[1]
     for (let tabs = 0; tabs < 9 && focused() !== input; tabs++) await userEvent.tab()
     expect(focused()).toBe(input)
     await expect.poll(menus).toBe(1)
@@ -454,7 +465,7 @@ it('does not open a list after Escape when the suggestions load', async () => {
         '<b-autocomplete :data="items" open-on-focus />',
         data({ items: [] as string[] }),
     )
-    await click('.autocomplete input')
+    await click(`${part('autocomplete')} input`)
     await escape()
     state.items = ['Vue']
     await settle()

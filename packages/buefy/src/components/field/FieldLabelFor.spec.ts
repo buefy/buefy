@@ -11,6 +11,7 @@ import BSelect from '@components/select/Select.vue'
 import BTaginput from '@components/taginput/Taginput.vue'
 import BTimepicker from '@components/timepicker/Timepicker.vue'
 import BUpload from '@components/upload/Upload.vue'
+import { part } from '../../../test-adapters/parts'
 
 // #4159: with compat-fallthrough, `id` used to land on the wrapper <div>, so
 // `<b-field label-for>` pointed at an element a <label> cannot label
@@ -69,12 +70,12 @@ describe('BField label-for', () => {
             <b-field label="Label" label-for="other">
                 <b-input id="target" />
             </b-field>`)
-        expect(wrapper.find('#target').classes()).toContain('control')
+        expect(wrapper.find('#target').element.matches(part('input.control'))).toBe(true)
     })
 
     it('keeps the id on the root outside a field', () => {
         const wrapper = render('<b-input id="target" />')
-        expect(wrapper.find('#target').classes()).toContain('control')
+        expect(wrapper.find('#target').element.matches(part('input.control'))).toBe(true)
     })
 
     // the inner Buefy control used to keep compat-fallthrough on, so these
@@ -125,7 +126,7 @@ describe('BField label-for', () => {
                 <b-input id="first" />
                 <b-input id="second" />
             </b-field>`)
-        expect(wrapper.find('#first').classes()).toContain('control')
+        expect(wrapper.find('#first').element.matches(part('input.control'))).toBe(true)
         expect(wrapper.find('#second').element.tagName).toBe('INPUT')
     })
 
@@ -173,7 +174,7 @@ describe('BField label-for', () => {
             },
             { global: { components } },
         )
-        expect(wrapper.find('#target').classes()).toContain('control')
+        expect(wrapper.find('#target').element.matches(part('input.control'))).toBe(true)
         await wrapper.setData({ labelFor: 'target' })
         expect(wrapper.find('#target').element.tagName).toBe('INPUT')
     })

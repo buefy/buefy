@@ -1,7 +1,6 @@
 <template>
     <label
-        class="b-checkbox checkbox"
-        :class="[size, { 'is-disabled': disabled }]"
+        :class="rootPartClass"
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -17,6 +16,7 @@
             :indeterminate.prop="indeterminate"
             type="checkbox"
             ref="input"
+            v-bind="{ class: inputPartClass }"
             @click.stop
             :autocomplete="autocomplete"
             :disabled="disabledOrUndefined"
@@ -27,7 +27,7 @@
             :false-value="falseValue"
             :aria-label="ariaLabelForInput"
             :aria-labelledby="ariaLabelledby" />
-        <span class="check" :class="type">
+        <span :class="checkPartClass">
             <svg
                 v-if="isChecked || indeterminate"
                 :viewBox="checkmarkAlias.viewBox || '0 0 1 1'"
@@ -38,7 +38,7 @@
         </span>
         <span
             :id="$slots.default && !/\s/.test(ariaLabelledby ?? '') ? ariaLabelledby : undefined"
-            class="control-label"
+            :class="buefyClass('checkbox.label', 'control-label')"
             ><slot
         /></span>
     </label>
@@ -47,7 +47,9 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
-import { looseEqual } from '../../utils/looseEqual'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
+import { isChecked } from '../../utils/looseEqual'
 import { resolveAlias } from '../../utils/iconAliases'
 import type { SvgIconAlias } from '../../utils/config'
 
@@ -83,18 +85,26 @@ export default defineComponent({
         },
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const classes = ['b-checkbox checkbox', this.size, { 'is-disabled': this.disabled }]
+            return this.buefyClass('checkbox', classes)
+        },
+        inputPartClass(): CssClasses {
+            return this.buefyClass('checkbox.input')
+        },
+        checkPartClass(): CssClasses {
+            return this.buefyClass('checkbox.check', ['check', this.type])
+        },
         isChecked(): boolean {
-            const val = this.computedValue
-            if (Array.isArray(val)) {
-                return val.some((item) => looseEqual(item, this.nativeValue))
-            }
-            if (val instanceof Set) return val.has(this.nativeValue)
-            return looseEqual(val, this.trueValue)
+            return isChecked(this.computedValue, this.nativeValue, this.trueValue)
         },
         checkmarkAlias(): SvgIconAlias {
             const key = this.indeterminate ? 'checkboxIndeterminate' : 'checkboxOn'
             return resolveAlias(key, this.$.appContext) as SvgIconAlias
         },
+    },
+    methods: {
+        buefyClass,
     },
 })
 </script>

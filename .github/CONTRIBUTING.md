@@ -192,6 +192,17 @@ import { server } from 'vitest/browser'
 it.skipIf(server.browser === 'firefox')('does something', async () => {})
 ```
 
+### Running the tests with a CSS adapter
+
+`TEST_ADAPTER` runs the same unit and browser tests with an adapter of `packages/buefy/test-adapters/adapters.ts`:
+
+```bash
+TEST_ADAPTER=plain npm run unit
+TEST_ADAPTER=plain npm run test:browser
+```
+
+Find what Buefy renders by its part, so that a test works with and without an adapter: `part('dropdown.item', 'selected')` instead of `.dropdown-item.is-active`. If a test can't pass with an adapter, add it to `test-adapters/overrides.ts` with the reason.
+
 ### Measuring Table and Tree with a lot of data
 
 ```bash

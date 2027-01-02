@@ -10,6 +10,7 @@ import { BNumberinput } from '@components/numberinput'
 import { BOtpinput } from '@components/otpinput'
 import { BTaginput } from '@components/taginput'
 import { BTimepicker } from '@components/timepicker'
+import { part } from '../../test-adapters/parts'
 
 const usePhone = () => {
     const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android')
@@ -56,7 +57,7 @@ const mountInField = (name: string, attributes = '') => {
             input.element.blur()
             await flushPromises()
         },
-        messages: () => wrapper.findAll('.help').map((help) => help.text()),
+        messages: () => wrapper.findAll(part('field.message')).map((help) => help.text()),
     }
 }
 

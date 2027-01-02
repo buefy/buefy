@@ -2,6 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { expect, it, onTestFinished, vi } from 'vitest'
 
 import { mount } from './mount'
+import { part, stateClass } from '../test-adapters/parts'
 
 it('filters an autocomplete, and selects with the keyboard', async () => {
     const state = mount(
@@ -133,10 +134,10 @@ it.each(['', 'is-small', 'is-medium', 'is-large'])(
         const border = parseFloat(borderLeftWidth)
         const start = left + border + parseFloat(paddingLeft)
         const end = right - border - parseFloat(paddingRight)
-        const icon = (side: string) =>
-            document.querySelector(`.icon.${side}`)!.getBoundingClientRect()
-        expect(start).toBeGreaterThanOrEqual(icon('is-left').right)
-        expect(end).toBeLessThanOrEqual(icon('is-right').left)
+        const icon = (side: 'left' | 'right') =>
+            document.querySelector(`${part('input.icon', `side:${side}`)}`)!.getBoundingClientRect()
+        expect(start).toBeGreaterThanOrEqual(icon('left').right)
+        expect(end).toBeLessThanOrEqual(icon('right').left)
     },
 )
 
@@ -188,14 +189,14 @@ it('keeps a timepicker with open-on-focus open after a click', async () => {
         `<button>Other</button>
         <b-field label="Start"><b-timepicker open-on-focus /></b-field>`,
     )
-    const menu = () => document.querySelector('.timepicker .dropdown')!.classList
+    const menu = () => document.querySelector(`.timepicker ${part('dropdown')}`)!.classList
     for (const target of [page.getByText('Start'), page.getByRole('textbox')]) {
         await target.click()
         // longer than the closing took
         await new Promise((resolve) => setTimeout(resolve, 400))
-        expect(menu()).toContain('is-active')
+        expect(menu()).toContain(stateClass('dropdown', 'open'))
         await page.getByText('Other').click()
-        await expect.poll(() => menu().contains('is-active')).toBe(false)
+        await expect.poll(() => menu().contains(stateClass('dropdown', 'open'))).toBe(false)
     }
 })
 
@@ -239,7 +240,7 @@ it.each(['', 'is-large'])('leaves room for the color next to an icon: %s', (size
 
 it('shows only the spinner on a loading color picker', () => {
     mount('<b-colorpicker model-value="#223344" loading />')
-    const button = document.querySelector('.colorpicker .button')!
+    const button = document.querySelector(`.colorpicker ${part('button')}`)!
     expect(getComputedStyle(button).color).toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(button).textShadow).toBe('none')
     expect(getComputedStyle(button, '::after').borderBottomColor).toBe('rgb(255, 255, 255)')

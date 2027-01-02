@@ -28,6 +28,18 @@ export function looseEqual(a: unknown, b: unknown): boolean {
     return String(a) === String(b)
 }
 
+/**
+ * Whether `v-model` checks a checkbox with this value. An array or a `Set` has the values of all
+ * checked ones.
+ *
+ * @internal
+ */
+export function isChecked(value: unknown, nativeValue: unknown, trueValue: unknown = true) {
+    if (Array.isArray(value)) return value.some((item) => looseEqual(item, nativeValue))
+    if (value instanceof Set) return value.has(nativeValue)
+    return looseEqual(value, trueValue)
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null
 }

@@ -7,21 +7,16 @@
         <div
             v-if="!destroyed"
             v-show="isActive"
-            class="modal is-active"
-            :class="[
-                { 'is-full-screen': fullScreen, 'has-custom-container': isInContainer },
-                customClass,
-            ]"
+            :class="[rootPartClass, customClass]"
             v-trap-focus="trapFocus"
             tabindex="-1"
             :role="ariaRole"
             :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">
-            <div class="modal-background" @click="cancel('outside')" />
             <div
-                class="animation-content"
-                :class="[{ 'modal-content': !hasModalCard }, customContentClass]"
-                :style="customStyle">
+                :class="buefyClass('modal.background', 'modal-background')"
+                @click="cancel('outside')" />
+            <div :class="[contentPartClass, customContentClass]" :style="customStyle">
                 <component
                     v-if="component"
                     v-bind="props"
@@ -38,7 +33,7 @@
             <button
                 v-if="showX"
                 v-show="!animating"
-                class="modal-close is-large"
+                :class="buefyClass('modal.close', 'modal-close is-large')"
                 :aria-label="closeButtonAriaLabel"
                 @click="cancel('x')" />
         </div>
@@ -50,6 +45,8 @@ import { defineComponent } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { closeMenusInside, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
@@ -62,6 +59,7 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import { modalTexts, textsOf } from '../../utils/texts'
 import type { ModalCancellableOption } from '../../utils/config'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
+import { findClosest, isKnown, trackElement } from '../../utils/knownElements'
 
 const MODAL_SCROLLS = ['clip', 'keep'] as const
 type ModalScroll = (typeof MODAL_SCROLLS)[number]
@@ -187,6 +185,20 @@ const Modal = defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const classes = [
+                'modal is-active',
+                {
+                    'is-full-screen': this.fullScreen,
+                    'has-custom-container': this.isInContainer,
+                },
+            ]
+            return this.buefyClass('modal', classes)
+        },
+        contentPartClass(): CssClasses {
+            const classes = ['animation-content', { 'modal-content': !this.hasModalCard }]
+            return this.buefyClass('modal.content', classes)
+        },
         cancelOptions() {
             return typeof this.canCancel === 'boolean'
                 ? this.canCancel
@@ -224,6 +236,7 @@ const Modal = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         handleScroll() {
             if (typeof window === 'undefined') return
 
@@ -310,6 +323,7 @@ const Modal = defineComponent({
         },
     },
     created() {
+        trackElement(this, { kind: 'modal' })
         trackOverlay(
             this,
             () => this.isActive,
@@ -320,7 +334,9 @@ const Modal = defineComponent({
             () =>
                 !this.isInContainer ||
                 this.cancelOptions.indexOf('escape') >= 0 ||
-                !!this.$el.parentElement?.closest('.modal, .b-sidebar'),
+                !!findClosest(this.$el.parentElement, (parent) =>
+                    isKnown(parent, 'modal', '.modal, .b-sidebar'),
+                ),
         )
         closeMenusInside(this, () => this.isActive)
         returnFocusOnClose(this, () => this.isActive, {

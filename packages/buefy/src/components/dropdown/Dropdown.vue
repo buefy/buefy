@@ -1,15 +1,14 @@
 <template>
     <div
-        class="dropdown dropdown-menu-animation"
+        :class="rootPartClass"
         ref="dropdown"
-        :class="rootClasses"
         :aria-label="namesMenu ? undefined : ariaLabel"
         @mouseleave="onHoverEnd">
         <div
             v-if="!inline"
             :tabindex="disabled ? undefined : triggerTabindex"
             ref="trigger"
-            class="dropdown-trigger"
+            :class="triggerPartClass"
             @click="onClick"
             @keydown.capture="onTriggerKeydown"
             @keydown="onTriggerArrow"
@@ -27,14 +26,14 @@
             <div
                 v-if="isMobileModal"
                 v-show="isActive"
-                class="background"
+                :class="backgroundPartClass"
                 :aria-hidden="!isActive" />
         </transition>
         <transition :name="animation">
             <div
                 v-show="isOpen || inline"
                 ref="dropdownMenu"
-                class="dropdown-menu"
+                :class="menuPartClass"
                 :style="style"
                 :aria-hidden="!(isOpen || inline)"
                 v-trap-focus="trapsFocus"
@@ -42,7 +41,7 @@
                 @focusin="onMenuFocusin"
                 @keydown="onMenuKeydown">
                 <div
-                    class="dropdown-content"
+                    :class="contentPartClass"
                     :role="ariaRole"
                     :aria-modal="(!inline && ariaRole === 'dialog') || undefined"
                     :aria-multiselectable="isMultiselectable || undefined"
@@ -61,17 +60,20 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, markRaw } from 'vue'
+import { defineComponent, markRaw, normalizeClass } from 'vue'
 import type { PropType } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
     isCustomElement,
     toCssWidth,
 } from '../../utils/helpers'
+import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
 import type { MenuLabel } from '../../utils/menuLabel'
 import { getFocusTarget, setMenuTrigger } from '../../utils/menuTriggers'
@@ -287,6 +289,21 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.getDropdownPartClass(['dropdown dropdown-menu-animation', this.rootClasses])
+        },
+        triggerPartClass(): CssClasses {
+            return this.buefyClass('dropdown.trigger', 'dropdown-trigger')
+        },
+        backgroundPartClass(): CssClasses {
+            return this.buefyClass('dropdown.background', 'background')
+        },
+        menuPartClass(): CssClasses {
+            return this.buefyClass('dropdown.menu', 'dropdown-menu')
+        },
+        contentPartClass(): CssClasses {
+            return this.buefyClass('dropdown.content', 'dropdown-content')
+        },
         // an inline menu is a part of the page
         isInBody() {
             return this.appendToBody && !this.inline
@@ -463,6 +480,11 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        /** Also for the element around a menu in the body, which has to look like the root. */
+        getDropdownPartClass(classes: unknown, inBody = false) {
+            return this.buefyClass('dropdown', classes, inBody)
+        },
         moveToBody() {
             // Unmounted in the same flush that rendered it, Vue runs mounted() after
             // beforeUnmount(); creating _bodyEl then would leak it into the body
@@ -990,6 +1012,9 @@ export default defineComponent({
                         }
                     }
                 })
+                dropdownWrapper.className = normalizeClass(
+                    this.getDropdownPartClass(dropdownWrapper.className, true),
+                )
                 if (this.appendToBodyCopyParent) {
                     const parentNode = (this.$refs.dropdown as Element).parentNode!
                     const parent = bodyEl
@@ -1037,6 +1062,8 @@ export default defineComponent({
             },
             { immediate: true },
         )
+        trackElement(this, { kind: 'menu' }, () => this.$refs.dropdownMenu)
+        trackElement(this, { kind: 'trigger' }, () => this.$refs.trigger)
         // One that Escape can't close must not keep a modal around it from closing
         trackOverlay(
             this,

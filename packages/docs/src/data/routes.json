@@ -73,6 +73,15 @@
         "breadcrumb": ["/", "documentation", "documentation/icon-sources"],
         "newIn": "3.6"
     },
+    "documentation/css-adapters": {
+        "title": "CSS Adapters",
+        "subtitle": "Give the components the classes of another CSS framework, with one option",
+        "path": "/documentation/css-adapters",
+        "githubPath": "pages/installation/CssAdapters.vue",
+        "menu": "documentation",
+        "breadcrumb": ["/", "documentation", "documentation/css-adapters"],
+        "newIn": "3.6"
+    },
     "documentation/sass": {
         "title": "With Sass",
         "pageTitle": "Customize Buefy with Sass",

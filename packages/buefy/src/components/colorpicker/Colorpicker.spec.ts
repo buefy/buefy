@@ -9,6 +9,7 @@ import Palette from './ColorpickerHSLRepresentationTriangle.vue'
 import Color from '../../utils/color'
 import { BuefyOptions } from '@utils/BuefyOptions'
 import { isMobile } from '@utils/helpers'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 describe('BColorpicker', () => {
     it('ignores palette input after the open color picker is disabled', async () => {
@@ -69,7 +70,7 @@ describe('BColorpicker', () => {
 
         it('opens when the default trigger button gets keyboard focus', async () => {
             render()
-            await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wrapper.find(`${part('dropdown.trigger')} button`).trigger('focus')
             await wait()
             expect(isOpen()).toBe(true)
             expect(wrapper.emitted('active-change')).toEqual([[true]])
@@ -77,7 +78,7 @@ describe('BColorpicker', () => {
 
         it('stays open when a label focuses the trigger and clicks it', async () => {
             render()
-            const button = wrapper.find<HTMLButtonElement>('.dropdown-trigger button')
+            const button = wrapper.find<HTMLButtonElement>(`${part('dropdown.trigger')} button`)
             button.element.focus()
             button.element.click()
             await wait()
@@ -87,7 +88,7 @@ describe('BColorpicker', () => {
 
         it('does not open on focus once it is disabled', async () => {
             render()
-            const button = wrapper.find('.dropdown-trigger button')
+            const button = wrapper.find(`${part('dropdown.trigger')} button`)
             button.trigger('focus')
             await wrapper.setProps({ disabled: true })
             await wait()
@@ -96,7 +97,7 @@ describe('BColorpicker', () => {
 
         it('does not open on focus without open-on-focus', async () => {
             render({ openOnFocus: false })
-            await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wrapper.find(`${part('dropdown.trigger')} button`).trigger('focus')
             await wait()
             expect(isOpen()).toBe(false)
         })
@@ -118,7 +119,7 @@ describe('BColorpicker', () => {
         it('leaves a mouse press to the click, which opens and then closes it', async () => {
             vi.useFakeTimers()
             render()
-            const button = wrapper.find('.dropdown-trigger button')
+            const button = wrapper.find(`${part('dropdown.trigger')} button`)
             // a press focuses the button before its click
             await button.trigger('mousedown')
             await button.trigger('focus')
@@ -137,7 +138,7 @@ describe('BColorpicker', () => {
         it('opens on a later keyboard focus after a mouse press', async () => {
             vi.useFakeTimers()
             render()
-            const button = wrapper.find('.dropdown-trigger button')
+            const button = wrapper.find(`${part('dropdown.trigger')} button`)
             await button.trigger('mousedown')
             vi.runAllTimers()
             await button.trigger('focus')
@@ -149,17 +150,17 @@ describe('BColorpicker', () => {
             render()
             wrapper.vm.togglePicker(true)
             await wrapper.vm.$nextTick()
-            await wrapper.find('.dropdown-menu input').trigger('mousedown')
+            await wrapper.find(`${part('dropdown.menu')} input`).trigger('mousedown')
             wrapper.vm.togglePicker(false)
             await wrapper.vm.$nextTick()
-            await wrapper.find('.dropdown-trigger button').trigger('focus')
+            await wrapper.find(`${part('dropdown.trigger')} button`).trigger('focus')
             await wait()
             expect(isOpen()).toBe(true)
         })
 
         it('ignores a press on the trigger without open-on-focus', async () => {
             render({ openOnFocus: false })
-            await wrapper.find('.dropdown-trigger button').trigger('mousedown')
+            await wrapper.find(`${part('dropdown.trigger')} button`).trigger('mousedown')
             expect(wrapper.vm.isPointerFocus).toBe(false)
         })
 
@@ -167,7 +168,7 @@ describe('BColorpicker', () => {
             render()
             wrapper.vm.togglePicker(true)
             await wrapper.vm.$nextTick()
-            const rgbInput = wrapper.find('.dropdown-menu input')
+            const rgbInput = wrapper.find(`${part('dropdown.menu')} input`)
             expect(rgbInput.exists()).toBe(true)
             wrapper.vm.togglePicker(false)
             await wrapper.vm.$nextTick()
@@ -292,19 +293,24 @@ describe('BColorpicker', () => {
 
     describe('look of the trigger button', () => {
         const getButton = (props: object, options: object = {}) =>
-            mount(BColorpicker, { props, ...options }).get<HTMLElement>('.dropdown-trigger button')
+            mount(BColorpicker, { props, ...options }).get<HTMLElement>(
+                `${part('dropdown.trigger')} button`,
+            )
 
         it.each([
-            [{ size: 'is-large' }, 'is-large'],
-            [{ rounded: true }, 'is-rounded'],
-            [{ loading: true }, 'is-loading'],
-        ])('follows %o', (props, className) => {
-            expect(getButton({}).classes()).toEqual(['button'])
-            expect(getButton(props).classes()).toEqual(['button', className])
+            [{ size: 'is-large' }, 'size:large'],
+            [{ rounded: true }, 'rounded'],
+            [{ loading: true }, 'loading'],
+        ] as const)('follows %o', (props, state) => {
+            const classes = getButton({}).classes()
+            expect(classes).toHaveLength(1)
+            expect(getButton(props).classes()).toEqual([...classes, stateClass('button', state)])
         })
 
         it('shows the icon before the color', () => {
-            const icon = getButton({ icon: 'palette', iconPack: 'fas' }).get('.icon:first-child i')
+            const icon = getButton({ icon: 'palette', iconPack: 'fas' }).get(
+                `${part('icon')}:first-child i`,
+            )
             expect(icon.classes()).toEqual(expect.arrayContaining(['fas', 'fa-palette']))
         })
 
@@ -312,14 +318,14 @@ describe('BColorpicker', () => {
             const options = {
                 global: { plugins: [[BuefyOptions, { defaultButtonRounded: true }]] },
             }
-            expect(getButton({}, options).classes()).toContain('is-rounded')
+            expect(getButton({}, options).classes()).toContain(stateClass('button', 'rounded'))
         })
 
         it('keeps the props of the button that an app passes itself', () => {
             const attrs = { 'icon-left': 'eyedropper', type: 'is-dark' }
             const button = getButton({ icon: 'palette' }, { attrs })
-            expect(button.get('.icon i').classes()).toContain('mdi-eyedropper')
-            expect(button.classes()).toContain('is-dark')
+            expect(button.get(`${part('icon')} i`).classes()).toContain('mdi-eyedropper')
+            expect(button.classes()).toContain(stateClass('button', 'type:dark'))
         })
 
         // Bulma only makes the text transparent
@@ -369,7 +375,9 @@ describe('BColorpicker', () => {
         })
 
         it('should show the icon', () => {
-            const icon = render({ icon: 'palette', iconPack: 'fas' }).get('.icon.is-left i')
+            const icon = render({ icon: 'palette', iconPack: 'fas' }).get(
+                `${part('input.icon', 'side:left')} i`,
+            )
             expect(icon.classes()).toEqual(expect.arrayContaining(['fas', 'fa-palette']))
         })
 
@@ -424,7 +432,7 @@ describe('BColorpicker', () => {
             expect(wrapper.attributes()).toMatchObject({ style: attrs.style, id: attrs.id })
             expect(wrapper.attributes()).not.toHaveProperty('aria-label')
 
-            const button = wrapper.get('.dropdown-trigger button')
+            const button = wrapper.get(`${part('dropdown.trigger')} button`)
             expect(button.attributes('aria-label')).toBe('Color')
             expect(button.attributes()).not.toHaveProperty('id')
             expect(button.attributes()).not.toHaveProperty('value')
@@ -437,7 +445,7 @@ describe('BColorpicker', () => {
             const wrapper = mount(BColorpicker, { attrs, props: { compatFallthrough: false } })
             expect(wrapper.classes()).not.toContain('mine')
             expect(wrapper.attributes()).not.toHaveProperty('id')
-            const button = wrapper.get('.dropdown-trigger button')
+            const button = wrapper.get(`${part('dropdown.trigger')} button`)
             expect(button.classes()).toContain('mine')
             expect(button.attributes('id')).toBe('color')
             expect(button.attributes('style')).toContain('margin: 1px')

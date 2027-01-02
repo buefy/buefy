@@ -1,16 +1,8 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
+    <div :class="controlPartClass" v-bind="rootAttrs">
         <label
-            class="b-checkbox checkbox button"
+            :class="buttonPartClass"
             ref="label"
-            :class="[
-                checked ? type : null,
-                size,
-                {
-                    'is-disabled': disabled,
-                    'is-focused': isFocused,
-                },
-            ]"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
             @keydown.prevent.enter="($refs.label as HTMLElement).click()">
@@ -21,6 +13,7 @@
                 :aria-label="ariaLabelForInput"
                 type="checkbox"
                 ref="input"
+                v-bind="{ class: inputPartClass }"
                 @click.stop
                 :disabled="disabledOrUndefined"
                 :required="requiredOrUndefined"
@@ -35,7 +28,10 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
-import { looseEqual } from '../../utils/looseEqual'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
+import { isChecked } from '../../utils/looseEqual'
+import { trackElement } from '../../utils/knownElements'
 
 export default defineComponent({
     name: 'BCheckboxButton',
@@ -53,14 +49,31 @@ export default defineComponent({
         }
     },
     computed: {
-        checked() {
-            const val = this.newValue
-            if (Array.isArray(val)) {
-                return val.some((item) => looseEqual(item, this.nativeValue))
-            }
-            if (val instanceof Set) return val.has(this.nativeValue)
-            return looseEqual(val, true)
+        controlPartClass(): CssClasses {
+            const classes = ['control', { 'is-expanded': this.expanded }]
+            return this.buefyClass('checkbox-button.control', classes)
         },
+        inputPartClass(): CssClasses {
+            return this.buefyClass('checkbox-button.input')
+        },
+        buttonPartClass(): CssClasses {
+            const classes = [
+                'b-checkbox checkbox button',
+                this.checked ? this.type : null,
+                this.size,
+                { 'is-disabled': this.disabled, 'is-focused': this.isFocused },
+            ]
+            return this.buefyClass('checkbox-button', classes)
+        },
+        checked(): boolean {
+            return isChecked(this.newValue, this.nativeValue)
+        },
+    },
+    methods: {
+        buefyClass,
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 </script>

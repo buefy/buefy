@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vit
 import type { ComponentCustomProperties } from 'vue'
 
 import { mount } from './mount'
+import { anyPart, part } from '../test-adapters/parts'
 
 /*
  * For users who ask their system for less motion, everything still opens, closes and emits its
@@ -63,10 +64,10 @@ describe('with reduced motion', () => {
         const state = mount(modal, data())
         state.open = true
         await expect.poll(() => state.events).toEqual(['after-enter'])
-        expect(isVisible('.modal')).toBe(true)
+        expect(isVisible(part('modal'))).toBe(true)
         await userEvent.keyboard('{Escape}')
         await expect.poll(() => state.events).toEqual(['after-enter', 'after-leave'])
-        await closed('.modal')
+        await closed(part('modal'))
         expect([...motion]).toEqual([])
     })
 
@@ -109,7 +110,7 @@ describe('with reduced motion', () => {
         /** Opens and closes both, and returns where the tooltip was, seen from its trigger. */
         const getPlace = async () => {
             state.open = true
-            await opened('.modal')
+            await opened(part('modal'))
             await settled()
             await userEvent.click(find('.help-button')!)
             await opened('.tooltip-content')
@@ -120,7 +121,7 @@ describe('with reduced motion', () => {
             await closed('.tooltip-content')
             await settled()
             state.open = false
-            await closed('.modal')
+            await closed(part('modal'))
             await settled()
             return [content.left - trigger.left, content.top - trigger.top].map(Math.round)
         }
@@ -160,10 +161,10 @@ describe('with reduced motion', () => {
             data(),
         )
         await userEvent.click(page.getByRole('button', { name: 'More' }))
-        await opened('.dropdown-menu')
+        await opened(anyPart('dropdown.menu', 'autocomplete.menu'))
         await settled()
-        await userEvent.click(find('.dropdown-item')!)
-        await closed('.dropdown-menu')
+        await userEvent.click(find(anyPart('dropdown.item', 'autocomplete.option'))!)
+        await closed(anyPart('dropdown.menu', 'autocomplete.menu'))
         await settled()
         expect(events).toEqual([true, false])
         expect([...motion]).toEqual([])
@@ -280,7 +281,7 @@ describe('with reduced motion', () => {
                 <template #start><b-navbar-dropdown label="More" boxed>
                     <b-navbar-item>Item</b-navbar-item>
                 </b-navbar-dropdown></template></b-navbar></div></div>`)
-            const durations = ['.button', 'a', '.navbar-burger span', '.navbar-dropdown'].map(
+            const durations = [part('button'), 'a', '.navbar-burger span', '.navbar-dropdown'].map(
                 (selector) => getComputedStyle(find(`.app ${selector}`)!).transitionDuration,
             )
             expect(durations.map(parseFloat).filter((duration) => duration > 0.0001)).toEqual([])

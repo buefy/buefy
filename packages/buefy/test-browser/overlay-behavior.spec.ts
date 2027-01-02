@@ -4,6 +4,7 @@ import { markRaw, nextTick, reactive, ref, toRefs, type ComponentCustomPropertie
 
 import { mount } from './mount'
 import './short-animations.css'
+import { part } from '../test-adapters/parts'
 
 /*
  * What modals, dialogs, sidebars and loading overlays do today, also where that is a known
@@ -58,14 +59,14 @@ describe('Modal', () => {
 
     it.each([
         ['escape', () => press('Escape')],
-        ['outside', () => clickBackground('.modal-background')],
+        ['outside', () => clickBackground(part('modal.background'))],
         ['x', () => button('close').click()],
     ])('closes with %s', async (method, close) => {
         const state = mountModal()
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await close()
-        await closed('.modal')
+        await closed(part('modal'))
         expect(state.open).toBe(false)
         expect(state.canceled).toEqual([method])
     })
@@ -73,49 +74,49 @@ describe('Modal', () => {
     it('closes from code', async () => {
         const state = mountModal()
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         state.open = false
-        await closed('.modal')
+        await closed(part('modal'))
         expect(state.canceled).toEqual([])
     })
 
     it('stays open if it can not be canceled', async () => {
         const state = mountModal({ canCancel: false })
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await clickBackground('.modal-background')
+        await clickBackground(part('modal.background'))
         expect(state.open).toBe(true)
-        expect(find('.modal-close')).toBeNull()
+        expect(find(part('modal.close'))).toBeNull()
     })
 
     it('takes the focus, and returns it to the button', async () => {
         mountModal()
         await button('Open').click()
-        await expect.poll(() => document.activeElement).toBe(find('.modal'))
-        await opened('.modal')
+        await expect.poll(() => document.activeElement).toBe(find(part('modal')))
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
     })
 
     it('leaves the focus alone if it is open from the start, or with auto-focus off', async () => {
         mountModal({}, true)
-        await opened('.modal')
+        await opened(part('modal'))
         expect(document.activeElement).toBe(document.body)
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
 
         const state = mountModal({ autoFocus: false })
         state.open = true
-        await opened('.modal')
+        await opened(part('modal'))
         expect(document.activeElement).toBe(document.body)
     })
 
     it('keeps the focus inside in both directions', async () => {
         mountModal({ canCancel: ['escape'] })
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await userEvent.tab()
         await expect.element(button('First')).toHaveFocus()
         await shiftTab()
@@ -127,8 +128,8 @@ describe('Modal', () => {
     it('keeps the focus inside with Shift+Tab right after it opened', async () => {
         mountModal({ canCancel: ['escape'] })
         await button('Open').click()
-        await opened('.modal')
-        expect(document.activeElement).toBe(find('.modal'))
+        await opened(part('modal'))
+        expect(document.activeElement).toBe(find(part('modal')))
         await shiftTab()
         await expect.element(button('Last')).toHaveFocus()
     })
@@ -136,17 +137,17 @@ describe('Modal', () => {
     it('keeps the focus inside while it opens, when the X is hidden', async () => {
         const style = document.createElement('style')
         // long enough to press keys during the transition
-        style.textContent = '.modal { transition-duration: 2s !important }'
+        style.textContent = `${part('modal')} { transition-duration: 2s !important }`
         document.head.append(style)
         onTestFinished(() => style.remove())
         mountModal()
         await button('Open').click()
-        await expect.poll(() => document.activeElement).toBe(find('.modal'))
+        await expect.poll(() => document.activeElement).toBe(find(part('modal')))
         await shiftTab()
         await expect.element(button('Last')).toHaveFocus()
         await userEvent.tab()
         await expect.element(button('First')).toHaveFocus()
-        expect(find('.modal-close')!.checkVisibility()).toBe(false)
+        expect(find(part('modal.close'))!.checkVisibility()).toBe(false)
     })
 
     it('keeps the focus if it contains nothing else that can take it', async () => {
@@ -156,11 +157,11 @@ describe('Modal', () => {
             { open: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await userEvent.tab()
-        expect(document.activeElement).toBe(find('.modal'))
+        expect(document.activeElement).toBe(find(part('modal')))
         await shiftTab()
-        expect(document.activeElement).toBe(find('.modal'))
+        expect(document.activeElement).toBe(find(part('modal')))
     })
 
     describe('with content that is not a field or a button', () => {
@@ -171,7 +172,7 @@ describe('Modal', () => {
                 { open: false },
             )
             await button('Open').click()
-            await opened('.modal')
+            await opened(part('modal'))
         }
         const focus = (selector: string) => find(selector)!.focus()
         const getFocused = () => document.activeElement
@@ -237,7 +238,7 @@ describe('Modal', () => {
                 bubbles: true,
                 cancelable: true,
             })
-            expect(find('.modal')!.dispatchEvent(event)).toBe(true)
+            expect(find(part('modal'))!.dispatchEvent(event)).toBe(true)
         })
 
         it('stays inside with Shift+Tab from a title', async () => {
@@ -251,7 +252,7 @@ describe('Modal', () => {
     it('lets the focus out without a trap', async () => {
         mountModal({ canCancel: ['escape'], trapFocus: false })
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await shiftTab()
         await expect.element(button('Open')).toHaveFocus()
         await userEvent.tab()
@@ -266,18 +267,18 @@ describe('Modal', () => {
             modal.open({ content: 'Text', onCancel: (method) => canceled.push(method) }),
         )
         await button('Open').click()
-        await opened('.modal')
-        expect(find('.modal')!.parentElement).toBe(document.body)
-        expect(document.activeElement).toBe(find('.modal'))
+        await opened(part('modal'))
+        expect(find(part('modal'))!.parentElement).toBe(document.body)
+        expect(document.activeElement).toBe(find(part('modal')))
         await press('Escape')
-        await expect.poll(() => find('.modal')).toBeNull()
+        await expect.poll(() => find(part('modal'))).toBeNull()
         await expect.element(button('Open')).toHaveFocus()
         expect(canceled).toEqual(['escape'])
 
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         modals[1].close()
-        await expect.poll(() => find('.modal')).toBeNull()
+        await expect.poll(() => find(part('modal'))).toBeNull()
         expect(canceled).toEqual(['escape'])
     })
 })
@@ -525,7 +526,7 @@ describe('scroll lock', () => {
     const cases = [
         [
             'a modal',
-            '.modal',
+            part('modal'),
             '<b-modal v-model="state.open" :scroll="state.scroll">Text</b-modal>',
         ],
         [
@@ -646,7 +647,7 @@ describe('two overlays', () => {
         expect(isClipped()).toBe(true)
         await press('Escape')
         expect(state.open).toBe(false)
-        await expect.poll(() => find('.modal')).toBeNull()
+        await expect.poll(() => find(part('modal'))).toBeNull()
         expect(isClipped()).toBe(false)
     })
 
@@ -660,19 +661,19 @@ describe('two overlays', () => {
             <b-modal v-model="open">Above</b-modal>`,
             { tab: 0, busy: false, open: true },
         )
-        await opened('.modal')
+        await opened(part('modal'))
         state.busy = true
         await nextTick()
         expect(find('.loading-overlay')!.checkVisibility()).toBe(false)
         await press('Escape')
         expect(state.open).toBe(false)
-        await closed('.modal')
+        await closed(part('modal'))
 
         // it counts as soon as the tab is shown
         state.tab = 1
         await opened('.loading-overlay')
         state.open = true
-        await opened('.modal')
+        await opened(part('modal'))
         state.busy = false
         await nextTick()
         state.busy = true
@@ -692,14 +693,14 @@ describe('two overlays', () => {
             <b-modal v-model="open">Above</b-modal>`,
             { show: true, open: true, page },
         )
-        await opened('.modal')
+        await opened(part('modal'))
         state.show = false
         await nextTick()
         busy.value = true // Vue doesn't tell the new loading that its page is hidden
         await nextTick()
         await press('Escape')
         expect(state.open).toBe(false)
-        await closed('.modal')
+        await closed(part('modal'))
     })
 
     it('closes a modal while another one is open inside of a closed one', async () => {
@@ -743,11 +744,11 @@ describe('two overlays', () => {
         const state = modalAndMore(second)
         await opened('.is-second')
         expect(isClipped()).toBe(true)
-        await clickBackground('.is-second .modal-background')
+        await clickBackground(`.is-second ${part('modal.background')}`)
         await closed('.is-second')
         expect(state).toEqual({ first: true, second: false })
         expect(isClipped()).toBe(true)
-        await clickBackground('.is-first .modal-background')
+        await clickBackground(`.is-first ${part('modal.background')}`)
         await closed('.is-first')
         expect(isClipped()).toBe(false)
     })
@@ -761,7 +762,7 @@ describe('two overlays', () => {
 
     it.each([
         ['its content', '', () => page.getByText('Above').click(), true],
-        ['its background', '', () => clickBackground('.modal-background'), false],
+        ['its background', '', () => clickBackground(part('modal.background')), false],
         ['its X', '', () => button('close').click(), false],
         // the modal is gone before the click reaches the document
         ['its X, without a transition', 'animation=""', () => button('close').click(), false],
@@ -773,11 +774,11 @@ describe('two overlays', () => {
             )
             await opened('.sidebar-content')
             state.second = true
-            await opened('.modal')
+            await opened(part('modal'))
             await click()
             expect(state).toEqual({ first: true, second: open })
             state.second = false
-            await closed('.modal')
+            await closed(part('modal'))
             await page.getByText('Outside').click()
             expect(state.first).toBe(false)
         },
@@ -812,7 +813,7 @@ describe('two overlays', () => {
             )
             await opened('.sidebar-content')
             state.second = true
-            await opened('.modal')
+            await opened(part('modal'))
             await button('Menu').click()
             await opened('#item')
             await userEvent.click(find('#item')!)
@@ -862,7 +863,7 @@ describe('two overlays', () => {
             <b-sidebar v-model="second">Above</b-sidebar>`,
             { first: true, second: false },
         )
-        await opened('.modal')
+        await opened(part('modal'))
         state.second = true
         await opened('.sidebar-content')
         await page.getByText('Below').click()
@@ -879,7 +880,7 @@ describe('two overlays', () => {
         await button('More').click()
         await opened('.is-second')
         expect(document.activeElement).toBe(find('.is-second'))
-        await clickBackground('.is-second .modal-background')
+        await clickBackground(`.is-second ${part('modal.background')}`)
         await expect.poll(() => find('.is-second')).toBeNull()
         await expect.element(button('More')).toHaveFocus()
         expect(state.open).toBe(true)
@@ -889,7 +890,7 @@ describe('two overlays', () => {
 
 describe('a page in keep-alive', () => {
     it.each([
-        ['modal', '.modal', '<b-modal v-model="state.open">Text</b-modal>'],
+        ['modal', part('modal'), '<b-modal v-model="state.open">Text</b-modal>'],
         ['sidebar', '.sidebar-content', '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>'],
     ])('hides its %s and unlocks the page, until it returns', async (_name, selector, template) => {
         const state = mount(

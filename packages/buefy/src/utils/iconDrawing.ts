@@ -183,12 +183,16 @@ const draw = (
         const rendering = adapter && adapter(request)
         if (isUsable(rendering)) {
             const side = sideClassOf(request.meaning)
+            const stroke = 'stroke' in rendering && !!rendering.stroke
+            const spinning = request.meaning === 'loading'
             return {
                 boxClasses: [
                     iconClasses.adapter,
-                    'stroke' in rendering && rendering.stroke && iconClasses.stroke,
-                    request.meaning === 'loading' && iconClasses.spin,
+                    stroke && iconClasses.stroke,
+                    spinning && iconClasses.spin,
                 ],
+                stroke,
+                spinning,
                 render: () =>
                     render(rendering, side ? [props.customClass, side] : props.customClass),
             }

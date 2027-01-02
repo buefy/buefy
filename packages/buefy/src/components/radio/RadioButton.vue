@@ -1,9 +1,8 @@
 <template>
-    <div class="control" :class="{ 'is-expanded': expanded }" v-bind="rootAttrs">
+    <div :class="controlPartClass" v-bind="rootAttrs">
         <label
-            class="b-radio radio button"
+            :class="buttonPartClass"
             ref="label"
-            :class="labelClass"
             :disabled="disabledOrUndefined"
             @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
             @keydown.prevent.enter="($refs.label as HTMLElement).click()">
@@ -14,6 +13,7 @@
                 :aria-label="ariaLabelForInput"
                 type="radio"
                 ref="input"
+                v-bind="{ class: inputPartClass }"
                 @click.stop
                 :disabled="disabledOrUndefined"
                 :required="requiredOrUndefined"
@@ -29,7 +29,10 @@
 import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { looseEqual } from '../../utils/looseEqual'
+import { trackElement } from '../../utils/knownElements'
 
 const RadioButon = defineComponent({
     name: 'BRadioButton',
@@ -47,6 +50,16 @@ const RadioButon = defineComponent({
         }
     },
     computed: {
+        controlPartClass(): CssClasses {
+            const classes = ['control', { 'is-expanded': this.expanded }]
+            return this.buefyClass('radio-button.control', classes)
+        },
+        inputPartClass(): CssClasses {
+            return this.buefyClass('radio-button.input')
+        },
+        buttonPartClass(): CssClasses {
+            return this.buefyClass('radio-button', ['b-radio radio button', this.labelClass])
+        },
         isSelected() {
             return looseEqual(this.newValue, this.nativeValue)
         },
@@ -61,6 +74,12 @@ const RadioButon = defineComponent({
                 },
             ]
         },
+    },
+    methods: {
+        buefyClass,
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 

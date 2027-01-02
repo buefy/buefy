@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BCheckboxButton from '@components/checkbox/CheckboxButton.vue'
+import { stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BCheckboxButton>>
 
@@ -54,6 +55,6 @@ describe('BCheckboxButton', () => {
     ])('is colored only if the input is checked: %s', (_, props) => {
         const w = shallowMount(BCheckboxButton, { props: props as object })
         const { checked } = w.get('input').element as HTMLInputElement
-        expect(w.get('label').classes('is-primary')).toBe(checked)
+        expect(w.get('label').classes(stateClass('checkbox-button', 'type:primary'))).toBe(checked)
     })
 })

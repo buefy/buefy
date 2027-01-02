@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { markRaw } from 'vue'
 
 import { mount } from './mount'
+import { anyPart, part } from '../test-adapters/parts'
 
 /*
  * An open menu in the body stays at its trigger (#4708). The B numbers are those of the comparison
@@ -13,10 +14,13 @@ const ITEMS = Array.from({ length: 6 }, (_, index) => `Item ${index}`)
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const menu = () =>
-    [...document.querySelectorAll<HTMLElement>('body > div > div > .dropdown-menu')].find(
-        (element) => element.getBoundingClientRect().height > 0,
-    )
-const trigger = () => $('.trigger, .taginput-container, .dropdown-trigger, .input')
+    [
+        ...document.querySelectorAll<HTMLElement>(
+            `body > div > div > ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+        ),
+    ].find((element) => element.getBoundingClientRect().height > 0)
+const trigger = () =>
+    $(`.trigger, .taginput-container, ${part('dropdown.trigger')}, ${part('input')}`)
 
 /** Waits until the menu has moved: some of that takes a few ticks, or an event of the window. */
 const settle = async () => {
@@ -196,12 +200,17 @@ it('follows a menu around it that follows its own trigger', async () => {
     await settle()
     await userEvent.click($('input'))
     await settle()
-    const list = [...document.querySelectorAll('.autocomplete .dropdown-menu')].pop()!
-    const gap = () => list.getBoundingClientRect().top - $('.input').getBoundingClientRect().bottom
+    const list = [
+        ...document.querySelectorAll(
+            `${part('autocomplete')} ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+        ),
+    ].pop()!
+    const gap = () =>
+        list.getBoundingClientRect().top - $(part('input')).getBoundingClientRect().bottom
     expect(Math.abs(gap())).toBeLessThan(2)
     $('.scroller').scrollTop = 80
     await settle()
-    expect($('.input').getBoundingClientRect().top).toBeLessThan(300)
+    expect($(part('input')).getBoundingClientRect().top).toBeLessThan(300)
     expect(Math.abs(gap())).toBeLessThan(2)
 })
 

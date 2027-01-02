@@ -38,6 +38,7 @@ import type { PropType } from 'vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { isUnmounting } from '../../utils/unmountGuard'
+import { trackElement } from '../../utils/knownElements'
 
 /**
  * Displays a one-time code as individual boxes backed by one native input.
@@ -287,6 +288,9 @@ export default defineComponent({
             this.selectionStart = input.selectionStart ?? this.newValue.length
             this.selectionEnd = input.selectionEnd ?? this.selectionStart
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
     beforeUnmount() {
         // the app may remove the input as soon as the model has the full code

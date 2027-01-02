@@ -1,9 +1,11 @@
 <template>
-    <hr v-if="separator" class="dropdown-divider" :role="separatorRole" />
+    <hr
+        v-if="separator"
+        :class="buefyClass('dropdown.divider', 'dropdown-divider')"
+        :role="separatorRole" />
     <a
         v-else-if="!custom && !hasLink"
-        class="dropdown-item"
-        :class="anchorClasses"
+        :class="itemPartClass"
         @click="selectItem"
         @keydown.enter.self="onKeydown"
         @keydown.space.self="onKeydown"
@@ -16,7 +18,7 @@
     </a>
     <div
         v-else
-        :class="itemClasses"
+        :class="itemPartClass"
         @click="selectItem"
         v-on="linkListeners"
         @keydown.enter.self="onKeydown"
@@ -36,6 +38,9 @@ import type { PropType } from 'vue'
 
 import Dropdown, { DROPDOWN_INJECTION_KEY } from './Dropdown.vue'
 import type { ItemValueType } from './Dropdown.vue'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
+import { trackElement } from '../../utils/knownElements'
 
 type DropdownInstance = InstanceType<typeof Dropdown>
 
@@ -72,6 +77,11 @@ export default defineComponent({
         click: () => true,
     },
     computed: {
+        itemPartClass(): CssClasses {
+            const isAnchor = !this.custom && !this.hasLink
+            const classes = isAnchor ? ['dropdown-item', this.anchorClasses] : this.itemClasses
+            return this.buefyClass('dropdown.item', classes)
+        },
         anchorClasses() {
             return {
                 'is-disabled': (this.parent as DropdownInstance).disabled || this.disabled,
@@ -129,7 +139,9 @@ export default defineComponent({
         },
         /** Such an item keeps its tab stop, so a screen reader has to say that it does nothing. */
         ariaDisabled() {
-            return (this.parent as DropdownInstance).disabled || this.disabled ? true : undefined
+            return (this.parent as DropdownInstance | undefined)?.disabled || this.disabled
+                ? true
+                : undefined
         },
         /**
          * Keeps a disabled item from following its link. Enter clicks on the link too, and the middle
@@ -154,17 +166,18 @@ export default defineComponent({
             )
         },
         isActive() {
-            if ((this.parent as DropdownInstance).selected === null) return false
-            if ((this.parent as DropdownInstance).multiple) {
-                return (this.parent as DropdownInstance).selected.indexOf(this.value) >= 0
-            }
-            return this.value === (this.parent as DropdownInstance).selected
+            // a separator can be outside of a dropdown
+            const parent = this.parent as DropdownInstance | undefined
+            if (!parent || parent.selected === null) return false
+            if (parent.multiple) return parent.selected.indexOf(this.value) >= 0
+            return this.value === parent.selected
         },
         isFocusable() {
             return this.hasLink ? false : this.focusable
         },
     },
     methods: {
+        buefyClass,
         /*
          * Click listener, select the item.
          */
@@ -187,6 +200,13 @@ export default defineComponent({
             this.selectItem()
             ;(this.parent as DropdownInstance).focusTrigger()
         },
+    },
+    created() {
+        trackElement(
+            this,
+            { kind: 'item', hasLink: () => this.hasLink, isActive: () => this.isActive },
+            () => (this.separator ? undefined : this.$el),
+        )
     },
 })
 </script>

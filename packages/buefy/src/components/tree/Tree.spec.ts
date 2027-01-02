@@ -14,6 +14,7 @@ import {
     DEFAULT_FIELDS,
 } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
+import { part } from '../../../test-adapters/parts'
 
 const simpleData = [
     {
@@ -300,21 +301,24 @@ describe('BTree checkbox and keyboard', () => {
     const mountTree = (props: object = {}) =>
         mount(BTree, { props: { data, ...props }, attachTo: document.body })
 
-    it.each(['.check', 'input'])('toggles once when "%s" is clicked', async (selector) => {
-        const wrapper = mountTree({ selectionMode: 'checkbox' })
-        const node = wrapper.find('[role="treeitem"]')
+    it.each([part('checkbox.check'), 'input'])(
+        'toggles once when "%s" is clicked',
+        async (selector) => {
+            const wrapper = mountTree({ selectionMode: 'checkbox' })
+            const node = wrapper.find('[role="treeitem"]')
 
-        node.find<HTMLElement>(selector).element.click()
-        await wrapper.vm.$nextTick()
-        expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[1, 2]]])
-        expect(node.attributes('aria-checked')).toBe('true')
+            node.find<HTMLElement>(selector).element.click()
+            await wrapper.vm.$nextTick()
+            expect(wrapper.emitted()['update:checkedKeys']).toEqual([[[1, 2]]])
+            expect(node.attributes('aria-checked')).toBe('true')
 
-        node.find<HTMLElement>(selector).element.click()
-        await wrapper.vm.$nextTick()
-        expect(node.attributes('aria-checked')).toBe('false')
-        expect(node.attributes('aria-expanded')).toBe('false')
-        wrapper.unmount()
-    })
+            node.find<HTMLElement>(selector).element.click()
+            await wrapper.vm.$nextTick()
+            expect(node.attributes('aria-checked')).toBe('false')
+            expect(node.attributes('aria-expanded')).toBe('false')
+            wrapper.unmount()
+        },
+    )
 
     it.each(['Enter', ' '])('toggles only its own node with "%s"', async (key) => {
         const wrapper = mountTree({ selectionMode: 'checkbox' })
@@ -590,7 +594,7 @@ describe('BTree icons', () => {
         await wrapper.find('[data-node-key="loading"] .b-tree-node-toggle').trigger('click')
         await wrapper.find('[data-node-key="failed"] .b-tree-node-toggle').trigger('click')
         await flushPromises()
-        return [...new Set(wrapper.findAll('.icon i').map((icon) => icon.classes()[1]))]
+        return [...new Set(wrapper.findAll(`${part('icon')} i`).map((icon) => icon.classes()[1]))]
     }
 
     it('keeps the names of Material Design Icons', async () => {
@@ -842,7 +846,7 @@ describe('BTree keyboard', () => {
                 { attachTo: document.body, global: { plugins: [Buefy] } },
             )
             const node = wrapper.find('[data-node-key="1"]')
-            const inner = node.find<HTMLElement>('.control input')
+            const inner = node.find<HTMLElement>(`.control input`)
             ;(inner.exists() ? inner : node.find<HTMLElement>('.control')).element.focus()
             expect(document.activeElement!.closest('.name')).toBeNull()
             expect(document.activeElement).not.toBe(document.body)

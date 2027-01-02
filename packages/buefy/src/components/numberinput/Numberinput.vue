@@ -1,17 +1,16 @@
 <template>
-    <div class="b-numberinput field" :class="fieldClasses" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <p
             v-for="control in controlsLeft"
             :key="control"
-            :class="['control', control]"
+            :class="getControlPartClass(control)"
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                class="button"
-                :class="buttonClasses"
+                :class="getButtonPartClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -56,15 +55,14 @@
         <p
             v-for="control in controlsRight"
             :key="control"
-            :class="['control', control]"
+            :class="getControlPartClass(control)"
             @mouseup="onStopLongPress"
             @mouseleave="onStopLongPress"
             @touchend="onStopLongPress"
             @touchcancel="onStopLongPress">
             <button
                 type="button"
-                class="button"
-                :class="buttonClasses"
+                :class="getButtonPartClass(control)"
                 :disabled="(isDisabled(control) && !keepsFocus(control)) || undefined"
                 :aria-disabled="keepsFocus(control) || undefined"
                 :aria-label="
@@ -95,6 +93,8 @@ import BField from '../field/Field.vue'
 import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BFieldInstance = InstanceType<typeof BField>
@@ -198,6 +198,9 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('numberinput', ['b-numberinput field', this.fieldClasses])
+        },
         buefyTexts(): BuefyTexts['numberinput'] {
             return textsOf(getConfig(this.$.appContext), 'numberinput', numberinputTexts)
         },
@@ -320,6 +323,13 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getControlPartClass(operation: ControlOperation) {
+            return this.buefyClass('numberinput.control', ['control', operation], operation)
+        },
+        getButtonPartClass(control: ControlOperation) {
+            return this.buefyClass('numberinput.button', ['button', this.buttonClasses], control)
+        },
         isDisabled(control: ControlOperation) {
             return this.disabled || (control === 'plus' ? this.disabledMax : this.disabledMin)
         },

@@ -5,6 +5,7 @@ import { markRaw, nextTick, ref, type ComponentCustomProperties } from 'vue'
 import { DialogProgrammatic } from '../src'
 import { mount } from './mount'
 import './short-animations.css'
+import { anyPart, part } from '../test-adapters/parts'
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector)
 const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -33,16 +34,16 @@ describe('the focus after an overlay closes', () => {
         )
         for (let i = 0; i < 2; i++) {
             await button('Open').click()
-            await opened('.modal')
+            await opened(part('modal'))
             await button('Done').click()
-            await closed('.modal')
+            await closed(part('modal'))
             expect(state.open).toBe(false)
             await expect.element(button('Open')).toHaveFocus()
         }
     })
 
     it.each([
-        ['modal', '.modal', '<b-modal v-if="open" model-value><button>In</button></b-modal>'],
+        ['modal', part('modal'), '<b-modal v-if="open" model-value><button>In</button></b-modal>'],
         ['dialog', '.dialog', '<b-dialog v-if="open" message="Text" />'],
         [
             'sidebar',
@@ -68,9 +69,9 @@ describe('the focus after an overlay closes', () => {
             { open: false },
         )
         await button('Open').click()
-        await expect.poll(() => document.activeElement).toBe(find('.modal'))
+        await expect.poll(() => document.activeElement).toBe(find(part('modal')))
         state.open = false
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
     })
 
@@ -85,9 +86,9 @@ describe('the focus after an overlay closes', () => {
             { open: false, onClose: () => when(() => find('input')!.focus()) },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(page.getByLabelText('Name')).toHaveFocus()
     })
 
@@ -98,9 +99,9 @@ describe('the focus after an overlay closes', () => {
             { onClose: () => find('input')!.focus() },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(page.getByLabelText('Name')).toHaveFocus()
     })
 
@@ -115,10 +116,10 @@ describe('the focus after an overlay closes', () => {
             { open: false, exists: true, shown: true, disabled: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         Object.assign(state, change)
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         expect(state.open).toBe(false)
         await expectFocusOnPage()
     })
@@ -130,9 +131,9 @@ describe('the focus after an overlay closes', () => {
             { open: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
     })
 
@@ -151,9 +152,9 @@ describe('the focus after an overlay closes', () => {
             },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         state.show = false
-        await closed('.modal')
+        await closed(part('modal'))
         expect(document.activeElement).toBe(document.body)
         open.value = false
         await nextTick()
@@ -171,10 +172,10 @@ describe('the focus after an overlay closes', () => {
         find('#place')!.append(host)
         inner.focus()
         state.open = true
-        await opened('.modal')
+        await opened(part('modal'))
         expect(host.shadowRoot!.activeElement).toBeNull()
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         expect(host.shadowRoot!.activeElement).toBe(inner)
     })
 
@@ -185,10 +186,10 @@ describe('the focus after an overlay closes', () => {
             { open: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         window.scrollTo(0, 2000)
         state.open = false
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
         expect(window.scrollY).toBe(2000)
     })
@@ -220,11 +221,11 @@ describe('the focus after an overlay closes', () => {
             )
             await (how === 'click' ? page.getByLabelText('Name') : button('Go')).click()
             for (let i = 0; i < times; i++) {
-                await opened('.modal')
+                await opened(part('modal'))
                 await press('Escape')
                 await wait(150) // it can open again
             }
-            await closed('.modal')
+            await closed(part('modal'))
             expect(state.opened).toBe(times)
         })
 
@@ -283,9 +284,9 @@ describe('the focus after an overlay closes', () => {
             open: false,
         })
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await button('close').click()
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
         const isIgnored = () => {
             const event = new KeyboardEvent('keydown', {
@@ -456,7 +457,7 @@ describe('the focus with two overlays', () => {
             { open: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await button('Save').click()
         await opened('.dialog')
         await expect.element(button('OK')).toHaveFocus()
@@ -534,14 +535,14 @@ describe('the focus with two overlays that open at once', () => {
             { open: false },
         )
         await button('Below').click()
-        await opened('#main .modal')
+        await opened(`#main ${part('modal')}`)
         await button('Open').click()
         await opened('.is-second')
         await press('Escape')
         await closed('.is-second')
         await expect.element(button('Open')).toHaveFocus()
         await press('Escape')
-        await closed('#main .modal')
+        await closed(`#main ${part('modal')}`)
     })
 })
 
@@ -560,7 +561,7 @@ describe('the focus above an open modal', () => {
             { open: false, more: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await button('More').click()
         await opened('#ask')
         // a modal can cover it
@@ -600,7 +601,7 @@ describe('the focus after a menu item opened something', () => {
             find('#item')!.focus()
             await press('Enter')
         }
-        const selector = kind === 'code' ? '.dialog' : '.modal'
+        const selector = kind === 'code' ? '.dialog' : part('modal')
         await opened(selector)
         await press('Escape')
         await closed(selector)
@@ -621,9 +622,9 @@ describe('the focus after a menu item opened something', () => {
         await button('Menu').click()
         await opened('#item')
         await userEvent.click(find('#item')!)
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         expect(document.activeElement).toBe(find('#item'))
     })
 
@@ -644,9 +645,9 @@ describe('the focus after a menu item opened something', () => {
         }
         await opened('#item')
         await userEvent.click(find('#item')!)
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expectFocusOnPage()
         expect(find('#item')!.checkVisibility()).toBe(false)
     })
@@ -678,7 +679,7 @@ describe('the focus after a menu item opened something', () => {
                     await vi.waitUntil(() => document.activeElement === find('#item'))
                     await press('Enter')
                 }
-                const selector = kind === 'code' ? '.dialog' : '.modal'
+                const selector = kind === 'code' ? '.dialog' : part('modal')
                 await opened(selector)
                 await press('Escape')
                 await closed(selector)
@@ -700,7 +701,7 @@ describe('the focus after a menu item opened something', () => {
             { open: false },
         )
         await button('Open').click()
-        await opened('.modal')
+        await opened(part('modal'))
         await button('Menu').click()
         await opened('#ask')
         await userEvent.click(find('#ask')!)
@@ -711,7 +712,7 @@ describe('the focus after a menu item opened something', () => {
         await button('Menu').click()
         await opened('#close')
         await userEvent.click(find('#close')!)
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Open')).toHaveFocus()
     })
 })
@@ -750,12 +751,12 @@ describe('the focus under a loading', () => {
         await closed('.dialog')
         const message = mount(`<b-modal v-model="open">Deleted</b-modal>`, { open: false })
         message.open = true
-        await opened('.modal')
+        await opened(part('modal'))
         state.busy = false
         await closed('.loading-overlay')
-        expect(document.activeElement).toBe(find('.modal'))
+        expect(document.activeElement).toBe(find(part('modal')))
         message.open = false
-        await closed('.modal')
+        await closed(part('modal'))
         await expect.element(button('Delete')).toHaveFocus()
     })
 
@@ -824,9 +825,9 @@ describe('the focus under a loading', () => {
         await expect.poll(() => find('.loading-overlay')).toBeNull()
         await expectFocusOnPage()
         state.open = true
-        await opened('.modal')
+        await opened(part('modal'))
         await press('Escape')
-        await closed('.modal')
+        await closed(part('modal'))
         await expectFocusOnPage()
     })
 })
@@ -835,7 +836,7 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
     const wait = () => new Promise((resolve) => setTimeout(resolve, 150))
     const field = 'v-model="value" open-on-focus @focus="focused++"'
     const button = '<button @click="ask">Trigger</button>'
-    const menu = '.dropdown-menu'
+    const menu = anyPart('dropdown.menu', 'autocomplete.menu')
     const dropdown = (triggers: string, trigger: string) =>
         `<b-dropdown :triggers="${triggers}"><template #trigger>${trigger}</template>
             <b-dropdown-item>Item</b-dropdown-item></b-dropdown>`
@@ -858,7 +859,7 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
         [
             'dropdown without a button',
             dropdown(`['focus', 'click']`, 'Trigger'),
-            '.dropdown-trigger',
+            part('dropdown.trigger'),
             menu,
         ],
         [
@@ -928,7 +929,10 @@ describe('what opens with the focus stays closed when a dialog returns it', () =
             { ask: () => {}, askInRow: ask },
         )
         const element = find('.row :is(button, input)')!
-        const isOpen = () => find('.tooltip-content, .dropdown-menu')!.checkVisibility()
+        const isOpen = () =>
+            find(
+                `.tooltip-content, ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+            )!.checkVisibility()
         element.focus()
         await expect.poll(isOpen).toBe(true)
         await press('Escape')
@@ -1036,9 +1040,9 @@ it('does not add up listeners while nobody presses anything', async () => {
         <b-modal v-model="open"><button>Above</button></b-modal>`,
         { open: false },
     )
-    await opened('.modal')
+    await opened(part('modal'))
     const isIn = (text: string) =>
-        document.activeElement?.closest('.modal')?.textContent.includes(text)
+        document.activeElement?.closest(part('modal'))?.textContent.includes(text)
     for (let i = 0; i < 4; i++) {
         state.open = true
         await vi.waitUntil(() => isIn('Above'))

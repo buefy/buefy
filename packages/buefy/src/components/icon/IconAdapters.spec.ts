@@ -1,3 +1,4 @@
+/* eslint vitest/expect-expect: ["error", { "assertFunctionNames": ["expect", "expectHtml"] }] */
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createSSRApp, defineComponent, h, nextTick, shallowRef } from 'vue'
@@ -12,6 +13,7 @@ import BTable from '@components/table/Table.vue'
 import BThemeSwitcher from '@components/themeswitcher/ThemeSwitcher.vue'
 import config from '@utils/config'
 import { enableIconDrawing } from '@utils/iconDrawing'
+import { comparableHtml } from '../../../test-adapters/parts'
 
 // these tests change `config` itself, and not with a function that sets options
 enableIconDrawing()
@@ -34,6 +36,9 @@ const paths = { home: 'M1,1H2', previous: 'M3,3H4', 'arrow-left': 'M5,5H6' }
 
 const htmlOf = (props: Record<string, unknown>) => mount(BIcon, { props }).html()
 
+const expectHtml = (actual: string, expected: string) =>
+    expect(comparableHtml(actual)).toBe(comparableHtml(expected))
+
 describe('icon adapters', () => {
     const original = { ...config }
     afterEach(() => {
@@ -42,13 +47,16 @@ describe('icon adapters', () => {
 
     describe('without the icons option', () => {
         it('renders the HTML of the icon packs, the component and the aliases', () => {
-            expect(htmlOf({ icon: 'eye', customClass: 'x' })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'eye', customClass: 'x' }),
                 '<span class="icon"><i class="mdi mdi-eye mdi-24px x"></i></span>',
             )
-            expect(
+            expectHtml(
                 htmlOf({ icon: 'chevron-left', pack: 'fas', both: true, size: 'is-medium' }),
-            ).toBe('<span class="icon is-medium"><i class="fas fa-angle-left fa-lg"></i></span>')
-            expect(htmlOf({ alias: 'menuDown' })).toBe(
+                '<span class="icon is-medium"><i class="fas fa-angle-left fa-lg"></i></span>',
+            )
+            expectHtml(
+                htmlOf({ alias: 'menuDown' }),
                 // the empty class is what Vue has always rendered here in jsdom
                 '<span class="icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="" aria-hidden="true"><path fill="currentColor" d="M7,10L12,15L17,10H7Z"></path></svg></span>',
             )
@@ -63,7 +71,8 @@ describe('icon adapters', () => {
                 props: { icon: 'eye', pack: 'fas', size: 'is-large' },
                 global: { components: { FontAwesomeIcon } },
             })
-            expect(wrapper.html()).toBe(
+            expectHtml(
+                wrapper.html(),
                 '<span class="icon is-large"><b data-icon="fas,eye" data-size="2x" class=""></b></span>',
             )
         })
@@ -78,13 +87,14 @@ describe('icon adapters', () => {
             const expected =
                 '<span class="icon"><svg aria-hidden="true" role="img" class=""></svg></span>'
             const global = { components: { OwnIcon } }
-            expect(
+            expectHtml(
                 mount(BIcon, { props: { icon: 'eye', component: 'own-icon' }, global }).html(),
-            ).toBe(expected)
+                expected,
+            )
             config.iconAliases = { own: { type: 'component', component: OwnIcon, icon: 'eye' } }
-            expect(htmlOf({ alias: 'own' })).toBe(expected)
+            expectHtml(htmlOf({ alias: 'own' }), expected)
             config.defaultIconComponent = 'own-icon'
-            expect(mount(BIcon, { props: { icon: 'eye' }, global }).html()).toBe(expected)
+            expectHtml(mount(BIcon, { props: { icon: 'eye' }, global }).html(), expected)
         })
 
         it('shows the alias of a meaning that no icon font has', () => {
@@ -102,7 +112,8 @@ describe('icon adapters', () => {
             expect(own.get('svg').attributes('aria-hidden')).toBe('true')
             expect(own.get('path').attributes('d')).toMatch(/^M15\.41/)
 
-            expect(htmlOf({ icon: 'home' })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'home' }),
                 '<span class="icon"><i class="mdi mdi-home mdi-24px"></i></span>',
             )
             // the same name without `both` is a name of the app
@@ -130,10 +141,12 @@ describe('icon adapters', () => {
         })
 
         it('falls back to the icon pack for a meaning without an adapter', () => {
-            expect(htmlOf({ meaning: 'danger' })).toBe(
+            expectHtml(
+                htmlOf({ meaning: 'danger' }),
                 '<span class="icon"><i class="mdi mdi-alert-circle mdi-24px"></i></span>',
             )
-            expect(htmlOf({ meaning: 'danger', pack: 'fas' })).toBe(
+            expectHtml(
+                htmlOf({ meaning: 'danger', pack: 'fas' }),
                 '<span class="icon"><i class="fas fa-exclamation-circle"></i></span>',
             )
         })
@@ -153,7 +166,13 @@ describe('icon adapters', () => {
             config.icons = buefyIcons
             const after = mount(BIcon, { props: { alias: 'themeDark' } })
             expect(after.get('path').attributes('d')).toBe(/ d="([^"]+)"/.exec(before)![1])
-            expect(after.classes()).toContain('has-adapter-icon')
+        })
+
+        it('marks the box of an icon that comes by alias', () => {
+            config.icons = buefyIcons
+            expect(mount(BIcon, { props: { alias: 'themeDark' } }).classes()).toContain(
+                'has-adapter-icon',
+            )
         })
 
         it('draws an icon that is asked for by its meaning', () => {
@@ -213,10 +232,12 @@ describe('icon adapters', () => {
         })
 
         it('adds none of it without an adapter', () => {
-            expect(htmlOf({ icon: 'loading', both: true })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'loading', both: true }),
                 '<span class="icon"><i class="mdi mdi-loading mdi-24px"></i></span>',
             )
-            expect(htmlOf({ icon: 'chevron-left', both: true })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'chevron-left', both: true }),
                 '<span class="icon"><i class="mdi mdi-chevron-left mdi-24px"></i></span>',
             )
         })
@@ -259,15 +280,16 @@ describe('icon adapters', () => {
             ])
         })
 
-        it('renders paths, with size, color and class from BIcon', () => {
+        it('has the size and color of BIcon', () => {
             config.icons = pathIcons(paths, '0 0 2 2')
-            const html = htmlOf({
-                icon: 'home',
-                size: 'is-large',
-                type: 'is-danger',
-                customClass: 'c',
-            })
-            expect(html).toContain('<span class="icon has-text-danger is-large has-adapter-icon">')
+            expect(htmlOf({ icon: 'home', size: 'is-large', type: 'is-danger' })).toContain(
+                '<span class="icon has-text-danger is-large has-adapter-icon">',
+            )
+        })
+
+        it('renders paths, with the class from BIcon', () => {
+            config.icons = pathIcons(paths, '0 0 2 2')
+            const html = htmlOf({ icon: 'home', customClass: 'c' })
             expect(html).toContain('<svg viewBox="0 0 2 2"')
             expect(html).toContain('class="c" aria-hidden="true"')
             expect(html).toContain('d="M1,1H2"')
@@ -279,7 +301,8 @@ describe('icon adapters', () => {
                 { props: { strokeWidth: 1.5 }, stroke: true },
             )
             const wrapper = mount(BIcon, { props: { icon: 'home', customClass: 'c' } })
-            expect(wrapper.html()).toBe(
+            expectHtml(
+                wrapper.html(),
                 '<span class="icon has-adapter-icon has-stroke-icon"><svg data-icon="HomeIcon" data-width="1.5" aria-hidden="true" class="c"></svg></span>',
             )
             const close = mount(BIcon, { props: { icon: 'close', both: true } })
@@ -298,14 +321,16 @@ describe('icon adapters', () => {
 
         it('renders a symbol of a sprite', () => {
             config.icons = ({ name }) => ({ use: `/icons.svg#${name}`, stroke: true })
-            expect(htmlOf({ icon: 'home' })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'home' }),
                 '<span class="icon has-adapter-icon has-stroke-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="/icons.svg#home"></use></svg></span>',
             )
         })
 
         it('renders the classes and the text of a font', () => {
             config.icons = ({ name }) => ({ class: 'material-symbols-outlined', text: name })
-            expect(htmlOf({ icon: 'home' })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'home' }),
                 '<span class="icon has-adapter-icon"><i class="material-symbols-outlined" aria-hidden="true">home</i></span>',
             )
         })
@@ -346,7 +371,7 @@ describe('icon adapters', () => {
             ['true', true],
         ])('counts as no answer if it answers with %s', (_name, answer) => {
             config.icons = [(() => answer) as unknown as IconAdapter]
-            expect(htmlOf({ icon: 'home' })).toBe(fontIcon)
+            expectHtml(htmlOf({ icon: 'home' }), fontIcon)
         })
 
         it('gets no path from buefyIcons for a meaning that does not exist', () => {
@@ -375,7 +400,8 @@ describe('icon adapters', () => {
                     .get('path')
                     .attributes('d'),
             ).toBe('M7,7')
-            expect(htmlOf({ icon: 'rocket' })).toBe(
+            expectHtml(
+                htmlOf({ icon: 'rocket' }),
                 '<span class="icon"><i class="mdi mdi-rocket mdi-24px"></i></span>',
             )
         })

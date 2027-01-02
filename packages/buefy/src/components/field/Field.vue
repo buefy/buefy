@@ -1,18 +1,16 @@
 <template>
     <div
-        class="field"
-        :class="rootClasses"
+        :class="fieldPartClass"
         :role="labelId ? 'group' : undefined"
         :aria-labelledby="$attrs['aria-label'] ? undefined : labelId"
         :aria-describedby="labelId && isGroupDescribed ? messageId : undefined">
-        <div v-if="horizontal" class="field-label" :class="[customClass, fieldLabelSize]">
+        <div v-if="horizontal" :class="labelColumnPartClass">
             <label
                 v-if="hasLabel"
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="customClass"
-                class="label">
+                :class="[customClass, labelPartClass]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -23,8 +21,7 @@
                 ref="label"
                 :id="labelId"
                 :for="labelFor ?? controlId"
-                :class="customClass"
-                class="label">
+                :class="[customClass, labelPartClass]">
                 <slot v-if="$slots.label" name="label" />
                 <template v-else>{{ label }}</template>
             </label>
@@ -38,8 +35,8 @@
                 <slot name="message" :messages="formattedMessage" />
             </template>
         </b-field-body>
-        <div v-else-if="hasInnerField" class="field-body">
-            <b-field :addons="false" :type="type" :class="innerFieldClasses">
+        <div v-else-if="hasInnerField" :class="bodyPartClass">
+            <b-field :addons="false" :type="type" v-bind="groupPartAttrs">
                 <slot />
             </b-field>
         </div>
@@ -50,8 +47,7 @@
             v-if="hasMessage && !horizontal"
             ref="message"
             :id="getMessageId()"
-            class="help"
-            :class="newType">
+            :class="messagePartClass">
             <slot v-if="$slots.message" name="message" :messages="formattedMessage" />
             <template v-else>
                 <template v-for="(mess, i) in formattedMessage">
@@ -68,7 +64,10 @@ import { defineComponent, markRaw } from 'vue'
 import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
+import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
 
 /*
@@ -235,6 +234,8 @@ const Field = defineComponent({
             default: true,
         },
         customClass: String,
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
         labelPosition: {
             type: String,
             default: () => {
@@ -248,6 +249,8 @@ const Field = defineComponent({
             newMessage: this.message as FieldMessageProp | null,
             fieldLabelSize: null as string | null,
             numberInputClasses: [] as string[],
+            // the same as data, for the `cssAdapter` option
+            _numberinput: undefined as { controlsPosition?: string; size?: string } | undefined,
             // all form components inside, also those in nested fields
             controls: markRaw(new Set<unknown>()),
             // the element that the label points to without a `label-for`
@@ -268,6 +271,29 @@ const Field = defineComponent({
         }
     },
     computed: {
+        fieldPartClass(): CssClasses {
+            return this.buefyClass(this.cssPart ?? 'field', ['field', this.rootClasses])
+        },
+        labelColumnPartClass(): CssClasses {
+            return this.buefyClass(
+                'field.label-column',
+                ['field-label', this.fieldLabelSize],
+                undefined,
+                this.customClass,
+            )
+        },
+        labelPartClass(): CssClasses {
+            return this.buefyClass('field.label', 'label')
+        },
+        bodyPartClass(): CssClasses {
+            return this.buefyClass('field.body', 'field-body')
+        },
+        groupPartAttrs(): object {
+            return getRootPartAttrs(this, 'field.group', this.innerFieldClasses)
+        },
+        messagePartClass(): CssClasses {
+            return this.buefyClass('field.message', ['help', this.newType])
+        },
         rootClasses() {
             return [
                 {
@@ -427,6 +453,7 @@ const Field = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Called by FieldControlMixin. A control in another scope, like the
          * search input in a dropdown, isn't labeled by this field.
@@ -621,6 +648,7 @@ const Field = defineComponent({
                 classes.push(`has-numberinput-${size}`)
             }
             this.numberInputClasses = classes
+            this.$data._numberinput = { controlsPosition, size }
         },
     },
     // The app can add or remove a slot. This runs before the template uses them.
@@ -631,10 +659,10 @@ const Field = defineComponent({
     mounted() {
         if (this.horizontal) {
             // Bulma docs: .is-normal for any .input or .button
-            const elements = this.$el.querySelectorAll(
-                '.input, .select, .button, .textarea, .b-slider',
+            const hasControl = Array.from<Element>(this.$el.querySelectorAll('*')).some((element) =>
+                isKnown(element, 'control', '.input, .select, .button, .textarea, .b-slider'),
             )
-            if (elements.length > 0) {
+            if (hasControl) {
                 this.fieldLabelSize = 'is-normal'
             }
         }

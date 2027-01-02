@@ -2,6 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { expect, it } from 'vitest'
 
 import { mount } from './mount'
+import { anyPart, part } from '../test-adapters/parts'
 
 it('keeps the focus in an open modal, and closes it with Escape', async () => {
     const state = mount(
@@ -20,7 +21,7 @@ it('keeps the focus in an open modal, and closes it with Escape', async () => {
     // more often than there are elements in the modal
     for (let i = 0; i < 4; i++) {
         await userEvent.tab()
-        expect(document.activeElement!.closest('.modal')).not.toBeNull()
+        expect(document.activeElement!.closest(part('modal'))).not.toBeNull()
     }
     await userEvent.keyboard('{Escape}')
     await expect.element(name).not.toBeInTheDocument()
@@ -52,7 +53,10 @@ it('opens a dropdown with a click, and closes it with a click outside', async ()
     )
     const second = page.getByText('Second')
     // with `render-on-open`, the items aren't there yet
-    expect(getComputedStyle(document.querySelector('.dropdown-menu')!).display).toBe('none')
+    expect(
+        getComputedStyle(document.querySelector(anyPart('dropdown.menu', 'autocomplete.menu'))!)
+            .display,
+    ).toBe('none')
     await page.getByText('Menu').click()
     await expect.element(second).toBeVisible()
     await page.getByText('Outside').click()
@@ -115,7 +119,7 @@ it('opens a dropdown in the body below its trigger', async () => {
     const item = page.getByText('Item')
     await expect.element(item).toBeVisible()
     const { bottom } = trigger.element().getBoundingClientRect()
-    const menu = item.element().closest('.dropdown-menu')!
+    const menu = item.element().closest(anyPart('dropdown.menu', 'autocomplete.menu'))!
     expect(menu.getBoundingClientRect().top).toBeCloseTo(bottom, 0)
     await item.click()
     await expect.element(item).not.toBeVisible()
@@ -147,7 +151,9 @@ it.each([
     )
     const item = page.getByText('Item')
     // with `render-on-open`, the item isn't there yet
-    const menu = document.querySelector('body > div > .dropdown > .dropdown-menu')!
+    const menu = document.querySelector(
+        `body > div > ${part('dropdown')} > ${anyPart('dropdown.menu', 'autocomplete.menu')}`,
+    )!
     const root = menu.parentElement!.parentElement!
     expect(root.className).toBe(classes)
     expect(root.getBoundingClientRect().height).toBe(0)
@@ -181,7 +187,7 @@ it('shows an inline dropdown in its place with append-to-body', async () => {
         { inline: true },
     )
     const item = page.getByText('Item')
-    const menu = () => item.element().closest('.dropdown-menu')!
+    const menu = () => item.element().closest(anyPart('dropdown.menu', 'autocomplete.menu'))!
     const isInPlace = () => menu().closest('#place') != null
     for (let i = 0; i < 2; i++) {
         await expect.element(item).toBeVisible()
@@ -242,7 +248,7 @@ it('hides a dropdown that becomes inline and back while it closes', async () => 
     for (const delay of [0, 50, 280]) {
         await page.getByText('Menu').click()
         await opened()
-        document.querySelector<HTMLElement>('.dropdown-trigger')!.click()
+        document.querySelector<HTMLElement>(part('dropdown.trigger'))!.click()
         await new Promise((resolve) => setTimeout(resolve, delay))
         state.inline = true
         await new Promise((resolve) => setTimeout(resolve, delay))
@@ -269,13 +275,31 @@ it('removes all old classes from a tooltip in the body', async () => {
     expect(classes()).not.toContain('is-small')
 })
 
+it('updates the classes of an autocomplete in the body', async () => {
+    const state = mount(
+        `<b-autocomplete placeholder="Find" append-to-body open-on-focus :data="['Item']" :expanded="expanded" />`,
+        { expanded: true },
+    )
+    await page.getByPlaceholder('Find').click()
+    const isExpanded = () =>
+        page
+            .getByText('Item')
+            .element()
+            .closest(part('autocomplete'))!
+            .matches(part('autocomplete', 'expanded'))
+    await expect.poll(isExpanded).toBe(true)
+    state.expanded = false
+    await userEvent.keyboard('{Escape}{ArrowDown}')
+    await expect.poll(isExpanded).toBe(false)
+})
+
 it('removes all old classes from an autocomplete in the body', async () => {
     const state = mount(
         `<b-autocomplete placeholder="Find" append-to-body open-on-focus :data="['Item']" :expanded="expanded" />`,
         { expanded: true },
     )
     await page.getByPlaceholder('Find').click()
-    const classes = () => page.getByText('Item').element().closest('.autocomplete')!.className
+    const classes = () => page.getByText('Item').element().closest(part('autocomplete'))!.className
     await expect.poll(classes).toBe('autocomplete control is-expanded')
     state.expanded = false
     await userEvent.keyboard('{Escape}')

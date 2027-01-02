@@ -93,7 +93,7 @@ export function followCheckboxWidth(table: TableWithCheckboxes) {
         // of the header, or else of the first row. Not one of a table inside of this one
         const next: Element | null = isNeeded
             ? table.$el.querySelector(
-                  ':scope > .table-wrapper > .table > * > tr > .checkbox-cell.is-sticky',
+                  ':scope > .table-wrapper > table > * > tr > .checkbox-cell.is-sticky',
               )
             : null
         if (next === cell) return

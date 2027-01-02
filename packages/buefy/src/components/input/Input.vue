@@ -1,11 +1,10 @@
 <template>
-    <div class="control" :class="rootClasses" v-bind="rootAttrs">
+    <div :class="controlPartClass" v-bind="rootAttrs">
         <template v-if="lazy">
             <input
                 v-if="type !== 'textarea'"
                 ref="input"
-                class="input"
-                :class="[inputClasses, customClass]"
+                :class="[inputPartClass, customClass]"
                 :type="newType"
                 :autocomplete="newAutocomplete"
                 :maxlength="maxlength"
@@ -19,8 +18,7 @@
             <textarea
                 v-else
                 ref="textarea"
-                class="textarea"
-                :class="[inputClasses, customClass]"
+                :class="[inputPartClass, customClass]"
                 :maxlength="maxlength"
                 v-model.lazy="computedValue"
                 v-bind="fallthroughAttrs"
@@ -33,8 +31,7 @@
             <input
                 v-if="type !== 'textarea'"
                 ref="input"
-                class="input"
-                :class="[inputClasses, customClass]"
+                :class="[inputPartClass, customClass]"
                 :type="newType"
                 :autocomplete="newAutocomplete"
                 :maxlength="maxlength"
@@ -48,8 +45,7 @@
             <textarea
                 v-else
                 ref="textarea"
-                class="textarea"
-                :class="[inputClasses, customClass]"
+                :class="[inputPartClass, customClass]"
                 :maxlength="maxlength"
                 v-model="computedValue"
                 v-bind="fallthroughAttrs"
@@ -61,12 +57,13 @@
 
         <b-icon
             v-if="icon"
-            class="is-left"
-            :class="{ 'is-clickable': iconClickable }"
             :icon="icon"
             :pack="iconPack"
             :size="iconSize"
-            v-bind="iconClickable ? getButtonAttrs(ariaIconLabel || getIconName(icon)) : {}"
+            v-bind="{
+                ...leftIconPartAttrs,
+                ...(iconClickable && getButtonAttrs(ariaIconLabel || getIconName(icon))),
+            }"
             @mousedown="keepFocus($event, iconClickable)"
             @keydown.enter.space="onIconKeydown"
             @keyup.enter.space="onIconKeyup"
@@ -74,23 +71,18 @@
 
         <b-icon
             v-if="!loading && hasIconRight && rightIcon"
-            class="is-right"
-            :class="{ 'is-clickable': passwordReveal || iconRightClickable }"
             :icon="rightIcon"
             :pack="iconPack"
             :size="iconSize"
             :type="rightIconType"
             both
-            v-bind="rightIconAttrs()"
+            v-bind="{ ...rightIconPartAttrs, ...rightIconAttrs() }"
             @mousedown="keepFocus($event, passwordReveal || iconRightClickable)"
             @keydown.enter.space="onIconKeydown"
             @keyup.enter.space="onIconKeyup"
             @click="rightIconClick" />
 
-        <small
-            v-if="maxlength && hasCounter && type !== 'number'"
-            class="help counter"
-            :class="{ 'is-invisible': !isFocused }">
+        <small v-if="maxlength && hasCounter && type !== 'number'" :class="counterPartClass">
             {{ valueLength }} / {{ maxlength }}
         </small>
     </div>
@@ -105,7 +97,10 @@ import { currentConfig, getConfig } from '../../utils/appConfig'
 import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
+import { trackElement } from '../../utils/knownElements'
 
 export default defineComponent({
     name: 'BInput',
@@ -172,6 +167,28 @@ export default defineComponent({
         }
     },
     computed: {
+        controlPartClass(): CssClasses {
+            return this.buefyClass('input.control', ['control', this.rootClasses])
+        },
+        inputPartClass(): CssClasses {
+            const multiline = this.type === 'textarea'
+            const classes = [multiline ? 'textarea' : 'input', this.inputClasses]
+            return this.buefyClass('input', classes)
+        },
+        leftIconPartAttrs(): object {
+            const clickable = this.iconClickable
+            const classes = ['is-left', { 'is-clickable': clickable }]
+            return getRootPartAttrs(this, 'input.icon', classes, 'left')
+        },
+        rightIconPartAttrs(): object {
+            const clickable = this.passwordReveal || this.iconRightClickable
+            const classes = ['is-right', { 'is-clickable': clickable }]
+            return getRootPartAttrs(this, 'input.icon', classes, 'right')
+        },
+        counterPartClass(): CssClasses {
+            const classes = ['help counter', { 'is-invisible': !this.isFocused }]
+            return this.buefyClass('input.counter', classes)
+        },
         computedValue: {
             get() {
                 return this.newValue
@@ -303,6 +320,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Toggle the visibility of a password-reveal input
          * by changing the type and focus the input right away.
@@ -322,7 +340,7 @@ export default defineComponent({
             // in a custom element, the document only knows that the focus is somewhere in there
             const { activeElement } = this.$el.getRootNode() as Document | ShadowRoot
             const isOnIcon =
-                activeElement?.classList.contains('is-clickable') &&
+                activeElement?.matches('[role="button"], .is-clickable') &&
                 this.$el.contains(activeElement)
             if (!isOnIcon) this.focus()
         },
@@ -413,6 +431,9 @@ export default defineComponent({
         revalidate() {
             !this.isValid && this.checkHtml5Validity()
         },
+    },
+    created() {
+        trackElement(this, { kind: 'control' })
     },
 })
 </script>

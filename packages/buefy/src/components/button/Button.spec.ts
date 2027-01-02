@@ -3,6 +3,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import BButton from '@components/button/Button.vue'
 import config, { setOptions } from '@utils/config'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BButton>>
 
@@ -27,7 +28,7 @@ describe('BButton', () => {
                 onClick: click,
             },
         })
-        wrapper.find('.button').trigger('click')
+        wrapper.find(part('button')).trigger('click')
         expect(click).toHaveBeenCalledTimes(1)
     })
 
@@ -37,14 +38,14 @@ describe('BButton', () => {
                 iconLeft: 'plus',
             },
         })
-        expect(wrapper.find('.icon').exists()).toBe(true)
+        expect(wrapper.find(part('icon')).exists()).toBe(true)
     })
 
     it('should be medium', async () => {
         await wrapper.setProps({
             size: 'is-medium',
         })
-        expect(wrapper.classes()).toContain('is-medium')
+        expect(wrapper.classes()).toContain(stateClass('button', 'size:medium'))
     })
 
     it('should be small + icon', () => {
@@ -54,8 +55,8 @@ describe('BButton', () => {
                 iconLeft: 'plus',
             },
         })
-        expect(wrapper.classes()).toContain('is-small')
-        expect(wrapper.find('.icon').exists()).toBe(true)
+        expect(wrapper.classes()).toContain(stateClass('button', 'size:small'))
+        expect(wrapper.find(part('icon')).exists()).toBe(true)
     })
 
     it('should be large + icon', () => {
@@ -65,8 +66,8 @@ describe('BButton', () => {
                 iconLeft: 'plus',
             },
         })
-        expect(wrapper.classes()).toContain('is-large')
-        expect(wrapper.find('.icon').exists()).toBe(true)
+        expect(wrapper.classes()).toContain(stateClass('button', 'size:large'))
+        expect(wrapper.find(part('icon')).exists()).toBe(true)
     })
 
     it('should be rounded when default config set to true', async () => {
@@ -78,7 +79,7 @@ describe('BButton', () => {
         await wrapper.setProps({
             rounded: config.defaultButtonRounded,
         })
-        expect(wrapper.classes()).toContain('is-rounded')
+        expect(wrapper.classes()).toContain(stateClass('button', 'rounded'))
     })
 
     it('should set tag to "button" if disabled', async () => {

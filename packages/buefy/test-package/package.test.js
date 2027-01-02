@@ -15,6 +15,8 @@ import { createApp, createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import webpack from 'webpack'
 
+import { withoutCssParts } from './withoutCssParts.js'
+
 const require = createRequire(import.meta.url)
 const root = import.meta.dirname
 const packageDir = join(root, 'node_modules/buefy')
@@ -92,6 +94,12 @@ for (const [bundler, bundle] of Object.entries(bundlers)) {
             assert.equal(document.querySelector('#app button.is-primary')?.textContent, 'Save')
         })
 
+        it('takes the classes of an adapter', async () => {
+            const document = await run(await build('adapter'))
+            const button = document.querySelector('#app button')
+            assert.equal(button.className, 'btn btn-primary')
+        })
+
         it('leaves out unused components', async () => {
             const size = kilobytes(await build('single')) - kilobytes(await build('vue'))
             assert.ok(size < 7, `one BButton adds ${size.toFixed(1)} KB`)
@@ -126,6 +134,49 @@ for (const [bundler, bundle] of Object.entries(bundlers)) {
         })
     })
 }
+
+/*
+ * Most apps have no adapter, and load the names of all parts anyway. Each component that
+ * gets parts makes that more, so the limit is for one part. It was 10 bytes, and 134 for BButton, when
+ * this test was new. Raise a limit only on purpose.
+ */
+describe('the cssAdapter option without an adapter', () => {
+    const build = async (name, plugins = []) => {
+        const { output } = await viteBuild({
+            root,
+            logLevel: 'error',
+            plugins,
+            build: {
+                write: false,
+                rollupOptions: { input: `src/${name}.js`, output: { format: 'iife' } },
+            },
+        })
+        return output[0].code
+    }
+    const getCost = async (name, parts) => {
+        const sizes = [await build(name), await build(name, [withoutCssParts(parts)])]
+        const [now, without] = sizes.map((code) => gzipSync(code).length)
+        return now - without
+    }
+
+    it('leaves out the states of the parts', async () => {
+        // the name of a state that nothing else has
+        assert.match(await build('adapter'), /hasNumberinput/)
+        assert.doesNotMatch(await build('full'), /hasNumberinput/)
+    })
+
+    it('costs little for a single component', async () => {
+        const cost = await getCost('single')
+        assert.ok(cost < 160, `the parts of BButton add ${cost} bytes`)
+    })
+
+    it('costs little for each part', async () => {
+        const parts = new Set()
+        const cost = await getCost('full', parts)
+        const each = cost / parts.size
+        assert.ok(each < 12, `each of ${parts.size} parts adds ${each.toFixed(1)} bytes`)
+    })
+})
 
 describe('script tag', () => {
     it('adds the plugin to the page', async () => {

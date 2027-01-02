@@ -4,6 +4,7 @@ import { markRaw, nextTick } from 'vue'
 
 import { mount } from './mount'
 import './short-animations.css'
+import { part } from '../test-adapters/parts'
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector)
 const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -100,17 +101,17 @@ describe('a dialog with v-model opens again', () => {
             '<b-button @click="$buefy.modal.open({ content: `Below` })">Modal</b-button>',
         )
         await button('Modal').click()
-        await opened('.modal:not(.dialog)')
+        await opened(`${part('modal')}:not(.dialog)`)
         state.open = true
         await opened('.dialog')
-        const { x, y, width, height } = find('.dialog .button')!.getBoundingClientRect()
+        const { x, y, width, height } = find(`.dialog ${part('button')}`)!.getBoundingClientRect()
         const top = document.elementFromPoint(x + width / 2, y + height / 2)!
         expect(top.closest('.dialog')).not.toBeNull()
         await press('Escape')
         await removed()
-        expect(find('.modal')).not.toBeNull()
+        expect(find(part('modal'))).not.toBeNull()
         await press('Escape')
-        await expect.poll(() => find('.modal')).toBeNull()
+        await expect.poll(() => find(part('modal'))).toBeNull()
     })
 
     it('on a page of keep-alive, once the page returns', async () => {

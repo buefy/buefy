@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import BOtpinput from './Otpinput.vue'
 import BField from '../field/Field.vue'
+import { part } from '../../../test-adapters/parts'
 
 enableAutoUnmount(afterEach)
 
@@ -297,7 +298,7 @@ describe('BOtpinput', () => {
             await flushPromises()
             const state = () => [
                 input.attributes('aria-invalid'),
-                wrapper.findAll('.help').map((help) => help.text()),
+                wrapper.findAll(part('field.message')).map((help) => help.text()),
             ]
             expect(state()).toEqual(['true', ['Wrong']])
             return { wrapper, state }
@@ -336,7 +337,7 @@ describe('BOtpinput', () => {
         })
         await wrapper.findComponent(BOtpinput).setValue('123')
         await flushPromises()
-        expect(wrapper.find('.help').exists()).toBe(false)
+        expect(wrapper.find(part('field.message')).exists()).toBe(false)
     })
 
     describe('in a form that is reset', () => {

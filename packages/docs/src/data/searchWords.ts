@@ -8,6 +8,7 @@ const searchWords: Record<string, string[]> = {
     'documentation/change-the-look': ['theme', 'colors', 'branding'],
     'documentation/collapse': ['accordion'],
     'documentation/colorpicker': ['colour'],
+    'documentation/css-adapters': ['bootstrap', 'without bulma', 'headless', 'unstyled'],
     'documentation/datepicker': ['calendar', 'disable days', 'disable weekends'],
     'documentation/dialog': ['alert', 'confirm', 'prompt'],
     'documentation/field': ['form'],

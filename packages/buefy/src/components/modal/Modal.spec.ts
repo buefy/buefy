@@ -6,6 +6,7 @@ import { BModal, ModalProgrammatic } from '@components/modal'
 import { BSidebar } from '@components/sidebar'
 import config, { setOptions } from '@utils/config'
 import type { ModalCancellableOption } from '@utils/config'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BModal>>
 
@@ -123,7 +124,7 @@ describe('BModal', () => {
                 content: 'content',
             })
             await modal.$nextTick() // makes sure DOM is updated
-            expect(document.querySelector('.modal')).toBeTruthy()
+            expect(document.querySelector(part('modal'))).toBeTruthy()
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const modalProxy = (modal.$data as any).modalVNode?.component?.proxy
             const modalVm = modalProxy as InstanceType<typeof BModal>
@@ -131,7 +132,7 @@ describe('BModal', () => {
             // JSDOM has no CSS transitions; manually trigger the after-leave hook
             modalVm.afterLeave()
             await modal.$nextTick()
-            expect(document.querySelector('.modal')).toBeFalsy()
+            expect(document.querySelector(part('modal'))).toBeFalsy()
         })
     })
 
@@ -140,7 +141,7 @@ describe('BModal', () => {
         const open = async (container?: string) => {
             modal = new ModalProgrammatic().open({ content: 'content', container })
             await modal.$nextTick()
-            return document.querySelector('.modal')!
+            return document.querySelector(part('modal'))!
         }
 
         beforeEach(() => {
@@ -158,7 +159,7 @@ describe('BModal', () => {
         it('is where a modal opened from code goes', async () => {
             const el = await open('#main')
             expect(el.parentElement!.id).toBe('main')
-            expect(el.classList).toContain('has-custom-container')
+            expect(el.classList).toContain(stateClass('modal', 'inContainer'))
             modal!.$.appContext.app.unmount()
             expect(document.querySelector('#main')!.childNodes).toHaveLength(0)
         })
@@ -166,14 +167,14 @@ describe('BModal', () => {
         it.each([undefined, '', '#missing', 'body'])('covers the page with %o', async (value) => {
             const el = await open(value)
             expect(el.parentElement).toBe(document.body)
-            expect(el.classList).not.toContain('has-custom-container')
+            expect(el.classList).not.toContain(stateClass('modal', 'inContainer'))
         })
 
         it('does not follow defaultContainerElement', async () => {
             setOptions({ ...config, defaultContainerElement: '#main' })
             const el = await open()
             expect(el.parentElement).toBe(document.body)
-            expect(el.classList).not.toContain('has-custom-container')
+            expect(el.classList).not.toContain(stateClass('modal', 'inContainer'))
         })
 
         it('does not hold up Escape if it can not be canceled', async () => {
@@ -203,7 +204,7 @@ describe('BModal', () => {
                 props: { modelValue: true, container: '#main' },
                 attachTo: document.body,
             })
-            expect(document.querySelector('#main .modal')).toBeNull()
+            expect(document.querySelector(`#main ${part('modal')}`)).toBeNull()
             expect(wrapper.find('.has-custom-container').exists()).toBe(false)
             wrapper.unmount()
         })
@@ -241,7 +242,7 @@ describe('BModal', () => {
 
             expect(wrapper.vm.isActive).toBe(true)
             expect(wrapper.vm.destroyed).toBe(false)
-            expect(wrapper.find('.modal').exists()).toBe(true)
+            expect(wrapper.find(part('modal')).exists()).toBe(true)
             expect(document.documentElement.classList.contains('is-clipped')).toBe(true)
 
             await wrapper.setProps({ modelValue: false })
@@ -265,7 +266,7 @@ describe('BModal', () => {
             await wrapper.vm.$nextTick()
 
             expect(wrapper.vm.destroyed).toBe(true)
-            expect(wrapper.find('.modal').exists()).toBe(false)
+            expect(wrapper.find(part('modal')).exists()).toBe(false)
             expect(wrapper.emitted('after-leave')).toHaveLength(2)
         })
     })
@@ -282,7 +283,7 @@ describe('BModal', () => {
                 },
             },
         })
-        expect(wrapper.find('.modal.is-active').exists()).toBeFalsy()
+        expect(wrapper.find(`${part('modal')}.is-active`).exists()).toBeFalsy()
     })
 
     it('should be rendered on mounted if active is false but renderOnMounted is true', () => {
@@ -297,7 +298,15 @@ describe('BModal', () => {
                 },
             },
         })
-        expect(wrapper.find('.modal.is-active').exists()).toBeTruthy()
+        expect(wrapper.find(part('modal')).exists()).toBe(true)
+    })
+
+    it('has the class that makes a modal visible', () => {
+        const wrapper = shallowMount(BModal, {
+            props: { modelValue: false, renderOnMounted: true },
+            global: { stubs: { transition: false } },
+        })
+        expect(wrapper.find(`${part('modal')}.is-active`).exists()).toBe(true)
     })
 })
 

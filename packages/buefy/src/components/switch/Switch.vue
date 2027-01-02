@@ -1,7 +1,6 @@
 <template>
     <label
-        class="switch"
-        :class="newClass"
+        :class="rootPartClass"
         ref="label"
         :disabled="disabledOrUndefined"
         @click="($refs.input as HTMLElement).focus({ focusVisible: false })"
@@ -17,6 +16,7 @@
             :aria-label="ariaLabelForInput"
             type="checkbox"
             ref="input"
+            v-bind="{ class: inputPartClass }"
             @click.stop
             :disabled="disabledOrUndefined"
             :name="name"
@@ -25,8 +25,11 @@
             :true-value="trueValue"
             :false-value="falseValue"
             :aria-labelledby="ariaLabelledby" />
-        <span class="check" :class="checkClasses" />
-        <span v-if="showControlLabel" :id="ariaLabelledby" class="control-label">
+        <span :class="checkPartClass" />
+        <span
+            v-if="showControlLabel"
+            :id="ariaLabelledby"
+            :class="buefyClass('switch.label', 'control-label')">
             <slot />
         </span>
     </label>
@@ -36,6 +39,8 @@
 import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -87,6 +92,15 @@ const Switch = defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('switch', ['switch', this.newClass])
+        },
+        inputPartClass(): CssClasses {
+            return this.buefyClass('switch.input')
+        },
+        checkPartClass(): CssClasses {
+            return this.buefyClass('switch.check', ['check', this.checkClasses])
+        },
         computedValue: {
             get() {
                 return this.newValue
@@ -134,6 +148,7 @@ const Switch = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         // from FieldControlMixin
         getDescribedElements(): HTMLElement[] {
             return [this.$refs.input as HTMLElement]

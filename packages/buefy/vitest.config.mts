@@ -3,6 +3,8 @@ import { fileURLToPath, URL } from 'node:url'
 import { configDefaults, defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
+import { adapterExcludes, adapterOptions } from './test-adapters/vitest-options'
+
 // Each test file runs in a process of its own, which loads jsdom, Vue and Vitest again. With this
 // cache, Node.js compiles them only once. Coverage is less precise with it.
 if (!process.argv.some((argument) => argument.startsWith('--coverage'))) {
@@ -20,8 +22,9 @@ export default defineConfig({
         },
     },
     test: {
-        include: ['src/**/*.spec.ts'],
-        exclude: [...configDefaults.exclude, 'src/types/*'],
+        ...adapterOptions,
+        include: ['src/**/*.spec.ts', 'test-adapters/**/*.spec.ts'],
+        exclude: [...configDefaults.exclude, 'src/types/*', ...adapterExcludes],
         // Files with `@vitest-environment node` don't wait for jsdom. They can't see what code does
         // with a `window`, so remove that line when what they test starts to use the page.
         environment: 'jsdom',
