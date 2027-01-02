@@ -246,7 +246,7 @@ $steps-colors: dv.$colors !default;
                 }
                 &.is-previous {
                     .step-marker {
-                        color: fn.get-var-or("step-previous-color", inherit);
+                        color: fn.get-var-or("step-previous-color", cv.getVar("primary-invert"));
                         background-color: cv.getVar("step-previous-background-color");
                     }
 
