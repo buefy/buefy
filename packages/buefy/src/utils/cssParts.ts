@@ -123,7 +123,7 @@ export interface CssPartStates {
         /** The size of the input. `size` is the one of the icon, which is smaller. */
         controlSize: CssSize | undefined
     }
-    /** How many characters are left. */
+    /** How many characters there are, and how many there can be. */
     'input.counter': CssPartStates['input'] & { visible: boolean }
 
     /** The native `<select>`. It has no class without an adapter. */

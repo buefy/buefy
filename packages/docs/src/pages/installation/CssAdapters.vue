@@ -25,8 +25,9 @@
             <SectionTitle id="write-one" class="title is-4">Write an adapter</SectionTitle>
             <div class="content">
                 <p>
-                    An adapter is a function. Buefy calls it for each element that has a look, and
-                    it returns the classes. This one is for Bootstrap:
+                    Write a function, and make an adapter of it with
+                    <code>defineCssAdapter()</code>. Buefy calls it for each element that has a
+                    look, and it returns the classes. This one is for Bootstrap:
                 </p>
             </div>
             <CodeView :code="preformat(firstAdapter)" lang="javascript" expanded />
@@ -94,8 +95,8 @@
                 <p>
                     In Nuxt, set the option in <code>app.config.ts</code>, because
                     <code>nuxt.config.ts</code> can't pass functions to the app. Import your adapter
-                    with <code>~/adapter</code>, not with <code>./adapter</code>. The adapters of
-                    layers are asked after the one of the app.
+                    with <code>~/adapter</code>. The adapters of layers are asked after the one of
+                    the app.
                 </p>
             </div>
             <CodeView :code="preformat(nuxt)" lang="javascript" expanded />
@@ -147,7 +148,8 @@
             <div class="content">
                 <p>
                     The name before the dot is the component. Each part gets the
-                    <a href="#states">states of its component</a>, and some have more.
+                    <a href="#states">states of its component</a>, and some have more. Only
+                    <code>field.body</code> and <code>dropdown.divider</code> don't get them.
                 </p>
             </div>
             <div class="table-container">
@@ -156,7 +158,7 @@
                         <tr>
                             <th>Part</th>
                             <th>Element</th>
-                            <th>States only it has</th>
+                            <th>More states</th>
                         </tr>
                     </thead>
                     <tbody>

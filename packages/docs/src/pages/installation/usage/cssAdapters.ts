@@ -3,6 +3,8 @@
 export const firstAdapter = `
 import { createApp } from 'vue'
 import Buefy, { defineCssAdapter } from 'buefy'
+import 'bootstrap/dist/css/bootstrap.css'
+import App from './App.vue'
 
 const adapter = defineCssAdapter(({ name, state }) => {
     switch (name) {
