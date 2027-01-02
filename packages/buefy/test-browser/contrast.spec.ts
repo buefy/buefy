@@ -1,6 +1,6 @@
 import axe from 'axe-core'
-import { describe, expect, it, onTestFinished } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { nextTick } from 'vue'
 
 import { getContrastBehind } from './get-contrast'
@@ -210,4 +210,183 @@ it('keeps the color that an app sets for the number of completed steps', async (
     </b-steps>`)
     await nextTick()
     expect(getComputedStyle(find('.is-previous .step-marker')).color).toBe('rgb(1, 2, 3)')
+})
+
+const types = [
+    'is-white',
+    'is-black',
+    'is-light',
+    'is-dark',
+    'is-text',
+    'is-primary',
+    'is-link',
+    'is-info',
+    'is-success',
+    'is-warning',
+    'is-danger',
+]
+const buttons = `
+    <b-button type="is-text">Text</b-button>
+    <b-button type="is-ghost">Ghost</b-button>`
+const navbar = `<b-navbar :type="inHero ? undefined : type" :model-value="true">
+    <template #start>
+        <b-navbar-item href="#">Usual</b-navbar-item>
+        <b-navbar-item href="#" class="chosen" active>Chosen</b-navbar-item>
+        <b-navbar-item href="#" class="is-tab" active>Tab</b-navbar-item>
+        <b-navbar-item tag="div">${buttons}</b-navbar-item>
+        <b-navbar-dropdown label="More">
+            <b-navbar-item href="#" class="chosen" active>Chosen</b-navbar-item>
+            <b-navbar-item tag="div">${buttons}</b-navbar-item>
+        </b-navbar-dropdown>
+    </template>
+</b-navbar>`
+const hero = `<section class="hero" :class="type">
+    <div class="hero-head">${navbar}</div>
+    <div class="hero-body">${buttons}</div>
+</section>`
+
+/** The elements with a lower contrast than they need. */
+const findUnreadable = (limits: [selector: string, limit: number, property?: 'line' | 'fill'][]) =>
+    limits.flatMap(([selector, limit, property]) => {
+        const elements = [...document.querySelectorAll(selector)]
+        expect(elements).not.toEqual([])
+        const name = { line: 'borderBottomColor', fill: 'backgroundColor' } as const
+        return elements
+            .map((element) => getContrastBehind(element, property && name[property]))
+            .filter((contrast) => contrast < limit)
+            .map((contrast) => `${selector}: ${contrast.toFixed(2)}`)
+    })
+
+describe.each(themes)('in the %s theme', (theme) => {
+    // `is-text` has no readable text in the dark theme
+    const readable = types.filter((type) => theme === 'light' || type !== 'is-text')
+
+    // the menu on phones is in the navbar, and has a background of its own
+    describe.each([1200, 400])('on a screen of %i pixels', (width) => {
+        beforeEach(async () => {
+            await page.viewport(width, 800)
+            return () => page.viewport(1200, 800)
+        })
+
+        it.each(readable)('has a readable navbar of type %s', (type) => {
+            useTheme(theme)
+            mount(navbar, { type, inHero: false })
+            expect(
+                findUnreadable([
+                    ['.navbar-start > :not(.has-dropdown)', 4.5],
+                    ['.navbar .button', 4.5],
+                    ['.is-tab', 3, 'line'],
+                    ['.navbar-burger span', 3, 'fill'],
+                ]),
+            ).toEqual([])
+        })
+    })
+
+    it.each(readable)('has readable buttons in a hero of type %s', (type) => {
+        useTheme(theme)
+        mount(hero, { type, inHero: true })
+        expect(findUnreadable([['.hero-body .button', 4.5]])).toEqual([])
+    })
+
+    // It has no background of its own there. An app may give it one, and the text color that fits
+    it.each([1200, 400])(
+        'changes nothing in a white navbar in a dark hero on a screen of %i pixels',
+        async (width) => {
+            await page.viewport(width, 800)
+            onTestFinished(() => page.viewport(1200, 800))
+            useTheme(theme)
+            addStyle(`
+                .hero .navbar, .hero .navbar-menu { background: white }
+                .hero .navbar-item { color: #333 }`)
+            mount(hero, { type: 'is-dark', inHero: true })
+            const probe = document.createElement('div')
+            document.querySelector('main, body')!.append(probe)
+            onTestFinished(() => probe.remove())
+            const color = (value: string) => {
+                probe.style.color = `var(--bulma-${value})`
+                return getComputedStyle(probe).color
+            }
+            // the colors that Bulma gives them
+            for (const [selector, property, value] of [
+                ['.navbar-burger', 'color', 'link'],
+                ['.is-tab', 'borderBottomColor', 'link'],
+                ['.navbar-start > .navbar-item > .is-text', 'color', 'text'],
+                ['.navbar-start > .navbar-item > .is-ghost', 'color', 'link-text'],
+            ] as const) {
+                expect([selector, getComputedStyle(find(selector))[property]]).toEqual([
+                    selector,
+                    color(value),
+                ])
+            }
+            expect(getContrastBehind(find('.navbar-burger'))).toBeGreaterThan(4.5)
+        },
+    )
+
+    it('has readable buttons under the pointer in a colored hero', async () => {
+        useTheme(theme)
+        mount(hero, { type: 'is-link', inHero: true })
+        for (const button of document.querySelectorAll('.hero-body .button')) {
+            await userEvent.hover(button)
+            expect(getContrastBehind(button)).toBeGreaterThan(4.5)
+        }
+    })
+
+    // These have a background for the page, and some of them no color of their own
+    it.each([
+        'box',
+        'card',
+        'dropdown-content',
+        'message',
+        'modal-card-body',
+        'navbar-dropdown',
+        'panel',
+        'sidebar-content',
+        'has-background-white',
+        'has-background-dark',
+        'has-background-primary',
+    ])('keeps the buttons of a %s in a colored hero', (name) => {
+        useTheme(theme)
+        const surface = name === 'modal-card-body' ? 'modal is-active' : name
+        const html = `<div class="${surface}"><div class="${name}">${buttons}</div></div>`
+        mount(`<div>${html}<section class="hero is-dark">${html}</section></div>`)
+        const colors = Array.from(
+            document.querySelectorAll('.button'),
+            (button) => getComputedStyle(button).color,
+        )
+        expect(colors.slice(2)).toEqual(colors.slice(0, 2))
+    })
+
+    it.each([undefined, 'is-primary', 'is-link', 'is-dark'])(
+        'has a readable heading in a panel of type %s',
+        (type) => {
+            useTheme(theme)
+            mount(
+                `<b-collapse class="panel" :class="type">
+                    <template #trigger>
+                        <div class="panel-heading">Text <strong>Bold</strong></div>
+                    </template>
+                </b-collapse>`,
+                { type },
+            )
+            expect(findUnreadable([['.panel-heading, .panel-heading strong', 4.5]])).toEqual([])
+        },
+    )
+
+    it('has a readable heading in a panel to which an app gave a dark background', () => {
+        useTheme(theme)
+        mount(`<div class="panel">
+            <p class="panel-heading" style="background: navy">Text <strong>Bold</strong></p>
+        </div>`)
+        expect(findUnreadable([['.panel-heading, .panel-heading strong', 4.5]])).toEqual([])
+    })
+})
+
+it('lets an app set the colors in a colored navbar', () => {
+    addStyle(`
+        .navbar { --bulma-navbar-burger-color: rgb(1, 2, 3); --bulma-navbar-tab-active-color: rgb(1, 2, 3) }
+        .button { --bulma-button-text-color: rgb(1, 2, 3); --bulma-button-ghost-color: rgb(1, 2, 3) }`)
+    mount(navbar, { type: 'is-primary', inHero: false })
+    for (const selector of ['.navbar-burger', '.is-tab', '.is-text', '.is-ghost']) {
+        expect(getComputedStyle(find(selector)).color).toBe('rgb(1, 2, 3)')
+    }
 })
