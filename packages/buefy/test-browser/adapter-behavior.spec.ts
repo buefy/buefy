@@ -69,6 +69,41 @@ describe.each([
         expect(focused()).toBe($('#open'))
     })
 
+    // `v-show` hides it in `style`, which wins over the classes of an adapter
+    it.each([
+        [`['hover']`, ''],
+        [`['hover']`, 'append-to-body'],
+        [`['hover']`, ':mobile-modal="false"'],
+        [`['click', 'hover']`, ''],
+        [`['focus', 'hover']`, ''],
+    ])('a dropdown with %s %s is only open under the mouse', async (triggers, attributes) => {
+        show(
+            `<p id="outside">Outside</p>
+            <b-dropdown :triggers="${triggers}" ${attributes}>
+                <template #trigger><button id="open">Open</button></template>
+                <b-dropdown-item><span id="item">Edit</span></b-dropdown-item>
+            </b-dropdown>`,
+        )
+        const isOpen = () => $('#item').checkVisibility()
+        await userEvent.hover($('#outside'))
+        await settle()
+        expect(isOpen()).toBe(false)
+        await userEvent.hover($('#open'))
+        await expect.poll(isOpen).toBe(true)
+        await userEvent.hover($('#outside'))
+        await expect.poll(isOpen).toBe(false)
+    })
+
+    it('an inline dropdown is always open', async () => {
+        show(
+            `<b-dropdown inline :triggers="['hover']">
+                <b-dropdown-item><span id="item">Edit</span></b-dropdown-item>
+            </b-dropdown>`,
+        )
+        await settle()
+        expect($('#item').checkVisibility()).toBe(true)
+    })
+
     it.each(['', 'append-to-body'])('the list of an autocomplete follows %s', async (body) => {
         addStyle(
             `div:has(> [role="listbox"]) { position: relative; overflow: auto }
