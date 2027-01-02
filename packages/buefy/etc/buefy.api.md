@@ -676,10 +676,13 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+markPartClass(): CssClasses;
 hasBadgeContent(): boolean;
 isActive(): boolean;
 displayValue(): string | number | undefined;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: (NumberConstructor | StringConstructor)[];
 type: (StringConstructor | ObjectConstructor)[];
 size: StringConstructor;
@@ -701,10 +704,10 @@ default: string;
 };
 }>>, {
 tag: string;
+dot: boolean;
 rounded: boolean;
 position: BadgePosition;
 visible: boolean;
-dot: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -722,8 +725,13 @@ type: StringConstructor;
 default: () => string;
 };
 }, unknown, unknown, {
+listPartAttrs(): {
+[x: string]: unknown;
+};
 breadcrumbClasses(): string[];
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 align: {
 type: StringConstructor;
 default: () => string;
@@ -749,7 +757,12 @@ type: (StringConstructor | ObjectConstructor)[];
 default: () => string;
 };
 active: BooleanConstructor;
-}, unknown, unknown, {}, {}, DefineComponent<    {
+}, unknown, unknown, {}, {
+buefyClass: BuefyClass;
+getLinkAttrs(): {
+[x: string]: unknown;
+};
+}, DefineComponent<    {
 compatFallthrough: {
 type: BooleanConstructor;
 default: () => boolean;
@@ -1107,6 +1120,7 @@ onClick?: (() => any) | undefined;
 }, {
 progress: boolean;
 repeat: boolean;
+arrow: boolean;
 modelValue: number;
 overlay: boolean;
 autoplay: boolean;
@@ -1116,7 +1130,6 @@ pauseHover: boolean;
 pauseInfo: boolean;
 pauseInfoType: string;
 pauseText: string;
-arrow: boolean;
 arrowHover: boolean;
 iconPrev: string;
 iconNext: string;
@@ -1356,9 +1369,9 @@ onSwitch?: ((_value: number) => any) | undefined;
 }, {
 data: any[];
 repeat: boolean;
+arrow: boolean;
 modelValue: number;
 hasDrag: boolean;
-arrow: boolean;
 arrowHover: boolean;
 iconPrev: string;
 iconNext: string;
@@ -5469,10 +5482,14 @@ failed: boolean;
 }, {
 ratioPattern(): RegExp;
 hasRatio(): boolean;
+rootPartClass(): CssClasses;
+imgPartClass(): CssClasses;
+placeholderPartClass(): CssClasses;
 figureClasses(): Record<string, boolean>;
 figureStyles(): {
 paddingTop: string;
 } | undefined;
+ownImgClasses(): Record<string, boolean>;
 imgClasses(): Record<string, boolean>;
 srcExt(): string | undefined;
 isWepb(): boolean;
@@ -5490,6 +5507,7 @@ computedSizes(): string | undefined;
 isCaptionFirst(): boolean | undefined;
 isCaptionLast(): boolean | undefined;
 }, {
+buefyClass: BuefyClass;
 verifyWebpSupport(): void;
 getExt(filename?: string, clean?: boolean): string | undefined;
 setWidth(): void;
@@ -6120,7 +6138,10 @@ default: () => void;
 }, unknown, {
 isActive: boolean;
 displayInFullPage: boolean;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+}, {
+buefyClass: BuefyClass;
 cancel(): void;
 close(...args: any[]): void;
 keyPress(event: KeyboardEvent): void;
@@ -6337,8 +6358,21 @@ ariaRole: string;
 const __VLS_Message: DefineComponent<    {
 ariaCloseLabel: StringConstructor;
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["message"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -6883,8 +6917,21 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["notification"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -8315,7 +8362,10 @@ readonly [Symbol.species]: ArrayConstructor;
 default: () => string | string[] | null | undefined;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+nativePartClass(): CssClasses;
 isIndeterminate(): boolean;
 newType(): (string | Record<string, any> | undefined)[];
 newValue(): string | undefined;
@@ -8328,6 +8378,7 @@ wrapperClasses(): {
 'is-not-native': boolean;
 };
 }, {
+buefyClass: BuefyClass;
 calculateValue(value: number | undefined): string | undefined;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
@@ -8384,6 +8435,7 @@ readonly [Symbol.species]: ArrayConstructor;
 default: () => string | string[] | null | undefined;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }>>, {
 value: number;
 max: number;
@@ -8411,12 +8463,15 @@ type: BooleanConstructor;
 default: boolean;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
 parentProgress(): ProgressInstance;
 newType(): (string | Record<string, any> | undefined)[];
 newShowValue(): boolean;
 newValue(): string | undefined;
 barWidth(): string;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor[];
 default: undefined;
@@ -9698,7 +9753,9 @@ default: null;
 }, unknown, {
 newDuration: number;
 _nameId: string | undefined;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+}, {
 getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
@@ -9744,6 +9801,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -9755,6 +9813,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -11347,9 +11406,13 @@ closeIcon: StringConstructor;
 closeIconPack: StringConstructor;
 closeIconType: StringConstructor;
 }, unknown, unknown, {
+isAttached(): boolean;
+mainPartClass(): CssClasses;
+closePartClass(): CssClasses;
 buefyTexts(): BuefyTexts["tag"];
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
 close(event: Event): void;
 click(event: Event): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
@@ -12036,7 +12099,9 @@ createTag: (tag: U) => T;
 // @public (undocumented)
 const __VLS_Taglist: DefineComponent<    {
 attached: BooleanConstructor;
-}, unknown, unknown, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, unknown, unknown, {}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 attached: BooleanConstructor;
 }>>, {
 attached: boolean;
@@ -12862,7 +12927,9 @@ tzOffset: number;
 // @public (undocumented)
 const __VLS_Toast: DefineComponent<    {}, {}, {
 newDuration: number;
-}, {}, {}, DefineComponent<    {
+}, {
+rootPartClass(): CssClasses;
+}, {}, DefineComponent<    {
 type: {
 type: StringConstructor;
 default: string;
@@ -12905,6 +12972,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -12916,6 +12984,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -14806,6 +14875,9 @@ export type CssIconAlias = {
 // @public (undocumented)
 type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
 
+// @public (undocumented)
+type CssNoticePosition = CssMenuPosition | 'top' | 'bottom';
+
 // @public
 export type CssPart<Name extends CssPartName = CssPartName> = {
     [N in Name]: {
@@ -14824,8 +14896,12 @@ interface CssPartDetails {
     'numberinput.button': 'plus' | 'minus';
     // (undocumented)
     'numberinput.control': 'plus' | 'minus';
+    'snackbar.action': boolean;
+    'snackbar.button': boolean;
     autocomplete: boolean;
     dropdown: boolean;
+    // (undocumented)
+    notices: 'top' | 'bottom';
 }
 
 // @public
@@ -14858,6 +14934,12 @@ export interface CssPartStates {
     'autocomplete.option': CssPartStates['autocomplete.content'] & {
         highlighted: boolean;
     };
+    'badge.mark': CssPartStates['badge'];
+    'breadcrumb.item': {
+        active: boolean;
+    };
+    'breadcrumb.link': CssPartStates['breadcrumb.item'];
+    'breadcrumb.list': CssPartStates['breadcrumb'];
     'checkbox-button': CssColor & {
         size: CssSize | undefined;
         expanded: boolean;
@@ -14915,6 +14997,9 @@ export interface CssPartStates {
     };
     // (undocumented)
     'field.message': CssPartStates['field'] & CssColor;
+    // (undocumented)
+    'image.img': CssPartStates['image'];
+    'image.placeholder': CssPartStates['image'];
     'input.control': CssPartStates['input'];
     'input.counter': CssPartStates['input'] & {
         visible: boolean;
@@ -14926,11 +15011,35 @@ export interface CssPartStates {
         controlSize: CssSize | undefined;
     };
     // (undocumented)
+    'loading.background': CssPartStates['loading'];
+    'loading.icon': CssPartStates['loading'];
+    // (undocumented)
+    'message.body': CssPartStates['message'];
+    'message.close': CssPartStates['message'];
+    // (undocumented)
+    'message.content': CssPartStates['message'];
+    // (undocumented)
+    'message.header': CssPartStates['message'];
+    'message.icon': CssPartStates['icon'];
+    // (undocumented)
+    'message.icon-column': CssPartStates['message'];
+    'message.progress': CssPartStates['progress'];
+    'message.row': CssPartStates['message'];
+    // (undocumented)
     'modal.background': CssPartStates['modal'];
     // (undocumented)
     'modal.close': CssPartStates['modal'];
     // (undocumented)
     'modal.content': CssPartStates['modal'];
+    'notification.close': CssPartStates['notification'];
+    // (undocumented)
+    'notification.content': CssPartStates['notification'];
+    'notification.icon': CssPartStates['icon'];
+    // (undocumented)
+    'notification.icon-column': CssPartStates['notification'];
+    'notification.progress': CssPartStates['progress'];
+    'notification.row': CssPartStates['notification'];
+    'notification.text': CssPartStates['notification'];
     // (undocumented)
     'numberinput.button': CssPartStates['numberinput.control'] & {
         disabled: boolean;
@@ -14938,6 +15047,14 @@ export interface CssPartStates {
     'numberinput.control': CssPartStates['numberinput'] & {
         operation: 'plus' | 'minus';
     };
+    'progress.bar': CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+    };
+    // (undocumented)
+    'progress.bar-value': CssPartStates['progress.bar'];
+    'progress.native': CssPartStates['progress'];
+    'progress.value': CssPartStates['progress'];
     'radio-button': CssPartStates['checkbox-button'];
     // (undocumented)
     'radio-button.control': CssPartStates['radio-button'];
@@ -14957,14 +15074,38 @@ export interface CssPartStates {
         side: 'left';
         controlSize: CssSize | undefined;
     };
+    'skeleton.item': CssPartStates['skeleton'];
+    'snackbar.action': CssPartStates['snackbar'] & {
+        cancel: boolean;
+    };
+    // (undocumented)
+    'snackbar.button': CssPartStates['snackbar.action'];
+    'snackbar.text': CssPartStates['snackbar'];
     // (undocumented)
     'switch.check': CssPartStates['switch'];
     // (undocumented)
     'switch.input': CssPartStates['switch'];
     // (undocumented)
     'switch.label': CssPartStates['switch'];
+    // (undocumented)
+    'tag.close': CssPartStates['tag'];
+    'tag.group': CssPartStates['tag'];
+    // (undocumented)
+    'tag.text': CssPartStates['tag'];
     autocomplete: CssPartStates['autocomplete.content'] & {
         inBody: boolean;
+    };
+    badge: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        dot: boolean;
+        position: CssMenuPosition;
+    };
+    // (undocumented)
+    breadcrumb: {
+        position: 'left' | 'centered' | 'right' | (string & {}) | undefined;
+        separator: 'arrow' | 'bullet' | 'dot' | 'succeeds' | (string & {}) | undefined;
+        size: CssSize | undefined;
     };
     // (undocumented)
     button: CssColor & {
@@ -15001,6 +15142,12 @@ export interface CssPartStates {
         stroke: boolean;
         spinning: boolean;
     };
+    image: {
+        responsive: boolean;
+        rounded: boolean;
+        ratio: string | undefined;
+        ratioInStyle: boolean;
+    };
     input: CssColor & {
         size: CssSize | undefined;
         rounded: boolean;
@@ -15011,11 +15158,28 @@ export interface CssPartStates {
         hasIconRight: boolean;
         hasMessage: boolean;
     };
+    loading: {
+        fullPage: boolean;
+    };
+    // (undocumented)
+    message: CssColor & {
+        size: CssSize | undefined;
+        closable: boolean;
+    };
     // (undocumented)
     modal: {
         fullScreen: boolean;
         inContainer: boolean;
         hasCard: boolean;
+    };
+    notices: {
+        position: 'top' | 'bottom';
+        inContainer: boolean;
+    };
+    // (undocumented)
+    notification: CssColor & {
+        position: CssNoticePosition | (string & {}) | undefined;
+        closable: boolean;
     };
     // (undocumented)
     numberinput: CssColor & {
@@ -15023,6 +15187,13 @@ export interface CssPartStates {
         rounded: boolean;
         expanded: boolean;
         compact: boolean;
+    };
+    // (undocumented)
+    progress: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        moreThanHalf: boolean;
+        hasBars: boolean;
     };
     radio: CssColor & {
         size: CssSize | undefined;
@@ -15038,6 +15209,17 @@ export interface CssPartStates {
         hasIconLeft: boolean;
     };
     // (undocumented)
+    skeleton: {
+        size: CssSize | undefined;
+        position: 'centered' | 'right' | (string & {}) | undefined;
+        animated: boolean;
+        rounded: boolean;
+    };
+    // (undocumented)
+    snackbar: CssColor & {
+        position: CssNoticePosition;
+    };
+    // (undocumented)
     switch: CssColor & {
         passiveType: string | undefined;
         passiveTone: CssColor['tone'];
@@ -15047,6 +15229,26 @@ export interface CssPartStates {
         leftLabel: boolean;
         checked: boolean;
         pressed: boolean;
+    };
+    // (undocumented)
+    tag: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        disabled: boolean;
+        ellipsis: boolean;
+        closable: boolean;
+        attached: boolean;
+        closeType: string | undefined;
+        closeTone: CssColor['tone'];
+        hasCloseIcon: boolean;
+    };
+    // (undocumented)
+    taglist: {
+        attached: boolean;
+    };
+    // (undocumented)
+    toast: CssColor & {
+        position: CssNoticePosition;
     };
 }
 
@@ -15062,7 +15264,7 @@ interface CssRootPart {
 }
 
 // @public
-type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon';
+type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon' | 'message.icon' | 'message.progress' | 'notification.icon' | 'notification.progress';
 
 // @public
 export type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {});
@@ -16024,7 +16226,10 @@ default: () => void;
 }, unknown, {
 isActive: boolean;
 displayInFullPage: boolean;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+}, {
+buefyClass: BuefyClass;
 cancel(): void;
 close(...args: any[]): void;
 keyPress(event: KeyboardEvent): void;
@@ -16454,8 +16659,21 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["notification"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -16601,6 +16819,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -16612,6 +16831,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -16896,7 +17116,9 @@ default: null;
 }, unknown, {
 newDuration: number;
 _nameId: string | undefined;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+}, {
 getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
@@ -16942,6 +17164,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -16953,6 +17176,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -17265,7 +17489,9 @@ export const Toast: {
 // @public (undocumented)
 const Toast_2: DefineComponent<    {}, {}, {
 newDuration: number;
-}, {}, {}, DefineComponent<    {
+}, {
+rootPartClass(): CssClasses;
+}, {}, DefineComponent<    {
 type: {
 type: StringConstructor;
 default: string;
@@ -17308,6 +17534,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -17319,6 +17546,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
