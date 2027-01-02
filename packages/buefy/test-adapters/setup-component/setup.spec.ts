@@ -166,4 +166,6 @@ export const checkTypes = () => {
     buefyClass('checkbox-button.control', 'control')
     // @ts-expect-error a field needs other values
     buefyClass('field')
+    // @ts-expect-error so does its body
+    buefyClass('field.body')
 }

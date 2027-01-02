@@ -39,11 +39,7 @@
             @icon-click="(event: MouseEvent) => $emit('icon-click', event)" />
 
         <transition name="fade">
-            <div
-                :class="menuPartClass"
-                :style="style"
-                v-show="isActive && (!isEmpty || hasEmptySlot || hasHeaderSlot || hasFooterSlot)"
-                ref="dropdown">
+            <div :class="menuPartClass" :style="style" v-show="isListShown" ref="dropdown">
                 <div
                     ref="content"
                     :class="buefyClass('autocomplete.content', 'dropdown-content')"
@@ -569,6 +565,10 @@ export default defineComponent({
             return !!this.$slots.footer
         },
 
+        isListShown(): boolean {
+            return this.isActive && hasList(this)
+        },
+
         /*
          * Apply dropdownPosition property
          */
@@ -681,6 +681,10 @@ export default defineComponent({
             this.$nextTick(() => {
                 this.$emit('active', active)
             })
+        },
+
+        isListShown() {
+            this.updateBodyClass()
         },
 
         /*
@@ -1187,6 +1191,11 @@ export default defineComponent({
                 })
             }
         },
+        /** Vue doesn't render the element around a list in the body. */
+        updateBodyClass() {
+            const body = this.$data._bodyEl
+            if (body) body.className = normalizeClass(this.getAutocompletePartClass(true))
+        },
         updateAppendToBody() {
             const dropdownMenu = this.$refs.dropdown as Element
             const trigger = getTrigger(this)
@@ -1196,8 +1205,7 @@ export default defineComponent({
                     this.$data._bodyEl = createAbsoluteElement(dropdownMenu)
                 }
                 // update wrapper dropdown
-                const root = this.$data._bodyEl!
-                root.className = normalizeClass(this.getAutocompletePartClass(true))
+                this.updateBodyClass()
                 this.style = reuseStyle(this.style, {
                     ...getBodyPosition(trigger, dropdownMenu, { upward: this.isOpenedTop }),
                     width: `${trigger.clientWidth}px`,

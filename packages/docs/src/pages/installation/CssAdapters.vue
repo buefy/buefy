@@ -58,7 +58,8 @@
                 </ul>
                 <p>
                     Keep it fast. In TypeScript, a <code>switch</code> over <code>name</code> tells
-                    which states there are.
+                    which states there are. The function is a <code>CssAdapterFunction</code>, and
+                    what <code>defineCssAdapter()</code> makes of it is a <code>CssAdapter</code>.
                 </p>
             </div>
             <hr class="is-medium" />

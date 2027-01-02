@@ -84,7 +84,10 @@ export interface CssPartStates {
         size: CssSize | undefined
     }
     'field.label': CssPartStates['field']
-    /** Around the controls of a field that is horizontal or has several of them. */
+    /**
+     * Around the controls of a field that is horizontal or has several of them. In a horizontal one,
+     * it is a component of its own, and doesn't know the states of the field.
+     */
     'field.body': { horizontal: boolean }
     /** The field that Buefy adds around several controls. It is this part in place of `field`. */
     'field.group': CssPartStates['field'] & {
@@ -114,7 +117,12 @@ export interface CssPartStates {
     }
     /** Around the input and its icons. */
     'input.control': CssPartStates['input']
-    'input.icon': CssPartStates['icon'] & { side: 'left' | 'right'; clickable: boolean }
+    'input.icon': CssPartStates['icon'] & {
+        side: 'left' | 'right'
+        clickable: boolean
+        /** The size of the input. `size` is the one of the icon, which is smaller. */
+        controlSize: CssSize | undefined
+    }
     /** How many characters are left. */
     'input.counter': CssPartStates['input'] & { visible: boolean }
 
@@ -131,7 +139,11 @@ export interface CssPartStates {
     'select.control': CssPartStates['select']
     /** Right around the native `<select>`. It can show the arrow, which a `<select>` can't. */
     'select.box': CssPartStates['select']
-    'select.icon': CssPartStates['icon'] & { side: 'left' }
+    'select.icon': CssPartStates['icon'] & {
+        side: 'left'
+        /** The size of the select. `size` is the one of the icon, which is smaller. */
+        controlSize: CssSize | undefined
+    }
 
     /** The label around the native input. The same for radio and switch. */
     checkbox: CssColor & { size: CssSize | undefined; checked: boolean; indeterminate: boolean }
@@ -156,6 +168,8 @@ export interface CssPartStates {
     switch: CssColor & {
         /** The color while it is off. */
         passiveType: string | undefined
+        /** What `tone` is to `type`. */
+        passiveTone: CssColor['tone']
         size: CssSize | undefined
         rounded: boolean
         outlined: boolean
@@ -241,18 +255,27 @@ export interface CssPartStates {
         /** A link inside gets the focus, and not the item. */
         hasLink: boolean
     }
-    'dropdown.divider': CssPartStates['dropdown.item']
+    /** It has no states. */
+    'dropdown.divider': Record<never, never>
 
     /** With `append-to-body`, also the element around the list in the body. */
-    autocomplete: {
-        expanded: boolean
+    autocomplete: CssPartStates['autocomplete.content'] & {
         /** It is the element around the list in the body, and not the root. */
         inBody: boolean
     }
     /** Buefy shows and hides it. It has its place in `style` with `append-to-body`. */
-    'autocomplete.menu': CssPartStates['autocomplete'] & { position: 'top' | 'bottom' }
+    'autocomplete.menu': CssPartStates['autocomplete.content'] & {
+        /** Don't set `top`, `right`, `bottom` or `left` then, which Buefy does in `style`. */
+        inBody: boolean
+    }
     /** The element that scrolls. It has to, and the items have to be positioned in it. */
-    'autocomplete.content': { expanded: boolean }
+    'autocomplete.content': {
+        /** The list is there. It isn't if there is nothing to show in it. */
+        open: boolean
+        expanded: boolean
+        /** Where the list opens. */
+        position: 'top' | 'bottom'
+    }
     'autocomplete.header': CssPartStates['autocomplete.content'] & {
         /** With the arrow keys or the pointer. The focus stays in the input. */
         highlighted: boolean

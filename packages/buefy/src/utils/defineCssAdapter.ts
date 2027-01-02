@@ -12,6 +12,9 @@ const KEPT = /^(b-.+|animation-content)$/
 
 const isTone = (name: string) => name === 'light' || name === 'dark'
 
+/** The states that are a color, and where the second name of each goes. */
+const TONES: Record<string, string> = { type: 'tone', passiveType: 'passiveTone' }
+
 /** Takes the `is-` from names, and splits the two of a color. */
 function readState(raw: object) {
     const state: Record<string, unknown> = {}
@@ -26,7 +29,7 @@ function readState(raw: object) {
         // `is-light` alone is a color too
         const main = names.find((name) => !isTone(name)) ?? names[0]
         state[key] = main || undefined
-        if (key === 'type') state.tone = names.find((name) => isTone(name) && name !== main)
+        if (TONES[key]) state[TONES[key]] = names.find((name) => isTone(name) && name !== main)
     }
     return state
 }

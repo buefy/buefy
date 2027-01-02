@@ -127,6 +127,7 @@ hasGroupSlot(): boolean;
 hasEmptySlot(): boolean;
 hasHeaderSlot(): boolean;
 hasFooterSlot(): boolean;
+isListShown(): boolean;
 isOpenedTop(): boolean;
 comboboxAttrs(): Record<string, unknown>;
 showsClear(): boolean;
@@ -161,6 +162,7 @@ onBlur(event: Event): void;
 onInput(): void;
 rightIconClick(event: MouseEvent): void;
 checkValidity(): void;
+updateBodyClass(): void;
 updateAppendToBody(): void;
 }, DefineComponent<    {
 compatFallthrough: {
@@ -14829,7 +14831,9 @@ export type CssPartName = keyof CssPartStates;
 // @public
 export interface CssPartStates {
     'autocomplete.content': {
+        open: boolean;
         expanded: boolean;
+        position: 'top' | 'bottom';
     };
     // (undocumented)
     'autocomplete.empty': CssPartStates['autocomplete.content'];
@@ -14844,8 +14848,8 @@ export interface CssPartStates {
         highlighted: boolean;
         selectable: boolean;
     };
-    'autocomplete.menu': CssPartStates['autocomplete'] & {
-        position: 'top' | 'bottom';
+    'autocomplete.menu': CssPartStates['autocomplete.content'] & {
+        inBody: boolean;
     };
     // (undocumented)
     'autocomplete.option': CssPartStates['autocomplete.content'] & {
@@ -14868,8 +14872,7 @@ export interface CssPartStates {
     'dropdown.background': CssPartStates['dropdown.trigger'];
     // (undocumented)
     'dropdown.content': CssPartStates['dropdown.trigger'];
-    // (undocumented)
-    'dropdown.divider': CssPartStates['dropdown.item'];
+    'dropdown.divider': Record<never, never>;
     // (undocumented)
     'dropdown.item': {
         selected: boolean;
@@ -14917,6 +14920,7 @@ export interface CssPartStates {
     'input.icon': CssPartStates['icon'] & {
         side: 'left' | 'right';
         clickable: boolean;
+        controlSize: CssSize | undefined;
     };
     // (undocumented)
     'modal.background': CssPartStates['modal'];
@@ -14948,6 +14952,7 @@ export interface CssPartStates {
     // (undocumented)
     'select.icon': CssPartStates['icon'] & {
         side: 'left';
+        controlSize: CssSize | undefined;
     };
     // (undocumented)
     'switch.check': CssPartStates['switch'];
@@ -14955,8 +14960,7 @@ export interface CssPartStates {
     'switch.input': CssPartStates['switch'];
     // (undocumented)
     'switch.label': CssPartStates['switch'];
-    autocomplete: {
-        expanded: boolean;
+    autocomplete: CssPartStates['autocomplete.content'] & {
         inBody: boolean;
     };
     // (undocumented)
@@ -15033,6 +15037,7 @@ export interface CssPartStates {
     // (undocumented)
     switch: CssColor & {
         passiveType: string | undefined;
+        passiveTone: CssColor['tone'];
         size: CssSize | undefined;
         rounded: boolean;
         outlined: boolean;

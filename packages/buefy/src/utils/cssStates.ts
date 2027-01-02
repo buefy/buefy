@@ -5,6 +5,7 @@ import type BCheckboxButton from '../components/checkbox/CheckboxButton.vue'
 import type BDropdown from '../components/dropdown/Dropdown.vue'
 import type BDropdownItem from '../components/dropdown/DropdownItem.vue'
 import type BField from '../components/field/Field.vue'
+import type BFieldBody from '../components/field/FieldBody.vue'
 import type BIcon from '../components/icon/Icon.vue'
 import type BInput from '../components/input/Input.vue'
 import type BModal from '../components/modal/Modal.vue'
@@ -64,6 +65,8 @@ type FieldValues = Values<
     | 'position'
     | 'newType'
 >
+/** It is only there in a horizontal field. The value just tells it from other components. */
+type FieldBodyValues = Values<typeof BFieldBody, 'bodyPartClass'>
 type InputValues = Values<
     typeof BInput,
     | 'statusType'
@@ -131,6 +134,7 @@ type DropdownItemValues = Values<
 >
 type AutocompleteValues = Values<
     typeof BAutocomplete,
+    | 'isListShown'
     | 'expanded'
     | 'isOpenedTop'
     | 'appendToBody'
@@ -262,7 +266,11 @@ const dropdownItem = (vm: DropdownItemValues) => ({
     hasLink: vm.hasLink,
 })
 
-const autocomplete = (vm: AutocompleteValues) => ({ expanded: vm.expanded })
+const autocomplete = (vm: AutocompleteValues) => ({
+    open: vm.isListShown,
+    expanded: vm.expanded,
+    position: vm.isOpenedTop ? 'top' : 'bottom',
+})
 
 const modal = (vm: ModalValues) => ({
     fullScreen: vm.fullScreen,
@@ -272,7 +280,9 @@ const modal = (vm: ModalValues) => ({
 
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
-    [Key in Exclude<keyof State, 'tone'>]: State[Key] extends boolean ? boolean : unknown
+    [Key in Exclude<keyof State, 'tone' | 'passiveTone'>]: State[Key] extends boolean
+        ? boolean
+        : unknown
 }
 
 /**
@@ -293,8 +303,7 @@ export const cssStates = {
     field,
     'field.label-column': (vm: FieldValues) => ({ ...field(vm), size: vm.fieldLabelSize }),
     'field.label': field,
-    'field.body': (vm: FieldValues | object) => ({
-        // BFieldBody is only there in a horizontal field
+    'field.body': (vm: FieldValues | FieldBodyValues) => ({
         horizontal: 'horizontal' in vm ? vm.horizontal : true,
     }),
     'field.group': (vm: FieldValues, _, outer: FieldValues) => ({
@@ -314,12 +323,17 @@ export const cssStates = {
             side === 'left'
                 ? outer.iconClickable
                 : outer.passwordReveal || outer.iconRightClickable,
+        controlSize: outer.size,
     }),
     'input.counter': (vm: InputValues) => ({ ...input(vm), visible: !!vm.isFocused }),
     'select.control': select,
     'select.box': select,
     select,
-    'select.icon': (vm: IconValues) => ({ ...icon(vm), side: 'left' }),
+    'select.icon': (vm: IconValues, _, outer: SelectValues) => ({
+        ...icon(vm),
+        side: 'left',
+        controlSize: outer.size,
+    }),
     checkbox,
     'checkbox.input': checkbox,
     'checkbox.check': checkbox,
@@ -354,11 +368,10 @@ export const cssStates = {
     'dropdown.menu': (vm: DropdownValues) => ({ ...dropdown(vm), inBody: vm.isInBody }),
     'dropdown.content': dropdown,
     'dropdown.item': dropdownItem,
-    'dropdown.divider': dropdownItem,
+    'dropdown.divider': (() => ({})) as (vm: DropdownItemValues) => object,
     autocomplete: (vm: AutocompleteValues, inBody) => ({ ...autocomplete(vm), inBody }),
     'autocomplete.menu': (vm: AutocompleteValues) => ({
         ...autocomplete(vm),
-        position: vm.isOpenedTop ? 'top' : 'bottom',
         inBody: vm.appendToBody,
     }),
     'autocomplete.content': autocomplete,

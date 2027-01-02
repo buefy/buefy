@@ -82,6 +82,7 @@ const states: { [Name in Shared]: Texts<Name> } = {
     switch: {
         ...color,
         passiveType: 'The color while it is off',
+        passiveTone: 'The second name of <code>passiveType</code>, like <code>tone</code>',
         size,
         rounded: '',
         outlined: '',
@@ -117,7 +118,11 @@ const states: { [Name in Shared]: Texts<Name> } = {
         custom: 'Not something to choose, but for example a search field',
         hasLink: 'A link inside gets the focus',
     },
-    'autocomplete.content': { expanded: '' },
+    'autocomplete.content': {
+        open: 'The list is there',
+        expanded: '',
+        position: '<code>top</code>, <code>bottom</code>',
+    },
     modal: {
         fullScreen: '',
         inContainer: 'It covers an element, and not the page',
@@ -126,6 +131,7 @@ const states: { [Name in Shared]: Texts<Name> } = {
 }
 
 const inBody = 'With <code>append-to-body</code>: it is in the body'
+const controlSize = 'The size of the control. <code>size</code> is the one of the icon'
 const highlighted = 'Reached with the arrow keys or the pointer'
 const label = 'The text next to it'
 const native = 'The native input'
@@ -167,13 +173,13 @@ const parts: {
     'input.icon': [
         'icon',
         'An icon in the input',
-        { side: '<code>left</code>, <code>right</code>', clickable: '' },
+        { side: '<code>left</code>, <code>right</code>', clickable: '', controlSize },
     ],
     'input.counter': ['input', 'How many characters are used', { visible: '' }],
     'select.control': ['select', 'Around everything'],
     'select.box': ['select', 'Right around the <code>select</code>, for example for the arrow'],
     select: ['select', 'The native <code>select</code>'],
-    'select.icon': ['icon', 'The icon in the select', { side: '<code>left</code>' }],
+    'select.icon': ['icon', 'The icon in the select', { side: '<code>left</code>', controlSize }],
     checkbox: ['checkbox', 'The <code>label</code> around everything'],
     'checkbox.input': ['checkbox', native],
     'checkbox.check': ['checkbox', 'The box that people see'],
@@ -209,13 +215,9 @@ const parts: {
     'dropdown.menu': ['dropdown.content', 'What opens', { inBody }],
     'dropdown.content': ['dropdown.content', 'The box with the items'],
     'dropdown.item': ['dropdown.item', 'An item'],
-    'dropdown.divider': ['dropdown.item', 'A line between items'],
+    'dropdown.divider': [undefined, 'A line between items'],
     autocomplete: ['autocomplete.content', 'The whole autocomplete', { inBody }],
-    'autocomplete.menu': [
-        'autocomplete.content',
-        'What opens',
-        { position: '<code>top</code>, <code>bottom</code>', inBody },
-    ],
+    'autocomplete.menu': ['autocomplete.content', 'What opens', { inBody }],
     'autocomplete.content': ['autocomplete.content', 'The box that scrolls'],
     'autocomplete.header': [
         'autocomplete.content',

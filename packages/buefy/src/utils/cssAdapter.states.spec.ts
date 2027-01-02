@@ -198,8 +198,8 @@ when('input.icon', `<b-input icon="home" icon-clickable icon-right="home" />`, [
     { side: 'right', clickable: false },
 ])
 when('input.icon', `<b-input icon="shape" icon-right="lines" size="is-large" />`, [
-    { side: 'left', stroke: false, size: 'medium' },
-    { side: 'right', stroke: true, size: 'medium' },
+    { side: 'left', stroke: false, size: 'medium', controlSize: 'large' },
+    { side: 'right', stroke: true, size: 'medium', controlSize: 'large' },
 ])
 when('input.icon', `<b-input icon-right="loading" icon-right-type="is-info is-light" />`, {
     spinning: true,
@@ -238,6 +238,7 @@ for (const name of ['select.box', 'select'] as const) {
 when('select.icon', `<b-select icon="lines" size="is-large" />`, {
     side: 'left',
     size: 'medium',
+    controlSize: 'large',
     stroke: true,
     spinning: false,
 })
@@ -284,10 +285,11 @@ oneByOne(
     { checked: ':model-value="true"' },
     (attribute) => `<b-switch ${attribute} />`,
 )
-when('switch.check', `<b-switch type="is-info is-light" passive-type="is-danger" />`, {
+when('switch.check', `<b-switch type="is-info is-light" passive-type="is-danger is-dark" />`, {
     type: 'info',
     tone: 'light',
     passiveType: 'danger',
+    passiveTone: 'dark',
     pressed: false,
 })
 const hold = send('label', new MouseEvent('mousedown'))
@@ -409,7 +411,7 @@ oneByOne(
 )
 when('dropdown.item', dropdown('disabled'), { disabled: true })
 // a separator also works outside of a dropdown
-when('dropdown.divider', `<b-dropdown-item separator />`, { selected: false, disabled: false })
+when('dropdown.divider', `<b-dropdown-item separator />`, {})
 
 oneByOne('autocomplete', { expanded: 'expanded' }, (attribute) => `<b-autocomplete ${attribute} />`)
 when('autocomplete', `<b-autocomplete append-to-body />`, [{ inBody: false }, { inBody: true }])
@@ -420,6 +422,32 @@ oneByOne(
 )
 when('autocomplete.menu', `<b-autocomplete />`, { position: 'bottom' })
 when('autocomplete.menu', `<b-autocomplete dropdown-position="top" />`, { position: 'top' })
+when('autocomplete.menu', `<b-autocomplete />`, { open: false })
+// nothing to show
+when('autocomplete.menu', `<b-autocomplete open-on-focus />`, { open: false }, focus)
+when('autocomplete.menu', `<b-autocomplete :data="['a']" open-on-focus />`, { open: true }, focus)
+when(
+    'autocomplete',
+    `<b-autocomplete :data="['a']" open-on-focus append-to-body />`,
+    [
+        { open: true, inBody: false },
+        { open: true, inBody: true },
+    ],
+    focus,
+)
+when(
+    'autocomplete',
+    `<b-autocomplete :data="['a']" open-on-focus append-to-body />`,
+    [
+        { open: false, inBody: false },
+        { open: false, inBody: true },
+    ],
+    async () => {
+        focus()
+        await nextTick()
+        send('input', new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))()
+    },
+)
 const list = (attributes: string) =>
     `<b-autocomplete :data="['a', 'b']" open-on-focus ${attributes}>
         <template #header>H</template><template #footer>F</template>
@@ -456,15 +484,15 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'field.label-column': ['size'],
     'field.group': ['grouped', 'addons', 'wrap', 'position'],
     'field.message': ['type', 'tone'],
-    'input.icon': ['side', 'clickable'],
+    'input.icon': ['side', 'clickable', 'controlSize'],
     'input.counter': ['visible'],
-    'select.icon': ['side'],
+    'select.icon': ['side', 'controlSize'],
     'numberinput.control': ['operation'],
     'numberinput.button': ['operation', 'disabled'],
     dropdown: ['inBody'],
     'dropdown.menu': ['inBody'],
     autocomplete: ['inBody'],
-    'autocomplete.menu': ['position', 'inBody'],
+    'autocomplete.menu': ['inBody'],
     'autocomplete.header': ['highlighted', 'selectable'],
     'autocomplete.option': ['highlighted'],
     'autocomplete.footer': ['highlighted', 'selectable'],
@@ -473,7 +501,7 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
 /** Where the other states of a part come from. One case for each of them is enough. */
 const sourceOf = (part: CssPartName) => {
     if (part === 'input.icon' || part === 'select.icon') return 'icon'
-    if (part === 'dropdown.item' || part === 'dropdown.divider') return 'dropdown.item'
+    if (part === 'dropdown.item') return part
     return part.split('.')[0]
 }
 
