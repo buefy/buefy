@@ -25,6 +25,7 @@ const searchWords: Record<string, string[]> = {
     'documentation/languages': ['translations', 'i18n', 'locale'],
     'documentation/loading': ['spinner', 'loader'],
     'documentation/message': ['alert', 'banner'],
+    'documentation/migration': ['upgrade', 'upgrade guide'],
     'documentation/modal': ['popup', 'lightbox'],
     'documentation/navbar': ['hamburger menu', 'topbar', 'header'],
     'documentation/numberinput': ['stepper', 'counter'],

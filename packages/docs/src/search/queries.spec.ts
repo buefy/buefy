@@ -139,6 +139,11 @@ describe('what readers look for', () => {
         // The pages of the site itself
         ['changelog', '/changelog'],
         ['release notes', '/changelog'],
+        ['releases', '/changelog'],
+        ['versions', '/changelog'],
+        ['what is new', '/changelog'],
+        ['upgrade', '/documentation/migration'],
+        ['upgrade guide', '/documentation/migration'],
         ['support', '/support'],
         ['discord', '/support'],
         ['contribute', '/contribute'],
