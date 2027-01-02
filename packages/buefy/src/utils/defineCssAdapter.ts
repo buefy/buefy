@@ -35,6 +35,8 @@ function readState(raw: object) {
  * Makes an adapter for the `cssAdapter` option.
  *
  * @remarks
+ * Experimental: this can change in any release.
+ *
  * The option doesn't take a plain function, because Buefy's code for adapters is behind this one:
  * an app that never calls it doesn't load that code.
  *

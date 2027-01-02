@@ -26,7 +26,7 @@ type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right'
  * The parts that the `cssAdapter` option is asked for, and what it gets to know about each.
  *
  * @remarks
- * Experimental, like the option: a minor version can add, change and remove parts and states.
+ * Experimental, like the option: any release can add, change and remove parts and states.
  *
  * A part is an element that has a class without an adapter, or a native control. Components that
  * aren't here keep Buefy's classes for now.
@@ -302,7 +302,7 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
  * {@link defineCssAdapter}.
  *
  * @remarks
- * Experimental: this can change in a minor version.
+ * Experimental: this can change in any release.
  *
  * It replaces the classes of Buefy. Those of the app, in `class` and in props such as
  * `custom-class`, always stay. So do the names of Buefy that start with `b-`.

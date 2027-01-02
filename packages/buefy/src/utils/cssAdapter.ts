@@ -48,7 +48,7 @@ export interface DefinedCssAdapter {
 type WithApp = Pick<ComponentPublicInstance, '$'>
 
 /** The adapters of the `cssAdapter` option. */
-const getAdapters = ({ $ }: WithApp) =>
+export const getAdapters = ({ $ }: WithApp) =>
     ([] as unknown[])
         .concat(getConfig($.appContext).cssAdapter)
         // a list may have empty places, as `[isDark && darkAdapter, adapter]` has
@@ -77,9 +77,9 @@ export interface BuefyClass {
  * used. Put it into the `methods` of a component, and call it in a computed property for each part.
  *
  * @remarks
- * Only this file knows that there can be adapters. A component only names its parts, and says which
- * classes they have. `cssParts.ts` has the names and states, and `cssStates.ts` reads the states
- * from the component.
+ * Only this file and `useBuefyClass()`, which is for components with a `setup()`, know that there
+ * can be adapters. A component only names its parts, and says which classes they have.
+ * `cssParts.ts` has the names and states, and `cssStates.ts` reads the states from the component.
  *
  * A part is for one element, and every element with a class of Buefy needs one. Otherwise Bulma's
  * name stays there, without a style. Every class that depends on something needs a state that says

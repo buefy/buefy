@@ -5,7 +5,6 @@ import type BCheckboxButton from '../components/checkbox/CheckboxButton.vue'
 import type BDropdown from '../components/dropdown/Dropdown.vue'
 import type BDropdownItem from '../components/dropdown/DropdownItem.vue'
 import type BField from '../components/field/Field.vue'
-import type BFieldBody from '../components/field/FieldBody.vue'
 import type BIcon from '../components/icon/Icon.vue'
 import type BInput from '../components/input/Input.vue'
 import type BModal from '../components/modal/Modal.vue'
@@ -25,9 +24,124 @@ import { isChecked, looseEqual } from './looseEqual'
  * It isn't in the components, because only apps with an adapter load it.
  */
 
-type Vm<Component extends abstract new (...args: never) => unknown> = InstanceType<Component>
+/** The values of a component that the states of its parts need. */
+type Values<
+    Component extends abstract new (...args: never) => unknown,
+    Name extends keyof InstanceType<Component>,
+> = Pick<InstanceType<Component>, Name>
 
-const button = (vm: Vm<typeof BButton>) => ({
+/*
+ * A component passes itself, or an object with these values to `useBuefyClass()` if it has a
+ * `setup()`: its instance doesn't have them then. Such a component needs an interface here in place
+ * of `Values`, because its type would depend on itself otherwise.
+ */
+type ButtonValues = Values<
+    typeof BButton,
+    | 'type'
+    | 'size'
+    | 'rounded'
+    | 'loading'
+    | 'outlined'
+    | 'expanded'
+    | 'inverted'
+    | 'focused'
+    | 'active'
+    | 'hovered'
+    | 'selected'
+>
+type IconValues = Values<typeof BIcon, 'type' | 'size' | 'iconDrawn'>
+type FieldValues = Values<
+    typeof BField,
+    | 'horizontal'
+    | 'expanded'
+    | 'hasLabel'
+    | 'labelPosition'
+    | '$data'
+    | 'fieldLabelSize'
+    | 'grouped'
+    | 'hasAddons'
+    | 'groupMultiline'
+    | 'position'
+    | 'newType'
+>
+type InputValues = Values<
+    typeof BInput,
+    | 'statusType'
+    | 'size'
+    | 'rounded'
+    | 'type'
+    | 'expanded'
+    | 'loading'
+    | 'icon'
+    | 'hasIconRight'
+    | 'hasMessage'
+    | 'iconClickable'
+    | 'passwordReveal'
+    | 'iconRightClickable'
+    | 'isFocused'
+>
+type SelectValues = Values<
+    typeof BSelect,
+    'statusType' | 'size' | 'expanded' | 'loading' | 'multiple' | 'rounded' | 'selected' | 'icon'
+>
+type CheckboxValues = Values<typeof BCheckbox, 'type' | 'size' | 'isChecked' | 'indeterminate'>
+type RadioValues = Values<typeof BRadio, 'type' | 'size' | 'newValue' | 'nativeValue'>
+type SwitchValues = Values<
+    typeof BSwitch,
+    | 'type'
+    | 'passiveType'
+    | 'size'
+    | 'rounded'
+    | 'outlined'
+    | 'leftLabel'
+    | 'newValue'
+    | 'nativeValue'
+    | 'trueValue'
+    | 'isMouseDown'
+    | 'disabled'
+>
+export type CheckboxButtonValues = Values<
+    typeof BCheckboxButton,
+    'type' | 'size' | 'expanded' | 'isFocused' | 'checked'
+>
+type RadioButtonValues = Values<
+    typeof BRadioButton,
+    'type' | 'size' | 'expanded' | 'isFocused' | 'isSelected'
+>
+type NumberinputValues = Values<
+    typeof BNumberinput,
+    'type' | 'size' | 'controlsRounded' | 'expanded' | 'controlsPosition' | 'isDisabled'
+>
+type DropdownValues = Values<
+    typeof BDropdown,
+    | 'isOpen'
+    | 'inline'
+    | 'disabled'
+    | 'expanded'
+    | 'hoverable'
+    | 'isTouchEnabled'
+    | 'isMobileModal'
+    | 'scrollable'
+    | 'actualPosition'
+    | 'isInBody'
+>
+type DropdownItemValues = Values<
+    typeof BDropdownItem,
+    'isActive' | 'ariaDisabled' | 'paddingless' | 'custom' | 'hasLink'
+>
+type AutocompleteValues = Values<
+    typeof BAutocomplete,
+    | 'expanded'
+    | 'isOpenedTop'
+    | 'appendToBody'
+    | 'headerHovered'
+    | 'selectableHeader'
+    | 'footerHovered'
+    | 'selectableFooter'
+>
+type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
+
+const button = (vm: ButtonValues) => ({
     type: vm.type,
     size: vm.size,
     rounded: vm.rounded,
@@ -41,14 +155,14 @@ const button = (vm: Vm<typeof BButton>) => ({
     selected: vm.selected,
 })
 
-const icon = (vm: Vm<typeof BIcon>) => ({
+const icon = (vm: IconValues) => ({
     type: vm.type,
     size: vm.size,
     stroke: !!vm.iconDrawn?.stroke,
     spinning: !!vm.iconDrawn?.spinning,
 })
 
-const field = (vm: Vm<typeof BField>) => ({
+const field = (vm: FieldValues) => ({
     horizontal: vm.horizontal,
     expanded: vm.expanded,
     labelPosition: vm.hasLabel && !vm.horizontal ? vm.labelPosition : undefined,
@@ -57,7 +171,7 @@ const field = (vm: Vm<typeof BField>) => ({
     numberinputCompact: vm.$data._numberinput?.controlsPosition === 'compact',
 })
 
-const input = (vm: Vm<typeof BInput>) => ({
+const input = (vm: InputValues) => ({
     type: vm.statusType,
     size: vm.size,
     rounded: vm.rounded,
@@ -69,7 +183,7 @@ const input = (vm: Vm<typeof BInput>) => ({
     hasMessage: vm.hasMessage,
 })
 
-const select = (vm: Vm<typeof BSelect>) => ({
+const select = (vm: SelectValues) => ({
     type: vm.statusType,
     size: vm.size,
     expanded: vm.expanded,
@@ -80,20 +194,20 @@ const select = (vm: Vm<typeof BSelect>) => ({
     hasIconLeft: !!vm.icon,
 })
 
-const checkbox = (vm: Vm<typeof BCheckbox>) => ({
+const checkbox = (vm: CheckboxValues) => ({
     type: vm.type,
     size: vm.size,
     checked: vm.isChecked,
     indeterminate: vm.indeterminate,
 })
 
-const radio = (vm: Vm<typeof BRadio>) => ({
+const radio = (vm: RadioValues) => ({
     type: vm.type,
     size: vm.size,
     checked: looseEqual(vm.newValue, vm.nativeValue),
 })
 
-const switchState = (vm: Vm<typeof BSwitch>) => ({
+const switchState = (vm: SwitchValues) => ({
     type: vm.type,
     passiveType: vm.passiveType,
     size: vm.size,
@@ -104,7 +218,7 @@ const switchState = (vm: Vm<typeof BSwitch>) => ({
     pressed: vm.isMouseDown && !vm.disabled,
 })
 
-const checkboxButton = (vm: Vm<typeof BCheckboxButton>) => ({
+const checkboxButton = (vm: CheckboxButtonValues) => ({
     type: vm.type,
     size: vm.size,
     expanded: vm.expanded,
@@ -112,7 +226,7 @@ const checkboxButton = (vm: Vm<typeof BCheckboxButton>) => ({
     checked: vm.checked,
 })
 
-const radioButton = (vm: Vm<typeof BRadioButton>) => ({
+const radioButton = (vm: RadioButtonValues) => ({
     type: vm.type,
     size: vm.size,
     expanded: vm.expanded,
@@ -120,7 +234,7 @@ const radioButton = (vm: Vm<typeof BRadioButton>) => ({
     checked: vm.isSelected,
 })
 
-const numberinput = (vm: Vm<typeof BNumberinput>) => ({
+const numberinput = (vm: NumberinputValues) => ({
     type: vm.type,
     size: vm.size,
     rounded: vm.controlsRounded,
@@ -128,7 +242,7 @@ const numberinput = (vm: Vm<typeof BNumberinput>) => ({
     compact: vm.controlsPosition === 'compact',
 })
 
-const dropdown = (vm: Vm<typeof BDropdown>) => ({
+const dropdown = (vm: DropdownValues) => ({
     open: vm.isOpen || vm.inline,
     disabled: vm.disabled,
     expanded: vm.expanded,
@@ -140,7 +254,7 @@ const dropdown = (vm: Vm<typeof BDropdown>) => ({
     position: vm.actualPosition,
 })
 
-const dropdownItem = (vm: Vm<typeof BDropdownItem>) => ({
+const dropdownItem = (vm: DropdownItemValues) => ({
     selected: vm.isActive,
     disabled: !!vm.ariaDisabled,
     paddingless: vm.paddingless,
@@ -148,9 +262,9 @@ const dropdownItem = (vm: Vm<typeof BDropdownItem>) => ({
     hasLink: vm.hasLink,
 })
 
-const autocomplete = (vm: Vm<typeof BAutocomplete>) => ({ expanded: vm.expanded })
+const autocomplete = (vm: AutocompleteValues) => ({ expanded: vm.expanded })
 
-const modal = (vm: Vm<typeof BModal>) => ({
+const modal = (vm: ModalValues) => ({
     fullScreen: vm.fullScreen,
     inContainer: vm.isInContainer,
     hasCard: vm.hasModalCard,
@@ -165,41 +279,35 @@ type RawState<State> = {
  * The state of each part.
  *
  * @remarks
- * `vm` is the component that asks. For a part that is the root of another component of Buefy, that
- * is the one inside, and `outer` is the one around it.
+ * `vm` has the values of the component that asks. For a part that is the root of another component
+ * of Buefy, that is the one inside, and `outer` has those of the one around it.
  *
- * `vm` is `never` here, so that each function has to say which component it reads from. Otherwise it
- * would be `any`, and nothing would find a misspelled name. TypeScript can't check that this is the
- * component that asks, because the type of a component would depend on itself then.
+ * `vm` is `never` in the check at the end, so that each function has to say what it reads from.
+ * Otherwise it would be `any`, and nothing would find a misspelled name. TypeScript can't check that
+ * a component with the Options API is the right one, because its type would depend on itself then.
  * `cssAdapter.states.spec.ts` does.
  */
-export const cssStates: {
-    [Name in CssPartName]: (
-        vm: never,
-        detail: Name extends keyof CssPartDetails ? CssPartDetails[Name] : never,
-        outer: Name extends CssRootPartName ? never : undefined,
-    ) => RawState<CssPartStates[Name]>
-} = {
+export const cssStates = {
     button,
     icon,
     field,
-    'field.label-column': (vm: Vm<typeof BField>) => ({ ...field(vm), size: vm.fieldLabelSize }),
+    'field.label-column': (vm: FieldValues) => ({ ...field(vm), size: vm.fieldLabelSize }),
     'field.label': field,
-    'field.body': (vm: Vm<typeof BField> | Vm<typeof BFieldBody>) => ({
+    'field.body': (vm: FieldValues | object) => ({
         // BFieldBody is only there in a horizontal field
         horizontal: 'horizontal' in vm ? vm.horizontal : true,
     }),
-    'field.group': (vm: Vm<typeof BField>, _, outer: Vm<typeof BField>) => ({
+    'field.group': (vm: FieldValues, _, outer: FieldValues) => ({
         ...field(vm),
         grouped: outer.grouped,
         addons: !outer.grouped && outer.hasAddons(),
         wrap: outer.groupMultiline,
         position: outer.position?.split('-')[1],
     }),
-    'field.message': (vm: Vm<typeof BField>) => ({ ...field(vm), type: vm.newType }),
+    'field.message': (vm: FieldValues) => ({ ...field(vm), type: vm.newType }),
     'input.control': input,
     input,
-    'input.icon': (vm: Vm<typeof BIcon>, side, outer: Vm<typeof BInput>) => ({
+    'input.icon': (vm: IconValues, side, outer: InputValues) => ({
         ...icon(vm),
         side,
         clickable:
@@ -207,11 +315,11 @@ export const cssStates: {
                 ? outer.iconClickable
                 : outer.passwordReveal || outer.iconRightClickable,
     }),
-    'input.counter': (vm: Vm<typeof BInput>) => ({ ...input(vm), visible: !!vm.isFocused }),
+    'input.counter': (vm: InputValues) => ({ ...input(vm), visible: !!vm.isFocused }),
     'select.control': select,
     'select.box': select,
     select,
-    'select.icon': (vm: Vm<typeof BIcon>) => ({ ...icon(vm), side: 'left' }),
+    'select.icon': (vm: IconValues) => ({ ...icon(vm), side: 'left' }),
     checkbox,
     'checkbox.input': checkbox,
     'checkbox.check': checkbox,
@@ -231,42 +339,42 @@ export const cssStates: {
     'radio-button.control': radioButton,
     'radio-button.input': radioButton,
     numberinput,
-    'numberinput.control': (vm: Vm<typeof BNumberinput>, operation) => ({
+    'numberinput.control': (vm: NumberinputValues, operation) => ({
         ...numberinput(vm),
         operation,
     }),
-    'numberinput.button': (vm: Vm<typeof BNumberinput>, operation) => ({
+    'numberinput.button': (vm: NumberinputValues, operation) => ({
         ...numberinput(vm),
         operation,
         disabled: vm.isDisabled(operation),
     }),
-    dropdown: (vm: Vm<typeof BDropdown>, inBody) => ({ ...dropdown(vm), inBody }),
+    dropdown: (vm: DropdownValues, inBody) => ({ ...dropdown(vm), inBody }),
     'dropdown.trigger': dropdown,
     'dropdown.background': dropdown,
-    'dropdown.menu': (vm: Vm<typeof BDropdown>) => ({ ...dropdown(vm), inBody: vm.isInBody }),
+    'dropdown.menu': (vm: DropdownValues) => ({ ...dropdown(vm), inBody: vm.isInBody }),
     'dropdown.content': dropdown,
     'dropdown.item': dropdownItem,
     'dropdown.divider': dropdownItem,
-    autocomplete: (vm: Vm<typeof BAutocomplete>, inBody) => ({ ...autocomplete(vm), inBody }),
-    'autocomplete.menu': (vm: Vm<typeof BAutocomplete>) => ({
+    autocomplete: (vm: AutocompleteValues, inBody) => ({ ...autocomplete(vm), inBody }),
+    'autocomplete.menu': (vm: AutocompleteValues) => ({
         ...autocomplete(vm),
         position: vm.isOpenedTop ? 'top' : 'bottom',
         inBody: vm.appendToBody,
     }),
     'autocomplete.content': autocomplete,
-    'autocomplete.header': (vm: Vm<typeof BAutocomplete>) => ({
+    'autocomplete.header': (vm: AutocompleteValues) => ({
         ...autocomplete(vm),
         highlighted: !!vm.headerHovered,
         selectable: vm.selectableHeader,
     }),
     'autocomplete.group': autocomplete,
     'autocomplete.group-label': autocomplete,
-    'autocomplete.option': (vm: Vm<typeof BAutocomplete>, highlighted) => ({
+    'autocomplete.option': (vm: AutocompleteValues, highlighted) => ({
         ...autocomplete(vm),
         highlighted,
     }),
     'autocomplete.empty': autocomplete,
-    'autocomplete.footer': (vm: Vm<typeof BAutocomplete>) => ({
+    'autocomplete.footer': (vm: AutocompleteValues) => ({
         ...autocomplete(vm),
         highlighted: !!vm.footerHovered,
         selectable: vm.selectableFooter,
@@ -275,4 +383,15 @@ export const cssStates: {
     'modal.background': modal,
     'modal.content': modal,
     'modal.close': modal,
+} satisfies {
+    [Name in CssPartName]: (
+        vm: never,
+        detail: Name extends keyof CssPartDetails ? CssPartDetails[Name] : never,
+        outer: Name extends CssRootPartName ? never : undefined,
+    ) => RawState<CssPartStates[Name]>
+}
+
+/** What `useBuefyClass()` needs for a part. */
+export type CssPartValues = {
+    [Name in CssPartName]: Parameters<(typeof cssStates)[Name]>[0]
 }

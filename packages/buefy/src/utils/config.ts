@@ -727,7 +727,7 @@ export interface BuefyConfig {
      * answer counts.
      *
      * @remarks
-     * Experimental: this can change in a minor version. Only some components ask it for now, see
+     * Experimental: this can change in any release. Only some components ask it for now, see
      * `CssPartStates`. Without it, Buefy uses the classes of Bulma.
      *
      * Set it before the app is mounted. A component that is already on the page keeps its classes
