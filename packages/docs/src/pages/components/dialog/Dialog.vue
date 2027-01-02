@@ -12,7 +12,8 @@
                 <code>ariaRole</code> to <code>'alertdialog'</code> for a message or a question, and
                 to <code>'dialog'</code> for a prompt, and set <code>ariaModal</code> to
                 <code>true</code>. The title then names the dialog, or the message if there is no
-                title.
+                title. The short form, <code>dialog.alert('Everything looks fine!')</code>, only
+                sets the message, so such a dialog has no role.
             </p>
         </div>
 

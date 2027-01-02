@@ -1,5 +1,5 @@
 <template>
-    <b-carousel :indicator-inside="false">
+    <b-carousel :autoplay="false" :indicator-inside="false">
         <b-carousel-item v-for="(item, i) in 6" :key="i">
             <b-image class="image" :src="getImgUrl(i)" :alt="`Photo ${i + 1}`"></b-image>
         </b-carousel-item>

@@ -7,13 +7,20 @@
                 so that your layout isn't broken because of image loading or image errors - Bulma
                 <a href="https://bulma.io/documentation/elements/image/" target="_blank">image</a>.
             </blockquote>
+            <p>
+                By default, the slides change by themselves. Most examples set
+                <code>autoplay</code> to <code>false</code>, so that nothing moves while you read.
+                If your slides move, give readers a way to stop them, such as the
+                <em>Autoplay</em> switch in <a href="#custom">Custom</a>.
+            </p>
         </div>
 
         <Example :component="ExSimple" :code="ExSimpleCode" vertical />
 
         <Example title="Custom" :component="ExFull" :code="ExFullCode">
-            This example uses <code>order</code> to maintain the consistent order while the number
-            of items may change.
+            Turn on <em>Autoplay</em> to let the slides change by themselves, and turn it off to
+            stop them. This example uses <code>order</code> to maintain the consistent order while
+            the number of items may change.
         </Example>
 
         <!-- Readers can type the name of any icon -->

@@ -34,6 +34,7 @@
         </div>
 
         <b-carousel
+            :autoplay="false"
             :arrow="arrow"
             :repeat="arrowBoth"
             :arrow-hover="arrowHover"
