@@ -6,10 +6,11 @@ import { commands, page } from 'vitest/browser'
 
 import Buefy from '../src'
 import { createTestApp } from './app'
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 
 const checkboxes = (host: ParentNode = document) =>
-    Array.from(host.querySelectorAll('tbody .checkbox-cell input'))
+    Array.from(host.querySelectorAll(`tbody ${part('table.checkbox-cell')} input`))
 const table = (cell: string, attrs = '') => `<b-table :data="rows" checkable ${attrs}>
     <b-table-column field="card" label="Card" v-slot="{ row }">${cell}</b-table-column>
     <b-table-column field="name" label="Name" v-slot="{ row }">{{ row.name }}</b-table-column>

@@ -3,6 +3,7 @@ import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTimepicker from '@components/timepicker/Timepicker.vue'
 import config, { setOptions } from '@utils/config'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BTimepicker>>
 
@@ -99,7 +100,7 @@ describe('BTimepicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.timepicker')
+            const root = wrapper.find(part('timepicker'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -123,7 +124,7 @@ describe('BTimepicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.timepicker')
+            const root = wrapper.find(part('timepicker'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()

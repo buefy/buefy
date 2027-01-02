@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { defineComponent, h, markRaw } from 'vue'
 
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 import './short-animations.css'
 
@@ -244,7 +245,7 @@ describe('Navbar', () => {
             data(),
         )
         makePageScroll()
-        const more = document.querySelector<HTMLElement>('.navbar-link')!
+        const more = document.querySelector<HTMLElement>(part('navbar.dropdown-link'))!
         more.focus()
         await press('Enter')
         expect(changes).toEqual([true])

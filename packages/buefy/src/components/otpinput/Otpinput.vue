@@ -1,8 +1,8 @@
 <template>
-    <div class="control b-otpinput" :class="rootClasses" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <input
             ref="input"
-            class="b-otpinput-native"
+            :class="buefyClass('otpinput.input', 'b-otpinput-native')"
             autocomplete="one-time-code"
             autocapitalize="none"
             spellcheck="false"
@@ -19,12 +19,11 @@
             @mousedown="onMousedown"
             @focus="onNativeFocus"
             @blur="onNativeBlur" />
-        <div ref="cells" class="b-otpinput-cells" aria-hidden="true">
-            <span
-                v-for="(cell, index) in cells"
-                :key="index"
-                class="input b-otpinput-cell"
-                :class="[size, statusType, cell.classes]">
+        <div
+            ref="cells"
+            :class="buefyClass('otpinput.cells', 'b-otpinput-cells')"
+            aria-hidden="true">
+            <span v-for="(cell, index) in cells" :key="index" :class="getCellPartClass(cell)">
                 {{ cell.char }}
             </span>
         </div>
@@ -36,6 +35,8 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses, CssPartDetails } from '../../utils/cssAdapter'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { isUnmounting } from '../../utils/unmountGuard'
 import { trackElement } from '../../utils/knownElements'
@@ -114,6 +115,9 @@ export default defineComponent({
                 },
             ]
         },
+        rootPartClass(): CssClasses {
+            return this.buefyClass('otpinput', ['control b-otpinput', this.rootClasses])
+        },
         cells() {
             const { selectionStart: start, selectionEnd: end, isFocused, length } = this
             // the input is transparent, so only the boxes can show unfinished text
@@ -123,13 +127,9 @@ export default defineComponent({
 
             return Array.from({ length }, (_, index) => ({
                 char: text[index],
-                classes: {
-                    'is-rounded': this.rounded,
-                    'is-filled': index < text.length,
-                    'is-focused': isFocused && !hasRange && index === caret,
-                    'is-caret-after': start === length,
-                    'is-selected': hasRange && index >= start && index < end,
-                },
+                filled: index < text.length,
+                focused: isFocused && !hasRange && index === caret,
+                selected: hasRange && index >= start && index < end,
             }))
         },
     },
@@ -143,6 +143,22 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getCellPartClass(cell: CssPartDetails['otpinput.cell']) {
+            const classes = [
+                'input b-otpinput-cell',
+                this.size,
+                this.statusType,
+                {
+                    'is-rounded': this.rounded,
+                    'is-filled': cell.filled,
+                    'is-focused': cell.focused,
+                    'is-caret-after': this.selectionStart === this.length,
+                    'is-selected': cell.selected,
+                },
+            ]
+            return this.buefyClass('otpinput.cell', classes, cell)
+        },
         clean(value: unknown): string {
             const text = String(value ?? '').normalize('NFKC')
             const invalidCharacters = this.mode === 'numeric' ? /[^0-9]/g : /[^0-9a-z]/gi

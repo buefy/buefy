@@ -1,6 +1,6 @@
 <template>
     <div
-        class="b-clockpicker-face"
+        :class="buefyClass('clockpicker.face', 'b-clockpicker-face')"
         @mousedown="onMouseDown"
         @mouseup="onMouseUp"
         @mousemove="onDragMove"
@@ -9,7 +9,7 @@
         @touchmove="onDragMove">
         <div
             :key="label"
-            class="b-clockpicker-face-slider"
+            :class="buefyClass('clockpicker.slider', 'b-clockpicker-face-slider')"
             role="slider"
             :tabindex="disabled ? undefined : 0"
             :aria-label="label"
@@ -20,13 +20,17 @@
             :aria-disabled="disabled || undefined"
             @keydown="onKeydown"
             @keyup.enter="onEnterUp" />
-        <div class="b-clockpicker-face-outer-ring" ref="clock" aria-hidden="true">
-            <div class="b-clockpicker-face-hand" :style="handStyle" />
+        <div
+            :class="buefyClass('clockpicker.dial', 'b-clockpicker-face-outer-ring')"
+            ref="clock"
+            aria-hidden="true">
+            <div
+                :class="buefyClass('clockpicker.hand', 'b-clockpicker-face-hand')"
+                :style="handStyle" />
             <span
                 v-for="(num, index) of faceNumbers"
                 :key="index"
-                class="b-clockpicker-face-number"
-                :class="getFaceNumberClasses(num)"
+                :class="getNumberPartClass(num)"
                 :style="{ transform: getNumberTranslate(num.value) }">
                 <span>{{ num.label }}</span>
             </span>
@@ -37,6 +41,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
+
+import { buefyClass } from '../../utils/cssAdapter'
 
 // These should match the variables in clockpicker.scss
 const indicatorSize = 40
@@ -59,6 +65,10 @@ interface Point {
  */
 export default defineComponent({
     name: 'BClockpickerFace',
+    inject: {
+        // for the `cssAdapter` option
+        $clockpicker: { default: false },
+    },
     props: {
         pickerSize: Number,
         min: Number,
@@ -181,6 +191,15 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getNumberPartClass(num: FaceNumber) {
+            const classes = this.getFaceNumberClasses(num)
+            return this.buefyClass(
+                'clockpicker.number',
+                ['b-clockpicker-face-number', classes],
+                classes,
+            )
+        },
         /** A fieldset around the clock can also disable it, which no prop tells. */
         isInactive(): boolean {
             return this.disabled || this.$el.closest('fieldset:disabled') !== null

@@ -2,8 +2,8 @@
     <div>
         <b-message type="is-warning">
             <strong>Experimental.</strong> The names of parts and states, and the option itself, can
-            change in any release, and only <a href="#parts">some components</a> have parts so far.
-            The others keep the classes of Buefy, and need its CSS.
+            change in any release. All components have <a href="#parts">parts</a>. Only elements
+            without classes have none.
         </b-message>
         <div class="content">
             <p>
@@ -20,6 +20,39 @@
                 <router-link to="/documentation/tailwind">Tailwind CSS</router-link>.
             </p>
         </div>
+
+        <section>
+            <SectionTitle id="buefy-or-oruga" class="title is-4">Buefy or Oruga?</SectionTitle>
+            <div class="content">
+                <p>
+                    <a href="https://oruga-ui.com" target="_blank" rel="noopener">Oruga</a> is a Vue
+                    library made to work with any CSS, and it could do that long before Buefy had
+                    adapters. Both let you bring your own classes:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Buefy with an adapter is simpler.</strong> One function gives the
+                        classes for the whole app, and Bulma's stay wherever it gives none. Choose
+                        it if you already use Buefy, or if you like Bulma and want to move to other
+                        CSS step by step.
+                    </li>
+                    <li>
+                        <strong>Oruga gives you finer control.</strong> Elements and their variants
+                        have a class setting each, for the whole app or for a single component. It
+                        has
+                        <a
+                            href="https://oruga-ui.com/documentation/themes.html"
+                            target="_blank"
+                            rel="noopener"
+                            >ready-made themes</a
+                        >
+                        for Bulma, Bootstrap and Tailwind, and one of its own. Choose it if you want
+                        to decide about every detail, or start with your own design.
+                    </li>
+                </ul>
+            </div>
+            <hr class="is-medium" />
+        </section>
 
         <section>
             <SectionTitle id="write-one" class="title is-4">Write an adapter</SectionTitle>
@@ -96,7 +129,9 @@
                     In Nuxt, set the option in <code>app.config.ts</code>, because
                     <code>nuxt.config.ts</code> can't pass functions to the app. Import your adapter
                     with <code>~/adapter</code>. The adapters of layers are asked after the one of
-                    the app.
+                    the app. Don't forget <code>defineCssAdapter()</code>: if the app and a layer
+                    both set an adapter, Nuxt calls a plain function of the app itself, and both
+                    adapters are lost without a message.
                 </p>
             </div>
             <CodeView :code="preformat(nuxt)" lang="javascript" expanded />
@@ -114,8 +149,14 @@
                         <code>class</code>, and in props such as <code>custom-class</code>.
                     </li>
                     <li>
-                        <strong>Names that start with <code>b-</code></strong> stay too, and
-                        <code>animation-content</code>. Buefy's scripts need them.
+                        <strong>Names that start with <code>b-</code></strong> stay too, and so do
+                        <code>animation-content</code> and <code>has-spinning-icon</code>. Buefy
+                        needs them.
+                    </li>
+                    <li>
+                        <strong>The elements that hold notices</strong> always have
+                        <code>notices</code> and <code>is-top</code> or <code>is-bottom</code>. They
+                        cover the page, so they must let the pointer through.
                     </li>
                     <li>
                         <strong>Some names have a meaning.</strong> Use <code>dropdown-menu</code>,
@@ -124,12 +165,15 @@
                         in Buefy. Scripts also find elements of your app by these names.
                     </li>
                     <li>
-                        <strong>Transitions</strong> such as <code>fade</code> keep their names.
-                        Without CSS for them, a component opens without an animation.
+                        <strong>Transitions</strong> such as <code>fade</code> and
+                        <code>fadeInDown</code> keep their names. Without CSS for them, a component
+                        opens without an animation.
                     </li>
                     <li>
-                        <strong>Classes of the page</strong> don't reach the adapter. If you don't
-                        load the CSS of Buefy, add this:
+                        <strong>Classes of the page</strong> don't reach the adapter. A fixed navbar
+                        sets classes such as <code>has-navbar-fixed-top</code> on <code>body</code>,
+                        to make room for itself. If you don't load the CSS of Buefy, style them, and
+                        add this:
                     </li>
                 </ul>
             </div>
@@ -139,42 +183,6 @@
                     Set the option before the app is mounted. A component that is already on the
                     page keeps its classes until its own state changes.
                 </p>
-            </div>
-            <hr class="is-medium" />
-        </section>
-
-        <section>
-            <SectionTitle id="parts" class="title is-4">Parts</SectionTitle>
-            <div class="content">
-                <p>
-                    The name before the dot is the component. Each part gets the
-                    <a href="#states">states of its component</a>, and some have more. Only
-                    <code>field.body</code> and <code>dropdown.divider</code> don't get them.
-                </p>
-            </div>
-            <div class="table-container">
-                <table class="table is-bordered is-striped is-narrow">
-                    <thead>
-                        <tr>
-                            <th>Part</th>
-                            <th>Element</th>
-                            <th>More states</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="part in partRows" :id="`part-${part.name}`" :key="part.name">
-                            <td>
-                                <code>{{ part.name }}</code>
-                            </td>
-                            <td v-html="part.what" />
-                            <td>
-                                <div v-for="[name, text] in part.own" :key="name">
-                                    <code>{{ name }}</code><span v-if="text" v-html="`: ${text}`" />
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
             <hr class="is-medium" />
         </section>
@@ -196,30 +204,104 @@
                     </li>
                 </ul>
             </div>
-            <div class="table-container">
-                <table class="table is-bordered is-narrow">
-                    <thead>
-                        <tr>
-                            <th>Parts</th>
-                            <th>States</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="row in stateRows" :key="row.name">
-                            <td>
-                                <div v-for="part in row.parts" :key="part">
-                                    <code>{{ part }}</code>
-                                </div>
-                            </td>
-                            <td>
-                                <div v-for="[name, text] in row.states" :key="name">
-                                    <code>{{ name }}</code><span v-if="text" v-html="`: ${text}`" />
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <hr class="is-medium" />
+        </section>
+
+        <section>
+            <SectionTitle id="parts" class="title is-4">Parts</SectionTitle>
+            <div class="content">
+                <p>
+                    The name before the dot is the component. For each component, one table has its
+                    parts. A second one has the <a href="#states">states</a> that several parts
+                    share. A part gets the states of each row there that names it, and those listed
+                    next to it.
+                </p>
+                <ul>
+                    <li v-for="group in partGroups" :key="group.id">
+                        {{ group.title }}:
+                        <template
+                            v-for="(component, index) in group.components"
+                            :key="component.id">
+                            <template v-if="index">, </template>
+                            <router-link :to="`#${component.id}`">{{
+                                component.title
+                            }}</router-link>
+                        </template>
+                    </li>
+                </ul>
             </div>
+
+            <template v-for="group in partGroups" :key="group.id">
+                <SectionTitle :id="group.id" :level="3" class="title is-5">
+                    {{ group.title }}
+                </SectionTitle>
+                <template v-for="component in group.components" :key="component.id">
+                    <SectionTitle :id="component.id" :level="4" class="title is-6">
+                        {{ component.title }}
+                    </SectionTitle>
+                    <div class="table-container">
+                        <table class="table is-bordered is-striped is-narrow is-fullwidth">
+                            <thead>
+                                <tr>
+                                    <th>Part</th>
+                                    <th>Element</th>
+                                    <th>More states</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="part in component.parts"
+                                    :id="`part-${part.name}`"
+                                    :key="part.name">
+                                    <td>
+                                        <code>{{ part.name }}</code>
+                                    </td>
+                                    <td v-html="part.what" />
+                                    <td>
+                                        <div v-for="set in part.also" :key="set">
+                                            Those of <code>{{ set }}</code>
+                                        </div>
+                                        <div v-for="[name, text] in part.own" :key="name">
+                                            <code>{{ name }}</code><span
+                                                v-if="text"
+                                                v-html="`: ${text}`" />
+                                        </div>
+                                        <template v-if="!part.sets.length && !part.own.length">
+                                            No states
+                                        </template>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div v-if="component.states.length" class="table-container">
+                        <table class="table is-bordered is-narrow is-fullwidth">
+                            <thead>
+                                <tr>
+                                    <th>Parts</th>
+                                    <th>States</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="row in component.states" :key="row.name">
+                                    <td>
+                                        <div v-for="part in row.parts" :key="part">
+                                            <code>{{ part }}</code>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div v-for="[name, text] in row.states" :key="name">
+                                            <code>{{ name }}</code><span
+                                                v-if="text"
+                                                v-html="`: ${text}`" />
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+            </template>
         </section>
     </div>
 </template>
@@ -232,13 +314,13 @@ import CodeView from '@/components/CodeView.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 import { preformat } from '@/utils'
 
-import { partRows, stateRows } from './cssParts'
+import { partGroups } from './cssParts'
 import * as usage from './usage/cssAdapters'
 
 export default defineComponent({
     components: { BMessage, CodeView, SectionTitle },
     data() {
-        return { partRows, stateRows, ...usage }
+        return { partGroups, ...usage }
     },
     methods: { preformat },
 })

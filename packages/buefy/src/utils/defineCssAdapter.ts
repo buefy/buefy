@@ -5,15 +5,39 @@ import type { CssAdapterFunction, CssPart, CssPartName } from './cssParts'
 import { cssStates } from './cssStates'
 
 /**
- * No adapter can take these away: every name that starts with `b-`, which is Buefy's own, and
- * `animation-content`, by which a Tooltip finds the modal around it.
+ * No adapter can take these away: every name that starts with `b-`, which is Buefy's own,
+ * `animation-content`, by which a Tooltip finds the modal around it, and `has-spinning-icon`, which
+ * keeps the styles of a Tree from turning an icon that turns already.
  */
-const KEPT = /^(b-.+|animation-content)$/
+const KEPT = /^(b-.+|animation-content|has-spinning-icon)$/
+
+/**
+ * Names that an element only gets with an adapter, because the scripts and the styles for
+ * right-to-left pages find it by a class of Bulma otherwise. Without an adapter, they would change
+ * the HTML of every app.
+ */
+const ADDED: { [Name in CssPartName]?: string } = {
+    'carousel.item': 'b-carousel-item',
+    'carousel-list.slides': 'b-carousel-slides',
+    'steps.panel': 'b-step-item',
+    'tabs.panel': 'b-tab-item',
+}
+
+const getAdded = (name: CssPartName, { direction, draggable }: Record<string, unknown>) => [
+    ADDED[name],
+    // the styles turn what is right inside, so this is not for the button around an icon
+    direction && /(icon|arrow)$/.test(name) && `b-${direction}-icon`,
+    name === 'carousel-list' && draggable && 'b-draggable',
+]
 
 const isTone = (name: string) => name === 'light' || name === 'dark'
 
 /** The states that are a color, and where the second name of each goes. */
-const TONES: Record<string, string> = { type: 'tone', passiveType: 'passiveTone' }
+const TONES: Record<string, string> = {
+    type: 'tone',
+    passiveType: 'passiveTone',
+    closeType: 'closeTone',
+}
 
 /** Takes the `is-` from names, and splits the two of a color. */
 function readState(raw: object) {
@@ -74,8 +98,10 @@ export function defineCssAdapter(adapter: CssAdapterFunction): CssAdapter {
             (root ? root.detail : detail) as never,
             root?.vm as never,
         )
-        const answer = adapter({ name, state: readState(raw), classes: own } as unknown as CssPart)
-        return answer == null ? undefined : [own.filter((item) => KEPT.test(item)), answer]
+        const state = readState(raw)
+        const answer = adapter({ name, state, classes: own } as unknown as CssPart)
+        if (answer == null) return undefined
+        return [own.filter((item) => KEPT.test(item)), getAdded(name, state), answer]
     }
     /*
      * In a list, because some tools merge the options of several places before Buefy gets them.

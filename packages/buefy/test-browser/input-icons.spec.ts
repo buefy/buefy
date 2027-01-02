@@ -69,7 +69,7 @@ it('does not open a picker when its icon clears it and disappears', async () => 
     await press('{Enter}')
     await expect.poll(() => state.date).toBeNull()
     await settle()
-    expect(document.activeElement).toBe(document.querySelector('.datepicker input'))
+    expect(document.activeElement).toBe(document.querySelector(`${part('datepicker')} input`))
     expect(document.querySelector(part('dropdown', 'open'))).toBeNull()
 })
 

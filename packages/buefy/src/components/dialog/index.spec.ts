@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { DialogProgrammatic } from '@components/dialog'
+import { part } from '../../../test-adapters/parts'
 
 interface OpenedDialog {
     $: { isUnmounted: boolean }
@@ -8,7 +9,9 @@ interface OpenedDialog {
 }
 
 function footerButtons() {
-    return Array.from(document.querySelectorAll<HTMLButtonElement>('.modal-card-foot button'))
+    return Array.from(
+        document.querySelectorAll<HTMLButtonElement>(`${part('dialog.footer')} button`),
+    )
 }
 
 function lastButton() {
@@ -59,8 +62,10 @@ describe('DialogProgrammatic', () => {
         }) as unknown as OpenedDialog
         await nextTick()
 
-        expect(document.querySelector('.dialog.modal.my-dialog')).not.toBeNull()
-        expect(document.querySelector('.modal-card.animation-content.my-content')).not.toBeNull()
+        expect(document.querySelector(`${part('dialog')}.my-dialog`)).not.toBeNull()
+        expect(
+            document.querySelector(`${part('dialog.card')}.animation-content.my-content`),
+        ).not.toBeNull()
         dialog.close()
         await settle()
     })
@@ -76,8 +81,11 @@ describe('DialogProgrammatic', () => {
         }) as unknown as OpenedDialog
         await nextTick()
 
-        const { classList } = document.querySelector('.modal-card')!
-        expect([...classList]).toEqual(['modal-card', 'animation-content', 'first', 'second'])
+        const { classList } = document.querySelector(part('dialog.card'))!
+        expect([...classList]).toEqual(
+            expect.arrayContaining(['animation-content', 'first', 'second']),
+        )
+        expect(classList.contains('third')).toBe(false)
         expect(warn).not.toHaveBeenCalled()
         dialog.close()
         await settle()
@@ -149,7 +157,7 @@ describe('DialogProgrammatic', () => {
             const getComputedStyle = window.getComputedStyle.bind(window)
             vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
                 const style = getComputedStyle(el)
-                if (!(el as Element).classList?.contains('dialog')) return style
+                if (!(el as Element).matches?.(part('dialog'))) return style
                 return Object.assign(Object.create(style), {
                     transitionDelay: '0s',
                     transitionDuration: '0.25s',

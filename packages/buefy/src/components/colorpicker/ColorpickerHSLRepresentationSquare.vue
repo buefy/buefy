@@ -1,14 +1,16 @@
 <template>
-    <div class="b-colorpicker-square" :style="{ width: `${size}px` }">
+    <div
+        :class="buefyClass('colorpicker.square', 'b-colorpicker-square')"
+        :style="{ width: `${size}px` }">
         <div
-            class="colorpicker-square-slider-hue"
+            :class="buefyClass('colorpicker.hue', 'colorpicker-square-slider-hue')"
             @click="clickHue"
             @mousedown.prevent="startMouseCapture"
             @touchstart.prevent="startMouseCapture">
             <div
                 ref="hueCursor"
                 role="slider"
-                class="hue-range-thumb"
+                :class="buefyClass('colorpicker.hue-thumb', 'hue-range-thumb')"
                 tabindex="0"
                 :aria-label="buefyTexts.hue"
                 aria-valuemin="0"
@@ -18,7 +20,8 @@
                 @keydown="hueKeyPress" />
         </div>
         <div
-            class="colorpicker-square-slider-sl"
+            ref="shade"
+            :class="buefyClass('colorpicker.shade', 'colorpicker-square-slider-sl')"
             :style="{
                 background: SLBackground,
                 margin: `${thickness}px`,
@@ -29,7 +32,7 @@
             <div
                 ref="slCursor"
                 role="slider"
-                class="sl-range-thumb"
+                :class="buefyClass('colorpicker.shade-thumb', 'sl-range-thumb')"
                 tabindex="0"
                 :aria-label="buefyTexts.saturationAndLightness"
                 aria-valuemin="0"
@@ -50,6 +53,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import Color from '../../utils/color'
@@ -73,6 +77,10 @@ const precision = (strs: TemplateStringsArray, ...values: (number | string)[]) =
 
 export default defineComponent({
     name: 'BColorpickerHSLRepresentationSquare',
+    inject: {
+        // for the `cssAdapter` option
+        $colorpicker: { default: false },
+    },
     props: {
         value: {
             type: Object as PropType<Hsl>,
@@ -176,6 +184,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         increaseHue(value = 1) {
             this.hue = (this.hue + value) % 360
         },
@@ -290,7 +299,7 @@ export default defineComponent({
             event.stopPropagation()
 
             this.captureMouse = true
-            if ((event.target as Element).closest('.colorpicker-square-slider-sl') !== null) {
+            if ((this.$refs.shade as Element).contains(event.target as Element)) {
                 this.captureType = 'sl'
             } else {
                 this.captureType = 'hue'

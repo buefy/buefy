@@ -5,6 +5,7 @@ import BDatepicker from '@components/datepicker/Datepicker.vue'
 
 import config, { setOptions } from '@utils/config'
 import { isMobile } from '@utils/helpers'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BDatepicker>>
 
@@ -128,7 +129,7 @@ describe('BDatepicker', () => {
             })
             const pick = (day: string) =>
                 picker
-                    .findAll('a.datepicker-cell.is-selectable')
+                    .findAll(`${part('datepicker.day')}[role="button"]`)
                     .find((cell) => cell.text() === day)!
                     .trigger('click')
 
@@ -149,7 +150,7 @@ describe('BDatepicker', () => {
                     picker.setProps({ modelValue: [...(modelValue as Date[])] }),
             })
             // the last row ends with January 8 and 9
-            const cells = () => picker.findAll('a.datepicker-cell.is-selectable').slice(-2)
+            const cells = () => picker.findAll(`${part('datepicker.day')}[role="button"]`).slice(-2)
 
             await cells()[0].trigger('click')
             await cells()[1].trigger('click')
@@ -353,7 +354,7 @@ describe('BDatepicker', () => {
             await picker.find('input').setValue('6/7/2020')
             expect(picker.vm.focusedDateData).toEqual({ year: 2020, month: 5, day: 7 })
 
-            const cells = picker.findAll('a.datepicker-cell.is-selectable')
+            const cells = picker.findAll(`${part('datepicker.day')}[role="button"]`)
             await cells.find((cell) => cell.text() === '9')!.trigger('click')
             expect(picker.props('modelValue')).toEqual([june(7), new Date(2020, 5, 9)])
         })
@@ -761,18 +762,18 @@ describe('BDatepicker', () => {
             })
         })
 
-        it('renders a component with .dropdown-horizontal-timepicker class', () => {
-            const subject = wrapper.find('.dropdown-horizontal-timepicker')
+        it('lays out its panel for it', () => {
+            const subject = wrapper.find(part('datepicker.panel', 'horizontal'))
             expect(subject.exists()).toBeTruthy()
         })
 
-        it('renders a component with .content-horizontal-timepicker class', () => {
-            const subject = wrapper.find('.content-horizontal-timepicker')
+        it('lays out its content for it', () => {
+            const subject = wrapper.find(part('datepicker.content', 'horizontal'))
             expect(subject.exists()).toBeTruthy()
         })
 
-        it('renders a component with .footer-horizontal-timepicker class', () => {
-            const subject = wrapper.find('.footer-horizontal-timepicker')
+        it('lays out its footer for it', () => {
+            const subject = wrapper.find(part('datepicker.footer', 'horizontal'))
             expect(subject.exists()).toBeTruthy()
         })
     })
@@ -795,7 +796,7 @@ describe('BDatepicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.datepicker')
+            const root = wrapper.find(part('datepicker'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -820,7 +821,7 @@ describe('BDatepicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.datepicker')
+            const root = wrapper.find(part('datepicker'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
@@ -887,7 +888,9 @@ describe('BDatepicker value attribute', () => {
             },
         })
         await picker.vm.$nextTick()
-        const cells = picker.findAll('a.datepicker-cell:not([tabindex="-1"])')
+        const cells = picker.findAll(
+            `${part('datepicker.day')}[role="button"]:not([tabindex="-1"])`,
+        )
         expect(cells.map((cell) => cell.text())).toEqual(['31'])
     })
 })

@@ -44,6 +44,14 @@ describe('buefy.scss', () => {
         expect(zIndex(`${header}.is-sticky`)).toBeGreaterThan(zIndex(header))
     })
 
+    // With both, Chrome looks at most of a large page again when one row of a table changes
+    it('does not use :has() and :nth-child() in one selector', () => {
+        const selectors = css.match(/[^{}]+(?={)/g)!
+        expect(selectors.length).toBeGreaterThan(1000)
+        const slow = selectors.filter((name) => name.includes(':has(') && name.includes(':nth-'))
+        expect(slow).toEqual([])
+    })
+
     // Without `cqi`, the browser would ignore the whole padding of the days
     it('uses container units only where the browser has them', () => {
         const minified: string = new CleanCSS({ level: 1 }).minify(css).styles

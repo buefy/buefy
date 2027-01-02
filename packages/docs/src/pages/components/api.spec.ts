@@ -75,6 +75,14 @@ const allowed: Record<string, string> = {
     'BIcon prop both': 'Used by Buefy only, by its comment',
     'BIcon prop cssPart': 'Used by Buefy only, for an icon that is a part of an input or select',
     'BField prop cssPart': 'Used by Buefy only, for the field that it adds inside',
+    'BDropdownItem prop cssPart': 'Used by Buefy only, for the panel of a picker',
+    'BPaginationButton prop cssPart':
+        'Used by Buefy only, for the previous and next button of a pagination',
+    'BProgress prop cssPart':
+        'Used by Buefy only, for the bar of a message or notification that closes itself',
+    'BSelect prop cssPart': 'Used by Buefy only, for the selects of a timepicker',
+    'BButton prop cssPart': 'Used by Buefy only, for the buttons of a dialog',
+    'BAutocomplete prop cssPart': 'Used by Buefy only, for the input of a taginput',
     'BUpload prop name': 'A native attribute of the file input',
     'BUpload prop required': 'A native attribute of the file input',
     'BUpload prop modelValue type': 'Object and Function are not values that users pass',

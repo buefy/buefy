@@ -1,11 +1,14 @@
 <template>
-    <section class="datepicker-table">
-        <header class="datepicker-header">
-            <div v-for="(day, index) in visibleDayNames" :key="index" class="datepicker-cell">
+    <section :class="buefyClass('datepicker.table', 'datepicker-table')">
+        <header :class="buefyClass('datepicker.weekdays', 'datepicker-header')">
+            <div
+                v-for="(day, index) in visibleDayNames"
+                :key="index"
+                :class="buefyClass('datepicker.weekday', 'datepicker-cell')">
                 <span>{{ day }}</span>
             </div>
         </header>
-        <div class="datepicker-body" :class="{ 'has-events': hasEvents }">
+        <div :class="bodyPartClass">
             <b-datepicker-table-row
                 v-for="(week, index) in weeksInThisMonth"
                 :key="index"
@@ -44,12 +47,18 @@ import type { PropType } from 'vue'
 
 import BDatepickerTableRow from './DatepickerTableRow.vue'
 import type { DatepickerEvent, DateSelector, FocusedDate } from './types'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isDefined } from '../../utils/helpers'
 
 export default defineComponent({
     name: 'BDatepickerTable',
     components: {
         BDatepickerTableRow,
+    },
+    inject: {
+        // for the `cssAdapter` option
+        $datepicker: { default: false },
     },
     props: {
         modelValue: {
@@ -92,6 +101,10 @@ export default defineComponent({
         }
     },
     computed: {
+        bodyPartClass(): CssClasses {
+            const classes = ['datepicker-body', { 'has-events': this.hasEvents }]
+            return this.buefyClass('datepicker.body', classes)
+        },
         multipleSelectedDates: {
             get() {
                 return this.multiple && this.modelValue ? this.modelValue : []
@@ -182,6 +195,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Emit input event with selected date as payload for v-model in parent
          */

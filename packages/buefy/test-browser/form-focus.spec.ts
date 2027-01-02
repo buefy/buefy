@@ -17,9 +17,9 @@ describe('Taginput at `maxtags`', () => {
     const template = `<b-taginput v-model="tags" :maxtags="2" ATTRIBUTES /><button class="after">After</button>`
     const mountTags = (attributes = '', tags = ['a']) =>
         mount(template.replace('ATTRIBUTES', attributes), { tags })
-    const closeButtons = () => all('.taginput [role="button"]')
+    const closeButtons = () => all(`${part('taginput')} [role="button"]`)
 
-    const box = () => $('.taginput-container')
+    const box = () => $(part('taginput.container'))
     const ring = (element: Element) => {
         const { boxShadow, borderColor } = getComputedStyle(element)
         return [boxShadow, borderColor]
@@ -27,7 +27,7 @@ describe('Taginput at `maxtags`', () => {
 
     it.each(['', 'attached'])('moves the focus to the box and back %s', async (attributes) => {
         const state = mountTags(attributes)
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard('b{Enter}')
         await expect.poll(focused).toBe(box())
         expect(state.tags).toEqual(['a', 'b'])
@@ -36,7 +36,7 @@ describe('Taginput at `maxtags`', () => {
         expect(focused()).toBe(closeButtons()[1])
         await userEvent.keyboard('{Backspace}')
         await expect.poll(() => state.tags).toEqual(['a'])
-        await expect.poll(focused).toBe($('.taginput input'))
+        await expect.poll(focused).toBe($(`${part('taginput')} input`))
         // the tags are no Tab stops while Backspace in the input removes them
         expect(closeButtons()[0].hasAttribute('tabindex')).toBe(false)
 
@@ -60,7 +60,7 @@ describe('Taginput at `maxtags`', () => {
         onTestFinished(() => {
             document.body.style.removeProperty('min-height')
         })
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard(add)
         await userEvent.keyboard(again)
         await settle()
@@ -70,23 +70,30 @@ describe('Taginput at `maxtags`', () => {
         expect(window.scrollY).toBe(0)
     })
 
-    it('has a name and the ring of the input', async () => {
+    it('has a name', async () => {
         mountTags('aria-label="Letters"')
         expect(box().hasAttribute('role')).toBe(false)
+        await userEvent.click($(`${part('taginput')} input`))
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        await expect.element(page.getByRole('group', { name: 'Letters, a, b' })).toBeVisible()
+    })
+
+    it('has the ring of the input', async () => {
+        mountTags()
         const none = ring(box())
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await expect.poll(() => ring(box())).not.toEqual(none)
         await new Promise((resolve) => setTimeout(resolve, 400)) // the transition
         const expected = ring(box())
         await userEvent.keyboard('b{Enter}')
         await expect.poll(focused).toBe(box())
         await expect.poll(() => ring(box())).toEqual(expected)
-        await expect.element(page.getByRole('group', { name: 'Letters, a, b' })).toBeVisible()
     })
 
     it.each(['', 'append-to-body'])('keeps it after a click on an option %s', async (place) => {
         const state = mountTags(`autocomplete open-on-focus :data="['b']" ${place}`)
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.click(page.getByRole('option', { name: 'b' }))
         await settle()
         expect(state.tags).toEqual(['a', 'b'])
@@ -95,14 +102,14 @@ describe('Taginput at `maxtags`', () => {
 
     it('keeps it without crosses', async () => {
         mountTags(':closable="false"')
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard('b{Enter}')
         await expect.poll(focused).toBe(box())
         await userEvent.keyboard('{Tab}')
         expect(focused()).toBe($('.after'))
     })
 
-    const isInInput = () => !!focused()?.matches('.taginput input')
+    const isInInput = () => !!focused()?.matches(`${part('taginput')} input`)
     it.each([
         ['the first cross', '', () => closeButtons()[0]],
         ['the next field', ':closable="false"', () => $('#after')],
@@ -113,9 +120,9 @@ describe('Taginput at `maxtags`', () => {
                 <input id="after" /><button id="save">Save</button></b-modal>`,
             { tags: ['a'] },
         )
-        await expect.poll(() => !!$('.taginput input')?.checkVisibility()).toBe(true)
+        await expect.poll(() => !!$(`${part('taginput')} input`)?.checkVisibility()).toBe(true)
         await settle()
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard('b{Enter}')
         await expect.poll(focused).toBe(box())
         await userEvent.keyboard('{Tab}')
@@ -164,7 +171,7 @@ describe('Taginput at `maxtags`', () => {
             </template></b-taginput>`,
             { tags: ['a', 'b', 'c'] },
         )
-        const crosses = () => all('.taginput .delete')
+        const crosses = () => all(`${part('taginput')} ${part('tag.close')}`)
         crosses()[1].focus()
         await userEvent.keyboard('{Enter}')
         await expect.poll(() => state.tags).toEqual(['a', 'c'])
@@ -187,7 +194,7 @@ describe('Taginput at `maxtags`', () => {
         [`autocomplete open-on-focus :data="['b', 'bc']"`, 'b{ArrowDown}{Tab}'],
     ])('lets Tab add the last tag and go on %s', async (attributes, keys) => {
         const state = mountTags(attributes)
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard(keys)
         await settle()
         expect(state.tags).toEqual(['a', 'b'])
@@ -196,12 +203,12 @@ describe('Taginput at `maxtags`', () => {
 
     it('leaves the focus where a click moves it', async () => {
         const state = mountTags()
-        await userEvent.click($('.taginput input'))
+        await userEvent.click($(`${part('taginput')} input`))
         await userEvent.keyboard('b')
         await userEvent.click($('.after'))
         await settle()
         expect(state.tags).toEqual(['a', 'b'])
-        expect($('.taginput').contains(focused())).toBe(false)
+        expect($(part('taginput')).contains(focused())).toBe(false)
     })
 
     it('does not open the keyboard of a phone after a click on a cross', async () => {
@@ -209,7 +216,7 @@ describe('Taginput at `maxtags`', () => {
         await userEvent.click(closeButtons()[0])
         await settle()
         expect(state.tags).toEqual(['b'])
-        expect(focused()).not.toBe($('.taginput input'))
+        expect(focused()).not.toBe($(`${part('taginput')} input`))
     })
 })
 
@@ -227,18 +234,18 @@ describe('Upload', () => {
         ['a drop zone', '<b-upload drag-drop>Drop</b-upload>'],
     ])('shows the keyboard focus on %s', async (_, template) => {
         mount(template)
-        expect(outline('.upload')).toBe('none')
+        expect(outline(part('upload'))).toBe('none')
         await userEvent.keyboard('{Tab}')
-        expect(focused()).toBe($('.upload input'))
-        expect(outline('.upload')).toBe('2px solid')
+        expect(focused()).toBe($(`${part('upload')} input`))
+        expect(outline(part('upload'))).toBe('2px solid')
     })
 
     it('keeps the shape of a rounded one', async () => {
         mount('<b-upload rounded>Choose</b-upload>')
-        const { borderRadius } = getComputedStyle($('.upload'))
+        const { borderRadius } = getComputedStyle($(part('upload')))
         await userEvent.keyboard('{Tab}')
-        expect(focused()).toBe($('.upload input'))
-        expect(getComputedStyle($('.upload')).borderRadius).toBe(borderRadius)
+        expect(focused()).toBe($(`${part('upload')} input`))
+        expect(getComputedStyle($(part('upload'))).borderRadius).toBe(borderRadius)
     })
 })
 

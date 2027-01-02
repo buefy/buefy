@@ -1,16 +1,21 @@
 <template>
     <div
-        class="carousel carousel-list"
-        :class="{ 'has-shadow': scrollIndex > 0, 'has-drag': settings.hasDrag }"
+        :class="
+            buefyClass('carousel-list', [
+                'carousel carousel-list',
+                { 'has-shadow': scrollIndex > 0, 'has-drag': settings.hasDrag },
+            ])
+        "
         @mousedown.prevent="dragStart"
         @touchstart="dragStart"
         @click.capture="cancelClickAfterDrag"
         @scroll.self="undoScroll">
-        <div class="carousel-slides" :class="listClass" :style="slidesStyle">
+        <div
+            :class="buefyClass('carousel-list.slides', ['carousel-slides', listClass])"
+            :style="slidesStyle">
             <div
                 v-for="(list, index) in data"
-                class="carousel-slide"
-                :class="{ 'is-active': asIndicator ? activeItem === index : scrollIndex === index }"
+                :class="getSlidePartClass(index)"
                 @mouseup="checkAsIndicator(index, $event)"
                 @touchend="checkAsIndicator(index, $event)"
                 v-bind="asIndicator ? getButtonAttrs(list, index) : {}"
@@ -35,11 +40,15 @@
         <div
             v-if="arrow"
             ref="arrows"
-            class="carousel-arrow"
-            :class="{ 'is-hovered': settings.arrowHover }">
+            :class="
+                buefyClass('carousel-list.arrows', [
+                    'carousel-arrow',
+                    { 'is-hovered': settings.arrowHover },
+                ])
+            ">
             <b-icon
                 v-show="hasPrev"
-                class="has-icons-left"
+                v-bind="getArrowPartAttrs('previous', 'has-icons-left')"
                 role="button"
                 tabindex="0"
                 :aria-label="ariaPreviousLabel"
@@ -51,7 +60,7 @@
                 both />
             <b-icon
                 v-show="hasNext"
-                class="has-icons-right"
+                v-bind="getArrowPartAttrs('next', 'has-icons-right')"
                 role="button"
                 tabindex="0"
                 :aria-label="ariaNextLabel"
@@ -73,6 +82,7 @@ import { sign, mod, bound } from '../../utils/helpers'
 import { isMirrored } from '../../utils/direction'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { carouselTexts, textsOf } from '../../utils/texts'
 
 import { keepArrowFocus } from './arrowFocus'
@@ -312,6 +322,15 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getSlidePartClass(index: number) {
+            const isActive = (this.asIndicator ? this.activeItem : this.scrollIndex) === index
+            const classes = ['carousel-slide', { 'is-active': isActive }]
+            return this.buefyClass('carousel-list.slide', classes, isActive)
+        },
+        getArrowPartAttrs(direction: 'previous' | 'next', classes: string) {
+            return getRootPartAttrs(this, 'carousel-list.arrow', classes, direction)
+        },
         /*
          * The keys of an item can come from a user of the app. Others, such as `innerHTML` or
          * `onclick`, could run scripts. A function can't come from JSON, so listeners are safe.

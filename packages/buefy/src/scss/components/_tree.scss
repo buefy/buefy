@@ -66,7 +66,8 @@ $tree-node-radius: cv.getVar("radius") !default;
     justify-content: center;
     cursor: pointer;
 
-    .icon {
+    // the icon, which has no other name with an adapter of the `cssAdapter` option
+    > * {
         @include mirror.icon("right");
     }
 
@@ -87,6 +88,15 @@ $tree-node-radius: cv.getVar("radius") !default;
         margin-inline-end: 0.25em;
 
         .control-label {
+            padding: 0;
+        }
+    }
+    // The same with an adapter of the `cssAdapter` option, where only this name is left
+    .b-checkbox {
+        margin: 0;
+        margin-inline-end: 0.25em;
+
+        > :last-child {
             padding: 0;
         }
     }

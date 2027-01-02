@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BSteps from '@components/steps/Steps.vue'
 import BStepItem from '@components/steps/StepItem.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BSteps>>
 
@@ -174,7 +175,7 @@ describe('BSteps', () => {
 
         it.each(['Enter', ' '])('moves with the key "%s"', async (key) => {
             const steps = mountSteps()
-            const [previous, next] = steps.findAll('.step-navigation a')
+            const [previous, next] = steps.findAll(`${part('steps.navigation')} a`)
 
             await next.trigger('keydown', { key })
             expect(current(steps)).toEqual(['B'])
@@ -188,12 +189,12 @@ describe('BSteps', () => {
             await previous.trigger('keydown', { key })
             expect(current(steps)).toEqual(['B'])
 
-            const [a] = steps.findAll('.step-link')
+            const [a] = steps.findAll(part('steps.link'))
             await a.trigger('keydown', { key })
             expect(current(steps)).toEqual(['A'])
 
             // a later step can't be clicked by default
-            await steps.findAll('.step-link')[1].trigger('keydown', { key })
+            await steps.findAll(part('steps.link'))[1].trigger('keydown', { key })
             expect(current(steps)).toEqual(['A'])
         })
     })

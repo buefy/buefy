@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { page, userEvent } from 'vitest/browser'
 import { expect, it } from 'vitest'
 
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 import './no-animations.css'
 
@@ -41,7 +42,8 @@ it('sorts, filters and counts rows that are added, removed or replaced', async (
     )
     const shown = () => ({
         names: Array.from(document.querySelectorAll('tbody td'), (td) => td.textContent!.trim()),
-        pages: document.querySelectorAll('.pagination-list .pagination-link').length,
+        pages: document.querySelectorAll(`${part('pagination.list')} ${part('pagination.button')}`)
+            .length,
     })
     await userEvent.fill(page.getByRole('textbox'), 'a')
     await expect.poll(shown).toEqual({ names: ['a1', 'a3'], pages: 2 })

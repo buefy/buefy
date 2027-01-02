@@ -2,6 +2,7 @@ import { defineComponent, h as createElement, Transition, vShow, withDirectives 
 import type { PropType } from 'vue'
 
 import type { VueClassAttribute } from './config'
+import { buefyClass } from './cssAdapter'
 import InjectedChildMixin, { Sorted } from './InjectedChildMixin'
 import {
     activeOnServer,
@@ -53,6 +54,7 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
             },
         },
         methods: {
+            buefyClass,
             /*
              * Activate element, alter animation name based on the index.
              */
@@ -108,7 +110,10 @@ export default <Parent extends TabbedParent = TabbedParent>(parentCmp: string) =
                     {
                         // NOTE: possible regression of #3272
                         // https://github.com/buefy/buefy/issues/3272
-                        class: this.elementClass,
+                        class: this.buefyClass(
+                            parentCmp === 'tab' ? 'tabs.panel' : 'steps.panel',
+                            this.elementClass,
+                        ),
                         role: this.elementRole,
                         id: hasId ? `${this.idPrefix}-content` : undefined,
                         'aria-labelledby':

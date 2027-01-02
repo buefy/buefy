@@ -16,7 +16,7 @@ const opened = async (selector: string) => {
 }
 // longer than the transition, because a dialog also cleans up after it
 const removed = async () => {
-    await expect.poll(() => find('.dialog')).toBeNull()
+    await expect.poll(() => find(part('dialog'))).toBeNull()
     await new Promise((resolve) => setTimeout(resolve, 200))
 }
 const isClipped = () => getComputedStyle(document.documentElement).overflowY === 'hidden'
@@ -29,7 +29,7 @@ describe('a dialog with v-model opens again', () => {
             <b-dialog v-model="open" message="Sure?" ${attrs} />${rest}`,
             { open: true },
         )
-        await opened('.dialog')
+        await opened(part('dialog'))
         await press('Escape')
         await removed()
         expect(state.open).toBe(false)
@@ -44,15 +44,15 @@ describe('a dialog with v-model opens again', () => {
         [
             'a click outside',
             '',
-            () => userEvent.click(find('.modal-background')!, { position: { x: 5, y: 5 } }),
+            () => userEvent.click(find(part('dialog.background'))!, { position: { x: 5, y: 5 } }),
         ],
     ])('after %s, with focus and scroll lock', async (_name, attrs, close) => {
         const state = await mountClosed(attrs)
         for (let i = 0; i < 2; i++) {
             expect(isClipped()).toBe(false)
             await button('Open').click()
-            await opened('.dialog')
-            expect(find('.dialog')!.parentElement).toBe(document.body)
+            await opened(part('dialog'))
+            expect(find(part('dialog'))!.parentElement).toBe(document.body)
             expect(isClipped()).toBe(true)
             await expect.element(button('OK')).toHaveFocus()
             await close()
@@ -65,23 +65,23 @@ describe('a dialog with v-model opens again', () => {
     it('after the app closed it', async () => {
         const state = await mountClosed()
         state.open = true
-        await opened('.dialog')
+        await opened(part('dialog'))
         state.open = false
         await removed()
         state.open = true
-        await opened('.dialog')
+        await opened(part('dialog'))
         expect(isClipped()).toBe(true)
     })
 
     it('while it is still closing, and stays open', async () => {
         const state = await mountClosed()
         state.open = true
-        await opened('.dialog')
+        await opened(part('dialog'))
         state.open = false
         await nextTick()
         state.open = true
         await new Promise((resolve) => setTimeout(resolve, 300))
-        expect(document.querySelectorAll('.dialog')).toHaveLength(1)
+        expect(document.querySelectorAll(part('dialog'))).toHaveLength(1)
         await expect.element(button('OK')).toHaveFocus()
     })
 
@@ -91,8 +91,8 @@ describe('a dialog with v-model opens again', () => {
             '<div id="box" style="position: relative; height: 400px"></div>',
         )
         state.open = true
-        await opened('.dialog')
-        expect(find('.dialog')!.parentElement).toBe(find('#box'))
+        await opened(part('dialog'))
+        expect(find(part('dialog'))!.parentElement).toBe(find('#box'))
     })
 
     it('above a modal that opened since, and closes first', async () => {
@@ -101,12 +101,12 @@ describe('a dialog with v-model opens again', () => {
             '<b-button @click="$buefy.modal.open({ content: `Below` })">Modal</b-button>',
         )
         await button('Modal').click()
-        await opened(`${part('modal')}:not(.dialog)`)
+        await opened(`${part('modal')}:not(${part('dialog')})`)
         state.open = true
-        await opened('.dialog')
-        const { x, y, width, height } = find(`.dialog ${part('button')}`)!.getBoundingClientRect()
+        await opened(part('dialog'))
+        const { x, y, width, height } = find(part('dialog.button'))!.getBoundingClientRect()
         const top = document.elementFromPoint(x + width / 2, y + height / 2)!
-        expect(top.closest('.dialog')).not.toBeNull()
+        expect(top.closest(part('dialog'))).not.toBeNull()
         await press('Escape')
         await removed()
         expect(find(part('modal'))).not.toBeNull()
@@ -126,17 +126,17 @@ describe('a dialog with v-model opens again', () => {
                 }),
             },
         )
-        await opened('.dialog')
+        await opened(part('dialog'))
         state.open = false
         await removed()
         state.kept = false
         await nextTick()
         state.open = true
         await new Promise((resolve) => setTimeout(resolve, 100))
-        expect(find('.dialog')).toBeNull()
+        expect(find(part('dialog'))).toBeNull()
         expect(isClipped()).toBe(false)
         state.kept = true
-        await opened('body > .dialog')
+        await opened(`body > ${part('dialog')}`)
         expect(isClipped()).toBe(true)
     })
 })
@@ -146,7 +146,7 @@ it('leaves nothing on the page when a closed dialog is removed', async () => {
         shown: true,
         open: true,
     })
-    await opened('.dialog')
+    await opened(part('dialog'))
     const count = document.body.childNodes.length
     await press('Escape')
     await removed()

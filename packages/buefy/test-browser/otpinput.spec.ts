@@ -4,6 +4,7 @@ import { cdp, server, userEvent } from 'vitest/browser'
 
 import { createTestApp } from './app'
 import { findTestDocument, type DomNode } from './emulate'
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 
 const find = <T extends HTMLElement = HTMLElement>(
@@ -123,7 +124,7 @@ it.runIf(server.browser === 'chromium')('hides the look of autofill, not the foc
     expect(getComputedStyle(field()).opacity).toBe('0')
 
     expect(document.activeElement).toBe(field())
-    const cell = find('.b-otpinput-cell.is-focused')
+    const cell = find(part('otpinput.cell', 'focused'))
     expect(cell.checkVisibility({ opacityProperty: true })).toBe(true)
     expect(getComputedStyle(cell).boxShadow).toContain('3px')
     expect(getComputedStyle(cell, '::after').borderInlineStartStyle).toBe('solid')

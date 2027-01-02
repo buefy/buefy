@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import BModal from '@components/modal/Modal.vue'
 import BNavbar from '@components/navbar/Navbar.vue'
 import BNavbarItem from '@components/navbar/NavbarItem.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 describe('BNavbar', () => {
     let wrapper: VueWrapper<InstanceType<typeof BNavbar>>
@@ -25,7 +26,7 @@ describe('BNavbar', () => {
     })
 
     it('should emmit the sync event when the burger menu was clicked', async () => {
-        const anchorTag = wrapper.find('.navbar-burger')
+        const anchorTag = wrapper.find(part('navbar.burger'))
         await anchorTag.trigger('click')
         const valueEmitted = wrapper.emitted()['update:modelValue'][0]
         expect(valueEmitted).toContainEqual(true)
@@ -33,7 +34,7 @@ describe('BNavbar', () => {
     })
 
     it('toggles the burger once with Space', async () => {
-        const burger = wrapper.find('.navbar-burger')
+        const burger = wrapper.find(part('navbar.burger'))
         await burger.trigger('keydown', { key: ' ' })
         await burger.trigger('keyup', { key: ' ' })
         expect(wrapper.emitted('update:modelValue')).toEqual([[true]])
@@ -43,8 +44,8 @@ describe('BNavbar', () => {
     it('should have the is-active class when we set the active prop manually', async () => {
         const navBar = mount(BNavbar)
         await navBar.setProps({ modelValue: true })
-        const menuContainer = navBar.find('.navbar-menu')
-        expect(menuContainer.classes('is-active')).toBe(true)
+        const menuContainer = navBar.find(part('navbar.menu'))
+        expect(menuContainer.classes(stateClass('navbar.menu', 'open'))).toBe(true)
     })
 
     it('should wrap the slots into a wrapper when we set the wrapperClass prop', () => {
@@ -161,7 +162,7 @@ describe('BNavbar focus with Escape', () => {
     }
 
     it.each([
-        ['goes to the burger', {}, '.b', '.navbar-burger'],
+        ['goes to the burger', {}, '.b', part('navbar.burger')],
         ['stays outside of the menu', {}, '.outside', '.outside'],
         ['stays if the menu was not open', { open: false }, '.b', '.b'],
         ['stays without close-on-click', { closeOnClick: false }, '.b', '.b'],
@@ -185,6 +186,16 @@ describe('BNavbar with Escape and a modal', () => {
             { components: { BModal, BNavbar, BNavbarItem }, template, data: () => data },
             { attachTo: document.body },
         )
+    // jsdom has no sizes, and a menu only folds where the burger is visible
+    beforeEach(() => {
+        vi.spyOn(document.defaultView!.HTMLElement.prototype, 'getClientRects').mockImplementation(
+            function (this: HTMLElement) {
+                const isBurger = this.matches(part('navbar.burger'))
+                return (isBurger ? [new DOMRect(0, 0, 1, 1)] : []) as unknown as DOMRectList
+            },
+        )
+    })
+    afterEach(() => vi.restoreAllMocks())
     const item = '<b-navbar-item href="#">A</b-navbar-item>'
     const navbar = (slot: string) =>
         `<b-navbar v-model="open"><template #start>${slot}</template></b-navbar>`

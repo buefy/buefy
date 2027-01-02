@@ -3,6 +3,7 @@ import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbarDropdown from '@components/navbar/NavbarDropdown.vue'
 import BNavbarItem from '@components/navbar/NavbarItem.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BNavbarDropdown>>
 
@@ -39,7 +40,7 @@ describe('BNavbarDropdown', () => {
     describe('for the keyboard', () => {
         const mountLink = (options = {}) => {
             const wrapper = mount(BNavbarDropdown, options)
-            return { wrapper, link: wrapper.find('.navbar-link') }
+            return { wrapper, link: wrapper.find(part('navbar.dropdown-link')) }
         }
 
         it.each(['Enter', ' '])('toggles with "%s" and says whether it is open', async (key) => {
@@ -118,7 +119,7 @@ describe('BNavbarDropdown', () => {
             document.body.click()
             await wrapper.vm.$nextTick()
 
-            expect(wrapper.classes()).not.toContain('is-active')
+            expect(wrapper.classes()).not.toContain(stateClass('navbar.dropdown', 'open'))
             expect(wrapper.findComponent(BNavbarDropdown).emitted('active-change')).toBeUndefined()
             wrapper.unmount()
         })
@@ -126,20 +127,20 @@ describe('BNavbarDropdown', () => {
         it('stays open when clicking an item', async () => {
             const wrapper = mountMenu()
 
-            await wrapper.find('.navbar-link').trigger('click')
-            await wrapper.find('.navbar-dropdown .navbar-item').trigger('click')
+            await wrapper.find(part('navbar.dropdown-link')).trigger('click')
+            await wrapper.find(part('navbar.item')).trigger('click')
 
-            expect(wrapper.classes()).toContain('is-active')
+            expect(wrapper.classes()).toContain(stateClass('navbar.dropdown', 'open'))
             wrapper.unmount()
         })
 
         it('is not pinned open by clicking an item of a hoverable menu', async () => {
             const wrapper = mountMenu({ hoverable: true })
 
-            await wrapper.find('.navbar-dropdown .navbar-item').trigger('click')
+            await wrapper.find(part('navbar.item')).trigger('click')
 
-            expect(wrapper.classes()).toContain('is-hoverable')
-            expect(wrapper.classes()).not.toContain('is-active')
+            expect(wrapper.classes()).toContain(stateClass('navbar.dropdown', 'hoverable'))
+            expect(wrapper.classes()).not.toContain(stateClass('navbar.dropdown', 'open'))
             wrapper.unmount()
         })
     })
@@ -159,12 +160,12 @@ describe('BNavbarDropdown', () => {
                 },
             })
 
-            const root = wrapper.find('div.navbar-item')
+            const root = wrapper.find(part('navbar.dropdown'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
 
-            const tag = wrapper.find('a.navbar-link')
+            const tag = wrapper.find(part('navbar.dropdown-link'))
             expect(tag.classes(attrs.class)).toBe(false)
             expect(tag.attributes('style')).toBeUndefined()
             expect(tag.attributes('id')).toBeUndefined()
@@ -179,12 +180,12 @@ describe('BNavbarDropdown', () => {
                 },
             })
 
-            const root = wrapper.find('div.navbar-item')
+            const root = wrapper.find(part('navbar.dropdown'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
 
-            const tag = wrapper.find('a.navbar-link')
+            const tag = wrapper.find(part('navbar.dropdown-link'))
             expect(tag.classes(attrs.class)).toBe(true)
             expect(tag.attributes('style')).toBe(attrs.style)
             expect(tag.attributes('id')).toBe(attrs.id)

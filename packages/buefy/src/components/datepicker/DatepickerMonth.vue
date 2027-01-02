@@ -1,17 +1,12 @@
 <template>
-    <section class="datepicker-table">
-        <div class="datepicker-body" :class="{ 'has-events': hasEvents }">
-            <div class="datepicker-months">
+    <section :class="buefyClass('datepicker.table', 'datepicker-table')">
+        <div :class="bodyPartClass">
+            <div :class="buefyClass('datepicker.months', 'datepicker-months')">
                 <template v-for="(date, index) in monthDates" :key="index">
                     <a
                         :ref="`month-${date.getMonth()}`"
                         v-if="selectableDate(date) && !disabled"
-                        :class="[
-                            classObject(date),
-                            { 'has-event': eventsDateMatch(date) },
-                            indicators,
-                        ]"
-                        class="datepicker-cell"
+                        :class="getMonthPartClass(date, true)"
                         role="button"
                         href="#"
                         :disabled="disabledOrUndefined"
@@ -20,15 +15,16 @@
                         @keydown.prevent="manageKeydown($event, date)"
                         :tabindex="isTabStop(date) ? undefined : -1">
                         {{ monthNames![date.getMonth()] }}
-                        <div class="events" v-if="eventsDateMatch(date)">
+                        <div
+                            :class="buefyClass('datepicker.events', 'events')"
+                            v-if="eventsDateMatch(date)">
                             <div
-                                class="event"
-                                :class="event.type"
+                                :class="getEventPartClass(event, date)"
                                 v-for="(event, evIdx) in eventsDateMatch(date) as DatepickerEvent[]"
                                 :key="evIdx" />
                         </div>
                     </a>
-                    <div v-else :class="classObject(date)" class="datepicker-cell">
+                    <div v-else :class="getMonthPartClass(date, false)">
                         {{ monthNames![date.getMonth()] }}
                     </div>
                 </template>
@@ -41,6 +37,8 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { findFocusableDate } from '../../utils/dateFocus'
 import { isLaidOutRightToLeft } from '../../utils/direction'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
@@ -102,6 +100,10 @@ export default defineComponent({
         }
     },
     computed: {
+        bodyPartClass(): CssClasses {
+            const classes = ['datepicker-body', { 'has-events': this.hasEvents }]
+            return this.buefyClass('datepicker.body', classes)
+        },
         hasEvents() {
             return this.events && this.events.length
         },
@@ -194,6 +196,19 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getMonthPartClass(month: Date, isSelectable: boolean) {
+            const classes = this.classObject(month)
+            const hasEvent = isSelectable && !!this.eventsDateMatch(month)
+            const names = isSelectable && [{ 'has-event': hasEvent }, this.indicators]
+            return this.buefyClass('datepicker.month', [classes, names, 'datepicker-cell'], {
+                classes,
+                hasEvent,
+            })
+        },
+        getEventPartClass({ type }: DatepickerEvent, day: Date) {
+            return this.buefyClass('datepicker.event', ['event', type], { type, day })
+        },
         /**
          * Not on a server: without a value this is the current month, which can be another one in
          * the browser, and Vue doesn't correct attributes when it takes over the HTML (#4651).

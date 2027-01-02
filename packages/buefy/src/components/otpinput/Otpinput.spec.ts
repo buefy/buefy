@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import BOtpinput from './Otpinput.vue'
 import BField from '../field/Field.vue'
-import { part } from '../../../test-adapters/parts'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 enableAutoUnmount(afterEach)
 
@@ -54,11 +54,10 @@ describe('BOtpinput', () => {
             props: { rounded: true, size: 'is-large', expanded: true, loading: true },
         })
 
-        expect(wrapper.find('.b-otpinput-cell').classes()).toContain('input')
-        expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-rounded')
-        expect(wrapper.find('.b-otpinput-cell').classes()).toContain('is-large')
-        expect(wrapper.classes()).toContain('is-expanded')
-        expect(wrapper.classes()).toContain('is-loading')
+        expect(wrapper.find(part('otpinput.cell', 'rounded')).exists()).toBe(true)
+        expect(wrapper.find(part('otpinput.cell', 'size:large')).exists()).toBe(true)
+        expect(wrapper.classes()).toContain(stateClass('otpinput', 'expanded'))
+        expect(wrapper.classes()).toContain(stateClass('otpinput', 'loading'))
         expect(wrapper.get('input').attributes('autocorrect')).toBe('off')
     })
 
@@ -157,8 +156,8 @@ describe('BOtpinput', () => {
         await input.trigger('focus')
 
         const lastCell = wrapper.findAll('.b-otpinput-cell')[5]
-        expect(lastCell.classes()).toContain('is-focused')
-        expect(lastCell.classes()).toContain('is-caret-after')
+        expect(lastCell.classes()).toContain(stateClass('otpinput.cell', 'focused'))
+        expect(lastCell.classes()).toContain(stateClass('otpinput.cell', 'caretAfter'))
     })
 
     it('forwards label ids to the native input', () => {

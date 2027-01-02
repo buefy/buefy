@@ -10,6 +10,7 @@ export interface BTreeProvide {
     $slots: Slots
     resolvedFields: TreeFieldMapping
     selectionMode: SelectionMode
+    size?: string
     internalExpandedKeys: unknown[]
     internalCheckedKeys: unknown[]
     internalSelected: unknown

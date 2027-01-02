@@ -1,7 +1,6 @@
 <template>
     <div
-        class="carousel"
-        :class="{ 'is-overlay': overlay }"
+        :class="buefyClass('carousel', ['carousel', { 'is-overlay': overlay }])"
         @pointerenter="isMouseInside = $event.pointerType !== 'touch'"
         @pointerleave="isMouseInside = false"
         @mouseenter="checkPause"
@@ -10,14 +9,13 @@
         @focusout="onFocusout">
         <progress
             v-if="progress"
-            class="progress"
-            :class="progressType"
+            :class="buefyClass('carousel.progress', ['progress', progressType])"
             :value="activeChild"
             :max="childItems.length - 1">
             {{ childItems.length - 1 }}
         </progress>
         <div
-            class="carousel-items"
+            :class="buefyClass('carousel.items', 'carousel-items')"
             @mousedown="dragStart"
             @mouseup="dragEnd"
             @touchstart.stop="dragStart"
@@ -26,11 +24,12 @@
             <div
                 v-if="arrow"
                 ref="arrows"
-                class="carousel-arrow"
-                :class="{ 'is-hovered': arrowHover }">
+                :class="
+                    buefyClass('carousel.arrows', ['carousel-arrow', { 'is-hovered': arrowHover }])
+                ">
                 <b-icon
                     v-show="hasPrev"
-                    class="has-icons-left"
+                    v-bind="getArrowPartAttrs('previous', 'has-icons-left')"
                     role="button"
                     tabindex="0"
                     :aria-label="ariaPreviousLabel"
@@ -42,7 +41,7 @@
                     both />
                 <b-icon
                     v-show="hasNext"
-                    class="has-icons-right"
+                    v-bind="getArrowPartAttrs('next', 'has-icons-right')"
                     role="button"
                     tabindex="0"
                     :aria-label="ariaNextLabel"
@@ -54,19 +53,28 @@
                     both />
             </div>
         </div>
-        <div v-if="autoplay && pauseHover && pauseInfo && isPause" class="carousel-pause">
-            <span class="tag" :class="pauseInfoType">
+        <div
+            v-if="autoplay && pauseHover && pauseInfo && isPause"
+            :class="buefyClass('carousel.pause', 'carousel-pause')">
+            <span :class="buefyClass('carousel.pause-label', ['tag', pauseInfoType])">
                 {{ pauseText }}
             </span>
         </div>
         <template v-if="withCarouselList && !indicator">
             <slot :active="activeChild" :switch="changeActive" name="list" />
         </template>
-        <div v-if="indicator" class="carousel-indicator" :class="indicatorClasses">
+        <div
+            v-if="indicator"
+            :class="buefyClass('carousel.indicators', ['carousel-indicator', indicatorClasses])">
             <a
                 v-for="(item, index) in sortedItems"
-                class="indicator-item"
-                :class="{ 'is-active': item.isActive }"
+                :class="
+                    buefyClass(
+                        'carousel.indicator',
+                        ['indicator-item', { 'is-active': item.isActive }],
+                        item.isActive,
+                    )
+                "
                 @mouseover="modeChange('hover', index)"
                 role="button"
                 tabindex="0"
@@ -76,7 +84,14 @@
                 @keydown.enter.space.prevent="changeActive(index)"
                 :key="item.uniqueValue">
                 <slot :i="index" name="indicators">
-                    <span class="indicator-style" :class="indicatorStyle" />
+                    <span
+                        :class="
+                            buefyClass(
+                                'carousel.indicator-mark',
+                                ['indicator-style', indicatorStyle],
+                                item.isActive,
+                            )
+                        " />
                 </slot>
             </a>
         </div>
@@ -91,6 +106,7 @@ import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { carouselTexts, textsOf } from '../../utils/texts'
 
 import BIcon from '../icon/Icon.vue'
@@ -300,6 +316,10 @@ export default defineComponent({
     },
 
     methods: {
+        buefyClass,
+        getArrowPartAttrs(direction: 'previous' | 'next', classes: string) {
+            return getRootPartAttrs(this, 'carousel.arrow', classes, direction)
+        },
         startTimer() {
             if (!this.autoplay || this.timer) return
             // an arrow that is pressed with the mouse or the keyboard also gets here

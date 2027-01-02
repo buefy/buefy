@@ -20,7 +20,7 @@ import { RendererElement } from 'vue';
 import { RendererNode } from 'vue';
 import { Slot } from 'vue';
 import { Slots } from 'vue';
-import { StyleValue } from 'vue';
+import { StyleValue as StyleValue_2 } from 'vue';
 import { VNode } from 'vue';
 import { VNodeProps } from 'vue';
 
@@ -92,6 +92,7 @@ default: () => string[];
 selectableHeader: BooleanConstructor;
 selectableFooter: BooleanConstructor;
 autocomplete: StringConstructor;
+cssPart: PropType<CssRootPart>;
 }, unknown, {
 selected: any;
 hovered: any;
@@ -116,6 +117,7 @@ _hasRenderedOptions: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 }, {
 rootPartClass(): CssClasses;
+bodyPartClass(): string;
 menuPartClass(): CssClasses;
 headerPartClass(): CssClasses;
 footerPartClass(): CssClasses;
@@ -138,7 +140,7 @@ maxHeight: string | undefined;
 };
 }, {
 buefyClass: BuefyClass;
-getAutocompletePartClass(inBody: boolean): CssClasses;
+getAutocompletePartClass(inBody: boolean, rootPart?: CssRootPart): CssClasses;
 getOptionPartClass(option: any): CssClasses;
 syncWindowListeners(): void;
 setHovered(option: any): void;
@@ -173,7 +175,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -619,6 +621,7 @@ default: () => string[];
 selectableHeader: BooleanConstructor;
 selectableFooter: BooleanConstructor;
 autocomplete: StringConstructor;
+cssPart: PropType<CssRootPart>;
 }>> & {
 onSelect?: ((selected: any, event?: Event | undefined) => any) | undefined;
 onBlur?: ((event: Event) => any) | undefined;
@@ -676,10 +679,13 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+markPartClass(): CssClasses;
 hasBadgeContent(): boolean;
 isActive(): boolean;
 displayValue(): string | number | undefined;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 value: (NumberConstructor | StringConstructor)[];
 type: (StringConstructor | ObjectConstructor)[];
 size: StringConstructor;
@@ -701,10 +707,10 @@ default: string;
 };
 }>>, {
 tag: string;
-rounded: boolean;
-position: BadgePosition;
 visible: boolean;
 dot: boolean;
+rounded: boolean;
+position: BadgePosition;
 }, {}>;
 
 // @public (undocumented)
@@ -722,8 +728,13 @@ type: StringConstructor;
 default: () => string;
 };
 }, unknown, unknown, {
+listPartAttrs(): {
+[x: string]: unknown;
+};
 breadcrumbClasses(): string[];
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 align: {
 type: StringConstructor;
 default: () => string;
@@ -749,7 +760,12 @@ type: (StringConstructor | ObjectConstructor)[];
 default: () => string;
 };
 active: BooleanConstructor;
-}, unknown, unknown, {}, {}, DefineComponent<    {
+}, unknown, unknown, {}, {
+buefyClass: BuefyClass;
+getLinkAttrs(): {
+[x: string]: unknown;
+};
+}, DefineComponent<    {
 compatFallthrough: {
 type: BooleanConstructor;
 default: () => boolean;
@@ -758,7 +774,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -818,6 +834,7 @@ type: (StringConstructor | ObjectConstructor)[];
 default: string;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
 computedTag(): string | Record<string, any>;
 isNativeControl(): boolean;
@@ -857,9 +874,11 @@ type: (StringConstructor | ObjectConstructor)[];
 default: string;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }>>, {
 loading: boolean;
 tag: string | Record<string, any>;
+selected: boolean;
 rounded: boolean;
 outlined: boolean;
 expanded: boolean;
@@ -867,7 +886,6 @@ inverted: boolean;
 focused: boolean;
 active: boolean;
 hovered: boolean;
-selected: boolean;
 nativeType: "button" | "reset" | "submit";
 }, {}>;
 
@@ -986,6 +1004,12 @@ hasPrev(): boolean;
 hasNext(): boolean;
 activeChildIndex(): number | undefined;
 }, {
+buefyClass: BuefyClass;
+getArrowPartAttrs(direction: "previous" | "next", classes: string): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 startTimer(): void;
 pauseTimer(): void;
 restartTimer(): void;
@@ -1107,6 +1131,7 @@ onClick?: (() => any) | undefined;
 }, {
 progress: boolean;
 repeat: boolean;
+arrow: boolean;
 modelValue: number;
 overlay: boolean;
 autoplay: boolean;
@@ -1116,7 +1141,6 @@ pauseHover: boolean;
 pauseInfo: boolean;
 pauseInfoType: string;
 pauseText: string;
-arrow: boolean;
 arrowHover: boolean;
 iconPrev: string;
 iconNext: string;
@@ -1140,7 +1164,9 @@ transitionName: null;
 }, {
 transition(): string | undefined;
 isActive(): boolean;
-}, {}, InjectedChildMixin<1, ICarousel>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>;
+}, {
+buefyClass: BuefyClass;
+}, InjectedChildMixin<1, ICarousel>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>;
 
 // @public (undocumented)
 const __VLS_CarouselList: DefineComponent<    {
@@ -1247,6 +1273,13 @@ breakpointKeys(): string[];
 settings(): BreakpointSettings;
 itemWidth(): number;
 }, {
+buefyClass: BuefyClass;
+getSlidePartClass(index: number): CssClasses;
+getArrowPartAttrs(direction: "previous" | "next", classes: string): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 getImageAttrs(item?: object | null): Record<string, unknown>;
 resized(): void;
 switchTo(newIndex: number): void;
@@ -1356,9 +1389,9 @@ onSwitch?: ((_value: number) => any) | undefined;
 }, {
 data: any[];
 repeat: boolean;
+arrow: boolean;
 modelValue: number;
 hasDrag: boolean;
-arrow: boolean;
 arrowHover: boolean;
 iconPrev: string;
 iconNext: string;
@@ -1455,8 +1488,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 indeterminate: BooleanConstructor;
 ariaLabelledby: StringConstructor;
@@ -1554,8 +1587,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor;
@@ -1608,6 +1641,9 @@ isDragging: boolean;
 isTextApplied: boolean;
 _isClockpicker: boolean;
 }, {
+rootPartClass(): CssClasses;
+timePartClass(): CssClasses;
+periodPartClass(): CssClasses;
 hoursDisplay(): string | number;
 minutesDisplay(): string;
 minFaceValue(): 0 | 12;
@@ -1622,6 +1658,8 @@ tabindex: number | undefined;
 'aria-disabled': true | undefined;
 };
 }, {
+buefyClass: BuefyClass;
+getButtonPartClass(unit: "hour" | "minute" | "period", selected: boolean): CssClasses;
 onClockInput(value: number): void;
 onClockChange(): void;
 getSwitchLabel(label: string, display: string | number): string;
@@ -1861,7 +1899,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -2397,6 +2435,7 @@ validator(value: CollapsePosition): boolean;
 }, unknown, {
 isOpen: boolean;
 }, {}, {
+buefyClass: BuefyClass;
 toggle(): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 close: () => true;
@@ -2510,6 +2549,9 @@ const __VLS_Colorpicker: DefineComponent<{
     openOnFocusTimer: ReturnType<typeof setTimeout> | undefined;
     _elementRef: string;
 }, {
+    rootPartClass(): CssClasses;
+    panelPartAttrs(): object;
+    fieldsPartAttrs(): object;
     buefyTexts(): BuefyTexts["colorpicker"];
     inputAttrs(): {
         [x: string]: unknown;
@@ -2530,6 +2572,7 @@ const __VLS_Colorpicker: DefineComponent<{
     isMobile(): boolean | RegExpMatchArray | null;
     ariaRole(): "dialog" | undefined;
 }, {
+    buefyClass: BuefyClass;
     getDescribedElements(): HTMLElement[];
     hasFallthroughInput(): boolean;
     parseColor(color: string | Rgb | Color): Color;
@@ -2553,7 +2596,7 @@ const __VLS_Colorpicker: DefineComponent<{
     isIdForInput(): boolean;
     rootAttrs(): {
         class: unknown;
-        style: StyleValue;
+        style: StyleValue_2;
         id: string | undefined;
     } | {
         class?: undefined;
@@ -2998,8 +3041,8 @@ default: () => boolean;
     "onActive-change"?: ((_active: boolean) => any) | undefined;
 }, {
     alpha: boolean;
-    trapFocus: boolean;
     disabled: boolean;
+    trapFocus: boolean;
     expanded: boolean;
     locale: string | string[];
     inline: boolean;
@@ -3175,6 +3218,11 @@ _elementRef: string;
 _isDatepicker: boolean;
 _isTouched: boolean;
 }, {
+rootPartClass(): CssClasses;
+panelPartAttrs(): object;
+navigationPartClass(): CssClasses;
+contentPartClass(): CssClasses;
+footerPartClass(): CssClasses;
 buefyTexts(): BuefyTexts["datepicker"];
 buefyArrowTexts(): {
 previous: string;
@@ -3326,6 +3374,9 @@ isTypeMonth(): boolean;
 ariaRole(): "dialog" | undefined;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
+getNavigationButtonPartClass(direction: "previous" | "next"): CssClasses;
+getNavigationIconPartAttrs(direction: "previous" | "next"): object;
 canFocusCells(): boolean;
 hasFallthroughInput(): boolean;
 onChange(value: string): void;
@@ -3364,7 +3415,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -3899,9 +3950,9 @@ ariaPreviousLabel: StringConstructor;
 "onChange-month"?: ((_month: number) => any) | undefined;
 "onChange-year"?: ((_year: number) => any) | undefined;
 }, {
-trapFocus: boolean;
-disabled: boolean;
 multiple: boolean;
+disabled: boolean;
+trapFocus: boolean;
 inline: boolean;
 range: boolean;
 iconRightClickable: boolean;
@@ -4017,6 +4068,8 @@ timepickerSize(): any;
 timepickerDisabled(): any;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
+getItemPartClass(side?: "left" | "right"): CssClasses;
 getLabelTarget(): HTMLElement | null | undefined;
 enableSeconds(): boolean;
 isHourFormat24(): boolean;
@@ -4569,9 +4622,23 @@ safeInputAttrs(): {
 dialogClass(): (string | {
 'has-custom-container': boolean;
 } | undefined)[];
+rootPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+inputPartClass(): CssClasses;
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+buefyClass: BuefyClass;
+getButtonPartAttrs(action: "confirm" | "cancel"): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 moveToContainer(): void;
 confirm(): void;
 close(): void;
@@ -4752,11 +4819,11 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+width: string | number;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
@@ -4860,10 +4927,10 @@ onClose?: (() => any) | undefined;
 onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
+width: string | number;
 customClass: string;
 container: string;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 fullScreen: boolean;
 autoFocus: boolean;
@@ -5130,13 +5197,13 @@ onChange?: ((_selected: any) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
 "onActive-change"?: ((_isActive: boolean) => any) | undefined;
 }, {
+multiple: boolean;
+disabled: boolean;
 trapFocus: boolean;
 modelValue: any;
 animation: string;
 ariaRole: string;
-disabled: boolean;
 expanded: boolean;
-multiple: boolean;
 maxHeight: string | number;
 inline: boolean;
 appendToBody: boolean;
@@ -5171,6 +5238,7 @@ ariaRole: {
 type: StringConstructor;
 default: string;
 };
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
 itemPartClass(): CssClasses;
 anchorClasses(): {
@@ -5219,12 +5287,13 @@ ariaRole: {
 type: StringConstructor;
 default: string;
 };
+cssPart: PropType<CssRootPart>;
 }>> & {
 onClick?: (() => any) | undefined;
 }, {
 value: any;
-ariaRole: string;
 disabled: boolean;
+ariaRole: string;
 separator: boolean;
 custom: boolean;
 focusable: boolean;
@@ -5469,10 +5538,14 @@ failed: boolean;
 }, {
 ratioPattern(): RegExp;
 hasRatio(): boolean;
+rootPartClass(): CssClasses;
+imgPartClass(): CssClasses;
+placeholderPartClass(): CssClasses;
 figureClasses(): Record<string, boolean>;
 figureStyles(): {
 paddingTop: string;
 } | undefined;
+ownImgClasses(): Record<string, boolean>;
 imgClasses(): Record<string, boolean>;
 srcExt(): string | undefined;
 isWepb(): boolean;
@@ -5490,6 +5563,7 @@ computedSizes(): string | undefined;
 isCaptionFirst(): boolean | undefined;
 isCaptionLast(): boolean | undefined;
 }, {
+buefyClass: BuefyClass;
 verifyWebpSupport(): void;
 getExt(filename?: string, clean?: boolean): string | undefined;
 setWidth(): void;
@@ -5661,7 +5735,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -6120,7 +6194,11 @@ default: () => void;
 }, unknown, {
 isActive: boolean;
 displayInFullPage: boolean;
-}, {}, {
+}, {
+hasParentClass(): boolean;
+rootPartClass(): CssClasses;
+}, {
+buefyClass: BuefyClass;
 cancel(): void;
 close(...args: any[]): void;
 keyPress(event: KeyboardEvent): void;
@@ -6173,7 +6251,9 @@ default: boolean;
 };
 }, unknown, {
 _isMenu: boolean;
-}, {}, {}, DefineComponent<    {}, {}, {
+}, {}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {}, {}, {
 menuItems: IMenuItem[];
 }, {}, {
 appendMenuItem(item: IMenuItem): void;
@@ -6225,6 +6305,10 @@ ariaRoleMenu(): "menuitem" | undefined;
 isButton(): boolean;
 hasRole(): boolean;
 }, {
+buefyClass: BuefyClass;
+getItemAttrs(): {
+[x: string]: unknown;
+};
 onClick(): void;
 onKeydown(event: KeyboardEvent): void;
 deactivateOthers(): void;
@@ -6239,7 +6323,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -6296,10 +6380,10 @@ default: string;
 }, {
 size: string;
 tag: string | Record<string, any>;
+disabled: boolean;
 modelValue: boolean;
 animation: string;
 ariaRole: string;
-disabled: boolean;
 expanded: boolean;
 }, {}>;
 
@@ -6316,7 +6400,9 @@ size: {
 type: StringConstructor;
 default: string;
 };
-}, unknown, unknown, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, unknown, unknown, {}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 label: StringConstructor;
 icon: StringConstructor;
 iconPack: StringConstructor;
@@ -6337,8 +6423,21 @@ ariaRole: string;
 const __VLS_Message: DefineComponent<    {
 ariaCloseLabel: StringConstructor;
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["message"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -6604,11 +6703,11 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+width: string | number;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
@@ -6645,7 +6744,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 wrapperClass: {
-type: PropType<StyleValue>;
+type: PropType<StyleValue_2>;
 };
 closeOnClick: {
 type: BooleanConstructor;
@@ -6666,6 +6765,7 @@ buefyTexts(): BuefyTexts["navbar"];
 isOpened(): boolean;
 computedClasses(): VueClassAttribute[];
 }, {
+buefyClass: BuefyClass;
 toggleActive(): void;
 closeMenu(): void;
 closeWithEscape(event: KeyboardEvent): void;
@@ -6722,7 +6822,7 @@ type: BooleanConstructor;
 default: boolean;
 };
 wrapperClass: {
-type: PropType<StyleValue>;
+type: PropType<StyleValue_2>;
 };
 closeOnClick: {
 type: BooleanConstructor;
@@ -6774,6 +6874,7 @@ isGeneric(): boolean;
 isButton(): boolean;
 hasRole(): boolean;
 }, {
+buefyClass: BuefyClass;
 toggleMenu(): void;
 onEnterUp(event: KeyboardEvent): void;
 handlesSpace(event: KeyboardEvent): boolean;
@@ -6791,7 +6892,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -6833,11 +6934,11 @@ default: string;
 }, {
 right: boolean;
 tag: string | Record<string, any>;
+boxed: boolean;
 active: boolean;
 closeOnClick: boolean;
 hoverable: boolean;
 arrowless: boolean;
-boxed: boolean;
 collapsible: boolean;
 }, {}>;
 
@@ -6851,6 +6952,7 @@ active: BooleanConstructor;
 }, unknown, unknown, {
 isButton(): boolean;
 }, {
+buefyClass: BuefyClass;
 onKeydown(event: KeyboardEvent): void;
 keyPress(event: {
 key?: KeyboardEvent["key"];
@@ -6883,8 +6985,21 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["notification"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -7104,7 +7219,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -7603,17 +7718,16 @@ rootClasses(): (string | {
 'is-expanded': boolean;
 'is-loading': boolean;
 } | undefined)[];
+rootPartClass(): CssClasses;
 cells(): {
 char: string;
-classes: {
-'is-rounded': boolean;
-'is-filled': boolean;
-'is-focused': boolean;
-'is-caret-after': boolean;
-'is-selected': boolean;
-};
+filled: boolean;
+focused: boolean;
+selected: boolean;
 }[];
 }, {
+buefyClass: BuefyClass;
+getCellPartClass(cell: CssPartDetails["otpinput.cell"]): CssClasses;
 clean(value: unknown): string;
 setFromOutside(): void;
 setValue(value: unknown): void;
@@ -7636,7 +7750,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -8052,9 +8166,9 @@ onComplete?: ((value: string) => any) | undefined;
 }, {
 length: number;
 mode: "numeric" | "alphanumeric";
+disabled: boolean;
 readonly: boolean;
 modelValue: string | null;
-disabled: boolean;
 locale: string | string[];
 statusIcon: boolean;
 }, {}>;
@@ -8137,6 +8251,17 @@ hasLastEllipsis(): boolean;
 hasNext(): boolean;
 pagesInRange(): PaginationPage[] | undefined;
 }, {
+buefyClass: BuefyClass;
+getButtonPartAttrs(direction: "previous" | "next"): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+getIconPartAttrs(direction: "previous" | "next"): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 prev(event?: Event): void;
 next(event?: Event): void;
 first(event?: Event): void;
@@ -8236,11 +8361,15 @@ disabled: {
 type: BooleanConstructor;
 default: boolean;
 };
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
+buttonPartClass(): CssClasses;
 href(): "#" | undefined;
 isDisabled(): boolean;
 disabledOrUndefined(): true | undefined;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 page: {
 type: PropType<PaginationPage>;
 required: true;
@@ -8254,6 +8383,7 @@ disabled: {
 type: BooleanConstructor;
 default: boolean;
 };
+cssPart: PropType<CssRootPart>;
 }>>, {
 tag: string | Record<string, any>;
 disabled: boolean;
@@ -8315,7 +8445,10 @@ readonly [Symbol.species]: ArrayConstructor;
 default: () => string | string[] | null | undefined;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+nativePartClass(): CssClasses;
 isIndeterminate(): boolean;
 newType(): (string | Record<string, any> | undefined)[];
 newValue(): string | undefined;
@@ -8328,6 +8461,7 @@ wrapperClasses(): {
 'is-not-native': boolean;
 };
 }, {
+buefyClass: BuefyClass;
 calculateValue(value: number | undefined): string | undefined;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
@@ -8384,6 +8518,7 @@ readonly [Symbol.species]: ArrayConstructor;
 default: () => string | string[] | null | undefined;
 validator: (value: unknown) => boolean;
 };
+cssPart: PropType<CssRootPart>;
 }>>, {
 value: number;
 max: number;
@@ -8411,12 +8546,15 @@ type: BooleanConstructor;
 default: boolean;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
 parentProgress(): ProgressInstance;
 newType(): (string | Record<string, any> | undefined)[];
 newShowValue(): boolean;
 newValue(): string | undefined;
 barWidth(): string;
-}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor[];
 default: undefined;
@@ -8496,8 +8634,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {}>>, {}, {}>;
 
 // @public (undocumented)
@@ -8575,8 +8713,8 @@ size: StringConstructor;
 }>> & {
 "onUpdate:modelValue"?: ((value: any) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 }, {}>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 type: {
 type: StringConstructor;
@@ -8645,6 +8783,13 @@ default: () => string | string[] | null | undefined;
 newValue: number;
 hoverValue: number;
 }, {
+rootPartClass(): CssClasses;
+halfIconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+textPartClass(): CssClasses;
 halfStyle(): string;
 halfIconStyle(): {
 width: string;
@@ -8653,6 +8798,13 @@ showMe(): string;
 valueText(): string | undefined;
 valueDecimal(): number;
 }, {
+buefyClass: BuefyClass;
+getItemPartClass(index: number): CssClasses;
+getIconPartAttrs(index: number): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 getDescribedElements(): HTMLElement[];
 resetNewValue(): void;
 previewRate(index: number, event: {
@@ -8728,8 +8880,8 @@ onChange?: ((newValue: number) => any) | undefined;
 }, {
 max: number;
 icon: string;
-modelValue: number;
 disabled: boolean;
+modelValue: number;
 locale: string | string[];
 rtl: boolean;
 spaced: boolean;
@@ -8768,6 +8920,7 @@ default: null;
 placeholder: StringConstructor;
 multiple: BooleanConstructor;
 nativeSize: (NumberConstructor | StringConstructor)[];
+cssPart: PropType<CssRootPart>;
 }, unknown, {
 selected: any;
 _elementRef: string;
@@ -8803,7 +8956,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -9203,13 +9356,14 @@ default: null;
 placeholder: StringConstructor;
 multiple: BooleanConstructor;
 nativeSize: (NumberConstructor | StringConstructor)[];
+cssPart: PropType<CssRootPart>;
 }>> & {
 onBlur?: ((_event: FocusEvent) => any) | undefined;
 onFocus?: ((_event: FocusEvent) => any) | undefined;
 "onUpdate:modelValue"?: ((_value: any) => any) | undefined;
 }, {
-modelValue: any;
 multiple: boolean;
+modelValue: any;
 locale: string | string[];
 statusIcon: boolean;
 }, {}>;
@@ -9280,6 +9434,7 @@ isStatic(): boolean;
 isFixed(): boolean;
 isAbsolute(): boolean;
 }, {
+buefyClass: BuefyClass;
 keyPress(event: {
 key?: KeyboardEvent["key"];
 }): void;
@@ -9353,13 +9508,13 @@ scroll: ModalScrollOption;
 reduce: boolean;
 right: boolean;
 onCancel: CancelHandler;
+fullwidth: boolean;
 modelValue: boolean;
 canCancel: boolean | string[];
 position: "absolute" | "fixed" | "static";
 overlay: boolean;
 delay: number | null;
 fullheight: boolean;
-fullwidth: boolean;
 expandOnHover: boolean;
 expandOnHoverFixed: boolean;
 }, {}>;
@@ -9508,7 +9663,9 @@ rootClasses(): {
 'is-disabled': boolean;
 'slider-focus': boolean;
 };
+rootPartClass(): CssClasses;
 }, {
+buefyClass: BuefyClass;
 getDescribedElements(): HTMLElement[];
 setValues(newValue: number | number[]): void;
 onInternalValueUpdate(): void;
@@ -9643,18 +9800,18 @@ onDragging?: ((_value: number | [number, number]) => any) | undefined;
 min: number;
 max: number;
 type: string;
-modelValue: number | number[];
 disabled: boolean;
+tooltip: boolean;
+modelValue: number | number[];
 rounded: boolean;
 step: number;
 format: "raw" | "percent";
 locale: string | string[];
-tooltip: boolean;
 lazy: boolean;
 indicator: boolean;
+biggerSliderFocus: boolean;
 tooltipAlways: boolean;
 ticks: boolean;
-biggerSliderFocus: boolean;
 }, {}>;
 
 // @public (undocumented)
@@ -9666,8 +9823,10 @@ default: number;
 }, unknown, unknown, {
 parent(): ISlider;
 position(): number;
+tickPartClass(): CssClasses;
 hidden(): boolean;
 }, {
+buefyClass: BuefyClass;
 getTickStyle(position: number): {
 left: string;
 '--b-slider-start': string;
@@ -9698,7 +9857,10 @@ default: null;
 }, unknown, {
 newDuration: number;
 _nameId: string | undefined;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+textPartClass(): CssClasses;
+}, {
 getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
@@ -9744,6 +9906,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -9755,6 +9918,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -9842,6 +10006,7 @@ isMounted: boolean;
 isActive(): boolean;
 idPrefix(): string | number | undefined;
 }, {
+buefyClass: BuefyClass;
 activate(oldIndex: number): void;
 deactivate(newIndex: number): void;
 }, InjectedChildMixin<1, TabbedParent>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -9945,6 +10110,14 @@ action: () => void;
 };
 };
 }, {
+buefyClass: BuefyClass;
+getItemPartClass(item: IStepItem): CssClasses;
+getButtonPartClass(direction: "previous" | "next"): CssClasses;
+getIconPartAttrs(direction: "previous" | "next"): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 isItemClickable(stepItem: IStepItem): boolean;
 stepClick(stepItem: IStepItem): void;
 prev(): void;
@@ -10051,7 +10224,7 @@ labelPosition: "left" | "right" | "bottom";
 iconPrev: string;
 iconNext: string;
 hasNavigation: boolean;
-mobileMode: "compact" | "minimalist";
+mobileMode: "minimalist" | "compact";
 }, {}>;
 
 // @public (undocumented)
@@ -10227,8 +10400,8 @@ default: boolean;
 }>> & {
 "onUpdate:modelValue"?: ((...args: any[]) => any) | undefined;
 }, {
-required: boolean;
 disabled: boolean;
+required: boolean;
 rounded: boolean;
 outlined: boolean;
 trueValue: string | number | boolean | Function | unknown[] | Date | Record<string, any>;
@@ -10263,6 +10436,7 @@ isMounted: boolean;
 isActive(): boolean;
 idPrefix(): string | number | undefined;
 }, {
+buefyClass: BuefyClass;
 activate(oldIndex: number): void;
 deactivate(newIndex: number): void;
 }, InjectedChildMixin<1, TabbedParent>, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
@@ -10412,6 +10586,20 @@ role: string;
 touchDraggedCellClasses(): {
 'has-mobile-cards': boolean;
 };
+rootPartClass(): string;
+wrapperPartClass(): CssClasses;
+tablePartClass(): CssClasses;
+captionPartClass(): CssClasses;
+dragImagePartClass(): CssClasses;
+cellPartClasses(): string[];
+rowPartClasses(): CssClasses[];
+checkboxCellPartClass(): CssClasses;
+toggleCellPartClass(): CssClasses;
+toggleIconPartAttrs(): ({
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+})[];
 dataChange(): {
 data: any[];
 };
@@ -10426,25 +10614,25 @@ thStyle?: StyleValueUnit | StyleValueUnit[];
 thWrapStyle?: StyleValueUnit | StyleValueUnit[];
 style?: StyleValueUnit;
 getRootClasses: (row: TableRow) => VueClassAttribute[];
-getRootStyle: (row: TableRow) => StyleValue_2;
+getRootStyle: (row: TableRow) => StyleValue;
 $slots: Slots;
 label?: string | undefined;
 meta?: any;
 field?: string | undefined;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
 numeric?: boolean | undefined;
-centered?: boolean | undefined;
-width?: string | number | undefined;
-sticky?: boolean | undefined;
-visible?: boolean | undefined;
-headerClass?: string | undefined;
 customKey?: string | number | undefined;
+width?: string | number | undefined;
+centered?: boolean | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+visible?: boolean | undefined;
 renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
+sticky?: boolean | undefined;
 headerSelectable?: boolean | undefined;
+headerClass?: string | undefined;
 cellClass?: string | undefined;
 }[];
 hasCustomSubheadings(): boolean;
@@ -10466,28 +10654,43 @@ thStyle?: StyleValueUnit | StyleValueUnit[];
 thWrapStyle?: StyleValueUnit | StyleValueUnit[];
 style?: StyleValueUnit;
 getRootClasses: (row: TableRow) => VueClassAttribute[];
-getRootStyle: (row: TableRow) => StyleValue_2;
+getRootStyle: (row: TableRow) => StyleValue;
 $slots: Slots;
 label?: string | undefined;
 meta?: any;
 field?: string | undefined;
 customSort?: ((a: Record<string, any>, b: Record<string, any>, isAscending: boolean) => number) | undefined;
 numeric?: boolean | undefined;
-centered?: boolean | undefined;
-width?: string | number | undefined;
-sticky?: boolean | undefined;
-visible?: boolean | undefined;
-headerClass?: string | undefined;
 customKey?: string | number | undefined;
+width?: string | number | undefined;
+centered?: boolean | undefined;
 searchable?: boolean | undefined;
 sortable?: boolean | undefined;
+visible?: boolean | undefined;
 renderHtml?: boolean | undefined;
 subheading?: string | number | undefined;
 customSearch?: CustomSearchFunction | undefined;
+sticky?: boolean | undefined;
 headerSelectable?: boolean | undefined;
+headerClass?: string | undefined;
 cellClass?: string | undefined;
 }[];
 }, {
+buefyClass: BuefyClass;
+getHeaderCellPartClass(column: ITableColumn): CssClasses[];
+getHeaderContentPartClass(column: ITableColumn): CssClasses;
+getSubheadingContentPartClass(column: ITableColumn): CssClasses;
+getSortIconPartAttrs(column: ITableColumn): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+getMultiSortIconPartAttrs(column: ITableColumn): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+getCheckboxCellPartClass(isHeader: boolean): CssClasses;
 _normalizedRowClass(row: TableRow, index: number): string;
 getBuefySearchLabel(input: ITableColumn): string;
 getBuefyCheckLabel(index: number): string;
@@ -10497,6 +10700,7 @@ selectRow(row: TableRow): void;
 hasCustomFooterSlot(): boolean;
 hasBottomLeftSlot(): boolean;
 onArrowKey(event: KeyboardEvent, pos: number): void;
+isBuefyToggle(target: HTMLElement): boolean;
 pressedArrow(pos: number): void;
 focus(): void;
 emitEventForRow(eventName: string, event: Event, row: TableRow): void | null;
@@ -10512,7 +10716,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -10808,6 +11012,7 @@ _releaseLostTouchDrag(event: TouchEvent): void;
 _resetTouchDrag(): void;
 _updateTouchDragoverTarget(event: TouchEvent, touch: Touch): void;
 _dispatchTouchDropAndDragEnd(event: TouchEvent): void;
+_getDragTableClass(): string;
 updateDraggedCell(input: {
 clientX: number;
 clientY: number;
@@ -11089,10 +11294,10 @@ onSelect?: ((_new: any, _old: any) => any) | undefined;
 onClick?: ((_row: any) => any) | undefined;
 onContextmenu?: ((_row: any, _event: MouseEvent) => any) | undefined;
 onDblclick?: ((_row: any) => any) | undefined;
+"onUpdate:selected"?: ((_row: any) => any) | undefined;
 "onPage-change"?: ((_page: string | number) => any) | undefined;
 "onUpdate:currentPage"?: ((_page: string | number) => any) | undefined;
 onCellclick?: ((_row: any, _column: ITableColumn, _rowIndex: number, _colIndex: number) => any) | undefined;
-"onUpdate:selected"?: ((_row: any) => any) | undefined;
 }, {
 data: any[];
 loading: boolean;
@@ -11156,7 +11361,7 @@ newKey: string | number | undefined;
 _isTableColumn: boolean;
 }, {
 thClasses(): VueClassAttribute;
-thStyle(): StyleValue_2;
+thStyle(): StyleValue;
 thWrapStyle(): {
 width: string;
 } | {
@@ -11168,7 +11373,7 @@ hasDefaultSlot(): boolean;
 isHeaderUnSelectable(): boolean;
 }, {
 getRootClasses(row: TableRow): VueClassAttribute[];
-getRootStyle(row: TableRow): StyleValue_2;
+getRootStyle(row: TableRow): StyleValue;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 label: StringConstructor;
 customKey: (NumberConstructor | StringConstructor)[];
@@ -11200,13 +11405,13 @@ default: () => {};
 };
 }>>, {
 numeric: boolean;
-centered: boolean;
-sticky: boolean;
-visible: boolean;
 thAttrs: (column: ITableColumn) => Record<string, any> | null;
 tdAttrs: (row: TableRow, column: ITableColumn) => Record<string, any> | null;
+centered: boolean;
 searchable: boolean;
 sortable: boolean;
+visible: boolean;
+sticky: boolean;
 headerSelectable: boolean;
 }, {}>;
 
@@ -11236,6 +11441,7 @@ mainClasses(): {
 };
 navClasses(): (string | Record<string, any> | undefined)[];
 }, {
+buefyClass: BuefyClass;
 giveFocusToTab(tab: HTMLElement | ComponentPublicInstance | ComponentPublicInstance[]): void;
 manageTablistKeydown(event: KeyboardEvent): void;
 manageTabKeydown(event: KeyboardEvent, childItem: TabbedChild): void;
@@ -11347,9 +11553,13 @@ closeIcon: StringConstructor;
 closeIconPack: StringConstructor;
 closeIconType: StringConstructor;
 }, unknown, unknown, {
+isAttached(): boolean;
+mainPartClass(): CssClasses;
+closePartClass(): CssClasses;
 buefyTexts(): BuefyTexts["tag"];
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
 close(event: Event): void;
 click(event: Event): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
@@ -11495,6 +11705,13 @@ containerClasses(): {
 'is-focused': boolean;
 'is-focusable': boolean;
 };
+rootPartClass(): CssClasses;
+containerPartClass(): CssClasses;
+autocompletePartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 valueLength(): number;
 hasDefaultSlot(): boolean;
 hasEmptySlot(): boolean;
@@ -11514,6 +11731,7 @@ tabindex: number;
 separatorsAsRegExp(): RegExp | null;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
 hasFallthroughInput(): boolean;
 addTag(tag?: U): void;
 getNormalizedTagText(tag: T): string;
@@ -11537,7 +11755,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -12011,8 +12229,8 @@ onAdd?: ((tag: any) => any) | undefined;
 data: any[];
 field: string;
 autocomplete: boolean;
-modelValue: any[];
 disabled: boolean;
+modelValue: any[];
 locale: string | string[];
 closable: boolean;
 ellipsis: boolean;
@@ -12036,7 +12254,9 @@ createTag: (tag: U) => T;
 // @public (undocumented)
 const __VLS_Taglist: DefineComponent<    {
 attached: BooleanConstructor;
-}, unknown, unknown, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
+}, unknown, unknown, {}, {
+buefyClass: BuefyClass;
+}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<ExtractPropTypes<    {
 attached: BooleanConstructor;
 }>>, {
 attached: boolean;
@@ -12090,6 +12310,114 @@ radios(): unknown[];
 rootRole(): "group" | "radiogroup" | undefined;
 rootClasses(): string[] | undefined;
 }, {
+buefyClass: BuefyClass;
+getIconAttrs(): {
+content: Slot<any> | undefined;
+owner: CreateComponentPublicInstance<    {
+readonly label: string;
+readonly variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
+readonly disabled: boolean;
+readonly themes: (string | ThemeSwitcherTheme)[];
+readonly storageKey: string;
+readonly size?: string | undefined;
+readonly type?: string | undefined;
+readonly iconPack?: string | undefined;
+readonly modelValue?: string | undefined;
+readonly position?: string | undefined;
+readonly onChange?: ((value: string) => any) | undefined;
+readonly "onUpdate:modelValue"?: ((value: string) => any) | undefined;
+}, unknown, {
+isReady: boolean;
+name: string | undefined;
+isSystemDark: boolean;
+systemDark: MediaQueryList | undefined;
+}, {
+theme(): string;
+buefyTexts(): BuefyTexts["themeSwitcher"];
+options(): ThemeSwitcherOption[];
+pair(): ThemeSwitcherOption[];
+shownInPair(): string;
+isSwapped(): boolean;
+buefyTriggerLabel(): string;
+shownOption(): ThemeSwitcherOption;
+checkedTheme: {
+get(): string;
+set(value: string): void;
+};
+radios(): unknown[];
+rootRole(): "group" | "radiogroup" | undefined;
+rootClasses(): string[] | undefined;
+}, /*elided*/ any, ComponentOptionsMixin, ComponentOptionsMixin, {
+'update:modelValue': (value: string) => true;
+change: (value: string) => true;
+}, {
+readonly label: string;
+readonly variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
+readonly disabled: boolean;
+readonly themes: (string | ThemeSwitcherTheme)[];
+readonly storageKey: string;
+readonly size?: string | undefined;
+readonly type?: string | undefined;
+readonly iconPack?: string | undefined;
+readonly modelValue?: string | undefined;
+readonly position?: string | undefined;
+readonly onChange?: ((value: string) => any) | undefined;
+readonly "onUpdate:modelValue"?: ((value: string) => any) | undefined;
+}, {
+label: string;
+variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
+disabled: boolean;
+themes: (string | ThemeSwitcherTheme)[];
+storageKey: string;
+}, false, {}, {}, {
+P: {};
+B: {};
+D: {};
+C: {};
+M: {};
+Defaults: {};
+}, {
+readonly label: string;
+readonly variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
+readonly disabled: boolean;
+readonly themes: (string | ThemeSwitcherTheme)[];
+readonly storageKey: string;
+readonly size?: string | undefined;
+readonly type?: string | undefined;
+readonly iconPack?: string | undefined;
+readonly modelValue?: string | undefined;
+readonly position?: string | undefined;
+readonly onChange?: ((value: string) => any) | undefined;
+readonly "onUpdate:modelValue"?: ((value: string) => any) | undefined;
+}, {}, {
+isReady: boolean;
+name: string | undefined;
+isSystemDark: boolean;
+systemDark: MediaQueryList | undefined;
+}, {
+theme(): string;
+buefyTexts(): BuefyTexts["themeSwitcher"];
+options(): ThemeSwitcherOption[];
+pair(): ThemeSwitcherOption[];
+shownInPair(): string;
+isSwapped(): boolean;
+buefyTriggerLabel(): string;
+shownOption(): ThemeSwitcherOption;
+checkedTheme: {
+get(): string;
+set(value: string): void;
+};
+radios(): unknown[];
+rootRole(): "group" | "radiogroup" | undefined;
+rootClasses(): string[] | undefined;
+}, /*elided*/ any, {
+label: string;
+variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
+disabled: boolean;
+themes: (string | ThemeSwitcherTheme)[];
+storageKey: string;
+}>;
+};
 isKnown(value: unknown): boolean;
 shownIn(list: {
 value: string;
@@ -12136,9 +12464,9 @@ onChange?: ((value: string) => any) | undefined;
 "onUpdate:modelValue"?: ((value: string) => any) | undefined;
 }, {
 label: string;
+variant: "toggle" | "dropdown" | "icons" | "radio" | "swap" | "buttons";
 disabled: boolean;
 themes: (string | ThemeSwitcherTheme)[];
-variant: "toggle" | "dropdown" | "icons" | "radio" | "buttons" | "swap";
 storageKey: string;
 }, {}>;
 
@@ -12152,9 +12480,16 @@ default: number;
 }, unknown, {
 _isTimepicker: boolean;
 }, {
+rootPartClass(): CssClasses;
+panelPartAttrs(): object;
+fieldsPartAttrs(): object;
+separatorPartClass(): CssClasses;
 buefyTexts(): BuefyTexts["timepicker"];
 nativeStep(): "1" | undefined;
 }, {
+buefyClass: BuefyClass;
+nameForStyles(name: string | undefined): string | undefined;
+getSelectPartAttrs(unit: "hour" | "minute" | "second" | "period"): object;
 startEnter: typeof startEnter;
 endEnter: typeof endEnter;
 onInputClick(event: MouseEvent): void;
@@ -12380,7 +12715,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -12862,7 +13197,9 @@ tzOffset: number;
 // @public (undocumented)
 const __VLS_Toast: DefineComponent<    {}, {}, {
 newDuration: number;
-}, {}, {}, DefineComponent<    {
+}, {
+rootPartClass(): CssClasses;
+}, {}, DefineComponent<    {
 type: {
 type: StringConstructor;
 default: string;
@@ -12905,6 +13242,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -12916,6 +13254,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -13034,6 +13373,7 @@ dynamicPosition: TooltipPosition | undefined;
 rootClasses(): VueClassAttribute[];
 newAnimation(): string | undefined;
 }, {
+buefyClass: BuefyClass;
 computePosition(): TooltipPosition;
 updateAppendToBody(): void;
 moveToTrigger(): void;
@@ -13124,13 +13464,13 @@ onOpen?: (() => any) | undefined;
 }, {
 size: string;
 type: string;
+square: boolean;
 animation: string;
 active: boolean;
 autoClose: boolean | ("escape" | "outside" | "inside")[];
 position: "is-top" | "is-bottom" | "is-left" | "is-right" | "is-auto";
 dashed: boolean;
 always: boolean;
-square: boolean;
 appendToBody: boolean;
 animated: boolean;
 triggers: unknown[];
@@ -13210,6 +13550,7 @@ expandedKeySet(): Set<unknown>;
 selectedKeySet(): Set<unknown>;
 checkStates(): Map<TreeNodeData, CheckState>;
 }, {
+buefyClass: BuefyClass;
 resolveKey(item: TreeNodeData, fallbackIdx: number): string | number | symbol;
 collectAllKeys(nodes: TreeNodeData[]): unknown[];
 filterNodes(nodes: TreeNodeData[]): TreeNodeData[];
@@ -13279,10 +13620,10 @@ default: undefined;
 };
 }>> & {
 onSelect?: ((...args: any[]) => any) | undefined;
-onCheck?: ((...args: any[]) => any) | undefined;
-"onUpdate:selected"?: ((...args: any[]) => any) | undefined;
 onExpand?: ((...args: any[]) => any) | undefined;
 onCollapse?: ((...args: any[]) => any) | undefined;
+onCheck?: ((...args: any[]) => any) | undefined;
+"onUpdate:selected"?: ((...args: any[]) => any) | undefined;
 "onUpdate:expandedKeys"?: ((...args: any[]) => any) | undefined;
 "onUpdate:checkedKeys"?: ((...args: any[]) => any) | undefined;
 "onNode-click"?: ((...args: any[]) => any) | undefined;
@@ -13292,13 +13633,13 @@ onCollapse?: ((...args: any[]) => any) | undefined;
 filter: string | ((node: TreeNodeData) => boolean);
 load: (node: TreeNodeData) => Promise<TreeNodeData[]>;
 size: string;
-ariaLabel: string;
+selectionMode: TreeSelectionMode;
 selected: string | number | unknown[] | null;
+ariaLabel: string;
 lazy: boolean;
 fields: Partial<TreeFieldMapping>;
 expandedKeys: unknown[];
 checkedKeys: unknown[];
-selectionMode: TreeSelectionMode;
 defaultExpandAll: boolean;
 expandOnClickNode: boolean;
 }, {}>;
@@ -13358,8 +13699,22 @@ newValue: File | File[] | null | undefined;
 dragDropFocus: boolean;
 _elementRef: string;
 }, {
+rootPartAttrs(): {
+class: CssClasses;
+style: StyleValue_2;
+id: string | undefined;
+} | {
+class: CssClasses;
+style?: undefined;
+id?: undefined;
+};
+dropzonePartClass(): CssClasses;
 disabledOrUndefined(): true | undefined;
 }, {
+buefyClass: BuefyClass;
+getInputAttrs(): {
+[x: string]: unknown;
+};
 onFileChange(event: Event): void;
 clearInput(): void;
 updateDragDropFocus(focus: boolean): void;
@@ -13373,7 +13728,7 @@ default: () => boolean;
 isIdForInput(): boolean;
 rootAttrs(): {
 class: unknown;
-style: StyleValue;
+style: StyleValue_2;
 id: string | undefined;
 } | {
 class?: undefined;
@@ -13796,10 +14151,10 @@ onInvalid?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((newValue: File | File[] | null) => any) | undefined;
 }, {
 type: string;
+multiple: boolean;
 disabled: boolean;
 rounded: boolean;
 expanded: boolean;
-multiple: boolean;
 locale: string | string[];
 statusIcon: boolean;
 dragDrop: boolean;
@@ -14806,6 +15161,9 @@ export type CssIconAlias = {
 // @public (undocumented)
 type CssMenuPosition = 'top-right' | 'top-left' | 'bottom-left' | 'bottom-right';
 
+// @public (undocumented)
+type CssNoticePosition = CssMenuPosition | 'top' | 'bottom';
+
 // @public
 export type CssPart<Name extends CssPartName = CssPartName> = {
     [N in Name]: {
@@ -14819,13 +15177,112 @@ export type CssPart<Name extends CssPartName = CssPartName> = {
 interface CssPartDetails {
     'autocomplete.option': boolean;
     // (undocumented)
+    'carousel-list.arrow': Direction;
+    'carousel-list.slide': boolean;
+    // (undocumented)
+    'carousel.arrow': Direction;
+    'carousel.indicator': boolean;
+    // (undocumented)
+    'carousel.indicator-mark': boolean;
+    // (undocumented)
+    'clockpicker.button': {
+        unit: 'hour' | 'minute' | 'period';
+        selected: boolean;
+    };
+    'clockpicker.number': {
+        active: boolean;
+        disabled: unknown;
+    };
+    'datepicker.day': {
+        day: Date;
+        classes: Record<string, unknown>;
+    };
+    'datepicker.event': {
+        type: string;
+        day: Date;
+    };
+    // (undocumented)
+    'datepicker.month': {
+        classes: Record<string, unknown>;
+        hasEvent: boolean;
+    };
+    // (undocumented)
+    'datepicker.navigation-button': 'previous' | 'next';
+    // (undocumented)
+    'datepicker.navigation-icon': 'previous' | 'next';
+    'datetimepicker.item': 'left' | 'right' | undefined;
+    // (undocumented)
+    'dialog.button': 'confirm' | 'cancel';
+    // (undocumented)
     'input.icon': 'left' | 'right';
     // (undocumented)
     'numberinput.button': 'plus' | 'minus';
     // (undocumented)
     'numberinput.control': 'plus' | 'minus';
+    // (undocumented)
+    'otpinput.cell': {
+        filled: boolean;
+        focused: boolean;
+        selected: boolean;
+    };
+    // (undocumented)
+    'pagination.button': Direction | undefined;
+    // (undocumented)
+    'pagination.icon': Direction;
+    // (undocumented)
+    'rate.icon': string;
+    'rate.item': string;
+    'snackbar.action': boolean;
+    'snackbar.button': boolean;
+    // (undocumented)
+    'steps.details': StepChild;
+    'steps.item': StepChild;
+    // (undocumented)
+    'steps.link': StepChild;
+    // (undocumented)
+    'steps.marker': StepChild;
+    // (undocumented)
+    'steps.navigation-button': Direction;
+    // (undocumented)
+    'steps.navigation-icon': Direction;
+    // (undocumented)
+    'steps.title': StepChild;
+    // (undocumented)
+    'table.cell': ITableColumn;
+    'table.checkbox-cell': boolean;
+    // (undocumented)
+    'table.header-cell': ITableColumn;
+    // (undocumented)
+    'table.header-content': ITableColumn;
+    'table.mobile-sort-icon': boolean;
+    // (undocumented)
+    'table.multi-sort-icon': boolean;
+    // (undocumented)
+    'table.row': {
+        selected: boolean;
+        checked: boolean;
+    };
+    // (undocumented)
+    'table.search-cell': ITableColumn;
+    // (undocumented)
+    'table.search-content': ITableColumn;
+    // (undocumented)
+    'table.sort-icon': ITableColumn;
+    // (undocumented)
+    'table.subheading-cell': ITableColumn;
+    // (undocumented)
+    'table.subheading-content': ITableColumn;
+    'table.toggle-icon': boolean;
+    'tabs.item': TabbedChild;
+    // (undocumented)
+    'tabs.link': TabbedChild;
+    // (undocumented)
+    'timepicker.select': 'hour' | 'minute' | 'second' | 'period';
     autocomplete: boolean;
     dropdown: boolean;
+    // (undocumented)
+    notices: 'top' | 'bottom';
+    tooltip: boolean;
 }
 
 // @public
@@ -14858,6 +15315,59 @@ export interface CssPartStates {
     'autocomplete.option': CssPartStates['autocomplete.content'] & {
         highlighted: boolean;
     };
+    'badge.mark': CssPartStates['badge'];
+    'breadcrumb.item': {
+        selected: boolean;
+    };
+    'breadcrumb.link': CssPartStates['breadcrumb.item'];
+    'breadcrumb.list': CssPartStates['breadcrumb'];
+    'carousel-list': {
+        scrolled: boolean;
+        draggable: boolean;
+        dragging: boolean;
+        grayscale: boolean;
+        translucent: boolean;
+        hoverable: boolean;
+    };
+    'carousel-list.arrow': CssPartStates['icon'] & CssPartStates['carousel-list'] & {
+        direction: 'previous' | 'next';
+    };
+    // (undocumented)
+    'carousel-list.arrows': CssPartStates['carousel-list'];
+    // (undocumented)
+    'carousel-list.slide': CssPartStates['carousel-list'] & {
+        selected: boolean;
+    };
+    'carousel-list.slides': CssPartStates['carousel-list'];
+    'carousel.arrow': CssPartStates['icon'] & CssPartStates['carousel.arrows'] & {
+        direction: 'previous' | 'next';
+    };
+    // (undocumented)
+    'carousel.arrows': CssPartStates['carousel'] & {
+        hoverable: boolean;
+    };
+    // (undocumented)
+    'carousel.indicator': CssPartStates['carousel.indicators'] & {
+        selected: boolean;
+    };
+    // (undocumented)
+    'carousel.indicator-mark': CssPartStates['carousel.indicator'] & {
+        shape: 'dots' | 'boxes' | 'lines' | (string & {}) | undefined;
+    };
+    // (undocumented)
+    'carousel.indicators': CssPartStates['carousel'] & {
+        background: boolean;
+        custom: boolean;
+        size: CssSize | undefined;
+        inside: boolean;
+        position: 'top' | 'bottom' | (string & {}) | undefined;
+    };
+    'carousel.item': CssPartStates['carousel'];
+    'carousel.items': CssPartStates['carousel'];
+    'carousel.pause': CssPartStates['carousel'];
+    // (undocumented)
+    'carousel.pause-label': CssPartStates['carousel'] & CssColor;
+    'carousel.progress': CssPartStates['carousel'] & CssColor;
     'checkbox-button': CssColor & {
         size: CssSize | undefined;
         expanded: boolean;
@@ -14872,6 +15382,147 @@ export interface CssPartStates {
     'checkbox.input': CssPartStates['checkbox'];
     // (undocumented)
     'checkbox.label': CssPartStates['checkbox'];
+    'clockpicker.body': CssPartStates['clockpicker'];
+    // (undocumented)
+    'clockpicker.button': CssPartStates['clockpicker'] & {
+        unit: 'hour' | 'minute' | 'period';
+        selected: boolean;
+    };
+    // (undocumented)
+    'clockpicker.content': CssPartStates['clockpicker'];
+    'clockpicker.dial': CssPartStates['clockpicker'];
+    'clockpicker.face': CssPartStates['clockpicker'];
+    // (undocumented)
+    'clockpicker.footer': CssPartStates['clockpicker'];
+    'clockpicker.hand': CssPartStates['clockpicker'];
+    'clockpicker.header': CssPartStates['clockpicker'];
+    'clockpicker.number': CssPartStates['clockpicker'] & {
+        selected: boolean;
+        disabled: boolean;
+    };
+    'clockpicker.panel': CssPartStates['clockpicker'];
+    'clockpicker.period': CssPartStates['clockpicker'];
+    'clockpicker.slider': CssPartStates['clockpicker'];
+    'clockpicker.time': CssPartStates['clockpicker'];
+    'clockpicker.title': CssPartStates['clockpicker'];
+    'collapse.content': CssPartStates['collapse'];
+    // (undocumented)
+    'collapse.trigger': CssPartStates['collapse'];
+    'colorpicker.alpha': CssPartStates['colorpicker'];
+    'colorpicker.alpha-thumb': CssPartStates['colorpicker'];
+    'colorpicker.content': CssPartStates['colorpicker'];
+    'colorpicker.fields': CssPartStates['field'];
+    // (undocumented)
+    'colorpicker.footer': CssPartStates['colorpicker'];
+    // (undocumented)
+    'colorpicker.header': CssPartStates['colorpicker'];
+    'colorpicker.hue': CssPartStates['colorpicker'];
+    'colorpicker.hue-group': CssPartStates['colorpicker'];
+    'colorpicker.hue-thumb': CssPartStates['colorpicker'];
+    'colorpicker.panel': CssPartStates['dropdown.item'] & {
+        horizontal: boolean;
+    };
+    'colorpicker.shade': CssPartStates['colorpicker'];
+    // (undocumented)
+    'colorpicker.shade-thumb': CssPartStates['colorpicker'];
+    'colorpicker.square': CssPartStates['colorpicker'];
+    'colorpicker.triangle': CssPartStates['colorpicker'];
+    'colorpicker.value': CssPartStates['colorpicker'];
+    'datepicker.body': CssPartStates['datepicker'];
+    'datepicker.content': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.day': CssPartStates['datepicker.month'] & {
+        otherMonth: boolean;
+        visible: boolean;
+        nearbySelectable: boolean;
+    };
+    // (undocumented)
+    'datepicker.event': CssPartStates['datepicker'] & CssColor & {
+        selected: boolean;
+    };
+    'datepicker.events': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.footer': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.header': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.month': CssPartStates['datepicker'] & {
+        selected: boolean;
+        rangeStart: boolean;
+        rangeMiddle: boolean;
+        rangeEnd: boolean;
+        hoveredRange: boolean;
+        hoveredRangeStart: boolean;
+        hoveredRangeMiddle: boolean;
+        hoveredRangeEnd: boolean;
+        today: boolean;
+        disabled: boolean;
+        hasEvent: boolean;
+    };
+    // (undocumented)
+    'datepicker.months': CssPartStates['datepicker'];
+    'datepicker.navigation': CssPartStates['datepicker'];
+    'datepicker.navigation-button': CssPartStates['datepicker'] & {
+        direction: 'previous' | 'next';
+    };
+    'datepicker.navigation-icon': CssPartStates['icon'] & {
+        direction: 'previous' | 'next';
+        controlSize: CssSize | undefined;
+    };
+    'datepicker.panel': CssPartStates['dropdown.item'] & {
+        horizontal: boolean;
+    };
+    'datepicker.selects': CssPartStates['datepicker'];
+    'datepicker.table': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.week': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.week-number': CssPartStates['datepicker'] & {
+        clickable: boolean;
+    };
+    'datepicker.weekday': CssPartStates['datepicker'];
+    // (undocumented)
+    'datepicker.weekdays': CssPartStates['datepicker'];
+    // (undocumented)
+    'datetimepicker.item': CssPartStates['datetimepicker.row'] & {
+        side: 'left' | 'right' | undefined;
+    };
+    'datetimepicker.row': {
+        size: CssSize | undefined;
+        expanded: boolean;
+        inline: boolean;
+        horizontal: boolean;
+    };
+    // (undocumented)
+    'dialog.background': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.body': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.button': CssPartStates['button'] & {
+        action: 'confirm' | 'cancel';
+        controlSize: CssSize | undefined;
+    };
+    // (undocumented)
+    'dialog.buttons': CssPartStates['dialog'];
+    'dialog.card': CssPartStates['dialog'];
+    'dialog.content': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.control': CssPartStates['dialog'];
+    'dialog.error': CssPartStates['dialog'];
+    'dialog.field': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.footer': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.header': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.icon': CssPartStates['icon'];
+    // (undocumented)
+    'dialog.icon-box': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.input': CssPartStates['dialog'];
+    'dialog.layout': CssPartStates['dialog'];
+    // (undocumented)
+    'dialog.title': CssPartStates['dialog'];
     'dropdown.background': CssPartStates['dropdown.trigger'];
     // (undocumented)
     'dropdown.content': CssPartStates['dropdown.trigger'];
@@ -14915,6 +15566,9 @@ export interface CssPartStates {
     };
     // (undocumented)
     'field.message': CssPartStates['field'] & CssColor;
+    // (undocumented)
+    'image.img': CssPartStates['image'];
+    'image.placeholder': CssPartStates['image'];
     'input.control': CssPartStates['input'];
     'input.counter': CssPartStates['input'] & {
         visible: boolean;
@@ -14926,11 +15580,75 @@ export interface CssPartStates {
         controlSize: CssSize | undefined;
     };
     // (undocumented)
+    'loading.background': CssPartStates['loading'];
+    'loading.icon': CssPartStates['loading'];
+    'menu.item': {
+        open: boolean;
+        selected: boolean;
+        disabled: boolean;
+        hasIcon: boolean;
+        size: CssSize | undefined;
+    };
+    // (undocumented)
+    'menu.label': CssPartStates['menu.list'];
+    'menu.link': CssPartStates['menu.item'];
+    // (undocumented)
+    'menu.list': {
+        hasIcon: boolean;
+    };
+    'menu.submenu': CssPartStates['menu.item'];
+    // (undocumented)
+    'message.body': CssPartStates['message'];
+    'message.close': CssPartStates['message'];
+    // (undocumented)
+    'message.content': CssPartStates['message'];
+    // (undocumented)
+    'message.header': CssPartStates['message'];
+    'message.icon': CssPartStates['icon'];
+    // (undocumented)
+    'message.icon-column': CssPartStates['message'];
+    'message.progress': CssPartStates['progress'];
+    'message.row': CssPartStates['message'];
+    // (undocumented)
     'modal.background': CssPartStates['modal'];
     // (undocumented)
     'modal.close': CssPartStates['modal'];
     // (undocumented)
     'modal.content': CssPartStates['modal'];
+    // (undocumented)
+    'navbar.brand': CssPartStates['navbar'];
+    'navbar.burger': CssPartStates['navbar'];
+    // (undocumented)
+    'navbar.dropdown': {
+        open: boolean;
+        hoverable: boolean;
+        side: 'left' | 'right';
+        boxed: boolean;
+        arrowless: boolean;
+        collapsible: boolean;
+    };
+    // (undocumented)
+    'navbar.dropdown-link': CssPartStates['navbar.dropdown'];
+    'navbar.dropdown-menu': CssPartStates['navbar.dropdown'];
+    // (undocumented)
+    'navbar.end': CssPartStates['navbar'];
+    // (undocumented)
+    'navbar.item': {
+        selected: boolean;
+        inDropdown: boolean;
+    };
+    'navbar.menu': CssPartStates['navbar'];
+    // (undocumented)
+    'navbar.start': CssPartStates['navbar'];
+    'notification.close': CssPartStates['notification'];
+    // (undocumented)
+    'notification.content': CssPartStates['notification'];
+    'notification.icon': CssPartStates['icon'];
+    // (undocumented)
+    'notification.icon-column': CssPartStates['notification'];
+    'notification.progress': CssPartStates['progress'];
+    'notification.row': CssPartStates['notification'];
+    'notification.text': CssPartStates['notification'];
     // (undocumented)
     'numberinput.button': CssPartStates['numberinput.control'] & {
         disabled: boolean;
@@ -14938,6 +15656,40 @@ export interface CssPartStates {
     'numberinput.control': CssPartStates['numberinput'] & {
         operation: 'plus' | 'minus';
     };
+    'otpinput.cell': CssPartStates['otpinput'] & {
+        filled: boolean;
+        focused: boolean;
+        selected: boolean;
+        caretAfter: boolean;
+    };
+    'otpinput.cells': CssPartStates['otpinput'];
+    'otpinput.input': CssPartStates['otpinput'];
+    'pagination.button': CssPartStates['pagination'] & {
+        selected: boolean;
+        disabled: boolean;
+        direction: 'previous' | 'next' | undefined;
+    };
+    'pagination.control': CssPartStates['pagination'];
+    // (undocumented)
+    'pagination.ellipsis': CssPartStates['pagination'];
+    'pagination.icon': CssPartStates['icon'] & {
+        direction: 'previous' | 'next';
+        controlSize: CssSize | undefined;
+    };
+    // (undocumented)
+    'pagination.info': CssPartStates['pagination'];
+    // (undocumented)
+    'pagination.input': CssPartStates['pagination'];
+    // (undocumented)
+    'pagination.list': CssPartStates['pagination'];
+    'progress.bar': CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+    };
+    // (undocumented)
+    'progress.bar-value': CssPartStates['progress.bar'];
+    'progress.native': CssPartStates['progress'];
+    'progress.value': CssPartStates['progress'];
     'radio-button': CssPartStates['checkbox-button'];
     // (undocumented)
     'radio-button.control': CssPartStates['radio-button'];
@@ -14949,6 +15701,18 @@ export interface CssPartStates {
     'radio.input': CssPartStates['radio'];
     // (undocumented)
     'radio.label': CssPartStates['radio'];
+    'rate.half': CssPartStates['rate'];
+    'rate.half-icon': CssPartStates['icon'];
+    'rate.icon': CssPartStates['icon'] & {
+        filled: boolean;
+        half: boolean;
+    };
+    'rate.item': CssPartStates['rate'] & {
+        filled: boolean;
+        half: boolean;
+    };
+    // (undocumented)
+    'rate.text': CssPartStates['rate'];
     'select.box': CssPartStates['select'];
     // (undocumented)
     'select.control': CssPartStates['select'];
@@ -14958,13 +15722,254 @@ export interface CssPartStates {
         controlSize: CssSize | undefined;
     };
     // (undocumented)
+    'sidebar.background': CssPartStates['sidebar'];
+    // (undocumented)
+    'sidebar.close': CssPartStates['sidebar'];
+    'sidebar.content': CssPartStates['sidebar'];
+    'skeleton.item': CssPartStates['skeleton'];
+    'slider.fill': CssPartStates['slider'];
+    // (undocumented)
+    'slider.thumb': CssPartStates['slider.thumb-box'];
+    'slider.thumb-box': CssPartStates['slider'] & {
+        dragged: boolean;
+        hasIndicator: boolean;
+    };
+    'slider.tick': CssPartStates['slider'] & {
+        visible: boolean;
+    };
+    // (undocumented)
+    'slider.tick-label': CssPartStates['slider.tick'];
+    // (undocumented)
+    'slider.track': CssPartStates['slider'];
+    'snackbar.action': CssPartStates['snackbar'] & {
+        cancel: boolean;
+    };
+    // (undocumented)
+    'snackbar.button': CssPartStates['snackbar.action'];
+    'snackbar.text': CssPartStates['snackbar'];
+    'steps.content': CssPartStates['steps'] & {
+        transitioning: boolean;
+    };
+    // (undocumented)
+    'steps.details': CssPartStates['steps.item'];
+    'steps.item': CssPartStates['steps'] & {
+        selected: boolean;
+        completed: boolean;
+        clickable: boolean;
+    };
+    // (undocumented)
+    'steps.link': CssPartStates['steps.item'];
+    // (undocumented)
+    'steps.list': CssPartStates['steps'];
+    'steps.marker': CssPartStates['steps.item'];
+    // (undocumented)
+    'steps.nav': CssPartStates['steps'];
+    // (undocumented)
+    'steps.navigation': CssPartStates['steps'];
+    // (undocumented)
+    'steps.navigation-button': CssPartStates['steps'] & {
+        direction: 'previous' | 'next';
+        disabled: boolean;
+    };
+    'steps.navigation-icon': CssPartStates['icon'] & {
+        direction: 'previous' | 'next';
+        controlSize: CssSize | undefined;
+    };
+    'steps.panel': CssPartStates['steps'];
+    // (undocumented)
+    'steps.title': CssPartStates['steps.item'];
+    // (undocumented)
     'switch.check': CssPartStates['switch'];
     // (undocumented)
     'switch.input': CssPartStates['switch'];
     // (undocumented)
     'switch.label': CssPartStates['switch'];
+    // (undocumented)
+    'table.caption': CssPartStates['table'] & {
+        visible: boolean;
+    };
+    // (undocumented)
+    'table.cell': CssPartStates['table'] & {
+        numeric: boolean;
+        centered: boolean;
+        sticky: boolean;
+    };
+    // (undocumented)
+    'table.checkbox-cell': CssPartStates['table'] & {
+        sticky: boolean;
+        header: boolean;
+    };
+    // (undocumented)
+    'table.detail-content': CssPartStates['table'];
+    // (undocumented)
+    'table.detail-row': CssPartStates['table'];
+    'table.drag-image': CssPartStates['table'];
+    'table.drag-table': CssPartStates['table'];
+    // (undocumented)
+    'table.empty-row': CssPartStates['table'];
+    // (undocumented)
+    'table.footer-row': CssPartStates['table'];
+    // (undocumented)
+    'table.header-cell': CssPartStates['table.cell'] & {
+        sortable: boolean;
+        selectable: boolean;
+        sorted: boolean;
+    };
+    'table.header-content': CssPartStates['table.header-cell'];
+    'table.mobile-sort': {
+        sortMultiple: boolean;
+    };
+    // (undocumented)
+    'table.mobile-sort-button': CssPartStates['table.mobile-sort'];
+    // (undocumented)
+    'table.mobile-sort-control': CssPartStates['table.mobile-sort'];
+    'table.mobile-sort-group': CssPartStates['table.mobile-sort'];
+    // (undocumented)
+    'table.mobile-sort-icon': CssPartStates['icon'] & {
+        desc: boolean;
+    };
+    'table.multi-sort': CssPartStates['table'];
+    // (undocumented)
+    'table.multi-sort-icon': CssPartStates['icon'] & {
+        desc: boolean;
+    };
+    'table.multi-sort-remove': CssPartStates['table'];
+    'table.pagination': Record<never, never>;
+    // (undocumented)
+    'table.pagination-end': Record<never, never>;
+    // (undocumented)
+    'table.pagination-item': Record<never, never>;
+    // (undocumented)
+    'table.pagination-start': Record<never, never>;
+    'table.row': CssPartStates['table'] & {
+        selected: boolean;
+        checked: boolean;
+    };
+    'table.search-cell': CssPartStates['table.cell'];
+    // (undocumented)
+    'table.search-content': CssPartStates['table.cell'];
+    // (undocumented)
+    'table.sort-icon': CssPartStates['icon'] & {
+        desc: boolean;
+        visible: boolean;
+        numeric: boolean;
+    };
+    // (undocumented)
+    'table.subheading-cell': CssPartStates['table.cell'];
+    // (undocumented)
+    'table.subheading-content': CssPartStates['table.cell'];
+    // (undocumented)
+    'table.subheading-row': CssPartStates['table'];
+    'table.table': CssPartStates['table'] & {
+        empty: boolean;
+    };
+    'table.toggle-cell': CssPartStates['table'];
+    // (undocumented)
+    'table.toggle-icon': CssPartStates['icon'] & {
+        open: boolean;
+    };
+    'table.wrapper': CssPartStates['table'];
+    'tabs.content': CssPartStates['tabs'] & {
+        transitioning: boolean;
+    };
+    // (undocumented)
+    'tabs.item': CssPartStates['tabs'] & {
+        selected: boolean;
+        disabled: boolean;
+    };
+    'tabs.link': CssPartStates['tabs.item'];
+    'tabs.list': CssPartStates['tabs'];
+    'tabs.nav': CssPartStates['tabs'];
+    'tabs.panel': CssPartStates['tabs'];
+    // (undocumented)
+    'tag.close': CssPartStates['tag'];
+    'tag.group': CssPartStates['tag'];
+    // (undocumented)
+    'tag.text': CssPartStates['tag'];
+    'taginput.autocomplete': CssPartStates['autocomplete.content'] & {
+        controlSize: CssSize | undefined;
+    };
+    'taginput.container': CssPartStates['taginput'];
+    'taginput.counter': CssPartStates['taginput'];
+    // (undocumented)
+    'theme-switcher': CssColor & {
+        size: CssSize | undefined;
+        variant: 'icons' | 'toggle' | 'swap' | 'buttons' | 'radio' | 'dropdown' | undefined;
+    };
+    'theme-switcher.buttons': CssPartStates['theme-switcher'];
+    'theme-switcher.hidden-label': CssPartStates['theme-switcher'];
+    'theme-switcher.icon': CssPartStates['icon'] & {
+        variant: CssPartStates['theme-switcher']['variant'];
+        controlSize: CssSize | undefined;
+    };
+    'theme-switcher.input': CssPartStates['theme-switcher'];
+    'theme-switcher.menu': CssPartStates['theme-switcher'];
+    'theme-switcher.option': CssPartStates['theme-switcher'];
+    'timepicker.fields': CssPartStates['field'];
+    // (undocumented)
+    'timepicker.footer': CssPartStates['timepicker'];
+    'timepicker.panel': CssPartStates['dropdown.item'];
+    'timepicker.select': CssPartStates['select'] & {
+        unit: 'hour' | 'minute' | 'second' | 'period';
+        controlSize: CssSize | undefined;
+    };
+    'timepicker.separator': CssPartStates['timepicker'];
+    'tooltip.content': CssColor & {
+        size: CssSize | undefined;
+        position: 'top' | 'bottom' | 'left' | 'right' | undefined;
+        always: boolean;
+        square: boolean;
+        dashed: boolean;
+        multiline: boolean;
+    };
+    // (undocumented)
+    'tooltip.trigger': CssPartStates['tooltip.content'];
+    'tree.checkbox': CssPartStates['tree.node'];
+    // (undocumented)
+    'tree.children': CssPartStates['tree.node'];
+    'tree.content': CssPartStates['tree.node'];
+    'tree.empty': CssPartStates['tree'];
+    // (undocumented)
+    'tree.error': CssPartStates['tree.node'];
+    // (undocumented)
+    'tree.error-icon': CssPartStates['icon'] & Omit<CssPartStates['tree.node'], 'size'> & {
+        controlSize: CssSize | undefined;
+    };
+    // (undocumented)
+    'tree.icon': CssPartStates['icon'] & Omit<CssPartStates['tree.node'], 'size'> & {
+        controlSize: CssSize | undefined;
+    };
+    // (undocumented)
+    'tree.label': CssPartStates['tree.node'];
+    'tree.node': CssPartStates['tree'] & {
+        open: boolean;
+        selected: boolean;
+        disabled: boolean;
+        loading: boolean;
+        failed: boolean;
+        expandable: boolean;
+    };
+    'tree.toggle': CssPartStates['tree.node'];
+    'tree.toggle-icon': CssPartStates['icon'] & Omit<CssPartStates['tree.node'], 'size'> & {
+        controlSize: CssSize | undefined;
+    };
+    // (undocumented)
+    'upload.dropzone': CssPartStates['upload'];
+    'upload.input': CssPartStates['upload'];
     autocomplete: CssPartStates['autocomplete.content'] & {
         inBody: boolean;
+    };
+    badge: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        dot: boolean;
+        position: CssMenuPosition;
+    };
+    // (undocumented)
+    breadcrumb: {
+        position: 'left' | 'centered' | 'right' | (string & {}) | undefined;
+        separator: 'arrow' | 'bullet' | 'dot' | 'succeeds' | (string & {}) | undefined;
+        size: CssSize | undefined;
     };
     // (undocumented)
     button: CssColor & {
@@ -14979,10 +15984,48 @@ export interface CssPartStates {
         hovered: boolean;
         selected: boolean;
     };
+    // (undocumented)
+    carousel: {
+        overlay: boolean;
+    };
     checkbox: CssColor & {
         size: CssSize | undefined;
         checked: boolean;
         indeterminate: boolean;
+    };
+    clockpicker: CssColor & {
+        size: CssSize | undefined;
+        expanded: boolean;
+        inline: boolean;
+    };
+    // (undocumented)
+    collapse: {
+        open: boolean;
+        position: 'top' | 'bottom';
+    };
+    // (undocumented)
+    colorpicker: {
+        size: CssSize | undefined;
+        expanded: boolean;
+        inline: boolean;
+        horizontal: boolean;
+        representation: 'triangle' | 'square';
+    };
+    // (undocumented)
+    datepicker: {
+        size: CssSize | undefined;
+        expanded: boolean;
+        inline: boolean;
+        horizontal: boolean;
+        hasEvents: boolean;
+        indicators: 'dots' | 'bars' | (string & {}) | undefined;
+    };
+    dialog: CssColor & {
+        size: CssSize | undefined;
+        inContainer: boolean;
+        hasTitle: boolean;
+        hasIcon: boolean;
+        invalid: boolean;
     };
     dropdown: CssPartStates['dropdown.trigger'] & {
         inBody: boolean;
@@ -15001,6 +16044,12 @@ export interface CssPartStates {
         stroke: boolean;
         spinning: boolean;
     };
+    image: {
+        responsive: boolean;
+        rounded: boolean;
+        ratio: string | undefined;
+        ratioInStyle: boolean;
+    };
     input: CssColor & {
         size: CssSize | undefined;
         rounded: boolean;
@@ -15011,11 +16060,37 @@ export interface CssPartStates {
         hasIconRight: boolean;
         hasMessage: boolean;
     };
+    loading: {
+        fullPage: boolean;
+    };
+    menu: Record<never, never>;
+    // (undocumented)
+    message: CssColor & {
+        size: CssSize | undefined;
+        closable: boolean;
+    };
     // (undocumented)
     modal: {
         fullScreen: boolean;
         inContainer: boolean;
         hasCard: boolean;
+    };
+    navbar: CssColor & {
+        open: boolean;
+        transparent: boolean;
+        fixed: 'top' | 'bottom' | undefined;
+        centered: boolean;
+        spaced: boolean;
+        shadow: boolean;
+    };
+    notices: {
+        position: 'top' | 'bottom';
+        inContainer: boolean;
+    };
+    // (undocumented)
+    notification: CssColor & {
+        position: CssNoticePosition | (string & {}) | undefined;
+        closable: boolean;
     };
     // (undocumented)
     numberinput: CssColor & {
@@ -15024,9 +16099,39 @@ export interface CssPartStates {
         expanded: boolean;
         compact: boolean;
     };
+    // (undocumented)
+    otpinput: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        expanded: boolean;
+        loading: boolean;
+    };
+    // (undocumented)
+    pagination: {
+        size: CssSize | undefined;
+        rounded: boolean;
+        simple: boolean;
+        position: 'centered' | 'right' | (string & {}) | undefined;
+        hasInput: boolean;
+        inputPosition: 'left' | 'right' | undefined;
+    };
+    // (undocumented)
+    progress: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        moreThanHalf: boolean;
+        hasBars: boolean;
+    };
     radio: CssColor & {
         size: CssSize | undefined;
         checked: boolean;
+    };
+    // (undocumented)
+    rate: {
+        size: CssSize | undefined;
+        disabled: boolean;
+        spaced: boolean;
+        rtl: boolean;
     };
     select: CssColor & {
         size: CssSize | undefined;
@@ -15038,6 +16143,47 @@ export interface CssPartStates {
         hasIconLeft: boolean;
     };
     // (undocumented)
+    sidebar: CssColor & {
+        position: 'fixed' | 'absolute' | 'static';
+        side: 'left' | 'right';
+        fullHeight: boolean;
+        fullWidth: boolean;
+        reduced: boolean;
+        expandOnHover: boolean;
+        expandFixed: boolean;
+        delayed: boolean;
+        mobile: 'reduce' | 'hide' | 'fullwidth' | (string & {}) | undefined;
+    };
+    // (undocumented)
+    skeleton: {
+        size: CssSize | undefined;
+        position: 'centered' | 'right' | (string & {}) | undefined;
+        animated: boolean;
+        rounded: boolean;
+    };
+    // (undocumented)
+    slider: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        disabled: boolean;
+        dragging: boolean;
+        biggerFocus: boolean;
+    };
+    // (undocumented)
+    snackbar: CssColor & {
+        position: CssNoticePosition;
+    };
+    // (undocumented)
+    steps: CssColor & {
+        size: CssSize | undefined;
+        vertical: boolean;
+        position: 'right' | (string & {}) | undefined;
+        labelPosition: 'bottom' | 'right' | 'left';
+        rounded: boolean;
+        animated: boolean;
+        mobileMode: 'minimalist' | 'compact' | undefined;
+    };
+    // (undocumented)
     switch: CssColor & {
         passiveType: string | undefined;
         passiveTone: CssColor['tone'];
@@ -15047,6 +16193,74 @@ export interface CssPartStates {
         leftLabel: boolean;
         checked: boolean;
         pressed: boolean;
+    };
+    // (undocumented)
+    table: {
+        bordered: boolean;
+        striped: boolean;
+        narrowed: boolean;
+        hoverable: boolean;
+        sortMultiple: boolean;
+        mobileCards: boolean;
+        cardLayout: boolean;
+        stickyHeader: boolean;
+        scrollable: boolean;
+    };
+    // (undocumented)
+    tabs: {
+        variant: 'boxed' | 'toggle' | 'toggle-rounded' | (string & {}) | undefined;
+        size: CssSize | undefined;
+        vertical: boolean;
+        position: 'centered' | 'right' | (string & {}) | undefined;
+        expanded: boolean;
+        multiline: boolean;
+    };
+    // (undocumented)
+    tag: CssColor & {
+        size: CssSize | undefined;
+        rounded: boolean;
+        disabled: boolean;
+        ellipsis: boolean;
+        closable: boolean;
+        attached: boolean;
+        closeType: string | undefined;
+        closeTone: CssColor['tone'];
+        hasCloseIcon: boolean;
+    };
+    taginput: CssColor & {
+        size: CssSize | undefined;
+        expanded: boolean;
+        focused: boolean;
+        hasInput: boolean;
+    };
+    // (undocumented)
+    taglist: {
+        attached: boolean;
+    };
+    // (undocumented)
+    timepicker: {
+        size: CssSize | undefined;
+        expanded: boolean;
+        inline: boolean;
+    };
+    // (undocumented)
+    toast: CssColor & {
+        position: CssNoticePosition;
+    };
+    tooltip: CssPartStates['tooltip.content'] & {
+        inBody: boolean;
+    };
+    tree: {
+        size: CssSize | undefined;
+        selectionMode: 'none' | 'single' | 'multiple' | 'checkbox';
+    };
+    // (undocumented)
+    upload: CssColor & {
+        rounded: boolean;
+        expanded: boolean;
+        loading: boolean;
+        hovered: boolean;
+        dragDrop: boolean;
     };
 }
 
@@ -15062,7 +16276,7 @@ interface CssRootPart {
 }
 
 // @public
-type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon';
+type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon' | 'message.icon' | 'message.progress' | 'notification.icon' | 'notification.progress' | 'colorpicker.fields' | 'colorpicker.panel' | 'datepicker.navigation-icon' | 'datepicker.panel' | 'timepicker.fields' | 'timepicker.panel' | 'timepicker.select' | 'carousel.arrow' | 'carousel-list.arrow' | 'navbar.burger' | 'pagination.button' | 'pagination.icon' | 'steps.navigation-icon' | 'theme-switcher.icon' | 'tree.toggle-icon' | 'tree.icon' | 'tree.error-icon' | 'dialog.button' | 'dialog.icon' | 'rate.half-icon' | 'rate.icon' | 'table.mobile-sort-icon' | 'table.multi-sort-icon' | 'table.sort-icon' | 'table.toggle-icon' | 'taginput.autocomplete';
 
 // @public
 export type CssSize = 'small' | 'normal' | 'medium' | 'large' | (string & {});
@@ -15228,9 +16442,23 @@ safeInputAttrs(): {
 dialogClass(): (string | {
 'has-custom-container': boolean;
 } | undefined)[];
+rootPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+inputPartClass(): CssClasses;
 iconByType(): "information" | "check-circle" | "alert" | "alert-circle" | null;
 showCancel(): boolean;
 }, {
+buefyClass: BuefyClass;
+getButtonPartAttrs(action: "confirm" | "cancel"): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 moveToContainer(): void;
 confirm(): void;
 close(): void;
@@ -15411,11 +16639,11 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+width: string | number;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
@@ -15519,10 +16747,10 @@ onClose?: (() => any) | undefined;
 onConfirm?: ((value: string, dialog: any) => any) | undefined;
 }, {
 type: string;
+width: string | number;
 customClass: string;
 container: string;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 fullScreen: boolean;
 autoFocus: boolean;
@@ -15571,6 +16799,9 @@ type DialogProgrammaticInstance = ComponentPublicInstance<{}, // P
 
 // @public (undocumented)
 type DialogProps = ExtractComponentProps<typeof Dialog_2>;
+
+// @public (undocumented)
+type Direction = 'previous' | 'next';
 
 // @public (undocumented)
 const DISPLAY_FORMATS: readonly ["raw", "percent"];
@@ -15902,10 +17133,15 @@ type ISlider = ComponentPublicInstance<{
     max: number;
     step: number;
     precision: number;
+    type: string;
+    size?: string;
+    rounded: boolean;
+    biggerSliderFocus: boolean;
 }, // P(rops)
     {}, // B (raw bindings)
     {
     _isSlider: true;
+    dragging: boolean;
 }, // D(ata)
     {}, // C(omputed)
     {
@@ -15936,7 +17172,7 @@ export interface ITableColumn extends Omit<TableColumnProps, 'thAttrs' | 'tdAttr
     // (undocumented)
     getRootClasses: (row: TableRow) => VueClassAttribute[];
     // (undocumented)
-    getRootStyle: (row: TableRow) => StyleValue_2;
+    getRootStyle: (row: TableRow) => StyleValue;
     // (undocumented)
     _isTableColumn?: boolean;
     // (undocumented)
@@ -15950,9 +17186,9 @@ export interface ITableColumn extends Omit<TableColumnProps, 'thAttrs' | 'tdAttr
     // (undocumented)
     thClasses?: VueClassAttribute;
     // (undocumented)
-    thStyle?: StyleValue_2;
+    thStyle?: StyleValue;
     // (undocumented)
-    thWrapStyle?: StyleValue_2;
+    thWrapStyle?: StyleValue;
 }
 
 // @public (undocumented)
@@ -16024,7 +17260,11 @@ default: () => void;
 }, unknown, {
 isActive: boolean;
 displayInFullPage: boolean;
-}, {}, {
+}, {
+hasParentClass(): boolean;
+rootPartClass(): CssClasses;
+}, {
+buefyClass: BuefyClass;
 cancel(): void;
 close(...args: any[]): void;
 keyPress(event: KeyboardEvent): void;
@@ -16317,11 +17557,11 @@ onClose?: (() => any) | undefined;
 "onUpdate:modelValue"?: ((active: boolean) => any) | undefined;
 }, {
 scroll: "clip" | "keep";
+width: string | number;
 trapFocus: boolean;
 modelValue: boolean;
 programmatic: boolean;
 events: Record<string, any>;
-width: string | number;
 hasModalCard: boolean;
 animation: string;
 canCancel: boolean | ModalCancellableOption[];
@@ -16454,8 +17694,21 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
+rootPartClass(): CssClasses;
+iconPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
+progressPartAttrs(): {
+class: CssClasses;
+} | {
+cssPart: CssRootPart;
+};
 buefyTexts(): BuefyTexts["notification"];
-}, {}, DefineComponent<    {
+}, {
+buefyClass: BuefyClass;
+}, DefineComponent<    {
 modelValue: {
 type: BooleanConstructor;
 default: boolean;
@@ -16601,6 +17854,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -16612,6 +17866,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -16896,7 +18151,10 @@ default: null;
 }, unknown, {
 newDuration: number;
 _nameId: string | undefined;
-}, {}, {
+}, {
+rootPartClass(): CssClasses;
+textPartClass(): CssClasses;
+}, {
 getNameId(): string | undefined;
 action(): void;
 }, DefineComponent<    {
@@ -16942,6 +18200,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -16953,6 +18212,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;
@@ -17051,12 +18311,18 @@ type SrcsetFormatter = (src: string, size: number, vm: {
 function startEnter(input: KeyboardEvent): void;
 
 // @public (undocumented)
+type StepChild = TabbedChild & {
+    type?: unknown;
+    clickable?: boolean;
+};
+
+// @public (undocumented)
 export const Steps: {
     install(Vue: App): void;
 };
 
 // @public (undocumented)
-type StyleValue_2 = StyleValueUnit | StyleValueUnit[];
+type StyleValue = StyleValueUnit | StyleValueUnit[];
 
 // @public (undocumented)
 type StyleValueUnit = string | Record<string, string | undefined> | undefined;
@@ -17265,7 +18531,9 @@ export const Toast: {
 // @public (undocumented)
 const Toast_2: DefineComponent<    {}, {}, {
 newDuration: number;
-}, {}, {}, DefineComponent<    {
+}, {
+rootPartClass(): CssClasses;
+}, {}, DefineComponent<    {
 type: {
 type: StringConstructor;
 default: string;
@@ -17308,6 +18576,7 @@ enter: string;
 leave: string;
 };
 }, {
+buefyClass: BuefyClass;
 getNoticeElement(): Element;
 pause(): void;
 removePause(): void;
@@ -17319,6 +18588,7 @@ removeEmptyContainers(): void;
 timeoutCallback(): void;
 showNotice(): void;
 setupContainer(): void;
+addContainerClasses(container: Element, side: "top" | "bottom"): void;
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 click: () => true;
 close: () => true;

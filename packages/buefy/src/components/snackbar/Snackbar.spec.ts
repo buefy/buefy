@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BSnackbar from '@components/snackbar/Snackbar.vue'
 import { SnackbarProgrammatic } from '@components/snackbar'
 import config, { setOptions } from '@utils/config'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BSnackbar>>
 const realInsertAdjacentElement = HTMLElement.prototype.insertAdjacentElement
@@ -53,7 +54,7 @@ describe('BSnackbar', () => {
         it('is the message', () => {
             const notice = mountNotice({ props: { message: 'File <b>deleted</b>' } })
             expect(notice.getAttribute('role')).toBe('alertdialog')
-            expect(getNaming(notice)).toEqual([notice.querySelector('.text')])
+            expect(getNaming(notice)).toEqual([notice.querySelector(part('snackbar.text'))])
         })
 
         it.each([
@@ -93,7 +94,8 @@ describe('BSnackbar', () => {
         // the notice is teleported, where `wrapper.find` doesn't look
         const notice = () => wrapper.vm.$refs.notice as HTMLElement
         const hover = () => notice().dispatchEvent(new MouseEvent('mouseenter'))
-        const cancel = () => notice().querySelector<HTMLElement>('.is-cancel')!.click()
+        const cancel = () =>
+            notice().querySelector<HTMLElement>(part('snackbar.action', 'cancel'))!.click()
 
         it('closes while the mouse is over the notice, once', async () => {
             hover()

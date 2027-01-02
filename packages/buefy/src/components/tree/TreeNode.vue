@@ -1,13 +1,17 @@
 <template>
     <li
-        class="b-tree-node"
-        :class="{
-            'is-expanded': isExpanded,
-            'is-selected': isSelected,
-            'is-disabled': isDisabled,
-            'is-loading': isLoading,
-            'has-load-error': hasLoadError,
-        }"
+        :class="
+            buefyClass('tree.node', [
+                'b-tree-node',
+                {
+                    'is-expanded': isExpanded,
+                    'is-selected': isSelected,
+                    'is-disabled': isDisabled,
+                    'is-loading': isLoading,
+                    'has-load-error': hasLoadError,
+                },
+            ])
+        "
         role="treeitem"
         :aria-expanded="hasExpandToggle ? isExpanded : undefined"
         :aria-selected="
@@ -30,21 +34,30 @@
         :data-node-key="myKeyStr"
         @click.stop="onClick"
         @focus="onFocus">
-        <div class="b-tree-node-content">
+        <div :class="buefyClass('tree.content', 'b-tree-node-content')">
             <span
-                class="b-tree-node-toggle"
-                :class="{ 'is-invisible': !hasExpandToggle }"
+                :class="
+                    buefyClass('tree.toggle', [
+                        'b-tree-node-toggle',
+                        { 'is-invisible': !hasExpandToggle },
+                    ])
+                "
                 @click.stop="onToggleClick">
-                <b-icon v-if="isLoading" icon="loading" both class="b-tree-loading-icon" />
+                <b-icon
+                    v-if="isLoading"
+                    icon="loading"
+                    both
+                    v-bind="getIconPartAttrs('tree.toggle-icon', 'b-tree-loading-icon')" />
                 <b-icon
                     v-else-if="hasExpandToggle"
+                    v-bind="getIconPartAttrs('tree.toggle-icon')"
                     :icon="isExpanded ? 'menu-down' : 'menu-right'"
                     both />
             </span>
 
             <span
                 v-if="tree.selectionMode === 'checkbox'"
-                class="b-tree-node-checkbox"
+                :class="buefyClass('tree.checkbox', 'b-tree-node-checkbox')"
                 aria-hidden="true"
                 @focusin="focusNode"
                 @click.stop
@@ -65,21 +78,32 @@
                     v-if="hasExpandToggle || isLoading"
                     :icon="isExpanded ? 'folder-open-outline' : 'folder-outline'"
                     both
-                    class="b-tree-node-icon" />
-                <b-icon v-else icon="file-outline" both class="b-tree-node-icon" />
+                    v-bind="getIconPartAttrs('tree.icon', 'b-tree-node-icon')" />
+                <b-icon
+                    v-else
+                    icon="file-outline"
+                    both
+                    v-bind="getIconPartAttrs('tree.icon', 'b-tree-node-icon')" />
             </template>
 
-            <span class="b-tree-node-label">
+            <span :class="buefyClass('tree.label', 'b-tree-node-label')">
                 <component v-if="labelSlotComponent" :is="labelSlotComponent" />
                 <template v-else>{{ label }}</template>
             </span>
 
-            <span v-if="hasLoadError" class="b-tree-node-error">
-                <b-icon icon="alert-circle-outline" both type="is-danger" />
+            <span v-if="hasLoadError" :class="buefyClass('tree.error', 'b-tree-node-error')">
+                <b-icon
+                    icon="alert-circle-outline"
+                    both
+                    type="is-danger"
+                    v-bind="getIconPartAttrs('tree.error-icon')" />
             </span>
         </div>
 
-        <ul v-if="isExpanded && effectiveChildren.length" class="b-tree-children" role="group">
+        <ul
+            v-if="isExpanded && effectiveChildren.length"
+            :class="buefyClass('tree.children', 'b-tree-children')"
+            role="group">
             <b-tree-node
                 v-for="(child, idx) in effectiveChildren"
                 :key="resolveChildKey(child, idx)"
@@ -96,6 +120,7 @@ import { defineComponent, inject } from 'vue'
 import type { PropType, Component, ComponentPublicInstance } from 'vue'
 import BIcon from '../icon/Icon.vue'
 import BCheckbox from '../checkbox/Checkbox.vue'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import type { BTreeProvide } from './TreeTypes'
 import { getLabel, getChildren, getNodeKey, isNodeDisabled, hasKey } from '../../utils/TreeHelpers'
 import type { TreeNodeData } from '../../utils/TreeHelpers'
@@ -229,6 +254,14 @@ export default defineComponent({
     },
 
     methods: {
+        buefyClass,
+        getIconPartAttrs(
+            name: 'tree.toggle-icon' | 'tree.icon' | 'tree.error-icon',
+            classes?: string,
+        ) {
+            return getRootPartAttrs(this, name, classes)
+        },
+
         resolveChildKey(child: TreeNodeData, idx: number): string | number | symbol {
             const k = getNodeKey(child, this.fields)
             return k !== undefined && k !== null ? (k as string | number | symbol) : idx

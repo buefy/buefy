@@ -1,11 +1,11 @@
 <template>
-    <div class="top level">
-        <div class="level-left">
+    <div :class="buefyClass('table.pagination', 'top level')">
+        <div :class="buefyClass('table.pagination-start', 'level-left')">
             <slot />
         </div>
 
-        <div class="level-right">
-            <div v-if="paginated" class="level-item">
+        <div :class="buefyClass('table.pagination-end', 'level-right')">
+            <div v-if="paginated" :class="buefyClass('table.pagination-item', 'level-item')">
                 <b-pagination
                     :icon-pack="iconPack"
                     :total="total"
@@ -31,6 +31,7 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { buefyClass } from '../../utils/cssAdapter'
 import BPagination from '../pagination/Pagination.vue'
 
 export default defineComponent({
@@ -74,6 +75,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Paginator change listener.
          */

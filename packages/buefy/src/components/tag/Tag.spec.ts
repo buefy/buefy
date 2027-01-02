@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { mount, shallowMount, type VueWrapper } from '@vue/test-utils'
 import BTag from '@components/tag/Tag.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BTag>>
 
@@ -33,7 +34,9 @@ describe('BTag', () => {
     it('applies closeType as a class on the close button', async () => {
         await wrapper.setProps({ closable: true, closeType: 'is-danger' })
 
-        expect(wrapper.find('.delete').classes()).toContain('is-danger')
+        expect(wrapper.find(part('tag.close')).classes()).toContain(
+            stateClass('tag.close', 'closeType:danger'),
+        )
     })
 
     describe.each([true, false])('closable, attached: %s', (attached) => {
@@ -109,10 +112,11 @@ describe('BTag', () => {
             },
         })
 
-        expect(tag.find('span.tag .mdi-account').exists()).toBe(true)
-        expect(tag.find('a.tag .mdi-close-circle').exists()).toBe(true)
-        expect(tag.findAll('.tag.is-rounded')).toHaveLength(2)
-        expect(tag.find('a').classes()).toContain('has-delete-icon')
+        expect(tag.find(`span${part('tag')} .mdi-account`).exists()).toBe(true)
+        expect(tag.find(`${part('tag.close')} .mdi-close-circle`).exists()).toBe(true)
+        expect(tag.find(part('tag', 'rounded')).exists()).toBe(true)
+        expect(tag.find(part('tag.close', 'rounded')).exists()).toBe(true)
+        expect(tag.find('a').classes()).toContain(stateClass('tag.close', 'hasCloseIcon'))
         expect(tag.find('a').classes()).not.toContain('is-delete')
     })
 })

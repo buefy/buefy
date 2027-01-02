@@ -299,19 +299,19 @@ describe('Dialog', () => {
             }),
         )
         await button('Open').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         return { calls, close: () => dialogs[0].close() }
     }
-    const removed = () => expect.poll(() => find('.dialog')).toBeNull()
+    const removed = () => expect.poll(() => find(part('dialog'))).toBeNull()
 
     it.each([
         ['escape', () => press('Escape')],
-        ['outside', () => clickBackground('.modal-background')],
+        ['outside', () => clickBackground(part('dialog.background'))],
         ['button', () => button('Cancel').click()],
         ['confirm', () => button('OK').click()],
     ])('closes with %s', async (call, close) => {
         const { calls } = await openDialog()
-        expect(find('.dialog')!.parentElement).toBe(document.body)
+        expect(find(part('dialog'))!.parentElement).toBe(document.body)
         await close()
         await removed()
         expect(calls).toEqual([call])
@@ -327,7 +327,7 @@ describe('Dialog', () => {
     it('stays open as an alert, until it is confirmed', async () => {
         const { calls } = await openDialog({}, 'alert')
         await press('Escape')
-        await clickBackground('.modal-background')
+        await clickBackground(part('dialog.background'))
         expect(calls).toEqual([])
         await button('OK').click()
         await removed()
@@ -335,13 +335,13 @@ describe('Dialog', () => {
     })
 
     it.each([
-        ['background', () => clickBackground('.modal-background')],
+        ['background', () => clickBackground(part('dialog.background'))],
         ['text', () => page.getByText('Sure?').click()],
     ])('keeps the focus inside with a click on the %s', async (_name, click) => {
         await openDialog({ canCancel: ['button'] })
         await expect.element(button('OK')).toHaveFocus()
         await click()
-        expect(document.activeElement).toBe(find('.dialog'))
+        expect(document.activeElement).toBe(find(part('dialog')))
         await shiftTab()
         await expect.element(button('OK')).toHaveFocus()
         await click()
@@ -353,7 +353,7 @@ describe('Dialog', () => {
 
     it('lets the focus out without a trap', async () => {
         await openDialog({ trapFocus: false }, 'alert')
-        await clickBackground('.modal-background')
+        await clickBackground(part('dialog.background'))
         await expectFocusOnPage()
         ;(button('OK').element() as HTMLElement).focus()
         await shiftTab()
@@ -404,7 +404,7 @@ describe('Sidebar', () => {
     const mountSidebar = async (props = {}) => {
         const state = mount(template, { open: false, props, canceled: [] as string[] })
         await button('Open').click()
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         return state
     }
 
@@ -415,7 +415,7 @@ describe('Sidebar', () => {
             'a click on the overlay',
             'outside',
             { overlay: true, right: true },
-            () => clickBackground('.sidebar-background'),
+            () => clickBackground(part('sidebar.background')),
         ],
         // it has no method of its own
         [
@@ -428,7 +428,7 @@ describe('Sidebar', () => {
         const state = await mountSidebar(props)
         expect(find('.b-sidebar')!.parentElement).toBe(document.body)
         await close()
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         expect(state.open).toBe(false)
         expect(state.canceled).toEqual([method])
     })
@@ -436,7 +436,7 @@ describe('Sidebar', () => {
     it('closes from code', async () => {
         const state = await mountSidebar()
         state.open = false
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         expect(state.canceled).toEqual([])
     })
 
@@ -453,7 +453,7 @@ describe('Sidebar', () => {
         const trigger = button('Open')
         ;(trigger.element() as HTMLElement).focus()
         await press('Enter')
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         expect(state.open).toBe(true)
         await expect.element(trigger).toHaveFocus()
         // it is at the end of the page
@@ -463,7 +463,7 @@ describe('Sidebar', () => {
         await expect.element(trigger).toHaveFocus()
         await userEvent.tab()
         await press('Escape')
-        await closed('.sidebar-content')
+        await closed(part('sidebar.content'))
         await expect.element(trigger).toHaveFocus()
     })
 })
@@ -474,17 +474,17 @@ describe('Loading', () => {
 
     it.each([
         ['Escape', () => press('Escape')],
-        ['a click', () => clickBackground('.loading-background')],
+        ['a click', () => clickBackground(part('loading.background'))],
     ])('closes with %s only if it can be canceled', async (_name, close) => {
         const state = mount(template, { open: true, canCancel: false })
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await close()
         expect(state.open).toBe(true)
         state.canCancel = true
         await nextTick()
         await close()
         expect(state.open).toBe(false)
-        await closed('.loading-overlay')
+        await closed(part('loading'))
     })
 
     it('does not take or keep the focus, or lock the page', async () => {
@@ -492,7 +492,7 @@ describe('Loading', () => {
         const name = page.getByLabelText('Name')
         await name.click()
         state.open = true
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await expect.element(name).toHaveFocus()
         // the page can still be used with the keyboard
         await userEvent.keyboard('Ada')
@@ -500,7 +500,7 @@ describe('Loading', () => {
         expect(isClipped()).toBe(false)
         expect(isKept()).toBe(false)
         state.open = false
-        await closed('.loading-overlay')
+        await closed(part('loading'))
         await expect.element(name).toHaveFocus()
     })
 
@@ -511,14 +511,14 @@ describe('Loading', () => {
             return loading.open({ container: find('#container')! })
         }, '<div id="container" style="position: relative; height: 100px"></div>')
         await button('Open').click()
-        await opened('body > .loading-overlay')
-        await opened('#container > .loading-overlay')
+        await opened(`body > ${part('loading')}`)
+        await opened(`#container > ${part('loading')}`)
         await press('Escape')
-        await expect.poll(() => find('body > .loading-overlay')).toBeNull()
+        await expect.poll(() => find(`body > ${part('loading')}`)).toBeNull()
         expect(canceled).toBe(1)
-        expect(find('#container > .loading-overlay')).not.toBeNull()
+        expect(find(`#container > ${part('loading')}`)).not.toBeNull()
         loadings[0].close()
-        await expect.poll(() => find('.loading-overlay')).toBeNull()
+        await expect.poll(() => find(part('loading'))).toBeNull()
     })
 })
 
@@ -531,12 +531,12 @@ describe('scroll lock', () => {
         ],
         [
             'a dialog',
-            '.dialog',
+            part('dialog'),
             '<b-dialog v-if="state.open" v-model="state.open" :scroll="state.scroll" message="Text" />',
         ],
         [
             'a sidebar with an overlay',
-            '.sidebar-content',
+            part('sidebar.content'),
             '<b-sidebar v-model="state.open" :scroll="state.scroll" overlay>Text</b-sidebar>',
         ],
     ]
@@ -582,7 +582,7 @@ describe('scroll lock', () => {
             scroll: '',
         })
         state.open = true
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         expect(isClipped()).toBe(false)
         expect(isKept()).toBe(false)
     })
@@ -601,10 +601,10 @@ describe('two overlays', () => {
         ['modals', '.is-second', second],
         [
             'a modal and a sidebar',
-            '.sidebar-content',
+            part('sidebar.content'),
             '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
         ],
-        ['a modal and a loading', '.loading-overlay', '<b-loading v-model="second" can-cancel />'],
+        ['a modal and a loading', part('loading'), '<b-loading v-model="second" can-cancel />'],
     ])('closes one with each Escape: %s', async (_name, selector, template) => {
         const state = modalAndMore(template)
         await opened('.is-first')
@@ -638,12 +638,12 @@ describe('two overlays', () => {
             { open: true },
         )
         await button('Ask').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         await press('Escape')
         expect(state.open).toBe(true)
-        expect(find('.dialog')).not.toBeNull()
+        expect(find(part('dialog'))).not.toBeNull()
         await button('OK').click()
-        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.poll(() => find(part('dialog'))).toBeNull()
         expect(isClipped()).toBe(true)
         await press('Escape')
         expect(state.open).toBe(false)
@@ -664,20 +664,20 @@ describe('two overlays', () => {
         await opened(part('modal'))
         state.busy = true
         await nextTick()
-        expect(find('.loading-overlay')!.checkVisibility()).toBe(false)
+        expect(find(part('loading'))!.checkVisibility()).toBe(false)
         await press('Escape')
         expect(state.open).toBe(false)
         await closed(part('modal'))
 
         // it counts as soon as the tab is shown
         state.tab = 1
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         state.open = true
         await opened(part('modal'))
         state.busy = false
         await nextTick()
         state.busy = true
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await press('Escape')
         expect(state.open).toBe(true)
     })
@@ -772,7 +772,7 @@ describe('two overlays', () => {
             const state = sidebarAnd(
                 `<b-modal v-model="second" ${attrs}><div class="box">Above</div></b-modal>`,
             )
-            await opened('.sidebar-content')
+            await opened(part('sidebar.content'))
             state.second = true
             await opened(part('modal'))
             await click()
@@ -791,11 +791,11 @@ describe('two overlays', () => {
             </b-sidebar>`,
             { open: true },
         )
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await button('Ask').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         await button('OK').click()
-        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.poll(() => find(part('dialog'))).toBeNull()
         expect(state.open).toBe(true)
         await expect.element(button('Ask')).toHaveFocus()
     })
@@ -811,7 +811,7 @@ describe('two overlays', () => {
                     </b-dropdown>
                 </b-modal>`,
             )
-            await opened('.sidebar-content')
+            await opened(part('sidebar.content'))
             state.second = true
             await opened(part('modal'))
             await button('Menu').click()
@@ -824,7 +824,7 @@ describe('two overlays', () => {
 
     it('keeps a sidebar below another sidebar open', async () => {
         const state = sidebarAnd('<b-sidebar v-model="second" right>Above</b-sidebar>')
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         state.second = true
         await expect.element(page.getByText('Above')).toBeVisible()
         await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
@@ -849,7 +849,7 @@ describe('two overlays', () => {
         ],
     ])('closes a sidebar with a click on %s that opened later', async (_name, template) => {
         const state = sidebarAnd(template)
-        await opened('.b-sidebar .is-fixed')
+        await opened(part('sidebar.content', 'position:fixed'))
         state.second = true
         await expect.element(page.getByText('Part')).toBeVisible()
         await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
@@ -865,7 +865,7 @@ describe('two overlays', () => {
         )
         await opened(part('modal'))
         state.second = true
-        await opened('.sidebar-content')
+        await opened(part('sidebar.content'))
         await page.getByText('Below').click()
         expect(state).toEqual({ first: true, second: false })
     })
@@ -891,7 +891,11 @@ describe('two overlays', () => {
 describe('a page in keep-alive', () => {
     it.each([
         ['modal', part('modal'), '<b-modal v-model="state.open">Text</b-modal>'],
-        ['sidebar', '.sidebar-content', '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>'],
+        [
+            'sidebar',
+            part('sidebar.content'),
+            '<b-sidebar v-model="state.open" overlay>Text</b-sidebar>',
+        ],
     ])('hides its %s and unlocks the page, until it returns', async (_name, selector, template) => {
         const state = mount(
             `<keep-alive><component :is="state.show ? state.page : 'p'" /></keep-alive>`,

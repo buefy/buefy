@@ -73,6 +73,13 @@ $snackbar-box-shadow: cv.getVar("notices-box-shadow") !default;
     overflow: hidden;
     z-index: 1000;
     pointer-events: none;
+
+    // The container lets the pointer through, but no notice does. With a CSS adapter, the notices
+    // don't have the classes below.
+    > * {
+        pointer-events: auto;
+    }
+
     .toast {
         display: inline-flex;
         animation-duration: cv.getVar("speed-slow");

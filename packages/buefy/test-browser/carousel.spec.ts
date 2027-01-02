@@ -2,6 +2,7 @@ import axe from 'axe-core'
 import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { part } from '../test-adapters/parts'
 import { getContrast } from './get-contrast'
 import { mount } from './mount'
 import './no-animations.css'
@@ -73,7 +74,7 @@ it('chooses a slide of a list, and keeps the focused slide in view', async () =>
             items: Array.from({ length: 8 }, (_, i) => ({ image: '/a.png', alt: `Photo ${i}` })),
         },
     )
-    const list = document.querySelector('.carousel-list')!
+    const list = document.querySelector(part('carousel-list'))!
     const expectInView = async () => {
         const box = list.getBoundingClientRect()
         const slide = () => document.activeElement!.getBoundingClientRect()
@@ -87,9 +88,6 @@ it('chooses a slide of a list, and keeps the focused slide in view', async () =>
         await expect.element(page.getByRole('button', { name: `Photo ${i}` })).toHaveFocus()
         await expectInView()
     }
-    const { outlineStyle, outlineColor } = getComputedStyle(document.activeElement!)
-    expect(outlineStyle).toBe('solid')
-    expect(getContrast(outlineColor)).toBeGreaterThan(3)
     await press('{Shift>}{Tab}{Tab}{Tab}{Tab}{/Shift}')
     await expectInView()
     expect(state.active).toBe(0)
@@ -104,6 +102,15 @@ it('chooses a slide of a list, and keeps the focused slide in view', async () =>
         runOnly: { type: 'tag', values: ['cat.aria', 'cat.name-role-value', 'cat.keyboard'] },
     })
     expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([])
+})
+
+it('shows the focus on a slide of a list', async () => {
+    mount(`<b-carousel-list :data="[{ image: '/a.png', alt: 'Photo' }]" as-indicator />`)
+    await press('{Tab}')
+    await expect.element(page.getByRole('button', { name: 'Photo' })).toHaveFocus()
+    const { outlineStyle, outlineColor } = getComputedStyle(document.activeElement!)
+    expect(outlineStyle).toBe('solid')
+    expect(getContrast(outlineColor)).toBeGreaterThan(3)
 })
 
 it.each([
@@ -124,8 +131,10 @@ it.each([
         { active: 0, items: Array.from({ length: 12 }, () => ({ image: '/a.png' })) },
     )
     const getSlot = () => {
-        const list = document.querySelector('.carousel-list')!.getBoundingClientRect()
-        const slide = document.querySelector('.carousel-slide.is-active')!.getBoundingClientRect()
+        const list = document.querySelector(part('carousel-list'))!.getBoundingClientRect()
+        const slide = document
+            .querySelector(part('carousel-list.slide', 'selected'))!
+            .getBoundingClientRect()
         return (slide.left - list.left) / slide.width
     }
     state.active = 5
@@ -133,11 +142,13 @@ it.each([
 })
 
 describe('a list that repeats, as an indicator', () => {
-    const slides = () => [...document.querySelectorAll<HTMLElement>('.carousel-slide')]
+    const slides = () => [...document.querySelectorAll<HTMLElement>(part('carousel-list.slide'))]
     /** The slot of the active slide, counted from the left. */
     const getSlot = () => {
-        const list = document.querySelector('.carousel-list')!.getBoundingClientRect()
-        const slide = slides().find((slide) => slide.matches('.is-active'))!
+        const list = document.querySelector(part('carousel-list'))!.getBoundingClientRect()
+        const slide = slides().find((slide) =>
+            slide.matches(part('carousel-list.slide', 'selected')),
+        )!
         const { left, width } = slide.getBoundingClientRect()
         return (left - list.left) / width
     }
@@ -189,7 +200,7 @@ describe('a list that repeats, as an indicator', () => {
 describe('a list in a carousel, which clicks once more after each press', () => {
     const image = `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>`
     const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
-    const slides = () => [...document.querySelectorAll<HTMLElement>('.carousel-slide')]
+    const slides = () => [...document.querySelectorAll<HTMLElement>(part('carousel-list.slide'))]
     const mountNested = async (onSwitch = () => {}) => {
         const chosen: number[] = []
         mount(

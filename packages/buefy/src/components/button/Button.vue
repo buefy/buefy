@@ -22,6 +22,7 @@ import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
 import config from '../../utils/config'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssRootPart } from '../../utils/cssAdapter'
 import { trackElement } from '../../utils/knownElements'
 
 // Allowed native types.
@@ -73,6 +74,8 @@ export default defineComponent({
                 )
             },
         },
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
         computedTag() {
@@ -124,7 +127,7 @@ export default defineComponent({
                     'is-selected': this.selected,
                 },
             ]
-            attrs.class = this.buefyClass('button', classes, undefined, attrs.class)
+            attrs.class = this.buefyClass(this.cssPart ?? 'button', classes, undefined, attrs.class)
             return attrs
         },
         /**

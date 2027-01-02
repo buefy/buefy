@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BClockpicker from '@components/clockpicker/Clockpicker.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BClockpicker>>
 
@@ -117,7 +118,7 @@ describe('BClockpicker', () => {
                 },
             })
         const attributes = (wrapper: ReturnType<typeof mountInline>, name: string) =>
-            wrapper.findAll('.b-clockpicker-btn').map((button) => button.attributes(name))
+            wrapper.findAll(part('clockpicker.button')).map((button) => button.attributes(name))
 
         it('names the controls and tells their state', async () => {
             const wrapper = mountInline()
@@ -128,7 +129,9 @@ describe('BClockpicker', () => {
             const slider = () => wrapper.find('[role="slider"]').attributes()
             expect(slider()).toMatchObject({ 'aria-label': 'Hours', 'aria-valuetext': '3 PM' })
 
-            await wrapper.findAll('.b-clockpicker-btn')[1].trigger('keydown', { key: 'Enter' })
+            await wrapper
+                .findAll(part('clockpicker.button'))[1]
+                .trigger('keydown', { key: 'Enter' })
             expect(attributes(wrapper, 'aria-pressed')).toEqual(['false', 'true', 'false', 'true'])
             expect(slider()).toMatchObject({ 'aria-label': 'Min', 'aria-valuetext': '05' })
         })
@@ -140,7 +143,7 @@ describe('BClockpicker', () => {
 
         it('changes AM and PM with Space', async () => {
             const wrapper = mountInline()
-            await wrapper.findAll('.b-clockpicker-btn')[2].trigger('keydown', { key: ' ' })
+            await wrapper.findAll(part('clockpicker.button'))[2].trigger('keydown', { key: ' ' })
             const [[date]] = wrapper.emitted('update:modelValue') as [Date][]
             expect(date.getHours()).toBe(3)
         })
@@ -181,7 +184,7 @@ describe('BClockpicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.b-clockpicker')
+            const root = wrapper.find(part('clockpicker'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -205,7 +208,7 @@ describe('BClockpicker', () => {
                 },
             })
 
-            const root = wrapper.find('div.b-clockpicker')
+            const root = wrapper.find(part('clockpicker'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()

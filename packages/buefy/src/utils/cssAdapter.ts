@@ -1,7 +1,9 @@
 import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
+import type { ITableColumn } from '../components/table/types'
 import type { CssPartName } from './cssParts'
+import type { TabbedChild } from './TabbedTypes'
 
 /**
  * What `:class` takes. The same as `ClassValue` of Vue, which Vue only has since 3.5 and checks
@@ -10,7 +12,43 @@ import type { CssPartName } from './cssParts'
 export type CssClasses = string | false | null | undefined | Record<string, unknown> | CssClasses[]
 
 /** The parts that are the root of another component of Buefy. */
-export type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon'
+export type CssRootPartName =
+    | 'field.group'
+    | 'input.icon'
+    | 'select.icon'
+    | 'message.icon'
+    | 'message.progress'
+    | 'notification.icon'
+    | 'notification.progress'
+    | 'colorpicker.fields'
+    | 'colorpicker.panel'
+    | 'datepicker.navigation-icon'
+    | 'datepicker.panel'
+    | 'timepicker.fields'
+    | 'timepicker.panel'
+    | 'timepicker.select'
+    | 'carousel.arrow'
+    | 'carousel-list.arrow'
+    | 'navbar.burger'
+    | 'pagination.button'
+    | 'pagination.icon'
+    | 'steps.navigation-icon'
+    | 'theme-switcher.icon'
+    | 'tree.toggle-icon'
+    | 'tree.icon'
+    | 'tree.error-icon'
+    | 'dialog.button'
+    | 'dialog.icon'
+    | 'rate.half-icon'
+    | 'rate.icon'
+    | 'table.mobile-sort-icon'
+    | 'table.multi-sort-icon'
+    | 'table.sort-icon'
+    | 'table.toggle-icon'
+    | 'taginput.autocomplete'
+
+type Direction = 'previous' | 'next'
+type StepChild = TabbedChild & { type?: unknown; clickable?: boolean }
 
 /**
  * What the component says about one of several elements that are the same part, and nothing else
@@ -26,6 +64,67 @@ export interface CssPartDetails {
     autocomplete: boolean
     /** Whether it is highlighted. */
     'autocomplete.option': boolean
+    notices: 'top' | 'bottom'
+    /** Whether it belongs to the button that cancels. */
+    'snackbar.action': boolean
+    /** Whether it is the button that cancels. */
+    'snackbar.button': boolean
+    'clockpicker.button': { unit: 'hour' | 'minute' | 'period'; selected: boolean }
+    /** The classes of its states. */
+    'clockpicker.number': { active: boolean; disabled: unknown }
+    /** With the classes of its states, so that nothing finds them out twice. */
+    'datepicker.day': { day: Date; classes: Record<string, unknown> }
+    'datepicker.navigation-button': 'previous' | 'next'
+    'datepicker.navigation-icon': 'previous' | 'next'
+    'datepicker.month': { classes: Record<string, unknown>; hasEvent: boolean }
+    /** An event, and the day or month that it is in. */
+    'datepicker.event': { type: string; day: Date }
+    /** Missing for the time. */
+    'datetimepicker.item': 'left' | 'right' | undefined
+    'timepicker.select': 'hour' | 'minute' | 'second' | 'period'
+    'carousel.arrow': Direction
+    /** Whether it is the one of the item that shows. */
+    'carousel.indicator': boolean
+    'carousel.indicator-mark': boolean
+    'carousel-list.arrow': Direction
+    /** Whether it is selected. */
+    'carousel-list.slide': boolean
+    'pagination.button': Direction | undefined
+    'pagination.icon': Direction
+    /** The step. */
+    'steps.item': StepChild
+    'steps.link': StepChild
+    'steps.marker': StepChild
+    'steps.details': StepChild
+    'steps.title': StepChild
+    'steps.navigation-button': Direction
+    'steps.navigation-icon': Direction
+    /** The tab. */
+    'tabs.item': TabbedChild
+    'tabs.link': TabbedChild
+    /** Whether it is the element in the body. */
+    tooltip: boolean
+    'dialog.button': 'confirm' | 'cancel'
+    'otpinput.cell': { filled: boolean; focused: boolean; selected: boolean }
+    /** The class that says how much of the star is colored, or an empty text. */
+    'rate.item': string
+    'rate.icon': string
+    'table.cell': ITableColumn
+    /** Whether it is in the header. */
+    'table.checkbox-cell': boolean
+    'table.header-cell': ITableColumn
+    'table.header-content': ITableColumn
+    /** Whether the order is descending. */
+    'table.mobile-sort-icon': boolean
+    'table.multi-sort-icon': boolean
+    'table.row': { selected: boolean; checked: boolean }
+    'table.search-cell': ITableColumn
+    'table.search-content': ITableColumn
+    'table.sort-icon': ITableColumn
+    'table.subheading-cell': ITableColumn
+    'table.subheading-content': ITableColumn
+    /** Whether the details are open. */
+    'table.toggle-icon': boolean
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */
@@ -112,9 +211,9 @@ export const buefyClass: BuefyClass = function (
         const answer = adapter(this, name, classes, detail)
         if (answer) return [answer, appClass] as CssClasses
     }
-    if (typeof name === 'object') return [classes, name.classes] as CssClasses
-    if (!appClass) return classes as CssClasses
-    const [first, ...others] = classes as unknown[]
+    const own = typeof name === 'object' ? [classes, name.classes] : classes
+    if (!appClass) return own as CssClasses
+    const [first, ...others] = own as unknown[]
     return [first, appClass, others] as CssClasses
 }
 

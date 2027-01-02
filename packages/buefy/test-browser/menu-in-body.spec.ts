@@ -66,7 +66,7 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
                 setPage(dir, body)
                 const content = `<div style="padding: 1200px 300px 1500px; width: 1000px">${template}</div>`
                 mount(around ? `<b-modal :model-value="true">${content}</b-modal>` : content)
-                const trigger = $('.trigger, input, .colorpicker button')
+                const trigger = $(`.trigger, input, ${part('colorpicker')} button`)
                 trigger.scrollIntoView({ block: 'center' })
                 await settle()
                 await userEvent.click(trigger)
@@ -83,7 +83,7 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
                 ).getBoundingClientRect()
                 const { left, right, top, bottom } = (
                     trigger.closest(
-                        `${part('dropdown.trigger')}, .taginput, ${part('input.control')}`,
+                        `${part('dropdown.trigger')}, ${part('taginput')}, ${part('input.control')}`,
                     ) ?? trigger
                 ).getBoundingClientRect()
                 const expected = { left, right }[edge]
@@ -109,9 +109,9 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
             $('.trigger').scrollIntoView({ block: 'center' })
             await settle()
             await userEvent.hover($('.trigger'))
-            await expect.poll(() => $('.tooltip-content').checkVisibility()).toBe(true)
+            await expect.poll(() => $(part('tooltip.content')).checkVisibility()).toBe(true)
             await settle()
-            const tooltip = $('.tooltip-content').getBoundingClientRect()
+            const tooltip = $(part('tooltip.content')).getBoundingClientRect()
             const trigger = $('.trigger').getBoundingClientRect()
             const gap = {
                 'is-top': trigger.top - tooltip.bottom,

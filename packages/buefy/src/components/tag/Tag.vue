@@ -1,24 +1,18 @@
 <template>
-    <div v-if="attached && closable" class="tags has-addons inline-tags">
-        <span class="tag" :class="[type, size, { 'is-rounded': rounded }]">
+    <div v-if="isAttached" :class="buefyClass('tag.group', 'tags has-addons inline-tags')">
+        <span :class="mainPartClass">
             <b-icon v-if="icon" :icon="icon" :size="size" :type="iconType" :pack="iconPack" />
-            <span :class="{ 'has-ellipsis': ellipsis }" @click="click">
+            <span :class="buefyClass('tag.text', { 'has-ellipsis': ellipsis })" @click="click">
                 <slot />
             </span>
         </span>
         <a
             ref="remove"
-            class="tag"
+            :class="closePartClass"
             role="button"
             :aria-label="ariaCloseLabel ?? buefyTexts.remove"
             :tabindex="tabstop ? 0 : undefined"
             :disabled="disabledOrUndefined"
-            :class="[
-                size,
-                closeType,
-                { 'is-rounded': rounded },
-                closeIcon ? 'has-delete-icon' : 'is-delete',
-            ]"
             @click="close"
             @keydown.enter.space.prevent="!$event.repeat && close($event)"
             @keyup.delete.prevent="close">
@@ -31,9 +25,9 @@
                 :pack="closeIconPack" />
         </a>
     </div>
-    <span v-else class="tag" :class="[type, size, { 'is-rounded': rounded }]">
+    <span v-else :class="mainPartClass">
         <b-icon v-if="icon" :icon="icon" :size="size" :type="iconType" :pack="iconPack" />
-        <span :class="{ 'has-ellipsis': ellipsis }" @click="click">
+        <span :class="buefyClass('tag.text', { 'has-ellipsis': ellipsis })" @click="click">
             <slot />
         </span>
 
@@ -42,8 +36,7 @@
             ref="remove"
             role="button"
             :aria-label="ariaCloseLabel ?? buefyTexts.remove"
-            class="delete is-small"
-            :class="closeType"
+            :class="closePartClass"
             :disabled="disabledOrUndefined"
             :tabindex="tabstop ? 0 : undefined"
             @click="close"
@@ -55,6 +48,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, tagTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { trackElement } from '../../utils/knownElements'
@@ -91,6 +86,32 @@ export default defineComponent({
         close: (_: Event) => true,
     },
     computed: {
+        /** The close button is a tag of its own, next to the one with the text. */
+        isAttached(): boolean {
+            return this.attached && this.closable
+        },
+        mainPartClass(): CssClasses {
+            return this.buefyClass('tag', [
+                'tag',
+                this.type,
+                this.size,
+                { 'is-rounded': this.rounded },
+            ])
+        },
+        closePartClass(): CssClasses {
+            return this.buefyClass(
+                'tag.close',
+                this.isAttached
+                    ? [
+                          'tag',
+                          this.size,
+                          this.closeType,
+                          { 'is-rounded': this.rounded },
+                          this.closeIcon ? 'has-delete-icon' : 'is-delete',
+                      ]
+                    : ['delete is-small', this.closeType],
+            )
+        },
         buefyTexts(): BuefyTexts['tag'] {
             return textsOf(getConfig(this.$.appContext), 'tag', tagTexts)
         },
@@ -101,6 +122,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Emit close event when delete button is clicked
          * or delete key is pressed.

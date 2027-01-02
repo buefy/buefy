@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, shallowMount } from '@vue/test-utils'
 import Color from '@utils/color'
 import BColorpickerHSLRepresentationSquare from '@components/colorpicker/ColorpickerHSLRepresentationSquare.vue'
+import { part } from '../../../test-adapters/parts'
 
 let defaultProps: () => { value: Color }
 
@@ -22,7 +23,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
         const wrapper = mount(BColorpickerHSLRepresentationSquare, {
             props: { value: { hue: from, saturation: 0.5, lightness: 0.5 } },
         })
-        const thumb = wrapper.find('.hue-range-thumb')
+        const thumb = wrapper.find(part('colorpicker.hue-thumb'))
 
         await thumb.trigger('keydown', { key })
 
@@ -34,7 +35,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
         const wrapper = mount(BColorpickerHSLRepresentationSquare, { props: defaultProps() })
         wrapper.element.getBoundingClientRect = () => new DOMRect(0, 0, 200, 200)
 
-        await wrapper.find('.colorpicker-square-slider-hue').trigger('mousedown')
+        await wrapper.find(part('colorpicker.hue')).trigger('mousedown')
         window.dispatchEvent(new MouseEvent('mousemove', { clientX: 20, clientY: 20 }))
 
         expect(wrapper.vm.hue).toBe(315)
@@ -87,7 +88,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
         ])('the %s key changes saturation and lightness', async (key, saturation, lightness) => {
             wrapper = mountPicker()
 
-            await wrapper.find('.sl-range-thumb').trigger('keydown', { key })
+            await wrapper.find(part('colorpicker.shade-thumb')).trigger('keydown', { key })
 
             expect(wrapper.vm.saturation).toBeCloseTo(saturation)
             expect(wrapper.vm.lightness).toBeCloseTo(lightness)
@@ -100,7 +101,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
             wrapper = mountPicker()
             const event = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true })
 
-            wrapper.find('.sl-range-thumb').element.dispatchEvent(event)
+            wrapper.find(part('colorpicker.shade-thumb')).element.dispatchEvent(event)
 
             expect(event.defaultPrevented).toBe(false)
             expect(lastColor()).toBeUndefined()
@@ -112,7 +113,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
             await pointer('mousemove', 200, 100)
             expect(lastColor()).toBeUndefined()
 
-            await wrapper.find('.colorpicker-square-slider-hue').trigger('mousedown')
+            await wrapper.find(part('colorpicker.hue')).trigger('mousedown')
             await pointer('mousemove', 100, 0)
             expect(wrapper.vm.hue).toBe(0)
             await pointer('mousemove', 200, 100)
@@ -122,7 +123,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
             expect(lastColor()!.hue).toBe(180)
 
             await pointer('mouseup', 100, 200)
-            expect(document.activeElement).toBe(wrapper.find('.hue-range-thumb').element)
+            expect(document.activeElement).toBe(wrapper.find(part('colorpicker.hue-thumb')).element)
 
             await pointer('mousemove', 100, 0)
             expect(wrapper.vm.hue).toBe(180)
@@ -131,7 +132,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
         it('follows a finger', async () => {
             wrapper = mountPicker()
 
-            await wrapper.find('.colorpicker-square-slider-hue').trigger('touchstart')
+            await wrapper.find(part('colorpicker.hue')).trigger('touchstart')
             const move = new Event('touchmove', { cancelable: true })
             Object.assign(move, { touches: [{ clientX: 100, clientY: 200 }] })
             window.dispatchEvent(move)
@@ -145,7 +146,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
             wrapper = mountPicker()
 
             // the square is inset by the 20px thick hue ring
-            await wrapper.find('.colorpicker-square-slider-sl').trigger('mousedown')
+            await wrapper.find(part('colorpicker.shade')).trigger('mousedown')
             await pointer('mousemove', 140, 60)
             expect(wrapper.vm.saturation).toBeCloseTo(0.75)
             expect(wrapper.vm.lightness).toBeCloseTo(0.75)
@@ -155,17 +156,21 @@ describe('BColorpickerHSLRepresentationSquare', () => {
             expect(wrapper.vm.lightness).toBe(0)
 
             await pointer('mouseup', 500, 500)
-            expect(document.activeElement).toBe(wrapper.find('.sl-range-thumb').element)
+            expect(document.activeElement).toBe(
+                wrapper.find(part('colorpicker.shade-thumb')).element,
+            )
         })
 
         it('focuses the matching thumb on click', async () => {
             wrapper = mountPicker()
 
-            await wrapper.find('.colorpicker-square-slider-hue').trigger('click')
-            expect(document.activeElement).toBe(wrapper.find('.hue-range-thumb').element)
+            await wrapper.find(part('colorpicker.hue')).trigger('click')
+            expect(document.activeElement).toBe(wrapper.find(part('colorpicker.hue-thumb')).element)
 
-            await wrapper.find('.colorpicker-square-slider-sl').trigger('click')
-            expect(document.activeElement).toBe(wrapper.find('.sl-range-thumb').element)
+            await wrapper.find(part('colorpicker.shade')).trigger('click')
+            expect(document.activeElement).toBe(
+                wrapper.find(part('colorpicker.shade-thumb')).element,
+            )
         })
 
         it('takes over a new value after a short delay', async () => {
@@ -183,7 +188,7 @@ describe('BColorpickerHSLRepresentationSquare', () => {
 
         it('stops listening when unmounted', async () => {
             wrapper = mountPicker()
-            await wrapper.find('.colorpicker-square-slider-hue').trigger('mousedown')
+            await wrapper.find(part('colorpicker.hue')).trigger('mousedown')
 
             wrapper.unmount()
             window.dispatchEvent(new MouseEvent('mousemove', { clientX: 100, clientY: 200 }))

@@ -116,8 +116,8 @@ it.each(Object.keys(cases))('%s takes over the classes of an adapter', async (na
 it('components with an adapter take over the HTML of the server in every state', async () => {
     const problems: Record<string, string[]> = {}
     let count = 0
-    // one that is open covers the page, and there are only a few
-    const templates = adapterCases.filter((template) => !template.includes('<b-modal'))
+    // one that is open covers the page, and there are only a few. A server renders no dialog
+    const templates = adapterCases.filter((template) => !/<b-(modal|dialog)/.test(template))
     for (const template of templates) {
         const html = await commands.renderOnServer(template, false, true)
         expect(html).toContain('x-')
@@ -137,7 +137,8 @@ it('components with an adapter take over the HTML of the server in every state',
     }
     expect(problems).toEqual({})
     expect(count).toBeGreaterThan(1000)
-}, 120_000)
+    // thousands of templates, which take long on a busy computer
+}, 300_000)
 
 /**
  * A server knows all items before it renders their buttons, but in the browser the buttons

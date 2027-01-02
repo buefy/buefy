@@ -1,4 +1,3 @@
-/* eslint-disable vue/one-component-per-file */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createApp, defineComponent, h } from 'vue'
@@ -18,12 +17,12 @@ const examples = [...skill.matchAll(/^( *)```typescript\n([\s\S]*?)^ *```/gm)].m
 )
 
 const selectors = {
-    Toast: '.toast',
-    Snackbar: '.snackbar',
-    Dialog: '.dialog',
-    Loading: '.loading-overlay',
+    Toast: part('toast'),
+    Snackbar: part('snackbar'),
+    Dialog: part('dialog'),
+    Loading: part('loading'),
     Modal: part('modal'),
-    Notification: '.notification',
+    Notification: part('notification'),
 }
 type Name = keyof typeof selectors
 const names = Object.keys(selectors) as Name[]

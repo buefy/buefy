@@ -1,34 +1,11 @@
-import type { CssPartName, CssPartStates } from 'buefy'
+import type { CssPartName } from 'buefy'
 
-/** The parts that stand for all states of their component. */
-type Shared =
-    | 'button'
-    | 'icon'
-    | 'field'
-    | 'input'
-    | 'select'
-    | 'checkbox'
-    | 'radio'
-    | 'switch'
-    | 'checkbox-button'
-    | 'radio-button'
-    | 'numberinput'
-    | 'dropdown.content'
-    | 'dropdown.item'
-    | 'autocomplete.content'
-    | 'modal'
-
-/** What a state means. Empty if its name says it: it is then `true` or `false`. */
-type Texts<Name extends CssPartName> = Record<keyof CssPartStates[Name], string>
-
-const color = {
-    type: 'Such as <code>primary</code>',
-    tone: '<code>light</code>, <code>dark</code>',
-}
-const size = '<code>small</code>, <code>normal</code>, <code>medium</code>, <code>large</code>'
+import { color, controlSize, inBody, native, size } from './cssPartsCommon'
+import type { Parts, States } from './cssPartsCommon'
+import { dataParts, dataStates } from './cssPartsData'
 
 /** TypeScript reports a state that is missing here. */
-const states: { [Name in Shared]: Texts<Name> } = {
+const states: States = {
     button: {
         ...color,
         size,
@@ -128,25 +105,242 @@ const states: { [Name in Shared]: Texts<Name> } = {
         inContainer: 'It covers an element, and not the page',
         hasCard: 'The app puts a card inside',
     },
+    badge: {
+        ...color,
+        size,
+        rounded: '',
+        dot: 'Only a dot, without a text',
+        position:
+            'The corner: <code>top-right</code>, <code>top-left</code>, <code>bottom-left</code>, <code>bottom-right</code>',
+    },
+    breadcrumb: {
+        position: '<code>left</code>, <code>centered</code>, <code>right</code>, or nothing',
+        separator:
+            '<code>arrow</code>, <code>bullet</code>, <code>dot</code>, <code>succeeds</code>, or nothing for a slash',
+        size,
+    },
+    'breadcrumb.item': { selected: 'It is the current page' },
+    image: {
+        responsive: 'It is as wide as there is room',
+        rounded: '',
+        ratio: 'Such as <code>16by9</code>, or nothing',
+        ratioInStyle: 'Buefy sets the height in <code>style</code>, so don’t set the ratio again',
+    },
+    loading: { fullPage: 'It covers the page, and not only the element around it' },
+    message: { ...color, size, closable: 'It has a button to close it, if it has a header' },
+    notices: {
+        position: '<code>top</code>, <code>bottom</code>',
+        inContainer: 'In an element of the app, and not in the body',
+    },
+    notification: {
+        ...color,
+        position:
+            'Only if code opened it: <code>top</code>, <code>bottom</code>, <code>top-right</code>, <code>top-left</code>, <code>bottom-left</code>, <code>bottom-right</code>',
+        closable: '',
+    },
+    progress: {
+        ...color,
+        size,
+        rounded: '',
+        moreThanHalf: 'The bar reaches below the value in the middle',
+        hasBars: 'It has several <code>progress.bar</code> in place of the native element',
+    },
+    'progress.bar': {
+        ...color,
+        size: 'The one of the progress around it',
+        rounded: 'Like the progress around it',
+    },
+    skeleton: {
+        size,
+        position: '<code>centered</code>, <code>right</code>, or nothing for the start',
+        animated: '',
+        rounded: '',
+    },
+    snackbar: {
+        ...color,
+        position:
+            '<code>top</code>, <code>bottom</code>, <code>top-right</code>, <code>top-left</code>, <code>bottom-left</code>, <code>bottom-right</code>',
+    },
+    tag: {
+        ...color,
+        size,
+        rounded: '',
+        disabled: '',
+        ellipsis: 'A long text is cut off',
+        closable: '',
+        attached: 'The close button is next to the tag and looks like one',
+        closeType: 'The color of the close button',
+        closeTone: 'The second name of <code>closeType</code>, like <code>tone</code>',
+        hasCloseIcon: 'The app has set an icon for the close button',
+    },
+    taglist: { attached: 'The tags are attached to each other' },
+    toast: {
+        ...color,
+        position:
+            '<code>top</code>, <code>bottom</code>, <code>top-right</code>, <code>top-left</code>, <code>bottom-left</code>, <code>bottom-right</code>',
+    },
+    carousel: { overlay: 'It covers the page' },
+    'carousel.indicators': {
+        overlay: 'It covers the page',
+        background: '',
+        custom: 'The app shows something larger than a dot, such as pictures',
+        size: 'How wide a custom indicator is',
+        inside: 'They lie on the items, and not below them',
+        position: '<code>top</code>, <code>bottom</code>',
+    },
+    'carousel-list': {
+        scrolled: 'There are slides in front of the ones it shows',
+        draggable: '',
+        dragging: 'Leave out the transition then',
+        grayscale: 'The images are gray, except for the selected one',
+        translucent: 'The images are see-through, except for the selected one',
+        hoverable: 'The arrows only show for the pointer and the keyboard',
+    },
+    collapse: { open: '', position: 'Where the trigger is: <code>top</code>, <code>bottom</code>' },
+    'menu.list': { hasIcon: '' },
+    'menu.item': { open: 'Its submenu is there', selected: '', disabled: '', hasIcon: '', size },
+    navbar: {
+        ...color,
+        open: 'The menu is unfolded, which only matters on a narrow screen',
+        transparent: '',
+        fixed: '<code>top</code>, <code>bottom</code>, or nothing',
+        centered: '',
+        spaced: '',
+        shadow: '',
+    },
+    'navbar.item': { selected: '', inDropdown: 'It is in the menu of a dropdown' },
+    'navbar.dropdown': {
+        open: '',
+        hoverable: 'CSS has to open it under the pointer. It isn’t <code>open</code> then',
+        side: 'The side of the link that the menu lines up with: <code>left</code>, <code>right</code>',
+        boxed: '',
+        arrowless: 'The link has no arrow',
+        collapsible: 'On a narrow screen, the menu only shows while it is <code>open</code>',
+    },
+    pagination: {
+        size,
+        rounded: '',
+        simple: 'It has no buttons for pages',
+        position: '<code>centered</code>, <code>right</code>, or nothing for left',
+        hasInput: 'People can type a page',
+        inputPosition: '<code>left</code>, <code>right</code>, or nothing',
+    },
+    sidebar: {
+        ...color,
+        position: '<code>fixed</code>, <code>absolute</code>, <code>static</code>',
+        side: '<code>left</code>, <code>right</code>',
+        fullHeight: '',
+        fullWidth: '',
+        reduced: 'It only has room for icons for now',
+        expandOnHover: 'A reduced one gets wide under the pointer',
+        expandFixed: 'It lies above the page then',
+        delayed: 'It isn’t reduced any more after a delay, so don’t use <code>:hover</code>',
+        mobile: 'On a phone: <code>reduce</code>, <code>hide</code>, <code>fullwidth</code>',
+    },
+    steps: {
+        ...color,
+        size,
+        vertical: '',
+        position: '<code>right</code>, or nothing for left. Only for vertical ones',
+        labelPosition: '<code>bottom</code>, <code>right</code>, <code>left</code>',
+        rounded: '',
+        animated: '',
+        mobileMode: 'On a phone: <code>minimalist</code>, <code>compact</code>, or nothing',
+    },
+    tabs: {
+        variant: '<code>boxed</code>, <code>toggle</code>, <code>toggle-rounded</code>, or nothing',
+        size,
+        vertical: '',
+        position: '<code>centered</code>, <code>right</code>, or nothing for left',
+        expanded: '',
+        multiline: 'They go on in the next line if there is no room',
+    },
+    'theme-switcher': {
+        ...color,
+        size,
+        variant:
+            '<code>icons</code>, <code>toggle</code>, <code>swap</code>, <code>buttons</code>, <code>radio</code>, <code>dropdown</code>',
+    },
+    'tooltip.content': {
+        ...color,
+        size: 'How wide it is if it is <code>multiline</code>',
+        position:
+            '<code>top</code>, <code>bottom</code>, <code>left</code>, <code>right</code>, or nothing until it opens',
+        always: '',
+        square: '',
+        dashed: 'A dashed line below the trigger',
+        multiline: 'The text can have several lines',
+    },
+    tree: {
+        size,
+        selectionMode:
+            '<code>none</code>, <code>single</code>, <code>multiple</code>, <code>checkbox</code>',
+    },
+    'tree.node': {
+        size: 'The one of the tree. An icon has its own, and <code>controlSize</code>',
+        selectionMode: 'The one of the tree',
+        open: 'Its children are there, or still loading',
+        selected: '',
+        disabled: '',
+        loading: '',
+        failed: 'Its children couldn’t be loaded',
+        expandable: 'It can be opened',
+    },
+    clockpicker: { ...color, size, expanded: '', inline: 'It is always visible' },
+    colorpicker: {
+        size,
+        expanded: '',
+        inline: 'It is always visible, without a button',
+        horizontal: 'The footer is next to the colors',
+        representation: '<code>triangle</code>, <code>square</code>',
+    },
+    datepicker: {
+        size,
+        expanded: '',
+        inline: 'It is always visible, without an input',
+        horizontal: 'On a wide screen, the footer is next to the calendar',
+        hasEvents: 'There are events, so all days need room for them',
+        indicators: 'How events look: <code>dots</code>, <code>bars</code>',
+    },
+    'datepicker.month': {
+        size,
+        expanded: '',
+        inline: 'It is always visible, without an input',
+        horizontal: 'On a wide screen, the footer is next to the calendar',
+        hasEvents: 'There are events, so all days need room for them',
+        indicators: 'How events look: <code>dots</code>, <code>bars</code>',
+        selected: 'It is chosen, or in the chosen range',
+        rangeStart: 'The first of the chosen range. It can also be the last one',
+        rangeMiddle: 'In the chosen range, but not one of its ends',
+        rangeEnd: 'The last of the chosen range',
+        hoveredRange: 'In the range that a click would choose, with its ends',
+        hoveredRangeStart: 'The first of that range, also before there is a range',
+        hoveredRangeMiddle: 'In that range, but not one of its ends',
+        hoveredRangeEnd: 'The last of that range',
+        today: 'Always <code>false</code> on a server',
+        disabled: 'It can’t be chosen',
+        hasEvent: 'It shows an event',
+    },
+    'datetimepicker.row': {
+        size,
+        expanded: '',
+        inline: '',
+        horizontal: 'On a wide screen, the time is next to the calendar',
+    },
+    timepicker: { size, expanded: '', inline: 'It is always visible, without an input' },
+    ...dataStates,
 }
 
-const inBody = 'With <code>append-to-body</code>: it is in the body'
-const controlSize = 'The size of the control. <code>size</code> is the one of the icon'
 const highlighted = 'Reached with the arrow keys or the pointer'
 const label = 'The text next to it'
-const native = 'The native input'
 const button = 'The button, which is a <code>label</code>'
 const around = 'Around the button'
+const direction = '<code>previous</code>, <code>next</code>'
+const hoverable = 'They only show for the pointer and the keyboard'
+const transitioning = 'One content replaces another one. Hide what is outside then'
+const step = { selected: '', completed: 'It is before the selected one', clickable: '' }
 
-/** TypeScript reports a part that is missing here. */
-const parts: {
-    [Name in CssPartName]: [
-        from: Shared | undefined,
-        what: string,
-        /** The states that only this part has. */
-        own?: Partial<Texts<Name>>,
-    ]
-} = {
+const ownParts = {
     button: ['button', 'The whole button'],
     icon: ['icon', 'The box around an icon'],
     field: ['field', 'The whole field'],
@@ -237,20 +431,342 @@ const parts: {
     'modal.background': ['modal', 'Covers what is behind it'],
     'modal.content': ['modal', 'The box with the content'],
     'modal.close': ['modal', 'The close button'],
+    badge: ['badge', 'Around what the badge belongs to'],
+    'badge.mark': ['badge', 'The number, text or dot'],
+    breadcrumb: ['breadcrumb', 'The whole breadcrumb'],
+    'breadcrumb.list': ['breadcrumb', 'The list'],
+    'breadcrumb.item': ['breadcrumb.item', 'An item'],
+    'breadcrumb.link': ['breadcrumb.item', 'The link in an item'],
+    image: ['image', 'The <code>figure</code>'],
+    'image.img': ['image', 'The <code>img</code>'],
+    'image.placeholder': ['image', 'The image of <code>placeholder</code>, over the other one'],
+    loading: ['loading', 'The whole loading overlay'],
+    'loading.background': ['loading', 'Covers what is behind it'],
+    'loading.icon': ['loading', 'What turns. Not there with your own slot'],
+    message: ['message', 'The whole message'],
+    'message.header': ['message', 'The header'],
+    'message.close': ['message', 'The close button. It is empty'],
+    'message.body': ['message', 'The body'],
+    'message.row': ['message', 'The icon and the content, next to each other'],
+    'message.icon-column': ['message', 'Around the icon'],
+    'message.icon': ['icon', 'The icon. <code>type</code> is the color of the message'],
+    'message.content': ['message', 'The content'],
+    'message.progress': ['progress', 'The progress bar that shows when it closes'],
+    notices: ['notices', 'The two elements that hold toasts, snackbars and notifications'],
+    notification: ['notification', 'The whole notification'],
+    'notification.close': ['notification', 'The close button. It is empty'],
+    'notification.row': ['notification', 'The icon and the content, next to each other'],
+    'notification.icon-column': ['notification', 'Around the icon'],
+    'notification.icon': ['icon', 'The icon. <code>type</code> is the color of the notification'],
+    'notification.content': ['notification', 'The content'],
+    'notification.text': ['notification', 'The text of <code>message</code>'],
+    'notification.progress': ['progress', 'The progress bar that shows when it closes'],
+    progress: ['progress', 'The whole progress bar'],
+    'progress.native': ['progress', 'The native <code>progress</code>'],
+    'progress.value': ['progress', 'The value, which lies over the bar'],
+    'progress.bar': ['progress.bar', 'One of several bars'],
+    'progress.bar-value': ['progress.bar', 'The value on it'],
+    skeleton: ['skeleton', 'The whole skeleton'],
+    'skeleton.item': ['skeleton', 'One line'],
+    snackbar: ['snackbar', 'The whole snackbar'],
+    'snackbar.text': ['snackbar', 'The text of <code>message</code>'],
+    'snackbar.action': ['snackbar', 'Around a button', { cancel: 'The button that only closes' }],
+    'snackbar.button': ['snackbar', 'A button', { cancel: 'The button that only closes' }],
+    tag: ['tag', 'The tag'],
+    'tag.group': ['tag', 'Around the tag and its close button, if they are attached'],
+    'tag.text': ['tag', 'The text'],
+    'tag.close': ['tag', 'The close button'],
+    taglist: ['taglist', 'Around the tags'],
+    toast: ['toast', 'The toast'],
+    carousel: ['carousel', 'The whole carousel'],
+    'carousel.progress': ['carousel', 'The native progress bar', color],
+    'carousel.items': ['carousel', 'Around the items and arrows. Hide what is outside'],
+    'carousel.item': ['carousel', 'An item'],
+    'carousel.arrows': ['carousel', 'Around the arrows', { hoverable }],
+    'carousel.arrow': [
+        ['icon', 'carousel'],
+        'An arrow, which is a button',
+        { direction, hoverable },
+    ],
+    'carousel.pause': ['carousel', 'Shows that it is paused'],
+    'carousel.pause-label': ['carousel', 'The text in it', color],
+    'carousel.indicators': ['carousel.indicators', 'Around the indicators'],
+    'carousel.indicator': ['carousel.indicators', 'The button for an item', { selected: '' }],
+    'carousel.indicator-mark': [
+        'carousel.indicators',
+        'The dot in it',
+        { selected: '', shape: '<code>dots</code>, <code>boxes</code>, <code>lines</code>' },
+    ],
+    'carousel-list': ['carousel-list', 'The whole list. Hide what is outside'],
+    'carousel-list.slides': ['carousel-list', 'Around the slides. Buefy moves it'],
+    'carousel-list.slide': ['carousel-list', 'A slide', { selected: '' }],
+    'carousel-list.arrows': ['carousel-list', 'Around the arrows'],
+    'carousel-list.arrow': [
+        ['icon', 'carousel-list'],
+        'An arrow, which is a button',
+        { direction },
+    ],
+    collapse: ['collapse', 'The whole collapse'],
+    'collapse.trigger': ['collapse', 'Around the trigger'],
+    'collapse.content': ['collapse', 'What opens'],
+    menu: [undefined, 'The whole menu'],
+    'menu.list': ['menu.list', 'A list of items'],
+    'menu.label': ['menu.list', 'The label above a list'],
+    'menu.item': ['menu.item', 'Around a link and its submenu'],
+    'menu.link': ['menu.item', 'The link or button'],
+    'menu.submenu': ['menu.item', 'The list inside'],
+    navbar: ['navbar', 'The whole bar'],
+    'navbar.brand': ['navbar', 'The <code>brand</code> slot and the burger'],
+    'navbar.burger': ['navbar', 'The button that unfolds the menu, with four empty lines inside'],
+    'navbar.menu': ['navbar', 'What folds on a narrow screen'],
+    'navbar.start': ['navbar', 'The <code>start</code> slot'],
+    'navbar.end': ['navbar', 'The <code>end</code> slot'],
+    'navbar.item': ['navbar.item', 'An item'],
+    'navbar.dropdown': ['navbar.dropdown', 'A dropdown in the navbar'],
+    'navbar.dropdown-link': ['navbar.dropdown', 'Its link'],
+    'navbar.dropdown-menu': ['navbar.dropdown', 'Its menu'],
+    pagination: ['pagination', 'The whole pagination'],
+    'pagination.button': [
+        'pagination',
+        'The button of a page, or the previous or next one',
+        { selected: 'The current page', disabled: '', direction: `${direction}, or nothing` },
+    ],
+    'pagination.icon': [
+        'icon',
+        'The icon in the previous and next button',
+        { direction, controlSize },
+    ],
+    'pagination.control': ['pagination', 'Around the input. Also there without one'],
+    'pagination.input': ['pagination', 'The native input'],
+    'pagination.info': ['pagination', 'The text of a <code>simple</code> one'],
+    'pagination.list': ['pagination', 'The list of pages'],
+    'pagination.ellipsis': ['pagination', 'The dots between pages'],
+    sidebar: ['sidebar', 'Around the whole sidebar'],
+    'sidebar.background': ['sidebar', 'Covers the page behind it'],
+    'sidebar.content': ['sidebar', 'The sidebar that people see'],
+    'sidebar.close': ['sidebar', 'The close button'],
+    steps: ['steps', 'All steps and their content'],
+    'steps.nav': ['steps', 'Around the list of steps'],
+    'steps.list': ['steps', 'The list of steps'],
+    'steps.item': ['steps', 'A step. The color is its own', step],
+    'steps.link': ['steps', 'The link in it', step],
+    'steps.marker': ['steps', 'Its number or icon', step],
+    'steps.details': ['steps', 'Around its title', step],
+    'steps.title': ['steps', 'Its title', step],
+    'steps.content': ['steps', 'Around the content of all steps', { transitioning }],
+    'steps.panel': ['steps', 'The content of one step'],
+    'steps.navigation': ['steps', 'Around the previous and next button'],
+    'steps.navigation-button': ['steps', 'One of these buttons', { direction, disabled: '' }],
+    'steps.navigation-icon': ['icon', 'The icon in it', { direction, controlSize }],
+    tabs: ['tabs', 'All tabs and their content'],
+    'tabs.nav': ['tabs', 'Around the list of tabs'],
+    'tabs.list': ['tabs', 'The list of tabs'],
+    'tabs.item': ['tabs', 'Around a tab', { selected: '', disabled: '' }],
+    'tabs.link': ['tabs', 'A tab', { selected: '', disabled: '' }],
+    'tabs.content': ['tabs', 'Around the content of all tabs', { transitioning }],
+    'tabs.panel': ['tabs', 'The content of one tab'],
+    'theme-switcher': ['theme-switcher', 'The whole switcher'],
+    'theme-switcher.option': ['theme-switcher', 'Around the input and the icon of a theme'],
+    'theme-switcher.input': ['theme-switcher', 'The native input. Lay it unseen over the icon'],
+    'theme-switcher.icon': [
+        'icon',
+        'The icon of a theme',
+        { controlSize, variant: 'The one of the switcher' },
+    ],
+    'theme-switcher.hidden-label': ['theme-switcher', 'Only for screen readers'],
+    'theme-switcher.buttons': ['theme-switcher', 'Around the buttons of <code>buttons</code>'],
+    'theme-switcher.menu': ['theme-switcher', 'Around the radios in the dropdown'],
+    tooltip: ['tooltip.content', 'Around the trigger and the text', { inBody }],
+    'tooltip.content': ['tooltip.content', 'The text. Place it outside of <code>tooltip</code>'],
+    'tooltip.trigger': ['tooltip.content', 'Around what has the tooltip'],
+    tree: ['tree', 'The whole tree'],
+    'tree.empty': ['tree', 'What shows without any nodes'],
+    'tree.node': ['tree.node', 'A node and its children'],
+    'tree.content': ['tree.node', 'The line of a node'],
+    'tree.toggle': [
+        'tree.node',
+        'Opens the node. Hide it if the node is neither expandable nor loading',
+    ],
+    'tree.toggle-icon': [['icon', 'tree.node'], 'The arrow in it', { controlSize }],
+    'tree.checkbox': ['tree.node', 'Around the checkbox'],
+    'tree.icon': [['icon', 'tree.node'], 'The icon of a node', { controlSize }],
+    'tree.label': ['tree.node', 'The name'],
+    'tree.error': ['tree.node', 'Around the icon for a failed node'],
+    'tree.error-icon': [['icon', 'tree.node'], 'That icon', { controlSize }],
+    'tree.children': ['tree.node', 'The list of its children'],
+    clockpicker: ['clockpicker', 'The whole clockpicker'],
+    'clockpicker.panel': ['clockpicker', 'Around everything in the menu'],
+    'clockpicker.header': ['clockpicker', 'Above an <code>inline</code> clock'],
+    'clockpicker.title': ['clockpicker', 'The time in the header'],
+    'clockpicker.time': ['clockpicker', 'Around the buttons for hour and minute'],
+    'clockpicker.period': ['clockpicker', 'Around the buttons for AM and PM'],
+    'clockpicker.button': [
+        'clockpicker',
+        'The button for the hour, the minute, AM or PM',
+        {
+            unit: '<code>hour</code>, <code>minute</code>, <code>period</code>',
+            selected: 'The clock shows this unit, or it is the half of the day',
+        },
+    ],
+    'clockpicker.content': ['clockpicker', 'Around the clock'],
+    'clockpicker.body': ['clockpicker', 'The box of the clock. Buefy sets its size'],
+    'clockpicker.footer': ['clockpicker', 'The default slot'],
+    'clockpicker.face': ['clockpicker', 'The round face'],
+    'clockpicker.slider': [
+        'clockpicker',
+        'Over the face, for the keyboard. Let the pointer through',
+    ],
+    'clockpicker.dial': ['clockpicker', 'Around the hand and the numbers'],
+    'clockpicker.hand': ['clockpicker', 'The hand. It points to 12, and Buefy turns it'],
+    'clockpicker.number': ['clockpicker', 'A number on the face', { selected: '', disabled: '' }],
+    colorpicker: ['colorpicker', 'The whole colorpicker'],
+    'colorpicker.value': ['colorpicker', 'The name of the color in the button'],
+    'colorpicker.panel': [
+        'dropdown.item',
+        'Around everything in the menu',
+        { horizontal: 'The footer is next to the colors' },
+    ],
+    'colorpicker.header': ['colorpicker', 'The header'],
+    'colorpicker.content': ['colorpicker', 'Around the triangle or the square'],
+    'colorpicker.footer': ['colorpicker', 'The footer'],
+    'colorpicker.fields': ['field', 'The fields for red, green and blue'],
+    'colorpicker.triangle': ['colorpicker', 'The triangle, which is an <code>svg</code>'],
+    'colorpicker.square': ['colorpicker', 'The square'],
+    'colorpicker.hue-group': ['colorpicker', 'The hues and their thumb, in the triangle'],
+    'colorpicker.hue': ['colorpicker', 'Shows all hues'],
+    'colorpicker.hue-thumb': ['colorpicker', 'The thumb for the hue'],
+    'colorpicker.shade': ['colorpicker', 'Saturation and lightness of the hue'],
+    'colorpicker.shade-thumb': ['colorpicker', 'The thumb for them'],
+    'colorpicker.alpha': ['colorpicker', 'The slider for the transparency'],
+    'colorpicker.alpha-thumb': ['colorpicker', 'Its thumb'],
+    datepicker: ['datepicker', 'The whole datepicker'],
+    'datepicker.panel': [
+        'dropdown.item',
+        'Around everything in the menu',
+        { horizontal: 'On a wide screen, the footer is next to the calendar' },
+    ],
+    'datepicker.header': ['datepicker', 'The header'],
+    'datepicker.navigation': ['datepicker', 'Around the arrows, the month and the year'],
+    'datepicker.navigation-button': [
+        'datepicker',
+        'An arrow, which is a link',
+        { direction: '<code>previous</code>, <code>next</code>' },
+    ],
+    'datepicker.navigation-icon': [
+        'icon',
+        'The icon in it',
+        { direction: '<code>previous</code>, <code>next</code>', controlSize },
+    ],
+    'datepicker.selects': ['datepicker', 'Around the month and the year'],
+    'datepicker.content': ['datepicker', 'Around the days'],
+    'datepicker.footer': ['datepicker', 'The default slot'],
+    'datepicker.table': ['datepicker', 'The days or the months. It is no <code>table</code>'],
+    'datepicker.weekdays': ['datepicker', 'Around the names of the weekdays'],
+    'datepicker.weekday': ['datepicker', 'The name of a weekday'],
+    'datepicker.body': ['datepicker', 'Around the weeks or the months'],
+    'datepicker.week': ['datepicker', 'A week'],
+    'datepicker.week-number': ['datepicker', 'The number of a week', { clickable: '' }],
+    'datepicker.day': [
+        'datepicker.month',
+        'A day',
+        {
+            otherMonth: 'It belongs to the month before or after',
+            visible: 'Keep its room if it isn’t',
+            nearbySelectable: 'People can choose days of other months',
+        },
+    ],
+    'datepicker.months': ['datepicker', 'Around the months'],
+    'datepicker.month': ['datepicker.month', 'A month'],
+    'datepicker.events': ['datepicker', 'Around the events of a day or month'],
+    'datepicker.event': [
+        'datepicker',
+        'An event',
+        { ...color, selected: 'Its day or month is selected' },
+    ],
+    'datetimepicker.row': ['datetimepicker.row', 'Around the time and the slots next to it'],
+    'datetimepicker.item': [
+        'datetimepicker.row',
+        'The time, or one of the slots',
+        { side: '<code>left</code>, <code>right</code>, or nothing for the time' },
+    ],
+    timepicker: ['timepicker', 'The whole timepicker'],
+    'timepicker.panel': ['dropdown.item', 'Around everything in the menu'],
+    'timepicker.fields': ['field', 'Around the selects'],
+    'timepicker.select': [
+        'select',
+        'Around one select',
+        {
+            unit: '<code>hour</code>, <code>minute</code>, <code>second</code>, <code>period</code>',
+            controlSize: 'The size of the timepicker',
+        },
+    ],
+    'timepicker.separator': ['timepicker', 'The colon between the numbers'],
+    'timepicker.footer': ['timepicker', 'The default slot'],
+} satisfies Partial<Parts>
+
+/** TypeScript reports a part that is missing here. */
+const parts: Parts = { ...ownParts, ...dataParts }
+
+/** The components in the order of the page. Each one has the parts that start with its name. */
+const groups = {
+    basics: ['Basics', 'button icon'],
+    forms: [
+        'Form controls',
+        'field input select checkbox radio switch checkbox-button radio-button numberinput autocomplete otpinput rate slider taginput upload',
+    ],
+    overlays: ['Menus and overlays', 'dropdown modal dialog loading tooltip collapse'],
+    display: [
+        'Display',
+        'badge image message notices notification progress skeleton snackbar tag taglist toast table',
+    ],
+    navigation: [
+        'Navigation',
+        'breadcrumb carousel carousel-list menu navbar pagination sidebar steps tabs theme-switcher tree',
+    ],
+    pickers: ['Pickers', 'clockpicker colorpicker datepicker datetimepicker timepicker'],
 }
+
+/** `checkbox-button` for `checkbox-button.input` */
+const componentOf = (name: string) => name.split('.')[0]
 
 const toList = (texts: object) => Object.entries(texts) as [name: string, text: string][]
 
-export const partRows = Object.entries(parts).map(([name, [from, what, own = {}]]) => ({
-    name,
-    what,
-    from,
-    own: toList(own),
-}))
+const partRows = Object.entries(parts).map(([name, [from, what, own = {}]]) => {
+    const sets: string[] = from ? [from].flat() : []
+    return {
+        name,
+        what,
+        sets,
+        own: toList(own),
+        /** Sets that are listed under another component. */
+        also: sets.filter((set) => componentOf(set) !== componentOf(name)),
+    }
+})
 
-export const stateRows = Object.entries(states).map(([name, texts]) => ({
+const stateRows = Object.entries(states).map(([name, texts]) => ({
     name,
     /** The parts that get these states. */
-    parts: partRows.filter(({ from }) => from === name).map((part) => part.name),
+    parts: partRows.filter(({ sets }) => sets.includes(name)).map((part) => part.name),
     states: toList(texts),
+}))
+
+const toComponent = (name: string) => ({
+    name,
+    id: `parts-${name}`,
+    title: (name[0].toUpperCase() + name.slice(1)).replace(/-/g, ' '),
+    parts: partRows.filter((part) => componentOf(part.name) === name),
+    states: stateRows.filter((row) => componentOf(row.name) === name),
+})
+
+/** For the test: every one of them has to be in a group. */
+export const partNames = partRows.map((part) => part.name)
+
+/** Without the components that have no parts. */
+export const partGroups = Object.entries(groups).map(([id, [title, names]]) => ({
+    id: `parts-of-${id}`,
+    title,
+    components: names
+        .split(' ')
+        .map(toComponent)
+        .filter((component) => component.parts.length),
 }))

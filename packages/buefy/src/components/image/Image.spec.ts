@@ -2,6 +2,7 @@ import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as helpers from '../../utils/helpers'
 import BImage from './Image.vue'
+import { part } from '../../../test-adapters/parts'
 
 const snapshotOptions = {
     global: {
@@ -141,15 +142,24 @@ describe('BImage', () => {
 
     it.each([
         // drawn with a style, although Bulma has a class for it
-        ['2by1', ['image'], 'padding-top: 50%;', true],
-        ['3by1', ['image', 'is-3by1'], undefined, true],
-        ['b2y1', ['image'], undefined, false],
-    ])('keeps the HTML of ratio "%s"', (ratio, classes, style, hasRatio) => {
+        ['2by1', 'padding-top: 50%;'],
+        ['3by1', undefined],
+        ['b2y1', undefined],
+    ])('keeps the style of ratio "%s"', (ratio, style) => {
+        const image = mount(BImage, { props: { src: '/a.png', ratio, lazy: false } })
+
+        expect(image.find('figure').attributes('style')).toBe(style)
+    })
+
+    it.each([
+        ['2by1', ['image'], true],
+        ['3by1', ['image', 'is-3by1'], true],
+        ['b2y1', ['image'], false],
+    ])('keeps the classes of ratio "%s"', (ratio, classes, hasRatio) => {
         const image = mount(BImage, { props: { src: '/a.png', ratio, lazy: false } })
         const figure = image.find('figure')
 
         expect(figure.classes().filter((name) => !name.startsWith('b-'))).toEqual(classes)
-        expect(figure.attributes('style')).toBe(style)
         expect(image.find('img').classes('has-ratio')).toBe(hasRatio)
     })
 
@@ -258,8 +268,8 @@ describe('BImage', () => {
             const wrapper = mount(BImage, {
                 props: { src: 'a.png', srcFallback: 'f.png', placeholder: 'p.png' },
             })
-            const image = () => wrapper.get('img:not(.placeholder)')
-            const hasPlaceholder = () => wrapper.find('img.placeholder').exists()
+            const image = () => wrapper.get(part('image.img'))
+            const hasPlaceholder = () => wrapper.find(part('image.placeholder')).exists()
             expect(hasPlaceholder()).toBe(true)
             await image().trigger('load')
             expect(hasPlaceholder()).toBe(false)
@@ -291,10 +301,10 @@ describe('BImage', () => {
                 props: { src: 'a.webp', webpFallback: 'f.png', placeholder: 'p.png' },
             })
             await flushPromises()
-            await wrapper.get('img:not(.placeholder)').trigger('load')
+            await wrapper.get(part('image.img')).trigger('load')
             await wrapper.setProps({ src: 'b.webp' })
             expect(wrapper.get('img').attributes('src')).toBe('f.png')
-            expect(wrapper.find('img.placeholder').exists()).toBe(false)
+            expect(wrapper.find(part('image.placeholder')).exists()).toBe(false)
         })
 
         it('should not let `srcset` override `srcFallback`', async () => {
@@ -333,7 +343,7 @@ describe('BImage', () => {
             mockWebp(true)
             const wrapper = mount(BImage, { props: { src: 'a.png', placeholder: 'p.webp' } })
             await flushPromises()
-            expect(wrapper.get('img.placeholder').attributes('src')).toBe('p.webp')
+            expect(wrapper.get(part('image.placeholder')).attributes('src')).toBe('p.webp')
         })
     })
 })

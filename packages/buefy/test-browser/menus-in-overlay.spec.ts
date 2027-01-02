@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
-import { anyPart } from '../test-adapters/parts'
+import { anyPart, part } from '../test-adapters/parts'
 
 /* The app can close an overlay while a menu in it is open, which nothing else would close then. */
 
@@ -56,7 +56,7 @@ const menus: [name: string, template: (append: string) => string, menu: string][
         (append) =>
             `<b-tooltip label="Text" :triggers="['click']" :auto-close="['escape']" ${append}
                 @open="changes.push(true)" @close="changes.push(false)"><button>T</button></b-tooltip>`,
-        '.tooltip-content',
+        part('tooltip.content'),
     ],
 ]
 /** The app keeps these open: nothing that the user does closes them. */
@@ -76,7 +76,7 @@ const persistent: typeof menus = [
         (append) =>
             `<b-tooltip label="Text" :triggers="['click']" :auto-close="false" ${append}
                 @open="changes.push(true)" @close="changes.push(false)"><button>T</button></b-tooltip>`,
-        '.tooltip-content',
+        part('tooltip.content'),
     ],
 ]
 

@@ -1,8 +1,5 @@
 <template>
-    <div
-        class="colorpicker control"
-        :class="[size, { 'is-expanded': expanded }]"
-        v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -37,7 +34,9 @@
                         ]"
                         :expanded="expanded"
                         :disabled="disabled">
-                        <span class="color-name">{{ colorFormatter(computedValue) }}</span>
+                        <span :class="buefyClass('colorpicker.value', 'color-name')">{{
+                            colorFormatter(computedValue)
+                        }}</span>
                     </b-button>
                 </slot>
             </template>
@@ -47,12 +46,12 @@
                 :inert="disabled || undefined"
                 :focusable="focusable"
                 custom
-                :class="{ 'dropdown-horizontal-colorpicker': horizontalColorPicker }">
+                v-bind="panelPartAttrs">
                 <div>
-                    <header class="colorpicker-header">
+                    <header :class="buefyClass('colorpicker.header', 'colorpicker-header')">
                         <slot name="header" />
                     </header>
-                    <div class="colorpicker-content">
+                    <div :class="buefyClass('colorpicker.content', 'colorpicker-content')">
                         <b-colorpicker-h-s-l-representation-square
                             v-if="representation === 'square'"
                             :value="computedValue"
@@ -63,14 +62,14 @@
                             @input="updateColor" />
                     </div>
                 </div>
-                <footer class="colorpicker-footer">
+                <footer :class="buefyClass('colorpicker.footer', 'colorpicker-footer')">
                     <b-colorpicker-alpha-slider
                         v-if="alpha"
                         :value="computedValue.alpha"
                         @input="updateAlpha"
                         :color="computedValue" />
                     <slot name="footer" :color="computedValue">
-                        <b-field class="colorpicker-fields" grouped>
+                        <b-field v-bind="fieldsPartAttrs" grouped>
                             <b-field horizontal :label="buefyTexts.redShort">
                                 <b-input
                                     type="number"
@@ -138,6 +137,8 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import FormElementMixin, { localeProp } from '../../utils/FormElementMixin'
 import { isMobile } from '../../utils/helpers'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isFocusReturning } from '../../utils/overlayFocus'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
@@ -319,6 +320,17 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const classes = ['colorpicker control', this.size, { 'is-expanded': this.expanded }]
+            return this.buefyClass('colorpicker', classes)
+        },
+        panelPartAttrs(): object {
+            const classes = { 'dropdown-horizontal-colorpicker': this.horizontalColorPicker }
+            return getRootPartAttrs(this, 'colorpicker.panel', classes)
+        },
+        fieldsPartAttrs(): object {
+            return getRootPartAttrs(this, 'colorpicker.fields', 'colorpicker-fields')
+        },
         buefyTexts(): BuefyTexts['colorpicker'] {
             return textsOf(getConfig(this.$.appContext), 'colorpicker', colorpickerTexts)
         },
@@ -401,6 +413,7 @@ export default defineComponent({
     },
 
     methods: {
+        buefyClass,
         // from FieldControlMixin; none for an inline picker or a custom trigger
         getDescribedElements(): HTMLElement[] {
             const button = this.$refs.button as InstanceType<typeof BButton> | undefined

@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { commands } from 'vitest/browser'
 
 import { createTestApp } from './app'
+import { part, stateClass } from '../test-adapters/parts'
 
 // Servers and browsers disagree on the day, the language and the device (#4651). Vue only corrects
 // texts and input values when it takes over the HTML. Other attributes and classes stay wrong.
@@ -47,7 +48,7 @@ const takeOver = async (template: string, server = sameServer, browserTime = now
     const host = document.createElement('div')
     host.innerHTML = await commands.renderOnServerIn(template, server)
     // otherwise a server that renders nothing would look like a difference
-    expect(host.querySelector('.control')).not.toBeNull()
+    expect(host.querySelector('div')).not.toBeNull()
     document.body.append(host)
     const mounted = document.createElement('div')
 
@@ -104,8 +105,8 @@ it('marks today, and only that', async () => {
     const { host } = await takeOver('<b-datepicker inline />', places['where it is tomorrow'])
     const text = (selector: string) =>
         Array.from(host.querySelectorAll(selector), (el) => el.textContent!.trim())
-    expect(text('.is-today')).toEqual(['15'])
-    expect(text('a.datepicker-cell:not([tabindex="-1"])')).toEqual(['15'])
+    expect(text(part('datepicker.day', 'today'))).toEqual(['15'])
+    expect(text(`${part('datepicker.day')}[role="button"]:not([tabindex="-1"])`)).toEqual(['15'])
 })
 
 it('shows the new month if midnight passes on the way', async () => {
@@ -116,7 +117,7 @@ it('shows the new month if midnight passes on the way', async () => {
     expect(html).toEqual(expected)
     const selects = Array.from(host.querySelectorAll('select'), (el) => el.selectedOptions[0].text)
     expect(selects).toEqual(['February', '2026'])
-    expect(host.querySelector('.is-today')!.textContent!.trim()).toBe('1')
+    expect(host.querySelector(part('datepicker.day', 'today'))!.textContent!.trim()).toBe('1')
 })
 
 describe('on a phone', () => {
@@ -221,28 +222,28 @@ describe('known differences', () => {
         [
             `<b-datepicker inline :model-value="new Date('2026-01-10T23:30Z')" />`,
             paris,
-            '.is-selected',
+            part('datepicker.day', 'selected'),
             ['11'],
             ['10'],
         ],
         [
             `<b-datepicker inline :events="[new Date('2026-01-10T23:30Z')]" />`,
             paris,
-            '.has-event',
+            part('datepicker.day', 'hasEvent'),
             ['11'],
             ['10'],
         ],
         [
             `<b-clockpicker inline :min-time="new Date('2026-01-10T11:30Z')" />`,
             paris,
-            '.b-clockpicker-face-number:not(.disabled)',
+            `${part('clockpicker.number')}:not(.${CSS.escape(stateClass('clockpicker.number', 'disabled'))})`,
             [],
             ['11'],
         ],
         [
             `<b-clockpicker inline :model-value="new Date('2026-01-10T12:30Z')" />`,
             paris,
-            '.b-clockpicker-face-number.active',
+            part('clockpicker.number', 'selected'),
             ['1'],
             ['12'],
         ],
@@ -250,21 +251,21 @@ describe('known differences', () => {
         [
             '<b-datepicker inline nearby-month-days nearby-selectable-month-days />',
             november,
-            '.is-nearby',
+            part('datepicker.day', 'otherMonth'),
             ['28', '29', '30', '31', '1', '2', '2', '3', '4', '5', '6', '7'],
             ['28', '29', '30', '31', '1', '2', '3', '4', '5', '6', '7'],
         ],
         [
             '<b-datepicker inline :events="[new Date(2026, 0, 12)]" />',
             december,
-            '.has-event',
+            part('datepicker.day', 'hasEvent'),
             [],
             ['12'],
         ],
         [
             '<b-datepicker inline :nearby-month-days="false" />',
             november,
-            '.is-invisible',
+            `.is-invisible, ${part('datepicker.day', 'otherMonth')}`,
             ['28', '29', '30', '31', '1', '2', '2', '3', '4', '5', '6', '7'],
             ['28', '29', '30', '31', '1', '2', '3', '4', '5', '6', '7'],
         ],

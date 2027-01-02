@@ -2,11 +2,14 @@ import { page } from 'vitest/browser'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { part, stateClass } from '../test-adapters/parts'
 import { mount } from './mount'
 
-const content = () => document.querySelector<HTMLElement>('.tooltip-content')!
-const trigger = () => document.querySelector<HTMLElement>('.tooltip-trigger')!
-const side = () => /is-(top|bottom|left|right)/.exec(content().parentElement!.className)?.[1]
+const content = () => document.querySelector<HTMLElement>(part('tooltip.content'))!
+const trigger = () => document.querySelector<HTMLElement>(part('tooltip.trigger'))!
+const sides = ['top', 'bottom', 'left', 'right']
+const side = () =>
+    sides.find((name) => content().parentElement!.matches(part('tooltip', `position:${name}`)))
 
 afterEach(async () => {
     document.documentElement.dir = ''
@@ -79,9 +82,10 @@ it('does not move what has scrolled to its end', async () => {
     await nextTick()
     const scroller = document.querySelector('#scroller')!
     // a side that makes the content higher
-    const root = content().parentElement!
-    root.classList.remove('is-top', 'is-left', 'is-right')
-    root.classList.add('is-bottom')
+    for (const { classList } of [content().parentElement!, content()]) {
+        classList.remove(...sides.map((name) => stateClass('tooltip', `position:${name}`)))
+        classList.add(stateClass('tooltip', 'position:bottom'))
+    }
     scroller.scrollTop = 9999
     const before = scroller.scrollTop
     trigger().dispatchEvent(new MouseEvent('mouseenter'))

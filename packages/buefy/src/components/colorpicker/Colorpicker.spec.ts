@@ -245,7 +245,8 @@ describe('BColorpicker', () => {
     })
 
     describe('value', () => {
-        const text = (props: object) => mount(BColorpicker, { props }).get('.color-name').text()
+        const text = (props: object) =>
+            mount(BColorpicker, { props }).get(part('colorpicker.value')).text()
 
         it.each([
             ['#ff000080', '#ff000080'],
@@ -263,7 +264,7 @@ describe('BColorpicker', () => {
                 Color.parse(value === 'brand' ? '#112233' : value)
             const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff', colorParser } })
             await wrapper.setProps({ modelValue: 'brand' })
-            expect(wrapper.get('.color-name').text()).toBe('#112233')
+            expect(wrapper.get(part('colorpicker.value')).text()).toBe('#112233')
         })
 
         it('should keep updating with a parser that returns the same color', async () => {
@@ -280,14 +281,18 @@ describe('BColorpicker', () => {
                 wrapper.vm.updateAlpha(alpha)
                 await wrapper.vm.$nextTick()
                 expect(wrapper.props('modelValue')).toMatchObject({ red: 255, alpha })
-                expect(wrapper.get('.color-name').text()).toBe(`#ff0000${alpha.toString(16)}`)
+                expect(wrapper.get(part('colorpicker.value')).text()).toBe(
+                    `#ff0000${alpha.toString(16)}`,
+                )
             }
         })
 
         it('should treat a later invalid value like an initial one', async () => {
             const wrapper = mount(BColorpicker, { props: { modelValue: '#ffffff' } })
             await wrapper.setProps({ modelValue: 'no color' })
-            expect(wrapper.get('.color-name').text()).toBe(text({ modelValue: 'no color' }))
+            expect(wrapper.get(part('colorpicker.value')).text()).toBe(
+                text({ modelValue: 'no color' }),
+            )
         })
     })
 
@@ -428,7 +433,7 @@ describe('BColorpicker', () => {
             const wrapper = mount(BColorpicker, {
                 attrs: { ...attrs, 'aria-label': 'Color', value: 'x', onClick },
             })
-            expect(wrapper.classes()).toEqual(expect.arrayContaining(['colorpicker', 'mine']))
+            expect(wrapper.element.matches(`${part('colorpicker')}.mine`)).toBe(true)
             expect(wrapper.attributes()).toMatchObject({ style: attrs.style, id: attrs.id })
             expect(wrapper.attributes()).not.toHaveProperty('aria-label')
 
@@ -480,7 +485,7 @@ describe('BColorpicker', () => {
 
     it('should render the header slot', () => {
         const wrapper = mount(BColorpicker, { slots: { header: 'Pick one' } })
-        expect(wrapper.get('.colorpicker-header').text()).toBe('Pick one')
+        expect(wrapper.get(part('colorpicker.header')).text()).toBe('Pick one')
     })
 
     it('should warn about an unknown representation', () => {

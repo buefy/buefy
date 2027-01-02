@@ -52,7 +52,7 @@ describe('Overlays on a page inside of <keep-alive>', () => {
 
     it.each([
         ['BModal', modal, part('modal')],
-        ['BDialog', dialog, '.dialog'],
+        ['BDialog', dialog, part('dialog')],
         ['BSidebar', sidebar, '.b-sidebar'],
     ])('hides and shows an open %s with the page', async (_name, render, selector) => {
         await mountPage(render)

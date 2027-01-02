@@ -40,6 +40,11 @@ $-months-width: 17rem;
         flex-wrap: wrap;
         justify-content: center;
     }
+    // the same one, if an adapter of the `cssAdapter` option gives it other classes
+    .pagination-list :has(> * > * > select) {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
     // Bulma keeps a level on one line, so the slots beside the time would leave the calendar
     .datepicker-footer > .level:has(> .level-item > .timepicker) {
         flex-wrap: wrap;
@@ -271,7 +276,9 @@ $-months-width: 17rem;
         // Otherwise, `cqi` is the width of the screen. 3rem are for the margins of the page, and
         // 2rem are the padding of the calendar. A browser without `cqi` would drop the padding.
         @supports (width: 1cqi) {
-            .dropdown.is-inline {
+            // the second selector is for an adapter that replaces the classes of the dropdown
+            .dropdown.is-inline,
+            > :not(.dropdown) {
                 @include -fit-into(calc(100cqi - 5rem));
             }
         }

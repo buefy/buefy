@@ -21,10 +21,10 @@ describe('BTaginput', () => {
         const wrapper = shallowMount(BTaginput, {
             props: { maxlength: 100 },
         })
-        expect(wrapper.find('small.counter').exists()).toBeTruthy()
+        expect(wrapper.find(part('taginput.counter')).exists()).toBeTruthy()
 
         await wrapper.setProps({ hasCounter: false })
-        expect(wrapper.find('small.counter').exists()).toBeFalsy()
+        expect(wrapper.find(part('taginput.counter')).exists()).toBeFalsy()
     })
 
     it('should send close-type prop to BTag component properly', () => {
@@ -64,7 +64,7 @@ describe('BTaginput', () => {
             },
         })
 
-        const $input = wrapper.find('.taginput.control input')
+        const $input = wrapper.find('input')
         const $iconRight = wrapper.find(part('input.icon', 'side:right'))
         const $dropdownItemHeader = wrapper.find(part('autocomplete.header'))
         const $dropdownItemFooter = wrapper.find(part('autocomplete.footer'))
@@ -375,7 +375,7 @@ describe('BTaginput', () => {
         it('should apply class, style, and id to the root <div> element if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BTaginput, { attrs })
 
-            const root = wrapper.find('div.taginput')
+            const root = wrapper.find(part('taginput'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -394,7 +394,7 @@ describe('BTaginput', () => {
                 },
             })
 
-            const root = wrapper.find('div.taginput')
+            const root = wrapper.find(part('taginput'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()
@@ -424,7 +424,7 @@ describe('BTaginput', () => {
                 attrs,
                 slots: { selected: '<i />' },
             })
-            const box = wrapper.find('.taginput-container')
+            const box = wrapper.find(part('taginput.container'))
             expect(box.attributes('aria-label')).toBe(name)
             expect(box.attributes('role')).toBe(name && 'group')
             expect(box.attributes('tabindex')).toBe('-1')

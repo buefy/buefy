@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import BUpload from '@components/upload/Upload.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BUpload>>
 
@@ -79,7 +80,7 @@ describe('BUpload', () => {
         ])('%s: case %#', async (accept, dropped, isAccepted) => {
             const wrapper = shallowMount(BUpload, { props: { dragDrop: true, accept } })
             const dataTransfer = { files: [dropped] }
-            await wrapper.get('.upload-draggable').trigger('drop', { dataTransfer })
+            await wrapper.get(part('upload.dropzone')).trigger('drop', { dataTransfer })
             expect(wrapper.emitted('update:modelValue')).toEqual(
                 isAccepted ? [[dropped]] : undefined,
             )
@@ -97,7 +98,7 @@ describe('BUpload', () => {
         it('should apply class, style, and id to the root <label> element if compatFallthrough is true (default)', () => {
             const wrapper = shallowMount(BUpload, { attrs })
 
-            const root = wrapper.find('label.upload')
+            const root = wrapper.find(part('upload'))
             expect(root.classes(attrs.class)).toBe(true)
             expect(root.attributes('style')).toBe(attrs.style)
             expect(root.attributes('id')).toBe(attrs.id)
@@ -116,7 +117,7 @@ describe('BUpload', () => {
                 },
             })
 
-            const root = wrapper.find('label.upload')
+            const root = wrapper.find(part('upload'))
             expect(root.classes(attrs.class)).toBe(false)
             expect(root.attributes('style')).toBeUndefined()
             expect(root.attributes('id')).toBeUndefined()

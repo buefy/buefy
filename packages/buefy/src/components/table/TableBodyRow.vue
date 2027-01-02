@@ -1,7 +1,7 @@
 <template>
     <tr
         v-bind="table.rowTouchListeners(row)"
-        :class="[rowClass, { 'is-selected': isSelected, 'is-checked': isChecked }]"
+        :class="[rowClass, table.rowPartClasses[+isSelected + 2 * +isChecked]]"
         @click="table.selectRow(row)"
         @dblclick="table.$emit('dblclick', row)"
         @mouseenter="table.emitEventForRow('mouseenter', $event, row)"
@@ -13,7 +13,7 @@
         @drop="table.handleDrop($event, row, index)"
         @dragover="table.handleDragOver($event, row, index)"
         @dragleave="table.handleDragLeave($event, row, index)">
-        <td v-if="table.showDetailRowIcon" class="chevron-cell">
+        <td v-if="table.showDetailRowIcon" :class="table.toggleCellPartClass">
             <a
                 v-if="hasDetails"
                 role="button"
@@ -27,12 +27,12 @@
                     :icon="table.detailIcon"
                     :pack="table.iconPack"
                     both
-                    :class="{ 'is-expanded': isOpen }" />
+                    v-bind="table.toggleIconPartAttrs[+isOpen]" />
             </a>
         </td>
 
         <td
-            :class="['checkbox-cell', { 'is-sticky': table.stickyCheckbox }]"
+            :class="table.checkboxCellPartClass"
             v-if="table.checkable && table.checkboxPosition === 'left'">
             <b-checkbox
                 autocomplete="off"
@@ -60,7 +60,7 @@
                     scoped
                     name="default"
                     tag="td"
-                    :class="column.getRootClasses(row)"
+                    :class="[table.cellPartClasses[colindex], column.tdAttrs(row, column)?.class]"
                     :style="[column.getRootStyle(row), table.stickyLeftStyles[colindex]]"
                     :data-label="column.label"
                     :props="{
@@ -76,7 +76,7 @@
         </template>
 
         <td
-            :class="['checkbox-cell', { 'is-sticky': table.stickyCheckbox }]"
+            :class="table.checkboxCellPartClass"
             v-if="table.checkable && table.checkboxPosition === 'right'">
             <b-checkbox
                 autocomplete="off"
@@ -92,9 +92,11 @@
     </tr>
 
     <transition v-if="table.detailed" :name="table.detailTransition">
-        <tr v-if="isOpen && !table.customDetailRow" class="detail">
+        <tr
+            v-if="isOpen && !table.customDetailRow"
+            :class="table.buefyClass('table.detail-row', 'detail')">
             <td :colspan="table.columnCount">
-                <div class="detail-container">
+                <div :class="table.buefyClass('table.detail-content', 'detail-container')">
                     <b-table-detail
                         :slots="table.$slots"
                         :row="row"

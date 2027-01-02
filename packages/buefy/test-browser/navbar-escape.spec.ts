@@ -9,7 +9,7 @@ import { part } from '../test-adapters/parts'
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const focused = () => document.activeElement
 const settle = () => new Promise((resolve) => setTimeout(resolve, 100))
-const isFolded = () => !$('.navbar-menu').checkVisibility()
+const isFolded = () => !$(part('navbar.menu')).checkVisibility()
 
 const resize = async (width: number) => {
     onTestFinished(() => page.viewport(1200, 800))
@@ -31,7 +31,7 @@ describe('Escape in the menu of a navbar', () => {
         expect(focused()).toBe($('.link'))
         await userEvent.keyboard('{Escape}')
         await expect.poll(isFolded).toBe(true)
-        expect(focused()).toBe($('.navbar-burger'))
+        expect(focused()).toBe($(part('navbar.burger')))
 
         // and the menu opens again from there
         await userEvent.keyboard('{Enter}')
@@ -45,9 +45,9 @@ describe('Escape in the menu of a navbar', () => {
         await userEvent.keyboard('{Escape}')
         await expect.poll(isFolded).toBe(true)
         await settle()
-        expect(focused()).toBe($('.navbar-burger'))
+        expect(focused()).toBe($(part('navbar.burger')))
         // the dropdown is as it was when the menu opens again
-        expect($('.has-dropdown').classList.contains('is-active')).toBe(true)
+        expect($(part('navbar.dropdown')).matches(part('navbar.dropdown', 'open'))).toBe(true)
     })
 
     it('leaves the focus where it is outside of the menu', async () => {
@@ -58,7 +58,7 @@ describe('Escape in the menu of a navbar', () => {
             ),
         )
         for (const selector of ['.outside', '.logo']) {
-            await userEvent.click($('.navbar-burger'))
+            await userEvent.click($(part('navbar.burger')))
             await expect.poll(isFolded).toBe(false)
             $(selector).focus()
             await userEvent.keyboard('{Escape}')
@@ -92,7 +92,7 @@ describe('Escape in the menu of a navbar', () => {
             await userEvent.keyboard('{Escape}')
             await expect.poll(() => state.open).toBe(false)
             await expect.poll(focused).toBe($('.mine'))
-            $('.navbar').parentElement!.remove()
+            $(part('navbar')).parentElement!.remove()
         }
     })
 
@@ -117,7 +117,7 @@ describe('Escape in the menu of a navbar', () => {
         await userEvent.keyboard('{Escape}')
         await expect.poll(() => state.open).toBe(false)
         await settle()
-        expect(focused()).toBe($('.navbar-burger'))
+        expect(focused()).toBe($(part('navbar.burger')))
     })
 
     it.each([
@@ -130,7 +130,7 @@ describe('Escape in the menu of a navbar', () => {
         await userEvent.keyboard('{Escape}')
         await expect.poll(() => state.open).toBe(false)
         await settle()
-        expect($('.navbar-brand').contains(focused())).toBe(false)
+        expect($(part('navbar.brand')).contains(focused())).toBe(false)
     })
 })
 
@@ -160,10 +160,10 @@ describe('Escape with a navbar and an overlay', () => {
         [
             'dialog',
             '<b-dialog v-if="show" v-model="show" :can-cancel="[\'escape\']" message="Hi" />',
-            '.dialog .modal-card',
+            part('dialog.card'),
         ],
         ['sidebar', '<b-sidebar v-model="show"><p class="inside">Hi</p></b-sidebar>', '.inside'],
-        ['loading', '<b-loading v-model="show" can-cancel />', '.loading-overlay'],
+        ['loading', '<b-loading v-model="show" can-cancel />', part('loading')],
         [
             'dropdown',
             `<b-dropdown><template #trigger><button class="opener">Open</button></template>
@@ -175,7 +175,7 @@ describe('Escape with a navbar and an overlay', () => {
             `<b-autocomplete class="opener" open-on-focus :data="['a']" />`,
             part('autocomplete.option'),
         ],
-        ['datepicker', '<b-datepicker class="opener" />', '.datepicker-table'],
+        ['datepicker', '<b-datepicker class="opener" />', part('datepicker.table')],
     ]
 
     describe.each(overlays)('%s', (name, overlay, inside) => {
@@ -218,7 +218,7 @@ describe('Escape with a navbar and an overlay', () => {
             const isFirst = when === 'open from the start'
             const state = mount(template, { ...data(), open: isFirst })
             state.show = true
-            await expect.poll(() => isShown('.navbar-burger')).toBe(true)
+            await expect.poll(() => isShown(part('navbar.burger'))).toBe(true)
             state.open = true
             await settle()
             $('.link').focus()
@@ -226,7 +226,7 @@ describe('Escape with a navbar and an overlay', () => {
             await expect.poll(() => state.open).toBe(false)
             await settle()
             expect(state.show).toBe(true)
-            expect(focused()).toBe($('.navbar-burger'))
+            expect(focused()).toBe($(part('navbar.burger')))
 
             await userEvent.keyboard('{Escape}')
             await expect.poll(() => state.show).toBe(false)
@@ -263,7 +263,7 @@ describe('Escape with a navbar and an overlay', () => {
 
         await userEvent.keyboard('{Escape}')
         await expect.poll(() => state.open).toBe(false)
-        await expect.poll(focused).toBe($('.navbar-burger'))
+        await expect.poll(focused).toBe($(part('navbar.burger')))
     })
 
     it('emits once and moves the focus once with several items', async () => {
@@ -276,7 +276,7 @@ describe('Escape with a navbar and an overlay', () => {
         await userEvent.keyboard('{Escape}')
         await settle()
         expect(state.changes).toEqual([false])
-        expect(moves).toEqual([$('.navbar-burger')])
+        expect(moves).toEqual([$(part('navbar.burger'))])
     })
 
     it('stays open when Escape ends an IME composition', async () => {

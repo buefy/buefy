@@ -9,6 +9,7 @@
 import { onBeforeUnmount, onMounted, onUpdated } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
+import { findPart } from '../../utils/cssAdapter'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 import type { ITableColumn } from './types'
 
@@ -66,12 +67,30 @@ export function computeStickyOffsets(
 }
 
 /** What `followCheckboxWidth()` needs of a BTable. */
-type TableWithCheckboxes = Pick<ComponentPublicInstance, '$' | '$el'> & {
+type TableWithCheckboxes = Pick<ComponentPublicInstance, '$' | '$el' | '$refs'> & {
     checkable: boolean
     stickyCheckbox: boolean
     checkboxPosition: string
+    showDetailRowIcon: boolean
     visibleColumns: readonly ITableColumn[]
     $data: { _checkboxWidth?: number }
+}
+
+/**
+ * A cell of the sticky checkbox column: of the header, or else of the first row. Not one of a table
+ * inside of this one.
+ */
+function findStickyCheckboxCell(table: TableWithCheckboxes) {
+    const wrapper = findPart(table, table.$el, ':scope > .table-wrapper', 'wrapper')
+    const cells = ':scope > table > :not(tfoot) > tr >'
+    return (
+        wrapper?.querySelector(`${cells} .checkbox-cell.is-sticky`) ??
+        // With an adapter, it has other classes. A cell with `colspan` says that there are no rows
+        wrapper?.querySelector(
+            `${cells} :nth-child(${table.showDetailRowIcon ? 2 : 1}):not([colspan])`,
+        ) ??
+        null
+    )
 }
 
 /**
@@ -90,12 +109,7 @@ export function followCheckboxWidth(table: TableWithCheckboxes) {
             table.stickyCheckbox &&
             table.checkboxPosition === 'left' &&
             table.visibleColumns.some(({ sticky }) => sticky)
-        // of the header, or else of the first row. Not one of a table inside of this one
-        const next: Element | null = isNeeded
-            ? table.$el.querySelector(
-                  ':scope > .table-wrapper > table > * > tr > .checkbox-cell.is-sticky',
-              )
-            : null
+        const next = isNeeded ? findStickyCheckboxCell(table) : null
         if (next === cell) return
         observer?.disconnect()
         cell = next

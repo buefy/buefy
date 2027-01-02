@@ -1,30 +1,27 @@
 <template>
-    <div class="b-steps" :class="wrapperClasses">
-        <nav class="steps" :class="mainClasses">
-            <ul class="step-items">
+    <div :class="buefyClass('steps', ['b-steps', wrapperClasses])">
+        <nav :class="buefyClass('steps.nav', ['steps', mainClasses])">
+            <ul :class="buefyClass('steps.list', 'step-items')">
                 <b-tabbed-buttons :update="Object()">
                     <li
                         v-for="childItem in items"
                         :key="childItem.uniqueValue"
                         v-show="childItem.visible"
-                        class="step-item"
-                        :class="[
-                            childItem.type || type,
-                            childItem.headerClass,
-                            {
-                                'is-active': childItem.isActive,
-                                'is-previous': activeItem.index > childItem.index,
-                            },
-                        ]">
+                        :class="getItemPartClass(childItem)">
                         <a
-                            class="step-link"
-                            :class="{ 'is-clickable': isItemClickable(childItem) }"
+                            :class="
+                                buefyClass(
+                                    'steps.link',
+                                    ['step-link', { 'is-clickable': isItemClickable(childItem) }],
+                                    childItem,
+                                )
+                            "
                             :role="isItemClickable(childItem) ? 'button' : undefined"
                             :tabindex="isItemClickable(childItem) ? 0 : -1"
                             :aria-current="childItem.isActive ? 'step' : undefined"
                             @click="stepClick(childItem)"
                             @keydown.enter.space.prevent="!$event.repeat && stepClick(childItem)">
-                            <div class="step-marker">
+                            <div :class="buefyClass('steps.marker', 'step-marker', childItem)">
                                 <b-icon
                                     v-if="childItem.icon"
                                     :icon="childItem.icon"
@@ -32,15 +29,23 @@
                                     :size="size" />
                                 <span v-else-if="childItem.step">{{ childItem.step }}</span>
                             </div>
-                            <div class="step-details">
-                                <span class="step-title">{{ childItem.label }}</span>
+                            <div :class="buefyClass('steps.details', 'step-details', childItem)">
+                                <span :class="buefyClass('steps.title', 'step-title', childItem)">{{
+                                    childItem.label
+                                }}</span>
                             </div>
                         </a>
                     </li>
                 </b-tabbed-buttons>
             </ul>
         </nav>
-        <section class="step-content" :class="{ 'is-transitioning': isTransitioning }">
+        <section
+            :class="
+                buefyClass('steps.content', [
+                    'step-content',
+                    { 'is-transitioning': isTransitioning },
+                ])
+            ">
             <slot />
         </section>
         <b-tabbed-buttons :update="Object()">
@@ -48,10 +53,12 @@
                 name="navigation"
                 :previous="navigationProps.previous"
                 :next="navigationProps.next">
-                <nav v-if="hasNavigation" class="step-navigation">
+                <nav
+                    v-if="hasNavigation"
+                    :class="buefyClass('steps.navigation', 'step-navigation')">
                     <a
                         role="button"
-                        class="pagination-previous"
+                        :class="getButtonPartClass('previous')"
                         :disabled="navigationProps.previous.disabled || undefined"
                         :aria-disabled="navigationProps.previous.disabled || undefined"
                         :tabindex="navigationProps.previous.disabled ? -1 : 0"
@@ -60,11 +67,16 @@
                             !$event.repeat && navigationProps.previous.action()
                         "
                         :aria-label="ariaPreviousLabel ?? buefyTexts.previous">
-                        <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
+                        <b-icon
+                            v-bind="getIconPartAttrs('previous')"
+                            :icon="iconPrev"
+                            :pack="iconPack"
+                            both
+                            aria-hidden="true" />
                     </a>
                     <a
                         role="button"
-                        class="pagination-next"
+                        :class="getButtonPartClass('next')"
                         :disabled="navigationProps.next.disabled || undefined"
                         :aria-disabled="navigationProps.next.disabled || undefined"
                         :tabindex="navigationProps.next.disabled ? -1 : 0"
@@ -73,7 +85,12 @@
                             !$event.repeat && navigationProps.next.action()
                         "
                         :aria-label="ariaNextLabel ?? buefyTexts.next">
-                        <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
+                        <b-icon
+                            v-bind="getIconPartAttrs('next')"
+                            :icon="iconNext"
+                            :pack="iconPack"
+                            both
+                            aria-hidden="true" />
                     </a>
                 </nav>
             </slot>
@@ -91,6 +108,7 @@ import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
 import type { TabbedChild } from '../../utils/TabbedTypes'
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { textsOf, stepsTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import type { VueClassAttribute } from '../../utils/config'
@@ -259,6 +277,23 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getItemPartClass(item: IStepItem) {
+            const classes = [
+                ['step-item', item.type || this.type],
+                {
+                    'is-active': item.isActive,
+                    'is-previous': this.activeItem.index > item.index,
+                },
+            ]
+            return this.buefyClass('steps.item', classes, item, item.headerClass)
+        },
+        getButtonPartClass(direction: 'previous' | 'next') {
+            return this.buefyClass('steps.navigation-button', `pagination-${direction}`, direction)
+        },
+        getIconPartAttrs(direction: 'previous' | 'next') {
+            return getRootPartAttrs(this, 'steps.navigation-icon', undefined, direction)
+        },
         /*
          * Return if the step should be clickable or not.
          */

@@ -147,4 +147,11 @@ export default withVueTs(
             ],
         },
     },
+
+    // tests make several small components in one file, and check what is logged
+    {
+        name: 'buefy/tests',
+        files: ['**/*.spec.ts'],
+        rules: { 'vue/one-component-per-file': 'off', 'no-console': 'off' },
+    },
 )

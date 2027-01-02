@@ -1,14 +1,15 @@
 <template>
-    <nav :class="breadcrumbClasses">
-        <ul>
+    <nav :class="buefyClass('breadcrumb', breadcrumbClasses)">
+        <ul v-bind="listPartAttrs">
             <slot />
         </ul>
     </nav>
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 
 export default defineComponent({
     name: 'BBreadcrumb',
@@ -34,9 +35,14 @@ export default defineComponent({
     },
 
     computed: {
+        /** Without a class, `mergeProps()` leaves it out. A server would write an empty one. */
+        listPartAttrs() {
+            return mergeProps({ class: this.buefyClass('breadcrumb.list') })
+        },
         breadcrumbClasses() {
             return ['breadcrumb', this.align, this.separator, this.size]
         },
     },
+    methods: { buefyClass },
 })
 </script>

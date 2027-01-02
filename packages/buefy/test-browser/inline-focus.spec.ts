@@ -38,10 +38,10 @@ it('goes back from the time to the day in a menu, and stays in the menu', async 
     })
     await userEvent.click(document.querySelector('input')!)
     await expect
-        .poll(() => document.querySelector(`.datepicker ${part('dropdown', 'open')}`))
+        .poll(() => document.querySelector(`${part('datepicker')} ${part('dropdown', 'open')}`))
         .not.toBeNull()
-    const menu = document.querySelector(`.datepicker ${part('dropdown.menu')}`)!
-    const time = menu.querySelector('.timepicker')!
+    const menu = document.querySelector(`${part('datepicker')} ${part('dropdown.menu')}`)!
+    const time = menu.querySelector(part('timepicker'))!
     time.querySelector('select')!.focus()
     const inTime = []
     for (let i = 0; i < 20; i++) {

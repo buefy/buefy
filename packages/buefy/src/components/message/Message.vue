@@ -1,7 +1,9 @@
 <template>
     <transition name="fade">
-        <article v-show="isActive" class="message" :class="[type, size]">
-            <header v-if="$slots.header || title" class="message-header">
+        <article v-show="isActive" :class="rootPartClass">
+            <header
+                v-if="$slots.header || title"
+                :class="buefyClass('message.header', 'message-header')">
                 <div v-if="$slots.header">
                     <slot name="header" />
                 </div>
@@ -11,28 +13,32 @@
                 <button
                     v-if="closable"
                     type="button"
-                    class="delete"
+                    :class="buefyClass('message.close', 'delete')"
                     @click="close"
                     :aria-label="ariaCloseLabel ?? buefyTexts.close" />
             </header>
-            <section class="message-body" v-if="$slots.default || message">
-                <div class="media">
-                    <div v-if="computedIcon && hasIcon" class="media-left">
+            <section
+                :class="buefyClass('message.body', 'message-body')"
+                v-if="$slots.default || message">
+                <div :class="buefyClass('message.row', 'media')">
+                    <div
+                        v-if="computedIcon && hasIcon"
+                        :class="buefyClass('message.icon-column', 'media-left')">
                         <b-icon
                             :icon="computedIcon"
                             :pack="iconPack"
-                            :class="type"
+                            v-bind="iconPartAttrs"
                             both
                             :size="newIconSize" />
                     </div>
-                    <div class="media-content">
+                    <div :class="buefyClass('message.content', 'media-content')">
                         <slot>{{ message }}</slot>
                     </div>
                 </div>
             </section>
             <b-progress
                 v-if="progressBar"
-                class="auto-close-progress"
+                v-bind="progressPartAttrs"
                 :value="remainingTime - 1"
                 :max="duration / 1000 - 1"
                 :type="type"
@@ -44,6 +50,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, messageTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import type { ExtractComponentProps } from '../../utils/helpers'
@@ -69,10 +77,20 @@ const Message = defineComponent({
         ariaCloseLabel: String,
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('message', ['message', this.type, this.size])
+        },
+        iconPartAttrs() {
+            return getRootPartAttrs(this, 'message.icon', this.type)
+        },
+        progressPartAttrs() {
+            return getRootPartAttrs(this, 'message.progress', 'auto-close-progress')
+        },
         buefyTexts(): BuefyTexts['message'] {
             return textsOf(getConfig(this.$.appContext), 'message', messageTexts)
         },
     },
+    methods: { buefyClass },
 })
 
 export type MessageProps = ExtractComponentProps<typeof Message>

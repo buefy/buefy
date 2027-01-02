@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTabs from '@components/tabs/Tabs.vue'
 import BTabItem from '@components/tabs/TabItem.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BTabs>>
 
@@ -36,7 +37,7 @@ describe('BTabs', () => {
     // the tabs switch panels, so the wrapping `nav` must not count as navigation
     it('exposes a tab list without a navigation landmark around it', () => {
         expect(wrapper.find('nav:not([role="presentation"])').exists()).toBe(false)
-        expect(wrapper.find('.tabs > [role="tablist"]').exists()).toBe(true)
+        expect(wrapper.find(`${part('tabs.nav')} > [role="tablist"]`).exists()).toBe(true)
     })
 
     it('manage main classes accordingly', async () => {

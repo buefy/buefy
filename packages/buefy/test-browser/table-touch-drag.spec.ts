@@ -1,6 +1,7 @@
 import { cdp, server } from 'vitest/browser'
 import { beforeEach, expect, it, onTestFinished } from 'vitest'
 
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 
 type Point = { x: number; y: number }
@@ -94,7 +95,7 @@ const rows = () => Array.from({ length: 40 }, (_, i) => ({ id: i, a: `A${i}`, b:
 const scrollPageAndTable = () => {
     window.scrollTo(0, 500)
     onTestFinished(() => window.scrollTo(0, 0))
-    const wrapper = document.querySelector('.table-wrapper')!
+    const wrapper = document.querySelector(part('table.wrapper'))!
     wrapper.scrollTop = 100
     expect([window.scrollY, wrapper.scrollTop]).toEqual([500, 100])
 }
@@ -170,7 +171,7 @@ it('reports where the finger is while a row is dragged by touch', async () => {
 it('reports where the finger is while a column is dragged by touch', async () => {
     mount(table('draggable-column'), { rows: rows() })
     scrollPageAndTable()
-    const [source, over, destination] = document.querySelectorAll('thead th .th-wrap')
+    const [source, over, destination] = document.querySelectorAll(part('table.header-content'))
 
     expect(await dragByTouch(source, over, destination)).toEqual(DRAG_EVENTS)
 })
@@ -193,11 +194,11 @@ const mountBoth = (attributes = '') => {
     return {
         state,
         cells: [...document.querySelectorAll('tbody tr td:first-child')].slice(4, 7),
-        headers: [...document.querySelectorAll('thead th .th-wrap')],
+        headers: [...document.querySelectorAll(part('table.header-content'))],
     }
 }
 
-const dragged = () => getComputedStyle(document.querySelector('.touch-dragged-cell')!).display
+const dragged = () => getComputedStyle(document.querySelector(part('table.drag-image'))!).display
 
 /** Drags from the first element over the second, and then has the browser cancel the touch. */
 const cancelDrag = async (source: Element, over: Element) => {
@@ -243,7 +244,7 @@ it("still calls the app's own touchcancel listener of a header, from th-attrs", 
     const thAttrs = () => ({ onTouchcancel: () => canceled++ })
     mount(table('draggable-column'), { rows: rows(), thAttrs })
     scrollPageAndTable()
-    const [source, over] = document.querySelectorAll('thead th .th-wrap')
+    const [source, over] = document.querySelectorAll(part('table.header-content'))
 
     expect(await cancelDrag(source, over)).toEqual(CANCELED_EVENTS)
     expect(canceled).toBe(1)
@@ -325,7 +326,7 @@ it('drags in a table that has scrolled sideways', async () => {
             </b-table>
         </div>`,
     )
-    const wrapper = document.querySelector('.table-wrapper')!
+    const wrapper = document.querySelector(part('table.wrapper'))!
     wrapper.scrollLeft = 380
     expect(wrapper.scrollLeft).toBe(380)
     // the end of A, then B

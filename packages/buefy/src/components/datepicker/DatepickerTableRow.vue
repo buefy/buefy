@@ -1,9 +1,8 @@
 <template>
     <!-- eslint-disable max-len -->
-    <div class="datepicker-row">
+    <div :class="buefyClass('datepicker.week', 'datepicker-row')">
         <a
-            class="datepicker-cell is-week-number"
-            :class="{ 'is-clickable': weekNumberClickable }"
+            :class="weekNumberPartClass"
             v-if="showWeekNumber"
             @click.prevent="clickWeekNumber(getWeekNumber(week[6]))">
             <span>{{ getWeekNumber(week[6]).week }}</span>
@@ -12,8 +11,7 @@
             <a
                 :ref="`day-${weekDay.getMonth()}-${weekDay.getDate()}`"
                 v-if="selectableDate(weekDay) && !disabled"
-                :class="classObject(weekDay)"
-                class="datepicker-cell"
+                :class="getDayPartClass(weekDay)"
                 role="button"
                 href="#"
                 :disabled="disabled || undefined"
@@ -22,20 +20,22 @@
                 @keydown="manageKeydown($event, weekDay)"
                 :tabindex="isTabStop(weekDay) ? undefined : -1">
                 <span>{{ weekDay.getDate() }}</span>
-                <div class="events" v-if="eventsDateMatch(weekDay)">
+                <div
+                    :class="buefyClass('datepicker.events', 'events')"
+                    v-if="eventsDateMatch(weekDay)">
                     <div
-                        class="event"
-                        :class="event.type"
+                        :class="getEventPartClass(event, weekDay)"
                         v-for="(event, evIdx) in eventsDateMatch(weekDay) as DatepickerEvent[]"
                         :key="evIdx" />
                 </div>
             </a>
-            <div v-else :class="classObject(weekDay)" class="datepicker-cell">
+            <div v-else :class="getDayPartClass(weekDay)">
                 <span>{{ weekDay.getDate() }}</span>
-                <div class="events" v-if="eventsDateMatch(weekDay)">
+                <div
+                    :class="buefyClass('datepicker.events', 'events')"
+                    v-if="eventsDateMatch(weekDay)">
                     <div
-                        class="event"
-                        :class="event.type"
+                        :class="getEventPartClass(event, weekDay)"
                         v-for="(event, evIdx) in eventsDateMatch(weekDay) as DatepickerEvent[]"
                         :key="evIdx" />
                 </div>
@@ -49,6 +49,8 @@
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
 
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { findFocusableDate } from '../../utils/dateFocus'
 import { isLaidOutRightToLeft } from '../../utils/direction'
 import { endTakeover, isLikeServer, startTakeover } from '../../utils/ssr'
@@ -111,6 +113,14 @@ export default defineComponent({
         select: (_day: Date) => true,
         /* eslint-enable @typescript-eslint/no-unused-vars */
     },
+    computed: {
+        weekNumberPartClass(): CssClasses {
+            return this.buefyClass('datepicker.week-number', [
+                'datepicker-cell is-week-number',
+                { 'is-clickable': this.weekNumberClickable },
+            ])
+        },
+    },
     watch: {
         day(day) {
             // asked now, because in `$nextTick` some Vue versions have already reset the answer
@@ -133,6 +143,14 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getDayPartClass(day: Date) {
+            const classes = this.classObject(day)
+            return this.buefyClass('datepicker.day', [classes, 'datepicker-cell'], { day, classes })
+        },
+        getEventPartClass({ type }: DatepickerEvent, day: Date) {
+            return this.buefyClass('datepicker.event', ['event', type], { type, day })
+        },
         /**
          * Not on a server: without a value this is today, which is another day in other time zones,
          * and Vue doesn't correct attributes when it takes over the HTML (#4651).

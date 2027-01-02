@@ -50,21 +50,22 @@ $colorpicker-hue-selected-stroke: cv.getVar("primary") !default;
                 }
                 .control {
                     display: flex;
-                    .input {
-                        -webkit-appearance: none;
-                        -moz-appearance: textfield;
-                        appearance: textfield;
-                        flex-grow: 1;
-                        width: 0;
-                        min-width: 42px;
-                        text-align: end;
+                }
+            }
+            // by element too, because an adapter can replace the classes of the input
+            :is(.field .control .input, input) {
+                -webkit-appearance: none;
+                -moz-appearance: textfield;
+                appearance: textfield;
+                flex-grow: 1;
+                width: 0;
+                min-width: 42px;
+                text-align: end;
 
-                        &::-webkit-outer-spin-button,
-                        &::-webkit-inner-spin-button {
-                            -webkit-appearance: none;
-                            margin: 0;
-                        }
-                    }
+                &::-webkit-outer-spin-button,
+                &::-webkit-inner-spin-button {
+                    -webkit-appearance: none;
+                    margin: 0;
                 }
             }
         }
@@ -104,6 +105,10 @@ svg.b-colorpicker-triangle {
         background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
     }
 
+    // also with an adapter, which replaces the names below
+    :where(g, foreignObject) {
+        transform-origin: 50% 50%;
+    }
     .colorpicker-triangle-slider {
         &-hue,
         &-sl {

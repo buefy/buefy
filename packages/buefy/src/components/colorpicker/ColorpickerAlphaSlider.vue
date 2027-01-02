@@ -1,6 +1,6 @@
 <template>
     <div
-        class="b-colorpicker-alpha-slider"
+        :class="buefyClass('colorpicker.alpha', 'b-colorpicker-alpha-slider')"
         :style="style"
         @click="clickAlpha"
         @keydown="alphaKeyPress"
@@ -9,7 +9,7 @@
         <div
             ref="alphaCursor"
             role="slider"
-            class="alpha-range-thumb"
+            :class="buefyClass('colorpicker.alpha-thumb', 'alpha-range-thumb')"
             tabindex="0"
             :aria-label="buefyTexts.transparency"
             aria-valuemin="0"
@@ -27,6 +27,7 @@
 import { defineComponent } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { textsOf, colorpickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import Color from '../../utils/color'
@@ -37,6 +38,10 @@ export default defineComponent({
     name: 'BColorpickerAlphaSlider',
     components: {
         BTooltip,
+    },
+    inject: {
+        // for the `cssAdapter` option
+        $colorpicker: { default: false },
     },
     props: {
         value: {
@@ -105,6 +110,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         increaseAlpha(value = 1) {
             this.percent = Math.max(0, Math.min(100, this.percent + value))
         },

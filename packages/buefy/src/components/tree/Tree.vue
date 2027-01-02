@@ -1,8 +1,7 @@
 <template>
     <ul
         ref="rootEl"
-        class="b-tree"
-        :class="[size]"
+        :class="buefyClass('tree', ['b-tree', size])"
         role="tree"
         :aria-label="ariaLabel || undefined"
         :aria-multiselectable="
@@ -16,7 +15,10 @@
             :depth="1"
             :setsize="visibleData.length"
             :posinset="idx + 1" />
-        <li v-if="!data.length" class="b-tree-empty" role="presentation">
+        <li
+            v-if="!data.length"
+            :class="buefyClass('tree.empty', 'b-tree-empty')"
+            role="presentation">
             <slot name="empty"> {{ buefyTexts.empty }} </slot>
         </li>
     </ul>
@@ -26,6 +28,7 @@
 import { defineComponent, toRaw } from 'vue'
 import type { PropType } from 'vue'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import { textsOf, treeTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import BTreeNode from './TreeNode.vue'
@@ -224,6 +227,7 @@ export default defineComponent({
     },
 
     methods: {
+        buefyClass,
         resolveKey(item: TreeNodeData, fallbackIdx: number): string | number | symbol {
             const k = getNodeKey(item, this.resolvedFields)
             return k !== undefined && k !== null ? (k as string | number | symbol) : fallbackIdx

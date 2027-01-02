@@ -1,16 +1,12 @@
 <template>
-    <div
-        class="b-slider-thumb-wrapper"
-        :class="{ 'is-dragging': dragging, 'has-indicator': indicator }"
-        :style="wrapperStyle"
-        v-bind="rootAttrs">
+    <div :class="boxPartClass" :style="wrapperStyle" v-bind="rootAttrs">
         <b-tooltip
             :label="formattedValue"
             :type="type"
             :always="dragging || isFocused || tooltipAlways"
             :active="!disabled && tooltip">
             <div
-                class="b-slider-thumb"
+                :class="buefyClass('slider.thumb', 'b-slider-thumb')"
                 :tabindex="disabled ? undefined : 0"
                 v-bind="fallthroughAttrs"
                 @mousedown="onButtonDown"
@@ -36,6 +32,8 @@ import type { PropType } from 'vue'
 import BTooltip from '../tooltip/Tooltip.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isMirrored } from '../../utils/direction'
 import { numberFormat } from '../../utils/intl'
 
@@ -123,6 +121,10 @@ export default defineComponent({
         precision() {
             return this.parent.precision
         },
+        boxPartClass(): CssClasses {
+            const classes = { 'is-dragging': this.dragging, 'has-indicator': this.indicator }
+            return this.buefyClass('slider.thumb-box', ['b-slider-thumb-wrapper', classes])
+        },
         currentPosition() {
             return `${((this.modelValue - this.min) / (this.max - this.min)) * 100}%`
         },
@@ -145,6 +147,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         onFocus() {
             this.isFocused = true
         },

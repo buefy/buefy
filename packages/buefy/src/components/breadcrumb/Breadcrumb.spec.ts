@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { shallowMount, mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BBreadcrumb from '@components/breadcrumb/Breadcrumb.vue'
+import { stateClass } from '../../../test-adapters/parts'
 
 describe('BBreadcrumb', () => {
     let wrapper: VueWrapper<InstanceType<typeof BBreadcrumb>>
@@ -26,7 +27,7 @@ describe('BBreadcrumb', () => {
             },
         })
 
-        expect(wrapper.classes()).toContain('is-right')
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'position:right'))
     })
 
     it('should set separator to arrow', () => {
@@ -36,7 +37,7 @@ describe('BBreadcrumb', () => {
             },
         })
 
-        expect(wrapper.classes()).toContain('has-arrow-separator')
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'separator:arrow'))
     })
 
     it('should set size to large', () => {
@@ -46,7 +47,7 @@ describe('BBreadcrumb', () => {
             },
         })
 
-        expect(wrapper.classes()).toContain('is-large')
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'size:large'))
     })
 
     it('computes breadcrumbClasses correctly', () => {
@@ -58,8 +59,8 @@ describe('BBreadcrumb', () => {
             },
         })
 
-        expect(wrapper.classes()).toContain('is-left')
-        expect(wrapper.classes()).toContain('has-dot-separator')
-        expect(wrapper.classes()).toContain('is-medium')
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'position:left'))
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'separator:dot'))
+        expect(wrapper.classes()).toContain(stateClass('breadcrumb', 'size:medium'))
     })
 })

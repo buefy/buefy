@@ -1,7 +1,6 @@
 <template>
     <nav
-        class="pagination"
-        :class="rootClasses"
+        :class="buefyClass('pagination', ['pagination', rootClasses])"
         :aria-label="ariaLabel ?? ($attrs.title ? undefined : buefyTexts.label)">
         <slot
             v-if="$slots.previous"
@@ -13,15 +12,25 @@
                     'aria-label': ariaPreviousLabel,
                 })
             ">
-            <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
+            <b-icon
+                v-bind="getIconPartAttrs('previous')"
+                :icon="iconPrev"
+                :pack="iconPack"
+                both
+                aria-hidden="true" />
         </slot>
         <BPaginationButton
             v-else
-            class="pagination-previous"
+            v-bind="getButtonPartAttrs('previous')"
             :disabled="!hasPrev"
             :page="getPage(+modelValue - 1)"
             :aria-label="ariaPreviousLabel ?? buefyTexts.previous">
-            <b-icon :icon="iconPrev" :pack="iconPack" both aria-hidden="true" />
+            <b-icon
+                v-bind="getIconPartAttrs('previous')"
+                :icon="iconPrev"
+                :pack="iconPack"
+                both
+                aria-hidden="true" />
         </BPaginationButton>
         <slot
             v-if="$slots.next"
@@ -33,21 +42,31 @@
                     'aria-label': ariaNextLabel,
                 })
             ">
-            <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
+            <b-icon
+                v-bind="getIconPartAttrs('next')"
+                :icon="iconNext"
+                :pack="iconPack"
+                both
+                aria-hidden="true" />
         </slot>
         <BPaginationButton
             v-else
-            class="pagination-next"
+            v-bind="getButtonPartAttrs('next')"
             :disabled="!hasNext"
             :page="getPage(+modelValue + 1)"
             :aria-label="ariaNextLabel ?? buefyTexts.next">
-            <b-icon :icon="iconNext" :pack="iconPack" both aria-hidden="true" />
+            <b-icon
+                v-bind="getIconPartAttrs('next')"
+                :icon="iconNext"
+                :pack="iconPack"
+                both
+                aria-hidden="true" />
         </BPaginationButton>
 
-        <div class="control pagination-input">
+        <div :class="buefyClass('pagination.control', 'control pagination-input')">
             <input
                 v-if="pageInput"
-                class="input"
+                :class="buefyClass('pagination.input', 'input')"
                 :aria-label="buefyTexts.pageInput"
                 :value="inputValue"
                 @input="handleAllowableInputPageRange"
@@ -56,17 +75,19 @@
                 :maxlength="pageCount.toString().length" />
         </div>
 
-        <small class="info" v-if="simple">
+        <small :class="buefyClass('pagination.info', 'info')" v-if="simple">
             {{ buefyItemsText }}
         </small>
-        <ul class="pagination-list" v-else>
+        <ul :class="buefyClass('pagination.list', 'pagination-list')" v-else>
             <!--First-->
             <li v-if="hasFirst">
                 <slot v-if="$slots.default" :page="getPage(1)" />
                 <BPaginationButton v-else :page="getPage(1)" />
             </li>
             <li v-if="hasFirstEllipsis">
-                <span class="pagination-ellipsis">&hellip;</span>
+                <span :class="buefyClass('pagination.ellipsis', 'pagination-ellipsis')"
+                    >&hellip;</span
+                >
             </li>
 
             <!--Pages-->
@@ -77,7 +98,9 @@
 
             <!--Last-->
             <li v-if="hasLastEllipsis">
-                <span class="pagination-ellipsis">&hellip;</span>
+                <span :class="buefyClass('pagination.ellipsis', 'pagination-ellipsis')"
+                    >&hellip;</span
+                >
             </li>
             <li v-if="hasLast">
                 <slot v-if="$slots.default" :page="getPage(pageCount)" />
@@ -93,6 +116,7 @@ import BPaginationButton from './PaginationButton.vue'
 import type { PaginationPage } from './types'
 import BIcon from '../icon/Icon.vue'
 import { currentConfig, getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
 import { fillText, textsOf, paginationTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import debounce from '../../utils/debounce'
@@ -316,6 +340,13 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getButtonPartAttrs(direction: 'previous' | 'next') {
+            return getRootPartAttrs(this, 'pagination.button', `pagination-${direction}`, direction)
+        },
+        getIconPartAttrs(direction: 'previous' | 'next') {
+            return getRootPartAttrs(this, 'pagination.icon', undefined, direction)
+        },
         /*
          * Previous button click listener.
          */

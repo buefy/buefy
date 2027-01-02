@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
-import { anyPart } from '../test-adapters/parts'
+import { anyPart, part } from '../test-adapters/parts'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
-const wrapper = () => find('.table-wrapper')
+const wrapper = () => find(part('table.wrapper'))
 const settle = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms))
 const rect = (selector: string) => find(selector).getBoundingClientRect()
 
@@ -53,12 +53,12 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
         ])('scrolls to its end with "%s"', async (attributes) => {
             await setup(width)
             await mountTable(`scrollable :mobile-cards="false" ${attributes}`)
-            expect(rect('.table-wrapper').width).toBeLessThanOrEqual(rect('#box').width)
+            expect(rect(part('table.wrapper')).width).toBeLessThanOrEqual(rect('#box').width)
             expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width)
             wrapper().scrollLeft = dir === 'rtl' ? -9999 : 9999
             const last = rect('tbody td:last-child')
-            expect(last.left).toBeGreaterThanOrEqual(rect('.table-wrapper').left - 1)
-            expect(last.right).toBeLessThanOrEqual(rect('.table-wrapper').right + 1)
+            expect(last.left).toBeGreaterThanOrEqual(rect(part('table.wrapper')).left - 1)
+            expect(last.right).toBeLessThanOrEqual(rect(part('table.wrapper')).right + 1)
         })
 
         it('does not scroll sideways as cards', async () => {
@@ -78,7 +78,7 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
                     { on: true },
                 )
                 await settle()
-                const { width: tableWidth, height } = rect('.table')
+                const { width: tableWidth, height } = rect(part('table.table'))
                 sizes.push([tableWidth, height, rect('.b-table').height])
                 expect(wrapper().hasAttribute('tabindex')).toBe(false)
                 state.on = false
@@ -91,12 +91,12 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
             await setup(width)
             await mountTable('scrollable loading :mobile-cards="false"')
             wrapper().scrollLeft = dir === 'rtl' ? -300 : 300
-            const box = rect('.table-wrapper')
-            const overlay = rect('.loading-overlay')
+            const box = rect(part('table.wrapper'))
+            const overlay = rect(part('loading'))
             expect(overlay.left).toBeLessThanOrEqual(box.left)
             expect(overlay.right).toBeGreaterThanOrEqual(box.right)
-            expect(overlay.height).toBeGreaterThanOrEqual(rect('.table').height - 1)
-            const icon = rect('.loading-icon')
+            expect(overlay.height).toBeGreaterThanOrEqual(rect(part('table.table')).height - 1)
+            const icon = rect(part('loading.icon'))
             expect(Math.abs(icon.left - (box.left + box.right) / 2)).toBeLessThan(2)
             expect(Math.abs(icon.top - (box.top + box.bottom) / 2)).toBeLessThan(2)
         })
@@ -112,7 +112,7 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
         state.width = '599px'
         await settle()
         expect(rect('tbody tr').height).toBe(height)
-        expect(rect('.loading-overlay').height).toBeGreaterThan(380)
+        expect(rect(part('loading')).height).toBeGreaterThan(380)
     })
 
     it('keeps sticky columns and headers in view', async () => {
@@ -122,7 +122,7 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
         await settle()
         wrapper().scrollLeft = dir === 'rtl' ? -300 : 300
         wrapper().scrollTop = 100
-        const box = rect('.table-wrapper')
+        const box = rect(part('table.wrapper'))
         for (const cell of ['th', 'tbody td']) {
             const { left, right } = rect(cell)
             expect(Math.abs(dir === 'rtl' ? right - box.right : left - box.left)).toBeLessThan(3)
@@ -220,7 +220,7 @@ describe.each(['b-dropdown', 'b-datepicker', 'b-tooltip'])('%s in the last row',
         await settle(300)
         const menu = [
             ...document.querySelectorAll(
-                `${anyPart('dropdown.menu', 'autocomplete.menu')}, .tooltip-content`,
+                anyPart('dropdown.menu', 'autocomplete.menu', 'tooltip.content'),
             ),
         ].find((element) => element.getBoundingClientRect().height > 0)!
         const isOnTop = () => {
@@ -261,14 +261,14 @@ describe('the tab stop when the controls change, but not the size', () => {
     it('comes with a page without buttons', async () => {
         await mountRows([...buttons, {}, {}], paged)
         expect(tabindex()).toBe(null)
-        find('.pagination-next').click()
+        find(part('pagination.button', 'direction:next')).click()
         await expect.poll(tabindex).toBe('0')
     })
 
     it('goes with a page with buttons', async () => {
         await mountRows([{}, {}, ...buttons], paged)
         expect(tabindex()).toBe('0')
-        find('.pagination-next').click()
+        find(part('pagination.button', 'direction:next')).click()
         await expect.poll(tabindex).toBe(null)
     })
 

@@ -1,5 +1,5 @@
 <template>
-    <div class="datepicker control" :class="[size, { 'is-expanded': expanded }]" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <b-dropdown
             v-if="!isMobile || inline"
             ref="dropdown"
@@ -52,16 +52,16 @@
                 custom
                 @pointerdown.capture="onCalendarPress"
                 @keydown.capture="onCalendarPress"
-                :class="{ 'dropdown-horizontal-timepicker': horizontalTimePicker }">
+                v-bind="panelPartAttrs">
                 <div>
-                    <header class="datepicker-header">
+                    <header :class="buefyClass('datepicker.header', 'datepicker-header')">
                         <template v-if="$slots.header !== undefined && $slots.header([]).length">
                             <slot name="header" />
                         </template>
-                        <div v-else class="pagination field is-centered" :class="size">
+                        <div v-else :class="navigationPartClass">
                             <a
                                 v-show="!showPrev && !disabled"
-                                class="pagination-previous"
+                                :class="getNavigationButtonPartClass('previous')"
                                 role="button"
                                 href="#"
                                 :disabled="disabledOrUndefined"
@@ -70,6 +70,7 @@
                                 @keydown.enter.prevent="prev"
                                 @keydown.space.prevent="prev">
                                 <b-icon
+                                    v-bind="getNavigationIconPartAttrs('previous')"
                                     :icon="iconPrev"
                                     :pack="iconPack"
                                     both
@@ -77,7 +78,7 @@
                             </a>
                             <a
                                 v-show="!showNext && !disabled"
-                                class="pagination-next"
+                                :class="getNavigationButtonPartClass('next')"
                                 role="button"
                                 href="#"
                                 :disabled="disabledOrUndefined"
@@ -86,12 +87,13 @@
                                 @keydown.enter.prevent="next"
                                 @keydown.space.prevent="next">
                                 <b-icon
+                                    v-bind="getNavigationIconPartAttrs('next')"
                                     :icon="iconNext"
                                     :pack="iconPack"
                                     both
                                     type="is-primary is-clickable" />
                             </a>
-                            <div class="pagination-list">
+                            <div :class="buefyClass('datepicker.selects', 'pagination-list')">
                                 <b-field>
                                     <b-select
                                         v-if="!isTypeMonth"
@@ -123,10 +125,7 @@
                             </div>
                         </div>
                     </header>
-                    <div
-                        v-if="!isTypeMonth"
-                        class="datepicker-content"
-                        :class="{ 'content-horizontal-timepicker': horizontalTimePicker }">
+                    <div v-if="!isTypeMonth" :class="contentPartClass">
                         <b-datepicker-table
                             v-model="computedValue"
                             :day-names="newDayNames"
@@ -181,8 +180,7 @@
 
                 <footer
                     v-if="$slots.default !== undefined && $slots.default([]).length"
-                    class="datepicker-footer"
-                    :class="{ 'footer-horizontal-timepicker': horizontalTimePicker }">
+                    :class="footerPartClass">
                     <slot />
                 </footer>
             </b-dropdown-item>
@@ -222,6 +220,8 @@ import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { useFormElementMixin } from '../../utils/FormElementMixin'
 import { isMobile, getMonthNames, getWeekdayNames, matchWithGroups } from '../../utils/helpers'
 import { currentConfig, getConfig, withConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, datepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import { endEnter, startEnter } from '../../utils/enterKey'
@@ -597,6 +597,30 @@ export default defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const classes = ['datepicker control', this.size, { 'is-expanded': this.expanded }]
+            return this.buefyClass('datepicker', classes)
+        },
+        panelPartAttrs(): object {
+            const classes = { 'dropdown-horizontal-timepicker': this.horizontalTimePicker }
+            return getRootPartAttrs(this, 'datepicker.panel', classes)
+        },
+        navigationPartClass(): CssClasses {
+            const classes = ['pagination field is-centered', this.size]
+            return this.buefyClass('datepicker.navigation', classes)
+        },
+        contentPartClass(): CssClasses {
+            return this.buefyClass('datepicker.content', [
+                'datepicker-content',
+                { 'content-horizontal-timepicker': this.horizontalTimePicker },
+            ])
+        },
+        footerPartClass(): CssClasses {
+            return this.buefyClass('datepicker.footer', [
+                'datepicker-footer',
+                { 'footer-horizontal-timepicker': this.horizontalTimePicker },
+            ])
+        },
         buefyTexts(): BuefyTexts['datepicker'] {
             return textsOf(getConfig(this.$.appContext), 'datepicker', datepickerTexts)
         },
@@ -808,6 +832,17 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getNavigationButtonPartClass(direction: 'previous' | 'next') {
+            return this.buefyClass(
+                'datepicker.navigation-button',
+                `pagination-${direction}`,
+                direction,
+            )
+        },
+        getNavigationIconPartAttrs(direction: 'previous' | 'next'): object {
+            return getRootPartAttrs(this, 'datepicker.navigation-icon', undefined, direction)
+        },
         /**
          * For the days and months, which take the focus when another one is shown. An inline
          * calendar is always visible, so without this check it takes the focus from the page when

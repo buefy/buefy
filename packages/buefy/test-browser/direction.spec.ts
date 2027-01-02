@@ -151,12 +151,12 @@ describe.each([
     it.each([
         ['day', undefined, new Date(2026, 5, 17)],
         ['month', 'month', new Date(2026, 4, 1)],
-    ])('moves to the %s on the side of the arrow key', async (_type, type, date) => {
+    ] as const)('moves to the %s on the side of the arrow key', async (name, type, date) => {
         await show(`<b-datepicker inline :type="state.type" :model-value="state.date" />`, {
             type,
             date,
         })
-        inside('.datepicker-cell.is-selected').focus()
+        inside(part(`datepicker.${name}`, 'selected')).focus()
         expect(await press('ArrowRight')).toBeGreaterThan(0)
         expect(await press('ArrowLeft')).toBeLessThan(0)
     })
@@ -165,7 +165,7 @@ describe.each([
         await show(`<b-tree :data="state.nodes" />`, {
             nodes: [{ id: 1, label: 'Parent', children: [{ id: 2, label: 'Child' }] }],
         })
-        const { transform } = getComputedStyle(inside(`.b-tree-node-toggle ${part('icon')} > *`))
+        const { transform } = getComputedStyle(inside(`${part('tree.toggle')} > * > *`))
         expect(new DOMMatrix(transform).a).toBe(isMirroredThere ? -1 : 1)
     })
 

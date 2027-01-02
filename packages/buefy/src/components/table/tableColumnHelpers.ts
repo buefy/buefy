@@ -17,16 +17,30 @@ export function computeColumnStyle(column: ITableColumn): StyleValueUnit {
     }
 }
 
+/** The classes of Buefy for the header of a column, without those that depend on the sorting. */
+export const getHeaderClasses = (column: ITableColumn) => ({
+    'is-sortable': column.sortable,
+    'is-sticky': column.sticky,
+    'is-unselectable': computeIsHeaderUnselectable(column),
+})
+
+/** The classes of Buefy for the text in a header. */
+export const getAlignment = ({ numeric, centered }: ITableColumn) => ({
+    'is-numeric': numeric,
+    'is-centered': centered,
+})
+
+/** The classes of Buefy for the cells of a column. */
+export const getCellClasses = ({ numeric, centered, sticky }: ITableColumn) => ({
+    'has-text-right': numeric && !centered,
+    'has-text-centered': centered,
+    'is-sticky': sticky,
+})
+
+/** The table doesn't use it. It is for apps that read `column.thClasses` in a slot. */
 export function computeThClasses(column: ITableColumn): VueClassAttribute {
     const attrs = column.thAttrs(column)
-    const classes = [
-        column.headerClass,
-        {
-            'is-sortable': column.sortable,
-            'is-sticky': column.sticky,
-            'is-unselectable': computeIsHeaderUnselectable(column),
-        },
-    ]
+    const classes = [column.headerClass, getHeaderClasses(column)]
     if (attrs && attrs.class) {
         classes.push(attrs.class)
     }
@@ -43,16 +57,10 @@ export function computeThStyle(column: ITableColumn): StyleValue {
 }
 
 export function computeRootClasses(column: ITableColumn): VueClassAttribute {
-    return [
-        column.cellClass,
-        {
-            'has-text-right': column.numeric && !column.centered,
-            'has-text-centered': column.centered,
-            'is-sticky': column.sticky,
-        },
-    ]
+    return [column.cellClass, getCellClasses(column)]
 }
 
+/** The table doesn't use it. It is for apps that call `column.getRootClasses()` in a slot. */
 export function computeRootClassesForRow(column: ITableColumn, row: TableRow): VueClassAttribute[] {
     const attrs = column.tdAttrs(row, column)
     const classes = [computeRootClasses(column)]

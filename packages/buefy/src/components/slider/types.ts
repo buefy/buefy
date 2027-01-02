@@ -11,10 +11,15 @@ export type ISlider = ComponentPublicInstance<
         max: number
         step: number
         precision: number
+        type: string
+        size?: string
+        rounded: boolean
+        biggerSliderFocus: boolean
     }, // P(rops)
     {}, // B (raw bindings)
     {
         _isSlider: true
+        dragging: boolean
     }, // D(ata)
     {}, // C(omputed)
     {

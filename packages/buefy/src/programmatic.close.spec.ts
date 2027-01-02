@@ -29,12 +29,12 @@ const open = {
 type Name = keyof typeof open
 
 const selectors: Record<Name, string> = {
-    dialog: '.dialog',
-    loading: '.loading-overlay',
+    dialog: part('dialog'),
+    loading: part('loading'),
     modal: part('modal'),
-    notification: '.notification',
-    snackbar: '.snackbar',
-    toast: '.toast',
+    notification: part('notification'),
+    snackbar: part('snackbar'),
+    toast: part('toast'),
 }
 
 const click = (selector: string) => document.querySelector<HTMLElement>(selector)!.click()
@@ -45,16 +45,16 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 /** What can close each of them first, apart from the app. */
 const otherWays: [Name, string, () => unknown][] = [
     ['dialog', 'Escape', pressEscape],
-    ['dialog', 'the cancel button', () => click('.modal-card-foot button')],
-    ['dialog', 'the confirm button', () => click('.modal-card-foot button:last-child')],
+    ['dialog', 'the cancel button', () => click(part('dialog.button'))],
+    ['dialog', 'the confirm button', () => click(`${part('dialog.button')}:last-child`)],
     ['loading', 'Escape', pressEscape],
-    ['loading', 'a click', () => click('.loading-background')],
+    ['loading', 'a click', () => click(part('loading.background'))],
     ['modal', 'Escape', pressEscape],
     ['modal', 'the X', () => click(part('modal.close'))],
     ['notification', 'its duration', () => wait(1000)],
-    ['notification', 'the X', () => click('.notification .delete')],
+    ['notification', 'the X', () => click(part('notification.close'))],
     ['snackbar', 'its duration', () => wait(1000)],
-    ['snackbar', 'its button', () => click('.snackbar button')],
+    ['snackbar', 'its button', () => click(part('snackbar.button'))],
     ['toast', 'its duration', () => wait(1000)],
 ]
 
@@ -242,7 +242,7 @@ describe('closing what was opened from code', () => {
         })
         for (const ms of [0, 20, 100, 1500]) {
             await wait(ms)
-            expect(document.querySelector('.dialog')).toBeNull()
+            expect(document.querySelector(part('dialog'))).toBeNull()
             expect(document.activeElement).toBe(input)
         }
         page.unmount()
@@ -263,10 +263,10 @@ describe('closing what was opened from code', () => {
     it('runs the action of a snackbar once for a double click', async () => {
         const onAction = vi.fn()
         const { closed } = await setup('snackbar', { onAction })
-        click('.snackbar button')
-        click('.snackbar button')
+        click(part('snackbar.button'))
+        click(part('snackbar.button'))
         await wait(50)
-        click('.snackbar button')
+        click(part('snackbar.button'))
         expect(onAction).toHaveBeenCalledTimes(1)
         expect(closed).toHaveBeenCalledTimes(1)
     })
@@ -274,14 +274,14 @@ describe('closing what was opened from code', () => {
     it('closes a snackbar with its action although the mouse is over it', async () => {
         const onAction = vi.fn()
         const { closed } = await setup('snackbar', { onAction, pauseOnHover: true })
-        const notice = document.querySelector('.snackbar')!
+        const notice = document.querySelector(part('snackbar'))!
         notice.dispatchEvent(new MouseEvent('mouseenter'))
-        click('.snackbar button')
-        click('.snackbar button')
+        click(part('snackbar.button'))
+        click(part('snackbar.button'))
         expect(onAction).toHaveBeenCalledTimes(1)
         expect(closed).toHaveBeenCalledTimes(1)
         await wait(2000)
-        expect(document.querySelector('.snackbar')).toBeNull()
+        expect(document.querySelector(part('snackbar'))).toBeNull()
     })
 
     it('closes a modal again that the app opened again while it was closing', async () => {
@@ -331,9 +331,9 @@ describe('closing in a template', () => {
     it('emits close of a snackbar once if the mouse leaves it after its action', async () => {
         const wrapper = mount(BSnackbar, { props: { message: 'Text', pauseOnHover: true } })
         await nextTick()
-        const notice = document.querySelector('.snackbar')!
+        const notice = document.querySelector(part('snackbar'))!
         notice.dispatchEvent(new MouseEvent('mouseenter'))
-        click('.snackbar button')
+        click(part('snackbar.button'))
         notice.dispatchEvent(new MouseEvent('mouseleave'))
         expect(wrapper.emitted('close')).toHaveLength(1)
         wrapper.unmount()

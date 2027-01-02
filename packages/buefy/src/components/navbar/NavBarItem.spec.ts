@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BNavbarItem from '@components/navbar/NavbarItem.vue'
+import {} from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BNavbarItem>>
 
@@ -130,7 +131,7 @@ describe('BNavbarItem', () => {
         it('leaves the keys to an app that listens to them', async () => {
             const { item, onClick } = mountItem({ onKeyup: vi.fn() })
 
-            expect(item.attributes()).toEqual({ class: 'navbar-item' })
+            expect(Object.keys(item.attributes())).toEqual(['class'])
             await item.trigger('keydown', { key: 'Enter' })
             expect(onClick).not.toHaveBeenCalled()
         })

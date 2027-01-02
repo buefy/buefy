@@ -1,34 +1,37 @@
 <template>
     <transition :name="animation">
-        <article v-show="isActive" class="notification" :class="[type, position]">
+        <article v-show="isActive" :class="rootPartClass">
             <button
                 v-if="closable"
-                class="delete"
+                :class="buefyClass('notification.close', 'delete')"
                 type="button"
                 @click="close"
                 :aria-label="ariaCloseLabel ?? buefyTexts.close" />
-            <div class="media" v-if="$slots.default || message">
-                <div v-if="computedIcon && hasIcon" class="media-left">
+            <div :class="buefyClass('notification.row', 'media')" v-if="$slots.default || message">
+                <div
+                    v-if="computedIcon && hasIcon"
+                    :class="buefyClass('notification.icon-column', 'media-left')">
                     <b-icon
                         :icon="computedIcon"
                         :pack="iconPack"
                         :size="newIconSize"
                         both
+                        v-bind="iconPartAttrs"
                         aria-hidden />
                 </div>
-                <div class="media-content">
+                <div :class="buefyClass('notification.content', 'media-content')">
                     <template v-if="$slots.default">
                         <slot />
                     </template>
                     <template v-else>
                         <!-- eslint-disable-next-line vue/no-v-html -->
-                        <p class="text" v-html="message" />
+                        <p :class="buefyClass('notification.text', 'text')" v-html="message" />
                     </template>
                 </div>
             </div>
             <b-progress
                 v-if="progressBar"
-                class="auto-close-progress"
+                v-bind="progressPartAttrs"
                 :value="remainingTime - 1"
                 :max="duration / 1000 - 1"
                 :type="type"
@@ -40,6 +43,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { getConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, notificationTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
 import BIcon from '../icon/Icon.vue'
@@ -70,10 +75,20 @@ const Notification = defineComponent({
         },
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('notification', ['notification', this.type, this.position])
+        },
+        iconPartAttrs() {
+            return getRootPartAttrs(this, 'notification.icon', undefined)
+        },
+        progressPartAttrs() {
+            return getRootPartAttrs(this, 'notification.progress', 'auto-close-progress')
+        },
         buefyTexts(): BuefyTexts['notification'] {
             return textsOf(getConfig(this.$.appContext), 'notification', notificationTexts)
         },
     },
+    methods: { buefyClass },
 })
 
 export type NotificationProps = ExtractComponentProps<typeof Notification>

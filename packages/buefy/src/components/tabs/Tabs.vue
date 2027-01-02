@@ -1,8 +1,14 @@
 <template>
-    <div class="b-tabs" :class="mainClasses">
-        <nav class="tabs" :class="navClasses" role="presentation" @keydown="manageTablistKeydown">
+    <div :class="buefyClass('tabs', ['b-tabs', mainClasses])">
+        <nav
+            :class="buefyClass('tabs.nav', ['tabs', navClasses])"
+            role="presentation"
+            @keydown="manageTablistKeydown">
             <slot name="start" />
-            <ul :aria-orientation="vertical ? 'vertical' : 'horizontal'" role="tablist">
+            <ul
+                v-bind="{ class: buefyClass('tabs.list') }"
+                :aria-orientation="vertical ? 'vertical' : 'horizontal'"
+                role="tablist">
                 <b-tabbed-buttons :update="Object()" v-slot="{ itemId }">
                     <li
                         v-for="childItem in items"
@@ -10,11 +16,19 @@
                         v-show="childItem.visible"
                         :class="[
                             childItem.headerClass,
-                            { 'is-active': childItem.isActive, 'is-disabled': childItem.disabled },
+                            buefyClass(
+                                'tabs.item',
+                                {
+                                    'is-active': childItem.isActive,
+                                    'is-disabled': childItem.disabled,
+                                },
+                                childItem,
+                            ),
                         ]"
                         role="presentation">
                         <b-slot-component
                             :ref="`tabLink${childItem.index}`"
+                            v-bind="{ class: buefyClass('tabs.link', undefined, childItem) }"
                             v-if="childItem.$slots.header"
                             :component="childItem"
                             name="header"
@@ -29,6 +43,7 @@
                             @keydown="manageTabKeydown($event, childItem)" />
                         <a
                             :ref="`tabLink${childItem.index}`"
+                            v-bind="{ class: buefyClass('tabs.link', undefined, childItem) }"
                             v-else
                             :id="itemId(childItem, 'label')"
                             :tabindex="childItem.isActive ? 0 : -1"
@@ -50,7 +65,10 @@
             </ul>
             <slot name="end" />
         </nav>
-        <section class="tab-content" :class="{ 'is-transitioning': isTransitioning }">
+        <section
+            :class="
+                buefyClass('tabs.content', ['tab-content', { 'is-transitioning': isTransitioning }])
+            ">
             <slot />
         </section>
     </div>
@@ -62,6 +80,7 @@ import type { ComponentPublicInstance } from 'vue'
 
 import BIcon from '../icon/Icon.vue'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
 import BTabbedButtons from '../../utils/TabbedButtons'
 import TabbedMixin from '../../utils/TabbedMixin'
 import { isLaidOutRightToLeft } from '../../utils/direction'
@@ -124,6 +143,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         giveFocusToTab(tab: HTMLElement | ComponentPublicInstance | ComponentPublicInstance[]) {
             if (Array.isArray(tab)) {
                 // Vue ≥ v3.0 < v3.2.25, refs in v-for are stored as a single object,

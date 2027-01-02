@@ -64,7 +64,7 @@ it('keeps a dropdown open when a date picker inside selects a day', async () => 
     mount(outer(inner))
     await click('.outer')
     await click('input')
-    await click('.datepicker-cell.is-selectable')
+    await click(`${part('datepicker.day')}[role="button"]`)
     expect(document.querySelector('input')!.value).not.toBe('')
     expect(isVisible('input')).toBe(true)
 })

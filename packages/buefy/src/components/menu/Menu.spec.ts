@@ -4,6 +4,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import BMenu from '@components/menu/Menu.vue'
 import BMenuItem from '@components/menu/MenuItem.vue'
 import BMenuList from '@components/menu/MenuList.vue'
+import { part } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BMenu>>
 
@@ -42,7 +43,8 @@ describe('BMenu', () => {
                         </b-menu-list>
                     </b-menu>`,
             })
-            const labels = (state: string) => menu.findAll(`a.${state}`).map((a) => a.text())
+            const labels = (state: 'selected' | 'open') =>
+                menu.findAll(part('menu.link', state)).map((a) => a.text())
             const click = (label: string) =>
                 menu
                     .findAll('a')
@@ -57,16 +59,16 @@ describe('BMenu', () => {
                 const { menu, labels, click } = mountMenu({ accordion })
 
                 await click('A1')
-                expect(labels('is-active')).toEqual(['A1'])
+                expect(labels('selected')).toEqual(['A1'])
                 expect(menu.vm.a1).toBe(true)
 
                 await click('B11')
-                expect(labels('is-active')).toEqual(['B11'])
+                expect(labels('selected')).toEqual(['B11'])
                 expect(menu.vm.a1).toBe(false)
 
                 await click('C')
                 await click('A2')
-                expect(labels('is-active')).toEqual(['A2'])
+                expect(labels('selected')).toEqual(['A2'])
             },
         )
 
@@ -76,16 +78,16 @@ describe('BMenu', () => {
             await click('B')
             await click('B11')
 
-            expect(labels('is-active')).toEqual(['B', 'B11'])
+            expect(labels('selected')).toEqual(['B', 'B11'])
         })
 
         it('does not expand or collapse other submenus', async () => {
             const { labels, click } = mountMenu({ accordion: false })
-            const expanded = labels('is-expanded')
+            const expanded = labels('open')
 
             await click('B11')
 
-            expect(labels('is-expanded')).toEqual([...expanded, 'B11'])
+            expect(labels('open')).toEqual([...expanded, 'B11'])
         })
 
         it('does not change without activable', async () => {
@@ -94,7 +96,7 @@ describe('BMenu', () => {
 
             await click('B11')
 
-            expect(labels('is-active')).toEqual(['A1'])
+            expect(labels('selected')).toEqual(['A1'])
         })
     })
 })

@@ -3,8 +3,10 @@ import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest'
 
+import { part } from '../../test-adapters/parts'
 import { BStepItem, BSteps } from '../components/steps'
 import { BTabItem, BTabs } from '../components/tabs'
+import ConfigProgrammatic from './ConfigComponent'
 
 type Components = Record<string, Component>
 
@@ -17,7 +19,10 @@ beforeAll(async () => {
     vi.stubGlobal('window', undefined)
     const tabs = await import('../components/tabs')
     const steps = await import('../components/steps')
+    const config = await import('./ConfigComponent')
     vi.unstubAllGlobals()
+    // the other copy has options of its own, and the tests can run with a CSS adapter
+    config.default.setOptions(ConfigProgrammatic.getOptions())
     server = {
         BTabs: tabs.BTabs,
         BTabItem: tabs.BTabItem,
@@ -56,6 +61,7 @@ const hydrate = async (template: string, host: Element, options: Component = {})
     return problems
 }
 
+const activeItem = `:is(${part('tabs.item', 'selected')}, ${part('steps.item', 'selected')})`
 const kinds = [
     ['tabs', 'b-tabs', 'b-tab-item'],
     ['steps', 'b-steps', 'b-step-item'],
@@ -64,7 +70,7 @@ const kinds = [
 describe.each(kinds)('the buttons of %s from a server', (_, parent, item) => {
     const items = `<${item} label="A">A</${item}><${item} label="B">B</${item}>`
     const template = `<${parent} :model-value="1">${items}</${parent}>`
-    const activeLink = (host: Element) => host.querySelector<HTMLElement>('li.is-active a')!
+    const activeLink = (host: Element) => host.querySelector<HTMLElement>(`${activeItem} a`)!
 
     it('keep the focus when the browser replaces them', async () => {
         const host = await serve(template)
@@ -132,7 +138,7 @@ describe('a tab that the browser still has to load', () => {
     }
 
     const shown = (host: Element) =>
-        Array.from(host.querySelectorAll<HTMLElement>('.tab-item'))
+        Array.from(host.querySelectorAll<HTMLElement>(part('tabs.panel')))
             .filter((el) => el.style.display !== 'none' && !el.hidden)
             .map((el) => el.textContent)
 

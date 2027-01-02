@@ -12,6 +12,7 @@ import BTablePagination from '@components/table/TablePagination.vue'
 import type { ITableColumn, ModifierKeys } from '@components/table/types'
 import { BuefyOptions } from '@utils/BuefyOptions'
 import buefyConfig, { setOptions } from '@utils/config'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 const noModifiers: ModifierKeys = { shiftKey: false, altKey: false, ctrlKey: false }
 const shiftModifier: ModifierKeys = { shiftKey: true, altKey: false, ctrlKey: false }
@@ -84,7 +85,7 @@ describe('BTable', () => {
         const cols = headers.filter((th) => {
             const div = th.find('div')
 
-            return div.classes('th-wrap')
+            return div.exists()
         })
 
         expect(cols.length).toBe(4)
@@ -209,12 +210,12 @@ describe('BTable', () => {
                 global: { stubs: { BSlotComponent: false } },
             })
 
-            const headerSticky = stickyWrapper.findAll('thead th.is-sticky')
+            const headerSticky = stickyWrapper.findAll(part('table.header-cell', 'sticky'))
             expect(headerSticky).toHaveLength(2)
             expect(headerSticky[0].attributes('style')).toContain('left: 0px;')
             expect(headerSticky[1].attributes('style')).toContain('left: 40px;')
 
-            const bodySticky = stickyWrapper.findAll('tbody td.is-sticky')
+            const bodySticky = stickyWrapper.findAll(part('table.cell', 'sticky'))
             expect(bodySticky).toHaveLength(2)
             expect(bodySticky[0].attributes('style')).toContain('left: 0px;')
             expect(bodySticky[1].attributes('style')).toContain('left: 40px;')
@@ -231,7 +232,7 @@ describe('BTable', () => {
                 },
             })
 
-            const headerSticky = stickyWrapper.find('thead th.is-sticky:not(.checkbox-cell)')
+            const headerSticky = stickyWrapper.find(part('table.header-cell', 'sticky'))
             expect(headerSticky.attributes('style')).toContain('left: 40px;')
         })
 
@@ -243,7 +244,7 @@ describe('BTable', () => {
                 },
             })
 
-            const headerSticky = stickyWrapper.find('thead th.is-sticky')
+            const headerSticky = stickyWrapper.find(part('table.header-cell', 'sticky'))
             expect(headerSticky.attributes('style')).toContain('left: 0px;')
         })
     })
@@ -269,14 +270,14 @@ describe('BTable', () => {
         })
 
         it('unselected( no column-row-key )', () => {
-            expect(wrapper.findAll('tbody tr.is-selected')).toHaveLength(0)
+            expect(wrapper.findAll(part('table.row', 'selected'))).toHaveLength(0)
         })
 
         it('unselected( column-row-key )', async () => {
             await wrapper.setProps({
                 customRowKey: 'id',
             })
-            expect(wrapper.findAll('tbody tr.is-selected')).toHaveLength(0)
+            expect(wrapper.findAll(part('table.row', 'selected'))).toHaveLength(0)
         })
 
         it('compare by instance itself', async () => {
@@ -284,7 +285,7 @@ describe('BTable', () => {
                 selected: data[0],
             })
             const rows = wrapper.findAll('tbody tr')
-            expect(rows[0].classes()).toContain('is-selected')
+            expect(rows[0].classes()).toContain(stateClass('table.row', 'selected'))
         })
 
         describe('raw selected row vs reactive visible rows', () => {
@@ -333,7 +334,7 @@ describe('BTable', () => {
                 customRowKey: 'id',
             })
             const rows = wrapper.findAll('tbody tr')
-            expect(rows[1].classes()).toContain('is-selected')
+            expect(rows[1].classes()).toContain(stateClass('table.row', 'selected'))
         })
 
         it('clear data', async () => {
@@ -342,12 +343,12 @@ describe('BTable', () => {
                 customRowKey: 'id',
             })
             const rows = wrapper.findAll('tbody tr')
-            expect(rows[0].classes()).toContain('is-selected')
+            expect(rows[0].classes()).toContain(stateClass('table.row', 'selected'))
 
             await wrapper.setProps({
                 selected: undefined,
             })
-            expect(wrapper.findAll('tbody tr.is-selected')).toHaveLength(0)
+            expect(wrapper.findAll(part('table.row', 'selected'))).toHaveLength(0)
         })
     })
 
@@ -383,7 +384,7 @@ describe('BTable', () => {
         })
 
         it('displays filter input only on searchable columns', () => {
-            const filterCells = headRows[1].findAll('.th-wrap')
+            const filterCells = headRows[1].findAll(part('table.search-content'))
 
             expect(filterCells[0].element).toBeEmptyDOMElement() // ID column is not searchable
             expect(filterCells[1].findComponent(BInput).exists()).toBe(true) // Name column is searchable
@@ -672,7 +673,7 @@ describe('BTable', () => {
                 template: `<b-table :data="[{}]"><b-table-column label="Actions" /></b-table>`,
             })
             await table.vm.$nextTick()
-            expect(table.find('.is-current-sort').exists()).toBe(false)
+            expect(table.find(part('table.header-cell', 'sorted')).exists()).toBe(false)
         })
 
         it('sorts only once by sort-multiple-data', async () => {
@@ -1140,7 +1141,7 @@ describe('BTable', () => {
                 expect(cell).toMatch(/^b-table-\d+-1$/)
                 expect(table.find(`span[id="${before}"]`).attributes('hidden')).toBe('')
                 expect(table.find(`span[id="${before}"]`).text()).toBe('Select row')
-                expect(table.find('tbody td:not(.checkbox-cell)').attributes('id')).toBe(cell)
+                expect(table.find(part('table.cell')).attributes('id')).toBe(cell)
                 expect(table.findAll('tbody [id]')).toHaveLength(1)
                 // for a browser that finds none of them
                 expect(input.attributes('aria-label')).toBe('Select row')
@@ -1293,9 +1294,7 @@ describe('BTable', () => {
                         },
                     ],
                 })
-                const ids = table
-                    .findAll('tbody td:not(.checkbox-cell)')
-                    .map((cell) => cell.element.id)
+                const ids = table.findAll(part('table.cell')).map((cell) => cell.element.id)
                 expect(ids).toEqual(['own-1', expect.stringMatching(/^b-table-\d+-2$/), 'own-3'])
                 expect(names(table).slice(1)).toEqual([
                     'Select row Jesse',
@@ -1481,7 +1480,9 @@ describe('BTable', () => {
             const selected = () => wrapper.emitted('update:selected')?.length ?? 0
             await wrapper.get('th[tabindex]').trigger('keydown', { key: 'ArrowDown' })
             expect(selected()).toBe(1)
-            await wrapper.get('.chevron-cell a').trigger('keydown', { key: 'ArrowDown' })
+            await wrapper
+                .get(`${part('table.toggle-cell')} a`)
+                .trigger('keydown', { key: 'ArrowDown' })
             expect(selected()).toBe(2)
             // the arrow keys scroll the page when the table isn't focusable
             await wrapper.setProps({ focusable: false })
@@ -1508,7 +1509,7 @@ describe('BTable', () => {
 
         it('opens and closes the details of a row with Enter and Space', async () => {
             const wrapper = mountTable({ detailed: true, detailKey: 'id' })
-            const control = wrapper.get('.chevron-cell a')
+            const control = wrapper.get(`${part('table.toggle-cell')} a`)
             expect(control.attributes()).toMatchObject({ tabindex: '0', 'aria-expanded': 'false' })
             await control.trigger('keydown', { key: 'Enter' })
             expect(control.attributes('aria-expanded')).toBe('true')
@@ -1542,12 +1543,12 @@ describe('BTable', () => {
             table
                 .findAll('th')
                 .map((th) => [
-                    th.classes('is-current-sort'),
-                    th.find('.sort-icon').classes('is-invisible'),
+                    th.classes(stateClass('table.header-cell', 'sorted')),
+                    th.find(part('table.sort-icon', 'visible')).exists(),
                 ])
         const nameIsSorted = [
-            [true, false],
-            [false, true],
+            [true, true],
+            [false, false],
         ]
         const ageIsSorted = [...nameIsSorted].reverse()
 
@@ -1560,19 +1561,23 @@ describe('BTable', () => {
         it('is marked after clicks', async () => {
             const table = await mountTable()
             expect(marked(table)).toEqual([
-                [false, true],
-                [false, true],
+                [false, false],
+                [false, false],
             ])
 
             const [name, age] = table.findAll('th')
             await age.trigger('click')
             expect(marked(table)).toEqual(ageIsSorted)
             expect(table.find('select').element.value).toBe('1')
-            expect(age.find('.sort-icon').classes('is-desc')).toBe(false)
+            expect(
+                age.find(part('table.sort-icon')).classes(stateClass('table.sort-icon', 'desc')),
+            ).toBe(false)
 
             await age.trigger('click')
             expect(marked(table)).toEqual(ageIsSorted)
-            expect(age.find('.sort-icon').classes('is-desc')).toBe(true)
+            expect(
+                age.find(part('table.sort-icon')).classes(stateClass('table.sort-icon', 'desc')),
+            ).toBe(true)
 
             await name.trigger('click')
             expect(marked(table)).toEqual(nameIsSorted)
@@ -1733,13 +1738,14 @@ describe('BTable', () => {
     })
 
     it.each([
-        [true, []],
-        [false, ['is-caption-hidden']],
-    ])('keeps the caption for screen readers with show-caption %s', (showCaption, classes) => {
-        const caption = mount(BTable, { props: { caption: 'Users', showCaption } }).find('caption')
+        [true, 1],
+        [false, 0],
+    ])('keeps the caption for screen readers with show-caption %s', (showCaption, visible) => {
+        const table = mount(BTable, { props: { caption: 'Users', showCaption } })
+        const caption = table.find('caption')
 
         expect(caption.text()).toBe('Users')
-        expect(caption.classes()).toEqual(classes)
+        expect(table.findAll(part('table.caption', 'visible'))).toHaveLength(visible)
         expect(caption.attributes('style')).toBeUndefined()
     })
 
@@ -1756,13 +1762,16 @@ describe('BTable', () => {
                 paginationSimple: true,
                 paginationSize: 'is-small',
             })
-            expect(table.attributes()).toEqual({ class: 'b-table' })
+            expect(Object.keys(table.attributes())).toEqual(['class'])
             const paginations = table.findAllComponents(BPagination)
             expect(paginations).toHaveLength(2)
             for (const pagination of paginations) {
                 expect(pagination.props()).toMatchObject({ simple: true, size: 'is-small' })
                 expect(pagination.classes()).toEqual(
-                    expect.arrayContaining(['is-simple', 'is-small']),
+                    expect.arrayContaining([
+                        stateClass('pagination', 'simple'),
+                        stateClass('pagination', 'size:small'),
+                    ]),
                 )
             }
         })
@@ -2192,7 +2201,7 @@ describe('BTable with data that changes in place', () => {
         const { data, table } = await mountTable({ defaultSort: 'name' })
 
         await table.setProps({ data: nothing as never })
-        expect(table.find('tbody tr.is-empty').exists()).toBe(true)
+        expect(table.find(part('table.empty-row')).exists()).toBe(true)
 
         await table.setProps({ data })
         expect(names(table)).toEqual(['b', 'c', 'd'])
@@ -2297,17 +2306,16 @@ describe('BTable scrollable', () => {
         mount(BTable, {
             props: { scrollable, data: [{ a: 1 }], columns: [{ field: 'a', label: 'A' }] },
         })
-    const wrapperOf = (table: ReturnType<typeof mountTable>) => table.find('.table-wrapper')
+    const wrapperOf = (table: ReturnType<typeof mountTable>) => table.find(part('table.wrapper'))
 
     it('only adds a class while the table fits', async () => {
         const table = mountTable(true)
         await table.vm.$nextTick()
-        expect(wrapperOf(table).classes()).toContain('table-container')
+        expect(wrapperOf(table).classes()).toContain(stateClass('table.wrapper', 'scrollable'))
         expect(Object.keys(wrapperOf(table).attributes())).toEqual(['class'])
-        expect(wrapperOf(mountTable(false)).classes()).toEqual([
-            'table-wrapper',
-            'has-mobile-cards',
-        ])
+        expect(wrapperOf(mountTable(false)).classes()).not.toContain(
+            stateClass('table.wrapper', 'scrollable'),
+        )
     })
 
     // Which tables need one is in `test-browser/table-scrollable.spec.ts`

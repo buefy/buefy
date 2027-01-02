@@ -24,7 +24,7 @@ it('answers visitors in their own languages at the same time', async () => {
     const french: BuefyTextOptions = { tree: { empty: 'Aucune donnée' } }
     const pages = await Promise.all([render(german), render(french), render()])
     expect(
-        pages.map((html) => html.match(/<li class="b-tree-empty"[^>]*>(.*?)<\/li>/)![1]),
+        pages.map((html) => html.match(/<li class="b-tree-empty[ "][^>]*>(.*?)<\/li>/)![1]),
     ).toEqual(
         ['Keine Daten', 'Aucune donnée', 'No data'].map((text) => expect.stringContaining(text)),
     )

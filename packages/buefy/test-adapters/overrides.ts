@@ -40,6 +40,15 @@ export const overrides: Override[] = [
     },
     {
         adapter: 'plain',
+        tests: ['2by1', '3by1', 'b2y1'].map(
+            (ratio) =>
+                `src/components/image/Image.spec.ts > BImage > keeps the classes of ratio "${ratio}"`,
+        ),
+        expect: 'fails',
+        reason: 'They compare the whole `class` with the one for Bulma.',
+    },
+    {
+        adapter: 'plain',
         tests: [
             'src/components/modal/Modal.spec.ts > BModal > has the class that makes a modal visible',
         ],
@@ -69,6 +78,7 @@ export const overrides: Override[] = [
             'test-browser/narrow-datepicker.spec.ts',
             'test-browser/rtl.spec.ts',
             'test-browser/styles.spec.ts',
+            'test-browser/table-sort-icon.spec.ts',
             'test-browser/tailwind.spec.ts',
         ],
         expect: 'skip',
@@ -78,21 +88,14 @@ export const overrides: Override[] = [
         adapter: 'plain',
         tests: [
             'test-browser/direction.spec.ts > the direction of a component > slides a switch in a ltr page with a part in rtl',
-            'test-browser/direction.spec.ts > left-to-right text in dir="auto" > has the icon of a closed node of a tree as the styles have it',
-            'test-browser/rtl-scripts.spec.ts > in a ltr page > Carousel > has the next arrow and the last indicator at the end',
-            'test-browser/rtl-scripts.spec.ts > in a ltr page > CarouselList > has arrows that point outwards, and the previous one at the start',
+            'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points to the next item of a breadcrumb, unless an app decides',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-left',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with play',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Carousel > has the next arrow and the last indicator at the end',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > CarouselList > has arrows that point outwards, and the previous one at the start',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Pagination',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Datepicker',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Steps',
+            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points to the next item of a breadcrumb, unless an app decides',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with chevron-left',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points down when the details of a row are open, with play',
-            'test-browser/rtl-scripts.spec.ts > in a rtl page > Tree > points to the children of a closed node',
         ],
         expect: 'fails',
         reason: 'Only the CSS for Bulma mirrors icons and moves arrows, and it finds them by class.',
@@ -100,16 +103,6 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "" in a ltr page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "" in a rtl page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-small" in a ltr page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-small" in a rtl page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-medium" in a ltr page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-medium" in a rtl page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-large" in a ltr page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-large" in a rtl page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-size-3" in a ltr page',
-            'test-browser/tree.spec.ts > keeps the name close to its checkbox, with the size "is-size-3" in a rtl page',
             'test-browser/tree.spec.ts > scales all parts of a node with the size, in a ltr page',
             'test-browser/tree.spec.ts > scales all parts of a node with the size, in a rtl page',
             'test-browser/tree.spec.ts > lets an app set the size of the icons',
@@ -120,25 +113,58 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'test-browser/icon-spin.spec.ts > spins the loading icon of a Tree once with an adapter',
-        ],
-        expect: 'fails',
-        reason: 'Both the tree and the adapter turn the icon. The classes of a tree are not parts yet.',
-    },
-    {
-        adapter: 'plain',
-        tests: [
+            'test-browser/carousel.spec.ts > shows the focus on a slide of a list',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the maximum',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the minimum',
+            'test-browser/form-focus.spec.ts > Taginput at `maxtags` > has the ring of the input',
+            'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a button',
+            'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a drop zone',
             'test-browser/input-icons.spec.ts > shows the focus on the button that reveals a password',
             'test-browser/inputs.spec.ts > keeps the native color picker visible in a grouped field',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: ',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: is-large',
             'test-browser/inputs.spec.ts > shows only the spinner on a loading color picker',
+            'test-browser/reduced-motion.spec.ts > with reduced motion > does not keep a skeleton moving',
             'test-browser/reduced-motion.spec.ts > with reduced motion > keeps what shows that something is still working',
         ],
         expect: 'fails',
         reason: 'They check what Bulma shows: the ring of the focus, a spinner, the width of a field.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/otpinput.spec.ts > hides the look of autofill, not the focus',
+            'test-browser/reduced-motion.spec.ts > with reduced motion > shows where the next character of a code goes',
+        ],
+        expect: 'fails',
+        reason: 'The caret and the border of a box are drawn by the CSS for Bulma, or by an adapter.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/overlay-names.spec.ts > a dialog > 1200 pixels wide shows all of the title "Delete “The Progressive Web App Pitch of 2015”?"',
+            'test-browser/overlay-names.spec.ts > a dialog > 390 pixels wide shows all of the title "Delete “The Progressive Web App Pitch of 2015”?"',
+            'test-browser/overlay-names.spec.ts > a dialog > 390 pixels wide shows all of the title "the_progressive_web_app_pitch_of_2015_final_version_2.pdf"',
+        ],
+        expect: 'fails',
+        reason: 'How the title of a dialog breaks into lines depends on its size and width.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/reduced-motion.spec.ts > with reduced motion > does not animate the stars of a rate',
+        ],
+        expect: 'fails',
+        reason: 'Only the CSS for Bulma moves the stars of a rate.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="ltr" > follows a new width',
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="rtl" > follows a new width',
+        ],
+        expect: 'fails',
+        reason: 'Only the CSS for Bulma has the variable for the padding.',
     },
     {
         adapter: 'plain',
@@ -150,6 +176,15 @@ export const overrides: Override[] = [
         ],
         expect: 'fails',
         reason: 'The card belongs to the app, and only the CSS for Bulma fits it into a small container.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/clockpicker.spec.ts > has readable switches in the light theme',
+            'test-browser/clockpicker.spec.ts > has readable switches in the dark theme',
+        ],
+        expect: 'skip',
+        reason: 'They check the contrast of the colors of Bulma.',
     },
     {
         adapter: 'plain',

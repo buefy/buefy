@@ -21,7 +21,6 @@ import { part } from '../../test-adapters/parts'
 describe('FormElementMixin', () => {
     HTMLElement.prototype.insertAdjacentElement = vi.fn()
 
-    // eslint-disable-next-line vue/one-component-per-file
     const component = defineComponent({
         mixins: [FormElementMixin],
         template: '<div class="b-component"></div>',
@@ -63,7 +62,6 @@ describe('FormElementMixin', () => {
     })
 
     describe('focus()', () => {
-        // eslint-disable-next-line vue/one-component-per-file
         const swapping = defineComponent({
             mixins: [FormElementMixin],
             data: () => ({ _elementRef: 'input', tag: 'input' }),
@@ -95,7 +93,6 @@ describe('FormElementMixin', () => {
 
     // https://github.com/buefy/buefy/issues/4187
     it('narrows getElement() to the given type parameter instead of the full element union', () => {
-        // eslint-disable-next-line vue/one-component-per-file
         const narrowedComponent = defineComponent({
             mixins: [useFormElementMixin<HTMLInputElement>()],
             template: '<div class="b-component"></div>',

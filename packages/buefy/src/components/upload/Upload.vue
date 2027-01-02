@@ -1,24 +1,12 @@
 <template>
-    <label
-        class="upload control"
-        v-bind="rootAttrs"
-        :class="[{ 'is-expanded': expanded, 'is-rounded': rounded }]">
+    <label v-bind="rootPartAttrs">
         <template v-if="!dragDrop">
             <slot />
         </template>
 
         <div
             v-else
-            class="upload-draggable"
-            :class="[
-                type,
-                {
-                    'is-loading': loading,
-                    'is-disabled': disabled,
-                    'is-hovered': dragDropFocus,
-                    'is-expanded': expanded,
-                },
-            ]"
+            :class="dropzonePartClass"
             @dragenter.prevent="updateDragDropFocus(true)"
             @dragover.prevent="updateDragDropFocus(true)"
             @dragleave.prevent="updateDragDropFocus(false)"
@@ -31,7 +19,7 @@
         <input
             ref="input"
             type="file"
-            v-bind="fallthroughAttrs"
+            v-bind="getInputAttrs()"
             :multiple="multiple"
             :accept="accept"
             :disabled="disabledOrUndefined"
@@ -40,10 +28,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, mergeProps } from 'vue'
 import type { PropType } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { File } from '../../utils/ssr'
 
@@ -115,6 +105,27 @@ const Upload = defineComponent({
         }
     },
     computed: {
+        rootPartAttrs() {
+            const { rootAttrs, expanded, rounded } = this
+            const classes = ['upload control', { 'is-expanded': expanded, 'is-rounded': rounded }]
+            return {
+                ...rootAttrs,
+                class: this.buefyClass('upload', classes, undefined, rootAttrs.class),
+            }
+        },
+        dropzonePartClass(): CssClasses {
+            const classes = [
+                'upload-draggable',
+                this.type,
+                {
+                    'is-loading': this.loading,
+                    'is-disabled': this.disabled,
+                    'is-hovered': this.dragDropFocus,
+                    'is-expanded': this.expanded,
+                },
+            ]
+            return this.buefyClass('upload.dropzone', classes)
+        },
         disabledOrUndefined() {
             return this.disabled || undefined
         },
@@ -129,6 +140,11 @@ const Upload = defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        /** Not in the template, where an input without a class would get an empty one. */
+        getInputAttrs() {
+            return mergeProps(this.fallthroughAttrs, { class: this.buefyClass('upload.input') })
+        },
         onFileChange(event: Event) {
             if (this.disabled || this.loading) return
             if (this.dragDrop) this.updateDragDropFocus(false)

@@ -70,11 +70,13 @@ type Parent = {
  *
  * @remarks
  * A server has an async component at once if another request loaded it before, but the
- * browser may still have to load it.
+ * browser may still have to load it. With a CSS adapter, only the names with `b-` are there.
  */
 function findUnclaimedContent({ $el, childItems }: Parent) {
     return Array.from(
-        $el.querySelectorAll<HTMLElement>('section .tab-item, section .step-item'),
+        $el.querySelectorAll<HTMLElement>(
+            'section .tab-item, section .step-item, section .b-tab-item, section .b-step-item',
+        ),
     ).find(
         (el) =>
             el.style.display !== 'none' &&

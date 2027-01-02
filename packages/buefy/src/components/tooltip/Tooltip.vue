@@ -1,10 +1,10 @@
 <template>
-    <div ref="tooltip" :class="rootClasses">
+    <div ref="tooltip" :class="buefyClass('tooltip', rootClasses, false)">
         <transition :name="newAnimation">
             <div
                 v-show="active && (isActive || always)"
                 ref="content"
-                :class="['tooltip-content', contentClass]">
+                :class="[buefyClass('tooltip.content', 'tooltip-content'), contentClass]">
                 <template v-if="label">
                     {{ label }}
                 </template>
@@ -15,7 +15,7 @@
         </transition>
         <div
             ref="trigger"
-            class="tooltip-trigger"
+            :class="buefyClass('tooltip.trigger', 'tooltip-trigger')"
             :style="triggerStyle"
             @click="onClick"
             @contextmenu="onContextMenu"
@@ -29,11 +29,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, normalizeClass } from 'vue'
 import type { PropType } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import type { VueClassAttribute } from '../../utils/config'
+import { buefyClass, getAdapters } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { createAbsoluteElement, removeElement } from '../../utils/helpers'
 import { trackOverlay } from '../../utils/openOverlays'
@@ -74,25 +75,34 @@ function getCutOff(
  *
  * Measures on the side where the content is. Another one, even for a moment, can make a container
  * smaller, and Firefox then scrolls it back from its end.
+ *
+ * With a CSS adapter, no class tells the side. The content is on the only one where it is outside
+ * of the element around it.
  */
-function getGap(content: HTMLElement) {
+function getGap(content: HTMLElement, hasAdapter: boolean) {
     const root = content.parentElement!
     const current = SIDES.find((side) => root.classList.contains(side))
-    if (!current) root.classList.add('is-top')
+    const needsSide = !current && !hasAdapter
+    if (needsSide) root.classList.add('is-top')
     // not from rectangles, which an animation can scale
     const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = content
-    const gap = {
+    const gaps = {
         'is-top': -offsetTop - offsetHeight,
         'is-bottom': offsetTop - root.clientHeight,
         'is-left': -offsetLeft - offsetWidth,
         'is-right': offsetLeft - root.clientWidth,
-    }[current ?? 'is-top']
-    if (!current) root.classList.remove('is-top')
-    return gap
+    }
+    if (needsSide) root.classList.remove('is-top')
+    return hasAdapter ? Math.max(0, ...Object.values(gaps)) : gaps[current ?? 'is-top']
 }
 
 /** The preferred side, or one where less of the content is cut off. */
-function findSide(preferred: Side, content: HTMLElement, trigger: DOMRect): Side {
+function findSide(
+    preferred: Side,
+    content: HTMLElement,
+    trigger: DOMRect,
+    hasAdapter: boolean,
+): Side {
     // in a hidden part of the page, also if the content is in the body
     if (!trigger.width && !trigger.height) return preferred
     const { display } = content.style
@@ -109,7 +119,7 @@ function findSide(preferred: Side, content: HTMLElement, trigger: DOMRect): Side
     // Finding the gap writes to the page, so the browser would calculate the layout again for each
     // of many tooltips that mount together. Most are where the gap doesn't matter.
     if (size.width && [0, LARGE_GAP].some((gap) => choose(gap) !== preferred)) {
-        side = choose(getGap(content))
+        side = choose(getGap(content, hasAdapter))
     }
     if (display) content.style.display = display
     return side
@@ -232,6 +242,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         computePosition(): TooltipPosition {
             if (this.position !== 'is-auto') return this.position
 
@@ -255,7 +266,8 @@ export default defineComponent({
 
             // In the body, it gets its side when it opens. Until then, measuring only costs time.
             if (this.appendToBody && !this.isActive && !this.always) return preferred
-            return findSide(preferred, this.$refs.content as HTMLElement, bounds)
+            const hasAdapter = getAdapters(this).length > 0
+            return findSide(preferred, this.$refs.content as HTMLElement, bounds, hasAdapter)
         },
         updateAppendToBody() {
             const tooltip = this.$refs.tooltip
@@ -290,6 +302,21 @@ export default defineComponent({
                     }
                 })
 
+                const classes = [...tooltipEl.classList]
+                /** With an adapter, also before measuring: its classes say where the content is. */
+                const setPartClass = () => {
+                    const isOldSide = (name: string) =>
+                        (TOOLTIP_POSITIONS as readonly string[]).includes(name)
+                    tooltipEl.className = normalizeClass(
+                        this.buefyClass(
+                            'tooltip',
+                            [classes.filter((name) => !isOldSide(name)), this.dynamicPosition],
+                            true,
+                        ),
+                    )
+                }
+                setPartClass()
+
                 // `tooltipEl` will be placed relative to `wrapper`
                 // because `wrapper` should create a stacking context
                 // as its z-index is non-auto
@@ -300,8 +327,7 @@ export default defineComponent({
                 if (this.isActive || this.always || !this.dynamicPosition) {
                     this.dynamicPosition = this.computePosition()
                 }
-                tooltipEl.classList.remove(...TOOLTIP_POSITIONS)
-                tooltipEl.classList.add(this.dynamicPosition)
+                setPartClass()
                 switch (this.dynamicPosition) {
                     case 'is-top':
                         tooltipEl.style.width = `${trigger.clientWidth}px`
