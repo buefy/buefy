@@ -71,7 +71,7 @@ export default defineComponent({
         customSize: String,
         customClass: String,
         both: Boolean, // This is used internally to show both MDI and FA icon
-        /** Only for components of Buefy, see `getRootPartAttrs()`. */
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
         cssPart: Object as PropType<CssRootPart>,
     },
     computed: {

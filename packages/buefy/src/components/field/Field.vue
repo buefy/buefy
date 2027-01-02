@@ -234,7 +234,7 @@ const Field = defineComponent({
             default: true,
         },
         customClass: String,
-        /** Only for components of Buefy, see `getRootPartAttrs()`. */
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
         cssPart: Object as PropType<CssRootPart>,
         labelPosition: {
             type: String,
