@@ -137,7 +137,8 @@ it('components with an adapter take over the HTML of the server in every state',
     }
     expect(problems).toEqual({})
     expect(count).toBeGreaterThan(1000)
-}, 120_000)
+    // thousands of templates, which take long on a busy computer
+}, 300_000)
 
 /**
  * A server knows all items before it renders their buttons, but in the browser the buttons

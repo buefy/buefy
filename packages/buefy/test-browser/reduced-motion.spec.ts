@@ -267,11 +267,16 @@ describe('with reduced motion', () => {
         expect([...motion]).toEqual([])
     })
 
-    it('does not animate what has a duration of its own', () => {
-        mount(`<b-rate /><b-clockpicker inline />`)
-        const duration = (selector: string) =>
-            parseFloat(getComputedStyle(find(selector)!).transitionDuration)
+    const duration = (selector: string) =>
+        parseFloat(getComputedStyle(find(selector)!).transitionDuration)
+
+    it('does not animate the stars of a rate', () => {
+        mount(`<b-rate />`)
         expect(duration(part('rate.item'))).toBeCloseTo(0.00001, 6)
+    })
+
+    it('does not animate what has a duration of its own', () => {
+        mount(`<b-clockpicker inline />`)
         expect(duration('.b-clockpicker-body')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-clockpicker-face-hand')).toBeCloseTo(0.00001, 6)
     })

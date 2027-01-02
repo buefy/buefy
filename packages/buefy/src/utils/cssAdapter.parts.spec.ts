@@ -652,7 +652,7 @@ describe('the parts of the cssAdapter option', () => {
         expect(missing).toEqual([])
         const unclear = [...classesOf].filter(([, classes]) => classes.size > 1)
         expect(unclear.map(([state, classes]) => [state, ...classes])).toEqual([])
-        // more than 2,000 templates, which takes long on a busy computer
+        // more than 4,000 templates, which takes long on a busy computer
     }, 300_000)
 
     it('leave the classes of the app in place', () => {
@@ -667,7 +667,7 @@ describe('the parts of the cssAdapter option', () => {
         expect(cases.length).toBeGreaterThan(100)
         const lost = cases.filter((template) => count(template, () => '') !== count(template, null))
         expect(lost).toEqual([])
-    }, 120_000)
+    }, 300_000)
 
     it('cover a modal that code opens', async () => {
         show('<i />')

@@ -277,7 +277,7 @@ const bulmaParts: Record<CssPartName, string> = {
     'theme-switcher': '.b-theme-switcher',
     'theme-switcher.option': '.b-theme-switcher-option',
     'theme-switcher.input': '.b-theme-switcher-input',
-    'theme-switcher.icon': '.b-theme-switcher-icon',
+    'theme-switcher.icon': ':is(.b-theme-switcher-icon, .b-theme-switcher .icon)',
     'theme-switcher.hidden-label': '.is-sr-only',
     'theme-switcher.buttons': '.field',
     'theme-switcher.menu': '.b-theme-switcher-menu',

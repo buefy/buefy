@@ -116,7 +116,7 @@ export const overrides: Override[] = [
             'test-browser/carousel.spec.ts > shows the focus on a slide of a list',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the maximum',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the minimum',
-            'test-browser/form-focus.spec.ts > Taginput at `maxtags` > has a name and the ring of the input',
+            'test-browser/form-focus.spec.ts > Taginput at `maxtags` > has the ring of the input',
             'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a button',
             'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a drop zone',
             'test-browser/input-icons.spec.ts > shows the focus on the button that reveals a password',
@@ -152,16 +152,16 @@ export const overrides: Override[] = [
     {
         adapter: 'plain',
         tests: [
-            'test-browser/reduced-motion.spec.ts > with reduced motion > does not animate what has a duration of its own',
+            'test-browser/reduced-motion.spec.ts > with reduced motion > does not animate the stars of a rate',
         ],
         expect: 'fails',
-        reason: 'It starts with the stars of a rate, which only the CSS for Bulma moves.',
+        reason: 'Only the CSS for Bulma moves the stars of a rate.',
     },
     {
         adapter: 'plain',
         tests: [
-            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="ltr" > follows a new width, and rows that come later',
-            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="rtl" > follows a new width, and rows that come later',
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="ltr" > follows a new width',
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="rtl" > follows a new width',
         ],
         expect: 'fails',
         reason: 'Only the CSS for Bulma has the variable for the padding.',

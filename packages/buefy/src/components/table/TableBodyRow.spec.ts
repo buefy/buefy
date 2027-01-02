@@ -27,6 +27,8 @@ type Row = ReturnType<typeof createRows>[number]
 const cells = (wrapper: VueWrapper) =>
     wrapper.findAll('td[data-label]').map((cell) => cell.text().trim())
 const rowAt = (wrapper: VueWrapper, index: number) => wrapper.findAll('tbody tr')[index]
+/** All classes without the marks of the test adapter, which have a colon. */
+const withoutMarks = (classes: string[]) => classes.filter((name) => !name.includes(':'))
 
 describe('rows of BTable (#4760)', () => {
     // the ids of the rows whose cells render
@@ -139,8 +141,10 @@ describe('rows of BTable (#4760)', () => {
             rendered = []
             await rowAt(wrapper, 0).trigger('click')
             expect(rendered).toEqual([1])
-            expect(rowAt(wrapper, 0).classes()).toEqual(
-                expect.arrayContaining(['first', stateClass('table.row', 'selected')]),
+            const selected = stateClass('table.row', 'selected')
+            expect(rowAt(wrapper, 0).classes()).toContain(selected)
+            expect(withoutMarks(rowAt(wrapper, 0).classes())).toEqual(
+                withoutMarks(['first', selected]),
             )
         })
 
@@ -152,7 +156,7 @@ describe('rows of BTable (#4760)', () => {
             await nextTick()
             expect(rendered.every((id) => id === 2)).toBe(true)
             expect(cells(wrapper)).toEqual(['Ada', 'Alan T.', 'Grace'])
-            expect(rowAt(wrapper, 1).classes()).toEqual(expect.arrayContaining(['Alan', 'T.']))
+            expect(withoutMarks(rowAt(wrapper, 1).classes())).toEqual(['Alan', 'T.'])
         })
     })
 
@@ -335,7 +339,7 @@ describe('rows of BTable (#4760)', () => {
             setup: () => ({ rows: createRows() }),
             template: `<extended :data="rows" :row-class="(row) => row.name" />`,
         })
-        expect(rowAt(wrapper, 0).classes()).toContain('Ada')
+        expect(withoutMarks(rowAt(wrapper, 0).classes())).toEqual(['Ada'])
         expect(getRowClass).not.toHaveBeenCalled()
     })
 

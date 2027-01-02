@@ -44,12 +44,17 @@ describe.each(['ltr', 'rtl'])('a sticky column next to sticky checkboxes, dir="%
         await expect.poll(() => Math.abs(gap(section))).toBeLessThan(1.1)
     })
 
-    it('follows a new width, and rows that come later', async () => {
+    it('follows rows that come later', async () => {
         const state = mountTable(':show-header="false"')
         const { rows } = state
         state.rows = []
         await nextTick()
         state.rows = rows
+        await expect.poll(() => Math.abs(gap('tbody'))).toBeLessThan(1.1)
+    })
+
+    it('follows a new width', async () => {
+        mountTable(':show-header="false"')
         await expect.poll(() => Math.abs(gap('tbody'))).toBeLessThan(1.1)
         const { width } = box(`.own ${part('table.checkbox-cell')}`)
         document

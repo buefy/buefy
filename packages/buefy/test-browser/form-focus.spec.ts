@@ -70,9 +70,17 @@ describe('Taginput at `maxtags`', () => {
         expect(window.scrollY).toBe(0)
     })
 
-    it('has a name and the ring of the input', async () => {
+    it('has a name', async () => {
         mountTags('aria-label="Letters"')
         expect(box().hasAttribute('role')).toBe(false)
+        await userEvent.click($(`${part('taginput')} input`))
+        await userEvent.keyboard('b{Enter}')
+        await expect.poll(focused).toBe(box())
+        await expect.element(page.getByRole('group', { name: 'Letters, a, b' })).toBeVisible()
+    })
+
+    it('has the ring of the input', async () => {
+        mountTags()
         const none = ring(box())
         await userEvent.click($(`${part('taginput')} input`))
         await expect.poll(() => ring(box())).not.toEqual(none)
@@ -81,7 +89,6 @@ describe('Taginput at `maxtags`', () => {
         await userEvent.keyboard('b{Enter}')
         await expect.poll(focused).toBe(box())
         await expect.poll(() => ring(box())).toEqual(expected)
-        await expect.element(page.getByRole('group', { name: 'Letters, a, b' })).toBeVisible()
     })
 
     it.each(['', 'append-to-body'])('keeps it after a click on an option %s', async (place) => {

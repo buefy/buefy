@@ -280,7 +280,7 @@ add(
         type: [...type, `:type="{ 'is-info': true }"`],
         size,
         own,
-        value: [`:value="40"`, `:value="60"`],
+        value: [`:value="40"`, `:value="50"`, `:value="60"`],
         squared: [`:rounded="false"`],
         name: [`aria-label="Files"`],
         bars: [`has-bars`],
