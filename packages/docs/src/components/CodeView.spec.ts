@@ -75,6 +75,35 @@ describe('CodeView', () => {
         expect(wrapper.get('code').attributes('tabindex')).toBe('0')
     })
 
+    it('has no buttons under the cover while the code is hidden', async () => {
+        const wrapper = await mountCode(300)
+        const texts = () => wrapper.findAll('button').map((button) => button.text())
+        expect(texts()).toEqual(['Show code'])
+
+        await wrapper.get('.codeview-showcode').trigger('click')
+        expect(texts()).toEqual(['Copy', 'Hide', 'Hide code'])
+
+        await wrapper.get('.codeview-hidecode').trigger('click')
+        expect(texts()).toEqual(['Show code'])
+    })
+
+    it('keeps the focus in the block when the pressed button is gone', async () => {
+        const wrapper = await mountCode(300)
+        document.body.append(wrapper.element)
+        await wrapper.get('.codeview-showcode').trigger('click')
+        await wrapper.vm.$nextTick()
+        expect(document.activeElement?.textContent).toBe('Copy')
+        await wrapper.get('.codeview-hidecode').trigger('click')
+        await wrapper.vm.$nextTick()
+        expect(document.activeElement?.textContent).toBe('Show code')
+        wrapper.unmount()
+    })
+
+    it('has only Copy when the code is always visible', async () => {
+        const wrapper = await mountCode(300, { expanded: true })
+        expect(wrapper.findAll('button').map((button) => button.text())).toEqual(['Copy'])
+    })
+
     it('stops watching its size when it leaves the page', async () => {
         const wrapper = await mountCode(500)
         disconnect.mockClear()

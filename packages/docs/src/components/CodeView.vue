@@ -4,25 +4,27 @@
             {{ title }}
         </div>
         <figure class="highlight" :class="figureClasses">
-            <div class="button-container">
-                <b-button type="is-text" size="is-small" class="copy-code" label="Copy" />
+            <div v-if="isOpen" class="button-container">
+                <b-button
+                    ref="copy"
+                    type="is-text"
+                    size="is-small"
+                    class="copy-code"
+                    label="Copy" />
                 <b-button
                     v-if="!expanded"
                     type="is-text"
                     size="is-small"
                     label="Hide"
-                    @click="isExpanded = false" />
+                    @click="toggle(false)" />
             </div>
             <pre
                 v-highlight.lazy><code ref="code" :class="lang" v-bind="scrollAttrs">{{ code }}</code></pre>
-            <button
-                v-if="!isExpanded && !expanded"
-                class="codeview-showcode"
-                @click="isExpanded = true">
+            <button v-if="!isOpen" ref="show" class="codeview-showcode" @click="toggle(true)">
                 <b-icon icon="code-tags" size="is-small" custom-class="mdi-18px" />
                 <span>Show code</span>
             </button>
-            <button v-if="!expanded" class="codeview-hidecode" @click="isExpanded = false">
+            <button v-if="isExpanded && !expanded" class="codeview-hidecode" @click="toggle(false)">
                 <b-icon icon="eye-off-outline" size="is-small" custom-class="mdi-18px" />
                 <span>Hide code</span>
             </button>
@@ -73,10 +75,14 @@ export default defineComponent({
         }
     },
     computed: {
+        /** A folded block has no buttons under its cover, where Tab would still find them. */
+        isOpen() {
+            return this.isExpanded || this.expanded
+        },
         figureClasses() {
             return {
                 'is-collapsed': !this.bordered && !this.expanded,
-                'is-expanded': this.isExpanded || this.expanded,
+                'is-expanded': this.isOpen,
             }
         },
         /**
@@ -84,16 +90,25 @@ export default defineComponent({
          * keyboard would have a long way through a page of short ones.
          */
         scrollAttrs() {
-            if (!this.isScrollable || !(this.isExpanded || this.expanded)) return {}
+            if (!this.isScrollable || !this.isOpen) return {}
             return { tabindex: 0, role: 'group', 'aria-label': this.title || `Code, ${this.lang}` }
         },
     },
     methods: {
+        /** Moves the focus, because the button that was pressed is gone afterwards. */
+        async toggle(isExpanded: boolean) {
+            this.isExpanded = isExpanded
+            await this.$nextTick()
+            const next = isExpanded
+                ? (this.$refs.copy as InstanceType<typeof BButton>).$el
+                : this.$refs.show
+            ;(next as HTMLElement).focus({ preventScroll: true })
+        },
         checkScroll() {
             const code = this.$refs.code as HTMLElement | null
             // Asking for the size makes the browser lay out the page, and a folded block has no
             // use for the answer
-            if (!code || !(this.isExpanded || this.expanded)) return
+            if (!code || !this.isOpen) return
             this.isScrollable =
                 code.scrollWidth > code.clientWidth || code.scrollHeight > code.clientHeight
         },

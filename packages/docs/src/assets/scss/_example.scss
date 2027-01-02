@@ -10,7 +10,8 @@
     border-bottom-right-radius: cv.getVar("radius");
     border-bottom-left-radius: cv.getVar("radius");
     // color: rgba(0, 0, 0, 0.7);
-    .button-container {
+    // Not the buttons inside the code, which come later in the example
+    > .button-container {
         position: absolute;
         display: inline-flex;
         background: cv.getVar("warning");
