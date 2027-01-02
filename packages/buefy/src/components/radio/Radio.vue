@@ -27,19 +27,20 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 
 const Radio = defineComponent({
     name: 'BRadio',
     mixins: [CheckRadioMixin],
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             const classes = ['b-radio radio', this.size, { 'is-disabled': this.disabled }]
             return this.buefyClass('radio', classes)
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             return this.buefyClass('radio.input')
         },
-        checkPartClass(): unknown {
+        checkPartClass(): CssClasses {
             return this.buefyClass('radio.check', ['check', this.type])
         },
     },

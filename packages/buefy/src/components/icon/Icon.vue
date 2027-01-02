@@ -31,7 +31,7 @@ import type { PropType } from 'vue'
 import type { ComponentIconAlias, CssIconAlias, IconPack, SvgIconAlias } from '../../utils/config'
 import { getConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
-import type { CssRootPart } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { getIconPack, type InternalIconPack } from '../../utils/icons'
 import { resolveAlias } from '../../utils/iconAliases'
 import { iconHook } from '../../utils/iconHook'
@@ -75,7 +75,7 @@ export default defineComponent({
         cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
-        iconPartClass(): unknown {
+        iconPartClass(): CssClasses {
             return this.buefyClass(this.cssPart ?? 'icon', [
                 'icon',
                 this.newType,

@@ -115,10 +115,10 @@ _listLabel: {
 _hasRenderedOptions: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 }, {
-rootPartClass(): unknown;
-menuPartClass(): unknown;
-headerPartClass(): unknown;
-footerPartClass(): unknown;
+rootPartClass(): CssClasses;
+menuPartClass(): CssClasses;
+headerPartClass(): CssClasses;
+footerPartClass(): CssClasses;
 computedData(): DataItem[];
 isEmpty(): boolean;
 whiteList(): any[];
@@ -138,8 +138,8 @@ maxHeight: string | undefined;
 };
 }, {
 buefyClass: BuefyClass;
-getAutocompletePartClass(inBody: boolean): unknown;
-getOptionPartClass(option: any): unknown;
+getAutocompletePartClass(inBody: boolean): CssClasses;
+getOptionPartClass(option: any): CssClasses;
 syncWindowListeners(): void;
 setHovered(option: any): void;
 isHovered(option: any): boolean;
@@ -282,12 +282,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -415,12 +415,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -1394,9 +1394,9 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
-rootPartClass(): unknown;
-inputPartClass(): unknown;
-checkPartClass(): unknown;
+rootPartClass(): CssClasses;
+inputPartClass(): CssClasses;
+checkPartClass(): CssClasses;
 isChecked(): boolean;
 checkmarkAlias(): SvgIconAlias;
 }, {
@@ -1494,9 +1494,9 @@ expanded: BooleanConstructor;
 }, unknown, {
 isFocused: boolean;
 }, {
-controlPartClass(): unknown;
-inputPartClass(): unknown;
-buttonPartClass(): unknown;
+controlPartClass(): CssClasses;
+inputPartClass(): CssClasses;
+buttonPartClass(): CssClasses;
 checked(): boolean;
 }, {
 buefyClass: BuefyClass;
@@ -1970,12 +1970,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -2103,12 +2103,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -2662,12 +2662,12 @@ default: () => boolean;
     messageRequests: number;
     _isField: boolean;
     }, {
-    fieldPartClass(): unknown;
-    labelColumnPartClass(): unknown;
-    labelPartClass(): unknown;
-    bodyPartClass(): unknown;
+    fieldPartClass(): CssClasses;
+    labelColumnPartClass(): CssClasses;
+    labelPartClass(): CssClasses;
+    bodyPartClass(): CssClasses;
     groupPartAttrs(): object;
-    messagePartClass(): unknown;
+    messagePartClass(): CssClasses;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
     'is-horizontal': boolean;
@@ -2795,12 +2795,12 @@ default: () => boolean;
     messageRequests: number;
     _isField: boolean;
     }, {
-    fieldPartClass(): unknown;
-    labelColumnPartClass(): unknown;
-    labelPartClass(): unknown;
-    bodyPartClass(): unknown;
+    fieldPartClass(): CssClasses;
+    labelColumnPartClass(): CssClasses;
+    labelPartClass(): CssClasses;
+    bodyPartClass(): CssClasses;
     groupPartAttrs(): object;
-    messagePartClass(): unknown;
+    messagePartClass(): CssClasses;
     rootClasses(): (string[] | {
     'is-expanded': boolean;
     'is-horizontal': boolean;
@@ -3473,12 +3473,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -3606,12 +3606,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -4124,12 +4124,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -4257,12 +4257,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -4652,8 +4652,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
-rootPartClass(): unknown;
-contentPartClass(): unknown;
+rootPartClass(): CssClasses;
+contentPartClass(): CssClasses;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -4980,11 +4980,11 @@ _hasClippedTouch: boolean;
 timeOutID: ReturnType<typeof setTimeout> | undefined;
 timeOutID2: ReturnType<typeof setTimeout> | undefined;
 }, {
-rootPartClass(): unknown;
-triggerPartClass(): unknown;
-backgroundPartClass(): unknown;
-menuPartClass(): unknown;
-contentPartClass(): unknown;
+rootPartClass(): CssClasses;
+triggerPartClass(): CssClasses;
+backgroundPartClass(): CssClasses;
+menuPartClass(): CssClasses;
+contentPartClass(): CssClasses;
 isInBody(): boolean;
 trapsFocus(): boolean;
 hasMenuKeys(): boolean;
@@ -5006,7 +5006,7 @@ overflow: string | undefined;
 hoverable(): boolean;
 }, {
 buefyClass: BuefyClass;
-getDropdownPartClass(classes: unknown, inBody?: boolean): unknown;
+getDropdownPartClass(classes: unknown, inBody?: boolean): CssClasses;
 moveToBody(): void;
 moveFromBody(): void;
 handleScroll(): void;
@@ -5172,7 +5172,7 @@ type: StringConstructor;
 default: string;
 };
 }, unknown, unknown, {
-itemPartClass(): unknown;
+itemPartClass(): CssClasses;
 anchorClasses(): {
 'is-disabled': boolean;
 'is-paddingless': boolean;
@@ -5279,12 +5279,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -5379,7 +5379,7 @@ customClass: StringConstructor;
 both: BooleanConstructor;
 cssPart: PropType<CssRootPart>;
 }, unknown, unknown, {
-iconPartClass(): unknown;
+iconPartClass(): CssClasses;
 iconDrawn(): DrawnIcon | undefined;
 iconMeaningName(): string;
 resolvedAlias(): IconAlias | null;
@@ -5607,11 +5607,11 @@ isPasswordVisible: boolean;
 isIconKeyDown: boolean;
 _elementRef: string;
 }, {
-controlPartClass(): unknown;
-inputPartClass(): unknown;
+controlPartClass(): CssClasses;
+inputPartClass(): CssClasses;
 leftIconPartAttrs(): object;
 rightIconPartAttrs(): object;
-counterPartClass(): unknown;
+counterPartClass(): CssClasses;
 computedValue: {
 get(): string | number | null | undefined;
 set(value: string | number | undefined): void;
@@ -5770,12 +5770,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -5903,12 +5903,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -6504,8 +6504,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
-rootPartClass(): unknown;
-contentPartClass(): unknown;
+rootPartClass(): CssClasses;
+contentPartClass(): CssClasses;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -7050,7 +7050,7 @@ focusedControl: ControlOperation | null;
 _elementRef: string;
 _$intervalRef: ReturnType<typeof setTimeout> | undefined;
 }, {
-rootPartClass(): unknown;
+rootPartClass(): CssClasses;
 buefyTexts(): BuefyTexts["numberinput"];
 computedValue: {
 get(): number | string | null | undefined;
@@ -7084,8 +7084,8 @@ stepDecimals(): number;
 disabledOrUndefined(): true | undefined;
 }, {
 buefyClass: BuefyClass;
-getControlPartClass(operation: ControlOperation): unknown;
-getButtonPartClass(control: ControlOperation): unknown;
+getControlPartClass(operation: ControlOperation): CssClasses;
+getButtonPartClass(control: ControlOperation): CssClasses;
 isDisabled(control: ControlOperation): boolean;
 keepsFocus(control: ControlOperation): boolean;
 decrement(): void;
@@ -7213,12 +7213,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7346,12 +7346,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7745,12 +7745,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -7878,12 +7878,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -8437,9 +8437,9 @@ showValue: boolean;
 
 // @public (undocumented)
 const __VLS_Radio: DefineComponent<    {}, {}, {}, {
-rootPartClass(): unknown;
-inputPartClass(): unknown;
-checkPartClass(): unknown;
+rootPartClass(): CssClasses;
+inputPartClass(): CssClasses;
+checkPartClass(): CssClasses;
 }, {
 buefyClass: BuefyClass;
 }, DefineComponent<    {
@@ -8510,9 +8510,9 @@ expanded: BooleanConstructor;
 }, unknown, {
 isFocused: boolean;
 }, {
-controlPartClass(): unknown;
-inputPartClass(): unknown;
-buttonPartClass(): unknown;
+controlPartClass(): CssClasses;
+inputPartClass(): CssClasses;
+buttonPartClass(): CssClasses;
 isSelected(): boolean;
 labelClass(): (string | {
 'is-selected': boolean;
@@ -8772,9 +8772,9 @@ nativeSize: (NumberConstructor | StringConstructor)[];
 selected: any;
 _elementRef: string;
 }, {
-controlPartClass(): unknown;
-boxPartClass(): unknown;
-selectPartClass(): unknown;
+controlPartClass(): CssClasses;
+boxPartClass(): CssClasses;
+selectPartClass(): CssClasses;
 iconPartAttrs(): object;
 computedValue: {
 get(): any;
@@ -8912,12 +8912,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -9045,12 +9045,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -10089,9 +10089,9 @@ default: boolean;
 newValue: string | number | boolean | Function | unknown[] | Date | Record<string, any> | undefined;
 isMouseDown: boolean;
 }, {
-rootPartClass(): unknown;
-inputPartClass(): unknown;
-checkPartClass(): unknown;
+rootPartClass(): CssClasses;
+inputPartClass(): CssClasses;
+checkPartClass(): CssClasses;
 computedValue: {
 get(): string | number | boolean | Function | unknown[] | Record<string, any> | {
 toString: () => string;
@@ -11646,12 +11646,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -11779,12 +11779,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -12489,12 +12489,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -12622,12 +12622,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -13482,12 +13482,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -13615,12 +13615,12 @@ pendingControls: Raw<Set<unknown>>;
 messageRequests: number;
 _isField: boolean;
 }, {
-fieldPartClass(): unknown;
-labelColumnPartClass(): unknown;
-labelPartClass(): unknown;
-bodyPartClass(): unknown;
+fieldPartClass(): CssClasses;
+labelColumnPartClass(): CssClasses;
+labelPartClass(): CssClasses;
+bodyPartClass(): CssClasses;
 groupPartAttrs(): object;
-messagePartClass(): unknown;
+messagePartClass(): CssClasses;
 rootClasses(): (string[] | {
 'is-expanded': boolean;
 'is-horizontal': boolean;
@@ -14268,7 +14268,7 @@ export default Buefy;
 // @public
 interface BuefyClass {
     // (undocumented)
-    <Name extends CssPartName>(this: WithApp, name: Name | CssRootPart, classes?: unknown, ...rest: Name extends keyof CssPartDetails ? [detail: CssPartDetails[Name], appClass?: unknown] : [detail?: undefined, appClass?: unknown]): unknown;
+    <Name extends CssPartName>(this: WithApp, name: Name | CssRootPart, classes?: unknown, ...rest: Name extends keyof CssPartDetails ? [detail: CssPartDetails[Name], appClass?: unknown] : [detail?: undefined, appClass?: unknown]): CssClasses;
 }
 
 // @public (undocumented)
@@ -14785,6 +14785,9 @@ export interface CssAdapter {
 
 // @public
 export type CssAdapterFunction = (part: CssPart) => string | (string | false | null | undefined)[] | null | undefined;
+
+// @public
+type CssClasses = string | false | null | undefined | Record<string, unknown> | CssClasses[];
 
 // @public
 export interface CssColor {
@@ -15308,8 +15311,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
-rootPartClass(): unknown;
-contentPartClass(): unknown;
+rootPartClass(): CssClasses;
+contentPartClass(): CssClasses;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;
@@ -16214,8 +16217,8 @@ isInContainer: boolean;
 _scrollLock: ScrollLockMode | null;
 _isDeactivated: boolean;
 }, {
-rootPartClass(): unknown;
-contentPartClass(): unknown;
+rootPartClass(): CssClasses;
+contentPartClass(): CssClasses;
 cancelOptions(): ModalCancellableOption[];
 showX(): boolean;
 newWidth(): string;

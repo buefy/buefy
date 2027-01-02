@@ -30,6 +30,7 @@ import { defineComponent } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { looseEqual } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -49,14 +50,14 @@ const RadioButon = defineComponent({
         }
     },
     computed: {
-        controlPartClass(): unknown {
+        controlPartClass(): CssClasses {
             const classes = ['control', { 'is-expanded': this.expanded }]
             return this.buefyClass('radio-button.control', classes)
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             return this.buefyClass('radio-button.input')
         },
-        buttonPartClass(): unknown {
+        buttonPartClass(): CssClasses {
             return this.buefyClass('radio-button', ['b-radio radio button', this.labelClass])
         },
         isSelected() {

@@ -157,6 +157,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { buefyClass, findPart, findParts } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
@@ -450,22 +451,22 @@ export default defineComponent({
         }
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             return this.getAutocompletePartClass(false)
         },
-        menuPartClass(): unknown {
+        menuPartClass(): CssClasses {
             const classes = [
                 'dropdown dropdown-menu',
                 { 'is-opened-top': this.isOpenedTop && !this.appendToBody },
             ]
             return this.buefyClass('autocomplete.menu', classes)
         },
-        headerPartClass(): unknown {
+        headerPartClass(): CssClasses {
             const highlighted = !!this.headerHovered
             const classes = ['dropdown-item dropdown-header', { 'is-hovered': highlighted }]
             return this.buefyClass('autocomplete.header', classes)
         },
-        footerPartClass(): unknown {
+        footerPartClass(): CssClasses {
             const highlighted = !!this.footerHovered
             const classes = ['dropdown-item dropdown-footer', { 'is-hovered': highlighted }]
             return this.buefyClass('autocomplete.footer', classes)

@@ -65,7 +65,7 @@ import type { PropType, VNode } from 'vue'
 
 import { currentConfig } from '../../utils/appConfig'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
-import type { CssRootPart } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { isFragment, isTag } from '../../utils/helpers'
 import { isKnown } from '../../utils/knownElements'
 import BFieldBody from './FieldBody.vue'
@@ -271,10 +271,10 @@ const Field = defineComponent({
         }
     },
     computed: {
-        fieldPartClass(): unknown {
+        fieldPartClass(): CssClasses {
             return this.buefyClass(this.cssPart ?? 'field', ['field', this.rootClasses])
         },
-        labelColumnPartClass(): unknown {
+        labelColumnPartClass(): CssClasses {
             return this.buefyClass(
                 'field.label-column',
                 ['field-label', this.fieldLabelSize],
@@ -282,16 +282,16 @@ const Field = defineComponent({
                 this.customClass,
             )
         },
-        labelPartClass(): unknown {
+        labelPartClass(): CssClasses {
             return this.buefyClass('field.label', 'label')
         },
-        bodyPartClass(): unknown {
+        bodyPartClass(): CssClasses {
             return this.buefyClass('field.body', 'field-body')
         },
         groupPartAttrs(): object {
             return getRootPartAttrs(this, 'field.group', this.innerFieldClasses)
         },
-        messagePartClass(): unknown {
+        messagePartClass(): CssClasses {
             return this.buefyClass('field.message', ['help', this.newType])
         },
         rootClasses() {

@@ -1,7 +1,7 @@
 import { getCurrentInstance } from 'vue'
 
 import { buefyClass, getAdapters } from './cssAdapter'
-import type { CssPartDetails, CssRootPart } from './cssAdapter'
+import type { CssClasses, CssPartDetails, CssRootPart } from './cssAdapter'
 import type { CssPartName } from './cssParts'
 import type { CssPartValues } from './cssStates'
 
@@ -36,7 +36,7 @@ export function useBuefyClass<Values extends object>(getValues: () => Values) {
         ...rest: Name extends keyof CssPartDetails
             ? [detail: CssPartDetails[Name], appClass?: unknown]
             : [detail?: undefined, appClass?: unknown]
-    ): unknown => {
+    ): CssClasses => {
         const hasAdapter = getAdapters(component).length > 0
         const source = hasAdapter ? { ...getValues(), ...component } : component
         return buefyClass.call(source, name as 'button', classes, ...(rest as []))

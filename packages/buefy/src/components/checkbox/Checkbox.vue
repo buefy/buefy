@@ -48,6 +48,7 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { resolveAlias } from '../../utils/iconAliases'
 import type { SvgIconAlias } from '../../utils/config'
@@ -84,14 +85,14 @@ export default defineComponent({
         },
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             const classes = ['b-checkbox checkbox', this.size, { 'is-disabled': this.disabled }]
             return this.buefyClass('checkbox', classes)
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             return this.buefyClass('checkbox.input')
         },
-        checkPartClass(): unknown {
+        checkPartClass(): CssClasses {
             return this.buefyClass('checkbox.check', ['check', this.type])
         },
         isChecked(): boolean {

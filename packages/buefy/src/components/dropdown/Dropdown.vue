@@ -66,6 +66,7 @@ import type { PropType } from 'vue'
 import trapFocus from '../../directives/trapFocus'
 import { currentConfig } from '../../utils/appConfig'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import {
     removeElement,
     createAbsoluteElement,
@@ -288,19 +289,19 @@ export default defineComponent({
         }
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             return this.getDropdownPartClass(['dropdown dropdown-menu-animation', this.rootClasses])
         },
-        triggerPartClass(): unknown {
+        triggerPartClass(): CssClasses {
             return this.buefyClass('dropdown.trigger', 'dropdown-trigger')
         },
-        backgroundPartClass(): unknown {
+        backgroundPartClass(): CssClasses {
             return this.buefyClass('dropdown.background', 'background')
         },
-        menuPartClass(): unknown {
+        menuPartClass(): CssClasses {
             return this.buefyClass('dropdown.menu', 'dropdown-menu')
         },
-        contentPartClass(): unknown {
+        contentPartClass(): CssClasses {
             return this.buefyClass('dropdown.content', 'dropdown-content')
         },
         // an inline menu is a part of the page

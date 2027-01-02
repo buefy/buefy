@@ -40,6 +40,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { defineComponent, type PropType } from 'vue'
 import CheckRadioAttrsMixin from '../../utils/CheckRadioAttrsMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 
@@ -91,13 +92,13 @@ const Switch = defineComponent({
         }
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             return this.buefyClass('switch', ['switch', this.newClass])
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             return this.buefyClass('switch.input')
         },
-        checkPartClass(): unknown {
+        checkPartClass(): CssClasses {
             return this.buefyClass('switch.check', ['check', this.checkClasses])
         },
         computedValue: {

@@ -29,6 +29,7 @@
 import { defineComponent } from 'vue'
 import CheckRadioMixin from '../../utils/CheckRadioMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isChecked } from '../../utils/looseEqual'
 import { trackElement } from '../../utils/knownElements'
 
@@ -48,14 +49,14 @@ export default defineComponent({
         }
     },
     computed: {
-        controlPartClass(): unknown {
+        controlPartClass(): CssClasses {
             const classes = ['control', { 'is-expanded': this.expanded }]
             return this.buefyClass('checkbox-button.control', classes)
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             return this.buefyClass('checkbox-button.input')
         },
-        buttonPartClass(): unknown {
+        buttonPartClass(): CssClasses {
             const classes = [
                 'b-checkbox checkbox button',
                 this.checked ? this.type : null,

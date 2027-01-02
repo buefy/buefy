@@ -38,6 +38,7 @@ import BIcon from '../icon/Icon.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, statusIconProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { markSelected } from '../../utils/selectedOption'
 import { isSSR } from '../../utils/ssr'
 import { trackElement } from '../../utils/knownElements'
@@ -92,17 +93,17 @@ export default defineComponent({
         }
     },
     computed: {
-        controlPartClass(): unknown {
+        controlPartClass(): CssClasses {
             const classes = [
                 'control',
                 { 'is-expanded': this.expanded, 'has-icons-left': this.icon },
             ]
             return this.buefyClass('select.control', classes)
         },
-        boxPartClass(): unknown {
+        boxPartClass(): CssClasses {
             return this.buefyClass('select.box', ['select', this.spanClasses])
         },
-        selectPartClass(): unknown {
+        selectPartClass(): CssClasses {
             return this.buefyClass('select')
         },
         iconPartAttrs(): object {

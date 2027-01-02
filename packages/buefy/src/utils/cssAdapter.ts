@@ -3,6 +3,12 @@ import type { ComponentPublicInstance } from 'vue'
 import { getConfig } from './appConfig'
 import type { CssPartName } from './cssParts'
 
+/**
+ * What `:class` takes. The same as `ClassValue` of Vue, which Vue only has since 3.5 and checks
+ * since then.
+ */
+export type CssClasses = string | false | null | undefined | Record<string, unknown> | CssClasses[]
+
 /** The parts that are the root of another component of Buefy. */
 export type CssRootPartName = 'field.group' | 'input.icon' | 'select.icon'
 
@@ -71,7 +77,7 @@ export interface BuefyClass {
         ...rest: Name extends keyof CssPartDetails
             ? [detail: CssPartDetails[Name], appClass?: unknown]
             : [detail?: undefined, appClass?: unknown]
-    ): unknown
+    ): CssClasses
 }
 
 /**
@@ -101,15 +107,15 @@ export const buefyClass: BuefyClass = function (
     classes?: unknown,
     detail?: unknown,
     appClass?: unknown,
-): unknown {
+): CssClasses {
     for (const adapter of getAdapters(this)) {
         const answer = adapter(this, name, classes, detail)
-        if (answer) return [answer, appClass]
+        if (answer) return [answer, appClass] as CssClasses
     }
-    if (typeof name === 'object') return [classes, name.classes]
-    if (!appClass) return classes
+    if (typeof name === 'object') return [classes, name.classes] as CssClasses
+    if (!appClass) return classes as CssClasses
     const [first, ...others] = classes as unknown[]
-    return [first, appClass, others]
+    return [first, appClass, others] as CssClasses
 }
 
 /**
@@ -125,8 +131,10 @@ export const getRootPartAttrs = <Name extends CssRootPartName>(
     name: Name,
     classes: unknown,
     ...[detail]: Name extends keyof CssPartDetails ? [detail: CssPartDetails[Name]] : []
-): { class: unknown } | { cssPart: CssRootPart } =>
-    getAdapters(vm).length > 0 ? { cssPart: { name, classes, vm, detail } } : { class: classes }
+): { class: CssClasses } | { cssPart: CssRootPart } =>
+    getAdapters(vm).length > 0
+        ? { cssPart: { name, classes, vm, detail } }
+        : { class: classes as CssClasses }
 
 /**
  * The elements that a class of Buefy stands for, or else another selector, such as a role.

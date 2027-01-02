@@ -46,6 +46,7 @@ import type { PropType, VNode } from 'vue'
 
 import trapFocus from '../../directives/trapFocus'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { closeMenusInside, isEscapeTarget, trackOverlay } from '../../utils/openOverlays'
@@ -184,7 +185,7 @@ const Modal = defineComponent({
         }
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             const classes = [
                 'modal is-active',
                 {
@@ -194,7 +195,7 @@ const Modal = defineComponent({
             ]
             return this.buefyClass('modal', classes)
         },
-        contentPartClass(): unknown {
+        contentPartClass(): CssClasses {
             const classes = ['animation-content', { 'modal-content': !this.hasModalCard }]
             return this.buefyClass('modal.content', classes)
         },

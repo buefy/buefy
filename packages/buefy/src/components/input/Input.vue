@@ -98,6 +98,7 @@ import { inputTexts, textsOf } from '../../utils/texts'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { findStatusColor } from '../../utils/helpers'
 import { trackElement } from '../../utils/knownElements'
 
@@ -166,10 +167,10 @@ export default defineComponent({
         }
     },
     computed: {
-        controlPartClass(): unknown {
+        controlPartClass(): CssClasses {
             return this.buefyClass('input.control', ['control', this.rootClasses])
         },
-        inputPartClass(): unknown {
+        inputPartClass(): CssClasses {
             const multiline = this.type === 'textarea'
             const classes = [multiline ? 'textarea' : 'input', this.inputClasses]
             return this.buefyClass('input', classes)
@@ -184,7 +185,7 @@ export default defineComponent({
             const classes = ['is-right', { 'is-clickable': clickable }]
             return getRootPartAttrs(this, 'input.icon', classes, 'right')
         },
-        counterPartClass(): unknown {
+        counterPartClass(): CssClasses {
             const classes = ['help counter', { 'is-invisible': !this.isFocused }]
             return this.buefyClass('input.counter', classes)
         },

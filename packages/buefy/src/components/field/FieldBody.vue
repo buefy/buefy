@@ -3,6 +3,7 @@ import { Comment, Fragment, Text, defineComponent, h as createElement, resolveCo
 import type { ComponentPublicInstance, VNode } from 'vue'
 
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 
 export default defineComponent({
     name: 'BFieldBody',
@@ -21,7 +22,7 @@ export default defineComponent({
         },
     },
     computed: {
-        bodyPartClass(): unknown {
+        bodyPartClass(): CssClasses {
             return this.buefyClass('field.body', 'field-body')
         },
     },

@@ -94,6 +94,7 @@ import BIcon from '../icon/Icon.vue'
 import BInput from '../input/Input.vue'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
 import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 
 type BFieldInstance = InstanceType<typeof BField>
@@ -197,7 +198,7 @@ export default defineComponent({
         }
     },
     computed: {
-        rootPartClass(): unknown {
+        rootPartClass(): CssClasses {
             return this.buefyClass('numberinput', ['b-numberinput field', this.fieldClasses])
         },
         buefyTexts(): BuefyTexts['numberinput'] {
