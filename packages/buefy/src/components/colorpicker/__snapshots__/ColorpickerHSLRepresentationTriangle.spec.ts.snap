@@ -21,15 +21,15 @@ exports[`BColorpickerHSLRepresentationTriangle > render correctly 1`] = `
     </foreignObject>
     <g style="transform: rotate(210deg);">
       <foreignObject x="96" y="0" width="8" height="24">
-        <div class="hue-range-thumb" style="background-color: rgb(0, 128, 255);" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuenow="210" aria-valuemax="360"></div>
+        <div class="hue-range-thumb" style="background-color: rgb(0, 128, 255);" role="slider" tabindex="0" aria-label="Hue" aria-valuemin="0" aria-valuenow="210" aria-valuemax="359"></div>
       </foreignObject>
     </g>
   </g>
   <g class="colorpicker-triangle-slider-sl" style="transform: rotate(210deg) translate(50%, 50%);">
     <path d="M0 -78L67.54998149484 39H-67.54998149484z" fill="url(#cp-triangle-gradient-ligthness-0)"></path>
     <path d="M0 -78L67.54998149484 39H-67.54998149484z" fill="url(#cp-triangle-gradient-saturation-0)" style="mix-blend-mode: overlay;"></path>
-    <foreignObject x="34.010373654636" y="-44.885000000000005" width="12" height="12">
-      <div class="sl-range-thumb" style="background-color: rgb(17, 51, 85);" tabindex="0" role="slider" aria-label="Saturation and lightness" aria-valuemin="0" aria-valuenow="67" aria-valuemax="100" aria-valuetext="67%, 20%"></div>
+    <foreignObject x="34.010373654636" y="-42.575" width="12" height="12">
+      <div class="sl-range-thumb" style="background-color: rgb(18, 51, 84);" tabindex="0" role="slider" aria-label="Saturation and lightness" aria-valuemin="0" aria-valuenow="65" aria-valuemax="100" aria-valuetext="65%, 20%"></div>
     </foreignObject>
   </g>
 </svg>"

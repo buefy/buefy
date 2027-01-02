@@ -300,10 +300,9 @@ class Color {
         const [red, green, blue] = Array.from(this.$channels).map((c) => c / 255)
         const [min, max] = [Math.min(red, green, blue), Math.max(red, green, blue)]
         const delta = max - min
+        const lightness = (max + min) / 2
 
-        return delta !== 0
-            ? Math.round((delta / (1 - Math.abs(2 * this.lightness - 1))) * 100) / 100
-            : 0
+        return delta !== 0 ? Math.round((delta / (1 - Math.abs(2 * lightness - 1))) * 100) / 100 : 0
     }
 
     setSaturation(value: number) {
