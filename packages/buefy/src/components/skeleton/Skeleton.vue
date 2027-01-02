@@ -2,6 +2,8 @@
 import { h as createElement } from 'vue'
 import type { DefineComponent } from 'vue'
 
+import { useBuefyClass } from '../../utils/useBuefyClass'
+
 const SKELETON_POSITIONS = ['', 'is-centered', 'is-right']
 type SkeletonPosition = (typeof SKELETON_POSITIONS)[number]
 
@@ -19,13 +21,18 @@ export interface SkeletonProps {
 
 const BSkeleton = (props: SkeletonProps) => {
     if (!props.active) return
+    // a function component has an instance only while it renders, which is now
+    const buefyClass = useBuefyClass<SkeletonProps>(() => props)
     const items = []
     const width = props.width
     const height = props.height
     for (let i = 0; i < props.count; i++) {
         items.push(
             createElement('div', {
-                class: ['b-skeleton-item', { 'is-rounded': props.rounded }],
+                class: buefyClass('skeleton.item', [
+                    'b-skeleton-item',
+                    { 'is-rounded': props.rounded },
+                ]),
                 key: i,
                 style: {
                     height: height === undefined ? null : isNaN(+height) ? height : height + 'px',
@@ -38,7 +45,12 @@ const BSkeleton = (props: SkeletonProps) => {
     return createElement(
         'div',
         {
-            class: ['b-skeleton', props.size, props.position, { 'is-animated': props.animated }],
+            class: buefyClass('skeleton', [
+                'b-skeleton',
+                props.size,
+                props.position,
+                { 'is-animated': props.animated },
+            ]),
         },
         items,
     )

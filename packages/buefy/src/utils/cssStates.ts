@@ -20,6 +20,7 @@ import type BProgressBar from '../components/progress/ProgressBar.vue'
 import type BRadio from '../components/radio/Radio.vue'
 import type BRadioButton from '../components/radio/RadioButton.vue'
 import type BSelect from '../components/select/Select.vue'
+import type { SkeletonProps } from '../components/skeleton/Skeleton.vue'
 import type BSwitch from '../components/switch/Switch.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
@@ -164,6 +165,7 @@ type ProgressValues = Values<
     'type' | 'size' | 'rounded' | 'value' | 'max' | 'isNative'
 >
 type ProgressBarValues = Values<typeof BProgressBar, 'type' | 'parentProgress'>
+type SkeletonValues = Pick<SkeletonProps, 'size' | 'position' | 'animated' | 'rounded'>
 const badge = (vm: BadgeValues) => ({
     type: vm.type,
     size: vm.size,
@@ -336,6 +338,13 @@ const progressBar = ({ type, parentProgress }: ProgressBarValues) => ({
     rounded: parentProgress.rounded,
 })
 
+const skeleton = (vm: SkeletonValues) => ({
+    size: vm.size,
+    position: vm.position,
+    animated: vm.animated,
+    rounded: vm.rounded,
+})
+
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
     [Key in Exclude<keyof State, 'tone' | 'passiveTone'>]: State[Key] extends boolean
@@ -471,6 +480,8 @@ export const cssStates = {
     'progress.value': progress,
     'progress.bar': progressBar,
     'progress.bar-value': progressBar,
+    skeleton,
+    'skeleton.item': skeleton,
 } satisfies {
     [Name in CssPartName]: (
         vm: never,

@@ -370,6 +370,16 @@ export interface CssPartStates {
         rounded: boolean
     }
     'progress.bar-value': CssPartStates['progress.bar']
+
+    skeleton: {
+        size: CssSize | undefined
+        /** At the start if it is missing. */
+        position: 'centered' | 'right' | (string & {}) | undefined
+        animated: boolean
+        rounded: boolean
+    }
+    /** One line. Buefy sets its width and height, and makes it round if it is a circle. */
+    'skeleton.item': CssPartStates['skeleton']
 }
 
 /**

@@ -80,6 +80,8 @@ const bulmaParts: Record<CssPartName, string> = {
     'progress.value': '.progress-value',
     'progress.bar': '.progress-bar',
     'progress.bar-value': '.progress-value',
+    skeleton: '.b-skeleton',
+    'skeleton.item': '.b-skeleton-item',
 }
 
 /** The classes of states that are not `is-` and the name or value of the state. */

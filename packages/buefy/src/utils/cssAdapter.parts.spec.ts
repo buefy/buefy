@@ -120,6 +120,8 @@ const allParts: Record<CssPartName, true> = {
     'progress.value': true,
     'progress.bar': true,
     'progress.bar-value': true,
+    skeleton: true,
+    'skeleton.item': true,
 }
 
 const readSource = (path: string) =>
