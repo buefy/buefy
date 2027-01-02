@@ -86,8 +86,9 @@ describe.each(adapters)('an adapter for %s', (_, adapter) => {
 
     it('turns the triangle of a colorpicker around its middle', async () => {
         await show('<b-colorpicker inline model-value="#00ff00" />', adapter)
-        const groups = all('svg g, svg foreignObject')
-        expect(groups.length).toBeGreaterThan(3)
+        // only groups turn, and WebKit has another origin for the `foreignObject` in them
+        const groups = all('svg g')
+        expect(groups).toHaveLength(3)
         for (const group of groups) {
             const origin = getComputedStyle(group).transformOrigin.split(' ')
             expect(origin[0]).toBe(origin[1])
