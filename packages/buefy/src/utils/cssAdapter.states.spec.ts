@@ -602,9 +602,10 @@ const sourceOf = (part: CssPartName) => {
 
 /** What no case can show for a part. */
 const impossible: string[] = [
-    // only a horizontal field has the column, and it passes its controls on to other fields
+    // only a horizontal field has the column
     'field.label-column horizontal: false',
     'field.label-column labelPosition: a text',
+    // a field that is horizontal from the start passes its controls on to other fields
     'field.label-column hasNumberinput: true',
     'field.label-column numberinputSize: a text',
     'field.label-column numberinputCompact: true',
