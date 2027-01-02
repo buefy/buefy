@@ -4,6 +4,7 @@ import type { Mock, MockInstance } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { BLoading, LoadingProgrammatic } from '@components/loading'
+import { part } from '../../../test-adapters/parts'
 
 type LoadingProgrammaticInstance = ReturnType<typeof LoadingProgrammatic.prototype.open>
 
@@ -91,11 +92,11 @@ describe('BLoading', () => {
 
         it('Is called', () => {
             expect(spyOnAppendChild).toHaveBeenCalled()
-            expect(window.document.querySelector('.loading-overlay')).toBeTruthy()
+            expect(window.document.querySelector(part('loading'))).toBeTruthy()
         })
 
         it('Is full page', () => {
-            expect(window.document.querySelector('.is-full-page')).toBeTruthy()
+            expect(window.document.querySelector(part('loading', 'fullPage'))).toBeTruthy()
         })
 
         it('manage close', async () => {
@@ -104,11 +105,11 @@ describe('BLoading', () => {
 
             loading.close()
             expect(onClose).toHaveBeenCalled()
-            expect(window.document.querySelector('.loading-overlay')).toBeTruthy()
+            expect(window.document.querySelector(part('loading'))).toBeTruthy()
             expect(setTimeout).toHaveBeenLastCalledWith(expect.any(Function), 150)
 
             vi.advanceTimersByTime(150)
-            expect(window.document.querySelector('.loading-overlay')).toBeFalsy()
+            expect(window.document.querySelector(part('loading'))).toBeFalsy()
         })
     })
 
@@ -117,12 +118,12 @@ describe('BLoading', () => {
         vi.useFakeTimers()
         const loading = new LoadingProgrammatic().open()
         await loading.$nextTick()
-        expect(document.querySelector('.loading-overlay')).toBeTruthy()
+        expect(document.querySelector(part('loading'))).toBeTruthy()
 
         expect(() => loading.close()).not.toThrow()
         vi.advanceTimersByTime(150)
         vi.useRealTimers()
-        expect(document.querySelector('.loading-overlay')).toBeFalsy()
+        expect(document.querySelector(part('loading'))).toBeFalsy()
     })
 
     describe('programmatic with a container', () => {
@@ -153,12 +154,12 @@ describe('BLoading', () => {
         })
 
         it('Is called', () => {
-            expect(container.querySelector('.loading-overlay')).toBeTruthy()
+            expect(container.querySelector(part('loading'))).toBeTruthy()
             expect(spyOnAppendChild).toHaveBeenCalled()
         })
 
         it('Is not full page', () => {
-            expect(container.querySelector('.is-full-page')).toBeFalsy()
+            expect(container.querySelector(part('loading', 'fullPage'))).toBeFalsy()
         })
     })
 })

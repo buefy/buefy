@@ -1,13 +1,9 @@
 <template>
     <transition :name="animation">
-        <div
-            class="loading-overlay is-active"
-            :class="{ 'is-full-page': displayInFullPage }"
-            v-show="isActive"
-            v-if="isActive">
-            <div class="loading-background" @click="cancel" />
+        <div :class="rootPartClass" v-show="isActive" v-if="isActive">
+            <div :class="buefyClass('loading.background', 'loading-background')" @click="cancel" />
             <slot>
-                <div class="loading-icon" />
+                <div :class="buefyClass('loading.icon', 'loading-icon')" />
             </slot>
         </div>
     </transition>
@@ -16,6 +12,8 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { isClosedBeforeMounted, startClosing } from '../../utils/closeGuard'
@@ -62,6 +60,14 @@ const Loading = defineComponent({
             displayInFullPage: this.isFullPage,
         }
     },
+    computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('loading', [
+                'loading-overlay is-active',
+                { 'is-full-page': this.displayInFullPage },
+            ])
+        },
+    },
     watch: {
         modelValue(value) {
             this.isActive = value
@@ -71,6 +77,7 @@ const Loading = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         /*
          * Close the Modal if canCancel.
          */

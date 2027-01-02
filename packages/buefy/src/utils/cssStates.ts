@@ -12,6 +12,7 @@ import type BFieldBody from '../components/field/FieldBody.vue'
 import type BIcon from '../components/icon/Icon.vue'
 import type BImage from '../components/image/Image.vue'
 import type BInput from '../components/input/Input.vue'
+import type BLoading from '../components/loading/Loading.vue'
 import type BModal from '../components/modal/Modal.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
 import type BRadio from '../components/radio/Radio.vue'
@@ -154,6 +155,7 @@ type AutocompleteValues = Values<
     | 'footerHovered'
     | 'selectableFooter'
 >
+type LoadingValues = Values<typeof BLoading, 'displayInFullPage'>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
 const badge = (vm: BadgeValues) => ({
     type: vm.type,
@@ -305,6 +307,8 @@ const autocomplete = (vm: AutocompleteValues) => ({
     position: vm.isOpenedTop ? 'top' : 'bottom',
 })
 
+const loading = (vm: LoadingValues) => ({ fullPage: vm.displayInFullPage })
+
 const modal = (vm: ModalValues) => ({
     fullScreen: vm.fullScreen,
     inContainer: vm.isInContainer,
@@ -434,6 +438,9 @@ export const cssStates = {
         highlighted: !!vm.footerHovered,
         selectable: vm.selectableFooter,
     }),
+    loading,
+    'loading.background': loading,
+    'loading.icon': loading,
     modal,
     'modal.background': modal,
     'modal.content': modal,

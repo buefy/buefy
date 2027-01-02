@@ -332,6 +332,15 @@ export interface CssPartStates {
     'autocomplete.empty': CssPartStates['autocomplete.content']
     'autocomplete.footer': CssPartStates['autocomplete.header']
 
+    /** It is only on the page while it is open. */
+    loading: {
+        /** It covers the page, and not only the element around it. */
+        fullPage: boolean
+    }
+    'loading.background': CssPartStates['loading']
+    /** It has to turn. Not there if the app has its own in the slot. */
+    'loading.icon': CssPartStates['loading']
+
     modal: {
         fullScreen: boolean
         /** It covers an element of the app, and not the page. */
