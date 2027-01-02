@@ -140,6 +140,7 @@ const allParts: Record<CssPartName, true> = {
     'tag.text': true,
     'tag.close': true,
     taglist: true,
+    toast: true,
 }
 
 const readSource = (path: string) =>

@@ -548,6 +548,7 @@ export const cssStates = {
     'tag.text': tag,
     'tag.close': tag,
     taglist: ({ attached }: TaglistValues) => ({ attached }),
+    toast: notice,
 } satisfies {
     [Name in CssPartName]: (
         vm: never,

@@ -100,6 +100,7 @@ const bulmaParts: Record<CssPartName, string> = {
     'tag.text': '.tag > span:not(.icon)',
     'tag.close': ':is(.delete, .is-delete, .has-delete-icon)',
     taglist: '.tags',
+    toast: '.toast',
 }
 
 /** The classes of states that are not `is-` and the name or value of the state. */

@@ -448,6 +448,8 @@ export interface CssPartStates {
         /** The tags are attached to each other. */
         attached: boolean
     }
+
+    toast: CssColor & { position: CssNoticePosition }
 }
 
 /**

@@ -6,8 +6,7 @@
                 @mouseenter="pause"
                 @mouseleave="removePause"
                 v-show="isActive"
-                class="toast"
-                :class="[type, position]"
+                :class="rootPartClass"
                 :aria-hidden="!isActive"
                 role="alert"
                 v-bind="noticeAttrs">
@@ -27,6 +26,7 @@
 import { defineComponent } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
+import type { CssClasses } from '../../utils/cssAdapter'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
 
@@ -41,6 +41,11 @@ const Toast = defineComponent({
         return {
             newDuration: this.duration || getConfig(this.$.appContext).defaultToastDuration,
         }
+    },
+    computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('toast', ['toast', this.type, this.position])
+        },
     },
 })
 
