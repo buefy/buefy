@@ -99,11 +99,11 @@ describe('searchPages', () => {
     })
 
     it('leaves out what is no page to look for', () => {
-        const paths = ['certificate of completion', 'page not found', 'expo']
+        const paths = ['certificate of completion', 'page not found', 'home']
             .flatMap(searchPages)
             .map(({ path }) => path)
         expect(paths).not.toContain('/learn/certificate')
         expect(paths).not.toContain('/notfound')
-        expect(paths).not.toContain('/expo')
+        expect(paths).not.toContain('/')
     })
 })

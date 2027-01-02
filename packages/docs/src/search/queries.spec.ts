@@ -134,6 +134,19 @@ describe('what readers look for', () => {
         ['tailwind', '/documentation/tailwind'],
         // Names with an inner capital, as most people type them
         ['typescript', '/documentation/start#typescript'],
+        ['min-date', '/documentation/datepicker#api-datepicker-prop-min-date'],
+        ['sortable', '/documentation/table#api-table-column-prop-sortable'],
+        // The pages of the site itself
+        ['changelog', '/changelog'],
+        ['release notes', '/changelog'],
+        ['support', '/support'],
+        ['discord', '/support'],
+        ['contribute', '/contribute'],
+        ['sponsor', '/sponsors'],
+        ['donate', '/sponsors'],
+        ['enterprise', '/enterprise'],
+        ['expo', '/expo'],
+        ['privacy', '/privacy'],
         ['startloading', '/documentation/dialog#api-dialog-method-startLoading'],
     ])('opens the best place for %s', (term, path) => {
         expect(search(term)[0].path).toBe(path)

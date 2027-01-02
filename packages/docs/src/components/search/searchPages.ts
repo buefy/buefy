@@ -13,6 +13,9 @@ import type { Search, SearchResult } from './results'
 /** Nobody reads more, and drawing hundreds of them makes typing slow. */
 const MAX_RESULTS = 30
 
+/** The home page needs no search, and the certificate only makes sense at the end of Learn. */
+const LEFT_OUT = new Set(['/', 'notfound', 'learn/certificate'])
+
 const upperFirst = (text: string) => text[0].toUpperCase() + text.slice(1)
 /** "Table", or "Table Column" for a part of it. */
 const nameOf = (title: string, part = '') =>
@@ -77,11 +80,7 @@ export function* entriesOf(name: string, index: SearchIndex): Generator<Entry<Se
  * @param index - Without one, only the titles and descriptions of the pages can be found.
  */
 export function createSearch(index: SearchIndex = {}): Search {
-    const names = Object.keys(routes).filter((name) => {
-        const { menu, noindex } = routes[name]
-        // The certificate only makes sense at the end of Learn
-        return menu && menu !== 'expo' && !noindex
-    })
+    const names = Object.keys(routes).filter((name) => !LEFT_OUT.has(name))
     const match = createMatcher(names.flatMap((name) => [...entriesOf(name, index)]))
     return (term) => {
         const seen = new Set<string>()
