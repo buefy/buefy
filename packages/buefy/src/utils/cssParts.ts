@@ -412,6 +412,16 @@ export interface CssPartStates {
     /** One line. Buefy sets its width and height, and makes it round if it is a circle. */
     'skeleton.item': CssPartStates['skeleton']
 
+    snackbar: CssColor & { position: CssNoticePosition }
+    /** The text of the `message` prop. */
+    'snackbar.text': CssPartStates['snackbar']
+    /** Around a button. */
+    'snackbar.action': CssPartStates['snackbar'] & {
+        /** It is the button that only closes the snackbar. */
+        cancel: boolean
+    }
+    'snackbar.button': CssPartStates['snackbar.action']
+
     tag: CssColor & {
         size: CssSize | undefined
         rounded: boolean

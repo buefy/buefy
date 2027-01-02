@@ -4,8 +4,7 @@
             <div
                 ref="notice"
                 v-show="isActive"
-                class="snackbar"
-                :class="[type, position]"
+                :class="rootPartClass"
                 @mouseenter="pause"
                 @mouseleave="removePause"
                 :role="actionText ? 'alertdialog' : 'alert'"
@@ -17,21 +16,27 @@
                 </template>
                 <template v-else>
                     <!-- eslint-disable-next-line vue/no-v-html -->
-                    <div class="text" :id="getNameId()" v-html="message" />
+                    <div
+                        :class="buefyClass('snackbar.text', 'text')"
+                        :id="getNameId()"
+                        v-html="message" />
                 </template>
                 <div
                     v-if="cancelText"
-                    class="action is-light is-cancel"
+                    :class="buefyClass('snackbar.action', 'action is-light is-cancel', true)"
                     @click="
                         isActive &&
                         ((isPaused = false), (close as (event: MouseEvent) => void)($event))
                     ">
-                    <button class="button">
+                    <button :class="buefyClass('snackbar.button', 'button', true)">
                         {{ cancelText }}
                     </button>
                 </div>
-                <div v-if="actionText" class="action" @click="action" :class="type">
-                    <button class="button">
+                <div
+                    v-if="actionText"
+                    :class="buefyClass('snackbar.action', ['action', type], false)"
+                    @click="action">
+                    <button :class="buefyClass('snackbar.button', 'button', false)">
                         {{ actionText }}
                     </button>
                 </div>
@@ -46,6 +51,7 @@ import type { PropType } from 'vue'
 import { currentConfig, getConfig } from '../../utils/appConfig'
 import { snackbarTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
+import type { CssClasses } from '../../utils/cssAdapter'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import NoticeMixin from '../../utils/NoticeMixin'
 
@@ -75,6 +81,11 @@ const Snackbar = defineComponent({
             newDuration: this.duration || getConfig(this.$.appContext).defaultSnackbarDuration,
             _nameId: undefined as string | undefined,
         }
+    },
+    computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('snackbar', ['snackbar', this.type, this.position])
+        },
     },
     methods: {
         /**

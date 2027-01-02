@@ -28,6 +28,10 @@ export interface CssPartDetails {
     /** Whether it is highlighted. */
     'autocomplete.option': boolean
     notices: 'top' | 'bottom'
+    /** Whether it belongs to the button that cancels. */
+    'snackbar.action': boolean
+    /** Whether it is the button that cancels. */
+    'snackbar.button': boolean
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */
