@@ -3,13 +3,13 @@
         <div class="block">
             <b-field label="Format and locale">
                 <b-field>
-                    <b-select v-model="format">
+                    <b-select v-model="format" aria-label="Format">
                         <option value="raw">Raw</option>
                         <option value="percent">Percent</option>
                     </b-select>
                 </b-field>
                 <b-field>
-                    <b-select v-model="locale">
+                    <b-select v-model="locale" aria-label="Locale">
                         <option :value="undefined"></option>
                         <option value="de-DE">de-DE</option>
                         <option value="en-CA">en-CA</option>
@@ -32,6 +32,7 @@
         <b-field label="Simple indicator">
             <b-slider
                 v-model="value1"
+                aria-label="Simple indicator"
                 indicator
                 :tooltip="false"
                 :max="10000"
@@ -41,6 +42,7 @@
         <b-field label="Custom format (bypass locale)">
             <b-slider
                 v-model="value2"
+                aria-label="Custom format"
                 :custom-formatter="(val) => val + '%'"
                 :tooltip="false"
                 indicator></b-slider>

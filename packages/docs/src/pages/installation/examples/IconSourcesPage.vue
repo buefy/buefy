@@ -15,7 +15,7 @@
                 {{ row.stars }}
             </b-table-column>
         </b-table>
-        <b-rate :model-value="3.5" class="mt-4" />
+        <b-rate :model-value="3.5" aria-label="Rating" class="mt-4" />
         <b-button icon-left="home" class="mt-4">An icon of the app</b-button>
     </div>
 </template>

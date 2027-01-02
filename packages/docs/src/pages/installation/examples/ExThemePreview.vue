@@ -7,49 +7,68 @@
                     <h4 class="title is-6 mb-4">Theme Controls</h4>
 
                     <div class="field">
-                        <label class="label is-small">
+                        <label class="label is-small" for="theme-primary">
                             Primary Color
                             <span class="color-swatch" :style="{ background: primaryHex }" />
                         </label>
                         <div class="control">
-                            <input class="color-input" type="color" v-model="primaryHex" />
+                            <input
+                                id="theme-primary"
+                                class="color-input"
+                                type="color"
+                                v-model="primaryHex" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="label is-small">
+                        <label class="label is-small" for="theme-success">
                             Success Color
                             <span class="color-swatch" :style="{ background: successHex }" />
                         </label>
                         <div class="control">
-                            <input class="color-input" type="color" v-model="successHex" />
+                            <input
+                                id="theme-success"
+                                class="color-input"
+                                type="color"
+                                v-model="successHex" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="label is-small">
+                        <label class="label is-small" for="theme-danger">
                             Danger Color
                             <span class="color-swatch" :style="{ background: dangerHex }" />
                         </label>
                         <div class="control">
-                            <input class="color-input" type="color" v-model="dangerHex" />
+                            <input
+                                id="theme-danger"
+                                class="color-input"
+                                type="color"
+                                v-model="dangerHex" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="label is-small">
+                        <label class="label is-small" for="theme-warning">
                             Warning Color
                             <span class="color-swatch" :style="{ background: warningHex }" />
                         </label>
                         <div class="control">
-                            <input class="color-input" type="color" v-model="warningHex" />
+                            <input
+                                id="theme-warning"
+                                class="color-input"
+                                type="color"
+                                v-model="warningHex" />
                         </div>
                     </div>
 
                     <div class="field">
-                        <label class="label is-small">Border Radius: {{ radius }}px</label>
+                        <label class="label is-small" for="theme-radius"
+                            >Border Radius: {{ radius }}px</label
+                        >
                         <div class="control">
                             <input
+                                id="theme-radius"
                                 type="range"
                                 v-model.number="radius"
                                 min="0"
@@ -94,11 +113,21 @@
                     </div>
 
                     <div class="preview-row">
-                        <b-progress type="is-primary" :value="65" :max="100" show-value />
+                        <b-progress
+                            aria-label="Upload"
+                            type="is-primary"
+                            :value="65"
+                            :max="100"
+                            show-value />
                     </div>
 
                     <div class="preview-row">
-                        <b-progress type="is-success" :value="40" :max="100" show-value />
+                        <b-progress
+                            aria-label="Upload"
+                            type="is-success"
+                            :value="40"
+                            :max="100"
+                            show-value />
                     </div>
                 </div>
             </div>

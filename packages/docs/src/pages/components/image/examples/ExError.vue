@@ -10,6 +10,7 @@
         <b-image
             src="https://picsum.photos/id/error/600/400"
             src-fallback="https://picsum.photos/id/237/600/400"
+            alt="A black puppy on a wooden floor"
             ratio="6by4"
             @load="onLoad"
             @error="onError"></b-image>

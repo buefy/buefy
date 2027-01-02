@@ -4,14 +4,14 @@
             <b-switch v-model="indeterminate"> Indeterminate </b-switch>
             <b-field label="Type and Size">
                 <b-field grouped>
-                    <b-select v-model="type" placeholder="Type">
+                    <b-select v-model="type" placeholder="Type" aria-label="Type">
                         <option :value="undefined">Default</option>
                         <option value="is-primary">Primary</option>
                         <option value="is-success">Success</option>
                         <option value="is-warning">Warning</option>
                         <option value="is-danger">Danger</option>
                     </b-select>
-                    <b-select v-model="size" placeholder="Size">
+                    <b-select v-model="size" placeholder="Size" aria-label="Size">
                         <option :value="undefined">Default</option>
                         <option value="is-small">Small</option>
                         <option value="is-medium">Medium</option>
@@ -25,12 +25,13 @@
             </b-switch>
             <b-field label="Format and Precision">
                 <b-field>
-                    <b-select v-model="format" :disabled="!showValue">
+                    <b-select v-model="format" aria-label="Format" :disabled="!showValue">
                         <option value="raw">Raw</option>
                         <option value="percent">Percent</option>
                     </b-select>
                     <b-numberinput
                         v-model="precision"
+                        aria-label="Precision"
                         :disabled="!showValue"
                         controls-position="compact" />
                 </b-field>
@@ -56,6 +57,7 @@
         </div>
 
         <b-progress
+            aria-label="Upload"
             :type="type"
             :size="size"
             :max="100000"

@@ -3,16 +3,18 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import type { Component } from 'vue'
 import Buefy from 'buefy'
 
-const examples = import.meta.glob<{ default: Component }>(
-    './{table,datepicker,switch,tabs}/examples/*.vue',
-)
+const examples = import.meta.glob<{ default: Component }>([
+    './{carousel,datepicker,dropdown,field,image,numberinput,otpinput,progress}/examples/*.vue',
+    './{select,slider,switch,table,tabs}/examples/*.vue',
+])
 
-/** Fields that `b-table` and `b-datepicker` make themselves. Their names have to come from there. */
+/** What a component makes itself. Its name has to come from there. */
 const LIBRARY = [
     '.checkbox-cell',
     '.table-mobile-sort',
     '.multi-sort-cancel-icon',
     '.datepicker-header',
+    '.carousel > .progress',
     // The search fields of the columns, without the one that an example puts there
     'thead th input:not([placeholder])',
 ].join()
@@ -41,7 +43,13 @@ describe('examples', () => {
             (list) =>
                 !list.closest(LIBRARY) && !list.getAttribute('aria-label') && !list.labels.length,
         )
+        // Only the label counts: a number inside is the value
+        const values = [
+            ...document.body.querySelectorAll('[role="slider"], progress, [role="progressbar"]'),
+        ].filter((element) => !element.closest(LIBRARY) && !element.getAttribute('aria-label'))
         const images = [...document.body.querySelectorAll('img:not([alt])')]
-        expect([...nameless, ...lists, ...images].map(({ outerHTML }) => outerHTML)).toEqual([])
+        expect(
+            [...nameless, ...lists, ...values, ...images].map(({ outerHTML }) => outerHTML),
+        ).toEqual([])
     })
 })

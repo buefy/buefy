@@ -1,7 +1,7 @@
 <template>
     <section>
         <b-field>
-            <b-numberinput></b-numberinput>
+            <b-numberinput aria-label="Quantity"></b-numberinput>
         </b-field>
 
         <b-field label="Left">

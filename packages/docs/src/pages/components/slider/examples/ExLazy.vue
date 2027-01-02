@@ -1,10 +1,10 @@
 <template>
     <section>
         <b-field grouped>
-            <b-input v-model="value" type="number"></b-input>
+            <b-input v-model="value" type="number" aria-label="Value"></b-input>
         </b-field>
         <b-field>
-            <b-slider v-model="value" lazy></b-slider>
+            <b-slider v-model="value" aria-label="Value" lazy></b-slider>
         </b-field>
     </section>
 </template>

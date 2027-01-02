@@ -43,6 +43,8 @@ export default defineComponent({
                     maxlength: 10,
                 },
                 trapFocus: true,
+                ariaRole: 'dialog',
+                ariaModal: true,
                 onConfirm: (value) =>
                     this.$buefy.toast.open({ message: [`Your name is: ${value}`] }),
             })
@@ -58,6 +60,8 @@ export default defineComponent({
                     max: 99,
                 },
                 trapFocus: true,
+                ariaRole: 'dialog',
+                ariaModal: true,
                 onConfirm: (value) =>
                     this.$buefy.toast.open({ message: [`Your age is: ${value}`] }),
             })
@@ -72,6 +76,8 @@ export default defineComponent({
                 },
                 confirmText: 'Send',
                 trapFocus: true,
+                ariaRole: 'dialog',
+                ariaModal: true,
                 closeOnConfirm: false,
                 onConfirm: (value, { close, startLoading }) => {
                     startLoading()
@@ -93,6 +99,8 @@ export default defineComponent({
                 },
                 confirmText: 'Send',
                 trapFocus: true,
+                ariaRole: 'dialog',
+                ariaModal: true,
                 closeOnConfirm: false,
                 onConfirm: (value, { startLoading, cancelLoading }) => {
                     startLoading()

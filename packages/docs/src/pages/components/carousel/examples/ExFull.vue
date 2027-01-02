@@ -80,7 +80,7 @@
                     <div class="hero-body has-text-centered">
                         <p class="title">{{ carousel.title }}</p>
                         <b-input :placeholder="carousel.title"></b-input>
-                        <p>A link that <a href="#arrow">goes to arrow</a></p>
+                        <p>A link that <a href="#arrow" class="is-underlined">goes to arrow</a></p>
                     </div>
                 </section>
             </b-carousel-item>

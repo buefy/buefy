@@ -7,13 +7,17 @@
         @click="switchGallery(true)">
         <b-carousel-item v-for="(item, i) in 20" :key="i">
             <a class="image">
-                <img :src="getImgUrl(i)" />
+                <img :src="getImgUrl(i)" :alt="`Photo ${i + 1}`" />
             </a>
         </b-carousel-item>
         <span v-if="gallery" @click="switchGallery(false)" class="modal-close is-large" />
         <template #indicators="props">
             <figure class="al image" :draggable="false">
-                <img :draggable="false" :src="getImgUrl(props.i)" :title="props.i" />
+                <img
+                    :draggable="false"
+                    :src="getImgUrl(props.i)"
+                    :alt="`Photo ${props.i + 1}`"
+                    :title="props.i" />
             </figure>
         </template>
     </b-carousel>

@@ -4,7 +4,7 @@
             <div class="card">
                 <div class="card-image">
                     <figure class="image is-5by4">
-                        <a @click="info(list.index)"><img :src="list.image" /></a>
+                        <a @click="info(list.index)"><img :src="list.image" :alt="list.title" /></a>
                     </figure>
                     <b-tag type="is-danger" rounded style="position: absolute; top: 0"
                         ><b>50%</b></b-tag
@@ -16,13 +16,18 @@
                         <p class="subtitle is-7">@johnsmith</p>
                         <b-field grouped>
                             <p class="control" v-if="list.rating">
-                                <b-rate :model-value="list.rating" show-score disabled />
+                                <b-rate
+                                    :model-value="list.rating"
+                                    :aria-label="`Rating of ${list.title}`"
+                                    show-score
+                                    disabled />
                             </p>
                             <p class="control" style="margin-left: auto">
                                 <b-button
                                     size="is-small"
                                     type="is-danger"
                                     icon-left="heart"
+                                    :aria-label="`Like ${list.title}`"
                                     outlined />
                             </p>
                         </b-field>

@@ -2,9 +2,9 @@
     <div>
         <div class="content">
             <p>
-                With the keyboard, <kbd>Enter</kbd> in the input opens the calendar, the arrow keys
-                move between days, <kbd>Enter</kbd> or <kbd>Space</kbd> selects one and
-                <kbd>Escape</kbd> closes it.
+                With the keyboard, <kbd>Enter</kbd> in the input opens the calendar. Press
+                <kbd>Tab</kbd> until you reach the days, then the arrow keys move between them,
+                <kbd>Enter</kbd> or <kbd>Space</kbd> selects one and <kbd>Escape</kbd> closes it.
             </p>
             <p>
                 Give the input a label, for example with the <code>label</code> of a field. Screen
