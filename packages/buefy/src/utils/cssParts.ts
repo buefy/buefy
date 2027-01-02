@@ -351,6 +351,25 @@ export interface CssPartStates {
     'modal.background': CssPartStates['modal']
     'modal.content': CssPartStates['modal']
     'modal.close': CssPartStates['modal']
+    progress: CssColor & {
+        size: CssSize | undefined
+        rounded: boolean
+        /** The bar reaches below the value in the middle, which may need another color. */
+        moreThanHalf: boolean
+        /** It has several bars, which are `progress.bar`, in place of the native `<progress>`. */
+        hasBars: boolean
+    }
+    /** The native `<progress>`. In CSS, `:indeterminate` tells that it has no value. */
+    'progress.native': CssPartStates['progress']
+    /** The value, which lies over the native `<progress>`. */
+    'progress.value': CssPartStates['progress']
+    /** One of several bars. Buefy sets its width. */
+    'progress.bar': CssColor & {
+        /** Of the progress around it, like `rounded`. */
+        size: CssSize | undefined
+        rounded: boolean
+    }
+    'progress.bar-value': CssPartStates['progress.bar']
 }
 
 /**

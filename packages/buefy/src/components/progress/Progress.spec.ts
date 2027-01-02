@@ -2,6 +2,7 @@ import { mount, shallowMount } from '@vue/test-utils'
 import type { Component } from 'vue'
 import BProgress from '@components/progress/Progress.vue'
 import { describe, expect, it, vi } from 'vitest'
+import { part } from '../../../test-adapters/parts'
 
 describe('BProgress', () => {
     it('is called', () => {
@@ -45,9 +46,10 @@ describe('BProgress', () => {
             })
             expect(wrapper.attributes()).toEqual({
                 ...attrs,
-                class: 'progress-wrapper b',
+                class: expect.stringMatching(/ b$/),
                 'aria-hidden': 'true',
             })
+            expect(wrapper.element.matches(part('progress'))).toBe(true)
             expect(Object.keys(progress.attributes()).sort()).toEqual(['class', 'max', 'value'])
             await wrapper.trigger('click')
             expect(onClick).toHaveBeenCalledTimes(1)
@@ -92,7 +94,7 @@ describe('BProgress', () => {
         const wrapper = shallowMount(BProgress)
         await wrapper.setProps({ value })
 
-        expect(wrapper.find('.progress').attributes().value).toEqual(`${value}`)
+        expect(wrapper.find(part('progress.native')).attributes().value).toEqual(`${value}`)
     })
 
     describe('Passing a value prop', () => {
@@ -102,7 +104,7 @@ describe('BProgress', () => {
             })
 
             await wrapper.vm.$nextTick()
-            expect(wrapper.find('.progress').attributes().value).toEqual(undefined)
+            expect(wrapper.find(part('progress.native')).attributes().value).toEqual(undefined)
         })
 
         describe('Passing true to show-value prop', () => {
@@ -114,9 +116,9 @@ describe('BProgress', () => {
                         showValue: true,
                     },
                 })
-                expect(wrapper.find('.progress-wrapper').find('p.progress-value').text()).toEqual(
-                    `${value}`,
-                )
+                expect(
+                    wrapper.find(`${part('progress')} > p${part('progress.value')}`).text(),
+                ).toEqual(`${value}`)
             })
 
             it('display the value as percent when passing "percent" for the format prop', async () => {
@@ -134,7 +136,9 @@ describe('BProgress', () => {
                 })
 
                 await wrapper.vm.$nextTick()
-                expect(wrapper.find('.progress').text()).toEqual(`${(value * max) / 100}%`)
+                expect(wrapper.find(part('progress.native')).text()).toEqual(
+                    `${(value * max) / 100}%`,
+                )
             })
 
             it('display the trailing zeroes when setting the keepTrailingZeroes prop', () => {
@@ -148,7 +152,7 @@ describe('BProgress', () => {
                     },
                 })
 
-                expect(wrapper.find('.progress').text()).toEqual(`${value}.00`)
+                expect(wrapper.find(part('progress.native')).text()).toEqual(`${value}.00`)
             })
         })
     })

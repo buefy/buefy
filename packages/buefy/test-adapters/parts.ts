@@ -75,6 +75,11 @@ const bulmaParts: Record<CssPartName, string> = {
     'modal.background': '.modal-background',
     'modal.content': '.modal-content',
     'modal.close': '.modal-close',
+    progress: '.progress-wrapper',
+    'progress.native': '.progress',
+    'progress.value': '.progress-value',
+    'progress.bar': '.progress-bar',
+    'progress.bar-value': '.progress-value',
 }
 
 /** The classes of states that are not `is-` and the name or value of the state. */

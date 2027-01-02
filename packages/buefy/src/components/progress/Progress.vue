@@ -1,20 +1,16 @@
 <template>
-    <div
-        class="progress-wrapper"
-        :class="[wrapperClasses, { 'is-squared': !rounded }]"
-        v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <progress
             v-if="isNative"
             ref="progress"
-            class="progress"
-            :class="[newType, { 'is-squared': !rounded }]"
+            :class="nativePartClass"
             :max="max"
             :value="value"
             v-bind="progressAttrs">
             {{ newValue }}
         </progress>
         <slot v-else name="bar" />
-        <p v-if="isNative && showValue" class="progress-value">
+        <p v-if="isNative && showValue" :class="buefyClass('progress.value', 'progress-value')">
             <slot>{{ newValue }}</slot>
         </p>
     </div>
@@ -22,8 +18,11 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import type { PropType } from 'vue'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { numberFormat } from '../../utils/intl'
 import { canMoveAttrs, setInheritAttrs } from '../../utils/inheritAttrs'
 
@@ -90,8 +89,24 @@ const Progress = defineComponent({
                 return typeof value === 'string'
             },
         },
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass(this.cssPart ?? 'progress', [
+                'progress-wrapper',
+                this.wrapperClasses,
+                { 'is-squared': !this.rounded },
+            ])
+        },
+        nativePartClass(): CssClasses {
+            return this.buefyClass('progress.native', [
+                'progress',
+                this.newType,
+                { 'is-squared': !this.rounded },
+            ])
+        },
         isIndeterminate() {
             return this.value === undefined || this.value === null
         },
@@ -159,6 +174,7 @@ const Progress = defineComponent({
         },
     },
     methods: {
+        buefyClass,
         calculateValue(value: number | undefined) {
             if (value === undefined || value === null || isNaN(value)) {
                 return undefined

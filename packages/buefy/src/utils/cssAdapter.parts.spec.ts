@@ -115,6 +115,11 @@ const allParts: Record<CssPartName, true> = {
     'modal.background': true,
     'modal.content': true,
     'modal.close': true,
+    progress: true,
+    'progress.native': true,
+    'progress.value': true,
+    'progress.bar': true,
+    'progress.bar-value': true,
 }
 
 const readSource = (path: string) =>

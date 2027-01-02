@@ -15,6 +15,8 @@ import type BInput from '../components/input/Input.vue'
 import type BLoading from '../components/loading/Loading.vue'
 import type BModal from '../components/modal/Modal.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
+import type BProgress from '../components/progress/Progress.vue'
+import type BProgressBar from '../components/progress/ProgressBar.vue'
 import type BRadio from '../components/radio/Radio.vue'
 import type BRadioButton from '../components/radio/RadioButton.vue'
 import type BSelect from '../components/select/Select.vue'
@@ -157,6 +159,11 @@ type AutocompleteValues = Values<
 >
 type LoadingValues = Values<typeof BLoading, 'displayInFullPage'>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
+type ProgressValues = Values<
+    typeof BProgress,
+    'type' | 'size' | 'rounded' | 'value' | 'max' | 'isNative'
+>
+type ProgressBarValues = Values<typeof BProgressBar, 'type' | 'parentProgress'>
 const badge = (vm: BadgeValues) => ({
     type: vm.type,
     size: vm.size,
@@ -315,6 +322,20 @@ const modal = (vm: ModalValues) => ({
     hasCard: vm.hasModalCard,
 })
 
+const progress = (vm: ProgressValues) => ({
+    type: vm.type,
+    size: vm.size,
+    rounded: vm.rounded,
+    moreThanHalf: !!vm.value && vm.value > vm.max / 2,
+    hasBars: !vm.isNative,
+})
+
+const progressBar = ({ type, parentProgress }: ProgressBarValues) => ({
+    type: type || parentProgress.type,
+    size: parentProgress.size,
+    rounded: parentProgress.rounded,
+})
+
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
     [Key in Exclude<keyof State, 'tone' | 'passiveTone'>]: State[Key] extends boolean
@@ -445,6 +466,11 @@ export const cssStates = {
     'modal.background': modal,
     'modal.content': modal,
     'modal.close': modal,
+    progress,
+    'progress.native': progress,
+    'progress.value': progress,
+    'progress.bar': progressBar,
+    'progress.bar-value': progressBar,
 } satisfies {
     [Name in CssPartName]: (
         vm: never,

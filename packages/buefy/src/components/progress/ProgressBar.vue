@@ -1,13 +1,12 @@
 <template>
     <div
-        class="progress-bar"
-        :class="newType"
+        :class="rootPartClass"
         role="progressbar"
         :aria-valuenow="value"
         :aria-valuemax="parentProgress.max"
         aria-valuemin="0"
         :style="{ width: barWidth }">
-        <p v-if="newShowValue" class="progress-value">
+        <p v-if="newShowValue" :class="buefyClass('progress.bar-value', 'progress-value')">
             <slot>{{ newValue }}</slot>
         </p>
     </div>
@@ -15,6 +14,8 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import Progress, { PROGRESS_INJECTION_KEY } from './Progress.vue'
 
@@ -43,6 +44,9 @@ const ProgressBar = defineComponent({
         },
     },
     computed: {
+        rootPartClass(): CssClasses {
+            return this.buefyClass('progress.bar', ['progress-bar', this.newType])
+        },
         parentProgress() {
             return this.parent as ProgressInstance
         },
@@ -59,6 +63,7 @@ const ProgressBar = defineComponent({
             return `${((this.value === undefined ? 0 : this.value) * 100) / this.parentProgress.max}%`
         },
     },
+    methods: { buefyClass },
 })
 
 export type ProgressBarProps = ExtractComponentProps<typeof ProgressBar>
