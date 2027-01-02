@@ -1,6 +1,6 @@
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, type ComponentCustomProperties } from 'vue'
 
 import { defineCssAdapter } from '../src'
 import type { CssAdapterFunction, CssPartName } from '../src'
@@ -195,4 +195,52 @@ describe.each([
         expect(focused()?.getAttribute('aria-label')).toBe('Increase')
         expect(state.count).toBe(2)
     })
+
+    it('a notice gets the clicks', async () => {
+        const state = show(
+            `<b-button id="open" @click="open($buefy)">Open</b-button><p>{{ count }}</p>`,
+            {
+                count: 0,
+                open: ({ snackbar }: ComponentCustomProperties['$buefy']) => {
+                    snackbar.open({
+                        message: 'Deleted',
+                        actionText: 'Undo',
+                        indefinite: true,
+                        onAction: () => state.count++,
+                    })
+                },
+            },
+        ) as { count: number }
+        await userEvent.click($('#open'))
+        const undo = page.getByRole('button', { name: 'Undo' })
+        await expect.element(undo).toBeVisible()
+        await settle()
+        await userEvent.click(undo)
+        await expect.element(undo).not.toBeInTheDocument()
+        expect(state.count).toBe(1)
+    })
+
+    it('a loading in a container closes with Escape', async () => {
+        const state = show(
+            `<div style="position: relative"><b-loading v-model="isOpen" can-cancel :is-full-page="false" /></div>`,
+            { isOpen: true },
+        )
+        await settle()
+        await press('Escape')
+        await expect.poll(() => state.isOpen).toBe(false)
+    })
+
+    it.each(['', 'attached'])(
+        'the close button of a tag works with the keys %s',
+        async (attached) => {
+            const state = show(
+                `<b-tag v-if="isOpen" closable ${attached} @close="isOpen = false">A</b-tag>`,
+                { isOpen: true },
+            )
+            await press('Tab')
+            expect(focused()?.getAttribute('aria-label')).toBe('Remove')
+            await press('Enter')
+            await expect.poll(() => state.isOpen).toBe(false)
+        },
+    )
 })

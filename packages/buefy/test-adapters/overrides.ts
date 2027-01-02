@@ -40,6 +40,15 @@ export const overrides: Override[] = [
     },
     {
         adapter: 'plain',
+        tests: ['2by1', '3by1', 'b2y1'].map(
+            (ratio) =>
+                `src/components/image/Image.spec.ts > BImage > keeps the classes of ratio "${ratio}"`,
+        ),
+        expect: 'fails',
+        reason: 'They compare the whole `class` with the one for Bulma.',
+    },
+    {
+        adapter: 'plain',
         tests: [
             'src/components/modal/Modal.spec.ts > BModal > has the class that makes a modal visible',
         ],
@@ -81,11 +90,13 @@ export const overrides: Override[] = [
             'test-browser/direction.spec.ts > left-to-right text in dir="auto" > has the icon of a closed node of a tree as the styles have it',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Carousel > has the next arrow and the last indicator at the end',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > CarouselList > has arrows that point outwards, and the previous one at the start',
+            'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points to the next item of a breadcrumb, unless an app decides',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-right',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with chevron-left',
             'test-browser/rtl-scripts.spec.ts > in a ltr page > Icons > points down when the details of a row are open, with play',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Carousel > has the next arrow and the last indicator at the end',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > CarouselList > has arrows that point outwards, and the previous one at the start',
+            'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points to the next item of a breadcrumb, unless an app decides',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Pagination',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Datepicker',
             'test-browser/rtl-scripts.spec.ts > in a rtl page > Icons > points outwards on the buttons of Steps',
@@ -135,10 +146,22 @@ export const overrides: Override[] = [
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: ',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: is-large',
             'test-browser/inputs.spec.ts > shows only the spinner on a loading color picker',
+            'test-browser/reduced-motion.spec.ts > with reduced motion > does not keep a skeleton moving',
             'test-browser/reduced-motion.spec.ts > with reduced motion > keeps what shows that something is still working',
         ],
         expect: 'fails',
         reason: 'They check what Bulma shows: the ring of the focus, a spinner, the width of a field.',
+    },
+    {
+        adapter: 'plain',
+        tests: ['ltr', 'rtl'].flatMap((dir) =>
+            [320, 1024, 1366].map(
+                (width) =>
+                    `test-browser/table-scrollable.spec.ts > a scrollable table, ${dir} > at ${width}px > keeps the overlay over all of a loading table`,
+            ),
+        ),
+        expect: 'fails',
+        reason: 'The CSS of a table makes the overlay as large as the table, and finds it by its class.',
     },
     {
         adapter: 'plain',

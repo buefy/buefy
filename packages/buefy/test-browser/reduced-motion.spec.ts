@@ -233,10 +233,10 @@ describe('with reduced motion', () => {
             // Starts to look before the click: on a busy computer, the notice can be gone again by
             // the time the browser reports the click as done.
             await Promise.all([
-                opened(`.notices .${kind}`),
+                opened(`.notices ${part(kind)}`),
                 userEvent.click(page.getByRole('button', { name: 'Open' })),
             ])
-            await expect.poll(() => find(`.notices .${kind}`)).toBeNull()
+            await expect.poll(() => find(`.notices ${part(kind)}`)).toBeNull()
             expect(events).toEqual(['close'])
             expect([...motion]).toEqual([])
         },
@@ -263,15 +263,20 @@ describe('with reduced motion', () => {
         expect([...motion]).toEqual([])
     })
 
-    it('does not animate what has a duration of its own', async () => {
-        mount(`<b-rate /><b-clockpicker inline /><b-skeleton />`)
-        const duration = (selector: string, kind: 'transition' | 'animation') =>
-            parseFloat(getComputedStyle(find(selector)!)[`${kind}Duration`])
-        expect(duration('.rate-item', 'transition')).toBeCloseTo(0.00001, 6)
-        expect(duration('.b-clockpicker-body', 'transition')).toBeCloseTo(0.00001, 6)
-        expect(duration('.b-clockpicker-face-hand', 'transition')).toBeCloseTo(0.00001, 6)
-        expect(duration('.b-skeleton-item', 'animation')).toBeCloseTo(0.00001, 6)
-        await expect.poll(() => find('.b-skeleton-item')!.getAnimations()).toEqual([])
+    it('does not animate what has a duration of its own', () => {
+        mount(`<b-rate /><b-clockpicker inline />`)
+        const duration = (selector: string) =>
+            parseFloat(getComputedStyle(find(selector)!).transitionDuration)
+        expect(duration('.rate-item')).toBeCloseTo(0.00001, 6)
+        expect(duration('.b-clockpicker-body')).toBeCloseTo(0.00001, 6)
+        expect(duration('.b-clockpicker-face-hand')).toBeCloseTo(0.00001, 6)
+    })
+
+    it('does not keep a skeleton moving', async () => {
+        mount(`<b-skeleton />`)
+        const item = find(part('skeleton.item'))!
+        expect(parseFloat(getComputedStyle(item).animationDuration)).toBeCloseTo(0.00001, 6)
+        await expect.poll(() => item.getAnimations()).toEqual([])
     })
 
     it.each(['', 'data-theme="light"', 'class="theme-light"'])(

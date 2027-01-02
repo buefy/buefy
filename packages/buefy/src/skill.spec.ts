@@ -17,12 +17,12 @@ const examples = [...skill.matchAll(/^( *)```typescript\n([\s\S]*?)^ *```/gm)].m
 )
 
 const selectors = {
-    Toast: '.toast',
-    Snackbar: '.snackbar',
+    Toast: part('toast'),
+    Snackbar: part('snackbar'),
     Dialog: '.dialog',
-    Loading: '.loading-overlay',
+    Loading: part('loading'),
     Modal: part('modal'),
-    Notification: '.notification',
+    Notification: part('notification'),
 }
 type Name = keyof typeof selectors
 const names = Object.keys(selectors) as Name[]

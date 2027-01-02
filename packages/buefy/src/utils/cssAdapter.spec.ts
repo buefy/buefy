@@ -390,6 +390,47 @@ describe('the types of the cssAdapter option', () => {
     })
 })
 
+describe('the elements that hold the notices', () => {
+    const open = (options: object, cssAdapter?: CssAdapterFunction) => {
+        const app = createApp({ render: () => null })
+        app.use(Buefy, { cssAdapter: cssAdapter && defineCssAdapter(cssAdapter) })
+        app.mount(document.createElement('div'))
+        app.config.globalProperties.$buefy.toast.open({ message: 'Text', queue: false, ...options })
+    }
+    const adapter: CssAdapterFunction = ({ name, state }) =>
+        name === 'notices' ? `box at-${state.position}` : undefined
+    const classes = () => Array.from(document.querySelectorAll('.notices'), (el) => el.className)
+
+    afterEach(() => {
+        vi.useRealTimers()
+        document.body.innerHTML = ''
+    })
+
+    it('keep the names by which the next notice finds them', async () => {
+        vi.useFakeTimers()
+        open({}, () => '')
+        open({}, () => '')
+        await nextTick()
+        expect(classes()).toEqual(['notices is-top', 'notices is-bottom'])
+        expect(document.querySelectorAll('.notices.is-top > *')).toHaveLength(2)
+        vi.runAllTimers()
+        expect(classes()).toEqual([])
+    })
+
+    it('get the classes of each app that uses them', () => {
+        vi.useFakeTimers()
+        open({})
+        expect(classes()).toEqual(['notices is-top', 'notices is-bottom'])
+        open({}, adapter)
+        const both = ['notices is-top box at-top', 'notices is-bottom box at-bottom']
+        expect(classes()).toEqual(both)
+        open({})
+        open({}, adapter)
+        expect(classes()).toEqual(both)
+        vi.runAllTimers()
+    })
+})
+
 // What a component itself can forget. `cssStates.ts` has to have every part and every state.
 describe('the types for components', () => {
     it('find a wrong part, and a detail that is missing', () => {

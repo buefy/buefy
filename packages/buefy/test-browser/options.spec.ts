@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import Buefy, { ToastProgrammatic, type BuefyConfigOptions } from '../src'
 import '../src/scss/versions/buefy-bulma-bundle.scss'
+import { part } from '../test-adapters/parts'
 
 const show = (id: string, options?: BuefyConfigOptions) => {
     const host = document.createElement('div')
@@ -65,5 +66,7 @@ it('shows a toast where each app wants it, and one without an app where the page
     const toast = page.getByText('Without an app')
     await expect.element(toast).toBeVisible()
     expect(top(toast.element())).toBe(false)
-    await expect.poll(() => document.querySelectorAll('.toast').length, { timeout: 5000 }).toBe(0)
+    await expect
+        .poll(() => document.querySelectorAll(part('toast')).length, { timeout: 5000 })
+        .toBe(0)
 })

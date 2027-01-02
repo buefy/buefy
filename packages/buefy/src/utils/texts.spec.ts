@@ -228,7 +228,7 @@ describe('texts', () => {
             {},
             { components: { OwnTag }, template: `<own-tag closable>A</own-tag>` },
         )
-        expect(el.querySelector('.delete')!.getAttribute('aria-label')).toBe('Remove')
+        expect(el.querySelector(part('tag.close'))!.getAttribute('aria-label')).toBe('Remove')
     })
 
     it.each([

@@ -21,16 +21,16 @@ const entryPoints: [string, string, string | undefined, (options: Options) => un
     ['dialog.alert', '.dialog', 'message', (options) => dialogs.alert(options)],
     ['dialog.confirm', '.dialog', 'message', (options) => dialogs.confirm(options)],
     ['dialog.prompt', '.dialog', 'message', (options) => dialogs.prompt(options)],
-    ['loading.open', '.loading-overlay', undefined, (o) => new LoadingProgrammatic().open(o)],
+    ['loading.open', part('loading'), undefined, (o) => new LoadingProgrammatic().open(o)],
     ['modal.open', part('modal'), 'content', (o) => new ModalProgrammatic().open(o)],
     [
         'notification.open',
-        '.notification',
+        part('notification'),
         'message',
         (o) => new NotificationProgrammatic().open(o),
     ],
-    ['snackbar.open', '.snackbar', 'message', (o) => new SnackbarProgrammatic().open(o)],
-    ['toast.open', '.toast', 'message', (o) => new ToastProgrammatic().open(o)],
+    ['snackbar.open', part('snackbar'), 'message', (o) => new SnackbarProgrammatic().open(o)],
+    ['toast.open', part('toast'), 'message', (o) => new ToastProgrammatic().open(o)],
 ]
 const withContent = entryPoints.filter(([, , key]) => key) as [
     string,

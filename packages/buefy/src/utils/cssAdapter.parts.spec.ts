@@ -6,6 +6,7 @@ import type { App } from 'vue'
 
 import Buefy, * as exported from '../index'
 import type { CssAdapterFunction, CssPartName, ModalProgrammatic } from '../index'
+import { NOTICE_POSITIONS } from './config'
 import { adapterCases } from '../../test-browser/adapter-cases'
 
 /*
@@ -16,6 +17,9 @@ import { adapterCases } from '../../test-browser/adapter-cases'
 /** Their elements with a class are all parts. */
 const done: Record<string, string> = {
     BAutocomplete: 'autocomplete/Autocomplete',
+    BBadge: 'badge/Badge',
+    BBreadcrumb: 'breadcrumb/Breadcrumb',
+    BBreadcrumbItem: 'breadcrumb/BreadcrumbItem',
     BButton: 'button/Button',
     BCheckbox: 'checkbox/Checkbox',
     BCheckboxButton: 'checkbox/CheckboxButton',
@@ -23,25 +27,34 @@ const done: Record<string, string> = {
     BDropdownItem: 'dropdown/DropdownItem',
     BField: 'field/Field',
     BIcon: 'icon/Icon',
+    BImage: 'image/Image',
     BInput: 'input/Input',
+    BLoading: 'loading/Loading',
+    BMessage: 'message/Message',
     BModal: 'modal/Modal',
+    BNotification: 'notification/Notification',
     BNumberinput: 'numberinput/Numberinput',
+    BProgress: 'progress/Progress',
+    BProgressBar: 'progress/ProgressBar',
     BRadio: 'radio/Radio',
     BRadioButton: 'radio/RadioButton',
     BSelect: 'select/Select',
+    BSkeleton: 'skeleton/Skeleton',
+    BSnackbar: 'snackbar/Snackbar',
     BSwitch: 'switch/Switch',
+    BTag: 'tag/Tag',
+    BTaglist: 'tag/Taglist',
+    BToast: 'toast/Toast',
 }
 
 /** They keep the classes of Buefy, whatever the adapter says. Move one up with its parts. */
 const notDoneYet = [
-    ...['BBadge', 'BBreadcrumb', 'BBreadcrumbItem', 'BCarousel', 'BCarouselItem', 'BCarouselList'],
-    ...['BClockpicker', 'BCollapse', 'BColorpicker', 'BDatepicker', 'BDatetimepicker', 'BDialog'],
-    ...['BImage', 'BLoading', 'BMenu', 'BMenuItem', 'BMenuList', 'BMessage', 'BNavbar'],
-    ...['BNavbarDropdown', 'BNavbarItem', 'BNotification', 'BOtpinput', 'BPagination'],
-    ...['BPaginationButton', 'BProgress', 'BProgressBar', 'BRate', 'BSidebar', 'BSkeleton'],
-    ...['BSlider', 'BSliderTick', 'BSnackbar', 'BStepItem', 'BSteps', 'BTabItem', 'BTable'],
-    ...['BTableColumn', 'BTabs', 'BTag', 'BTaginput', 'BTaglist', 'BThemeSwitcher', 'BTimepicker'],
-    ...['BToast', 'BTooltip', 'BTree', 'BUpload'],
+    ...['BCarousel', 'BCarouselItem', 'BCarouselList', 'BClockpicker', 'BCollapse'],
+    ...['BColorpicker', 'BDatepicker', 'BDatetimepicker', 'BDialog', 'BMenu', 'BMenuItem'],
+    ...['BMenuList', 'BNavbar', 'BNavbarDropdown', 'BNavbarItem', 'BOtpinput', 'BPagination'],
+    ...['BPaginationButton', 'BRate', 'BSidebar', 'BSlider', 'BSliderTick', 'BStepItem'],
+    ...['BSteps', 'BTabItem', 'BTable', 'BTableColumn', 'BTabs', 'BTaginput', 'BThemeSwitcher'],
+    ...['BTimepicker', 'BTooltip', 'BTree', 'BUpload'],
 ]
 
 /** An object and not a list, so that TypeScript reports a missing name. */
@@ -187,13 +200,18 @@ const mark: CssAdapterFunction = ({ name, state, classes }) => {
  * Names that no adapter gives: the marks, Buefy's own that scripts need, the app's, those of an icon
  * font, and the ones of a transition.
  */
-const KNOWN = /^(part:.+|b-.+|animation-content|own|mdi|mdi-.+|.+-(enter|leave)-(from|active|to))$/
+const KNOWN =
+    /^(part:.+|b-.+|animation-content|own|mdi|mdi-.+|.+-(enter|leave)-(from|active|to)|fade(InDown|InUp|Out))$/
+
+/** By these, all apps on the page find the elements that hold the notices. */
+const FOR_NOTICES = ['notices', 'is-top', 'is-bottom']
 
 /** Names without a style, and a second part: its classes could contradict those of the first. */
 const leftovers = () =>
     Array.from(document.body.querySelectorAll('[class]'), ({ classList, tagName }) => {
         const names = Array.from(classList)
-        const unknown = names.filter((name) => !KNOWN.test(name))
+        const shared = names.includes('part:notices') ? FOR_NOTICES : []
+        const unknown = names.filter((name) => !KNOWN.test(name) && !shared.includes(name))
         const parts = names.filter((name) => name.startsWith('part:'))
         return [...unknown, ...parts.slice(1)].map((name) => `${tagName.toLowerCase()}.${name}`)
     }).flat()
@@ -292,6 +310,26 @@ describe('the parts of the cssAdapter option', () => {
         await nextTick()
         expect(leftovers()).toEqual([])
         modal.close()
+
+        // and notices
+        for (const kind of ['toast', 'snackbar', 'notification'] as const) {
+            for (const position of NOTICE_POSITIONS) {
+                for (const type of [undefined, 'is-info', 'is-danger is-light']) {
+                    const container = position.includes('top') ? '#box' : undefined
+                    const options = { position, type, container, message: 'A', cancelText: 'No' }
+                    $buefy[kind].open({
+                        ...options,
+                        queue: false,
+                        hasIcon: true,
+                        progressBar: true,
+                    })
+                }
+            }
+        }
+        await nextTick()
+        await nextTick()
+        expect(document.querySelectorAll('.notices > *')).toHaveLength(54)
+        expect(leftovers()).toEqual([])
 
         expect(Object.keys(allParts).filter((name) => !seen.has(name))).toEqual([])
 

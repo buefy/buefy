@@ -122,7 +122,7 @@ describe('rows of BTable (#4760)', () => {
             const wrapper = mountTable()
             rendered = []
             await wrapper.setData({ isLoading: true })
-            expect(wrapper.find('.loading-overlay').exists()).toBe(true)
+            expect(wrapper.find(part('loading')).exists()).toBe(true)
             expect(rendered).toEqual([])
         })
 

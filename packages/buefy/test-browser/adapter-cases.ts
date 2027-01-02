@@ -205,3 +205,115 @@ add(
     },
     (attributes) => `<b-modal model-value ${attributes}><p>Text</p></b-modal>`,
 )
+
+// Snackbar and Toast aren't here, because a server doesn't render them. The specs open them.
+add(
+    {
+        type,
+        size,
+        own,
+        position: ['top-left', 'bottom-right', 'bottom-left'].map(
+            (name) => `position="is-${name}"`,
+        ),
+        ...on('rounded', 'dot'),
+    },
+    (attributes) => `<b-badge value="3" ${attributes}>Inbox</b-badge>`,
+)
+add(
+    {
+        align: [`align="is-centered"`, `align="is-right"`],
+        separator: ['arrow', 'bullet', 'dot', 'succeeds'].map(
+            (name) => `separator="has-${name}-separator"`,
+        ),
+        size,
+        own,
+    },
+    (attributes) =>
+        `<b-breadcrumb ${attributes}>
+            <b-breadcrumb-item href="#a" class="own">A</b-breadcrumb-item>
+            <b-breadcrumb-item tag="span" active :compat-fallthrough="false" class="own">B</b-breadcrumb-item>
+        </b-breadcrumb>`,
+)
+add(
+    {
+        ratio: ['16by9', '2by1', '7by3', 'none'].map((name) => `ratio="${name}"`),
+        responsive: [`:responsive="false"`],
+        placeholder: [`placeholder="/b.png"`],
+        caption: [`caption-first`],
+        customClass: [`custom-class="own"`],
+        own,
+        ...on('rounded'),
+    },
+    (attributes) =>
+        `<b-image src="/a.png" alt="A" :lazy="false" ${attributes}><template #caption>A</template></b-image>`,
+)
+add(
+    { own, page: [`:is-full-page="false"`], ...on('can-cancel') },
+    (attributes) => `<b-loading model-value ${attributes} />`,
+)
+const notice: Props = {
+    type: [`type="is-danger"`, `type="is-info is-light"`, `type="is-dark"`],
+    size,
+    own,
+    icon: [`has-icon`, `has-icon icon="home" icon-size="is-small"`],
+    closable: [`:closable="false"`],
+    message: [`message="Text"`],
+    ...on('progress-bar'),
+}
+for (const slot of ['', 'Text']) {
+    add(
+        { ...notice, title: [`title="Title"`] },
+        (attributes) => `<b-message ${attributes}>${slot}</b-message>`,
+    )
+    add(
+        { ...notice, position: [`position="is-top-right"`, `position="is-bottom"`] },
+        (attributes) => `<b-notification ${attributes}>${slot}</b-notification>`,
+    )
+}
+adapterCases.push(`<b-message><template #header>Title</template>Text</b-message>`)
+add(
+    {
+        type: [...type, `:type="{ 'is-info': true }"`],
+        size,
+        own,
+        value: [`:value="40"`, `:value="60"`],
+        squared: [`:rounded="false"`],
+        name: [`aria-label="Files"`],
+        bars: [`has-bars`],
+        ...on('show-value'),
+    },
+    (attributes) =>
+        attributes.includes('has-bars')
+            ? `<b-progress ${attributes.replace('has-bars', '')}><template #bar>
+                <b-progress-bar :value="20" class="own" />
+                <b-progress-bar :value="30" type="is-info is-light" show-value />
+            </template></b-progress>`
+            : `<b-progress ${attributes} />`,
+)
+add(
+    {
+        size,
+        own,
+        position: [`position="is-centered"`, `position="is-right"`],
+        circle: [`circle width="20" height="20"`],
+        still: [`:animated="false"`],
+        square: [`:rounded="false"`],
+    },
+    (attributes) => `<b-skeleton :count="2" ${attributes} />`,
+)
+add(
+    {
+        type: [...type, `:type="{ 'is-info': true }"`],
+        size,
+        own,
+        icon: [`icon="home" icon-type="is-info"`],
+        closeType: [`close-type="is-danger"`, `close-type="is-danger is-dark"`],
+        closeIcon: [`close-icon="home" close-icon-type="is-info"`],
+        ...on('attached', 'closable', 'rounded', 'disabled', 'ellipsis'),
+    },
+    (attributes) => `<b-tag ${attributes}>A</b-tag>`,
+)
+add(
+    { own, ...on('attached') },
+    (attributes) => `<b-taglist ${attributes}><b-tag>A</b-tag><b-tag>B</b-tag></b-taglist>`,
+)

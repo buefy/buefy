@@ -3,6 +3,7 @@ import { defineCustomElement, h } from 'vue'
 import { flushPromises, mount, shallowMount } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import BCarouselList from '@components/carousel/CarouselList.vue'
+import { stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BCarouselList>>
 const data = [
@@ -603,7 +604,7 @@ describe('BCarouselList click after a drag', () => {
                 draggable: 'true',
                 onLoad: [onLoad],
             })
-            expect(figure.classes()).toContain('is-16by9')
+            expect(figure.classes()).toContain(stateClass('image', 'ratio:16by9'))
             expect(figure.attributes()).toMatchObject({ title: 'Title', 'data-id': '1' })
             const image = figure.find('img')
             expect(image.attributes('alt')).toBe('A')

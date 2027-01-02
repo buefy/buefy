@@ -164,7 +164,7 @@ describe('Taginput at `maxtags`', () => {
             </template></b-taginput>`,
             { tags: ['a', 'b', 'c'] },
         )
-        const crosses = () => all('.taginput .delete')
+        const crosses = () => all(`.taginput ${part('tag.close')}`)
         crosses()[1].focus()
         await userEvent.keyboard('{Enter}')
         await expect.poll(() => state.tags).toEqual(['a', 'c'])

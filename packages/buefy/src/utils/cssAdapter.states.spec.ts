@@ -73,6 +73,30 @@ const pressDown = (times: number) => async () => {
 const color = `type="is-primary is-light" size="is-small"`
 const colored = { type: 'primary', tone: 'light', size: 'small' } as const
 
+for (const part of ['badge', 'badge.mark'] as const) {
+    oneByOne(
+        part,
+        { rounded: 'rounded', dot: 'dot' },
+        (attribute) => `<b-badge value="3" ${attribute} />`,
+    )
+    when(part, `<b-badge value="3" ${color} position="is-bottom-left" />`, {
+        ...colored,
+        position: 'bottom-left',
+    })
+}
+
+for (const part of ['breadcrumb', 'breadcrumb.list'] as const) {
+    when(
+        part,
+        `<b-breadcrumb align="is-centered" separator="has-arrow-separator" size="is-small" />`,
+        { position: 'centered', separator: 'arrow', size: 'small' },
+    )
+    when(part, `<b-breadcrumb />`, { position: 'left', separator: undefined, size: 'medium' })
+}
+for (const part of ['breadcrumb.item', 'breadcrumb.link'] as const) {
+    oneByOne(part, { active: 'active' }, (attribute) => `<b-breadcrumb-item ${attribute} />`)
+}
+
 oneByOne(
     'button',
     {
@@ -96,6 +120,17 @@ oneByOne(
     (attribute) => `<b-icon ${attribute || 'icon="shape"'} />`,
 )
 when('icon', `<b-icon icon="home" ${color} />`, { ...colored, stroke: false, spinning: false })
+
+const image = (attributes: string) =>
+    `<b-image src="/a.png" placeholder="/b.png" :lazy="false" ${attributes} />`
+for (const part of ['image', 'image.img', 'image.placeholder'] as const) {
+    oneByOne(part, { rounded: 'rounded', ratioInStyle: 'ratio="7by3"' }, image)
+    when(part, image(''), { responsive: true, ratio: undefined })
+    when(part, image(':responsive="false"'), { responsive: false })
+    when(part, image('ratio="16by9"'), { ratio: '16by9', ratioInStyle: false })
+    when(part, image('ratio="7by3"'), { ratio: '7by3', ratioInStyle: true })
+    when(part, image('ratio="wide"'), { ratio: undefined, ratioInStyle: false })
+}
 
 oneByOne(
     'field',
@@ -559,7 +594,187 @@ for (const [part, data] of [
 when('autocomplete.option', list('expanded'), [{ expanded: true }, { expanded: true }])
 
 let app: App | undefined
-const open = (props: object) => () => app!.config.globalProperties.$buefy.modal.open(props)
+type Opener = 'loading' | 'modal' | 'notification' | 'snackbar' | 'toast'
+const openAs =
+    (kind: Opener, ...all: object[]) =>
+    () =>
+        all.forEach((props) => app!.config.globalProperties.$buefy[kind].open(props))
+const open = (props: object) => openAs('modal', props)
+
+for (const part of ['loading', 'loading.background', 'loading.icon'] as const) {
+    when(part, `<b-loading model-value />`, { fullPage: true })
+    when(part, `<b-loading model-value :is-full-page="false" />`, { fullPage: false })
+}
+// in the container that it gets, it can't cover the page
+when('loading', `<div id="box" />`, { fullPage: false }, () =>
+    openAs('loading', { container: $('#box') })(),
+)
+
+for (const kind of ['message', 'notification'] as const) {
+    const notice = (attributes: string) =>
+        `<b-${kind} title="Title" message="Text" has-icon icon="shape" progress-bar :duration="10000" ${attributes} />`
+    const names = ['close', 'row', 'icon-column', 'content'] as const
+    for (const part of [kind, ...names.map((name) => `${kind}.${name}` as const)]) {
+        if (!part.endsWith('.close')) {
+            when(part, notice(':closable="false"'), { closable: false, type: undefined })
+        }
+        when(part, notice(`type="is-danger is-light" size="is-small" position="is-top"`), {
+            closable: true,
+            type: 'danger',
+            tone: 'light',
+        })
+    }
+    when(`${kind}.icon`, notice(`type="is-info is-light" icon-size="is-small"`), {
+        type: 'info',
+        tone: 'light',
+        size: 'small',
+        stroke: false,
+        spinning: false,
+    })
+    when(`${kind}.icon`, notice(`icon="lines"`).replace('icon="shape"', ''), { stroke: true })
+    when(`${kind}.progress`, notice(`type="is-info is-light"`), {
+        type: 'info',
+        tone: 'light',
+        rounded: false,
+        moreThanHalf: true,
+        hasBars: false,
+    })
+    // after a second, which is the whole time
+    when(`${kind}.progress`, notice(':duration="2000"').replace(':duration="10000"', ''), {
+        moreThanHalf: false,
+    })
+}
+for (const part of ['message', 'message.header', 'message.body'] as const) {
+    when(part, `<b-message title="A" size="is-small" :closable="false">B</b-message>`, {
+        size: 'small',
+        closable: false,
+    })
+}
+when('notification', `<b-notification position="is-top-right" />`, { position: 'top-right' })
+when('notification.text', `<b-notification message="A" position="is-top" :closable="false" />`, {
+    position: 'top',
+    closable: false,
+})
+when('notification', `<b-notification />`, { position: undefined })
+
+const notices = (position: string) => ({
+    message: 'Text',
+    type: 'is-info is-light',
+    position,
+    cancelText: 'Cancel',
+    actionText: 'Undo',
+})
+const noticeColored = { type: 'info', tone: 'light' } as const
+for (const kind of ['notification', 'snackbar', 'toast'] as const) {
+    when(
+        kind,
+        `<i />`,
+        { ...noticeColored, position: 'bottom-left' },
+        openAs(kind, notices('is-bottom-left')),
+    )
+}
+when(
+    'snackbar.text',
+    `<i />`,
+    { ...noticeColored, position: 'top' },
+    openAs('snackbar', notices('is-top')),
+)
+for (const part of ['snackbar.action', 'snackbar.button'] as const) {
+    when(
+        part,
+        `<i />`,
+        [{ cancel: true }, { cancel: false }],
+        openAs('snackbar', notices('is-top')),
+    )
+}
+when(
+    'notices',
+    `<div id="box" />`,
+    [
+        { position: 'top', inContainer: true },
+        { position: 'bottom', inContainer: true },
+        { position: 'top', inContainer: false },
+        { position: 'bottom', inContainer: false },
+    ],
+    openAs(
+        'toast',
+        { ...notices('is-top'), container: '#box', queue: false },
+        { ...notices('is-top'), queue: false },
+    ),
+)
+
+const bars = `<template #bar><b-progress-bar :value="20" show-value /></template>`
+const progress = (attributes: string) =>
+    `<b-progress ${attributes.includes('bars') ? '' : 'show-value'} ${attributes.replace('bars', '')}>${attributes.includes('bars') ? bars : ''}</b-progress>`
+for (const part of ['progress', 'progress.native', 'progress.value'] as const) {
+    when(part, progress(`:value="60" ${color}`), {
+        ...colored,
+        rounded: true,
+        moreThanHalf: true,
+        hasBars: false,
+    })
+    when(part, progress(':value="40" :rounded="false"'), { rounded: false, moreThanHalf: false })
+    when(part, progress(''), { moreThanHalf: false })
+}
+when('progress', progress('bars'), { hasBars: true })
+for (const part of ['progress.bar', 'progress.bar-value'] as const) {
+    when(part, progress(`bars ${color}`), { ...colored, rounded: true })
+    when(part, progress('bars :rounded="false"'), { rounded: false })
+}
+when(
+    'progress.bar',
+    `<b-progress type="is-info"><template #bar><b-progress-bar type="is-danger" /></template></b-progress>`,
+    { type: 'danger' },
+)
+
+for (const part of ['skeleton', 'skeleton.item'] as const) {
+    when(part, `<b-skeleton size="is-small" position="is-centered" />`, {
+        size: 'small',
+        position: 'centered',
+        animated: true,
+        rounded: true,
+    })
+    when(part, `<b-skeleton :animated="false" />`, {
+        animated: false,
+        rounded: true,
+        position: undefined,
+    })
+    when(part, `<b-skeleton :rounded="false" />`, { animated: true, rounded: false })
+}
+
+const tagColor = `${color} close-type="is-danger is-dark"`
+const tagColored = { ...colored, closeType: 'danger', closeTone: 'dark' } as const
+for (const part of ['tag', 'tag.text', 'tag.close', 'tag.group'] as const) {
+    // the parts that are only there with these
+    const always = {
+        tag: '',
+        'tag.text': '',
+        'tag.close': 'closable',
+        'tag.group': 'closable attached',
+    }
+    const getTemplate = (attribute: string) => `<b-tag ${always[part]} ${attribute}>A</b-tag>`
+    oneByOne(
+        part,
+        {
+            rounded: 'rounded',
+            disabled: 'disabled',
+            ellipsis: 'ellipsis',
+            hasCloseIcon: 'close-icon="home"',
+        },
+        getTemplate,
+    )
+    when(part, getTemplate(tagColor), {
+        ...tagColored,
+        closable: !!always[part],
+        attached: part === 'tag.group',
+    })
+}
+for (const part of ['tag', 'tag.text', 'tag.close'] as const) {
+    when(part, `<b-tag closable attached />`, { closable: true, attached: true })
+}
+// without a close button, there is nothing to attach
+when('tag', `<b-tag attached />`, { closable: false, attached: false })
+oneByOne('taglist', { attached: 'attached' }, (attribute) => `<b-taglist ${attribute} />`)
 oneByOne(
     'modal',
     { fullScreen: 'full-screen' },
@@ -583,6 +798,11 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'select.icon': ['side', 'controlSize'],
     'numberinput.control': ['operation'],
     'numberinput.button': ['operation', 'disabled'],
+    notices: ['position'],
+    'message.icon': ['type', 'tone'],
+    'notification.icon': ['type', 'tone'],
+    'snackbar.action': ['cancel'],
+    'snackbar.button': ['cancel'],
     dropdown: ['inBody'],
     'dropdown.menu': ['inBody'],
     autocomplete: ['inBody'],
@@ -594,7 +814,11 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
 
 /** Where the other states of a part come from. One case for each of them is enough. */
 const sourceOf = (part: CssPartName) => {
-    if (part === 'input.icon' || part === 'select.icon') return 'icon'
+    if (part.endsWith('.icon') && part !== 'loading.icon') return 'icon'
+    if (part === 'message.progress' || part === 'notification.progress') return 'progress'
+    // these components don't know the states of the one around them
+    if (part.startsWith('breadcrumb.') && part !== 'breadcrumb.list') return 'breadcrumb.item'
+    if (part.startsWith('progress.bar')) return 'progress.bar'
     // a body has only one state
     if (part === 'dropdown.item' || part === 'field.body') return part
     return part.split('.')[0]
@@ -619,7 +843,21 @@ const impossible: string[] = [
     'select.icon type: a text',
     'select.icon tone: a text',
     'select.icon spinning: true',
+    // a message sets none of these for its icon and its progress
+    ...['message', 'notification'].flatMap((name) => [
+        `${name}.icon spinning: true`,
+        `${name}.progress rounded: true`,
+        `${name}.progress size: a text`,
+        `${name}.progress hasBars: true`,
+    ]),
     // they aren't there then
+    'message.close closable: false',
+    'notification.close closable: false',
+    'progress.native hasBars: true',
+    'progress.value hasBars: true',
+    'tag.close closable: false',
+    'tag.group closable: false',
+    'tag.group attached: false',
     'dropdown.trigger inline: true',
     'dropdown.background inline: true',
     'dropdown.background mobileModal: false',

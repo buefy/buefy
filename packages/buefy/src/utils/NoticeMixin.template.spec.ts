@@ -6,12 +6,13 @@ import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BSnackbar } from '@components/snackbar'
 import { BToast } from '@components/toast'
+import { part } from '../../test-adapters/parts'
 
 // Regression tests for #4501: a notice used in a template left Vue's place in
 // the template when it moved to the `.notices` container
 describe.each([
-    ['BToast', BToast as Component, '.toast'],
-    ['BSnackbar', BSnackbar as Component, '.snackbar'],
+    ['BToast', BToast as Component, part('toast')],
+    ['BSnackbar', BSnackbar as Component, part('snackbar')],
 ])('%s in a template', (_, notice, selector) => {
     let wrapper: VueWrapper | undefined
 

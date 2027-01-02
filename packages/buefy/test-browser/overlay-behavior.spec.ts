@@ -474,17 +474,17 @@ describe('Loading', () => {
 
     it.each([
         ['Escape', () => press('Escape')],
-        ['a click', () => clickBackground('.loading-background')],
+        ['a click', () => clickBackground(part('loading.background'))],
     ])('closes with %s only if it can be canceled', async (_name, close) => {
         const state = mount(template, { open: true, canCancel: false })
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await close()
         expect(state.open).toBe(true)
         state.canCancel = true
         await nextTick()
         await close()
         expect(state.open).toBe(false)
-        await closed('.loading-overlay')
+        await closed(part('loading'))
     })
 
     it('does not take or keep the focus, or lock the page', async () => {
@@ -492,7 +492,7 @@ describe('Loading', () => {
         const name = page.getByLabelText('Name')
         await name.click()
         state.open = true
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await expect.element(name).toHaveFocus()
         // the page can still be used with the keyboard
         await userEvent.keyboard('Ada')
@@ -500,7 +500,7 @@ describe('Loading', () => {
         expect(isClipped()).toBe(false)
         expect(isKept()).toBe(false)
         state.open = false
-        await closed('.loading-overlay')
+        await closed(part('loading'))
         await expect.element(name).toHaveFocus()
     })
 
@@ -511,14 +511,14 @@ describe('Loading', () => {
             return loading.open({ container: find('#container')! })
         }, '<div id="container" style="position: relative; height: 100px"></div>')
         await button('Open').click()
-        await opened('body > .loading-overlay')
-        await opened('#container > .loading-overlay')
+        await opened(`body > ${part('loading')}`)
+        await opened(`#container > ${part('loading')}`)
         await press('Escape')
-        await expect.poll(() => find('body > .loading-overlay')).toBeNull()
+        await expect.poll(() => find(`body > ${part('loading')}`)).toBeNull()
         expect(canceled).toBe(1)
-        expect(find('#container > .loading-overlay')).not.toBeNull()
+        expect(find(`#container > ${part('loading')}`)).not.toBeNull()
         loadings[0].close()
-        await expect.poll(() => find('.loading-overlay')).toBeNull()
+        await expect.poll(() => find(part('loading'))).toBeNull()
     })
 })
 
@@ -604,7 +604,7 @@ describe('two overlays', () => {
             '.sidebar-content',
             '<b-sidebar v-model="second" overlay>Above</b-sidebar>',
         ],
-        ['a modal and a loading', '.loading-overlay', '<b-loading v-model="second" can-cancel />'],
+        ['a modal and a loading', part('loading'), '<b-loading v-model="second" can-cancel />'],
     ])('closes one with each Escape: %s', async (_name, selector, template) => {
         const state = modalAndMore(template)
         await opened('.is-first')
@@ -664,20 +664,20 @@ describe('two overlays', () => {
         await opened(part('modal'))
         state.busy = true
         await nextTick()
-        expect(find('.loading-overlay')!.checkVisibility()).toBe(false)
+        expect(find(part('loading'))!.checkVisibility()).toBe(false)
         await press('Escape')
         expect(state.open).toBe(false)
         await closed(part('modal'))
 
         // it counts as soon as the tab is shown
         state.tab = 1
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         state.open = true
         await opened(part('modal'))
         state.busy = false
         await nextTick()
         state.busy = true
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await press('Escape')
         expect(state.open).toBe(true)
     })

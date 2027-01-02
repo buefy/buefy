@@ -217,3 +217,33 @@
     width: 40px;
     height: 40px;
 }
+
+/* Loading */
+[class~='part:loading'],
+[class~='part:loading.background'] {
+    position: absolute;
+    inset: 0;
+}
+[class~='part:loading'] {
+    display: flex;
+    z-index: 29;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+[class~='part:loading'][class~='is:fullPage'] {
+    position: fixed;
+    z-index: 999;
+}
+[class~='part:loading.icon'] {
+    position: relative;
+}
+
+/* Close buttons are empty, so they have no size of their own */
+[class~='part:tag.close'],
+[class~='part:message.close'],
+[class~='part:notification.close'] {
+    display: inline-block;
+    min-width: 1rem;
+    min-height: 1rem;
+}

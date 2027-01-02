@@ -732,13 +732,13 @@ describe('the focus under a loading', () => {
         await button('Delete').click()
         await opened('.dialog')
         await press('Enter')
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await closed('.dialog')
         await expectFocusOnPage()
         await press('Enter')
         expect(state.opened).toBe(1)
         state.busy = false
-        await closed('.loading-overlay')
+        await closed(part('loading'))
         await expect.element(button('Delete')).toHaveFocus()
     })
 
@@ -747,13 +747,13 @@ describe('the focus under a loading', () => {
         await button('Delete').click()
         await opened('.dialog')
         await press('Enter')
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await closed('.dialog')
         const message = mount(`<b-modal v-model="open">Deleted</b-modal>`, { open: false })
         message.open = true
         await opened(part('modal'))
         state.busy = false
-        await closed('.loading-overlay')
+        await closed(part('loading'))
         expect(document.activeElement).toBe(find(part('modal')))
         message.open = false
         await closed(part('modal'))
@@ -819,10 +819,10 @@ describe('the focus under a loading', () => {
         await button('Delete').click()
         await opened('.dialog')
         await press('Enter')
-        await opened('.loading-overlay')
+        await opened(part('loading'))
         await closed('.dialog')
         state.show = false
-        await expect.poll(() => find('.loading-overlay')).toBeNull()
+        await expect.poll(() => find(part('loading'))).toBeNull()
         await expectFocusOnPage()
         state.open = true
         await opened(part('modal'))

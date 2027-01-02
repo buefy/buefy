@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
-import { anyPart } from '../test-adapters/parts'
+import { anyPart, part } from '../test-adapters/parts'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const wrapper = () => find('.table-wrapper')
@@ -92,11 +92,11 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
             await mountTable('scrollable loading :mobile-cards="false"')
             wrapper().scrollLeft = dir === 'rtl' ? -300 : 300
             const box = rect('.table-wrapper')
-            const overlay = rect('.loading-overlay')
+            const overlay = rect(part('loading'))
             expect(overlay.left).toBeLessThanOrEqual(box.left)
             expect(overlay.right).toBeGreaterThanOrEqual(box.right)
             expect(overlay.height).toBeGreaterThanOrEqual(rect('.table').height - 1)
-            const icon = rect('.loading-icon')
+            const icon = rect(part('loading.icon'))
             expect(Math.abs(icon.left - (box.left + box.right) / 2)).toBeLessThan(2)
             expect(Math.abs(icon.top - (box.top + box.bottom) / 2)).toBeLessThan(2)
         })
@@ -112,7 +112,7 @@ describe.each(['ltr', 'rtl'])('a scrollable table, %s', (dir) => {
         state.width = '599px'
         await settle()
         expect(rect('tbody tr').height).toBe(height)
-        expect(rect('.loading-overlay').height).toBeGreaterThan(380)
+        expect(rect(part('loading')).height).toBeGreaterThan(380)
     })
 
     it('keeps sticky columns and headers in view', async () => {
