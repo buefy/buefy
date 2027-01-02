@@ -160,7 +160,9 @@ describe('BField label', () => {
         ],
     ])('is not for the controls in %s', async (_, content) => {
         await render(`<b-field label="Name">${content}</b-field>`)
-        expect(document.querySelector('.search input, .table-mobile-sort select')).toBeTruthy()
+        expect(
+            document.querySelector(`.search input, ${part('table.mobile-sort')} select`),
+        ).toBeTruthy()
         expect(target()).toBeNull()
         expect(group()).toEqual([])
     })

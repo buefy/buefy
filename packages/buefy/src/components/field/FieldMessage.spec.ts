@@ -46,7 +46,7 @@ describe('BField message', () => {
         ['<b-numberinput />', 'input'],
         ['<b-otpinput />', 'input'],
         ['<b-autocomplete />', 'input'],
-        ['<b-taginput />', '.taginput input'],
+        ['<b-taginput />', `${part('taginput')} input`],
         ['<b-upload />', 'input'],
         ['<b-datepicker />', 'input'],
         ['<b-timepicker />', 'input'],
@@ -509,14 +509,14 @@ describe('BField message', () => {
             </b-field>`,
             { type: 'is-danger', isInvalid: undefined as unknown },
         )
-        expect(find('.rate').getAttribute('aria-describedby')).toBe('hint')
-        expect(invalid('.rate')).toBe('true')
+        expect(find(part('rate')).getAttribute('aria-describedby')).toBe('hint')
+        expect(invalid(part('rate'))).toBe('true')
         // the same value, but now it is of the app
         await app.setData({ isInvalid: true })
         await settle()
         await app.setData({ type: '' })
         await settle()
-        expect(invalid('.rate')).toBe('true')
+        expect(invalid(part('rate'))).toBe('true')
     })
 
     it('describes the native color picker', async () => {

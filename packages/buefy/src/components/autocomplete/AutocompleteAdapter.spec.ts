@@ -78,3 +78,27 @@ describe('BAutocomplete with an adapter and its usual classes in a slot', () => 
         expect(box.scrollTop).toBe(70)
     })
 })
+
+describe('BAutocomplete with an adapter and its list in the body', () => {
+    it('updates the classes in the body while the list is open', async () => {
+        const adapter = defineCssAdapter((part) => {
+            if (part.name === 'autocomplete') return `at-${part.state.position}`
+        })
+        const wrapper = mount(BAutocomplete, {
+            attachTo: document.body,
+            props: {
+                data: ['One'],
+                openOnFocus: true,
+                appendToBody: true,
+                dropdownPosition: 'bottom' as const,
+            },
+            global: { plugins: [[Buefy, { cssAdapter: adapter }]] },
+        })
+        await wrapper.get('input').trigger('focus')
+        const body = document.querySelector('[role="listbox"]')!.closest('body > div')!
+        const before = body.className
+        await wrapper.setProps({ dropdownPosition: 'top' })
+        expect([before, body.className]).toEqual(['at-bottom', 'at-top'])
+        wrapper.unmount()
+    })
+})

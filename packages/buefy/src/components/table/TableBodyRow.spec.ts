@@ -14,7 +14,7 @@ import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
-import { part } from '../../../test-adapters/parts'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 const components = { BTable, BTableColumn }
 const createRows = () => [
@@ -84,11 +84,11 @@ describe('rows of BTable (#4760)', () => {
             rendered = []
             await rowAt(wrapper, 0).trigger('click')
             expect(rendered).toEqual([1])
-            expect(rowAt(wrapper, 0).classes()).toContain('is-selected')
+            expect(rowAt(wrapper, 0).classes()).toContain(stateClass('table.row', 'selected'))
             rendered = []
             await rowAt(wrapper, 2).trigger('click')
             expect(rendered).toEqual([1, 3])
-            expect(wrapper.findAll('.is-selected')).toHaveLength(1)
+            expect(wrapper.findAll(part('table.row', 'selected'))).toHaveLength(1)
         })
 
         it('renders only the row that is checked', async () => {
@@ -96,19 +96,21 @@ describe('rows of BTable (#4760)', () => {
             rendered = []
             await rowAt(wrapper, 1).find(part('checkbox')).trigger('click')
             expect(rendered).toEqual([2])
-            expect(rowAt(wrapper, 1).classes()).toContain('is-checked')
+            expect(rowAt(wrapper, 1).classes()).toContain(stateClass('table.row', 'checked'))
             rendered = []
             await wrapper.find('thead input').setValue(true)
             expect(rendered).toEqual([1, 3])
-            expect(wrapper.findAll('.is-checked')).toHaveLength(3)
+            expect(wrapper.findAll(part('table.row', 'checked'))).toHaveLength(3)
         })
 
         it('renders only the row whose details open', async () => {
             const wrapper = mountTable()
             rendered = []
-            await rowAt(wrapper, 1).find('.chevron-cell a').trigger('click')
+            await rowAt(wrapper, 1)
+                .find(`${part('table.toggle-cell')} a`)
+                .trigger('click')
             expect(rendered).toEqual([2])
-            expect(wrapper.find('.detail').text()).toBe('1912')
+            expect(wrapper.find(part('table.detail-row')).text()).toBe('1912')
         })
 
         it('renders only the row whose details open with a new array', async () => {
@@ -137,7 +139,9 @@ describe('rows of BTable (#4760)', () => {
             rendered = []
             await rowAt(wrapper, 0).trigger('click')
             expect(rendered).toEqual([1])
-            expect(rowAt(wrapper, 0).classes()).toEqual(['first', 'is-selected'])
+            expect(rowAt(wrapper, 0).classes()).toEqual(
+                expect.arrayContaining(['first', stateClass('table.row', 'selected')]),
+            )
         })
 
         it('renders only the row that the app changes in place', async () => {
@@ -148,7 +152,7 @@ describe('rows of BTable (#4760)', () => {
             await nextTick()
             expect(rendered.every((id) => id === 2)).toBe(true)
             expect(cells(wrapper)).toEqual(['Ada', 'Alan T.', 'Grace'])
-            expect(rowAt(wrapper, 1).classes()).toEqual(['Alan', 'T.'])
+            expect(rowAt(wrapper, 1).classes()).toEqual(expect.arrayContaining(['Alan', 'T.']))
         })
     })
 
@@ -172,7 +176,9 @@ describe('rows of BTable (#4760)', () => {
                 custom-row-key="id" />`,
         })
         const selectedIds = () =>
-            wrapper.findAll('.is-selected').map((row) => row.find('[data-label]').text())
+            wrapper
+                .findAll(part('table.row', 'selected'))
+                .map((row) => row.find('[data-label]').text())
         expect(cells(wrapper)).toEqual(['1', '1815', '2', '1912', '3', '1906'])
         expect(selectedIds()).toEqual(['1'])
 
@@ -217,7 +223,7 @@ describe('rows of BTable (#4760)', () => {
         })
         await wrapper.setData({ unit: '?', active: 3, label: 'First name' })
         expect(cells(wrapper)).toEqual(['Ada?', 'Alan?', 'Grace?'])
-        expect(wrapper.find('.detail').text()).toBe('1?')
+        expect(wrapper.find(part('table.detail-row')).text()).toBe('1?')
         expect(wrapper.find('.is-active').text()).toBe('Grace?')
         expect(wrapper.find('td[title="Alan?"]').attributes('data-label')).toBe('First name')
     })
@@ -242,7 +248,7 @@ describe('rows of BTable (#4760)', () => {
         state.selected = rows[1]
         await nextTick()
         expect(cells(wrapper)).toEqual(['two', 'two', 'two'])
-        expect(wrapper.find('.detail').text()).toBe('two')
+        expect(wrapper.find(part('table.detail-row')).text()).toBe('two')
     })
 
     it('follows a column in a component of the app', async () => {
@@ -319,7 +325,7 @@ describe('rows of BTable (#4760)', () => {
         }
         const html = await renderToString(createSSRApp(page))
         // one fragment with the comment of the column
-        expect(html).toMatch(/^<div class="b-table"[^>]*><!--\[--><!----><!--\]-->/)
+        expect(html).toMatch(/^<div class="[^"]*b-table[^"]*"[^>]*><!--\[--><!----><!--\]-->/)
     })
 
     it('leaves `getRowClass()` to apps that extend the table', () => {
@@ -329,7 +335,7 @@ describe('rows of BTable (#4760)', () => {
             setup: () => ({ rows: createRows() }),
             template: `<extended :data="rows" :row-class="(row) => row.name" />`,
         })
-        expect(rowAt(wrapper, 0).classes()).toEqual(['Ada'])
+        expect(rowAt(wrapper, 0).classes()).toContain('Ada')
         expect(getRowClass).not.toHaveBeenCalled()
     })
 
@@ -368,7 +374,7 @@ describe('rows of BTable (#4760)', () => {
                 },
             })
             rows[1].name = 'Turing'
-            await wrapper.find('th.is-sortable').trigger('click')
+            await wrapper.find('th').trigger('click')
             expect(cells(wrapper)).toEqual(['1', 'Ada', '2', 'Turing', '3', 'Grace'])
         })
 

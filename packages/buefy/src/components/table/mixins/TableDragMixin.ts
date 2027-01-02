@@ -1,5 +1,6 @@
-import { defineComponent, mergeProps } from 'vue'
+import { defineComponent, mergeProps, normalizeClass } from 'vue'
 
+import { buefyClass } from '../../../utils/cssAdapter'
 import {
     createAbsoluteElement,
     removeElement,
@@ -255,7 +256,7 @@ export default defineComponent({
                 const eventTarget = event.target! as HTMLElement
                 const tr = eventTarget.closest('tr')
                 this.draggedCellContent = tr
-                    ? `<table class="table"><tr>${tr.innerHTML}</tr></table>`
+                    ? `<table class="${this._getDragTableClass()}"><tr>${tr.innerHTML}</tr></table>`
                     : eventTarget.innerHTML
                 ;(this.$refs.draggedCell as HTMLElement).style.width = tr
                     ? `${tr.offsetWidth}px`
@@ -399,6 +400,12 @@ export default defineComponent({
                 target?.dispatchEvent(createTouchDragEvent(event, finger, 'drop'))
             }
             event.target!.dispatchEvent(createTouchDragEvent(event, finger, 'dragend'))
+        },
+
+        /** For an attribute in HTML, where the classes of an adapter could end the text. */
+        _getDragTableClass() {
+            const classes = normalizeClass(buefyClass.call(this, 'table.drag-table', 'table'))
+            return classes.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
         },
 
         updateDraggedCell({ clientX, clientY }: { clientX: number; clientY: number }) {

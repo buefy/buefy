@@ -6,6 +6,7 @@ import type { Component } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Buefy, * as exported from './index'
+import { part, stateClass } from '../test-adapters/parts'
 import { templateData, templates } from '../test-browser/templates'
 
 /** These open in `mounted()`, which doesn't run on a server, so they render nothing there. */
@@ -180,8 +181,8 @@ describe('on a server', () => {
         expect(cells).toEqual(['Alan', 'Ada'])
         const header = document.querySelector('th')!
         expect(header.getAttribute('aria-sort')).toBe('descending')
-        expect(header.className).toContain('is-current-sort')
-        expect(header.querySelector('.sort-icon')!.className).not.toContain('is-invisible')
+        expect(header.className).toContain(stateClass('table.header-cell', 'sorted'))
+        expect(header.querySelector(part('table.sort-icon', 'visible'))).toBeTruthy()
         expect(logged.mock.calls).toEqual([])
     })
 

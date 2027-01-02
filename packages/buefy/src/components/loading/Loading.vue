@@ -12,7 +12,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import type { PropType } from 'vue'
-import { buefyClass } from '../../utils/cssAdapter'
+import { buefyClass, getAdapters } from '../../utils/cssAdapter'
 import type { CssClasses } from '../../utils/cssAdapter'
 import { removeElement } from '../../utils/helpers'
 import type { ExtractComponentProps } from '../../utils/helpers'
@@ -61,10 +61,20 @@ const Loading = defineComponent({
         }
     },
     computed: {
+        /**
+         * A table makes the overlay as large as itself, and finds it by this class if an adapter
+         * takes the others away. Without an adapter, apps have the HTML in snapshots.
+         */
+        hasParentClass(): boolean {
+            return !this.displayInFullPage && getAdapters(this).length > 0
+        },
         rootPartClass(): CssClasses {
             return this.buefyClass('loading', [
                 'loading-overlay is-active',
-                { 'is-full-page': this.displayInFullPage },
+                {
+                    'is-full-page': this.displayInFullPage,
+                    'b-loading-in-parent': this.hasParentClass,
+                },
             ])
         },
     },

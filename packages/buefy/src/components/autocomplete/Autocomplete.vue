@@ -157,7 +157,7 @@ import { currentConfig } from '../../utils/appConfig'
 import { autocompleteTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { buefyClass, findPart, findParts } from '../../utils/cssAdapter'
-import type { CssClasses } from '../../utils/cssAdapter'
+import type { CssClasses, CssRootPart } from '../../utils/cssAdapter'
 import { getTargetInside } from '../../utils/getTargetInside'
 import { trackElement } from '../../utils/knownElements'
 import { getMenuLabel } from '../../utils/menuLabel'
@@ -408,6 +408,8 @@ export default defineComponent({
         selectableFooter: Boolean,
         // Native options to use in HTML5 validation
         autocomplete: String,
+        /** @internal Only for components of Buefy, see `getRootPartAttrs()`. */
+        cssPart: Object as PropType<CssRootPart>,
     },
     emits: {
         /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any */
@@ -452,7 +454,11 @@ export default defineComponent({
     },
     computed: {
         rootPartClass(): CssClasses {
-            return this.getAutocompletePartClass(false)
+            return this.getAutocompletePartClass(false, this.cssPart)
+        },
+        /** As text: a watcher would call equal arrays different. */
+        bodyPartClass(): string {
+            return this.appendToBody ? normalizeClass(this.getAutocompletePartClass(true)) : ''
         },
         menuPartClass(): CssClasses {
             const classes = [
@@ -684,7 +690,8 @@ export default defineComponent({
             })
         },
 
-        isListShown() {
+        // also while the list is open: nothing else renders the element in the body
+        bodyPartClass() {
             this.updateBodyClass()
         },
 
@@ -805,9 +812,9 @@ export default defineComponent({
     methods: {
         buefyClass,
         /** Also for the element around a list in the body, which has to look like the root. */
-        getAutocompletePartClass(inBody: boolean) {
+        getAutocompletePartClass(inBody: boolean, rootPart?: CssRootPart) {
             return this.buefyClass(
-                'autocomplete',
+                rootPart ?? 'autocomplete',
                 ['autocomplete control', { 'is-expanded': this.expanded }],
                 inBody,
             )
@@ -1195,7 +1202,7 @@ export default defineComponent({
         /** Vue doesn't render the element around a list in the body. */
         updateBodyClass() {
             const body = this.$data._bodyEl
-            if (body) body.className = normalizeClass(this.getAutocompletePartClass(true))
+            if (body) body.className = this.bodyPartClass
         },
         updateAppendToBody() {
             const dropdownMenu = this.$refs.dropdown as Element

@@ -6,35 +6,41 @@
         @after-leave="afterLeave">
         <div
             v-if="isActive"
-            class="dialog modal is-active"
-            :class="[dialogClass, customClass]"
+            :class="[rootPartClass, customClass]"
             :aria-labelledby="nameId"
             v-trap-focus="trapFocus"
             :tabindex="trapFocus ? -1 : undefined"
             :role="ariaRole"
             :aria-label="ariaLabel"
             :aria-modal="ariaModal || undefined">
-            <div class="modal-background" @click="cancel('outside')" />
-            <div class="modal-card animation-content" :class="customContentClass">
-                <header class="modal-card-head" v-if="title">
-                    <p class="modal-card-title" :id="nameId">
+            <div
+                :class="buefyClass('dialog.background', 'modal-background')"
+                @click="cancel('outside')" />
+            <div
+                :class="[
+                    buefyClass('dialog.card', 'modal-card animation-content'),
+                    customContentClass,
+                ]">
+                <header :class="buefyClass('dialog.header', 'modal-card-head')" v-if="title">
+                    <p :class="buefyClass('dialog.title', 'modal-card-title')" :id="nameId">
                         {{ title }}
                     </p>
                 </header>
 
-                <section
-                    class="modal-card-body"
-                    :class="{ 'is-titleless': !title, 'is-flex': hasIcon }">
-                    <div class="media">
-                        <div class="media-left" v-if="hasIcon && (icon || iconByType)">
+                <section :class="bodyPartClass">
+                    <div :class="buefyClass('dialog.layout', 'media')">
+                        <div
+                            :class="buefyClass('dialog.icon-box', 'media-left')"
+                            v-if="hasIcon && (icon || iconByType)">
                             <b-icon
+                                v-bind="iconPartAttrs"
                                 :icon="icon ? icon : iconByType!"
                                 :pack="iconPack"
                                 :type="type"
                                 :both="!icon"
                                 size="is-large" />
                         </div>
-                        <div class="media-content">
+                        <div :class="buefyClass('dialog.content', 'media-content')">
                             <p :id="title ? undefined : nameId">
                                 <template v-if="$slots.default">
                                     <slot />
@@ -45,19 +51,18 @@
                                 </template>
                             </p>
 
-                            <div v-if="hasInput" class="field">
-                                <div class="control">
+                            <div v-if="hasInput" :class="buefyClass('dialog.field', 'field')">
+                                <div :class="buefyClass('dialog.control', 'control')">
                                     <input
                                         v-model="prompt"
-                                        class="input"
                                         ref="input"
-                                        :class="{ 'is-danger': validationMessage }"
+                                        :class="inputPartClass"
                                         v-bind="safeInputAttrs"
                                         @compositionstart="isCompositing = true"
                                         @compositionend="isCompositing = false"
                                         @keydown.enter="isLoading || confirm()" />
                                 </div>
-                                <p class="help is-danger">
+                                <p :class="buefyClass('dialog.error', 'help is-danger')">
                                     {{ validationMessage }}
                                 </p>
                             </div>
@@ -65,16 +70,18 @@
                     </div>
                 </section>
 
-                <footer class="modal-card-foot">
-                    <div class="buttons">
+                <footer :class="buefyClass('dialog.footer', 'modal-card-foot')">
+                    <div :class="buefyClass('dialog.buttons', 'buttons')">
                         <b-button
                             v-if="showCancel"
+                            v-bind="getButtonPartAttrs('cancel')"
                             ref="cancelButton"
                             :disabled="isLoading"
                             @click="cancel('button')">
                             {{ cancelText }}
                         </b-button>
                         <b-button
+                            v-bind="getButtonPartAttrs('confirm')"
                             :type="type"
                             ref="confirmButton"
                             :loading="isLoading"
@@ -97,6 +104,8 @@ import BIcon from '../icon/Icon.vue'
 import Modal from '../modal/Modal.vue'
 import BButton from '../button/Button.vue'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { dialogTexts, textsOf } from '../../utils/texts'
 import { createId } from '../../utils/createId'
 import { findStatusColor, removeElement } from '../../utils/helpers'
@@ -286,6 +295,21 @@ const Dialog = defineComponent({
                 },
             ]
         },
+        // also in place of the one of BModal, whose parts a dialog doesn't have
+        rootPartClass(): CssClasses {
+            return this.buefyClass('dialog', ['dialog modal is-active', this.dialogClass])
+        },
+        bodyPartClass(): CssClasses {
+            const classes = { 'is-titleless': !this.title, 'is-flex': this.hasIcon }
+            return this.buefyClass('dialog.body', ['modal-card-body', classes])
+        },
+        iconPartAttrs() {
+            return getRootPartAttrs(this, 'dialog.icon', undefined)
+        },
+        inputPartClass(): CssClasses {
+            const classes = ['input', { 'is-danger': this.validationMessage }]
+            return this.buefyClass('dialog.input', classes)
+        },
         /*
          * Icon name (MDI) based on the type.
          */
@@ -308,6 +332,10 @@ const Dialog = defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getButtonPartAttrs(action: 'confirm' | 'cancel') {
+            return getRootPartAttrs(this, 'dialog.button', undefined, action)
+        },
         moveToContainer() {
             moveToEnd(this.$el, this.container)
         },

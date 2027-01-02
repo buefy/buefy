@@ -29,8 +29,7 @@ type CssNoticePosition = CssMenuPosition | 'top' | 'bottom'
  * @remarks
  * Experimental, like the option: any release can add, change and remove parts and states.
  *
- * A part is an element that has a class without an adapter, or a native control. Components that
- * aren't here keep Buefy's classes for now.
+ * A part is an element that has a class without an adapter, or a native control.
  *
  * The name before the dot is the component. Alone, it is the root element, except for the ones with
  * a `.control` around them: `input` and `select` are the native control, and `checkbox-button` and
@@ -259,6 +258,83 @@ export interface CssPartStates {
          */
         disabled: boolean
     }
+
+    otpinput: CssColor & {
+        size: CssSize | undefined
+        /** Its boxes are round. */
+        rounded: boolean
+        expanded: boolean
+        loading: boolean
+    }
+    /** The native input. It lies over the boxes and has to be transparent, also its text. */
+    'otpinput.input': CssPartStates['otpinput']
+    /** Around the boxes. It has no pointer events, so that a click reaches the input. */
+    'otpinput.cells': CssPartStates['otpinput']
+    /** A box for one character. It shows the focus, the caret and the selection of the input. */
+    'otpinput.cell': CssPartStates['otpinput'] & {
+        /** It has a character. */
+        filled: boolean
+        /** The caret is here. */
+        focused: boolean
+        /** The character is selected. */
+        selected: boolean
+        /** The caret is behind the last character, and not before the one in the box. */
+        caretAfter: boolean
+    }
+
+    rate: {
+        size: CssSize | undefined
+        disabled: boolean
+        /** There is a gap between the stars. */
+        spaced: boolean
+        /** The text is before the stars. */
+        rtl: boolean
+    }
+    /** Around one star. The half of a star needs it to be positioned. */
+    'rate.item': CssPartStates['rate'] & {
+        /** The value reaches it, or the pointer. */
+        filled: boolean
+        /** Only a part of it is colored, which is `rate.half`. */
+        half: boolean
+    }
+    /** The star. `size` is the one of `rate`. */
+    'rate.icon': CssPartStates['icon'] & { filled: boolean; half: boolean }
+    /**
+     * Lies over a star and shows a part of another one. It has to cut off what is outside of it. Its
+     * width is in `style`.
+     */
+    'rate.half': CssPartStates['rate']
+    /** The star in it. It has the width of a whole one in `style`, and must not shrink. */
+    'rate.half-icon': CssPartStates['icon']
+    'rate.text': CssPartStates['rate']
+
+    slider: CssColor & {
+        size: CssSize | undefined
+        /** The thumbs are round. */
+        rounded: boolean
+        disabled: boolean
+        /** One of the thumbs is moving. */
+        dragging: boolean
+        /** There is more room around it to click. */
+        biggerFocus: boolean
+    }
+    'slider.track': CssPartStates['slider']
+    /** The colored part of the track. Its place and width are in `style`. */
+    'slider.fill': CssPartStates['slider']
+    /** Around a thumb. Its place is in `style`. */
+    'slider.thumb-box': CssPartStates['slider'] & {
+        /** It is the one that is moving. */
+        dragged: boolean
+        /** It shows the value. */
+        hasIndicator: boolean
+    }
+    'slider.thumb': CssPartStates['slider.thumb-box']
+    /** Its place is in `style`. */
+    'slider.tick': CssPartStates['slider'] & {
+        /** It isn't at an end of the slider, where only its label is needed. */
+        visible: boolean
+    }
+    'slider.tick-label': CssPartStates['slider.tick']
 
     'dropdown.trigger': {
         /** The menu is there: it is open, or `inline`, which is always open. */
@@ -530,6 +606,67 @@ export interface CssPartStates {
     'datetimepicker.item': CssPartStates['datetimepicker.row'] & {
         /** The slot that it is for. Missing for the time. */
         side: 'left' | 'right' | undefined
+    }
+
+    /** `type` is the color of the field around it. The tags have a color of their own. */
+    taginput: CssColor & {
+        size: CssSize | undefined
+        expanded: boolean
+        focused: boolean
+        /** People can type. Otherwise, there are as many tags as there can be. */
+        hasInput: boolean
+    }
+    /**
+     * Around the tags and the input. It looks like an input, and has the attribute `disabled` if it
+     * is. The list of an autocomplete is as wide as the next element that is positioned.
+     */
+    'taginput.container': CssPartStates['taginput']
+    /**
+     * The autocomplete in it, in place of `autocomplete`. The `input` inside is asked as always, so
+     * take its border away from here.
+     */
+    'taginput.autocomplete': CssPartStates['autocomplete.content'] & {
+        /** The size of the taginput. */
+        controlSize: CssSize | undefined
+    }
+    /** How many tags or characters there are, and how many there can be. */
+    'taginput.counter': CssPartStates['taginput']
+
+    /** It has the parts of a card, and none of `modal`. An adapter can answer both the same. */
+    dialog: CssColor & {
+        size: CssSize | undefined
+        /** It covers an element of the app, and not the page. */
+        inContainer: boolean
+        hasTitle: boolean
+        /** It has room for an icon next to the text. */
+        hasIcon: boolean
+        /** The text in the field isn't valid. */
+        invalid: boolean
+    }
+    'dialog.background': CssPartStates['dialog']
+    /** The box with everything that people see. */
+    'dialog.card': CssPartStates['dialog']
+    'dialog.header': CssPartStates['dialog']
+    'dialog.title': CssPartStates['dialog']
+    'dialog.body': CssPartStates['dialog']
+    /** Around the icon and the text, which are next to each other. */
+    'dialog.layout': CssPartStates['dialog']
+    'dialog.icon-box': CssPartStates['dialog']
+    'dialog.icon': CssPartStates['icon']
+    /** Around the text and the field. */
+    'dialog.content': CssPartStates['dialog']
+    /** Around the field and its message. */
+    'dialog.field': CssPartStates['dialog']
+    'dialog.control': CssPartStates['dialog']
+    'dialog.input': CssPartStates['dialog']
+    /** What is wrong with the text in the field. It is also there without a text. */
+    'dialog.error': CssPartStates['dialog']
+    'dialog.footer': CssPartStates['dialog']
+    'dialog.buttons': CssPartStates['dialog']
+    'dialog.button': CssPartStates['button'] & {
+        action: 'confirm' | 'cancel'
+        /** The size of the dialog. `size` is the one of the button, which a dialog doesn't set. */
+        dialogSize: CssSize | undefined
     }
 
     modal: {
@@ -991,6 +1128,120 @@ export interface CssPartStates {
     'tree.error-icon': CssPartStates['icon'] &
         Omit<CssPartStates['tree.node'], 'size'> & { controlSize: CssSize | undefined }
     'tree.children': CssPartStates['tree.node']
+
+    table: {
+        bordered: boolean
+        striped: boolean
+        narrowed: boolean
+        /** A row shows that the pointer is on it. */
+        hoverable: boolean
+        /** It can be sorted by several columns at once. */
+        sortMultiple: boolean
+        /**
+         * On a phone, each row is a card. This is the setting and also `true` on a wide screen, so
+         * put the look into a media query. A cell has its label in `data-label`.
+         */
+        mobileCards: boolean
+        /** Each row is a card on all screens. */
+        cardLayout: boolean
+        stickyHeader: boolean
+        /** It scrolls to the side if it is too wide. Without it, also on a phone. */
+        scrollable: boolean
+    }
+    /** Around the `<table>`. It is what scrolls. */
+    'table.wrapper': CssPartStates['table']
+    /** The `<table>`. Cells without a part, such as the empty ones in the header, need it. */
+    'table.table': CssPartStates['table'] & {
+        /** There are no rows. */
+        empty: boolean
+    }
+    'table.caption': CssPartStates['table'] & {
+        /** Otherwise, only screen readers get it. Don't use `display: none` then. */
+        visible: boolean
+    }
+    'table.header-cell': CssPartStates['table.cell'] & {
+        sortable: boolean
+        /** People can select its text. */
+        selectable: boolean
+        /** The table is sorted by it. The attribute `aria-sort` has the direction. */
+        sorted: boolean
+    }
+    /** Around the text and the arrow in a header. */
+    'table.header-content': CssPartStates['table.header-cell']
+    'table.sort-icon': CssPartStates['icon'] & {
+        desc: boolean
+        /** The table is sorted by this column. Keep the room of the arrow if it isn't. */
+        visible: boolean
+        /** The text of its column is on the right. */
+        numeric: boolean
+    }
+    /** Around the arrow, its number and the button, if the table is sorted by several columns. */
+    'table.multi-sort': CssPartStates['table']
+    'table.multi-sort-icon': CssPartStates['icon'] & { desc: boolean }
+    /** The button that no longer sorts by this column. It has no text and no icon. */
+    'table.multi-sort-remove': CssPartStates['table']
+    'table.subheading-row': CssPartStates['table']
+    'table.subheading-cell': CssPartStates['table.cell']
+    'table.subheading-content': CssPartStates['table.cell']
+    /** In the row with the fields to search. */
+    'table.search-cell': CssPartStates['table.cell']
+    'table.search-content': CssPartStates['table.cell']
+    'table.checkbox-cell': CssPartStates['table'] & {
+        sticky: boolean
+        /** It is in the header, and its checkbox is for all rows. */
+        header: boolean
+    }
+    /** The table asks once for all rows with the same state. So for all parts in them. */
+    'table.row': CssPartStates['table'] & { selected: boolean; checked: boolean }
+    /** The cell with the button that shows the details of a row. */
+    'table.toggle-cell': CssPartStates['table']
+    'table.toggle-icon': CssPartStates['icon'] & {
+        /** The details are open. Its arrow points to the right otherwise. */
+        open: boolean
+    }
+    'table.cell': CssPartStates['table'] & {
+        /** It has numbers, which are on the right. */
+        numeric: boolean
+        centered: boolean
+        /**
+         * It stays in view. Its `left` is in `style`. In a right-to-left page it needs
+         * `left: auto !important; right: var(--b-table-sticky-start, 0)`.
+         */
+        sticky: boolean
+    }
+    'table.detail-row': CssPartStates['table']
+    'table.detail-content': CssPartStates['table']
+    'table.empty-row': CssPartStates['table']
+    'table.footer-row': CssPartStates['table']
+    /** A copy of what a finger drags. It has its place in `style`, and no pointer events. */
+    'table.drag-image': CssPartStates['table']
+    /** The `<table>` around the copy of a row. */
+    'table.drag-table': CssPartStates['table']
+    /** Around the pages and the slots next to them. It has no states, like the parts in it. */
+    'table.pagination': Record<never, never>
+    'table.pagination-start': Record<never, never>
+    'table.pagination-end': Record<never, never>
+    'table.pagination-item': Record<never, never>
+    /** To sort the cards on a phone, where the header is missing. Hide it on a wide screen. */
+    'table.mobile-sort': { sortMultiple: boolean }
+    /** Around the select and its buttons. */
+    'table.mobile-sort-group': CssPartStates['table.mobile-sort']
+    'table.mobile-sort-control': CssPartStates['table.mobile-sort']
+    'table.mobile-sort-button': CssPartStates['table.mobile-sort']
+    'table.mobile-sort-icon': CssPartStates['icon'] & { desc: boolean }
+
+    upload: CssColor & {
+        rounded: boolean
+        expanded: boolean
+        loading: boolean
+        /** The pointer is over the place to drop files, with or without one. */
+        hovered: boolean
+        /** There is a place to drop files. Otherwise, the app puts a button into it. */
+        dragDrop: boolean
+    }
+    'upload.dropzone': CssPartStates['upload']
+    /** The native input. Hide it, but not with `display: none`: it has the focus. */
+    'upload.input': CssPartStates['upload']
 }
 
 /**

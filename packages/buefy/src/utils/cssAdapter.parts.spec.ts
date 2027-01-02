@@ -7,6 +7,7 @@ import type { App } from 'vue'
 import Buefy, * as exported from '../index'
 import type { CssAdapterFunction, CssPartName, ModalProgrammatic } from '../index'
 import { NOTICE_POSITIONS } from './config'
+import { dragRow } from '../../test-adapters/drag-row'
 import { adapterCases } from '../../test-browser/adapter-cases'
 
 /*
@@ -31,6 +32,7 @@ const done: Record<string, string> = {
     BDatepicker: 'datepicker/Datepicker',
     BDatetimepicker: 'datetimepicker/Datetimepicker',
     BCollapse: 'collapse/Collapse',
+    BDialog: 'dialog/Dialog',
     BDropdown: 'dropdown/Dropdown',
     BDropdownItem: 'dropdown/DropdownItem',
     BField: 'field/Field',
@@ -52,14 +54,18 @@ const done: Record<string, string> = {
     BProgressBar: 'progress/ProgressBar',
     BPagination: 'pagination/Pagination',
     BPaginationButton: 'pagination/PaginationButton',
+    BOtpinput: 'otpinput/Otpinput',
     BRadio: 'radio/Radio',
     BRadioButton: 'radio/RadioButton',
+    BRate: 'rate/Rate',
     BSelect: 'select/Select',
     BSkeleton: 'skeleton/Skeleton',
     BSnackbar: 'snackbar/Snackbar',
     BSidebar: 'sidebar/Sidebar',
     BStepItem: '../utils/TabbedChildMixin.ts',
     BSteps: 'steps/Steps',
+    BSlider: 'slider/Slider',
+    BSliderTick: 'slider/SliderTick',
     BSwitch: 'switch/Switch',
     BTag: 'tag/Tag',
     BTaglist: 'tag/Taglist',
@@ -70,6 +76,11 @@ const done: Record<string, string> = {
     BThemeSwitcher: 'themeswitcher/ThemeSwitcher',
     BTooltip: 'tooltip/Tooltip',
     BTree: 'tree/Tree',
+    BTable: 'table/Table',
+    // it renders nothing itself: the table and its rows have the cells
+    BTableColumn: 'table/Table',
+    BTaginput: 'taginput/Taginput',
+    BUpload: 'upload/Upload',
 }
 
 /** Components that only Buefy uses, inside of the ones above. */
@@ -83,16 +94,14 @@ const inner = [
     'datepicker/DatepickerTableRow',
     'field/FieldBody',
     'navbar/NavbarBurger',
+    'slider/SliderThumb',
+    'table/TableBodyRow',
+    'table/TableMobileSort',
+    'table/TablePagination',
     'themeswitcher/ThemeSwitcherIcon.ts',
     'tree/TreeNode',
 ]
 const doneFiles = [...Object.values(done), ...inner]
-
-/** They keep the classes of Buefy, whatever the adapter says. Move one up with its parts. */
-const notDoneYet = [
-    ...['BDialog', 'BOtpinput', 'BRate', 'BSlider', 'BSliderTick'],
-    ...['BTable', 'BTableColumn', 'BTaginput', 'BUpload'],
-]
 
 /** An object and not a list, so that TypeScript reports a missing name. */
 const allParts: Record<CssPartName, true> = {
@@ -142,6 +151,23 @@ const allParts: Record<CssPartName, true> = {
     numberinput: true,
     'numberinput.control': true,
     'numberinput.button': true,
+    otpinput: true,
+    'otpinput.input': true,
+    'otpinput.cells': true,
+    'otpinput.cell': true,
+    rate: true,
+    'rate.item': true,
+    'rate.icon': true,
+    'rate.half': true,
+    'rate.half-icon': true,
+    'rate.text': true,
+    slider: true,
+    'slider.track': true,
+    'slider.fill': true,
+    'slider.thumb-box': true,
+    'slider.thumb': true,
+    'slider.tick': true,
+    'slider.tick-label': true,
     dropdown: true,
     'dropdown.trigger': true,
     'dropdown.background': true,
@@ -223,6 +249,27 @@ const allParts: Record<CssPartName, true> = {
     'datepicker.event': true,
     'datetimepicker.row': true,
     'datetimepicker.item': true,
+    dialog: true,
+    'dialog.background': true,
+    'dialog.card': true,
+    'dialog.header': true,
+    'dialog.title': true,
+    'dialog.body': true,
+    'dialog.layout': true,
+    'dialog.icon-box': true,
+    'dialog.icon': true,
+    'dialog.content': true,
+    'dialog.field': true,
+    'dialog.control': true,
+    'dialog.input': true,
+    'dialog.error': true,
+    'dialog.footer': true,
+    'dialog.buttons': true,
+    'dialog.button': true,
+    taginput: true,
+    'taginput.container': true,
+    'taginput.autocomplete': true,
+    'taginput.counter': true,
     modal: true,
     'modal.background': true,
     'modal.content': true,
@@ -348,6 +395,44 @@ const allParts: Record<CssPartName, true> = {
     'tree.error': true,
     'tree.error-icon': true,
     'tree.children': true,
+    table: true,
+    'table.wrapper': true,
+    'table.table': true,
+    'table.caption': true,
+    'table.header-cell': true,
+    'table.header-content': true,
+    'table.sort-icon': true,
+    'table.multi-sort': true,
+    'table.multi-sort-icon': true,
+    'table.multi-sort-remove': true,
+    'table.subheading-row': true,
+    'table.subheading-cell': true,
+    'table.subheading-content': true,
+    'table.search-cell': true,
+    'table.search-content': true,
+    'table.checkbox-cell': true,
+    'table.row': true,
+    'table.toggle-cell': true,
+    'table.toggle-icon': true,
+    'table.cell': true,
+    'table.detail-row': true,
+    'table.detail-content': true,
+    'table.empty-row': true,
+    'table.footer-row': true,
+    'table.drag-image': true,
+    'table.drag-table': true,
+    'table.pagination': true,
+    'table.pagination-start': true,
+    'table.pagination-end': true,
+    'table.pagination-item': true,
+    'table.mobile-sort': true,
+    'table.mobile-sort-group': true,
+    'table.mobile-sort-control': true,
+    'table.mobile-sort-button': true,
+    'table.mobile-sort-icon': true,
+    upload: true,
+    'upload.dropzone': true,
+    'upload.input': true,
 }
 
 const readSource = (path: string) =>
@@ -378,7 +463,7 @@ const notOnParts = [
 ]
 
 /** Parts of a component with a native control, where `:disabled` says it. */
-const nativelyDisabled = /^(checkbox|radio|switch|theme-switcher)/
+const nativelyDisabled = /^(checkbox|radio|switch|theme-switcher|upload)/
 
 const seen = new Set<string>()
 /** The classes that came with each state of each part. */
@@ -487,13 +572,20 @@ const use = async () => {
     // a tree waits for the children that it loads
     await vi.advanceTimersByTimeAsync(0)
     problems.push(...leftovers())
+    send('[role="slider"]', new MouseEvent('mousedown', { bubbles: true }))
+    await nextTick()
+    problems.push(...leftovers())
+    for (const row of all('tbody > [draggable="true"]')) {
+        await dragRow(row)
+        problems.push(...leftovers())
+    }
     return problems
 }
 
 describe('the parts of the cssAdapter option', () => {
-    it('lists every component as done or not', () => {
+    it('exist for every component', () => {
         const components = Object.keys(exported).filter((name) => /^B[A-Z]/.test(name))
-        expect([...Object.keys(done), ...notDoneYet].sort()).toEqual(components.sort())
+        expect(Object.keys(done).sort()).toEqual(components.sort())
     })
 
     // also in branches that the cases below don't reach
@@ -560,8 +652,8 @@ describe('the parts of the cssAdapter option', () => {
         expect(missing).toEqual([])
         const unclear = [...classesOf].filter(([, classes]) => classes.size > 1)
         expect(unclear.map(([state, classes]) => [state, ...classes])).toEqual([])
-        // more than 1,600 templates, which takes long on a busy computer
-    }, 120_000)
+        // more than 2,000 templates, which takes long on a busy computer
+    }, 300_000)
 
     it('leave the classes of the app in place', () => {
         const count = (template: string, adapter: CssAdapterFunction | null) => {
@@ -575,7 +667,7 @@ describe('the parts of the cssAdapter option', () => {
         expect(cases.length).toBeGreaterThan(100)
         const lost = cases.filter((template) => count(template, () => '') !== count(template, null))
         expect(lost).toEqual([])
-    })
+    }, 120_000)
 
     it('cover a modal that code opens', async () => {
         show('<i />')

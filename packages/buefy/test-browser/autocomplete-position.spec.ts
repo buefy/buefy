@@ -19,7 +19,9 @@ const resize = async (width: number, height: number) => {
 }
 const list = () => document.querySelector<HTMLElement>(part('autocomplete.menu'))!
 const inputRect = () =>
-    document.querySelector(`${part('input')}, .taginput-container`)!.getBoundingClientRect()
+    document
+        .querySelector(`${part('input')}, ${part('taginput.container')}`)!
+        .getBoundingClientRect()
 /** Waits until the list has moved: some of that takes a few ticks, or an event of the window. */
 const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50))

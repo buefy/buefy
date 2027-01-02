@@ -1,9 +1,8 @@
 <template>
-    <div class="taginput control" :class="rootClasses" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <div
             ref="container"
-            class="taginput-container input"
-            :class="[statusType, size, containerClasses]"
+            :class="containerPartClass"
             :disabled="disabledOrUndefined"
             v-bind="groupAttrs"
             @keydown.space.self.prevent
@@ -34,11 +33,11 @@
                 ref="autocomplete"
                 v-if="hasInput"
                 v-model="newTag"
-                v-bind="
-                    autocomplete
-                        ? fallthroughAttrs
-                        : { ...fallthroughAttrs, role: fallthroughAttrs.role ?? null }
-                "
+                v-bind="{
+                    ...autocompletePartAttrs,
+                    ...fallthroughAttrs,
+                    ...(!autocomplete && { role: fallthroughAttrs.role ?? null }),
+                }"
                 :compat-fallthrough="false"
                 :data="data"
                 :field="field"
@@ -86,7 +85,9 @@
             </b-autocomplete>
         </div>
 
-        <small v-if="hasCounter && (maxtags || maxlength)" class="help counter">
+        <small
+            v-if="hasCounter && (maxtags || maxlength)"
+            :class="buefyClass('taginput.counter', 'help counter')">
             <template v-if="maxlength && valueLength > 0">
                 {{ valueLength }} / {{ maxlength }}
             </template>
@@ -104,6 +105,8 @@ import BTag from '../tag/Tag.vue'
 import BAutocomplete from '../autocomplete/Autocomplete.vue'
 import { currentConfig } from '../../utils/appConfig'
 import CompatFallthroughMixin from '../../utils/CompatFallthroughMixin'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { localeProp, useFormElementMixin } from '../../utils/FormElementMixin'
 import { isKnown, trackElement } from '../../utils/knownElements'
 
@@ -243,6 +246,20 @@ export default defineComponent({
             }
         },
 
+        rootPartClass(): CssClasses {
+            return this.buefyClass('taginput', ['taginput control', this.rootClasses])
+        },
+
+        containerPartClass(): CssClasses {
+            const { statusType, size, containerClasses } = this
+            const classes = ['taginput-container input', statusType, size, containerClasses]
+            return this.buefyClass('taginput.container', classes)
+        },
+
+        autocompletePartAttrs() {
+            return getRootPartAttrs(this, 'taginput.autocomplete', undefined)
+        },
+
         valueLength() {
             return this.newTag.trim().length
         },
@@ -333,6 +350,8 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+
         hasFallthroughInput(): boolean {
             return this.hasInput
         },

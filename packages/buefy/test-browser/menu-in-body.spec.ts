@@ -83,7 +83,7 @@ describe.each(['ltr', 'rtl'])('in a page with dir="%s"', (dir) => {
                 ).getBoundingClientRect()
                 const { left, right, top, bottom } = (
                     trigger.closest(
-                        `${part('dropdown.trigger')}, .taginput, ${part('input.control')}`,
+                        `${part('dropdown.trigger')}, ${part('taginput')}, ${part('input.control')}`,
                     ) ?? trigger
                 ).getBoundingClientRect()
                 const expected = { left, right }[edge]

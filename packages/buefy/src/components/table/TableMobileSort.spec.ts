@@ -3,7 +3,7 @@ import { markRaw } from 'vue'
 import { mount, shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import BTableMobileSort from '@components/table/TableMobileSort.vue'
-import { part } from '../../../test-adapters/parts'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BTableMobileSort>>
 
@@ -161,13 +161,17 @@ describe('BTableMobileSort', () => {
 
         it('reverses the order with the button', async () => {
             const wrapper = mountSort({ currentSortColumn: age, isAsc: true })
-            expect(wrapper.find(part('icon')).classes()).not.toContain('is-desc')
+            expect(wrapper.find(part('table.mobile-sort-icon')).classes()).not.toContain(
+                stateClass('table.mobile-sort-icon', 'desc'),
+            )
 
             await wrapper.find('button').trigger('click')
             expect(sorted(wrapper)).toEqual(['age'])
 
             await wrapper.setProps({ isAsc: false })
-            expect(wrapper.find(part('icon')).classes()).toContain('is-desc')
+            expect(wrapper.find(part('table.mobile-sort-icon')).classes()).toContain(
+                stateClass('table.mobile-sort-icon', 'desc'),
+            )
         })
 
         describe('sorting by multiple columns', () => {
@@ -214,11 +218,15 @@ describe('BTableMobileSort', () => {
 
             it('sorts by the chosen column and again with the button', async () => {
                 const wrapper = mountMultiple()
-                expect(wrapper.find(`button ${part('icon')}`).classes()).toContain('is-desc')
+                expect(wrapper.find(part('table.mobile-sort-icon')).classes()).toContain(
+                    stateClass('table.mobile-sort-icon', 'desc'),
+                )
 
                 await wrapper.find('select').setValue(0)
                 expect(sorted(wrapper)).toEqual(['name'])
-                expect(wrapper.find(`button ${part('icon')}`).classes()).not.toContain('is-desc')
+                expect(wrapper.find(part('table.mobile-sort-icon')).classes()).not.toContain(
+                    stateClass('table.mobile-sort-icon', 'desc'),
+                )
 
                 await wrapper.find('button').trigger('click')
                 expect(sorted(wrapper)).toEqual(['name', 'name'])

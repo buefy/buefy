@@ -20,7 +20,7 @@ const menu = () =>
         ),
     ].find((element) => element.getBoundingClientRect().height > 0)
 const trigger = () =>
-    $(`.trigger, .taginput-container, ${part('dropdown.trigger')}, ${part('input')}`)
+    $(`.trigger, ${part('taginput.container')}, ${part('dropdown.trigger')}, ${part('input')}`)
 
 /** Waits until the menu has moved: some of that takes a few ticks, or an event of the window. */
 const settle = async () => {

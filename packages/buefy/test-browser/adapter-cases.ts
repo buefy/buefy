@@ -618,3 +618,146 @@ adapterCases.push(
     `<b-tree :data="${nodes}"><template #icon>I</template><template #default>A</template></b-tree>`,
     `<b-tree :data="[{ id: 1, label: 'A' }]" lazy :load="() => { throw Error('No') }" />`,
 )
+
+add(
+    {
+        type: ['type="is-danger"', 'type="is-info is-light"'],
+        size,
+        title: [`title="Title"`],
+        custom: [`custom-class="own"`, `custom-content-class="own"`],
+        container: [`container="body"`],
+        icon: [`has-icon`, `has-icon icon="home"`],
+        own,
+        cancel: [`:can-cancel="false"`],
+        input: [`has-input`, `has-input :input-attrs="{ value: 'a', class: 'own' }"`],
+    },
+    (attributes) => `<b-dialog model-value message="Sure?" ${attributes} />`,
+)
+adapterCases.push(`<b-dialog model-value title="Title"><b>Own</b> content</b-dialog>`)
+
+add(
+    {
+        size,
+        own,
+        value: [`model-value="12"`, `model-value="1234"`],
+        fallthrough: [`:compat-fallthrough="false"`],
+        ...on('expanded', 'loading', 'rounded', 'disabled', 'readonly'),
+    },
+    (attributes) => `<b-otpinput :length="4" ${attributes} />`,
+)
+adapterCases.push(inField('<b-otpinput />'), inField('<b-otpinput disabled expanded />'))
+
+add(
+    {
+        size,
+        own,
+        value: [`:model-value="3"`, `:model-value="2.5"`],
+        text: [`show-score`, `show-text :texts="['A', 'B', 'C']"`, `custom-text="Votes"`],
+        ...on('disabled', 'spaced', 'rtl'),
+    },
+    (attributes) => `<b-rate ${attributes} />`,
+)
+
+add(
+    {
+        type: ['type="is-danger"', 'type="is-info is-light"'],
+        size,
+        own,
+        value: [`:model-value="40"`, `:model-value="[20, 60]"`],
+        tooltip: [`:tooltip="false"`, `tooltip-always tooltip-type="is-info"`],
+        ...on('ticks', 'rounded', 'disabled', 'bigger-slider-focus', 'indicator'),
+    },
+    (attributes) =>
+        `<b-slider :step="20" ${attributes}>
+            <b-slider-tick :value="0">Min</b-slider-tick><b-slider-tick :value="40" class="own" />
+        </b-slider>`,
+)
+
+const people = `[{ id: 1, name: 'Ada', age: 36 }, { id: 2, name: 'Alan', age: 41 }]`
+/** What a column can have, each in one of them. */
+const columnProps = [
+    `sortable searchable header-class="own" cell-class="own"`,
+    `numeric sortable sticky width="60"`,
+    `centered searchable subheading="Sub"`,
+    `numeric searchable subheading="Sub" sortable header-selectable`,
+    `numeric centered sortable sticky :th-attrs="() => ({ class: 'own' })"`,
+    `sticky :td-attrs="() => ({ class: 'own', style: { color: 'red' } })"`,
+]
+const columnTags = columnProps
+    .map(
+        (props, index) =>
+            `<b-table-column field="${index % 2 ? 'age' : 'name'}" label="C${index}" ${props} v-slot="{ row }">{{ row.name }}</b-table-column>`,
+    )
+    .join('')
+add(
+    {
+        own,
+        style: [`bordered striped narrowed`, `hoverable card-layout`, `focusable`],
+        sort: [
+            `default-sort="name"`,
+            `:default-sort="['age', 'desc']"`,
+            `backend-sorting sort-multiple :sort-multiple-data="[{ field: 'name', order: 'desc' }, { field: 'age', order: 'asc' }]"`,
+            `sort-multiple default-sort="name"`,
+        ],
+        check: [
+            `checkable`,
+            `checkable sticky-checkbox :checked-rows="[people[0]]"`,
+            `checkable checkbox-position="right"`,
+        ],
+        details: [`detailed detail-key="id" :opened-detailed="[1]"`],
+        caption: [`caption="People"`, `caption="People" :show-caption="false"`],
+        pages: [
+            `paginated per-page="1"`,
+            `paginated pagination-position="both" pagination-size="is-small" pagination-rounded`,
+        ],
+        selected: [`:selected="people[1]" :row-class="() => 'own'"`],
+        header: [`sticky-header height="100"`, `:show-header="false"`],
+        ...on('loading', 'scrollable', 'draggable'),
+        phone: [`:mobile-cards="false"`],
+    },
+    (attributes) =>
+        `<b-table v-for="people in [${people}]" :data="people" ${attributes}>
+            ${columnTags}<template #detail="{ row }"><p>{{ row.name }}</p></template>
+            <template #footer>Footer</template><template #bottom-left>Left</template>
+        </b-table>`,
+)
+adapterCases.push(
+    `<b-table :data="[]" hoverable><b-table-column label="A" /><template #empty>Nothing</template></b-table>`,
+    `<b-table :data="${people}" :columns="[{ field: 'name' }]" detailed detail-key="id"
+        :opened-detailed="[1]" custom-detail-row>
+        <template #detail="{ row }"><tr><td colspan="2">{{ row.age }}</td></tr></template>
+    </b-table>`,
+    `<b-table :data="[]" :columns="[{ field: 'a' }]"><template #footer><td>A</td><td>B</td></template></b-table>`,
+    `<b-table :data="${people}" :columns="[
+        { field: 'name', label: 'Name', cellClass: 'own', headerClass: 'own', sortable: true, sticky: true },
+        { field: 'age', label: 'Age', numeric: true, subheading: 40, searchable: true },
+    ]" checkable sticky-checkbox mobile-sort-placeholder="Sort" />`,
+)
+
+const tags = `:model-value="['One', 'Two']"`
+add(
+    {
+        ...control,
+        type,
+        tags: [tags, `${tags} :maxtags="2"`, `${tags} :maxtags="5" maxlength="9"`],
+        autocomplete: [`autocomplete :data="['a', 'b']" open-on-focus`],
+        counter: [`:has-counter="false"`],
+        fallthrough: [`:compat-fallthrough="false"`],
+        ...on('attached', 'disabled', 'append-to-body', 'ellipsis'),
+    },
+    (attributes) => `<b-taginput ${attributes} />`,
+)
+adapterCases.push(
+    inField('<b-taginput />'),
+    inField(`<b-taginput ${tags} :maxtags="2" icon="home" size="is-large" />`),
+)
+
+add(
+    {
+        type,
+        own,
+        fallthrough: [`:compat-fallthrough="false"`],
+        ...on('expanded', 'rounded', 'loading', 'disabled', 'drag-drop', 'multiple'),
+    },
+    (attributes) => `<b-upload ${attributes}><span>Drop</span></b-upload>`,
+)

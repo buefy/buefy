@@ -61,7 +61,7 @@ const components: [name: string, tag: string, trigger: string][] = [
     ['datetimepicker', 'b-datetimepicker', `${part('datepicker')} input`],
     ['colorpicker', 'b-colorpicker', `${part('colorpicker')} button`],
     ['autocomplete', 'b-autocomplete', `${part('autocomplete')} input`],
-    ['taginput', 'b-taginput', '.taginput input'],
+    ['taginput', 'b-taginput', `${part('taginput')} input`],
 ]
 const cases = components.flatMap(([name, tag, trigger]) =>
     ['', 'append-to-body'].map((append) => {

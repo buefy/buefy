@@ -1,6 +1,7 @@
 import type { ComponentPublicInstance } from 'vue'
 
 import { getConfig } from './appConfig'
+import type { ITableColumn } from '../components/table/types'
 import type { CssPartName } from './cssParts'
 import type { TabbedChild } from './TabbedTypes'
 
@@ -36,6 +37,15 @@ export type CssRootPartName =
     | 'tree.toggle-icon'
     | 'tree.icon'
     | 'tree.error-icon'
+    | 'dialog.button'
+    | 'dialog.icon'
+    | 'rate.half-icon'
+    | 'rate.icon'
+    | 'table.mobile-sort-icon'
+    | 'table.multi-sort-icon'
+    | 'table.sort-icon'
+    | 'table.toggle-icon'
+    | 'taginput.autocomplete'
 
 type Direction = 'previous' | 'next'
 type StepChild = TabbedChild & { type?: unknown; clickable?: boolean }
@@ -94,6 +104,27 @@ export interface CssPartDetails {
     'tabs.link': TabbedChild
     /** Whether it is the element in the body. */
     tooltip: boolean
+    'dialog.button': 'confirm' | 'cancel'
+    'otpinput.cell': { filled: boolean; focused: boolean; selected: boolean }
+    /** The class that says how much of the star is colored, or an empty text. */
+    'rate.item': string
+    'rate.icon': string
+    'table.cell': ITableColumn
+    /** Whether it is in the header. */
+    'table.checkbox-cell': boolean
+    'table.header-cell': ITableColumn
+    'table.header-content': ITableColumn
+    /** Whether the order is descending. */
+    'table.mobile-sort-icon': boolean
+    'table.multi-sort-icon': boolean
+    'table.row': { selected: boolean; checked: boolean }
+    'table.search-cell': ITableColumn
+    'table.search-content': ITableColumn
+    'table.sort-icon': ITableColumn
+    'table.subheading-cell': ITableColumn
+    'table.subheading-content': ITableColumn
+    /** Whether the details are open. */
+    'table.toggle-icon': boolean
 }
 
 /** The value of a `cssPart` prop, see {@link getRootPartAttrs}. */
@@ -180,9 +211,9 @@ export const buefyClass: BuefyClass = function (
         const answer = adapter(this, name, classes, detail)
         if (answer) return [answer, appClass] as CssClasses
     }
-    if (typeof name === 'object') return [classes, name.classes] as CssClasses
-    if (!appClass) return classes as CssClasses
-    const [first, ...others] = classes as unknown[]
+    const own = typeof name === 'object' ? [classes, name.classes] : classes
+    if (!appClass) return own as CssClasses
+    const [first, ...others] = own as unknown[]
     return [first, appClass, others] as CssClasses
 }
 

@@ -160,7 +160,7 @@ describe('Escape with a navbar and an overlay', () => {
         [
             'dialog',
             '<b-dialog v-if="show" v-model="show" :can-cancel="[\'escape\']" message="Hi" />',
-            '.dialog .modal-card',
+            part('dialog.card'),
         ],
         ['sidebar', '<b-sidebar v-model="show"><p class="inside">Hi</p></b-sidebar>', '.inside'],
         ['loading', '<b-loading v-model="show" can-cancel />', part('loading')],

@@ -396,6 +396,26 @@ $-controls: ":is(.check, .button):not(#{$-apart})";
         padding-bottom: 1.5rem;
     }
 
+    // The same as for the overlay below, with the classes that an adapter can't take away. The icon
+    // of an adapter can have a size, so it also moves back by half of it.
+    .b-table-scrollable:has(> .b-loading-in-parent) {
+        position: relative;
+        display: grid;
+        align-items: start;
+        > .b-loading-in-parent {
+            grid-area: 1 / 1 / 2 / 2;
+            overflow: visible;
+            > :not(:first-child) {
+                position: sticky;
+                inset: 50%;
+                translate: -50% -50%;
+                &#{direction.$rtl} {
+                    translate: 50% -50%;
+                }
+            }
+        }
+    }
+
     .table-wrapper {
         position: relative;
         // The overlay is as large as the box, so it would scroll away with the table. In a grid, it

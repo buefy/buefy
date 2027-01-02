@@ -50,7 +50,7 @@ describe('BDialog', () => {
 
     // #4688: the prop was accepted, but did nothing
     it('has the accessible name from ariaLabel', async () => {
-        const dialog = () => wrapper.get('.dialog')
+        const dialog = () => wrapper.get(part('dialog'))
         expect(dialog().attributes('aria-label')).toBeUndefined()
 
         await wrapper.setProps({ ariaLabel: 'Delete file' })
@@ -77,7 +77,7 @@ describe('BDialog', () => {
     describe('accessible name', () => {
         const ariaRole = 'dialog'
         const getName = () => {
-            const id = wrapper.get('.dialog').attributes('aria-labelledby')
+            const id = wrapper.get(part('dialog')).attributes('aria-labelledby')
             return id && document.getElementById(id)?.textContent?.trim()
         }
 
@@ -104,12 +104,12 @@ describe('BDialog', () => {
 
         it('is left to an aria-label', async () => {
             await wrapper.setProps({ ariaRole, title: 'Delete file', ariaLabel: 'Delete' })
-            expect(wrapper.get('.dialog').attributes('aria-labelledby')).toBeUndefined()
+            expect(wrapper.get(part('dialog')).attributes('aria-labelledby')).toBeUndefined()
         })
 
         it('is not there without a role', async () => {
             await wrapper.setProps({ title: 'Delete file' })
-            expect(wrapper.get('.dialog').attributes('aria-labelledby')).toBeUndefined()
+            expect(wrapper.get(part('dialog')).attributes('aria-labelledby')).toBeUndefined()
             expect(wrapper.find('[id]').exists()).toBe(false)
         })
 
@@ -253,7 +253,7 @@ describe('BDialog icon by type', () => {
 })
 
 describe('BDialog in a template (#4533)', () => {
-    const dialogs = () => document.querySelectorAll('.dialog')
+    const dialogs = () => document.querySelectorAll(part('dialog'))
     const mountIn = (template: string) =>
         mount(
             { components: { BDialog }, props: { show: Boolean }, template },
@@ -286,7 +286,7 @@ describe('BDialog in a template (#4533)', () => {
     it.each([
         [
             'its own button',
-            () => document.querySelector<HTMLElement>(`.dialog ${part('button')}`)!.click(),
+            () => document.querySelector<HTMLElement>(part('dialog.button'))!.click(),
         ],
         ['v-model', (wrapper: VueWrapper) => wrapper.setProps({ show: false })],
     ])('opens again after %s closed it', async (_, close) => {
@@ -335,19 +335,19 @@ describe('BDialog in a template (#4533)', () => {
             attachTo: document.body,
         })
         await flushPromises()
-        const input = document.querySelector<HTMLInputElement>('.dialog input')!
+        const input = document.querySelector<HTMLInputElement>(part('dialog.input'))!
         input.value = ''
         input.dispatchEvent(new Event('input'))
         dialog.vm.confirm()
         dialog.vm.startLoading()
         await nextTick()
-        expect(document.querySelector('.dialog .help')!.textContent!.trim()).not.toBe('')
+        expect(document.querySelector(part('dialog.error'))!.textContent!.trim()).not.toBe('')
 
         await dialog.setProps({ modelValue: false })
         await dialog.setProps({ modelValue: true })
-        expect(document.querySelector<HTMLInputElement>('.dialog input')!.value).toBe('old')
-        expect(document.querySelector('.dialog .help')!.textContent!.trim()).toBe('')
-        expect(document.querySelector('.dialog .is-loading')).toBeNull()
+        expect(document.querySelector<HTMLInputElement>(part('dialog.input'))!.value).toBe('old')
+        expect(document.querySelector(part('dialog.error'))!.textContent!.trim()).toBe('')
+        expect(document.querySelector(part('dialog.button', 'loading'))).toBeNull()
         dialog.unmount()
     })
 })

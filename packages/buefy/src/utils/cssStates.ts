@@ -13,6 +13,7 @@ import type BDatepicker from '../components/datepicker/Datepicker.vue'
 import type BDatepickerMonth from '../components/datepicker/DatepickerMonth.vue'
 import type BDatepickerTableRow from '../components/datepicker/DatepickerTableRow.vue'
 import type BDatetimepicker from '../components/datetimepicker/Datetimepicker.vue'
+import type BDialog from '../components/dialog/Dialog.vue'
 import type BDropdown from '../components/dropdown/Dropdown.vue'
 import type BDropdownItem from '../components/dropdown/DropdownItem.vue'
 import type BField from '../components/field/Field.vue'
@@ -27,11 +28,16 @@ import type BNotification from '../components/notification/Notification.vue'
 import type BNumberinput from '../components/numberinput/Numberinput.vue'
 import type BProgress from '../components/progress/Progress.vue'
 import type BProgressBar from '../components/progress/ProgressBar.vue'
+import type BOtpinput from '../components/otpinput/Otpinput.vue'
 import type BRadio from '../components/radio/Radio.vue'
 import type BRadioButton from '../components/radio/RadioButton.vue'
+import type BRate from '../components/rate/Rate.vue'
 import type BSelect from '../components/select/Select.vue'
 import type { SkeletonProps } from '../components/skeleton/Skeleton.vue'
 import type BSnackbar from '../components/snackbar/Snackbar.vue'
+import type BSlider from '../components/slider/Slider.vue'
+import type BSliderThumb from '../components/slider/SliderThumb.vue'
+import type BSliderTick from '../components/slider/SliderTick.vue'
 import type BSwitch from '../components/switch/Switch.vue'
 import type BTag from '../components/tag/Tag.vue'
 import type BTaglist from '../components/tag/Taglist.vue'
@@ -57,6 +63,12 @@ import type BThemeSwitcher from '../components/themeswitcher/ThemeSwitcher.vue'
 import type BTooltip from '../components/tooltip/Tooltip.vue'
 import type BTree from '../components/tree/Tree.vue'
 import type BTreeNode from '../components/tree/TreeNode.vue'
+import type BTable from '../components/table/Table.vue'
+import type BTableMobileSort from '../components/table/TableMobileSort.vue'
+import type BTablePagination from '../components/table/TablePagination.vue'
+import type { ITableColumn } from '../components/table/types'
+import type BTaginput from '../components/taginput/Taginput.vue'
+import type BUpload from '../components/upload/Upload.vue'
 import type { CssPartDetails, CssRootPartName } from './cssAdapter'
 import type { CssPartName, CssPartStates } from './cssParts'
 import { isChecked, looseEqual } from './looseEqual'
@@ -228,6 +240,52 @@ type DatetimepickerValues = Values<
     'size' | 'expanded' | 'inline' | 'horizontalTimePicker'
 >
 type TimepickerValues = Values<typeof BTimepicker, 'size' | 'expanded' | 'inline'>
+type DialogValues = Values<
+    typeof BDialog,
+    'type' | 'size' | 'container' | 'title' | 'hasIcon' | 'validationMessage'
+>
+type OtpinputValues = Values<
+    typeof BOtpinput,
+    'statusType' | 'size' | 'rounded' | 'expanded' | 'loading' | 'selectionStart' | 'length'
+>
+type RateValues = Values<typeof BRate, 'size' | 'disabled' | 'spaced' | 'rtl'>
+type SliderValues = Values<
+    typeof BSlider,
+    'type' | 'size' | 'rounded' | 'disabled' | 'dragging' | 'biggerSliderFocus'
+>
+type SliderThumbValues = Values<typeof BSliderThumb, 'parent' | 'dragging' | 'indicator'>
+type SliderTickValues = Values<typeof BSliderTick, 'parent' | 'hidden'>
+type TableValues = Values<
+    typeof BTable,
+    | 'bordered'
+    | 'striped'
+    | 'narrowed'
+    | 'hoverable'
+    | 'focusable'
+    | 'sortMultiple'
+    | 'mobileCards'
+    | 'cardLayout'
+    | 'stickyHeader'
+    | 'scrollable'
+    | 'isScrollable'
+    | 'newColumns'
+    | 'visibleData'
+    | 'showCaption'
+    | 'stickyCheckbox'
+    | 'getAriaSort'
+    | 'isCurrentSortColumn'
+    | 'isAsc'
+>
+type TableMobileSortValues = Values<typeof BTableMobileSort, 'sortMultiple'>
+type TablePaginationValues = Values<typeof BTablePagination, 'paginated'>
+type TaginputValues = Values<
+    typeof BTaginput,
+    'statusType' | 'size' | 'expanded' | 'isFocused' | 'hasInput'
+>
+type UploadValues = Values<
+    typeof BUpload,
+    'type' | 'rounded' | 'expanded' | 'loading' | 'dragDropFocus' | 'dragDrop'
+>
 type ModalValues = Values<typeof BModal, 'fullScreen' | 'isInContainer' | 'hasModalCard'>
 type NotificationValues = Values<typeof BNotification, 'type' | 'position' | 'closable'>
 type ProgressValues = Values<
@@ -590,7 +648,8 @@ const tag = (vm: TagValues) => ({
     type: vm.type,
     size: vm.size,
     rounded: vm.rounded,
-    disabled: vm.disabled,
+    // a taginput can pass `undefined`
+    disabled: !!vm.disabled,
     ellipsis: vm.ellipsis,
     closable: vm.closable,
     attached: vm.isAttached,
@@ -759,6 +818,107 @@ const treeIcon = (vm: IconValues, _: unknown, outer: TreeNodeValues) => {
     const { size: controlSize, ...node } = treeNode(outer)
     return { ...icon(vm), ...node, controlSize }
 }
+
+const dialog = (vm: DialogValues) => ({
+    type: vm.type,
+    size: vm.size,
+    inContainer: vm.container !== null,
+    hasTitle: !!vm.title,
+    hasIcon: vm.hasIcon,
+    invalid: !!vm.validationMessage,
+})
+
+const otpinput = (vm: OtpinputValues) => ({
+    type: vm.statusType,
+    size: vm.size,
+    rounded: vm.rounded,
+    expanded: vm.expanded,
+    loading: vm.loading,
+})
+
+const rate = (vm: RateValues) => ({
+    size: vm.size,
+    disabled: vm.disabled,
+    spaced: vm.spaced,
+    rtl: vm.rtl,
+})
+
+const star = (fill: string) => ({ filled: fill === 'set-on', half: fill === 'set-half' })
+
+const slider = (vm: SliderValues) => ({
+    type: vm.type,
+    size: vm.size,
+    rounded: vm.rounded,
+    disabled: vm.disabled,
+    dragging: vm.dragging,
+    biggerFocus: vm.biggerSliderFocus,
+})
+
+const sliderThumb = (vm: SliderThumbValues) => ({
+    ...slider(vm.parent),
+    dragged: vm.dragging,
+    hasIndicator: vm.indicator,
+})
+
+const sliderTick = (vm: SliderTickValues) => ({ ...slider(vm.parent), visible: !vm.hidden })
+
+const tableLook = (vm: TableValues) => ({
+    bordered: vm.bordered,
+    striped: vm.striped,
+    narrowed: vm.narrowed,
+    hoverable: vm.hoverable || vm.focusable,
+    sortMultiple: vm.sortMultiple,
+    mobileCards: vm.mobileCards,
+    cardLayout: vm.cardLayout,
+    stickyHeader: vm.stickyHeader,
+})
+
+/** What the rows need is in here, so nothing that changes often: all rows would render again. */
+const table = (vm: TableValues) => ({ ...tableLook(vm), scrollable: vm.isScrollable })
+
+/**
+ * Not with `isScrollable`: the root asks before the columns in its slot are there, and a server
+ * would keep that value for all other parts.
+ */
+const tableRoot = (vm: TableValues) => ({
+    ...tableLook(vm),
+    scrollable: vm.scrollable || vm.newColumns.some(({ sticky }) => sticky),
+})
+
+const tableCell = (vm: TableValues, column: ITableColumn) => ({
+    ...table(vm),
+    numeric: !!column.numeric,
+    centered: !!column.centered,
+    sticky: !!column.sticky,
+})
+
+const tableHeader = (vm: TableValues, column: ITableColumn) => ({
+    ...tableCell(vm, column),
+    sortable: !!column.sortable,
+    selectable: !column.sortable || !!column.headerSelectable,
+    sorted: !['none', undefined].includes(vm.getAriaSort(column)),
+})
+
+const tableMobileSort = (vm: TableMobileSortValues) => ({ sortMultiple: vm.sortMultiple })
+
+const nothing = (() => ({})) as (vm: TablePaginationValues) => object
+
+const taginput = (vm: TaginputValues) => ({
+    type: vm.statusType,
+    size: vm.size,
+    expanded: vm.expanded,
+    focused: vm.isFocused,
+    hasInput: vm.hasInput,
+})
+
+const upload = (vm: UploadValues) => ({
+    type: vm.type,
+    rounded: vm.rounded,
+    expanded: vm.expanded,
+    loading: vm.loading,
+    hovered: vm.dragDropFocus,
+    dragDrop: vm.dragDrop,
+})
 
 /** Values as the components have them: a text or an object of classes is still one. */
 type RawState<State> = {
@@ -987,6 +1147,104 @@ export const cssStates = {
     }),
     'datetimepicker.row': datetimepicker,
     'datetimepicker.item': (vm: DatetimepickerValues, side) => ({ ...datetimepicker(vm), side }),
+    dialog,
+    'dialog.background': dialog,
+    'dialog.card': dialog,
+    'dialog.header': dialog,
+    'dialog.title': dialog,
+    'dialog.body': dialog,
+    'dialog.layout': dialog,
+    'dialog.icon-box': dialog,
+    'dialog.icon': icon,
+    'dialog.content': dialog,
+    'dialog.field': dialog,
+    'dialog.control': dialog,
+    'dialog.input': dialog,
+    'dialog.error': dialog,
+    'dialog.footer': dialog,
+    'dialog.buttons': dialog,
+    'dialog.button': (vm: ButtonValues, action, outer: DialogValues) => ({
+        ...button(vm),
+        action,
+        dialogSize: outer.size,
+    }),
+    otpinput,
+    'otpinput.input': otpinput,
+    'otpinput.cells': otpinput,
+    'otpinput.cell': (vm: OtpinputValues, { filled, focused, selected }) => ({
+        ...otpinput(vm),
+        filled,
+        focused,
+        selected,
+        caretAfter: vm.selectionStart === vm.length,
+    }),
+    rate,
+    'rate.item': (vm: RateValues, fill) => ({ ...rate(vm), ...star(fill) }),
+    'rate.icon': (vm: IconValues, fill) => ({ ...icon(vm), ...star(fill) }),
+    'rate.half': rate,
+    'rate.half-icon': icon,
+    'rate.text': rate,
+    slider,
+    'slider.track': slider,
+    'slider.fill': slider,
+    'slider.thumb-box': sliderThumb,
+    'slider.thumb': sliderThumb,
+    'slider.tick': sliderTick,
+    'slider.tick-label': sliderTick,
+    table: tableRoot,
+    'table.wrapper': table,
+    'table.table': (vm: TableValues) => ({ ...table(vm), empty: !vm.visibleData.length }),
+    'table.caption': (vm: TableValues) => ({ ...table(vm), visible: vm.showCaption }),
+    'table.header-cell': tableHeader,
+    'table.header-content': tableHeader,
+    'table.sort-icon': (vm: IconValues, column, outer: TableValues) => ({
+        ...icon(vm),
+        desc: !outer.isAsc,
+        visible: outer.isCurrentSortColumn(column),
+        numeric: !!column.numeric,
+    }),
+    'table.multi-sort': table,
+    'table.multi-sort-icon': (vm: IconValues, desc) => ({ ...icon(vm), desc }),
+    'table.multi-sort-remove': table,
+    'table.subheading-row': table,
+    'table.subheading-cell': tableCell,
+    'table.subheading-content': tableCell,
+    'table.search-cell': tableCell,
+    'table.search-content': tableCell,
+    'table.checkbox-cell': (vm: TableValues, header) => ({
+        ...table(vm),
+        sticky: vm.stickyCheckbox,
+        header,
+    }),
+    'table.row': (vm: TableValues, { selected, checked }) => ({ ...table(vm), selected, checked }),
+    'table.toggle-cell': table,
+    'table.toggle-icon': (vm: IconValues, open) => ({ ...icon(vm), open }),
+    'table.cell': tableCell,
+    'table.detail-row': table,
+    'table.detail-content': table,
+    'table.empty-row': table,
+    'table.footer-row': table,
+    'table.drag-image': table,
+    'table.drag-table': table,
+    'table.pagination': nothing,
+    'table.pagination-start': nothing,
+    'table.pagination-end': nothing,
+    'table.pagination-item': nothing,
+    'table.mobile-sort': tableMobileSort,
+    'table.mobile-sort-group': tableMobileSort,
+    'table.mobile-sort-control': tableMobileSort,
+    'table.mobile-sort-button': tableMobileSort,
+    'table.mobile-sort-icon': (vm: IconValues, desc) => ({ ...icon(vm), desc }),
+    taginput,
+    'taginput.container': taginput,
+    'taginput.autocomplete': (vm: AutocompleteValues, _, outer: TaginputValues) => ({
+        ...autocomplete(vm),
+        controlSize: outer.size,
+    }),
+    'taginput.counter': taginput,
+    upload,
+    'upload.dropzone': upload,
+    'upload.input': upload,
     modal,
     'modal.background': modal,
     'modal.content': modal,

@@ -25,7 +25,13 @@
 [class~='part:theme-switcher.icon'],
 [class~='part:tree.toggle-icon'],
 [class~='part:tree.icon'],
-[class~='part:tree.error-icon'] {
+[class~='part:tree.error-icon'],
+[class~='part:rate.icon'],
+[class~='part:rate.half-icon'],
+[class~='part:table.sort-icon'],
+[class~='part:table.multi-sort-icon'],
+[class~='part:table.mobile-sort-icon'],
+[class~='part:table.toggle-icon'] {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -103,9 +109,18 @@
     height: 1.25em;
 }
 
+[class~='part:otpinput.cell'] {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
 /* Menus. The list of a taginput is as wide as the taginput. */
-.taginput [class~='part:autocomplete'] {
-    position: static;
+[class~='part:taginput.container'] {
+    display: flex;
+    position: relative;
+    flex-wrap: wrap;
+}
+[class~='part:taginput.autocomplete'] {
     flex: 1;
 }
 [class~='part:dropdown.menu'],
@@ -241,12 +256,12 @@
 }
 
 /* Modals */
-[class~='part:modal'],
-[class~='part:modal.background'] {
+:is([class~='part:modal'], [class~='part:dialog']),
+:is([class~='part:modal.background'], [class~='part:dialog.background']) {
     position: fixed;
     inset: 0;
 }
-[class~='part:modal'] {
+:is([class~='part:modal'], [class~='part:dialog']) {
     display: flex;
     z-index: 40;
     flex-direction: column;
@@ -254,9 +269,16 @@
     justify-content: center;
     overflow: hidden;
 }
-[class~='part:modal'][class~='is:inContainer'],
-[class~='part:modal.background'] {
+:is([class~='part:modal'], [class~='part:dialog'])[class~='is:inContainer'],
+:is([class~='part:modal.background'], [class~='part:dialog.background']) {
     position: absolute;
+}
+[class~='part:dialog.card'] {
+    position: relative;
+    max-width: 460px;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    background: white;
 }
 [class~='part:modal.content'] {
     position: relative;
@@ -576,4 +598,112 @@
     position: absolute;
     inset: 0;
     opacity: 0;
+}
+
+/* Tables */
+[class~='part:table.wrapper'] {
+    position: relative;
+}
+[class~='part:table.wrapper']:is([class~='is:scrollable'], [class~='is:stickyHeader']) {
+    overflow: auto;
+}
+[class~='part:table.wrapper'][class~='is:stickyHeader'] tr:first-child th {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    background: white;
+}
+[class~='part:table.table'] {
+    width: 100%;
+}
+[class~='part:table.table'] :is(th, td)[class~='is:sticky'] {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    background: white;
+}
+[class~='part:table.wrapper'] thead th[class~='is:sticky'] {
+    z-index: 8;
+}
+/* The table sets `left`, and a variable for pages from right to left */
+[class~='part:table.table'] :where(tr:dir(rtl)) > [class~='is:sticky'] {
+    right: var(--b-table-sticky-start, 0);
+    left: auto !important;
+}
+[class~='part:table.table'] :where(tr:dir(rtl)) > [class~='part:table.checkbox-cell'] {
+    right: 0;
+}
+[class~='part:table.pagination'] :is(nav, ul) {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+}
+[class~='part:table.caption']:not([class~='is:visible']) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    width: 0.01em;
+    height: 0.01em;
+    white-space: nowrap;
+}
+[class~='part:table.header-content'] {
+    display: flex;
+    position: relative;
+}
+[class~='part:table.sort-icon']:not([class~='is:visible']) {
+    visibility: hidden;
+}
+[class~='part:table.drag-image'] {
+    position: absolute;
+    pointer-events: none;
+}
+[class~='is:cardLayout'] :is(table, tbody, tr, td) {
+    display: block;
+}
+[class~='is:cardLayout'] thead {
+    display: none;
+}
+[class~='is:cardLayout'] td::before {
+    display: block;
+    content: attr(data-label);
+}
+@media (max-width: 768px) {
+    [class~='is:mobileCards'] :is(table, tbody, tr, td) {
+        display: block;
+    }
+    [class~='is:mobileCards'] thead {
+        display: none;
+    }
+    [class~='is:mobileCards'] td::before {
+        display: block;
+        content: attr(data-label);
+    }
+}
+@media (min-width: 769px) {
+    [class~='part:table.mobile-sort'] {
+        display: none;
+    }
+}
+
+/* A file is chosen with the label, and its input can't be seen */
+[class~='part:upload'] {
+    display: inline-flex;
+    position: relative;
+}
+[class~='part:upload.input'] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: -1;
+}
+[class~='part:rate'],
+[class~='part:rate.item'] {
+    display: flex;
+    position: relative;
+}
+[class~='part:rate.half'] {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
 }

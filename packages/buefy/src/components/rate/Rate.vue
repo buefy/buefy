@@ -1,7 +1,6 @@
 <template>
     <div
-        class="rate"
-        :class="{ 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }"
+        :class="rootPartClass"
         role="slider"
         :tabindex="disabled ? undefined : 0"
         :aria-disabled="disabled || undefined"
@@ -12,15 +11,23 @@
         @keydown="onKeydown">
         <div
             v-for="(item, index) in max"
-            class="rate-item"
-            :class="rateClass(item)"
+            :class="getItemPartClass(item)"
             :key="index"
             @mousemove="previewRate(item, $event)"
             @mouseleave="resetNewValue"
             @click.prevent="confirmValue(item)">
-            <b-icon :pack="iconPack" :icon="icon" meaning="star" :size="size" />
-            <span v-if="checkHalf(item)" class="is-half" :style="halfStyle">
+            <b-icon
+                v-bind="getIconPartAttrs(item)"
+                :pack="iconPack"
+                :icon="icon"
+                meaning="star"
+                :size="size" />
+            <span
+                v-if="checkHalf(item)"
+                :class="buefyClass('rate.half', 'is-half')"
+                :style="halfStyle">
                 <b-icon
+                    v-bind="halfIconPartAttrs"
                     :pack="iconPack"
                     :icon="icon"
                     meaning="star"
@@ -28,7 +35,7 @@
                     :style="halfIconStyle" />
             </span>
         </div>
-        <div class="rate-text" :class="size" v-if="showText || showScore || customText">
+        <div :class="textPartClass" v-if="showText || showScore || customText">
             <span>{{ showMe }}</span>
             <span v-if="customText && !showText">{{ customText }}</span>
         </div>
@@ -40,6 +47,8 @@ import { defineComponent } from 'vue'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import type { ExtractComponentProps } from '../../utils/helpers'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isLaidOutRightToLeft } from '../../utils/direction'
 import { numberFormat } from '../../utils/intl'
 import BIcon from '../icon/Icon.vue'
@@ -92,6 +101,17 @@ const Rate = defineComponent({
         }
     },
     computed: {
+        rootPartClass(): CssClasses {
+            const { disabled, spaced, rtl } = this
+            const classes = { 'is-disabled': disabled, 'is-spaced': spaced, 'is-rtl': rtl }
+            return this.buefyClass('rate', ['rate', classes])
+        },
+        halfIconPartAttrs() {
+            return getRootPartAttrs(this, 'rate.half-icon', undefined)
+        },
+        textPartClass(): CssClasses {
+            return this.buefyClass('rate.text', ['rate-text', this.size])
+        },
         halfStyle() {
             return `width:${this.valueDecimal}%`
         },
@@ -134,6 +154,14 @@ const Rate = defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getItemPartClass(index: number) {
+            const fill = this.rateClass(index)
+            return this.buefyClass('rate.item', ['rate-item', fill], fill)
+        },
+        getIconPartAttrs(index: number) {
+            return getRootPartAttrs(this, 'rate.icon', undefined, this.rateClass(index))
+        },
         // from FieldControlMixin; the root is the slider
         getDescribedElements(): HTMLElement[] {
             return [this.$el]

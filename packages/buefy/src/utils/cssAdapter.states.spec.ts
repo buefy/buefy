@@ -10,6 +10,7 @@ import type {
     CssPartStates,
     IconAdapter,
 } from '../index'
+import { dragRow } from '../../test-adapters/drag-row'
 import type { CssAdapterRunner } from './cssAdapter'
 import { cssStates } from './cssStates'
 
@@ -1483,6 +1484,337 @@ const ownOfTreeIcon: (keyof CssPartStates['tree.icon'])[] = [
     ...(['disabled', 'loading', 'failed', 'expandable'] as const),
 ]
 
+/** The attributes of a case, and the others of its template that they don't set. */
+const withDefaults = (attributes: string, ...defaults: string[]) => {
+    const isSet = (attribute: string) => ` ${attributes}`.includes(` ${attribute.split('=')[0]}=`)
+    return [attributes, ...defaults.filter((attribute) => !isSet(attribute))].join(' ')
+}
+
+oneByOne(
+    'dialog',
+    { hasTitle: 'title="A"', hasIcon: 'has-icon' },
+    (attribute) => `<b-dialog model-value ${attribute} />`,
+)
+when('dialog', `<b-dialog model-value ${color} />`, {
+    ...colored,
+    inContainer: false,
+    invalid: false,
+})
+const everyPartOfDialog = (attributes: string) =>
+    `<b-dialog model-value title="A" has-icon has-input ${attributes} />`
+when('dialog.footer', everyPartOfDialog(`container="#app" ${color}`), {
+    ...colored,
+    inContainer: true,
+})
+// jsdom finds the field invalid, which shows its message
+when(
+    'dialog.error',
+    everyPartOfDialog(`icon="home" :input-attrs="{ required: true }"`),
+    { invalid: true },
+    () => $('footer button:last-of-type').click(),
+)
+for (const [attributes, expected] of [
+    ['icon="lines" type="is-info is-light"', { type: 'info', tone: 'light', stroke: true }],
+    ['icon="shape"', { stroke: false, spinning: false, size: 'large' }],
+] as const) {
+    when('dialog.icon', everyPartOfDialog(attributes), expected)
+}
+when('dialog.error', `<b-dialog model-value has-input />`, { hasTitle: false, hasIcon: false })
+when('dialog.icon-box', `<b-dialog model-value has-icon icon="home" size="is-small" />`, {
+    hasTitle: false,
+    size: 'small',
+})
+when('dialog.icon-box', `<b-dialog model-value has-icon icon="home" container="#app" />`, {
+    inContainer: true,
+})
+when(
+    'dialog.button',
+    `<b-dialog model-value :close-on-confirm="false"
+        :confirm-callback="(text, dialog) => dialog.startLoading()" />`,
+    [{ loading: false }, { loading: true }],
+    () => $('footer button:last-of-type').click(),
+)
+when('dialog.button', `<b-dialog model-value type="is-info is-light" size="is-small" />`, [
+    { action: 'cancel', dialogSize: 'small', size: undefined, type: undefined },
+    { action: 'confirm', dialogSize: 'small', size: undefined, type: 'info', tone: 'light' },
+])
+
+const otpinput = (attributes: string) => `<b-otpinput :length="3" ${attributes} />`
+oneByOne('otpinput', { rounded: 'rounded', expanded: 'expanded', loading: 'loading' }, otpinput)
+when('otpinput', `<b-field type="is-danger is-light"><b-otpinput size="is-small" /></b-field>`, {
+    type: 'danger',
+    tone: 'light',
+    size: 'small',
+})
+const cell = { filled: false, focused: false, selected: false, caretAfter: false }
+const select = (start: number, end: number) => async () => {
+    focus()
+    document.querySelector('input')!.setSelectionRange(start, end)
+    document.dispatchEvent(new Event('selectionchange'))
+    await nextTick()
+}
+when('otpinput.cell', otpinput('model-value="1"'), [{ ...cell, filled: true }, cell, cell])
+when(
+    'otpinput.cell',
+    otpinput('model-value="1"'),
+    [{ ...cell, filled: true }, { ...cell, focused: true }, cell],
+    select(1, 1),
+)
+when(
+    'otpinput.cell',
+    otpinput('model-value="12"'),
+    [{ ...cell, filled: true, selected: true }, { ...cell, filled: true, selected: true }, cell],
+    select(0, 2),
+)
+when(
+    'otpinput.cell',
+    otpinput('model-value="123"'),
+    [{ focused: false }, { focused: false }, { focused: true, caretAfter: true }],
+    select(3, 3),
+)
+
+const rate = (attributes: string) =>
+    `<b-rate :max="3" :model-value="1.5" disabled show-score ${withDefaults(attributes, 'icon="shape"')} />`
+oneByOne(
+    'rate',
+    { disabled: 'disabled', spaced: 'spaced', rtl: 'rtl' },
+    (attribute) => `<b-rate show-score ${attribute} />`,
+)
+for (const name of ['rate', 'rate.half'] as const) {
+    when(name, rate('size="is-small" spaced rtl'), { size: 'small', spaced: true, rtl: true })
+    when(name, rate(''), { disabled: true, spaced: false, rtl: false })
+}
+when('rate.item', `<b-rate :max="2" :model-value="1" />`, [
+    { disabled: false, filled: true, half: false },
+    { disabled: false, filled: false, half: false },
+])
+const stars = [
+    { filled: true, half: false },
+    { filled: false, half: true },
+    { filled: false, half: false },
+]
+when('rate.item', rate(''), stars)
+when('rate.icon', rate('size="is-small"'), stars)
+const lines = { stroke: true, size: 'small' } as const
+const shape = { stroke: false, spinning: false }
+when('rate.icon', rate('icon="lines" size="is-small"'), [lines, lines, lines])
+when('rate.icon', rate(''), [shape, shape, shape])
+when('rate.half-icon', rate('icon="lines" size="is-small"'), lines)
+when('rate.half-icon', rate(''), shape)
+
+const slider = (attributes: string) =>
+    `<b-slider ${withDefaults(attributes, ':model-value="50"')}>
+        <b-slider-tick :value="0">A</b-slider-tick><b-slider-tick :value="20">B</b-slider-tick>
+    </b-slider>`
+const pressThumb = () =>
+    $('[role="slider"]').dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+oneByOne(
+    'slider',
+    { rounded: 'rounded', disabled: 'disabled', biggerFocus: 'bigger-slider-focus' },
+    slider,
+)
+when('slider', slider(color), colored)
+when('slider', slider(''), { dragging: false })
+when('slider', slider(''), { dragging: true }, pressThumb)
+for (const name of ['slider.thumb-box', 'slider.thumb'] as const) {
+    when(name, slider(':model-value="[20, 60]" indicator'), [
+        { dragged: false, hasIndicator: true },
+        { dragged: false, hasIndicator: true },
+    ])
+    when(
+        name,
+        slider(':model-value="[20, 60]"'),
+        [
+            { dragged: true, hasIndicator: false },
+            { dragged: false, hasIndicator: false },
+        ],
+        pressThumb,
+    )
+}
+for (const name of ['slider.tick', 'slider.tick-label'] as const) {
+    when(name, slider(''), [{ visible: false }, { visible: true }])
+}
+
+/** With an element for each part, apart from the ones that exclude each other. */
+const table = (attributes: string, columns = '') => `
+    <b-table paginated caption="C" checkable detailed detail-key="id" :opened-detailed="[1]" draggable
+        ${withDefaults(attributes, `:data="[{ id: 1, a: 'A' }, { id: 2, a: 'B' }]"`, 'sort-icon="shape"')}>
+        ${columns}
+        <b-table-column field="a" label="A" sortable searchable subheading="S" v-slot="{ row }">
+            {{ row.a }}
+        </b-table-column>
+        <template #footer>F</template>
+    </b-table>`
+const column = (attributes: string) =>
+    `<b-table-column field="b" label="B" searchable subheading="S" ${attributes}>B</b-table-column>`
+const tableLooks = {
+    bordered: 'bordered',
+    striped: 'striped',
+    narrowed: 'narrowed',
+    hoverable: 'hoverable',
+    cardLayout: 'card-layout',
+    scrollable: 'scrollable',
+}
+const tableStates = { ...tableLooks, sortMultiple: 'sort-multiple' }
+oneByOne('table', tableStates, (attribute) => table(`:mobile-cards="false" ${attribute}`))
+oneByOne('table.empty-row', tableStates, (attribute) =>
+    table(`:data="[]" :mobile-cards="false" ${attribute}`),
+)
+when('table.empty-row', table(':data="[]" sticky-header'), { stickyHeader: true })
+when('table', table('focusable'), { hoverable: true })
+when('table', table(':mobile-cards="false"'), { mobileCards: false, stickyHeader: false })
+when('table', table('mobile-cards'), { mobileCards: true, stickyHeader: false })
+when('table', table('sticky-header'), { stickyHeader: true })
+when('table.table', table(''), { empty: false })
+when('table.table', table(':data="[]"'), { empty: true })
+when('table.caption', table(''), { visible: true })
+when('table.caption', table(':show-caption="false"'), { visible: false })
+
+const columns =
+    column('numeric') +
+    column('centered') +
+    column('sticky width="40"') +
+    column('header-selectable')
+const [plain, ...sides] = [{}, { numeric: true }, { centered: true }, { sticky: true }].map(
+    (side) => ({ numeric: false, centered: false, sticky: false, ...side }),
+)
+for (const name of [
+    'table.header-cell',
+    'table.header-content',
+    'table.subheading-cell',
+    'table.subheading-content',
+    'table.search-cell',
+    'table.search-content',
+] as const) {
+    when(name, table('', columns), [...sides, plain, plain])
+}
+when('table.cell', table('', columns), [...sides, plain, plain, ...sides, plain, plain])
+for (const name of ['table.header-cell', 'table.header-content'] as const) {
+    when(name, table('default-sort="a"', column('') + column('sortable')), [
+        { sortable: false, selectable: true, sorted: false },
+        { sortable: true, selectable: false, sorted: false },
+        { sortable: true, selectable: false, sorted: true },
+    ])
+    when(name, table('', column('sortable header-selectable')), [
+        { sortable: true, selectable: true, sorted: false },
+        { sortable: true, selectable: false, sorted: false },
+    ])
+}
+when('table.sort-icon', table('default-sort="a"', column('numeric sortable')), [
+    { desc: false, visible: false, numeric: true, stroke: false, spinning: false },
+    { desc: false, visible: true, numeric: false },
+])
+when('table.sort-icon', table(`:default-sort="['a', 'desc']"`), { desc: true, visible: true })
+const order = `backend-sorting sort-multiple :sort-multiple-data="[{ field: 'b', order: 'asc' }, { field: 'a', order: 'desc' }]"`
+oneByOne('table.multi-sort', tableLooks, (attribute) => table(`${order} ${attribute}`))
+when('table.multi-sort', table(`${order} sticky-header`), { stickyHeader: true })
+when('table.multi-sort', table(`${order} :mobile-cards="false"`), { mobileCards: false })
+when('table.multi-sort-icon', table(order, column('sortable')), [{ desc: false }, { desc: true }])
+when('table.checkbox-cell', table('sticky-checkbox'), [
+    { sticky: true, header: true },
+    { sticky: true, header: false },
+    { sticky: true, header: false },
+])
+when('table.checkbox-cell', table(''), [
+    { sticky: false, header: true },
+    { sticky: false, header: false },
+    { sticky: false, header: false },
+])
+when(
+    'table.row',
+    `<b-table v-for="rows in [[{ a: 1 }, { a: 2 }, { a: 3 }, { a: 4 }]]" :data="rows" checkable
+        :columns="[{ field: 'a' }]" :selected="rows[1]" :checked-rows="[rows[1], rows[2]]" />`,
+    [
+        { selected: false, checked: false },
+        { selected: true, checked: true },
+        { selected: false, checked: true },
+        { selected: false, checked: false },
+    ],
+)
+const drag = () => dragRow($('tbody tr[draggable]'))
+for (const [name, attribute] of [['', ''], ...Object.entries(tableStates)]) {
+    const attributes = `:mobile-cards="false" ${attribute}`
+    when('table.drag-table', table(attributes), name ? { [name]: true } : {}, drag)
+}
+when('table.drag-table', table('sticky-header'), { stickyHeader: true, mobileCards: true }, drag)
+when('table.toggle-icon', table(''), [{ open: true }, { open: false }])
+for (const name of [
+    'table.sort-icon',
+    'table.multi-sort-icon',
+    'table.mobile-sort-icon',
+] as const) {
+    const getTemplate = (attributes: string) =>
+        table(`${name === 'table.multi-sort-icon' ? order : ''} ${attributes}`)
+    when(name, getTemplate('sort-icon="lines" sort-icon-size="is-small"'), {
+        stroke: true,
+        size: 'small',
+    })
+    when(name, getTemplate('sort-icon="loading"'), { spinning: true })
+    when(name, getTemplate(''), { stroke: false, spinning: false })
+}
+when('table.toggle-icon', table('detail-icon="lines"'), [
+    { open: true, stroke: true, spinning: false },
+    { open: false, stroke: true, spinning: false },
+])
+when('table.toggle-icon', table('detail-icon="loading"'), [
+    { stroke: false, spinning: true },
+    { stroke: false, spinning: true },
+])
+for (const name of ['', '-start', '-end', '-item'] as const)
+    when(`table.pagination${name}`, table(''), {})
+for (const name of ['', '-group', '-control'] as const) {
+    when(`table.mobile-sort${name}`, table(order), { sortMultiple: true })
+    when(`table.mobile-sort${name}`, table(''), { sortMultiple: false })
+}
+when('table.mobile-sort-button', table(''), { sortMultiple: false })
+when('table.mobile-sort-button', table(order), [{ sortMultiple: true }, { sortMultiple: true }])
+when('table.mobile-sort-icon', table('default-sort="a"'), { desc: false })
+when('table.mobile-sort-icon', table(`:default-sort="['a', 'desc']"`), { desc: true })
+
+const taginput = (attributes: string) =>
+    `<b-taginput :maxtags="2" ${withDefaults(attributes, `:model-value="['a']"`)} />`
+oneByOne('taginput', { expanded: 'expanded' }, taginput)
+when('taginput', `<b-field type="is-danger is-light">${taginput('size="is-large"')}</b-field>`, {
+    type: 'danger',
+    tone: 'light',
+    size: 'large',
+})
+when('taginput', taginput(''), { focused: false, hasInput: true })
+when('taginput', taginput(`:model-value="['a', 'b']"`), { hasInput: false })
+when('taginput', taginput(''), { focused: true }, focus)
+const suggesting = (attributes: string) =>
+    taginput(`autocomplete :data="['b']" open-on-focus ${attributes}`)
+when('taginput.autocomplete', suggesting('size="is-large"'), { controlSize: 'large', open: false })
+when('taginput.autocomplete', suggesting(''), { open: true, expanded: false }, focus)
+when('taginput.autocomplete', suggesting('dropdown-position="top"'), { position: 'top' })
+
+const upload = (attributes: string) => `<b-upload ${attributes} />`
+oneByOne(
+    'upload',
+    {
+        rounded: 'rounded',
+        expanded: 'expanded',
+        loading: 'loading',
+        dragDrop: 'drag-drop',
+    },
+    upload,
+)
+when('upload', upload('type="is-info is-light"'), { type: 'info', tone: 'light', hovered: false })
+oneByOne(
+    'upload.dropzone',
+    { rounded: 'rounded', expanded: 'expanded', loading: 'loading' },
+    (attribute) => upload(`drag-drop ${attribute}`),
+)
+when('upload.dropzone', upload('drag-drop type="is-info is-light"'), {
+    type: 'info',
+    tone: 'light',
+})
+when('upload.dropzone', upload('drag-drop'), { hovered: false })
+when('upload.dropzone', upload('drag-drop'), { hovered: true }, () =>
+    $('label > div').dispatchEvent(new MouseEvent('mouseover', { bubbles: true })),
+)
+
+const sidesOfCells = ['numeric', 'centered', 'sticky'] as ('numeric' | 'centered' | 'sticky')[]
 /** The states that only some parts of a component have. A case has to show them for each part. */
 const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'field.label-column': ['size'],
@@ -1553,6 +1885,30 @@ const ownStates: { [Name in CssPartName]?: (keyof CssPartStates[Name])[] } = {
     'tree.toggle-icon': ownOfTreeIcon,
     'tree.icon': ownOfTreeIcon,
     'tree.error-icon': ownOfTreeIcon,
+    'dialog.button': ['action', 'dialogSize'],
+    'otpinput.cell': ['filled', 'focused', 'selected', 'caretAfter'],
+    'rate.item': ['filled', 'half'],
+    'rate.icon': ['filled', 'half'],
+    'slider.thumb-box': ['dragged', 'hasIndicator'],
+    'slider.thumb': ['dragged', 'hasIndicator'],
+    'slider.tick': ['visible'],
+    'slider.tick-label': ['visible'],
+    'table.table': ['empty'],
+    'table.caption': ['visible'],
+    'table.header-cell': [...sidesOfCells, 'sortable', 'selectable', 'sorted'],
+    'table.header-content': [...sidesOfCells, 'sortable', 'selectable', 'sorted'],
+    'table.sort-icon': ['desc', 'visible', 'numeric'],
+    'table.multi-sort-icon': ['desc'],
+    'table.subheading-cell': sidesOfCells,
+    'table.subheading-content': sidesOfCells,
+    'table.search-cell': sidesOfCells,
+    'table.search-content': sidesOfCells,
+    'table.checkbox-cell': ['sticky', 'header'],
+    'table.row': ['selected', 'checked'],
+    'table.toggle-icon': ['open'],
+    'table.cell': sidesOfCells,
+    'table.mobile-sort-icon': ['desc'],
+    'taginput.autocomplete': ['controlSize'],
 }
 
 /** Where the other states of a part come from. One case for each of them is enough. */
@@ -1565,6 +1921,10 @@ const sourceOf = (part: CssPartName) => {
     if (/^(colorpicker|datepicker|timepicker).panel$/.test(part)) return 'dropdown.item'
     if (part === 'colorpicker.fields' || part === 'timepicker.fields') return 'field'
     if (part === 'timepicker.select') return 'select'
+    if (part === 'dialog.button') return 'button'
+    if (part === 'taginput.autocomplete') return 'autocomplete'
+    // components of their own in a table
+    if (/^table\.(mobile-sort|pagination)/.test(part)) return part.slice(0, 15)
     // a body has only one state
     if (['dropdown.item', 'field.body', 'navbar.item', 'menu'].includes(part)) return part
     if (part === 'menu.label') return 'menu.list'
@@ -1677,6 +2037,34 @@ const impossible: string[] = [
     // children that are there are loaded
     'tree.children failed: true',
     'tree.children loading: true',
+    'dialog.header hasTitle: false',
+    'dialog.title hasTitle: false',
+    'dialog.icon-box hasIcon: false',
+    'rate.half disabled: false',
+    'table.multi-sort sortMultiple: false',
+    'table.multi-sort-remove sortMultiple: false',
+    'upload.dropzone dragDrop: false',
+    // icons that have no color, can't load, or have no size
+    ...['rate', 'rate.half', 'table.mobile-sort', 'table.multi-sort', 'table.sort', 'table.toggle']
+        .map((name) => (name === 'rate' ? 'rate.icon' : `${name}-icon`))
+        .flatMap((name) => [`${name} type: a text`, `${name} tone: a text`]),
+    'dialog.icon spinning: true',
+    'rate.icon spinning: true',
+    'rate.half-icon spinning: true',
+    'table.toggle-icon size: a text',
+    // a dialog doesn't set them on its buttons, and a taginput not on its autocomplete
+    ...[
+        'active',
+        'expanded',
+        'focused',
+        'hovered',
+        'inverted',
+        'outlined',
+        'rounded',
+        'selected',
+    ].map((state) => `dialog.button ${state}: true`),
+    'dialog.button size: a text',
+    'taginput.autocomplete expanded: true',
 ]
 
 /** A line for each value of each state that a case has to show. */

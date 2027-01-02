@@ -299,19 +299,19 @@ describe('Dialog', () => {
             }),
         )
         await button('Open').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         return { calls, close: () => dialogs[0].close() }
     }
-    const removed = () => expect.poll(() => find('.dialog')).toBeNull()
+    const removed = () => expect.poll(() => find(part('dialog'))).toBeNull()
 
     it.each([
         ['escape', () => press('Escape')],
-        ['outside', () => clickBackground('.modal-background')],
+        ['outside', () => clickBackground(part('dialog.background'))],
         ['button', () => button('Cancel').click()],
         ['confirm', () => button('OK').click()],
     ])('closes with %s', async (call, close) => {
         const { calls } = await openDialog()
-        expect(find('.dialog')!.parentElement).toBe(document.body)
+        expect(find(part('dialog'))!.parentElement).toBe(document.body)
         await close()
         await removed()
         expect(calls).toEqual([call])
@@ -327,7 +327,7 @@ describe('Dialog', () => {
     it('stays open as an alert, until it is confirmed', async () => {
         const { calls } = await openDialog({}, 'alert')
         await press('Escape')
-        await clickBackground('.modal-background')
+        await clickBackground(part('dialog.background'))
         expect(calls).toEqual([])
         await button('OK').click()
         await removed()
@@ -335,13 +335,13 @@ describe('Dialog', () => {
     })
 
     it.each([
-        ['background', () => clickBackground('.modal-background')],
+        ['background', () => clickBackground(part('dialog.background'))],
         ['text', () => page.getByText('Sure?').click()],
     ])('keeps the focus inside with a click on the %s', async (_name, click) => {
         await openDialog({ canCancel: ['button'] })
         await expect.element(button('OK')).toHaveFocus()
         await click()
-        expect(document.activeElement).toBe(find('.dialog'))
+        expect(document.activeElement).toBe(find(part('dialog')))
         await shiftTab()
         await expect.element(button('OK')).toHaveFocus()
         await click()
@@ -353,7 +353,7 @@ describe('Dialog', () => {
 
     it('lets the focus out without a trap', async () => {
         await openDialog({ trapFocus: false }, 'alert')
-        await clickBackground('.modal-background')
+        await clickBackground(part('dialog.background'))
         await expectFocusOnPage()
         ;(button('OK').element() as HTMLElement).focus()
         await shiftTab()
@@ -531,7 +531,7 @@ describe('scroll lock', () => {
         ],
         [
             'a dialog',
-            '.dialog',
+            part('dialog'),
             '<b-dialog v-if="state.open" v-model="state.open" :scroll="state.scroll" message="Text" />',
         ],
         [
@@ -638,12 +638,12 @@ describe('two overlays', () => {
             { open: true },
         )
         await button('Ask').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         await press('Escape')
         expect(state.open).toBe(true)
-        expect(find('.dialog')).not.toBeNull()
+        expect(find(part('dialog'))).not.toBeNull()
         await button('OK').click()
-        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.poll(() => find(part('dialog'))).toBeNull()
         expect(isClipped()).toBe(true)
         await press('Escape')
         expect(state.open).toBe(false)
@@ -793,9 +793,9 @@ describe('two overlays', () => {
         )
         await opened(part('sidebar.content'))
         await button('Ask').click()
-        await opened('.dialog')
+        await opened(part('dialog'))
         await button('OK').click()
-        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.poll(() => find(part('dialog'))).toBeNull()
         expect(state.open).toBe(true)
         await expect.element(button('Ask')).toHaveFocus()
     })

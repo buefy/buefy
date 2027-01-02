@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 import './no-animations.css'
 
 /** The box of the text of a header, without the room around it. */
 const textBox = (header: Element) => {
     const range = document.createRange()
-    const wrap = header.querySelector('.th-wrap')!
+    const wrap = header.querySelector(part('table.header-content'))!
     const text = Array.from(wrap.childNodes).find((node) => node.textContent!.trim())!
     range.selectNodeContents(text)
     return range.getBoundingClientRect()
@@ -25,7 +26,7 @@ const sort = async (header: Element) => {
 /** The space between the text and what shows the order. Negative if one covers the other. */
 const gap = (header: Element) => {
     const text = textBox(header)
-    const icon = header.querySelector('.sort-icon')!.getBoundingClientRect()
+    const icon = header.querySelector(part('table.sort-icon'))!.getBoundingClientRect()
     return Math.max(text.left - icon.right, icon.left - text.right)
 }
 
@@ -113,8 +114,8 @@ describe.each(['ltr', 'rtl'])('the arrow of a sorted column, in a %s page', (dir
         )
         const [text, numeric, centered] = headers()
         const edges = (header: Element) => {
-            const wrap = header.querySelector('.th-wrap')!.getBoundingClientRect()
-            const icon = header.querySelector('.sort-icon')!.getBoundingClientRect()
+            const wrap = header.querySelector(part('table.header-content'))!.getBoundingClientRect()
+            const icon = header.querySelector(part('table.sort-icon'))!.getBoundingClientRect()
             const label = textBox(header)
             const round = (value: number) => Math.round(value)
             return {

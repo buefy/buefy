@@ -47,17 +47,17 @@ describe('a dialog', () => {
         await expect.poll(() => document.querySelector('[class*="-enter-"]')).toBeNull()
         const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
         const text = document.createRange()
-        text.selectNodeContents(document.querySelector('.modal-card-title')!)
-        const card = box('.modal-card')
+        text.selectNodeContents(document.querySelector(part('dialog.title'))!)
+        const card = box(part('dialog.card'))
         expect(text.getBoundingClientRect().right).toBeLessThanOrEqual(card.right)
         expect(card.right).toBeLessThanOrEqual(width)
-        expect(box('.modal-card-title').height).toBeGreaterThan(30)
+        expect(box(part('dialog.title')).height).toBeGreaterThan(30)
     })
 
     it('keeps a short title on one line', async () => {
         mount(`<b-dialog model-value title="Delete the file?" message="Gone." />`)
         await expect.element(page.getByText('Delete the file?')).toBeVisible()
-        expect(document.querySelector('.modal-card-title')!.clientHeight).toBeLessThan(30)
+        expect(document.querySelector(part('dialog.title'))!.clientHeight).toBeLessThan(30)
     })
 })
 

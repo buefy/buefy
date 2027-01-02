@@ -326,23 +326,23 @@ describe('Table', () => {
     const columns = ['id', 'name'].map((field) => ({ field, label: field, width: 300 }))
 
     it('gets a tab stop if it scrolls', async () => {
-        removeClasses(['table-wrapper'])
-        addStyle('.table-wrapper { overflow: auto } table { width: 600px }')
+        removeClasses()
+        addStyle('div:has(> table) { overflow: auto } table { width: 600px }')
         mount(
             `<div style="width: 200px"><b-table scrollable :mobile-cards="false" :data="rows" :columns="columns" /></div>`,
             { rows: [{ id: 1, name: 'Anna' }], columns },
         )
-        await expect.poll(() => $('.table-wrapper').tabIndex).toBe(0)
+        await expect.poll(() => $('table').parentElement!.tabIndex).toBe(0)
     })
 
     it('puts a sticky column next to sticky checkboxes', async () => {
-        removeClasses(['table-wrapper', 'checkbox-cell', 'is-sticky'])
-        addStyle('.checkbox-cell { min-width: 90px; padding: 0 }')
+        removeClasses()
+        addStyle(':is(th, td):first-child { min-width: 90px; padding: 0 }')
         mount(
             `<b-table checkable sticky-checkbox :mobile-cards="false" :data="rows" :columns="columns" />`,
             { rows: [{ id: 1, name: 'Anna' }], columns: [{ ...columns[0], sticky: true }] },
         )
-        const width = () => $('.checkbox-cell').getBoundingClientRect().width
+        const width = () => $('td').getBoundingClientRect().width
         const offset = () => parseFloat($('tbody td:last-child').style.left)
         await expect.poll(() => Math.abs(offset() - width())).toBeLessThan(1)
     })

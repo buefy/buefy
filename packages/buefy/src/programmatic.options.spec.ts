@@ -18,9 +18,9 @@ const dialogs = new DialogProgrammatic()
 
 /** Everything that opens a component from code, with the option that can be an array of VNodes. */
 const entryPoints: [string, string, string | undefined, (options: Options) => unknown][] = [
-    ['dialog.alert', '.dialog', 'message', (options) => dialogs.alert(options)],
-    ['dialog.confirm', '.dialog', 'message', (options) => dialogs.confirm(options)],
-    ['dialog.prompt', '.dialog', 'message', (options) => dialogs.prompt(options)],
+    ['dialog.alert', part('dialog'), 'message', (options) => dialogs.alert(options)],
+    ['dialog.confirm', part('dialog'), 'message', (options) => dialogs.confirm(options)],
+    ['dialog.prompt', part('dialog'), 'message', (options) => dialogs.prompt(options)],
     ['loading.open', part('loading'), undefined, (o) => new LoadingProgrammatic().open(o)],
     ['modal.open', part('modal'), 'content', (o) => new ModalProgrammatic().open(o)],
     [

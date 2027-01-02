@@ -5,6 +5,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
 import BButton from '@components/button/Button.vue'
+import { part } from '../../../test-adapters/parts'
 
 const WrapperComp = defineComponent({
     components: {
@@ -109,13 +110,13 @@ describe('BTableColumn', () => {
         // custom header content still renders
         expect(th.find('strong').text()).toBe('ID')
         // ...and the sort icon renders alongside it, not just the default label
-        expect(th.find('.sort-icon').exists()).toBe(true)
-        expect(th.find('.sort-icon').classes()).toContain('is-invisible')
+        expect(th.find(part('table.sort-icon')).exists()).toBe(true)
+        expect(th.find(part('table.sort-icon', 'visible')).exists()).toBe(false)
 
         await th.trigger('click')
 
         expect(th.find('strong').text()).toBe('ID')
-        expect(th.find('.sort-icon').exists()).toBe(true)
-        expect(th.find('.sort-icon').classes()).not.toContain('is-invisible')
+        expect(th.find(part('table.sort-icon')).exists()).toBe(true)
+        expect(th.find(part('table.sort-icon', 'visible')).exists()).toBe(true)
     })
 })

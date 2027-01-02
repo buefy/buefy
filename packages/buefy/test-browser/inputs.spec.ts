@@ -29,9 +29,8 @@ it('types and pastes an OTP while showing focus at the end of the code', async (
     await input.click()
     await userEvent.keyboard('12345a6')
     await expect.poll(() => state.code).toBe('123456')
-    expect(document.querySelectorAll('.b-otpinput-cell')[5].classList.contains('is-focused')).toBe(
-        true,
-    )
+    const cells = document.querySelectorAll(part('otpinput.cell'))
+    expect(cells[5].classList).toContain(stateClass('otpinput.cell', 'focused'))
 
     const clipboardSource = document.createElement('input')
     clipboardSource.value = '123-456'

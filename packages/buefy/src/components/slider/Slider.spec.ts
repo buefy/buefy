@@ -5,6 +5,7 @@ import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import BSlider from '@components/slider/Slider.vue'
 import BSliderThumb from '@components/slider/SliderThumb.vue'
+import { part } from '../../../test-adapters/parts'
 
 type BSliderThumbInstance = InstanceType<typeof BSliderThumb>
 
@@ -134,9 +135,9 @@ describe('BSlider', () => {
     })
 
     describe('When biggerSliderFocus is set to true', () => {
-        it('renders a component with sliderFocus class', async () => {
+        it('has more room around it to click', async () => {
             await wrapper.setProps({ biggerSliderFocus: true })
-            const subject = wrapper.find('.slider-focus')
+            const subject = wrapper.find(part('slider', 'biggerFocus'))
             expect(subject.exists()).toBeTruthy()
         })
     })

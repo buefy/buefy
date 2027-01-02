@@ -464,7 +464,7 @@ describe('icon adapters', () => {
                     columns: [{ field: 'id', label: 'ID', sortable: true }],
                 },
             })
-            expect(table.find('th .sort-icon svg').exists()).toBe(true)
+            expect(table.find(`th ${part('table.sort-icon')} svg`).exists()).toBe(true)
             expect(table.find('th i').exists()).toBe(false)
         })
 

@@ -78,6 +78,7 @@ export const overrides: Override[] = [
             'test-browser/narrow-datepicker.spec.ts',
             'test-browser/rtl.spec.ts',
             'test-browser/styles.spec.ts',
+            'test-browser/table-sort-icon.spec.ts',
             'test-browser/tailwind.spec.ts',
         ],
         expect: 'skip',
@@ -115,6 +116,9 @@ export const overrides: Override[] = [
             'test-browser/carousel.spec.ts > shows the focus on a slide of a list',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the maximum',
             'test-browser/form-focus.spec.ts > Numberinput at its limit > keeps the ring of the focus at the minimum',
+            'test-browser/form-focus.spec.ts > Taginput at `maxtags` > has a name and the ring of the input',
+            'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a button',
+            'test-browser/form-focus.spec.ts > Upload > shows the keyboard focus on a drop zone',
             'test-browser/input-icons.spec.ts > shows the focus on the button that reveals a password',
             'test-browser/inputs.spec.ts > keeps the native color picker visible in a grouped field',
             'test-browser/inputs.spec.ts > leaves room for the color next to an icon: ',
@@ -128,14 +132,39 @@ export const overrides: Override[] = [
     },
     {
         adapter: 'plain',
-        tests: ['ltr', 'rtl'].flatMap((dir) =>
-            [320, 1024, 1366].map(
-                (width) =>
-                    `test-browser/table-scrollable.spec.ts > a scrollable table, ${dir} > at ${width}px > keeps the overlay over all of a loading table`,
-            ),
-        ),
+        tests: [
+            'test-browser/otpinput.spec.ts > hides the look of autofill, not the focus',
+            'test-browser/reduced-motion.spec.ts > with reduced motion > shows where the next character of a code goes',
+        ],
         expect: 'fails',
-        reason: 'The CSS of a table makes the overlay as large as the table, and finds it by its class.',
+        reason: 'The caret and the border of a box are drawn by the CSS for Bulma, or by an adapter.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/overlay-names.spec.ts > a dialog > 1200 pixels wide shows all of the title "Delete “The Progressive Web App Pitch of 2015”?"',
+            'test-browser/overlay-names.spec.ts > a dialog > 390 pixels wide shows all of the title "Delete “The Progressive Web App Pitch of 2015”?"',
+            'test-browser/overlay-names.spec.ts > a dialog > 390 pixels wide shows all of the title "the_progressive_web_app_pitch_of_2015_final_version_2.pdf"',
+        ],
+        expect: 'fails',
+        reason: 'How the title of a dialog breaks into lines depends on its size and width.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/reduced-motion.spec.ts > with reduced motion > does not animate what has a duration of its own',
+        ],
+        expect: 'fails',
+        reason: 'It starts with the stars of a rate, which only the CSS for Bulma moves.',
+    },
+    {
+        adapter: 'plain',
+        tests: [
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="ltr" > follows a new width, and rows that come later',
+            'test-browser/table-sticky-checkbox.spec.ts > a sticky column next to sticky checkboxes, dir="rtl" > follows a new width, and rows that come later',
+        ],
+        expect: 'fails',
+        reason: 'Only the CSS for Bulma has the variable for the padding.',
     },
     {
         adapter: 'plain',

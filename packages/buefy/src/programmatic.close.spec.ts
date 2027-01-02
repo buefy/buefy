@@ -29,7 +29,7 @@ const open = {
 type Name = keyof typeof open
 
 const selectors: Record<Name, string> = {
-    dialog: '.dialog',
+    dialog: part('dialog'),
     loading: part('loading'),
     modal: part('modal'),
     notification: part('notification'),
@@ -45,8 +45,8 @@ const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 /** What can close each of them first, apart from the app. */
 const otherWays: [Name, string, () => unknown][] = [
     ['dialog', 'Escape', pressEscape],
-    ['dialog', 'the cancel button', () => click('.modal-card-foot button')],
-    ['dialog', 'the confirm button', () => click('.modal-card-foot button:last-child')],
+    ['dialog', 'the cancel button', () => click(part('dialog.button'))],
+    ['dialog', 'the confirm button', () => click(`${part('dialog.button')}:last-child`)],
     ['loading', 'Escape', pressEscape],
     ['loading', 'a click', () => click(part('loading.background'))],
     ['modal', 'Escape', pressEscape],
@@ -242,7 +242,7 @@ describe('closing what was opened from code', () => {
         })
         for (const ms of [0, 20, 100, 1500]) {
             await wait(ms)
-            expect(document.querySelector('.dialog')).toBeNull()
+            expect(document.querySelector(part('dialog'))).toBeNull()
             expect(document.activeElement).toBe(input)
         }
         page.unmount()

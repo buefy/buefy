@@ -1,6 +1,7 @@
 import { commands, page, userEvent } from 'vitest/browser'
 import { expect, it, onTestFinished } from 'vitest'
 
+import { part } from '../test-adapters/parts'
 import { mount } from './mount'
 
 it('shows the clicked tab, and only that one', async () => {
@@ -89,7 +90,7 @@ it('keeps a value as text in the copy of a row that follows the finger', async (
     const copy = page.getByText(htmlValue).nth(1)
     await expect.element(copy).toBeVisible()
     await afterImageError()
-    expect(document.querySelector('.touch-dragged-cell img')).toBeNull()
+    expect(document.querySelector(`${part('table.drag-image')} img`)).toBeNull()
     expect(window).not.toHaveProperty('buefyTableHtml')
 })
 

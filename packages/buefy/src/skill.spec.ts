@@ -19,7 +19,7 @@ const examples = [...skill.matchAll(/^( *)```typescript\n([\s\S]*?)^ *```/gm)].m
 const selectors = {
     Toast: part('toast'),
     Snackbar: part('snackbar'),
-    Dialog: '.dialog',
+    Dialog: part('dialog'),
     Loading: part('loading'),
     Modal: part('modal'),
     Notification: part('notification'),

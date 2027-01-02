@@ -90,9 +90,9 @@ describe('with reduced motion', () => {
             data(),
         )
         await userEvent.click(page.getByRole('button', { name: 'Ask' }))
-        await opened('.dialog')
+        await opened(part('dialog'))
         await userEvent.click(page.getByRole('button', { name: 'OK' }))
-        await expect.poll(() => find('.dialog')).toBeNull()
+        await expect.poll(() => find(part('dialog'))).toBeNull()
         expect(events).toEqual(['confirm'])
         expect([...motion]).toEqual([])
     })
@@ -260,7 +260,7 @@ describe('with reduced motion', () => {
         for (const visible of [true, false]) {
             await userEvent.click(page.getByText('Open'))
             await expect.poll(() => inside.element().checkVisibility()).toBe(visible)
-            await userEvent.click(find('.chevron-cell a, .chevron-cell button')!)
+            await userEvent.click(find(`${part('table.toggle-cell')} a`)!)
             await expect.poll(() => isVisible('.details')).toBe(visible)
             await settled()
         }
@@ -271,7 +271,7 @@ describe('with reduced motion', () => {
         mount(`<b-rate /><b-clockpicker inline />`)
         const duration = (selector: string) =>
             parseFloat(getComputedStyle(find(selector)!).transitionDuration)
-        expect(duration('.rate-item')).toBeCloseTo(0.00001, 6)
+        expect(duration(part('rate.item'))).toBeCloseTo(0.00001, 6)
         expect(duration('.b-clockpicker-body')).toBeCloseTo(0.00001, 6)
         expect(duration('.b-clockpicker-face-hand')).toBeCloseTo(0.00001, 6)
     })

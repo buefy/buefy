@@ -7,7 +7,7 @@ import Buefy from './index'
 import { BAutocomplete, BDatetimepicker, BDropdown } from './index'
 import type { BuefyConfigOptions } from './index'
 import { isMobile } from './utils/helpers'
-import { part, stateClass } from '../test-adapters/parts'
+import { anyPart, part, stateClass } from '../test-adapters/parts'
 
 const date = new Date(2026, 0, 15, 10, 30)
 
@@ -230,7 +230,11 @@ describe('render-on-open', () => {
             const wrapper = mountPage(all)
             await nextTick()
             expect(countEmptyMenus()).toBe(0)
-            expect(wrapper.findAll(`${part('autocomplete')} [role="option"]`)).toHaveLength(6)
+            expect(
+                wrapper.findAll(
+                    `${anyPart('autocomplete', 'taginput.autocomplete')} [role="option"]`,
+                ),
+            ).toHaveLength(6)
         })
 
         it('turns it on for all menus, pickers and lists', async () => {
@@ -238,10 +242,12 @@ describe('render-on-open', () => {
             await nextTick()
             const count = (selector: string) => document.querySelectorAll(selector).length
             expect(countEmptyMenus()).toBe(Object.keys(menus).length)
-            expect(count(`${part('autocomplete')} [role="listbox"]`)).toBe(
-                Object.keys(lists).length,
-            )
-            expect(count(`${part('autocomplete')} [role="option"]`)).toBe(0)
+            expect(
+                count(`${anyPart('autocomplete', 'taginput.autocomplete')} [role="listbox"]`),
+            ).toBe(Object.keys(lists).length)
+            expect(
+                count(`${anyPart('autocomplete', 'taginput.autocomplete')} [role="option"]`),
+            ).toBe(0)
             expect(wrapper.findAllComponents({ name: 'BDropdownItem' })).toHaveLength(0)
             expect(wrapper.findAllComponents({ name: 'BDatepickerTable' })).toHaveLength(0)
             expect(wrapper.findAllComponents({ name: 'BSelect' })).toHaveLength(0)
@@ -552,7 +558,9 @@ describe('render-on-open', () => {
             )
         const getFields = (wrapper: ReturnType<typeof mountForm>) =>
             wrapper
-                .findAll(`${part('dropdown.trigger')} input, ${part('autocomplete')} input`)
+                .findAll(
+                    `${part('dropdown.trigger')} input, ${anyPart('autocomplete', 'taginput.autocomplete')} input`,
+                )
                 .map((input) => {
                     return (input.element as HTMLInputElement).value
                 })

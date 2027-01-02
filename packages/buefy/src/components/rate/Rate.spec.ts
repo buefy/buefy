@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import BRate from '@components/rate/Rate.vue'
+import { part, stateClass } from '../../../test-adapters/parts'
 
 let wrapper: VueWrapper<InstanceType<typeof BRate>>
 
@@ -112,11 +113,11 @@ describe('BRate', () => {
         })
 
         it('shows the new value while the pointer is on a star', async () => {
-            const stars = wrapper.findAll('.rate-item')
+            const stars = wrapper.findAll(part('rate.item'))
             await stars[2].trigger('mousemove')
             await stars[2].trigger('click')
             await wrapper.trigger('keydown', { key: 'ArrowRight' })
-            expect(wrapper.findAll('.set-on')).toHaveLength(4)
+            expect(wrapper.findAll(part('rate.item', 'filled'))).toHaveLength(4)
         })
 
         it('follows the order of the stars, not the rtl prop', async () => {
@@ -139,12 +140,12 @@ describe('BRate', () => {
 
         it('shows the value when it is disabled under the pointer', async () => {
             const rate = shallowMount(BRate, { props: { modelValue: 1 } })
-            const stars = rate.findAll('.rate-item')
+            const stars = rate.findAll(part('rate.item'))
             await stars[3].trigger('mousemove')
-            expect(rate.findAll('.set-on')).toHaveLength(4)
+            expect(rate.findAll(part('rate.item', 'filled'))).toHaveLength(4)
             await rate.setProps({ modelValue: 2.5, disabled: true })
-            expect(rate.findAll('.set-on')).toHaveLength(2)
-            expect(stars[2].classes()).toContain('set-half')
+            expect(rate.findAll(part('rate.item', 'filled'))).toHaveLength(2)
+            expect(stars[2].classes()).toContain(stateClass('rate.item', 'half'))
         })
 
         it('is a slider with the value and its text', async () => {

@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, onUpdated } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 
+import { findPart } from '../../utils/cssAdapter'
 import { isUnmounting, markUnmounting } from '../../utils/unmountGuard'
 
 /** A component that extends BTable can have a template without the tag. */
@@ -11,7 +12,7 @@ const CONTROLS =
     'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]'
 
 /** What `followOverflow()` needs of a BTable. */
-type ScrollableTable = Pick<ComponentPublicInstance, '$' | '$el'> & {
+type ScrollableTable = Pick<ComponentPublicInstance, '$' | '$el' | '$refs'> & {
     scrollable: boolean
     $data: { _needsScrollStop: boolean }
 }
@@ -47,9 +48,9 @@ export function followOverflow(table: ScrollableTable) {
     const observe = () => {
         // rendered and removed in the same flush (#4402). In jsdom, nothing has a size
         if (isUnmounting(table) || typeof ResizeObserver === 'undefined') return
-        const wrapper: HTMLElement | null = table.scrollable
-            ? table.$el.querySelector(':scope > .table-wrapper')
-            : null
+        const wrapper = table.scrollable
+            ? (findPart(table, table.$el, ':scope > .table-wrapper', 'wrapper') as HTMLElement)
+            : undefined
         const fieldsets = wrapper ? fieldsetsAround(wrapper) : []
         // the table can move into another fieldset
         const next = wrapper ? [wrapper, wrapper.querySelector(TABLE)!, ...fieldsets] : []

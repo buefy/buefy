@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BTable from '@components/table/Table.vue'
 import BTableColumn from '@components/table/TableColumn.vue'
+import { part } from '../../../test-adapters/parts'
 
 const components = { BTable, BTableColumn }
 const rows = [
@@ -34,9 +35,9 @@ describe('BTable with BTableColumn', () => {
         vi.spyOn(console, 'error').mockImplementation(logged)
         const host = document.createElement('div')
         host.innerHTML = await renderToString(createSSRApp(page))
-        expect(cells(host, 'thead tr:first-child .th-wrap')).toEqual(['Id', 'Name'])
+        expect(cells(host, part('table.header-content'))).toEqual(['Id', 'Name'])
         expect(cells(host, 'td[data-label]')).toEqual(['1', 'Ada', '2', 'Alan'])
-        expect(cells(host, 'tr.detail')).toEqual(['About Ada'])
+        expect(cells(host, part('table.detail-row'))).toEqual(['About Ada'])
 
         const cell = host.querySelector('td[data-label="Name"]')
         const app = createSSRApp(page)

@@ -1,5 +1,5 @@
 <template>
-    <div class="b-table" v-bind="rootAttrs">
+    <div :class="rootPartClass" v-bind="rootAttrs">
         <b-table-columns :update="getRowsUpdate($props, $slots)"><slot /></b-table-columns>
 
         <b-table-content :update="getRowsUpdate()" @columns-ready="checkSort" v-slot="{ update }">
@@ -46,17 +46,16 @@
             </template>
 
             <div
-                class="table-wrapper"
-                :class="tableWrapperClasses"
+                ref="wrapper"
+                :class="wrapperPartClass"
                 :style="tableStyle"
                 v-bind="buefyScrollStop">
                 <table
-                    class="table"
-                    :class="tableClasses"
+                    :class="tablePartClass"
                     :tabindex="!focusable ? undefined : 0"
                     @keydown.up="onArrowKey($event, -1)"
                     @keydown.down="onArrowKey($event, 1)">
-                    <caption v-if="caption" :class="{ 'is-caption-hidden': !showCaption }">
+                    <caption v-if="caption" :class="captionPartClass">
                         {{
                             caption
                         }}
@@ -65,7 +64,7 @@
                         <tr>
                             <th v-if="showDetailRowIcon" width="40px" />
                             <th
-                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                :class="getCheckboxCellPartClass(true)"
                                 v-if="checkable && checkboxPosition === 'left'">
                                 <template v-if="headerCheckable">
                                     <slot
@@ -89,13 +88,7 @@
                                 :tabindex="column.sortable ? 0 : undefined"
                                 :aria-sort="getAriaSort(column)"
                                 v-bind="withColumnTouchListeners(column.thAttrs(column))"
-                                :class="[
-                                    column.thClasses,
-                                    {
-                                        'is-current-sort':
-                                            !sortMultiple && isCurrentSortColumn(column),
-                                    },
-                                ]"
+                                :class="getHeaderCellPartClass(column)"
                                 :style="[column.thStyle, stickyLeftStyles[index]]"
                                 @click.stop="sort(column, null, $event)"
                                 @keydown.enter.self="sort(column, null, $event)"
@@ -107,11 +100,7 @@
                                 @dragover="handleColumnDragOver($event, column, index)"
                                 @dragleave="handleColumnDragLeave($event, column, index)">
                                 <div
-                                    class="th-wrap is-relative"
-                                    :class="{
-                                        'is-numeric': column.numeric,
-                                        'is-centered': column.centered,
-                                    }"
+                                    :class="getHeaderContentPartClass(column)"
                                     :style="column.thWrapStyle">
                                     <template v-if="column.$slots.header">
                                         <b-slot-component
@@ -126,19 +115,24 @@
                                     </template>
 
                                     <template v-if="sortMultiple && getMultiSortEntry(column)">
-                                        <span class="multi-sort-icons">
+                                        <span
+                                            :class="
+                                                buefyClass('table.multi-sort', 'multi-sort-icons')
+                                            ">
                                             <b-icon
                                                 :icon="sortIcon"
                                                 :pack="iconPack"
                                                 both
                                                 :size="sortIconSize"
-                                                :class="{
-                                                    'is-desc':
-                                                        getMultiSortEntry(column)!.order === 'desc',
-                                                }" />
+                                                v-bind="getMultiSortIconPartAttrs(column)" />
                                             {{ findIndexOfSortData(column) }}
                                             <button
-                                                class="delete is-small multi-sort-cancel-icon"
+                                                :class="
+                                                    buefyClass(
+                                                        'table.multi-sort-remove',
+                                                        'delete is-small multi-sort-cancel-icon',
+                                                    )
+                                                "
                                                 :aria-label="buefyTexts.removeSort"
                                                 type="button"
                                                 @click.stop="removeSortingPriority(column)" />
@@ -150,15 +144,11 @@
                                         :pack="iconPack"
                                         both
                                         :size="sortIconSize"
-                                        class="sort-icon"
-                                        :class="{
-                                            'is-desc': !isAsc,
-                                            'is-invisible': !isCurrentSortColumn(column),
-                                        }" />
+                                        v-bind="getSortIconPartAttrs(column)" />
                                 </div>
                             </th>
                             <th
-                                :class="['checkbox-cell', { 'is-sticky': stickyCheckbox }]"
+                                :class="getCheckboxCellPartClass(true)"
                                 v-if="checkable && checkboxPosition === 'right'">
                                 <template v-if="headerCheckable">
                                     <slot
@@ -177,20 +167,24 @@
                                 </template>
                             </th>
                         </tr>
-                        <tr v-if="hasCustomSubheadings" class="is-subheading">
+                        <tr
+                            v-if="hasCustomSubheadings"
+                            :class="buefyClass('table.subheading-row', 'is-subheading')">
                             <th v-if="showDetailRowIcon" width="40px" />
                             <th v-if="checkable && checkboxPosition === 'left'" />
                             <th
                                 v-for="(column, index) in visibleColumns"
                                 :key="column.newKey + ':' + index + 'subheading'"
                                 :style="[column.style, stickyLeftStyles[index]]"
-                                :class="{ 'is-sticky': column.sticky }">
+                                :class="
+                                    buefyClass(
+                                        'table.subheading-cell',
+                                        { 'is-sticky': column.sticky },
+                                        column,
+                                    )
+                                ">
                                 <div
-                                    class="th-wrap"
-                                    :class="{
-                                        'is-numeric': column.numeric,
-                                        'is-centered': column.centered,
-                                    }"
+                                    :class="getSubheadingContentPartClass(column)"
                                     :style="column.thWrapStyle">
                                     <template v-if="column.$slots.subheading">
                                         <b-slot-component
@@ -215,8 +209,16 @@
                                 :key="column.newKey + ':' + index + 'searchable'"
                                 v-bind="column.thAttrs(column)"
                                 :style="[column.thStyle, stickyLeftStyles[index]]"
-                                :class="{ 'is-sticky': column.sticky }">
-                                <div class="th-wrap" :style="column.thWrapStyle">
+                                :class="
+                                    buefyClass(
+                                        'table.search-cell',
+                                        { 'is-sticky': column.sticky },
+                                        column,
+                                    )
+                                ">
+                                <div
+                                    :class="buefyClass('table.search-content', 'th-wrap', column)"
+                                    :style="column.thWrapStyle">
                                     <template v-if="column.searchable">
                                         <template v-if="column.$slots.searchable">
                                             <b-slot-component
@@ -254,7 +256,9 @@
                             :update="update"
                             :rows="newData" />
 
-                        <tr v-if="!visibleData.length" class="is-empty">
+                        <tr
+                            v-if="!visibleData.length"
+                            :class="buefyClass('table.empty-row', 'is-empty')">
                             <td :colspan="columnCount">
                                 <slot name="empty" />
                             </td>
@@ -262,7 +266,7 @@
                     </tbody>
 
                     <tfoot v-if="$slots.footer !== undefined">
-                        <tr class="table-footer">
+                        <tr :class="buefyClass('table.footer-row', 'table-footer')">
                             <slot name="footer" v-if="hasCustomFooterSlot()" />
                             <th :colspan="columnCount" v-else>
                                 <slot name="footer" />
@@ -314,8 +318,7 @@
             <div
                 v-show="mayBeTouchDragging && (isDraggingRow || isDraggingColumn)"
                 ref="draggedCell"
-                class="touch-dragged-cell"
-                :class="touchDraggedCellClasses"
+                :class="dragImagePartClass"
                 v-html="draggedCellContent" />
             <!-- eslint-enable vue/no-v-html -->
 
@@ -332,6 +335,8 @@ import type { PropType } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
 import { createId } from '../../utils/createId'
+import { buefyClass, findParts, getAdapters, getRootPartAttrs } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isHydrating } from '../../utils/ssr'
 import { fillText, textsOf, tableTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
@@ -354,6 +359,7 @@ import BTableMobileSort from './TableMobileSort.vue'
 import BTablePagination from './TablePagination.vue'
 import BTableRow from './TableBodyRow.vue'
 import mockTableColumn, { findColumn } from './mockTableColumn'
+import { getAlignment, getCellClasses, getHeaderClasses } from './tableColumnHelpers'
 import { createRowsUpdate } from './tableRowsUpdate'
 import { followOverflow } from './tableScrollStop'
 import { computeStickyOffsets, followCheckboxWidth } from './tableStickyOffsets'
@@ -602,6 +608,66 @@ export default defineComponent({
         },
 
         /**
+         * As text: it depends on the columns, which come after the first render. An equal array
+         * would be a change for Vue, and all rows would render again.
+         */
+        rootPartClass(): string {
+            return normalizeClass(this.buefyClass('table', 'b-table'))
+        },
+        wrapperPartClass(): CssClasses {
+            return this.buefyClass('table.wrapper', [
+                'table-wrapper',
+                this.tableWrapperClasses,
+                // for the styles of the overlay, which need a class that no adapter takes away
+                { 'b-table-scrollable': this.isScrollable && getAdapters(this).length > 0 },
+            ])
+        },
+        tablePartClass(): CssClasses {
+            return this.buefyClass('table.table', ['table', this.tableClasses])
+        },
+        captionPartClass(): CssClasses {
+            return this.buefyClass('table.caption', { 'is-caption-hidden': !this.showCaption })
+        },
+        dragImagePartClass(): CssClasses {
+            const classes = ['touch-dragged-cell', this.touchDraggedCellClasses]
+            return this.buefyClass('table.drag-image', classes)
+        },
+        /*
+         * The classes of the rows and cells. They are here and not in the rows, because a table can
+         * have thousands of these, but only a few different ones: a row just picks its own.
+         */
+        /** For each visible column, with the class that the app gives its cells. */
+        cellPartClasses(): string[] {
+            return this.visibleColumns.map((column) => {
+                const classes = getCellClasses(column)
+                return normalizeClass([
+                    column.cellClass,
+                    this.buefyClass('table.cell', classes, column),
+                ])
+            })
+        },
+        /** In the order: neither, selected, checked, both. */
+        rowPartClasses(): CssClasses[] {
+            return [0, 1, 2, 3].map((kind) => {
+                const [selected, checked] = [kind % 2 === 1, kind > 1]
+                const classes = { 'is-selected': selected, 'is-checked': checked }
+                return this.buefyClass('table.row', classes, { selected, checked })
+            })
+        },
+        checkboxCellPartClass(): CssClasses {
+            return this.getCheckboxCellPartClass(false)
+        },
+        toggleCellPartClass(): CssClasses {
+            return this.buefyClass('table.toggle-cell', 'chevron-cell')
+        },
+        /** For a row with closed details, and for one with open ones. */
+        toggleIconPartAttrs() {
+            return [false, true].map((isOpen) =>
+                getRootPartAttrs(this, 'table.toggle-icon', { 'is-expanded': isOpen }, isOpen),
+            )
+        },
+
+        /**
          * A new object when `data` is another array, or when rows are added, removed, replaced or
          * moved in it. Vue 3 doesn't call a watcher of `data` for these. A changed field of a row
          * doesn't count, so that a row doesn't move away while someone edits it.
@@ -779,6 +845,39 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
+        getHeaderCellPartClass(column: ITableColumn) {
+            const classes = [
+                getHeaderClasses(column),
+                { 'is-current-sort': !this.sortMultiple && this.isCurrentSortColumn(column) },
+            ]
+            const attrs = column.thAttrs(column)
+            return [
+                column.headerClass,
+                this.buefyClass('table.header-cell', classes, column, attrs?.class),
+            ]
+        },
+        getHeaderContentPartClass(column: ITableColumn) {
+            const classes = ['th-wrap is-relative', getAlignment(column)]
+            return this.buefyClass('table.header-content', classes, column)
+        },
+        getSubheadingContentPartClass(column: ITableColumn) {
+            const classes = ['th-wrap', getAlignment(column)]
+            return this.buefyClass('table.subheading-content', classes, column)
+        },
+        getSortIconPartAttrs(column: ITableColumn) {
+            const isCurrent = this.isCurrentSortColumn(column)
+            const classes = ['sort-icon', { 'is-desc': !this.isAsc, 'is-invisible': !isCurrent }]
+            return getRootPartAttrs(this, 'table.sort-icon', classes, column)
+        },
+        getMultiSortIconPartAttrs(column: ITableColumn) {
+            const isDesc = this.getMultiSortEntry(column)?.order === 'desc'
+            return getRootPartAttrs(this, 'table.multi-sort-icon', { 'is-desc': isDesc }, isDesc)
+        },
+        getCheckboxCellPartClass(isHeader: boolean) {
+            const classes = ['checkbox-cell', { 'is-sticky': this.stickyCheckbox }]
+            return this.buefyClass('table.checkbox-cell', classes, isHeader)
+        },
         /** As text, so that a row can tell whether it has changed. */
         _normalizedRowClass(row: TableRow, index: number) {
             return normalizeClass(this.rowClass(row, index))
@@ -863,11 +962,19 @@ export default defineComponent({
             // a click on a header or a chevron moves the focus there, instead of to the table
             const isControl =
                 this.focusable &&
-                target.matches('th, .chevron-cell > a') &&
+                (target.matches('th') || this.isBuefyToggle(target)) &&
                 target.closest('table') === table
             if (target !== table && !isControl) return
             event.preventDefault()
             this.pressedArrow(pos)
+        },
+
+        /** Whether it is the button that opens the details of a row. */
+        isBuefyToggle(target: HTMLElement) {
+            const row = target.closest('tr')
+            if (!row || !this.showDetailRowIcon) return false
+            const toggle = ':scope > :first-child > a[aria-expanded]'
+            return [...findParts(this, row, ':scope > .chevron-cell > a', toggle)].includes(target)
         },
 
         pressedArrow(pos: number) {

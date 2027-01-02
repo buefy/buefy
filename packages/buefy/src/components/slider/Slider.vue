@@ -1,7 +1,7 @@
 <template>
-    <div class="b-slider" @click="onSliderClick" :class="[size, type, rootClasses]">
-        <div class="b-slider-track" ref="slider">
-            <div class="b-slider-fill" :style="barStyle" />
+    <div @click="onSliderClick" :class="rootPartClass">
+        <div :class="buefyClass('slider.track', 'b-slider-track')" ref="slider">
+            <div :class="buefyClass('slider.fill', 'b-slider-fill')" :style="barStyle" />
             <template v-if="ticks">
                 <b-slider-tick v-for="(val, key) in tickValues" :key="key" :value="val" />
             </template>
@@ -59,6 +59,8 @@ import { DISPLAY_FORMATS } from './types'
 import type { CustomFormatter, DisplayFormat } from './types'
 import FieldControlMixin from '../../utils/FieldControlMixin'
 import { currentConfig } from '../../utils/appConfig'
+import { buefyClass } from '../../utils/cssAdapter'
+import type { CssClasses } from '../../utils/cssAdapter'
 import { isMirrored } from '../../utils/direction'
 import { bound } from '../../utils/helpers'
 
@@ -227,6 +229,10 @@ export default defineComponent({
                 'slider-focus': this.biggerSliderFocus,
             }
         },
+        rootPartClass(): CssClasses {
+            const classes = ['b-slider', this.size, this.type, this.rootClasses]
+            return this.buefyClass('slider', classes)
+        },
     },
     watch: {
         /*
@@ -257,6 +263,7 @@ export default defineComponent({
         },
     },
     methods: {
+        buefyClass,
         // from FieldControlMixin; a range has two thumbs
         getDescribedElements(): HTMLElement[] {
             return Array.from(this.$el.querySelectorAll('.b-slider-thumb'))

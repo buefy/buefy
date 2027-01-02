@@ -82,14 +82,14 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             'keeps sticky columns at the start while scrolling, with dir="%s" on a cell',
             async (own) => {
                 mount(table, { rows, own })
-                const wrapper = find('.table-wrapper')
+                const wrapper = find(part('table.wrapper'))
                 wrapper.scrollLeft = toRight(800)
                 expect(wrapper.scrollLeft).toBe(toRight(800))
-                for (const part of ['thead', 'tbody']) {
+                for (const section of ['thead', 'tbody']) {
                     const at = (cell: string) =>
-                        indent(box('.table-wrapper'), box(`${part} ${cell}`))
-                    expect(at('.checkbox-cell')).toBeCloseTo(0, 0)
-                    const width = () => box(`${part} .checkbox-cell`).width
+                        indent(box(part('table.wrapper')), box(`${section} ${cell}`))
+                    expect(at(part('table.checkbox-cell'))).toBeCloseTo(0, 0)
+                    const width = () => box(`${section} ${part('table.checkbox-cell')}`).width
                     // once the browser has told the table how wide the checkboxes are
                     await expect.poll(() => at('.id') - width()).toBeCloseTo(0, 0)
                     expect(at('.date')).toBeCloseTo(width() + 50, 0)
@@ -112,11 +112,11 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                 </b-table>`,
                 { rows },
             )
-            const wrapper = find('.inner .table-wrapper')
+            const wrapper = find(`.inner ${part('table.wrapper')}`)
             wrapper.scrollLeft = toRight(300)
             expect(wrapper.scrollLeft).toBe(toRight(300))
-            const cell = box('.inner td.checkbox-cell')
-            expect(indent(box('.inner .table-wrapper'), cell)).toBeCloseTo(0, 0)
+            const cell = box(`.inner td${part('table.checkbox-cell')}`)
+            expect(indent(box(`.inner ${part('table.wrapper')}`), cell)).toBeCloseTo(0, 0)
         })
     })
 
@@ -404,10 +404,10 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                     </b-table>`,
                     { rows: [{ id: 1 }], icon },
                 )
-                const cell = `.chevron-cell ${part('icon')}`
+                const cell = part('table.toggle-icon')
                 const expected = { 'chevron-right': toEnd, 'chevron-left': 'left' }[icon] ?? 'right'
                 expect(side(cell)).toBe(expected)
-                await userEvent.click(find('.chevron-cell a'))
+                await userEvent.click(find(`${part('table.toggle-cell')} a`))
                 // the icon points to one side, and its box turns that down
                 const turn = () => new DOMMatrix(getComputedStyle(find(cell)).transform).b
                 // an unswapped page with an icon to the left always turned it up
@@ -528,7 +528,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
 
         it('chooses more or fewer stars, towards that side', async () => {
             const state = mount(`<b-rate v-model="state.value" />`, { value: 3 })
-            const target = find('.rate [tabindex="0"], .rate[tabindex="0"]')
+            const target = find(`${part('rate')} [tabindex="0"], ${part('rate')}[tabindex="0"]`)
             target.focus()
             await userEvent.keyboard('{ArrowRight}')
             expect(state.value).toBe(3 + toRight(1))

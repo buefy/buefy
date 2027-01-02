@@ -158,7 +158,7 @@ describe('texts', () => {
         const confirmText = async (config: BuefyConfigOptions, props?: object) => {
             install(config, { render: () => BDialog(props) })
             await nextTick()
-            return Array.from(document.querySelectorAll(`.dialog ${part('button')}`)).pop()!
+            return Array.from(document.querySelectorAll(`${part('dialog')} button`)).pop()!
                 .textContent
         }
         const texts = { dialog: { confirm: 'text' } }
@@ -265,7 +265,7 @@ describe('texts', () => {
         expect(second.el.innerHTML).not.toContain('[nl:')
         second.app.config.globalProperties.$buefy.dialog.alert('A')
         await nextTick()
-        expect(document.querySelector('.dialog')!.textContent).toContain('[fr:dialog.confirm]')
+        expect(document.querySelector(part('dialog'))!.textContent).toContain('[fr:dialog.confirm]')
     })
 
     describe('changed while the app runs', () => {

@@ -1,9 +1,10 @@
 // Defines types for the table.
 
-import type { Slots } from 'vue'
+import type { ComponentInternalInstance, Slots } from 'vue'
 import type { VueClassAttribute } from '../../utils/config'
 import type { MultiColumnSortPriority } from '../../utils/helpers'
 import type { BuefyTexts } from '../../utils/texts'
+import type { BuefyClass, CssClasses } from '../../utils/cssAdapter'
 
 // Single unit value for `style` attributes.
 export type StyleValueUnit = string | Record<string, string | undefined> | undefined
@@ -122,6 +123,14 @@ export interface TableRowHost {
     columnCount: number
     visibleColumns: ITableColumn[]
     stickyLeftStyles: (Record<string, string> | undefined)[]
+    buefyClass: BuefyClass
+    // for the classes of its parts, which are the same for many rows
+    $: ComponentInternalInstance
+    cellPartClasses: string[]
+    checkboxCellPartClass: CssClasses
+    rowPartClasses: CssClasses[]
+    toggleCellPartClass: CssClasses
+    toggleIconPartAttrs: object[]
     selectRow(row: TableRow): void
     checkRow(row: TableRow, index: number, event: ModifierKeys): void
     buefyRowNames: {
