@@ -2,6 +2,9 @@
 //
 // Bulma takes the three variables from the link color. On this site that is a dark gray, which
 // can't be seen on a dark background.
+//
+// Only for the site itself. A component in an example, or in a dialog that an example opened at the
+// end of the body, looks as it does without this file.
 @mixin ring($h, $s, $l) {
     --bulma-focus-h: #{$h};
     --bulma-focus-s: #{$s};
@@ -14,12 +17,12 @@
 }
 
 // Bulma only gives buttons a border of 1px and a pale shadow, in the colors of the button
-.button:focus-visible {
+#app .button:focus-visible:not(.example-component *) {
     @include outline;
 }
 
 // What is around these hides an outline outside of them. The bar of a lesson has room for it.
-.breadcrumb:not(.lesson-bar *) a,
+.breadcrumb:not(.lesson-bar *, .example-component *) a,
 .faq-header,
 .codeview-showcode,
 .codeview-hidecode {
@@ -33,28 +36,22 @@
     @include outline;
 }
 
-// For a light box of an example on a dark page too
-[data-theme="light"],
-[data-theme="ocean"] {
-    @include ring(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-l));
-}
-
 // --color-link-text of these themes, in parts
-[data-theme="dark"] {
+[data-theme="dark"] #app {
     @include ring(255deg, 75%, 80%);
 }
-[data-theme="night"] {
+[data-theme="night"] #app {
     @include ring(300deg, 80%, 75%);
 }
 @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
+    :root:not([data-theme]) #app {
         @include ring(255deg, 75%, 80%);
     }
 }
 
 // The color of the text on the brand color, which is light in some themes and dark in others
 .docs-navbar.is-primary,
-.notification.is-primary {
+.notification.is-primary:not(.example-component *) {
     @include ring(var(--bulma-primary-h), var(--bulma-primary-s), var(--bulma-primary-invert-l));
 }
 
@@ -69,4 +66,9 @@
 // Yellow in every theme
 .example > .button-container {
     @include ring(var(--bulma-warning-h), var(--bulma-warning-s), var(--bulma-warning-invert-l));
+}
+
+// The value that Bulma sets
+.example-component {
+    @include ring(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-l));
 }

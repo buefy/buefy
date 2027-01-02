@@ -89,9 +89,13 @@ const nextFrame = () =>
 
 /** Without transitions, as the site does it, or axe would still see colors of the last theme. */
 const setTheme = (theme: string) =>
-    page.evaluate((name) => {
-        document.documentElement.classList.add('no-transition')
-        document.documentElement.setAttribute('data-theme', name)
+    page.evaluate(async (name) => {
+        const root = document.documentElement
+        root.classList.add('no-transition')
+        root.setAttribute('data-theme', name)
+        // The class is only for what is inside of <html>, whose own background fades to the new one
+        const fades = root.getAnimations().filter((fade) => fade instanceof CSSTransition)
+        await Promise.allSettled(fades.map(({ finished }) => finished))
     }, theme)
 
 /** Returns what axe finds in all themes, as `theme rule: element`. */
@@ -309,10 +313,11 @@ describe('what has to stand out from its background', () => {
             const weak: string[] = []
             for (let stop = 0; stop < 130; stop++) {
                 await page.keyboard.press('Tab')
-                // The ring of a switch is around its picture
+                // The ring of a switch is around its picture, and examples look as in an app
                 const name = await page.evaluate(() => {
                     const element = document.activeElement!
-                    return element.matches('a, button') ? element.outerHTML.slice(0, 120) : ''
+                    const isChecked = element.matches(':is(a, button):not(.example-component *)')
+                    return isChecked ? element.outerHTML.slice(0, 120) : ''
                 })
                 if (name && (await contrastOf(':focus', 'outline')) < 3) weak.push(name)
             }
@@ -349,6 +354,70 @@ describe('what has to stand out from its background', () => {
             expect(plain).toEqual([])
         },
     )
+})
+
+describe('the components in an example', () => {
+    it.each(['light', 'night'])('get no ring from the site in the %s theme', async (theme) => {
+        await open('/documentation/button')
+        await setTheme(theme)
+        await page.getByRole('button', { name: 'Show code' }).first().focus()
+        await page.keyboard.press('Shift+Tab')
+        await waitForFocus('.example-component .button')
+        const styleOf = (selector: string) =>
+            page.$eval(selector, (element) => {
+                const style = getComputedStyle(element)
+                const partsOf = (name: string) =>
+                    ['h', 's', 'l'].map((part) => style.getPropertyValue(`--bulma-${name}-${part}`))
+                return {
+                    outline: style.outlineStyle,
+                    focus: partsOf('focus'),
+                    link: partsOf('link'),
+                }
+            })
+        const live = await styleOf(':focus')
+        expect(live.outline).toBe('none')
+        expect(live.focus).toEqual(live.link)
+        await page.keyboard.press('Tab')
+        expect((await styleOf(':focus')).outline).toBe('solid')
+    })
+
+    it('get no ring in a dialog either', async () => {
+        await open('/documentation/dialog')
+        await page.getByRole('button', { name: 'Launch confirm (default)' }).focus()
+        await page.keyboard.press('Enter')
+        await waitForFocus('.dialog .button')
+        expect(await page.$eval(':focus', (button) => getComputedStyle(button).outlineStyle)).toBe(
+            'none',
+        )
+    })
+
+    it('get no underline from the site', async () => {
+        await open('/documentation/collapse')
+        const lines = await page.$$eval('.example-component .content > a', (links) =>
+            links.map((link) => getComputedStyle(link).textDecorationLine),
+        )
+        expect(lines).toEqual(['none'])
+    })
+})
+
+it('only moves the slides of a carousel while its switch is on', async () => {
+    await open('/documentation/carousel')
+    const places = () =>
+        page.$$eval('.example-component .carousel .indicator-item', (items) =>
+            items.map((item) => item.getAttribute('aria-current')).join(),
+        )
+    const autoplay = page.locator('.example').getByLabel('Autoplay', { exact: true }).first()
+    const interval = 3000
+    const atStart = await places()
+    await page.waitForTimeout(2 * interval)
+    expect(await places()).toBe(atStart)
+    await autoplay.focus()
+    await page.keyboard.press('Space')
+    await expect.poll(places, { timeout: 2 * interval }).not.toBe(atStart)
+    await page.keyboard.press('Space')
+    const atStop = await places()
+    await page.waitForTimeout(2 * interval)
+    expect(await places()).toBe(atStop)
 })
 
 it('gives the same size of Buefy on each page, as it is in the files', async () => {
