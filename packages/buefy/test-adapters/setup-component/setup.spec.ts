@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { mkdtemp, rm } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
@@ -24,7 +26,7 @@ import { useBuefyClass } from '../../src/utils/useBuefyClass'
 type Entry = typeof import('./app')
 
 const packageDir = fileURLToPath(new URL('../..', import.meta.url))
-let folder: string
+let folder: string | undefined
 
 const load = async (ssr: boolean): Promise<Entry> => {
     const name = ssr ? 'server' : 'browser'
@@ -60,7 +62,9 @@ let server: Entry
 let browser: Entry
 
 beforeAll(async () => {
-    folder = await mkdtemp(`${packageDir}/node_modules/.setup-test-`)
+    // next to Vue, so that the built files get the same copy of it as the test
+    const vuePackage = createRequire(import.meta.url).resolve('vue/package.json')
+    folder = await mkdtemp(join(vuePackage, '../../.setup-test-'))
     const { window } = new JSDOM('<div id="app"></div>')
     vi.stubGlobal('window', window)
     for (const name of [
@@ -84,7 +88,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
     vi.unstubAllGlobals()
-    await rm(folder, { recursive: true })
+    if (folder) await rm(folder, { recursive: true })
 })
 
 it('gives an adapter the state on a server, after hydration and after a change', async () => {
