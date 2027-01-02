@@ -1,3 +1,4 @@
+@use "bulma/sass/utilities/css-variables" as cv;
 @use "bulma/sass/utilities/initial-variables" as iv;
 
 .#{iv.$class-prefix}collapse {
@@ -8,4 +9,19 @@
     .collapse-content {
         display: inherit;
     }
+}
+
+// The heading is filled with the color of the text, which is light in the dark theme, and its own text
+// is light in both. The fill changes and not the text, because that also fits on the dark background
+// that an app may have set.
+.#{iv.$class-prefix}panel {
+    @include cv.register-vars(
+        (
+            "panel-heading-background-l": min(#{cv.getVar("text-l")}, 45%),
+        )
+    );
+}
+// Bold text has the color for titles, which is close to the fill
+:where(.#{iv.$class-prefix}panel-heading) strong {
+    color: inherit;
 }

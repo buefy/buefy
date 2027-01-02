@@ -4,11 +4,12 @@
 @use "bulma/sass/utilities/controls" as controls;
 @use "bulma/sass/form/shared";
 @use "../utils/contrast";
+@use "../utils/input-border";
 
 $datepicker-background-color: cv.getVar("scheme-main") !default;
 $datepicker-radius: cv.getVar("radius") !default;
 $datepicker-shadow: cv.getVar("shadow") !default;
-$datepicker-header-color: cv.getVar("grey") !default;
+$datepicker-header-color: cv.getVar("text-weak") !default;
 $datepicker-today-border: solid 1px cv.getRgbaVar("primary", 0.5, "", "-rgb") !default;
 $datepicker-item-color: cv.getVar("text") !default;
 $datepicker-item-disabled-color: cv.getVar("text-weak") !default;
@@ -165,7 +166,7 @@ $-months-width: 17rem;
                     &.is-within-hovered-range {
                         &.is-first-hovered {
                             background-color: cv.getVar("grey");
-                            color: cv.getVar("grey-lighter");
+                            color: cv.getVar("white");
                             border-end-end-radius: 0;
                             border-start-end-radius: 0;
                         }
@@ -176,7 +177,7 @@ $-months-width: 17rem;
                         }
                         &.is-last-hovered {
                             background-color: cv.getVar("grey");
-                            color: cv.getVar("grey-lighter");
+                            color: cv.getVar("white");
                             border-end-start-radius: 0;
                             border-start-start-radius: 0;
                         }
@@ -193,8 +194,9 @@ $-months-width: 17rem;
                     }
                     &.is-within-selected {
                         background-color: rgb(
-                            from $datepicker-item-selected-background-color r g b / 0.5
+                            from $datepicker-item-selected-background-color r g b / 0.23
                         );
+                        color: cv.getVar("datepicker-item-color");
                         border-radius: 0;
                     }
                     &.is-last-selected {
@@ -205,7 +207,7 @@ $-months-width: 17rem;
                     }
                 }
                 &.is-nearby:not(.is-selected) {
-                    color: cv.getVar("grey");
+                    color: cv.getVar("text-weak");
                 }
                 &.is-week-number {
                     cursor: default;
@@ -293,6 +295,16 @@ $-months-width: 17rem;
         .content-horizontal-timepicker {
             border-inline-end: 1px solid #dbdbdb;
         }
+    }
+}
+
+// The arrows have the class `has-text-primary`, which is hard to see on the page if the color is
+// light. `!important`, because Bulma's helper has it too.
+@include input-border.supports-color {
+    :where(.#{iv.$class-prefix}datepicker)
+        :where(.pagination-previous, .pagination-next)
+        .#{iv.$class-prefix}#{iv.$helpers-has-prefix}text-primary {
+        color: input-border.visible-color(cv.getVar("primary"), $strength: 1) !important;
     }
 }
 

@@ -1,5 +1,8 @@
+@use "sass:list";
+@use "sass:map";
 @use "bulma/sass/utilities/initial-variables" as iv;
 @use "bulma/sass/utilities/css-variables" as cv;
+@use "bulma/sass/utilities/derived-variables" as dv;
 @use "bulma/sass/components/navbar" as navbar;
 @use "../utils/contrast";
 
@@ -25,6 +28,57 @@
     .navbar-item.has-dropdown.is-hoverable:hover .is-boxed {
         visibility: visible;
     }
+}
+
+// Any type, also one that an app added to the colors of Bulma
+@function -any-type() {
+    $types: ();
+    @each $name in map.keys(dv.$colors) {
+        $types: list.append($types, ".#{iv.$class-prefix}is-#{$name}", comma);
+    }
+    @return ":is(#{$types})";
+}
+$-hero: ".#{iv.$class-prefix}hero";
+$-navbar: ".#{iv.$class-prefix}navbar";
+
+// Bulma draws the burger and the chosen tab in the color of links, which is for the page and can be
+// the color of the navbar itself. What an app sets in Sass stays. In a hero, a navbar has no background
+// of its own, and apps have given it one in different ways, so nothing changes there.
+#{$-navbar}:where(#{-any-type()}:not(#{$-hero} *)) {
+    @each $name,
+        $value
+            in (
+                "navbar-burger-color": navbar.$navbar-burger-color,
+                "navbar-tab-active-color": navbar.$navbar-tab-active-color,
+                "navbar-tab-active-border-bottom-color":
+                    navbar.$navbar-tab-active-border-bottom-color
+            )
+    {
+        @if $value == cv.getVar("link") {
+            @include cv.register-vars((#{$name}: cv.getVar("navbar-item-color"),));
+        }
+    }
+}
+
+// Bulma gives text and ghost buttons the colors for the page everywhere. On a colored hero or navbar,
+// they look like the text around them. A ghost button then has no color of a link, so it needs the
+// line. Not in `_button.scss`, because the list of types would be loaded with every button, and an app
+// could no longer configure Bulma's colors after it. No weight, so that the styles of an app still win.
+$-areas: ":where(#{$-hero}, #{$-navbar})";
+// What has a background of its own, so the colors for the page fit on it again. A navbar in a hero is
+// one of them, see above.
+$-surfaces: ":where(.#{iv.$class-prefix}box, .#{iv.$class-prefix}card, .#{iv.$class-prefix}dropdown-content, .#{iv.$class-prefix}message, .#{iv.$class-prefix}modal, #{$-navbar}, .#{iv.$class-prefix}navbar-dropdown, .#{iv.$class-prefix}notification, .#{iv.$class-prefix}panel, .#{iv.$class-prefix}table, .sidebar-content, [class*='#{iv.$class-prefix}#{iv.$helpers-has-prefix}background-'])";
+.#{iv.$class-prefix}button:where(#{$-areas}#{-any-type()} *):where(
+        :not(#{$-areas} #{$-surfaces} *)
+    ) {
+    @include cv.register-vars(
+        (
+            "button-text-color": currentcolor,
+            "button-ghost-color": currentcolor,
+            "button-ghost-hover-color": currentcolor,
+            "button-ghost-decoration": underline,
+        )
+    );
 }
 
 // High contrast modes drop colors and shadows, see `utils/_contrast.scss`

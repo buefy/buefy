@@ -21,7 +21,7 @@ export default [
         sass: '<code>$datepicker-header-color</code>',
         css: '<code>--bulma-datepicker-header-color</code>',
         description: 'The color of the datepicker header',
-        default: '<code>$grey</code>',
+        default: '<code>$text-weak</code>',
     },
     {
         sass: '<code>$datepicker-today-border</code>',

@@ -366,7 +366,7 @@ describe('the borders of fields', () => {
         const plain = (css: string) => css.replace(/\s/g, '')
         for (const css of [bundle, styles]) {
             const guards = [...css.matchAll(/@supports([^{]*oklch[^{]*)\{/g)].map(([, one]) => one)
-            expect(guards).toHaveLength(4)
+            expect(guards).toHaveLength(6)
             for (const one of guards) {
                 expect(plain(one)).toBe(plain(guard))
                 // without these spaces, the condition is wrong
