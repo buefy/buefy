@@ -21,7 +21,6 @@ const ADDED: { [Name in CssPartName]?: string } = {
     'carousel-list.slides': 'b-carousel-slides',
     'steps.panel': 'b-step-item',
     'tabs.panel': 'b-tab-item',
-    'timepicker.separator': 'b-timepicker-separator',
 }
 
 const getAdded = (name: CssPartName, { direction, draggable }: Record<string, unknown>) => [

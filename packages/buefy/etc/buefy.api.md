@@ -12488,6 +12488,7 @@ buefyTexts(): BuefyTexts["timepicker"];
 nativeStep(): "1" | undefined;
 }, {
 buefyClass: BuefyClass;
+nameForStyles(name: string | undefined): string | undefined;
 getSelectPartAttrs(unit: "hour" | "minute" | "second" | "period"): object;
 startEnter: typeof startEnter;
 endEnter: typeof endEnter;

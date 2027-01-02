@@ -31,9 +31,17 @@ const names: Record<string, string> = {
 const partly: CssAdapterFunction = ({ name }) =>
     isPicker.test(name) ? undefined : (names[name] ?? '')
 const fully: CssAdapterFunction = ({ name }) => names[name] ?? ''
+/** Knows the field of a time, but not the selects in it. */
+const withoutSelects: CssAdapterFunction = (part) =>
+    part.name === 'timepicker.fields'
+        ? 'row'
+        : part.name === 'timepicker.select'
+          ? undefined
+          : fully(part)
 const adapters = [
     ['the parts of other components', partly],
     ['all parts', fully],
+    ['all parts but the selects of a time', withoutSelects],
 ] as const
 
 const show = (template: string, adapter: CssAdapterFunction, dir = 'ltr') => {

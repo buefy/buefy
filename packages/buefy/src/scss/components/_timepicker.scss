@@ -44,7 +44,7 @@
         }
     }
     // The same look if an adapter of the `cssAdapter` option gives the selects other classes
-    :has(> .is-colon) select {
+    .b-timepicker-fields select {
         border: 0;
         background-image: none;
         width: auto;
@@ -99,16 +99,12 @@
 }
 
 // The direction of the time once more, for an adapter that replaces the classes of the field or of
-// the whole picker. `defineCssAdapter()` adds the second name. No weight, so that the adapter wins.
-$-separator: ":is(.is-colon, .b-timepicker-separator)";
-:where(:has(> #{$-separator})) {
+// the whole picker. The names with `b-` are only there with one. No weight, so that it wins.
+:where(.b-timepicker-fields) {
     direction: ltr;
 }
-// AM or PM: the last one, after the minutes, or after the seconds and their separator. Found from the
-// separators, because `:has()` together with `:nth-child()` slows down every large page.
-$-end: ":last-child:not(#{$-separator})";
-:where(#{direction.$rtl} > #{$-separator} + * + #{$-end}),
-:where(#{direction.$rtl} > #{$-separator} + * + #{$-separator} + * + #{$-separator} + #{$-end}) {
+// Not by its place: on every page, a browser would look for it again when a row of a table goes.
+:where(#{direction.$rtl} > .b-timepicker-period) {
     direction: rtl;
     order: -1;
 }

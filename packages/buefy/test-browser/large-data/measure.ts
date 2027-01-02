@@ -46,6 +46,7 @@ const open = (page: Component, props: Record<string, unknown>, isCounting: boole
         host,
         mount: () => (vm = app.mount(host)),
         expandAll: () => (vm as InstanceType<typeof TreePage>).expandAll(),
+        moveFirstRow: () => (vm as InstanceType<typeof TablePage>).moveFirstRow(),
         click: (selector: string) => host.querySelector<HTMLElement>(selector)!.click(),
         close() {
             app.unmount()
@@ -60,6 +61,8 @@ const measureTable = async (kind: string, size: number, isCounting: boolean) => 
     await step('first render', page.mount)
     await step('select one row', () => click('tbody tr:nth-child(3)'))
     await step('check one row', () => click('tbody tr:nth-child(5) .checkbox'))
+    // also shows styles that depend on the place of an element, which a browser checks again
+    await step('move the first row to the end', page.moveFirstRow)
     await step('sort', () => click('th.is-sortable'))
     await step('filter', () => {
         const input = host.querySelector<HTMLInputElement>('th input.input')!

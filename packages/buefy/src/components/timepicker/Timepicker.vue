@@ -148,7 +148,7 @@
 import { defineComponent } from 'vue'
 
 import { getConfig } from '../../utils/appConfig'
-import { buefyClass, getRootPartAttrs } from '../../utils/cssAdapter'
+import { buefyClass, getAdapters, getRootPartAttrs } from '../../utils/cssAdapter'
 import type { CssClasses } from '../../utils/cssAdapter'
 import { textsOf, timepickerTexts } from '../../utils/texts'
 import type { BuefyTexts } from '../../utils/texts'
@@ -196,7 +196,11 @@ export default defineComponent({
             return getRootPartAttrs(this, 'timepicker.panel', undefined)
         },
         fieldsPartAttrs(): object {
-            return getRootPartAttrs(this, 'timepicker.fields', undefined)
+            return getRootPartAttrs(
+                this,
+                'timepicker.fields',
+                this.nameForStyles('b-timepicker-fields'),
+            )
         },
         separatorPartClass(): CssClasses {
             return this.buefyClass('timepicker.separator', 'control is-colon')
@@ -214,8 +218,16 @@ export default defineComponent({
     },
     methods: {
         buefyClass,
+        /**
+         * A class that is only there with an adapter. The styles find these elements by their place
+         * and by classes of Bulma otherwise. Without an adapter, apps have the HTML in snapshots.
+         */
+        nameForStyles(name: string | undefined) {
+            return getAdapters(this).length > 0 ? name : undefined
+        },
         getSelectPartAttrs(unit: 'hour' | 'minute' | 'second' | 'period'): object {
-            return getRootPartAttrs(this, 'timepicker.select', undefined, unit)
+            const name = unit === 'period' ? 'b-timepicker-period' : undefined
+            return getRootPartAttrs(this, 'timepicker.select', this.nameForStyles(name), unit)
         },
         startEnter,
         endEnter,

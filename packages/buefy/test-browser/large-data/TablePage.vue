@@ -65,6 +65,9 @@ export default defineComponent({
             rendered.rows.add(row.id)
             return row.id
         },
+        moveFirstRow() {
+            this.rows.push(this.rows.shift()!)
+        },
     },
 })
 </script>
