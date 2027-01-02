@@ -4,6 +4,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
+import { anyPart, part } from '../test-adapters/parts'
 
 /*
  * What `render-on-open` must not change on the first opening: where the menu is, how large it is,
@@ -52,7 +53,8 @@ const mountMenu = (name: string, isOn: boolean) =>
         date: new Date(2026, 0, 15, 10, 30),
     })
 
-const getMenu = () => document.querySelector<HTMLElement>('.dropdown-menu')!
+const getMenu = () =>
+    document.querySelector<HTMLElement>(anyPart('dropdown.menu', 'autocomplete.menu'))!
 const isOpen = () => getMenu().checkVisibility()
 const round = ({ x, y, width, height }: DOMRect) => [x, y, width, height].map(Math.round)
 
@@ -82,10 +84,12 @@ const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
 }
 
-const opener = () => document.querySelector<HTMLElement>('.open, input, .dropdown-trigger button')!
+const opener = () =>
+    document.querySelector<HTMLElement>(`.open, input, ${part('dropdown.trigger')} button`)!
 
 /** How much is in the menu. A closed list with `render-on-open` still has its listbox. */
-const countContent = () => getMenu().querySelectorAll('.dropdown-content *').length
+const countContent = () =>
+    getMenu().querySelectorAll(`${anyPart('dropdown.content', 'autocomplete.content')} *`).length
 
 /** Opens the menu the given way, in a new app, and tells what the page looks like then. */
 const openWith = async (name: string, isOn: boolean, open: () => Promise<void>) => {
@@ -167,9 +171,13 @@ it.each(['a dropdown', 'a datepicker', 'a timepicker', 'a clockpicker', 'a color
         onTestFinished(() => page.viewport(1200, 800))
         await page.viewport(400, 800)
         const { closedContent: eagerContent, ...eager } = await openWith(name, false, click)
-        expect(document.querySelector('.is-mobile-modal > .background')!.checkVisibility()).toBe(
-            true,
-        )
+        expect(
+            document
+                .querySelector(
+                    `${part('dropdown', 'mobileModal')} > ${part('dropdown.background')}`,
+                )!
+                .checkVisibility(),
+        ).toBe(true)
         document.body.replaceChildren()
         const { closedContent: lazyContent, ...lazy } = await openWith(name, true, click)
         expect(lazyContent).toBeLessThan(eagerContent)
@@ -219,7 +227,9 @@ it.each([false, true])(
         await userEvent.click(document.querySelector('.outside')!)
         await userEvent.click(document.querySelector('input')!)
         await settle()
-        const title = document.querySelector('.dropdown-item .has-text-weight-bold')!
+        const title = document.querySelector(
+            `${part('autocomplete.group')} ${part('autocomplete.group-label')}`,
+        )!
         await userEvent.click(title)
         await new Promise((resolve) => setTimeout(resolve, 100))
         expect(isOpen()).toBe(true)

@@ -1,0 +1,219 @@
+/*
+ * The places and sizes that the tests in a browser need, for the adapters here, which have no CSS
+ * of their own: a menu lies below its trigger, a modal covers the page. `mark-parts.ts` sets the
+ * classes.
+ */
+
+[class~='part:button'],
+[class~='part:dropdown'] {
+    display: inline-flex;
+    position: relative;
+    vertical-align: top;
+}
+[class~='part:button'] {
+    padding: 0.5em 1em;
+    white-space: nowrap;
+}
+[class~='part:icon'],
+[class~='part:input.icon'],
+[class~='part:select.icon'] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+[class~='is:spinning'] > svg {
+    animation: spinAround 2s infinite linear;
+}
+
+/* Fields */
+[class~='part:input.control'],
+[class~='part:select.control'],
+[class~='part:autocomplete'] {
+    position: relative;
+}
+[class~='part:input'] {
+    width: 100%;
+    height: 2.5rem;
+}
+[class~='part:input'][class~='is:multiline'] {
+    display: block;
+    height: auto;
+}
+[class~='part:input'][class~='is:hasIconLeft'] {
+    padding-left: 2.5rem;
+}
+[class~='part:input'][class~='is:hasIconRight'] {
+    padding-right: 2.5rem;
+}
+[class~='part:input.icon'],
+[class~='part:select.icon'] {
+    position: absolute;
+    top: 0;
+    z-index: 4;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+[class~='side:left'] {
+    left: 0;
+}
+[class~='side:right'] {
+    right: 0;
+}
+[class~='part:field.group'],
+[class~='part:numberinput'] {
+    display: flex;
+}
+[class~='part:field.group'][class~='is:wrap'] {
+    flex-wrap: wrap;
+}
+[class~='is:expanded']:is([class~='part:field.group'], [class~='part:input.control']) {
+    flex-grow: 1;
+}
+[class~='part:checkbox'],
+[class~='part:radio'],
+[class~='part:switch'] {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+}
+[class~='part:checkbox.input'],
+[class~='part:radio.input'],
+[class~='part:switch.input'] {
+    position: absolute;
+    z-index: -1;
+    opacity: 0;
+}
+[class~='part:checkbox.check'],
+[class~='part:radio.check'],
+[class~='part:switch.check'] {
+    flex-shrink: 0;
+    width: 1.25em;
+    height: 1.25em;
+}
+
+/* Menus. The list of a taginput is as wide as the taginput. */
+.taginput [class~='part:autocomplete'] {
+    position: static;
+    flex: 1;
+}
+[class~='part:dropdown.menu'],
+[class~='part:autocomplete.menu'] {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 20;
+    min-width: 12rem;
+}
+[class~='part:dropdown.menu']:not([class~='is:open']) {
+    display: none;
+}
+/* Buefy sets the place of a menu in the body itself */
+:is(
+    [class~='part:dropdown.menu']:is([class~='position:top-right'], [class~='position:top-left']),
+    [class~='part:autocomplete.menu'][class~='position:top']
+):not([class~='is:inBody']) {
+    top: auto;
+    bottom: 100%;
+}
+[class~='part:dropdown.menu']:is([class~='position:top-left'], [class~='position:bottom-left']):not(
+        [class~='is:inBody']
+    ) {
+    right: 0;
+    left: auto;
+}
+[class~='part:dropdown.menu'][class~='is:inline'] {
+    display: inline-block;
+    position: static;
+}
+[class~='is:expanded']:is(
+    [class~='part:dropdown'],
+    [class~='part:dropdown.trigger'],
+    [class~='part:dropdown.menu']
+),
+[class~='part:autocomplete.menu'] {
+    width: 100%;
+}
+[class~='part:dropdown.content'],
+[class~='part:autocomplete.content'] {
+    background: white;
+}
+[class~='part:autocomplete.content'] {
+    overflow: auto;
+    max-height: 200px;
+}
+[class~='part:dropdown.item'],
+[class~='part:autocomplete.option'],
+[class~='part:autocomplete.header'],
+[class~='part:autocomplete.footer'],
+[class~='part:autocomplete.empty'] {
+    display: block;
+    padding: 0.375rem 1rem;
+}
+[class~='part:dropdown.background'] {
+    display: none;
+}
+@media (max-width: 1023px) {
+    [class~='part:dropdown.background'] {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+    }
+    [class~='part:dropdown.menu'][class~='is:mobileModal']:not([class~='is:hoverable']) {
+        position: fixed;
+        top: 25%;
+        right: auto;
+        bottom: auto;
+        left: 50%;
+        z-index: 50;
+        width: calc(100vw - 40px);
+        max-width: 460px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+        transform: translate3d(-50%, -25%, 0);
+    }
+}
+
+/* Modals */
+[class~='part:modal'],
+[class~='part:modal.background'] {
+    position: fixed;
+    inset: 0;
+}
+[class~='part:modal'] {
+    display: flex;
+    z-index: 40;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+[class~='part:modal'][class~='is:inContainer'],
+[class~='part:modal.background'] {
+    position: absolute;
+}
+[class~='part:modal.content'] {
+    position: relative;
+    width: 100%;
+    max-height: calc(100vh - 40px);
+    margin: 0 20px;
+    overflow: auto;
+}
+[class~='part:modal.content'][class~='is:inContainer'] {
+    max-height: calc(min(100%, 100vh) - 40px);
+}
+[class~='part:modal.content'][class~='is:fullScreen'] {
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+}
+[class~='part:modal.close'] {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+}

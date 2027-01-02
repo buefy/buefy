@@ -2,6 +2,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { mount } from './mount'
+import { anyPart, part } from '../test-adapters/parts'
 
 /* The keyboard must not lose its place in a form when a control changes under it. */
 
@@ -129,7 +130,7 @@ describe('Taginput at `maxtags`', () => {
             <input id="first" /><button id="save">Save</button></b-modal>`)
         await expect.poll(() => !!$('#first')?.checkVisibility()).toBe(true)
         await settle()
-        for (const start of ['h1', '.modal']) {
+        for (const start of ['h1', part('modal')]) {
             $(start).focus()
             expect(focused()).toBe($(start))
             await userEvent.keyboard('{Tab}')
@@ -242,7 +243,7 @@ describe('Upload', () => {
 })
 
 describe('Numberinput at its limit', () => {
-    const buttons = () => all('.b-numberinput button') as HTMLButtonElement[]
+    const buttons = () => all(`${part('numberinput')} button`) as HTMLButtonElement[]
 
     it.each([
         ['maximum', 1, 0, 3],
@@ -292,7 +293,7 @@ describe('Numberinput at its limit', () => {
 })
 
 describe.each(['timepicker', 'clockpicker', 'datepicker'])('%s', (name) => {
-    const isOpen = () => !!$('.dropdown-menu')?.checkVisibility()
+    const isOpen = () => !!$(anyPart('dropdown.menu', 'autocomplete.menu'))?.checkVisibility()
 
     it('stays closed when Enter was pressed before it had the focus', async () => {
         mount(

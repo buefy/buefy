@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const box = (selector: string) => find(selector).getBoundingClientRect()
@@ -331,8 +332,8 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             await nextTick()
             const previous = box('.pagination-previous')
             expect(indent(previous, box('.pagination-next'))).toBeGreaterThan(0)
-            expect(side('.pagination-previous .icon')).toBe(toStart)
-            expect(side('.pagination-next .icon')).toBe(toEnd)
+            expect(side(`.pagination-previous ${part('icon')}`)).toBe(toStart)
+            expect(side(`.pagination-next ${part('icon')}`)).toBe(toEnd)
         })
 
         it.each(components)(
@@ -343,8 +344,8 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                     date: new Date(2026, 5, 15),
                 })
                 await nextTick()
-                expect(side('.pagination-previous .icon')).toBe('right')
-                expect(side('.pagination-next .icon')).toBe('left')
+                expect(side(`.pagination-previous ${part('icon')}`)).toBe('right')
+                expect(side(`.pagination-next ${part('icon')}`)).toBe('left')
             },
         )
 
@@ -369,7 +370,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
                     </b-table>`,
                     { rows: [{ id: 1 }], icon },
                 )
-                const cell = '.chevron-cell .icon'
+                const cell = `.chevron-cell ${part('icon')}`
                 const expected = { 'chevron-right': toEnd, 'chevron-left': 'left' }[icon] ?? 'right'
                 expect(side(cell)).toBe(expected)
                 await userEvent.click(find('.chevron-cell a'))
@@ -403,7 +404,7 @@ describe.each(['ltr', 'rtl'] as const)('in a %s page', (dir) => {
             })
             const node = find('.b-tree-node')
             const [open, close] = dir === 'ltr' ? ['Right', 'Left'] : ['Left', 'Right']
-            expect(side('.b-tree-node-toggle .icon')).toBe(toEnd)
+            expect(side(`.b-tree-node-toggle ${part('icon')}`)).toBe(toEnd)
             node.focus()
             await userEvent.keyboard(`{Arrow${close}}`)
             expect(node.getAttribute('aria-expanded')).toBe('false')

@@ -4,6 +4,7 @@ import { markRaw, nextTick, type ComponentCustomProperties } from 'vue'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 type Buefy = ComponentCustomProperties['$buefy']
 type Params = Exclude<Parameters<Buefy['modal']['open']>[0], string>
@@ -14,7 +15,7 @@ const rect = (selector: string) => {
     return { left, top, right, bottom }
 }
 const isClipped = () => getComputedStyle(document.documentElement).overflowY === 'hidden'
-const removed = () => expect.poll(() => find('.modal')).toBeNull()
+const removed = () => expect.poll(() => find(part('modal'))).toBeNull()
 const tall = '<div class="box" style="height: 2000px">Text</div>'
 
 /** Mounts a page with a sidebar, and returns a function that opens a modal next to it. */
@@ -39,7 +40,7 @@ const mountLayout = (size = 'height: 600px', content = '<button>Page</button>') 
         opened.push(modal)
         await nextTick()
         // also the transition, which scales the content
-        await expect.poll(() => find('.modal')?.checkVisibility()).toBe(true)
+        await expect.poll(() => find(part('modal'))?.checkVisibility()).toBe(true)
         await expect.poll(() => find('[class*="-enter-active"]')).toBeNull()
         return modal
     }
@@ -49,16 +50,16 @@ describe('a modal in a container', () => {
     it('covers only the container', async () => {
         const open = mountLayout()
         await open()
-        expect(rect('.modal')).toEqual(rect('#main'))
-        expect(rect('.modal-background')).toEqual(rect('#main'))
+        expect(rect(part('modal'))).toEqual(rect('#main'))
+        expect(rect(part('modal.background'))).toEqual(rect('#main'))
         const main = rect('#main')
-        const x = rect('.modal-close')
+        const x = rect(part('modal.close'))
         expect(main.right - x.right).toBe(20)
         expect(x.top - main.top).toBe(20)
         // the page is still locked, as with a dialog in a container
         expect(isClipped()).toBe(true)
         await page.getByRole('button', { name: 'Sidebar' }).click()
-        expect(find('.modal')).not.toBeNull()
+        expect(find(part('modal'))).not.toBeNull()
     })
 
     it.each([
@@ -66,7 +67,7 @@ describe('a modal in a container', () => {
         ['X', () => page.getByRole('button', { name: 'close' }).click()],
         [
             'a click on its background',
-            () => userEvent.click(find('.modal-background')!, { position: { x: 5, y: 5 } }),
+            () => userEvent.click(find(part('modal.background'))!, { position: { x: 5, y: 5 } }),
         ],
     ])('closes with %s', async (_name, close) => {
         const open = mountLayout()
@@ -74,13 +75,13 @@ describe('a modal in a container', () => {
         await close()
         await removed()
         expect(isClipped()).toBe(false)
-        expect(find('#main')!.querySelector('.modal')).toBeNull()
+        expect(find('#main')!.querySelector(part('modal'))).toBeNull()
     })
 
     it('covers it with `scroll` set to `keep` too', async () => {
         const open = mountLayout()
         await open({ scroll: 'keep' })
-        expect(rect('.modal')).toEqual(rect('#main'))
+        expect(rect(part('modal'))).toEqual(rect('#main'))
     })
 
     it('keeps the focus inside', async () => {
@@ -158,8 +159,8 @@ describe('a modal in a container', () => {
         const open = mountLayout('height: 3000px')
         window.scrollTo(0, 500)
         await open({ container: '#missing' })
-        expect(rect('.modal').top).toBe(0)
-        expect(rect('.modal').bottom).toBe(window.innerHeight)
+        expect(rect(part('modal')).top).toBe(0)
+        expect(rect(part('modal')).bottom).toBe(window.innerHeight)
     })
 
     it('puts the one opened last on top', async () => {
@@ -167,7 +168,7 @@ describe('a modal in a container', () => {
         const first = await open({ customClass: 'is-first' })
         await open({ customClass: 'is-second' })
         const { left, top } = rect('#main')
-        const onTop = () => document.elementFromPoint(left + 5, top + 5)!.closest('.modal')
+        const onTop = () => document.elementFromPoint(left + 5, top + 5)!.closest(part('modal'))
         expect(onTop()).toBe(find('.is-second'))
         first.close()
         await expect.poll(() => find('.is-first')).toBeNull()
@@ -195,11 +196,11 @@ describe('a container that leaves the page before its modal', () => {
         })
         const modal = buefy.modal.open({ container: '#main', content: 'Text' })
         onTestFinished(() => modal.close())
-        await expect.poll(() => find('.modal')?.checkVisibility()).toBe(true)
+        await expect.poll(() => find(part('modal'))?.checkVisibility()).toBe(true)
 
         state.show = false
         await nextTick()
-        expect(find('.modal')).toBeNull()
+        expect(find(part('modal'))).toBeNull()
         expect(isClipped()).toBe(true)
         modal.close()
         await expect.poll(isClipped).toBe(false)

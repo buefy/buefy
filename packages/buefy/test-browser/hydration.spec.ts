@@ -5,6 +5,7 @@ import { commands } from 'vitest/browser'
 import { adapterCases } from './adapter-cases'
 import { createTestApp } from './app'
 import { templates } from './templates'
+import { anyPart } from '../test-adapters/parts'
 
 const cases: Record<string, string> = {
     ...templates,
@@ -103,7 +104,7 @@ it.each(Object.keys(cases))('%s takes over the icons of adapters', async (name) 
     const { host, problems } = await takesOver(cases[name], true)
     expect(problems).toEqual([])
     // every icon in these templates is one that the adapters of the test have
-    expect(host.querySelectorAll('.icon:not(.has-adapter-icon)')).toHaveLength(0)
+    expect(host.querySelectorAll(`.icon:not(.has-adapter-icon)`)).toHaveLength(0)
 })
 
 // The `cssAdapter` option gets the state on both sides, and Vue compares the classes.
@@ -170,7 +171,8 @@ it.each(['', 'render-on-open'])(
         const host = document.createElement('div')
         host.innerHTML = await commands.renderOnServer(template)
         document.body.append(host)
-        const count = () => host.querySelectorAll('.dropdown-item').length
+        const count = () =>
+            host.querySelectorAll(anyPart('dropdown.item', 'autocomplete.option')).length
         expect(count()).toBe(3)
         const app = createTestApp(template)
         onTestFinished(() => {
@@ -182,7 +184,9 @@ it.each(['', 'render-on-open'])(
         // closes both
         document.body.click()
         await vi.waitFor(() => {
-            const menus = Array.from(host.querySelectorAll('.dropdown-menu'))
+            const menus = Array.from(
+                host.querySelectorAll(anyPart('dropdown.menu', 'autocomplete.menu')),
+            )
             expect(menus.map((menu) => getComputedStyle(menu).display)).toEqual(['none', 'none'])
         })
         expect(count()).toBe(3)

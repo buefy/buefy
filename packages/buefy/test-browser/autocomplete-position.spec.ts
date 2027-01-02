@@ -4,6 +4,7 @@ import { defineComponent, markRaw } from 'vue'
 
 import { BAutocomplete } from '../src'
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 /*
  * Where the list of an autocomplete opens. The B numbers are those of the comparison with
@@ -16,9 +17,9 @@ const resize = async (width: number, height: number) => {
     onTestFinished(() => page.viewport(1200, 800))
     await page.viewport(width, height)
 }
-const list = () => document.querySelector<HTMLElement>('.dropdown-menu')!
+const list = () => document.querySelector<HTMLElement>(part('autocomplete.menu'))!
 const inputRect = () =>
-    document.querySelector('.input, .taginput-container')!.getBoundingClientRect()
+    document.querySelector(`${part('input')}, .taginput-container`)!.getBoundingClientRect()
 /** Waits until the list has moved: some of that takes a few ticks, or an event of the window. */
 const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
@@ -332,7 +333,7 @@ describe.each(['b-autocomplete', 'b-taginput'])(
             await scroll()
             state.inBody = true
             await focus()
-            expect(list().closest('.autocomplete')!.parentElement).toBe(document.body)
+            expect(list().closest(part('autocomplete'))!.parentElement).toBe(document.body)
             expect(side()).toBe('below')
         })
     },

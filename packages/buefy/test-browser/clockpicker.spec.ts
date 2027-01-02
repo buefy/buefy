@@ -5,11 +5,12 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { getContrast } from './get-contrast'
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 const press = (keys: string) => userEvent.keyboard(keys)
 const slider = (name: string) => page.getByRole('slider', { name })
 const input = () => document.querySelector<HTMLInputElement>('.b-clockpicker input')!
-const isOpen = () => document.querySelector('.b-clockpicker .dropdown.is-active') !== null
+const isOpen = () => document.querySelector(`.b-clockpicker ${part('dropdown', 'open')}`) !== null
 const time = (date: Date | null) => date && `${date.getHours()}:${date.getMinutes()}`
 
 const data = (rest = {}) => ({ date: new Date(2026, 0, 15, 10, 30) as Date | null, ...rest })
@@ -388,7 +389,7 @@ describe.each(['', 'append-to-body'])('a trigger of the app, %s', (attributes) =
         `<b-clockpicker v-model="date" locale="en-US" ${attributes}>
             <template #trigger>${trigger}</template>
         </b-clockpicker>`
-    const trigger = () => document.querySelector<HTMLElement>('.dropdown-trigger')!
+    const trigger = () => document.querySelector<HTMLElement>(part('dropdown.trigger'))!
 
     it.each([
         ['{Enter}', '<button>Pick</button>'],

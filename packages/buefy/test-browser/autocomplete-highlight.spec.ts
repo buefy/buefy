@@ -2,6 +2,7 @@ import { userEvent } from 'vitest/browser'
 import { expect, it } from 'vitest'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 /*
  * With `keep-first`, the first item is highlighted for new data. After typing it also has to be
@@ -9,7 +10,7 @@ import { mount } from './mount'
  */
 
 const items = (name: string, count = 30) => Array.from({ length: count }, (_, i) => `${name} ${i}`)
-const list = () => document.querySelector('.dropdown-content')!
+const list = () => document.querySelector(part('autocomplete.content'))!
 const settle = (ms = 50) => new Promise((resolve) => setTimeout(resolve, ms))
 const type = (text: string) => userEvent.type(document.querySelector('input')!, text)
 const scrollTo = async (top: number) => {
@@ -24,7 +25,7 @@ const chooseInTheMiddle = async () => {
     await settle(100)
 }
 const highlighted = () => {
-    const item = document.querySelector('.is-hovered')!
+    const item = document.querySelector(part('autocomplete.option', 'highlighted'))!
     const { top, bottom } = item.getBoundingClientRect()
     const box = list().getBoundingClientRect()
     return {
@@ -130,7 +131,9 @@ it.each([
         await settle()
         expect(list().scrollTop).toBe(scrollTop)
     }
-    expect(document.querySelector('.is-hovered')!.textContent).toContain('Item 0')
+    expect(
+        document.querySelector(part('autocomplete.option', 'highlighted'))!.textContent,
+    ).toContain('Item 0')
 })
 
 it('stays where the user is when the parent renders again', async () => {
@@ -153,7 +156,9 @@ it.each(['', 'Old'])('stays where the user is for other data with the text "%s"'
     await scrollTo(505)
     state.data = items('New')
     await settle()
-    expect(document.querySelector('.is-hovered')!.textContent).toContain('New 0')
+    expect(
+        document.querySelector(part('autocomplete.option', 'highlighted'))!.textContent,
+    ).toContain('New 0')
     expect(list().scrollTop).toBe(505)
 })
 

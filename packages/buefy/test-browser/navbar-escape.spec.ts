@@ -2,6 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 /* Escape folds the menu that the burger opens, and the focus must not go with it. */
 
@@ -172,7 +173,7 @@ describe('Escape with a navbar and an overlay', () => {
         [
             'autocomplete, which closes with the keydown',
             `<b-autocomplete class="opener" open-on-focus :data="['a']" />`,
-            '.dropdown-item',
+            part('autocomplete.option'),
         ],
         ['datepicker', '<b-datepicker class="opener" />', '.datepicker-table'],
     ]

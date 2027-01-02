@@ -118,3 +118,6 @@ export function part<Name extends CssPartName>(
     if (!hasAdapter) return [bulmaParts[name], ...classes].join('.')
     return [`part:${name}`, ...classes].map((mark) => `[class~="${mark}"]`).join('')
 }
+
+/** A selector for the elements of several parts, such as the menus of a dropdown and a taginput. */
+export const anyPart = (...names: CssPartName[]) => `:is(${names.map((name) => part(name)).join()})`

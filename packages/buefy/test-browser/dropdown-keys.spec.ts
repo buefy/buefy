@@ -4,11 +4,12 @@ import { beforeEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 /* What jsdom lacks: scrolling, menus in the body, and the keys of the browser itself. */
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
-const isOpen = () => $('.dropdown-menu').checkVisibility()
+const isOpen = () => $(part('dropdown.menu')).checkVisibility()
 const focused = () => document.activeElement?.textContent?.trim()
 const press = (key: string) => userEvent.keyboard(key === 'Space' ? '[Space]' : `{${key}}`)
 /** Longer than it takes to open or to scroll. */
@@ -118,10 +119,10 @@ describe('in the menu', () => {
         mountMenu('scrollable max-height="100"', items(20))
         await openWithMouse()
         // Tab stops at the box that scrolls first in Firefox
-        $('.dropdown-item').focus()
+        $(part('dropdown.item')).focus()
         const isShown = () => {
             const item = document.activeElement!.getBoundingClientRect()
-            const box = $('.dropdown-content').getBoundingClientRect()
+            const box = $(part('dropdown.content')).getBoundingClientRect()
             return item.top >= box.top - 1 && item.bottom <= box.bottom + 1
         }
         await press('End')
@@ -358,7 +359,7 @@ describe('when the item with the focus goes away', () => {
                 '<input class="field">',
             )
             await openWithMouse()
-            await userEvent.click($('.dropdown-item'))
+            await userEvent.click($(part('dropdown.item')))
             expect(focused()).toBe('Apple')
             state.hidden = ['Apple']
             await expect.poll(focused).toBe('Berry')
@@ -373,7 +374,7 @@ describe('when the item with the focus goes away', () => {
     it.each(variants)('%s, "%s", the focus stays outside', async (directive, attributes) => {
         const state = mountWith(directive, `:can-close="false" ${attributes}`)
         await openWithMouse()
-        $('.dropdown-item').focus()
+        $(part('dropdown.item')).focus()
         await userEvent.click(document.body, { position: { x: 600, y: 500 } })
         expect(document.activeElement).toBe(document.body)
         state.hidden = ['Apple']
@@ -423,7 +424,7 @@ describe('leaves the keys to', () => {
         await press('Enter')
         await expect.poll(isOpen).toBe(true)
         await settle()
-        const thumb = $('.dropdown-menu [role="slider"]')
+        const thumb = $(`${part('dropdown.menu')} [role="slider"]`)
         thumb.focus()
         const before = Number(thumb.ariaValueNow)
         await press('ArrowUp')
@@ -489,7 +490,7 @@ describe('without the menu keys', () => {
         mountMenu(`${off} append-to-body`, items(2))
         const after = document.createElement('button')
         after.textContent = 'After'
-        $('.open').closest('.dropdown')!.after(after)
+        $('.open').closest(part('dropdown'))!.after(after)
         $('.open').focus()
         await press('Enter')
         await expect.poll(isOpen).toBe(true)
@@ -528,7 +529,7 @@ describe('a link in a disabled item', () => {
                 await follow[way]()
                 await settle()
                 expect(location.hash).toBe(hash)
-                document.querySelector('.dropdown')!.parentElement!.replaceChildren()
+                document.querySelector(part('dropdown'))!.parentElement!.replaceChildren()
             }
         },
     )
@@ -704,7 +705,9 @@ describe.each(['', 'append-to-body', 'append-to-body aria-role="listbox"'])(
             await press('Enter')
             await expect.poll(isInField).toBe(true)
             state.text = 'berry'
-            await expect.poll(() => document.querySelectorAll('a.dropdown-item').length).toBe(1)
+            await expect
+                .poll(() => document.querySelectorAll(`a${part('dropdown.item')}`).length)
+                .toBe(1)
             await press('ArrowDown')
             expect(focused()).toBe('Berry')
         })
@@ -712,7 +715,7 @@ describe.each(['', 'append-to-body', 'append-to-body aria-role="listbox"'])(
         it('types nothing while the key that opened it is still down', async () => {
             const state = mountSearch()
             // the trigger itself, which opens the menu at once
-            $('.dropdown-trigger').focus()
+            $(part('dropdown.trigger')).focus()
             await userEvent.keyboard('[Space>20/]')
             await expect.poll(isInField).toBe(true)
             await settle()
@@ -819,7 +822,7 @@ describe('Tab without trap-focus', () => {
             await openWithKey()
             await userEvent.tab({ shift: true })
             // a box that scrolls is a stop in Firefox
-            if (isOpen() && document.activeElement!.matches('.dropdown-content')) {
+            if (isOpen() && document.activeElement!.matches(part('dropdown.content'))) {
                 await userEvent.tab({ shift: true })
             }
             await expectClosed('Open')
@@ -898,7 +901,7 @@ describe('Tab without trap-focus', () => {
                 if (attributes.includes('click')) await press('Enter')
                 await expect.poll(isOpen).toBe(true)
                 await settle()
-                $('.dropdown-item').focus()
+                $(part('dropdown.item')).focus()
                 const { shadowRoot } = document.querySelector('test-buttons')!
                 for (const name of ['One', 'Two']) {
                     await userEvent.tab()
@@ -954,7 +957,7 @@ describe('Tab without trap-focus', () => {
             $('.open').focus()
             $('.open').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
             await expect.poll(isOpen).toBe(true)
-            $('.dropdown-item').focus()
+            $(part('dropdown.item')).focus()
             await userEvent.tab({ shift: true })
             await expectClosed('Open')
         },
@@ -982,7 +985,7 @@ describe('Tab without trap-focus', () => {
     ])('leaves the menu open with %s', async (attributes) => {
         mountBetween(attributes, items(1))
         await openWithMouse()
-        $('.dropdown-item').focus()
+        $(part('dropdown.item')).focus()
         await userEvent.tab()
         expect(focused()).toBe('After')
         await settle()
@@ -1003,7 +1006,7 @@ describe('Tab without trap-focus', () => {
 
     it('leaves an inline menu as it is', async () => {
         mountBetween('inline', items(1))
-        $('.dropdown-item').focus()
+        $(part('dropdown.item')).focus()
         await userEvent.tab()
         expect(focused()).toBe('After')
         expect(isOpen()).toBe(true)

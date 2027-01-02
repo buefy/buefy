@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './no-animations.css'
+import { part } from '../test-adapters/parts'
 
 const press = (keys: string) => userEvent.keyboard(keys)
 const button = (name: string) => page.getByRole('button', { name })
@@ -62,7 +63,7 @@ it('does not open a picker when its icon clears it and disappears', async () => 
     await expect.poll(() => state.date).toBeNull()
     await settle()
     expect(document.activeElement).toBe(document.querySelector('.datepicker input'))
-    expect(document.querySelector('.dropdown.is-active')).toBeNull()
+    expect(document.querySelector(part('dropdown', 'open'))).toBeNull()
 })
 
 it('has no problems for screen readers', async () => {

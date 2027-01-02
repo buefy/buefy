@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
 import './short-animations.css'
+import { anyPart } from '../test-adapters/parts'
 
 /* The app can close an overlay while a menu in it is open, which nothing else would close then. */
 
@@ -34,13 +35,21 @@ const dropdown = (attributes: string) => (append: string) =>
     `<b-dropdown ${attributes} ${append} ${picker}><template #trigger><button>Trigger</button></template>
         <b-dropdown-item>Item</b-dropdown-item></b-dropdown>`
 const menus: [name: string, template: (append: string) => string, menu: string][] = [
-    ['dropdown', dropdown(''), '.dropdown-content'],
-    ['datepicker', (append) => `<b-datepicker ${append} ${picker} />`, '.dropdown-content'],
-    ['autocomplete', (append) => `<b-autocomplete ${append} ${items} />`, '.dropdown-content'],
+    ['dropdown', dropdown(''), anyPart('dropdown.content', 'autocomplete.content')],
+    [
+        'datepicker',
+        (append) => `<b-datepicker ${append} ${picker} />`,
+        anyPart('dropdown.content', 'autocomplete.content'),
+    ],
+    [
+        'autocomplete',
+        (append) => `<b-autocomplete ${append} ${items} />`,
+        anyPart('dropdown.content', 'autocomplete.content'),
+    ],
     [
         'taginput',
         (append) => `<b-taginput autocomplete ${append} ${items.replace(/ @.*/, '')} />`,
-        '.dropdown-content',
+        anyPart('dropdown.content', 'autocomplete.content'),
     ],
     [
         'tooltip',
@@ -52,8 +61,16 @@ const menus: [name: string, template: (append: string) => string, menu: string][
 ]
 /** The app keeps these open: nothing that the user does closes them. */
 const persistent: typeof menus = [
-    ['dropdown', dropdown(':can-close="false"'), '.dropdown-content'],
-    ['dropdown without a way to close', dropdown(':can-close="[]"'), '.dropdown-content'],
+    [
+        'dropdown',
+        dropdown(':can-close="false"'),
+        anyPart('dropdown.content', 'autocomplete.content'),
+    ],
+    [
+        'dropdown without a way to close',
+        dropdown(':can-close="[]"'),
+        anyPart('dropdown.content', 'autocomplete.content'),
+    ],
     [
         'tooltip',
         (append) =>
@@ -119,11 +136,15 @@ it('leaves menus alone that are inline, or not in the overlay', async () => {
         { open: true, changes: [] as boolean[] },
     )
     await userEvent.click($('.outside button'))
-    await expect.poll(() => isShown('.outside .dropdown-content')).toBe(true)
+    await expect
+        .poll(() => isShown(`.outside ${anyPart('dropdown.content', 'autocomplete.content')}`))
+        .toBe(true)
     state.open = false
     await expect.poll(() => isShown('.inside')).toBe(false)
-    expect(isShown('.outside .dropdown-content')).toBe(true)
+    expect(isShown(`.outside ${anyPart('dropdown.content', 'autocomplete.content')}`)).toBe(true)
     state.open = true
-    await expect.poll(() => isShown('.inside .dropdown-content')).toBe(true)
+    await expect
+        .poll(() => isShown(`.inside ${anyPart('dropdown.content', 'autocomplete.content')}`))
+        .toBe(true)
     expect(state.changes).toEqual([true])
 })

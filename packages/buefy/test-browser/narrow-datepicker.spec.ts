@@ -2,6 +2,7 @@ import { page } from 'vitest/browser'
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
@@ -52,7 +53,7 @@ describe.each(['ltr', 'rtl'])('an inline datepicker, %s', (dir) => {
         )
         await settle()
         expect(cutOff(find('#box'))).toEqual([])
-        expect(width('.dropdown-content')).toBeLessThanOrEqual(width('#box'))
+        expect(width(part('dropdown.content'))).toBeLessThanOrEqual(width('#box'))
     })
 
     it('fits into a narrower box that is a container', async () => {
@@ -93,7 +94,7 @@ it('does not get narrower next to a text on a wide screen', async () => {
         { date },
     )
     await settle()
-    expect(width('.dropdown-menu')).toBeGreaterThan(350)
+    expect(width(part('dropdown.menu'))).toBeGreaterThan(350)
 })
 
 describe.each(['ltr', 'rtl'])('an open datepicker, %s', (dir) => {
@@ -121,7 +122,7 @@ describe.each(['ltr', 'rtl'])('an open datepicker, %s', (dir) => {
         )
         find('input').click()
         await settle()
-        const menu = find('.dropdown-menu')
+        const menu = find(part('dropdown.menu'))
         expect(menu.getBoundingClientRect().width).toBe(viewport - 40)
         expect(cutOff(menu)).toEqual([])
         expect(menu.scrollWidth).toBeLessThanOrEqual(menu.clientWidth)
@@ -133,7 +134,7 @@ it('keeps its width in a narrow field on a wide screen', async () => {
     mount('<div style="width: 150px"><b-datepicker :model-value="date" /></div>', { date })
     find('input').click()
     await settle()
-    expect(width('.dropdown-menu')).toBeGreaterThan(350)
+    expect(width(part('dropdown.menu'))).toBeGreaterThan(350)
 })
 
 describe.each([
@@ -211,5 +212,5 @@ it.each([360, 480])('keeps its width beside a long text at %ipx', async (viewpor
         { date },
     )
     await settle()
-    expect(width('.dropdown-menu')).toBeGreaterThan(300)
+    expect(width(part('dropdown.menu'))).toBeGreaterThan(300)
 })

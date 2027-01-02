@@ -2,6 +2,7 @@ import { page, userEvent } from 'vitest/browser'
 import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 const sizes = ['', 'is-small', 'is-medium', 'is-large', 'is-size-3']
 
@@ -15,7 +16,7 @@ it.each(sizes.flatMap((size) => ['ltr', 'rtl'].map((dir) => [size, dir])))(
                 <template #icon><i class="icon-start" /></template>
             </b-tree>`,
         )
-        const box = document.querySelector('.check')!.getBoundingClientRect()
+        const box = document.querySelector(part('checkbox.check'))!.getBoundingClientRect()
         const icon = document.querySelector('.icon-start')!
         const { left } = icon.getBoundingClientRect()
         const gap = dir === 'rtl' ? box.left - left : left - box.right
@@ -39,7 +40,9 @@ it.each(['ltr', 'rtl'])('scales all parts of a node with the size, in a %s page'
     )
     const parts = (root: Element) => [
         ...Array.from(
-            root.querySelectorAll('.b-tree-node-content, .icon, .check'),
+            root.querySelectorAll(
+                `.b-tree-node-content, ${part('icon')}, ${part('checkbox.check')}`,
+            ),
             (el) => el.getBoundingClientRect().height,
         ),
         // the start of each name, for the indentation and the gaps
@@ -47,7 +50,7 @@ it.each(['ltr', 'rtl'])('scales all parts of a node with the size, in a %s page'
             const [box, outer] = [el, root].map((e) => e.getBoundingClientRect())
             return dir === 'rtl' ? outer.right - box.right : box.left - outer.left
         }),
-        ...Array.from(root.querySelectorAll('.icon i'), (el) =>
+        ...Array.from(root.querySelectorAll(`${part('icon')} i`), (el) =>
             parseFloat(getComputedStyle(el, '::before').fontSize),
         ),
     ]
@@ -93,7 +96,7 @@ it('puts the focus on the node of a clicked checkbox, without scrolling', async 
     // the node when it gets the focus.
     box.scrollTop = nodes[4].getBoundingClientRect().top - box.getBoundingClientRect().top + 8
     const { scrollTop } = box
-    nodes[4].querySelector<HTMLElement>('.check')!.click()
+    nodes[4].querySelector<HTMLElement>(part('checkbox.check'))!.click()
     await expect.poll(() => nodes[4].ariaChecked).toBe('true')
     expect(document.activeElement).toBe(nodes[4])
     expect(Array.from(nodes, (node) => node.tabIndex).indexOf(0)).toBe(4)
@@ -115,14 +118,14 @@ it('lets an app set the size of the icons', () => {
             <template #icon><b-icon icon="food" custom-size="mdi-36px" /></template>
         </b-tree>`,
     )
-    const icon = document.querySelector('.b-tree-node-content > .icon')!
+    const icon = document.querySelector(`.b-tree-node-content > ${part('icon')}`)!
     expect(icon.getBoundingClientRect().width).toBe(50)
     expect(getComputedStyle(icon.firstElementChild!, '::before').fontSize).toBe('36px')
 })
 
 describe('a control in a node', () => {
     const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
-    const isOpen = () => !!$('.dropdown-menu')?.checkVisibility()
+    const isOpen = () => !!$(part('dropdown.menu'))?.checkVisibility()
 
     /** A tree with a control in its first node, "Fruit", which is closed. */
     const mountControl = (control: string, attrs = '') => {

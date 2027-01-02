@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, expect, inject } from 'vitest'
 
+import './layout.css'
 import { overrides } from './overrides'
 import { useTestAdapter } from './use-test-adapter'
 import { withoutClasses } from './without-classes'

@@ -2,11 +2,12 @@ import { userEvent } from 'vitest/browser'
 import { describe, expect, it } from 'vitest'
 
 import { mount } from './mount'
+import { part } from '../test-adapters/parts'
 
 /* A menu that opens under the mouse has to work without one too. */
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!
-const isOpen = () => $('.dropdown-menu').checkVisibility()
+const isOpen = () => $(part('dropdown.menu')).checkVisibility()
 const focused = () => document.activeElement
 /** Longer than it takes to open. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 150))
@@ -26,7 +27,7 @@ const button = '<button class="open">Open</button>'
 
 describe.each([
     ['a button', button, '.open'],
-    ['text', '<span>Open</span>', '.dropdown-trigger'],
+    ['text', '<span>Open</span>', part('dropdown.trigger')],
 ])('a hover menu with %s as its trigger', (_, trigger, target) => {
     it.each([
         ['Enter', ''],

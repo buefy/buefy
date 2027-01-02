@@ -2,6 +2,7 @@ import { userEvent } from 'vitest/browser'
 import { expect, it } from 'vitest'
 
 import { mount } from './mount'
+import { anyPart, part } from '../test-adapters/parts'
 
 const isVisible = (selector: string) =>
     (document.querySelector(selector)?.getBoundingClientRect().height ?? 0) > 0
@@ -52,7 +53,7 @@ it.each(['', 'append-to-body'])(
         mount(outer(inner))
         await click('.outer')
         await click('input')
-        await click('.autocomplete a.dropdown-item')
+        await click(`${part('autocomplete')} a${anyPart('dropdown.item', 'autocomplete.option')}`)
         expect(document.querySelector('input')!.value).toBe('Angular')
         expect(isVisible('input')).toBe(true)
     },
